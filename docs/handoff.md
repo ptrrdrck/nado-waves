@@ -449,7 +449,7 @@ Open, the owner's calls:
   about right in total but ~25% low on long-period south swell; neither
   wins outright, and nothing is fitted or shipped.
 
-### Group 7: the Swell card's tabs box and tray -- phone done (PR #252; item 28, branch claude/forecast-swell-card-alignment-bi2xbu; the caret at the box's foot, 2026-11-28)
+### Group 7: the Swell card's tabs box and tray -- done (PR #252; item 28, branch claude/forecast-swell-card-alignment-bi2xbu; the caret at the box's foot, 2026-11-28; item 29, branch claude/swell-card-wide-layout-sss0yb)
 
 The LIVE phone card shipped (app_surface.md "The Swell card's tabs box and
 tray", every measurement and owner's call there): the Briefing's swell
@@ -494,19 +494,19 @@ and greying read as they did. Mock only, never committed.
     the range, a sparkline of the 24 h FROM the hour, a line a train by the
     Briefing's rule, lines whose words match merged, no trend word (the
     owner's picks from the mock).
-29. **The wide layouts** -- the swell headline moves into the wide Swell
-    card above its three break columns, and leaves the always-open
-    Briefing as it did on the phone; no tabs or tray there. The Offshore
-    box (app_surface.md "The Offshore box", 2026-11-28) moves with it,
-    under the columns, as on the phone. Docs.html's
-    Briefing paragraphs say the Briefing folds out the swell: update them
-    once both layouts agree (ask first; it is the docs page).
+29. **The wide layouts** -- done (2026-11-28; app_surface.md "The swell
+    headline and Offshore box on a wide screen"): the headline above the
+    break columns on both tabs (Forecast's new there), the Offshore box
+    under them, each one column wide (owner's picks from the mock), the
+    Briefing from the alerts to the tides on every layout. docs.html's
+    Briefing paragraphs reworded in place (owner's option 1 of three): the
+    swell's read heads the Swell card, the Briefing three blocks, Tanner
+    Bank's swells the Offshore box under the breaks.
 30. **One line a swell in the swell headline, both tabs** -- done
     (2026-11-28; `briefing.same_swell` and `fcSwellTrains`, measured by
     `python -m forecast.trainmatch --lines`, briefing.md's Swell block).
-    Open: docs.html's Briefing paragraph still describes one line a buoy
-    train by its peak period (stale since 3 Nov); rewording it waits for
-    the owner (it is the docs page).
+    docs.html's swell paragraph reworded to one line a swell on 2026-11-28
+    (owner's call, with item 29's pass).
 31. **Origin on the trains** -- done (branch
     claude/origin-display-trains-mb8vty; origin.md "Origin on the trains",
     docs/origin_wording.md's 2026-11-28 pass): the fold is gone; a marked,
@@ -517,6 +517,37 @@ and greying read as they did. Mock only, never committed.
     period alone: 6.5% of reading hours over the archive, 3.6-9.9% by site
     (origin.md). A fix would match a row, not a period, in `origin.match`;
     the owner has the numbers, no decision yet.
+
+### Group 8: the console on one screen -- in progress (the design on master; nothing built)
+
+The owner's goal (2026-11-21): no vertical or horizontal scrolling from
+1280 px, reached one console change at a time (app_surface.md "The console
+on one screen (in progress)", every call and measurement there). Nothing in
+`app/forecast.html` has changed yet.
+
+32. **The console's Swell card** -- designed, not built. The owner's calls
+    are in that section; the mock is the claude.ai artifact "Nado Waves
+    Console Mock" (version 3, on the bundle of 28 Nov 18:48Z), whose
+    proposals the owner took the same day (the headline over the list, the
+    Offshore box at the left column's foot, the pills moving to each
+    buoy's line on Buoys). The proposed architecture, not yet the owner's
+    OK: a console-only renderer chosen when `LAYOUT === "console"`
+    (stack keeps `swellWide`), its own "THE CONSOLE" CSS block keyed to
+    `[data-layout="console"]` with `cx-` class names, shared atoms keeping
+    their rules; `alignCols` skips the console. The map's height (`hMap` in
+    `Face`) is shared with the phone, so changing it needs the owner's OK.
+    The Buoys card leaves the console's main column. docs.html's "From 1280
+    px" and "never ranked" wording changes with it.
+33. **The rail** -- next. With the Swell card built, the rail is the long
+    pole: LIVE 1086 px at 1366 (the Briefing 504, Wind, Tide), Forecast
+    1159 (Wind, Tide, Sun).
+
+Proof for every change on this branch (the owner's rule from the first
+request): before each change, one line on which layouts it reaches, asking
+first if it reaches the phone; layout dumps of master and the branch at 320,
+360, 390, 414, 600 and 698 px (both tabs, folds shut and open, every swell
+tab), compared exactly, plus a stack dump at 1100; screenshots at 1100,
+1366 and 1920 in light and dark.
 
 ### Carryover prompts
 
@@ -534,13 +565,18 @@ wait for Tests, don't merge." to each.
   Imperial Beach clears deep water to 21 m on open shelf, so find which
   Coronado-only stage makes the excess. Propose each step's measurement
   before running it."
-- Group 7, item 29 (careful; a strong model at medium effort,
-  layout work against an existing pattern): "Repo ptrrdrck/nado-waves;
-  attach ptrrdrck/nado-waves-notes and read app_surface.md 'The Swell
-  card's tabs box and tray' and its wide-layout sections, and docs/
-  handoff.md group 7. Task: item 29, the swell headline in the wide
-  layouts' Swell card, out of the Briefing there; then ask about docs.html's
-  Briefing paragraphs. Mock it on live data first."
+- Group 8, item 32 (Opus, high effort: careful, not open design -- the
+  design is settled in the mock, but a console-only renderer in a page of
+  ~11,000 lines must be proven not to reach the phone or the stack):
+  "Repo ptrrdrck/nado-waves; branch from master.
+  Read CLAUDE.md's 'Working with the owner' and app sections, then
+  app_surface.md 'The console on one screen (in progress)', 'The Swell
+  card's tabs box and tray' and 'The swell headline and Offshore box on a
+  wide screen', and docs/handoff.md Group 8. Task: build item 32, the
+  console's Swell card, as the mock 'Nado Waves Console Mock' version 3
+  shows it. First ask me about the proposed CSS architecture. Before each change say which layouts it reaches; prove
+  the phone untouched with Group 8's layout dumps. Don't merge or open a PR
+  until I say."
 - Group 2: "Repo ptrrdrck/nado-waves; attach ptrrdrck/nado-waves-notes.
   Group 2 of docs/handoff.md (items 4 and 3), geometry and ray diagnosis.
   Read the design docs and BRIEFING sections it names first. Report the
