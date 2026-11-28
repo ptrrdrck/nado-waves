@@ -9,12 +9,12 @@
       "status": "Open"
     },
     "IB-079": {
-      "priority": "2",
-      "status": "Advisory"
+      "priority": "",
+      "status": "Open"
     }
   },
-  "last_fetch_utc": "2026-11-28T23:35:40Z",
-  "last_ok_utc": "2026-11-28T23:35:40Z",
+  "last_fetch_utc": "2026-11-28T23:45:56Z",
+  "last_ok_utc": "2026-11-28T23:45:56Z",
   "legend": {
     "1": "Warning",
     "2": "Open",
