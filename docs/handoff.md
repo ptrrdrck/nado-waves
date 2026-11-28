@@ -292,18 +292,75 @@ sections).
 
     In order, each report only, nothing shipped until an observation names a
     stage:
-    a. **The gap as shipped**: 17 Nov's hours (and every archived W-WNW hour
-       >= 2 m) through the chain as it ships now, against §56's figures.
-    b. **Stage budget on every big westerly hour**: what each stage adds,
-       how concentrated the energy is in few rays, and whether it survives
-       finer headings and a smoothed input (the focusing test, now aimed at
-       the wrap, not at MOP).
-    c. **An observation in the shadow**: CDIP's whole archive (the census
+    a. **The gap as shipped** -- done, report only (BRIEFING §59,
+       `docs/westerly_gap.md`, `python -m forecast.westerlygap --write`,
+       ~10 min). Every archived hour with 46232 >= 2 m and swell (>= 8 s)
+       from 270-295° (108 hours, 12 days, 8-21 Nov) plus all of 17 Nov,
+       through `now.build(as_of=True)` as LIVE ran it on 17 Nov ("then",
+       rebuilt in today's code; gives §56's 22Z table back, and the code of
+       67f9fe61 to the digit on all 72 break-hours of 17 Nov) and as it ships.
+       **Madsen and the deeper surf-zone start took 14-15% off the headline at
+       Center and South (16-18% with 46232 >= 3 m), 11% at North**, nearly
+       all of it Madsen's; the surf-zone start <= 2 points. 17 Nov 22Z: Center
+       2.09 -> 1.76 m, South 2.34 -> 1.96. Local chop adds nothing on these
+       hours (1.00). The chain still gives about twice the straight-line
+       window at Center and South (1.8-2.0x, was 2.2-2.5x): the wrap is
+       untouched. Hour to hour at a steady buoy the headline still jumps by
+       up to a third (South 17 Nov 17Z-19Z 1.84 -> 2.53 m with 46232 at
+       3.3-3.6 m; Center 01Z-02Z 1.57 -> 2.09 m at 2.6-2.7 m): the few-ray
+       signature (b) tests. 18 and 20 Nov were big westerly days by
+       this definition (46232 to 2.82 and 2.39 m); 20 Nov's 20 hours came
+       after both changes shipped.
+    b. **Stage budget on every big westerly hour** -- done, report only
+       (BRIEFING §60, `docs/wrap_budget.md`, `python -m forecast.wrapbudget
+       --write`, ~25 min with the finer tables cached in
+       `data/live/wrapbudget/`, ~30 min more cold). `raytrace.table` gained
+       `dir_step` (default 0.5°; at 0.5 every committed row comes back, all
+       three breaks). **The wrap carries 70-71% of Center's and South's 5 m
+       energy** on these hours (direct 13-19%, Point Loma fill 7-14%, North
+       wrap 30%); without it the headline would be ~0.6x. **It is not the
+       comb's focusing**: at 0.25° and 0.125° headings Center and South are
+       0.96-1.00 of the shipped 5 m height, a ±5-10° smoothed input 1.01-1.04
+       (up, not down); the top 3 rays carry 12-13% (5-6% at 0.125°) and the
+       wrap's share holds (0.74-0.79). Linear ray refraction round the tip is
+       what makes it, at any resolution. **The hour-to-hour jumps are input
+       sampling**: σ 5° removes nearly all (Center 7 -> 1, South 6 -> 0). At
+       South they are the Point Loma diffraction fill: 55-70 rays per
+       frequency read 46232 at the ONE offshore heading of the nearest clear
+       ray, and that heading wanders from frequency to frequency (South
+       235-349°, Center 218° to 2°); at 17 Nov 19Z the fill was 59% of
+       South's energy. A fault in how the fill picks its heading, worth a few
+       % in the median, not the gap; a fix is the owner's call.
+    c. **An observation in the shadow** -- skipped (owner, 2026-11-21:
+       there is no other CDIP sensor in the shadow).
+       Was: CDIP's whole archive (the census
        saw only NDBC's stations) for any buoy or pressure sensor ever off
        Coronado, Silver Strand or Zuniga; if one exists, the 24d test there.
-    d. **Kelp and reef**: whether the wrap's rays cross the Point Loma kelp
-       bed, and what the measured literature says it does to long swell; a
-       literature term, never a fitted one.
+    d. **Kelp and reef** -- parked (owner, 2026-11-22; BRIEFING §62).
+       NOAA's ENC answered on run 17: Point Loma's kelp is charted as 45
+       POINT symbols only (`Weed_Kelp_point`: harbour 23, coastal 14,
+       approach 8; surveys 1998-2005), no WEDKLP area at any scale, so there
+       is no outline to measure a path through. The owner stopped the work:
+       it is pursued only if it can give an attenuation the chain could
+       apply, and neither the chart nor the literature (from search
+       summaries: Elwany et al. 1995 and Rosman et al. 2007 no significant
+       loss at swell periods; Elsmore et al. 2024 ~1e-3 /m for 1-3 s only)
+       offers one. No other outline source is to be sought. Kept for a later
+       look: `collector.kelp` (fixed on run 17's finding: points kept with
+       positions in `data/kelp/enc_wedklp_points.csv`, no empty file,
+       points-only is exit 4; run 18 stored the 45), `forecast.kelpcross`
+       (never run; refuses without an area). Reopens on a measured
+       swell-band attenuation from a paper read, or a beach-log observation
+       naming the wrap. Reef (Madsen at a rock roughness) was not asked for.
+       **Found on the way and fixed (owner's choice of design, 2026-11-21):
+       the Point Loma / Baja diffraction fill** -- BRIEFING §61, chain.md "A
+       headland's fill is read across the Fresnel zone", `docs/fill_shift.md`.
+       It moved four of the owner's pinned train-row cases (§49), no height;
+       re-pinned on the owner's yes (chain.md has the list).
+       Docs page: the worked hour and direction table redone; the method
+       sentence on diffraction now in the owner's wording (2026-11-22):
+       islands by the nearest clear ray, headlands across the strip beside
+       the edge, weighted evenly.
     e. **The beach log**: the owner's big-westerly sessions across breaks,
        the long-run judge (`docs/observation_log.md`).
 
@@ -318,6 +375,75 @@ Open, the owner's calls:
   one observed site the shipped chain is 1.06x (1.02x on days >= 2 m), MOP
   about right in total but ~25% low on long-period south swell; neither
   wins outright, and nothing is fitted or shipped.
+
+### Group 7: the Swell card's tabs box and tray -- done (PR #252; item 28, branch claude/forecast-swell-card-alignment-bi2xbu; the caret at the box's foot, 2026-11-28; item 29, branch claude/swell-card-wide-layout-sss0yb)
+
+The LIVE phone card shipped (app_surface.md "The Swell card's tabs box and
+tray", every measurement and owner's call there): the Briefing's swell
+block as its headline with a 112 x 28 sparkline, each tab's height under
+its name, the panes in a tray under the tabs, the Buoys tab's plates and
+rhythm, the picked tab dropping its height while the tray is open, the
+tab names' O / U and pair spacing (`tabLetters`, `TAB_KERN`), and no tap
+flash page-wide. The same PR fixed test_mopdepth's known-answer test,
+which read a band with no energy (NaN direction, a gap) as a failure on
+the newest spectra.
+
+On 2026-11-28 (branch claude/swell-card-redesign-acrmw7, merged without a
+PR at the owner's word) the tray moved ABOVE its caret, the caret became a
+ruled strip open or shut, every fold's caret on the page turned (down
+shut, up open), shutting from the caret keeps it under the finger, buoy
+folds stopped jumping as they finish shutting, and Forecast's 46232 became
+the Buoys tab's foot (app_surface.md "The page's carets" and the tray
+section's 2026-11-28 block). Later that day Tanner Bank's swells on their way
+left the LIVE headline for an Offshore box under the tabs box (app_surface.md
+"The Offshore box"). Item 29's wide layouts have no tray or caret.
+
+`swellCard`'s `tray` and `headline` options are what the LIVE call passes;
+the Forecast call passes neither, so item 28 is mostly a headline to build
+and the two options to pass. Spacing on this card is measured in PAINTED
+pixels (ink to ink, ink to hairline), not boxes: the owner judges it that
+way, and box arithmetic was off by 2-6 px every time.
+
+Mocking with live data, as PR #252's mock was built: clone the public
+`ptrrdrck/nado-waves-forecast` bundle (the git proxy serves it), write its
+`index.html` from `forecast.publish.wrap(repoint(app/forecast.html))`,
+serve it with `python3 -m http.server`, and measure with Playwright. As an
+artifact: the page as the main file, the bundle's JSON, seabed and
+nearshore files beside it; MapLibre's script from jsDelivr
+(`maplibre-gl@4.7.1/dist`) and its CSS inlined (the artifact's CSP admits
+neither the vendored script nor a stylesheet), `kept()` bypassed to plain
+fetches, and `Date` pinned to the snapshot's collection so the countdowns
+and greying read as they did. Mock only, never committed.
+
+28. **The Forecast tab's Swell card, aligned** -- done (app_surface.md
+    "The Forecast tab's Swell card"): LIVE's tab heights and tray, and its
+    own headline from forecast.json at the picked hour (`fcSwellBrief`):
+    the range, a sparkline of the 24 h FROM the hour, a line a train by the
+    Briefing's rule, lines whose words match merged, no trend word (the
+    owner's picks from the mock).
+29. **The wide layouts** -- done (2026-11-28; app_surface.md "The swell
+    headline and Offshore box on a wide screen"): the headline above the
+    break columns on both tabs (Forecast's new there), the Offshore box
+    under them, each one column wide (owner's picks from the mock), the
+    Briefing from the alerts to the tides on every layout. docs.html's
+    Briefing paragraphs reworded in place (owner's option 1 of three): the
+    swell's read heads the Swell card, the Briefing three blocks, Tanner
+    Bank's swells the Offshore box under the breaks.
+30. **One line a swell in the swell headline, both tabs** -- done
+    (2026-11-28; `briefing.same_swell` and `fcSwellTrains`, measured by
+    `python -m forecast.trainmatch --lines`, briefing.md's Swell block).
+    docs.html's swell paragraph reworded to one line a swell on 2026-11-28
+    (owner's call, with item 29's pass).
+31. **Origin on the trains** -- done (branch
+    claude/origin-display-trains-mb8vty; origin.md "Origin on the trains",
+    docs/origin_wording.md's 2026-11-28 pass): the fold is gone; a marked,
+    dotted period, and a tap opens the origin's line under its row. Open:
+    the owner's iPhone (no WebKit in a session: the marks' centring and the
+    line's slide are checked in Chromium only); and a READING on a period
+    two rows share takes the first row, since `origin.match` matches by
+    period alone: 6.5% of reading hours over the archive, 3.6-9.9% by site
+    (origin.md). A fix would match a row, not a period, in `origin.match`;
+    the owner has the numbers, no decision yet.
 
 ### Carryover prompts
 

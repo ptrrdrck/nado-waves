@@ -130,7 +130,15 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    on a new `key`. **NWS's coast and ocean alerts come first** (owner's
    request and calls, 2026-10-24; `forecast.alerts`, archived by
    `collector/nwsalerts.py` → `data/alerts/`): a line each while one is in
-   force at the build, "Coastal Flood Warning until 2 PM Sun" (always the
+   force at the build, then **one issued that starts later**, "High Surf
+   Advisory from 1 PM Wed until 4 AM Fri" (owner's call, 2026-11-25, after
+   the 25 Nov High Surf Advisory, sent 1:51 AM for 1 PM, read as missing at
+   8:47 AM; `alerts.upcoming`: sent by the build, onset after it, not
+   replaced or ended before it; an event in force keeps its one line). LIVE
+   only: a Forecast hour shows what is in force over that hour. Issued, it
+   is "new alert"; when it starts its words lose the "from" and the change
+   is `alert.started`, kept and not announced. Each reads "Coastal Flood
+   Warning until 2 PM Sun" (always the
    weekday, so midnight is no update; "in effect" with no NWS end), an ink
    triangle, the event linking to NWS's showsigwx page as the owner's link
    has it, a grey NWS tag, and tapped NWS's own `headline` — NWS's words,
@@ -153,18 +161,44 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    alert for PZZ750, and CAZ043's events in `COASTAL_EVENTS`, never heat,
    fire weather or wind on land, never a Test. In force is NWS's own times:
    onset (never before `sent`) to `ends` (`expires` without one); a later
-   alert that references it takes over from its `sent`, and a Cancel or an
-   all-CAN/EXP/UPG VTEC alert ends it and is never shown. One line an event.
+   alert that references it, or the next version of its VTEC event
+   (office, phenomenon, significance, number) for CAZ043 or PZZ750, takes
+   over from its `sent`, and a Cancel or an all-CAN/EXP/UPG VTEC alert ends
+   it and is never shown. The VTEC chain was added 2026-11-25 (owner's
+   request): NWS re-sends an event as a fresh "Alert" naming no earlier
+   version, so the 20 Nov Coastal Flood Watch's first version ran to its
+   own end after the upgrade (a Cancel naming only the newest) and read in
+   force beside the Warning for 57 h, and the 14 Nov Coastal Flood Advisory
+   outlived its CAN (an "Alert" naming nothing) by 1 h 19 min. Replayed
+   hour by hour over the archive, those are the only two changes. Never
+   `expires` as an end: 22 of 97 next versions were sent after the one
+   before had expired, up to 5.7 h later, while the event ran on. One line an event.
    An alert that starts, moves its end or ends is an update (its words enter
    `update_words` first). **The Forecast tab shows them too**, above the
    Swell card on the backdrop (`#fc-alerts`, `fcAlerts`), every version in
    force from the hour shown to the next one the picker offers, "from …"
    when it starts after that hour, from `alerts.json` (48 h back, as NWS had
-   it by the build, `forecast.alerts`, each collection). The archive is
-   every alert the active listing returns for CAZ043 and PZZ750, each its
+   it by the build, `forecast.alerts`, each collection). On a phone and
+   the stack they fold under a triangle on the hour's line, before the
+   weekday (`#fc-alert-toggle`, `fcAlertsFolded`; owner's request,
+   2026-11-23): shown only while an alert is in force over the hour, shut
+   at start, kept open or shut from hour to hour, sliding out where the
+   lines sat by `slideFolds` (the Briefing's 240 ms). Its left edge is on
+   the lines' triangles and the weekday on their words, so the row takes
+   24 px more and the short weekday comes in at 372 px, not 348. The
+   tablet and the console keep the lines. The archive is
+   every alert the active listing returns for CAZ043 and PZZ750, and every
+   one NWS's recent listing (`/alerts?zone=…`, its last seven days, page by
+   page to `MAX_PAGES`) returns, each its
    own `/alerts/{id}` document byte for byte, written once by its id
-   (`data/alerts/YYYY/<oid>.json`); an alert issued and ended between
-   collections is a gap. api.weather.gov is denied from a session: built on
+   (`data/alerts/YYYY/<oid>.json`); one gone from the recent listing
+   before a collection saw it is a gap. The recent listing was added
+   2026-11-25 (owner's call): the upgrade that ended the 22 Nov Coastal
+   Flood Watch was never archived, so the Watch read in force beside the
+   Warning to its old end, 26 Nov 1 PM; an ending alert can come and go
+   from the active listing between collections. Never inferred from a
+   Warning of the same hazard: that is a guess, the recent listing is NWS's
+   own record. api.weather.gov is denied from a session: built on
    the API's documented shape, unverified against a live alert until the
    first one lands. Three blocks, apart by the cards' fold rule (owner's call,
    2026-10-23, replacing Origin's dot) — Swell, Tides, then Conditions (the
@@ -212,7 +246,31 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    set by `nearshore.carry`; owner's decision, BRIEFING §49), a row two
    buoy trains carried being divided first (below, "The leading wave
    train"); the peak-period rule is the fallback for a row with no such
-   credit, and None is a buoy train under the buoy's own floors. each its row's
+   credit, and None is a buoy train under the buoy's own floors.
+   **Since 2026-11-28 it is ONE LINE A SWELL, not a buoy train** (owner's
+   call, docs/handoff.md item 30; `briefing.same_swell`, `LINE_PERIOD_RATIO`
+   1.25, `LINE_HEADING_DEG` 45): a row is left unsaid only when a line
+   already said peaks within ×1.25 of its period AND is the same buoy train
+   or within 45° of its heading -- the buoy train keeping one swell through
+   two windows one line, the period parting two swells one buoy train's
+   credit holds. At 28 Nov 03Z (Forecast run of 27 Nov 15:33Z) Center's one
+   row peaked at 19.0 s but was credited to the 12.7 s buoy train, so one
+   line a buoy train said "W at 19.0 s" twice and never South's 12.7 s
+   swell; it now reads W at 19.0 s and W at 12.7 s, two lines (owner's
+   pick). A line's words are its row's peak, so what a line says is the
+   swell holding the row's peak bin. MEASURED first (`python -m
+   forecast.trainmatch --lines`, owner's condition; each headline scored
+   whole: a swell unsaid, said twice, or neither): in the known-answer
+   control (1,140 trials) right 61.9% -> 75.0%, a swell unsaid 37.5% ->
+   24.0%, said twice 1.1% -> 1.4%, one swell kept to one line 99.2% ->
+   98.3%; ×1.12 hid fewer (13.3%) but said a clean swell twice 7.5% of the
+   time, and keying rows by their peak bin's buoy train fixed 03Z's pattern
+   and nothing else (unsaid 37.2%: the hidden swells are ones the buoy
+   merged). Two swells 1-2 s apart still mostly go unsaid (52-65%). Over the
+   archive, against the buoy's own split, one buoy train takes two lines on
+   25.8% of hours (1.0% before), lines 1.65 -> 1.91 an hour: mostly one buoy
+   train at two breaks peaking 25-50% apart, one swell or two, which nothing
+   here can say. Each its row's
    OFFSHORE heading (the larger direction of a two-direction train, never
    its 5 m one) and period, and ITS OWN STATUS (owner's call, same day):
    its band at 46232 -- the bins it holds in the newest spectrum and the
@@ -407,3 +465,29 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    formula and each case) and `docs/briefing_sentences.md` (every distinct
    line once, for the owner to edit; edits are carried into the page by
    hand) by `forecast/briefingwording.py`, both pinned by a test.
+
+## The Swell block on the Swell card (phone)
+
+   **Since 2026-11-27 the Swell block is drawn on the LIVE Swell card on a
+   phone, as its headline, and not in the Briefing fold there** (owner's
+   design; app_surface.md "The Swell card's tabs box and tray"). Only where
+   it is drawn moved: `briefSwell` / `briefSwellRow` draw the same rows, the
+   line's changes still name swell changes, and the record and
+   docs/briefing_wording.md are unchanged. On a wide screen the block stayed
+   in the Briefing until 2026-11-28, when it moved to that card's head too
+   (app_surface.md "The swell headline and Offshore box on a wide screen");
+   the Briefing goes from the alerts to the tides on every layout.
+
+   **Since 2026-11-28 Tanner Bank's lines are not in that headline** but in
+   the card's Offshore box under its tabs (owner's design; app_surface.md
+   "The Offshore box"), in the card's own words: "NW at 14–17 s ·
+   building / → Point Loma South around 9:50 PM → beach 30–40 min later."
+   Drawn from the same rows: `briefSwell` keeps the Briefing's sentence for
+   the record, the line and the wide layouts, and carries its parts beside
+   it for the box.
+
+   The Forecast tab's Swell card has a headline of the same shape since the
+   same day, but NOT this block (app_surface.md "The Forecast tab's Swell
+   card"): built on the page from forecast.json at the picked hour, by the
+   same train rule, with no trend word and no 46047 or dark-buoy lines. It
+   is never issued or kept.

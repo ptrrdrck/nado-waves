@@ -167,7 +167,7 @@ class TestTheBreakCard:
         panel = SOURCE[SOURCE.index("function breakPanel"):]
         panel = panel[:panel.index("function depthLabel")]
         order = ("depthLabel(c)", "calculationTable(c)", 'id="calc-${c.id}"',
-                 "trainList(c.trains, {drawn, aged, headline: c.hsWindow})", "drawing || windowList(c.swellWindow)")
+                 "trainList(c.trains, {drawn, aged, headline: c.hsWindow,", "drawing || windowList(c.swellWindow)")
         at = [panel.index(mark) for mark in order]
         assert at == sorted(at)
         # The windows and the shares are in the drawing now (2026-09-26); the
@@ -256,7 +256,7 @@ class TestTheDrawingIsInteractive:
         wire = SOURCE[SOURCE.index("function wireDrawings"):]
         wire = wire[:wire.index("\n}\n")]
         assert 'e.target.closest(".train[data-train]")' in wire
-        assert "if (got) togglePick(got.svg, got.key);" in wire
+        assert "if (got) { togglePick(got.svg, got.key); originTap(got.row); }" in wire
         assert 'const got = e.pointerType === "mouse" && rowOf(e);' in wire
         show = SOURCE[SOURCE.index("function showPick"):]
         show = show[:show.index("\n}\n")]
@@ -1079,15 +1079,16 @@ class TestTheCalculationTable:
 
     def test_the_caret_folds_the_table_under_the_headline(self):
         """Owner's design, 2026-09-26: a caret at the right end of the
-        headline, up while closed and down while open, one state for every
-        break, kept across a refresh like the tab choices."""
+        headline, down while closed and up while open (the other way round
+        until the owner's call of 2026-11-28), one state for every break,
+        kept across a refresh like the tab choices."""
 
         toggle = SOURCE[SOURCE.index("function calcToggle"):]
         toggle = toggle[:toggle.index("\n}\n")]
         assert 'aria-controls="calc-${id}"' in toggle
         assert 'aria-expanded="${CALC_OPEN}"' in toggle
         assert "<path d=\"M3.5 10 8 5.5 12.5 10\"/>" in toggle     # drawn pointing up
-        assert '.calc-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}' in SOURCE
+        assert ':is(.calc-toggle,.tray-toggle):not([aria-expanded="true"]) svg{transform:rotate(-180deg)}' in SOURCE
         assert 'calc: "nado-waves.calc"' in SOURCE
         assert 'CALC_OPEN = recall(KEEP.calc) === "open";' in SOURCE
         assert ('if (e.target.closest("[data-calc-toggle]") || e.target.closest(".val-row"))'
@@ -1177,7 +1178,7 @@ class TestWaveTrainsOnScreen:
 
     def test_there_is_a_train_renderer_shared_by_both_chains(self):
         assert "function trainList" in SOURCE
-        assert "trainList(buoy.trains, {rose: roseFor, aged, headline: buoy.hs_m})" in SOURCE
+        assert "trainList(buoy.trains, {rose: roseFor, aged, headline: buoy.hs_m," in SOURCE
         assert "trainList(c.trains" in SOURCE
 
     def test_a_train_shows_height_period_and_heading(self):
@@ -1272,7 +1273,10 @@ console.log(["0", "1", "2"].map((n) => pickRows("G0.2", n)).join(" "), pickRows(
     def test_degrees_whenever_there_is_room_but_not_beside_a_tag_on_two(self):
         """Degrees on an untagged row and on a tagged one with one direction;
         a tagged row with two names them by point at most. The last form is
-        always one point, the larger direction's."""
+        always one point, the larger direction's -- on an untagged row with
+        one direction too since 2026-11-28 (owner's call: in "Both" the
+        height column takes an origin mark's lane, and at 320 px "SSW 204°"
+        ran up to 20 px past the list)."""
 
         node = shutil.which("node")
         if node is None:
@@ -1291,7 +1295,7 @@ console.log(["0", "1", "2"].map((n) => pickRows("G0.2", n)).join(" "), pickRows(
         assert out.stdout.splitlines() == [
             '["WSW 258° & S 180°","WSW & S","WSW"]',
             '["WSW & S","WSW"]',
-            '["SSW 202°"]',
+            '["SSW 202°","SSW"]',
             '["SSW 202°","SSW"]',
         ]
 
@@ -1310,8 +1314,8 @@ console.log(["0", "1", "2"].map((n) => pickRows("G0.2", n)).join(" "), pickRows(
 
         card = SOURCE[SOURCE.index("function breakPanel"):]
         card = card[:card.index("function buoyPanel")]
-        assert "trainList(c.trains, {drawn, aged, headline: c.hsWindow})" in card and "buoy.trains" not in card
-        assert card.index("in window") < card.index("trainList(c.trains, {drawn, aged, headline: c.hsWindow})")
+        assert "trainList(c.trains, {drawn, aged, headline: c.hsWindow," in card and "buoy.trains" not in card
+        assert card.index("in window") < card.index("trainList(c.trains, {drawn, aged, headline: c.hsWindow,")
 
     def test_the_swell_card_is_styled_like_wind_and_tide(self):
         """Same .cond card in the same strip, not a dashed aside."""
@@ -1442,7 +1446,11 @@ class TestTheBreaksAreTabsOfTheSwellCard:
         # In the card's title row, above the tabs and every pane (owner's
         # design, 2026-11-08), so it shows whichever tab is open.
         assert 'headRow(`<span class="lbl">${label}</span>`, due)' in card
-        assert card.index("headRow(") < card.index('class="subtabs"') < card.index('class="pane"')
+        card_ret = card[card.index('return `<div class="cond swell"'):]
+        assert card_ret.index("headRow(") < card_ret.index("${box}")
+        assert card.index('const strip = `<div class="subtabs"') < card.index('const panes = ')
+        assert "${strip}${panes}" in card
+        assert card.index("${strip}") < card.index('<div class="tab-tray" id="swell-tray"')
         panel = SOURCE[SOURCE.index("function buoyPanel"):]
         panel = panel[:panel.index("\n}\n")]
         assert 'class="src"' not in panel and "dueSpan" not in panel
@@ -2033,6 +2041,22 @@ class TestTheTideSaysWhichWayItIsGoing:
         assert "margin" not in rate and "vertical-align" not in rate
         assert '<span class="val${tide.height_m != null ? " tide-val" : ""}"' in SOURCE
 
+    def test_the_rate_is_the_heights_size_on_its_baseline(self):
+        """Owner's request, 2026-11-24: the rate's text the size of the
+        height beside it (19 px, metric 15 px), not 15 px. So the rate sets no
+        size of its own, nor does its metric, and inherits `.cond .val`'s;
+        its text is baseline-aligned (the arrowhead alone centred), which
+        measured 0 px off the height's line where the old `top:-1px` was
+        0.6 px off at equal sizes."""
+
+        css = SOURCE[:SOURCE.index("</style>")]
+        rate = css[css.index(".cond .val .rate{"):]
+        rate = rate[:rate.index("}")]
+        assert "font-size" not in rate and "top:" not in rate
+        assert "align-items:baseline" in rate
+        assert ".cond .val .rate .unit{" not in css
+        assert ".rate-arr{display:block;flex:none;align-self:center;" in css
+
     def test_a_far_off_turn_carries_its_weekday(self):
         """'at 11:42 AM' is not an answer six days out. Run in node against a
         fixed timezone, because same-local-day is the whole question and a
@@ -2415,8 +2439,8 @@ class TestTheWeekChart:
 
     def test_it_folds_out_from_its_own_line_with_the_calculations_caret(self):
         """Owner's design, 2026-09-27: a "Charts" line below the
-        drawing, with the calculation's caret -- up while closed, down while
-        open -- closed until opened, one state for every tab, kept across a
+        drawing, with the calculation's caret -- down while closed, up while
+        open since 2026-11-28 -- closed until opened, one state for every tab, kept across a
         refresh."""
 
         toggle = SOURCE[SOURCE.index("function chartToggle"):]
@@ -3599,41 +3623,44 @@ class TestTheWindRose:
         assert "[data-wind-for]" in select[:select.index("\n}\n")]
 
 
+def _lift(name: str) -> str:
+    """One of the page's functions or one-line consts, by name, for Node."""
+
+    for start, end in ((f"function {name}(", "\n}\n"), (f"const {name} = ", ";\n")):
+        if start in SOURCE:
+            a = SOURCE.index(start)
+            return SOURCE[a:SOURCE.index(end, a) + len(end)]
+    raise ValueError(name)
+
+
+def _node_run(script: str) -> str:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not available")
+    return subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout
+
+
 class TestOrigin:
     """Where the trains now arriving were born (owner's request, 2026-10-02;
     `forecast.origin`, BRIEFING §37). A measurement run backwards, on the
-    LIVE tab only, under the drawing, per train."""
+    LIVE tab only. Since 2026-11-28 (owner's request) a line under the train
+    it is matched to, never a fold of its own."""
 
-    def test_it_folds_out_right_above_the_charts(self):
-        """Owner's call, 2026-10-02: styled as the charts' fold, its own line
-        and caret, closed until opened, right above "Charts" and below the
-        provenance, one per swell tab."""
+    def test_it_sits_under_its_train_and_has_no_fold(self):
+        """Owner's request, 2026-11-28: no Origin line, count, rule or stored
+        open state on any tab, and no one block for the beach on a wide
+        screen. Each break's trains carry its origins, and 46232's on the
+        Buoys tab and the wide buoys card carry the buoy's."""
 
-        card = SOURCE[SOURCE.index("function swellCard"):SOURCE.index("function windAtBreaks")]
-        assert card.index("${srcLines(source)}") \
-            < card.index("originFold(tab.id, tab.origin") < card.index("seriesChart(tab.id")
-        assert "originBlock" not in SOURCE and "${originBlock" not in SOURCE
-        assert "<span>Origin${n ? ` <span class=\"count\"" in SOURCE and "data-origin-toggle" in SOURCE
-        assert "let ORIGIN_OPEN = false;" in SOURCE
-        assert 'ORIGIN_OPEN = recall(KEEP.originOpen) === "open";' in SOURCE
-
-    def test_its_title_counts_what_is_arriving_now(self):
-        """Owner's request, 2026-10-03: a count beside the title, in
-        parentheses and gone when nothing is arriving. It counts
-        what the fold lists as arriving now, named storms and Origin's own
-        readings; the last readable arrival is not now and is not counted."""
-
-        assert "return o.hurricanes.length + o.current.length;" in SOURCE
-        fold = SOURCE[SOURCE.index("function originFold"):SOURCE.index("function setOriginOpen")]
-        assert "(${n})</span>` : \"\"}" in fold and "o.last" not in fold
-        assert 'aria-label="Origin${n ? `, ${said}` : ""}"' in fold
-
-    def test_it_has_its_own_rule(self):
-        assert re.search(r"\.cond > \.origin-fold\{[^}]*border-top:1px solid var\(--line\)", SOURCE)
-
-    def test_the_whole_line_opens_it_and_a_tab_shows_its_own(self):
-        assert 'e.target.closest("[data-origin-head]")) setOriginOpen(!ORIGIN_OPEN)' in SOURCE
-        assert 'fold.getAttribute("data-origin-tab") !== id' in SOURCE
+        for gone in ("function originFold", "function beachOrigin", "ORIGIN_OPEN", "setOriginOpen",
+                     "data-origin-head", "data-origin-tab", "originOpen", "origin-fold"):
+            assert gone not in SOURCE, gone
+        panel = SOURCE[SOURCE.index("function breakPanel"):SOURCE.index("function depthLabel")]
+        assert "origins: rowOrigins(c.origin, c.trains), site: c.id})" in panel
+        assert "origins: rowOrigins(origin, buoy.trains), site: BUOY_TAB})" in SOURCE
+        assert '{pills: buoyPills ? due : "", origin}' in SOURCE
+        assert "buoyAged, {named: false, origin})" in SOURCE
+        assert 'origin: originFor("buoy")' in SOURCE
 
     def test_it_comes_from_the_observed_chain_only(self):
         now = SOURCE[SOURCE.index("function cardsForNow"):SOURCE.index("function pastNearshore")]
@@ -3642,9 +3669,132 @@ class TestOrigin:
         assert "origin" not in forecast
         assert "NOW && NOW.origin" in SOURCE and "DATA.origin" not in SOURCE
 
-    def test_the_buoy_tab_has_one_too(self):
-        assert 'origin: originFor("buoy")' in SOURCE
-        assert "after: others.map(contextBuoy).join(\"\"), chart, origin}" in SOURCE
+    def test_which_row_a_storm_and_a_reading_take(self):
+        """A storm's row is the one its own test passed (`stormtrack.
+        _from_storm`): its period from within SAME_SOURCE_DEG of NHC's
+        bearing, so of two rows sharing a period only the storm's (South,
+        6 Oct 12Z: 14.3 s from 257 and 173 degrees, Rachel at 167). Its band
+        cut into two rows is one origin on both. A reading takes the first
+        row of its period, as `origin.match` does. A row past the list's
+        limit is not on the card, and neither is its origin."""
+
+        script = ("const SAME_SOURCE_DEG = 45;\n"
+                  + "".join(_lift(n) for n in ("nearDeg", "stormPeriods", "trainHeads", "samePeriod",
+                                               "stormKind", "rowOrigins"))
+                  + "const hurricaneEntry = (h) => 'storm ' + h.name;\n"
+                  "const readingEntry = (a) => 'reading ' + a.first_utc;\n"
+                  "const trains = [{period_s: 14.3, from_deg: 257}, {period_s: 14.3, from_deg: 173},"
+                  " {period_s: 11.1, from_deg: 200}, {period_s: 9.9, lobes: [[300, 0.6], [180, 0.4]]},"
+                  " {period_s: 8.0, from_deg: 270}];\n"
+                  "const at = (p, deg, also) => ({train_period_s: p, bearing_deg: deg, strength: 'hurricane',"
+                  " also_periods_s: also});\n"
+                  "const o = {hurricanes: [{storm: 'EP18', name: 'Rachel', at: at(14.3, 167, [11.1])},"
+                  " {storm: 'EP19', name: 'Lobe', at: at(9.9, 200)},"
+                  " {storm: 'EP20', name: 'Far', at: at(8.0, 270)}],"
+                  " current: [{first_utc: 'A', train_period_s: 14.3}, {first_utc: 'B', train_period_s: 8.0}]};\n"
+                  "console.log(JSON.stringify(rowOrigins(o, trains).map((g) => [g.html, g.rows, g.kind])));\n")
+        got = json.loads(_node_run(script))
+        assert got == [["storm Rachel", [1, 2], "Hurricane"],
+                       ["storm Lobe", [3], "Hurricane"],
+                       ["reading A", [0], "reading"]]
+
+    def test_the_line_sits_under_its_row_or_its_bracket(self):
+        """A line goes under the block holding its last row -- the row, or
+        the bracket of the swell it is in -- and every row of that block
+        opens it: a tap on one row of a bracket picks the whole swell (owner's
+        call, 2026-11-28). Folded on every load; a row that picks nothing and
+        has an origin opens its own line. Marks and the dotted period only on
+        the rows an origin is matched to."""
+
+        script = ("let UNITS = 'imperial'; const ROSE_TRAIN = {}; const ORIGIN_LINES = new Set();\n"
+                  "const height = (m) => m + ' m'; const trainForms = (t) => ['W'];\n"
+                  "const roseTrainOK = () => false; const originMark = (g) => '<i>' + g.kind + '</i>';\n"
+                  + _lift("swellGroups") + _lift("trainList")
+                  + "const trains = [{hs_m: 1, period_s: 11.8, group: 0}, {hs_m: 0.9, period_s: 14.3, group: 0},"
+                  " {hs_m: 0.5, period_s: 20.0}];\n"
+                  "const origins = [{rows: [1], kind: 'reading', key: 'k1', html: '<p>sea</p>'},"
+                  " {rows: [2], kind: 'reading', key: 'k2', html: '<p>far</p>'}];\n"
+                  "const html = trainList(trains, {drawn: (i) => i < 2, origins, site: 'coronado_center'})"
+                  ".replace(/\\s+/g, ' ');\n"
+                  "ORIGIN_LINES.add('coronado_center|k2');\n"
+                  "const kept = trainList(trains, {drawn: (i) => i < 2, origins, site: 'coronado_center'});\n"
+                  "UNITS = 'both';\n"
+                  "const both = trainList(trains, {drawn: () => false, origins: [], site: 'x'});\n"
+                  "console.log(JSON.stringify([html, kept, both]));\n")
+        html, kept, both = json.loads(_node_run(script))
+        group_end = html.index("</div></div>", html.index('class="swell-group"'))
+        first = html.index('<div class="train-origin" id="origin-coronado_center-0"')
+        assert group_end < first < html.index('data-origin-row="2"')
+        assert 'data-origin-rows="0.1" hidden><p>sea</p></div>' in html
+        assert 'data-origin-rows="2" hidden><p>far</p></div>' in html
+        assert html.count("has-origin") == 2 and html.count("<i>reading</i>") == 2
+        assert '<span class="tp">14.3 s<span class="omark" aria-hidden="true"><i>reading</i></span></span>' in html
+        assert '<span class="tp">11.8 s</span>' in html
+        # The row that picks nothing opens its own line, and says so.
+        assert ('data-origin-row="2" tabindex="0" role="button" aria-expanded="false"'
+                ' aria-label="Show where this train came from" aria-controls="origin-coronado_center-1"') in html
+        assert 'aria-label="Show this swell\'s trains on the drawing and where it came from"' in html
+        # Kept open across a redraw, by site and origin.
+        assert 'data-origin-line="coronado_center|k2" data-origin-rows="2"><p>far</p>' in kept
+        assert '<div class="trains both">' in both
+
+    def test_a_tap_on_the_row_does_both(self):
+        """Owner's call, 2026-11-28: a tap picks the row's arrows (or its
+        period on the rose) as before and opens its line; a second tap undoes
+        both, and a pick moved elsewhere shuts it."""
+
+        wire = SOURCE[SOURCE.index("function wireDrawings"):]
+        wire = wire[:wire.index("\n}\n")]
+        assert "if (got) { togglePick(got.svg, got.key); originTap(got.row); }" in wire
+        assert "togglePick(got.svg, got.key);\n    originTap(got.row);" in wire
+        assert "if (row) { toggleRoseTrain(row); originTap(row); return; }" in SOURCE
+        assert "toggleRoseTrain(row);\n    originTap(row);" in SOURCE
+        assert "wireOriginRows();" in SOURCE and 'e.target.closest("[data-origin-row]")' in SOURCE
+        toggle = SOURCE[SOURCE.index("function togglePick"):]
+        assert 'syncOriginLines(svg.closest(".pane"));' in toggle[:toggle.index("\n}\n")]
+        tap = _lift("originTap")
+        assert 'if (mine) setOriginLine(line, row.getAttribute("aria-pressed") === "true");' in tap
+        assert "if (!picks) { if (mine) setOriginLine(line, line.hidden); continue; }" in tap
+        assert "slideFolds([line], open);" in _lift("setOriginLine")
+
+    def test_lines_are_shut_on_load_and_kept_across_a_redraw(self):
+        """The tray's rule: never remembered past the page, never stored."""
+
+        assert "const ORIGIN_LINES = new Set();" in SOURCE
+        assert "remember(" not in _lift("setOriginLine") and "recall(" not in _lift("trainList")
+
+    def test_a_row_with_one_is_marked_left_of_its_dotted_period(self):
+        """Owner's calls, 2026-11-28: a dotted underline on the period and
+        the kind's mark left of it, out of the flow so nothing on the row
+        moves, its ink centred on the row as the digits are (measured at 4x:
+        both on 10.5 of a 21 px row), the storm symbol and the ring drawn on
+        one 20-unit grid at one stroke so they read the same size."""
+
+        assert (".train.has-origin .tp{text-decoration:underline dotted;text-decoration-thickness:1px;\n"
+                "                      text-underline-offset:3px;position:relative}") in SOURCE
+        assert (".train .tp > .omark{position:absolute;right:calc(100% + 4px);top:calc(50% - 6.5px);"
+                in SOURCE)
+        assert ".train .omark svg{display:block;width:13px;height:13px;fill:none;stroke:currentColor;" in SOURCE
+        assert '<svg class="ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.75"/></svg>' in SOURCE
+        assert 'viewBox="0 0 20 20" role="img"' in _lift("stormSymbol")
+        assert ".train .omark .storm-sym .eye{fill:none}" in SOURCE
+        assert '.train .omark .storm-sym[data-kind="hurricane"] .eye{fill:currentColor}' in SOURCE
+        assert "<span class=\"tp\">${t.period_s.toFixed(1)} s${mark}</span>" in SOURCE
+
+    def test_in_both_units_the_height_column_takes_the_marks_lane(self):
+        """Owner's call, 2026-11-28: in "Both" a height fills 87-96 px of its
+        96 px column, so the column widens on every list there."""
+
+        assert ".trains.both .train .ht{min-width:110px}" in SOURCE
+        assert '`<div class="trains${UNITS === "both" ? " both" : ""}"${aged}>`' in SOURCE
+
+    def test_only_what_is_arriving_now(self):
+        """Owner's call, 2026-11-28: a last readable arrival has no train to
+        sit under; the Origins chart keeps the history."""
+
+        for gone in ("LAST_INTRO", "lastStormAt", "lastArrival", "namedHere", "no longer arriving",
+                     "No readable swell", "o.lookback"):
+            assert gone not in SOURCE, gone
 
     def test_distances_are_rounded_and_said_about(self):
         """Two buoys reading one storm differ by about a fifth: a distance
@@ -3654,78 +3804,45 @@ class TestOrigin:
         assert "const farAway = (km, step = 500) =>" in SOURCE
         assert "`about ${about(km * MI_PER_KM, step)} mi" in SOURCE
 
-    def test_the_empty_state_names_the_last_readable_arrival(self):
-        """In the same lines as any other origin (owner's design,
-        2026-10-04), on the train it was at its peak hour, and since
-        2026-10-12 (owner's request) opened by a line of its own, with no
-        tag beside the head and its lines at the tag's old size; since
-        2026-10-14 without the tab's name."""
+    def test_a_running_arrival_says_so(self):
+        assert "const hours = Math.max(1, Math.round(a.hours_read));" in SOURCE
+        assert "+ ` ${heldAt(a, o)} Arriving for ${hours} h so far.`," in SOURCE
 
-        assert ('const LAST_INTRO = "No readable swell arriving here now. '
-                'The last one was:";') in SOURCE
-        assert "intro: past ? LAST_INTRO : \"\"," in SOURCE
-        fold = _code(SOURCE[SOURCE.index("function originFor"):SOURCE.index("let ORIGIN_OPEN")])
-        assert '"last readable arrival"' not in fold and "tag:" not in fold
-        assert ".cond .origin.last > .turn{font-size:15px}" in SOURCE
-        assert ".cond .val .unit{font-size:15px}" in SOURCE
-        # A blank line between the opening line and the entry (2026-10-13).
-        assert ".cond .origin.last > .turn:first-child{margin-bottom:1.2em}" in SOURCE
-        assert "past ? `Arrived ${onDay(a.first_utc)}, no longer arriving.`" in SOURCE
-        assert "past ? (a.peak_period_s || a.lead_period_s) : a.train_period_s" in SOURCE
-        assert "No readable swell in the last ${o.lookback} days." in SOURCE
+    def test_every_origin_is_one_paragraph(self):
+        """Owner's call, 2026-11-28: one style, no head, no storm symbol (the
+        row's mark is it), and no "The {T} s train" (the row says the
+        period). Rendered per case by tests/test_originwording.py."""
 
-    def test_a_named_storm_carries_its_symbol(self):
-        """Owner's request, 2026-10-12: the storm's official symbol after its
-        name, the eye open for a tropical storm and filled for a hurricane,
-        in ink, as the rest of the card's drawings are. On the fold the name
-        alone links to NHC's page (owner's call, 2026-10-14); the Origins
-        chart's readout, which a finger scrubs, is never a link and carries
-        no symbol (owner's call, same day: outside the fold's styles it drew
-        page-wide, every part filled, so a tropical storm read as a
-        hurricane)."""
+        entry = _lift("originEntry")
+        assert entry.count('<span class="turn">') == 1 and 'class="val"' not in entry
+        assert "${what}. ${body}" in entry
+        for kind in ("hurricaneEntry", "readingEntry"):
+            body = _lift(kind)
+            assert "originEntry({" in body and "srcLines" not in body
+            assert "sentFrom({" in body and "trainAt(" not in body
+            assert "stormSymbol" not in body and "stormHead" not in body
+        assert "function stormHead" not in SOURCE and "const stormHead" not in SOURCE
+        assert ".cond .origin > .turn,.cond .phase-entry > .turn{font-size:15px}" in SOURCE
+
+    def test_the_storms_name_links_and_its_symbol_is_the_rows(self):
+        """The name alone links to NHC's page (owner's call, 2026-10-14);
+        the Origins chart's readout, which a finger scrubs, is never a link
+        and carries no symbol; the symbol is drawn on the row (2026-11-28)."""
 
         assert "const stormName = (name, at, link = false) => `${stormKind(at)} `" in SOURCE
         assert ('(link ? `<a href="${stormPageUrl(name, at.fix_utc)}" rel="noopener">${name}</a>`'
                 " : name);") in SOURCE
-        assert ("const stormHead = (name, at) => stormName(name, at, true)"
-                " + stormSymbol(stormKind(at));") in SOURCE
-        assert "head: stormHead(h.name, s)," in SOURCE
+        assert "what: stormName(h.name, s, true)," in SOURCE
         assert "value(stormName(n.name, n.at))" in SOURCE
         chart = SOURCE[SOURCE.index("function originsSpec("):]
         chart = chart[:chart.index("no readable arrival this hour")]
-        assert "stormHead" not in chart and "stormSymbol" not in chart
-        assert '.cond .origin .storm-sym[data-kind="hurricane"] .eye{fill:currentColor}' in SOURCE
-        assert ".cond .origin .storm-sym .eye{fill:var(--card)}" in SOURCE
-
-    def test_a_storms_arrival_is_its_trains(self):
-        """Owner's request, 2026-10-12: "Arrived" is the day the train shown
-        arrived, the first moment the storm was named at the tab with the fix
-        that sent it, never the storm's first train there."""
-
-        last = SOURCE[SOURCE.index("function lastStormAt"):SOURCE.index("const namedHere")]
-        assert "n.storm === last.storm && n.sites[site].fix_utc === sent" in last
-
-    def test_a_running_arrival_says_so(self):
-        assert "const hours = Math.max(1, Math.round(a.hours_read));" in SOURCE
-        assert ": `Arriving for ${hours} h so far.`)," in SOURCE
-
-    def test_every_origin_is_a_head_and_one_paragraph(self):
-        """What it is; then where and when, with its train, and how it is
-        known, run on (owner's rewrite, 2026-10-14)."""
-
-        entry = SOURCE[SOURCE.index("function originEntry"):SOURCE.index("function hurricaneEntry")]
-        # The past entry's opening line, then the head, then the paragraph.
-        assert entry.count('<span class="turn">') == 2 and entry.count('<span class="val">') == 1
-        assert '${intro ? `<span class="turn">${intro}</span>` : ""}' in entry
-        for kind in ("function hurricaneEntry", "function readingEntry"):
-            body = SOURCE[SOURCE.index(kind):].split("\n}\n")[0]
-            assert "originEntry({" in body and "srcLines" not in body
-            assert "trainAt(" in body
+        assert "stormSymbol" not in chart
+        assert ": stormSymbol(g.kind));" in _lift("originMark")
 
     def test_no_provenance_follows_the_entries(self):
         """Owner's call, 2026-10-14: storm matching is explained on docs.html."""
 
-        fold = SOURCE[SOURCE.index("function originFor"):SOURCE.index("let ORIGIN_OPEN")]
+        fold = SOURCE[SOURCE.index("function originFor"):SOURCE.index("// Which lines are open")]
         assert "originSources" not in SOURCE and "srcLines" not in fold
         assert "best track" not in _code(fold) and "Trains:" not in fold
 
@@ -3735,14 +3852,13 @@ class TestOrigin:
         storm, and since 2026-10-14 a sentence naming the buoy says which
         (BRIEFING §38). Rendered per case by tests/test_originwording.py."""
 
-        assert 'head: isPlaced(a) ? sea(a.region) : "Unplaced storm"' in SOURCE
+        assert 'what: isPlaced(a) ? sea(a.region) : "Unplaced storm",' in SOURCE
         assert "const isSplit = (a) => a.bearing_deg == null && (a.bearing_lobes || []).length > 0;" in SOURCE
         held = SOURCE[SOURCE.index("function heldAt"):].split("\n}\n")[0]
         assert "`${at} holds this train from ${bearingText(a.bearing_deg)}.`" in held
         assert "`${at} holds this train from ${andList(a.bearing_lobes.map(([d]) => bearingText(d)))}`" in held
         assert '+ ", so no place is given."' in held
         assert "`${by[0]} does not have`" in held and '" this train, so no place is given."' in held
-        assert "+ ` ${heldAt(a, o)} `" in SOURCE
 
     def test_buoys_are_named_as_ndbc_names_them(self):
         """"Tanner Bank (NDBC 46047)" and "Point Loma South (NDBC 46232)" --
@@ -3752,7 +3868,7 @@ class TestOrigin:
 
         assert "`${bareName(o.names[id])} (${feed})`" in SOURCE
         assert "const feed = `NDBC ${id}`;" in SOURCE and "o.cdips" not in SOURCE
-        fold = SOURCE[SOURCE.index("function originFor"):SOURCE.index("let ORIGIN_OPEN")]
+        fold = SOURCE[SOURCE.index("function originFor"):SOURCE.index("// Which lines are open")]
         assert "46047" not in _code(fold) and "46086" not in _code(fold) and "46232" not in _code(fold)
 
     def test_nothing_upstream_is_called_a_confirmation(self):
@@ -3761,7 +3877,7 @@ class TestOrigin:
         for page in (TEXT, INFO_TEXT):
             assert "confirmed in transit" not in page.lower()
         assert "witness" not in SOURCE[SOURCE.index("function originFor"):
-                                       SOURCE.index("function setOriginOpen")]
+                                       SOURCE.index("// Which lines are open")]
 
 
 def test_every_script_on_both_pages_parses(tmp_path):
@@ -3792,21 +3908,15 @@ class TestHurricane:
     takes the place of Origin's own reading of the same train."""
 
     def test_it_is_named_from_nhc_and_says_so(self):
-        entry = SOURCE[SOURCE.index("function hurricaneEntry"):SOURCE.index("function originBody")]
+        entry = SOURCE[SOURCE.index("function hurricaneEntry"):SOURCE.index("function readingEntry")]
         # Named for what it was when the fix that sent this train was made:
         # a hurricane, or since 2026-10-11 a tropical storm it weakened to.
-        assert "head: stormHead(h.name, s)," in entry
+        assert "what: stormName(h.name, s, true)," in entry
         assert ('const stormKind = (at) => (at && at.strength === "tropical storm" '
                 '? "Tropical Storm" : "Hurricane");') in SOURCE
-        own = SOURCE[SOURCE.index("function hurricaneEntry"):SOURCE.index("function readingEntry")]
-        # Opened as a tab's last readable arrival, and then with no counts
-        # line: "Arrived" ends line 2 (owner's request, 2026-10-12).
-        assert "intro: past ? LAST_INTRO : \"\"," in own
-        assert "+ (past ? ` Arrived ${onDay(h.since)}, no longer arriving.`" in own
-        assert ': hours.length ? ` Arriving for ${Math.max(...hours)} h so far.` : ""),' in own
+        assert '+ (hours.length ? ` Arriving for ${Math.max(...hours)} h so far.` : ""),' in entry
         # NHC's position, rounded to 100 where Origin's distances round to 500.
-        assert ("body: trainAt({period: s.train_period_s, also: s.also_periods_s || [],\n"
-                "                   sent: s.fix_utc, fitted: false, km: s.distance_km, step: 100})") in entry
+        assert "body: sentFrom({sent: s.fix_utc, fitted: false, km: s.distance_km, step: 100})" in entry
         # Its bearing, winds and pressure are the fix's that sent the train,
         # after the day it was sent (owner's rewrite, 2026-10-10), in a
         # sentence naming NHC (owner's calls, 2026-10-14).
@@ -3864,7 +3974,7 @@ class TestHurricane:
         assert "%" not in _code(entry) and "h.best" not in entry
 
     def test_the_match_is_never_called_a_probability_or_a_confidence(self):
-        entry = SOURCE[SOURCE.index("function hurricaneEntry"):SOURCE.index("function originBody")]
+        entry = SOURCE[SOURCE.index("function hurricaneEntry"):SOURCE.index("function readingEntry")]
         for word in ("probab", "confiden", "likel", "chance"):
             assert word not in _code(entry).lower()
 
@@ -3893,8 +4003,8 @@ class TestHurricane:
         assert f"const SAME_SOURCE_DEG = {SAME_SOURCE_DEG:g};" in SOURCE
 
     def test_it_comes_first(self):
-        body = SOURCE[SOURCE.index("function originBody"):SOURCE.index("let ORIGIN_OPEN")]
-        assert body.index("o.hurricanes.map((h) => hurricaneEntry(h, o))") < body.index("o.current.map(")
+        body = _lift("rowOrigins")
+        assert body.index("for (const h of o.hurricanes)") < body.index("for (const a of o.current)")
 
 
 class TestOriginsChart:
@@ -3945,16 +4055,16 @@ class TestOriginsChart:
         assert "Math.log10(km * MI_PER_KM)" in SOURCE
 
 
-def test_every_origin_names_its_train_distance_bearing_and_day_in_one_order():
-    """Owner's rewrite, 2026-10-10: "The 16.0 s train, sent about Sep 28
-    from about 700 mi (1,100 km) away" -- the day it was SENT, "about" when
-    fitted off the swell. Every direction is a sentence of its own since
-    2026-10-14: a reading's naming its buoy (`heldAt`), a named storm's
-    naming NHC."""
+def test_every_origin_names_its_day_and_distance_in_one_order():
+    """Owner's rewrite, 2026-10-10: "sent about Sep 28 from about 700 mi
+    (1,100 km) away" -- the day it was SENT, "about" when fitted off the
+    swell; since 2026-11-28 its own sentence, "Sent …", the row saying the
+    period. Every direction is a sentence of its own since 2026-10-14: a
+    reading's naming its buoy (`heldAt`), a named storm's naming NHC."""
 
-    at = SOURCE[SOURCE.index("const trainAt"):SOURCE.index("function heldAt")]
-    assert at.index("`&nbsp;s train${also.length ? \"s\" : \"\"}, sent ${fitted ? \"about \" : \"\"}${onDay(sent)}`") \
-        < at.index("` from ${farAway(km, step)} away.`;")
+    at = SOURCE[SOURCE.index("const sentFrom"):SOURCE.index("function heldAt")]
+    assert ("`Sent ${fitted ? \"about \" : \"\"}${onDay(sent)} from ${farAway(km, step)} away.`;"
+            in at)
     for gone in ("split", "bearing", "winds"):
         assert gone not in _code(at)
     reading = SOURCE[SOURCE.index("function readingEntry"):].split("\n}\n")[0]
@@ -4373,7 +4483,8 @@ class TestTheBriefing:
     def test_a_sparkline_never_draws_across_a_missing_hour(self):
         spark = self.BLOCK[self.BLOCK.index("function briefSpark"):]
         spark = spark[:spark.index("\n}\n")]
-        assert "{gapH = 1.5, log = false, dots = false} = {}" in spark      # an hour, unless a row says
+        assert ("{gapH = 1.5, log = false, dots = false, w = 64, h = 18, cls = \"\",\n"
+                "                                      start = null, dot = null} = {}") in spark      # an hour, unless a row says
         assert "if (i && p[0] - points[i - 1][0] > gapH * 3600) runs.push([]);" in spark
         bars = self.BLOCK[self.BLOCK.index("function briefBars"):]
         assert 'if (d[1] == null) return "";' in bars[:bars.index("\n}\n")]
@@ -4545,7 +4656,7 @@ class TestTheFoldsSlide:
         assert "run.anims.forEach((a) => a.reverse())" in self.HELPER
 
     def test_every_fold_goes_through_the_one_helper(self):
-        for name in ("setCalcOpen", "setChartOpen", "setCardChartOpen", "setOriginOpen",
+        for name in ("setCalcOpen", "setChartOpen", "setCardChartOpen", "setOriginLine",
                      "setPhaseOpen", "setBuoyOpen", "toggleAlert"):
             body = self.body(name)
             assert "slideFolds(" in body, name
@@ -4664,10 +4775,15 @@ class TestAStaleReadingGreys:
     def test_what_keeps_its_colours(self):
         """The calculation table, Origin, the provenance and the tide's
         predicted turn are never aged; on the drawing only the leading arrow
-        greys; on the rose never the rings or the compass points."""
-        for fn in ("calculationTable", "originFold", "feedPills", "turnLine"):
+        greys; on the rose never the rings or the compass points. An
+        origin's line sits in the train list since 2026-11-28, so it takes
+        its colours back there; its row and mark grey with the reading."""
+        for fn in ("calculationTable", "originEntry", "rowOrigins", "feedPills", "turnLine"):
             body = SOURCE[SOURCE.index(f"function {fn}("):]
             assert "aged" not in body[:body.index("\n}\n")], fn
+        assert ("#conditions [data-aged-at].aged .train-origin .turn,\n"
+                "#conditions [data-aged-at].aged .train-origin .turn *{color:var(--soft)}") in SOURCE
+        assert "#conditions [data-aged-at].aged .train-origin .turn a{color:var(--surf)}" in SOURCE
         css = [line for line in SOURCE.splitlines() if ".aged" in line and "{" in line]
         assert not any(".ring" in line or ".pt" in line for line in css)
         drawing = [line for line in css if ".aperture.aged" in line]
@@ -4739,29 +4855,30 @@ class TestTheWideLayouts:
         assert '<div class="pane">${headRow(buoyTitle(stationName), due)}' in wide
         assert "srcLines(source, due)" not in wide
 
-    def test_origin_is_each_arrival_once_with_the_breaks_it_reaches(self):
-        got = self._node(
-            "const SHORT = {coronado_north: 'North', coronado_center: 'Center', coronado_south: 'South'};\n"
-            "let ORIGIN_OPEN = true;\n"
-            + SOURCE[SOURCE.index("const andList = "):SOURCE.index(";\n", SOURCE.index("const andList = ")) + 2]
-            + "const originEntries = (o) => o.entries;\n"
-            "const originCount = (o) => o.now;\n"
-            + self.fn("beachOrigin")
-            + "const b = [{id: 'coronado_north', origin: {entries: ['<p>Rachel</p>', '<p>Sea</p>'], now: 2}},"
-            " {id: 'coronado_center', origin: {entries: ['<p>Rachel</p>'], now: 1}},"
-            " {id: 'coronado_south', origin: {entries: ['<p>Rachel 12 s</p>'], now: 1}}];\n"
-            "console.log(beachOrigin(b).replace(/\\s+/g, ' '));\n"
-            "console.log(JSON.stringify(beachOrigin([{id: 'coronado_north', origin: null}])));\n")
-        html, empty = got.splitlines()
-        # An identical entry once, under every break that shows it; an entry
-        # that reads differently is its own, never reworded.
-        assert '<span class="sublbl">North and Center</span><p>Rachel</p>' in html
-        assert '<span class="sublbl">North</span><p>Sea</p>' in html
-        assert '<span class="sublbl">South</span><p>Rachel 12 s</p>' in html
-        assert html.count("<p>Rachel</p>") == 1
-        assert 'data-origin-count title="3 origins arriving now">(3)' in html
-        assert 'aria-controls="origin-fold-beach"' in html
-        assert empty == '""'
+    def test_the_wide_card_carries_the_headline_and_the_offshore_box(self):
+        """Item 29 (owner's picks from a mock, 2026-11-28): the headline above
+        the break columns and the Offshore box under them, each one column
+        wide; no tabs, tray or caret."""
+        card = self.fn("swellCard")
+        assert "origin, buoyRose, buoyAged, lead, headline, below});" in card
+        wide = self.fn("swellWide")
+        swell = wide[wide.index("const swell = `"):wide.index("const anchor = ")]
+        assert (swell.index("headRow(") < swell.index("${headline}")
+                < swell.index('<div class="break-cols" data-align>') < swell.index("${below}"))
+        assert "tray" not in wide and "tabbox" not in wide
+        assert ".main-col .swell-brief,.main-col .offbox{width:calc((100% - 56px) / 3)}" in SOURCE
+        # The width is the columns' with their two gaps taken out.
+        assert "column-gap:28px" in SOURCE[SOURCE.index(".break-cols{"):][:120]
+
+    def test_origin_is_on_each_columns_trains(self):
+        """Since 2026-11-28 (owner's request) no one block for the beach: each
+        column's trains carry their break's origins, as on the phone's tabs,
+        and 46232's on the buoys card carry the buoy's."""
+
+        wide = SOURCE[SOURCE.index("function swellWide("):SOURCE.index("// THE WEEK STRIP")]
+        assert "breakPanel(c)" in wide and "beachOrigin" not in SOURCE
+        assert "buoyAged, {named: false, origin})" in wide
+        assert "originFold" not in wide
 
     def test_the_wind_card_names_each_breaks_verdict(self):
         """Still one verdict per break, against its own normal: on a wide
@@ -5113,20 +5230,25 @@ class TestTheTitleRowPills:
     def test_a_tap_changes_the_text_and_nothing_else(self):
         rule = SOURCE[SOURCE.index("button.chead-pills{"):]
         rule = rule[:rule.index("}\n")]
-        assert "-webkit-tap-highlight-color:transparent" in rule
+        # No tap flash: the page's one rule since 2026-11-27 (owner's call).
+        assert "\nhtml{-webkit-tap-highlight-color:transparent}\n" in SOURCE
+        assert SOURCE.count("-webkit-tap-highlight-color") == 1
         assert "background:none" in rule and "user-select:none" in rule
         assert "button.chead-pills:focus{outline:none}" in SOURCE
         assert "button.chead-pills:active" not in SOURCE and ".chead-pills:hover" not in SOURCE
 
-    def test_live_taps_last_five_seconds_and_forecast_taps_stay(self):
+    def test_a_tap_lasts_five_seconds_on_both_tabs(self):
+        # Forecast's tap stayed until the next from 2026-11-08; since
+        # 2026-11-22 it switches back as LIVE's does (owner's request).
         assert "const HEAD_TAP_MS = 5000;" in SOURCE
         tap = self.fn("tapHead")
         assert "HEAD_ALT[key] = (HEAD_ALT[key] || 0) > Date.now() ? 0 : Date.now() + HEAD_TAP_MS;" in tap
-        assert "else HEAD_ALT[key] = !HEAD_ALT[key];" in tap
+        assert "!HEAD_ALT[key]" not in tap and "live" not in tap
         tick = self.fn("tickHeads")
         # The age at rest even overdue (owner's call, 2026-11-12): the red
         # count is a tap away, and the red dot says overdue.
-        assert "const showB = alt;" in tick
+        assert "const showB = (HEAD_ALT[key] || 0) > now;" in tick
+        assert "data-head-live" not in tick
         assert ".due.over" not in tick
         assert "tickHeads();" in self.fn("tickDue")
 
@@ -5137,6 +5259,19 @@ class TestTheTitleRowPills:
         rule = SOURCE.split(".chead > .buoy-name{", 1)[1].split("}", 1)[0]
         for part in ("min-width:0", "overflow:hidden", "text-overflow:ellipsis", "white-space:nowrap"):
             assert part in rule
+
+    def test_a_forecast_title_gives_way_to_its_tapped_pill(self):
+        # Owner's request, 2026-11-22: "At the buoy" wrapped its pills under
+        # it on a tap. A Forecast title ellipsises as a buoy's name does.
+        row = ".chead:has(> button.chead-pills:not([data-head-live]))"
+        assert row + "{flex-wrap:nowrap}" in SOURCE
+        rule = SOURCE.split(row + " > :is(.lbl,.sublbl){", 1)[1].split("}", 1)[0]
+        for part in ("flex:0 1 auto", "min-width:0", "overflow:hidden", "text-overflow:ellipsis",
+                     "white-space:nowrap"):
+            assert part in rule
+        # Only Forecast's switching pills lack the LIVE marker.
+        assert "{key: label, live: true}" in self.fn("feedPills")
+        assert "live" not in self.fn("modelPills")
 
     def test_the_dot_keeps_its_size_inside_a_ring_with_a_hairline(self):
         """7 px dot (r 3.5), a 1 px gap, then 1.5 px of ring centred at
@@ -5234,8 +5369,10 @@ class TestBuoyNamesAndTheOverdueDot:
         # context buoys' (owner's request, 2026-11-11); the card's title row
         # leaves them out there.
         assert 'const head = named ? headRow(buoyTitle(station && station.name), pills) : "";' in panel
-        assert '{pills: buoyPills ? due : ""}' in SOURCE and "buoyPills: true," in SOURCE
-        assert '.cond.swell[data-buoy-pills][data-tab="buoy"] > .chead > :not(.lbl){display:none}' in SOURCE
+        assert '{pills: buoyPills ? due : "", origin}' in SOURCE and "buoyPills: true," in SOURCE
+        # Since 2026-11-27 on the LIVE phone card only once its tray is open.
+        assert ('.cond.swell[data-buoy-pills][data-tab="buoy"][data-tray-open] > .chead > :not(.lbl){display:none}'
+                in SOURCE)
         assert "return head + buoyReading(" in panel
         # The context buoys: across from their own pills.
         assert "headRow(buoyTitle(b.station_name), feed)" in self.fn("contextBuoy")
@@ -5274,3 +5411,485 @@ class TestTheReaderKeepsTheirPlace:
         body = SOURCE[SOURCE.index("function holdPlace() {"):]
         body = body[:body.index("\n}\n")]
         assert "Math.abs(scrollY - expect) > 1) return false" in body
+
+
+class TestTheSwellCardsTabsBoxAndTray:
+    """The swell card's redesign on the LIVE tab's phone layout (owner's
+    design, 2026-11-27): the Briefing's swell block is the card's headline,
+    each tab carries its own height, and the panes fold into a tray under the
+    tabs, closed until opened."""
+
+    @staticmethod
+    def fn(name: str) -> str:
+        start = SOURCE.index(f"function {name}(")
+        return SOURCE[start:SOURCE.index("\n}\n", start) + 2]
+
+    def _node(self, script: str) -> str:
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("node is not available")
+        return subprocess.run([node, "-e", script], capture_output=True, text=True,
+                              check=True).stdout.strip()
+
+    def test_the_briefings_swell_block_is_the_cards_on_every_layout(self):
+        fold = self.fn("briefingFold")
+        # The phone since 2026-11-27, the wide layouts since 2026-11-28
+        # (owner's call, item 29): the Briefing goes from the alerts to the
+        # tides wherever it is drawn.
+        assert "parts.swell" not in fold and "briefSwellRow" not in fold
+        brief = self.fn("swellBrief")
+        # The same block, the same rows: the words and numbers are the
+        # Briefing's own, never a second rendering of them.
+        assert "briefingParts(B)" in brief
+        assert "rows.map(briefSwellRow)" in brief
+        # Tanner Bank's lines are the Offshore box's (owner's design, 2026-11-28).
+        assert 'parts.swell.filter((r) => r.kind !== "off").map((r) =>' in brief
+        assert 'class="brief-block brief-swell swell-brief"' in brief
+
+    def _offshore(self, rows):
+        start = SOURCE.index("const TAB_KERN = ")
+        letters = SOURCE[start:SOURCE.index('}).join("");', SOURCE.index("const tabLetters = ")) + 12]
+        js = (letters + "\nconst briefNum = (s) => `<b>${s}</b>`;\n"
+              "const briefSignal = (d) => `<svg class='brief-signal' data-from='${d}'></svg>`;\n"
+              f"const briefingParts = () => ({{swell: {json.dumps(rows)}}});\n"
+              + self.fn("offshoreBox")
+              + "\nprocess.stdout.write(offshoreBox({}));")
+        return self._node(js)
+
+    OFF_ROW = {"kind": "off", "from": 305, "point": "NW", "band": "14\u201317\u00a0s", "trend": "building",
+               "buoy": "Point Loma South", "due": "9:50\u00a0PM", "legs": "30\u201340", "body": "the Briefing's"}
+
+    def test_tanner_banks_lines_leave_the_headline_for_the_offshore_box(self):
+        # Owner's design, 2026-11-28: under the tabs box, above Charts, on
+        # LIVE (Forecast's headline has none), the Briefing's sentence
+        # unchanged for its record.
+        calls = [m.group(0) for m in re.finditer(r"swellCard\(\{[\s\S]*?\}\)\)", SOURCE)]
+        live = [c for c in calls if "swellBrief(BRIEFING)" in c][0]
+        assert "below: offshoreBox(BRIEFING)" in live
+        assert sum("below:" in c for c in calls) == 1
+        card = self.fn("swellCard")
+        ret = card[card.index('return `<div class="cond swell"'):]
+        assert ret.index("${box}") < ret.index("${below}") < ret.index("seriesChart(")
+        swell = self.fn("briefSwell")
+        assert "due at ${briefBuoy(B, B.station || \"46232\")} around ${briefAt(c.due_buoy_utc, B)}" in swell
+        assert "point: BRIEF_SECTOR[c.sector] || c.sector" in swell
+        # No swell on its way, no box.
+        assert self._offshore([{"kind": "beach"}]) == ""
+
+    def test_the_offshore_box_says_each_swell_in_two_lines_under_one_title(self):
+        html = self._offshore([{"kind": "beach"}, self.OFF_ROW, {**self.OFF_ROW, "point": "W", "trend": ""}])
+        assert html.count('class="offbox-title"') == 1
+        assert html.count('class="off-swell"') == 2
+        # The Briefing's signal mark beside each, turned by its swell (owner's
+        # pick from the mock, 2026-11-28).
+        assert html.count("<svg class='brief-signal' data-from='305'></svg>") == 2
+        assert "OFF_SIGNAL" not in SOURCE
+        text = re.sub(r"<[^>]+>", "", html)
+        assert text.startswith("Offshore")
+        # A train's line: point and band in ink, the trend after a dot.
+        assert "<b>NW</b> at <b>14\u201317\u00a0s</b><span class=\"brief-sep\">\u00b7</span>building" in html
+        # The trendless one drops its dot with its word.
+        assert "<b>W</b> at <b>14\u201317\u00a0s</b></div>" in html
+        # Then when it is due, each arrow's words wrapping as one.
+        assert ('<span class="off-leg">\u2192 Point Loma South around 9:50\u00a0PM</span> '
+                '<span class="off-leg">\u2192 beach 30\u201340 min later.</span>') in html
+        # With no rays' legs, the buoy's time ends the line.
+        html = self._offshore([{**self.OFF_ROW, "legs": ""}])
+        assert '<span class="off-leg">\u2192 Point Loma South around 9:50\u00a0PM.</span></div>' in html
+        assert "beach" not in html
+
+    def test_the_offshore_box_is_the_tabs_boxs_kind(self):
+        assert (".offbox{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;\n"
+                "        background:var(--paper);padding:9px 11px 6.5px;margin:2.5px 0 7.5px;") in SOURCE
+        assert 'font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;' in (
+            SOURCE[SOURCE.index(".offbox-title{"):][:200])
+        assert ".off-leg{display:inline-block}" in SOURCE
+        assert ".off-swell + .off-swell{margin-top:1px}" in SOURCE
+        assert ".off-swell{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;" in SOURCE
+
+    def test_both_cards_get_a_headline_and_the_tray(self):
+        # The Forecast card since 2026-11-27 too (owner's design, item 28):
+        # its own headline from the model, never the Briefing's.
+        calls = [SOURCE[i:SOURCE.index("}));", i)] for i in
+                 [m.start() for m in re.finditer(r"rows\.push\(swellCard\(\{", SOURCE)]]
+        assert len(calls) == 2
+        live, forecast = calls
+        assert "headline: swellBrief(BRIEFING)" in live and "tray: true" in live
+        assert "headline: fcSwellBrief(step, cards)" in forecast and "tray: true" in forecast
+        card = self.fn("swellCard")
+        # The headline between the title row and the tabs box.
+        ret = card[card.index('return `<div class="cond swell"'):]
+        assert ret.index("headRow(") < ret.index("${headline}") < ret.index("${box}")
+        # Without a tray, the card is as it was: tabs, panes, the source
+        # lines, the after-blocks.
+        assert "!tray ? `${strip}${panes}${srcLines(source)}${after}`" in card
+
+    def test_the_tray_holds_the_panes_and_starts_closed(self):
+        card = self.fn("swellCard")
+        assert '<div class="tab-tray" id="swell-tray"${TRAY_OPEN ? "" : " hidden"}>${panes}${after}</div>' in card
+        assert 'aria-controls="swell-tray"' in card and 'aria-expanded="${TRAY_OPEN}"' in card
+        # Shut on every load; kept across a redraw by the variable alone.
+        assert "\nlet TRAY_OPEN = false;\n" in SOURCE
+        assert "TRAY_OPEN" not in SOURCE[SOURCE.index("function remember("):][:400]
+        toggle = self.fn("setTrayOpen")
+        assert "slideFolds([tray], open" in toggle
+
+    def test_the_caret_or_the_picked_tab_opens_it(self):
+        wire = self.fn("wireSwellTabs")
+        assert ('if (btn && tabId === SWELL_TAB && btn.closest("[data-tabbox]")) setTrayOpen(!TRAY_OPEN);'
+                in wire)
+        assert 'const caret = e.target.closest("[data-tray-toggle]");' in wire
+        assert "if (caret) setTrayOpen(!TRAY_OPEN, caret);" in wire
+
+    def test_the_caret_is_the_boxs_foot_under_the_open_tray(self):
+        # Under the panes, not between them and the tabs (owner's call,
+        # 2026-11-28), so the tray shuts from its foot as well as its tab.
+        card = self.fn("swellCard")
+        box = card[card.index('<div class="tabbox" data-tabbox>'):]
+        box = box[:box.index("</div>${srcLines(source)}`")]
+        assert box.index("${strip}") < box.index('<div class="tab-tray" id="swell-tray"') < box.index(
+            '<button type="button" class="tray-toggle"')
+        # Opaque and above the tray, which keeps its top padding under a
+        # negative margin as it shuts; the map's controls under it.
+        assert ("position:relative;z-index:1;display:grid;place-items:center;width:100%;height:28.8px;"
+                in SOURCE)
+        assert ".tab-tray{isolation:isolate}" in SOURCE
+
+    def test_the_tray_keeps_its_top_edge_when_shut(self):
+        # A hairline across the caret's top open or shut (owner's call,
+        # 2026-11-28): under the tabs with the tray shut, the tray's foot with
+        # it open. Drawn, not a border, so it never moves the caret.
+        assert ('.tray-toggle::before{content:"";position:absolute;top:0;left:0;right:0;'
+                'border-top:1px solid var(--line)}') in SOURCE
+        assert ".tab-tray:not([hidden]) + .tray-toggle" not in SOURCE
+
+    def test_the_caret_sits_midway_between_its_hairline_and_the_boxs_edge(self):
+        # 10.25 px of paper each side of its ink at 390: measured 10.5 / 10.0
+        # open and shut, pixel-snapped at 2x. Its ink on the same rows either
+        # way, so one padding; one height in every unit mode, so nothing
+        # jumps as the tray starts to move.
+        assert "padding:4px 0 2.8px;border:0;background:var(--paper);" in SOURCE
+        assert ".tabbox:has(.tab-m) .tray-toggle" not in SOURCE
+        assert '.tray-toggle[aria-expanded="true"]{' not in SOURCE
+
+    def test_the_pages_carets_point_down_shut_and_up_open(self):
+        # Every fold's and the tray's (owner's call, 2026-11-28; up while
+        # closed before). Drawn up, turned about the middle of its ink, so it
+        # sits on the rows a closed caret's ink did; clockwise as it opens.
+        card = self.fn("swellCard")
+        assert '<path d="M3.5 10 8 5.5 12.5 10"/></svg></button>' in card
+        assert ':is(.calc-toggle,.tray-toggle):not([aria-expanded="true"]) svg{transform:rotate(-180deg)}' in SOURCE
+        assert 'svg{transform:rotate(180deg)}' not in SOURCE.replace(".links .theme svg{transform:rotate(180deg)}", "")
+        for cls in (".calc-toggle", ".tray-toggle"):
+            rule = SOURCE[SOURCE.index(cls + " svg{"):]
+            assert "transform-origin:8px 7.75px;" in rule[:rule.index("}")]
+        # Every fold's caret is a calc-toggle or the tray's, and says its state.
+        assert SOURCE.count('<path d="M3.5 10 8 5.5 12.5 10"/>') == (
+            SOURCE.count('class="calc-toggle"') + SOURCE.count('class="tray-toggle"'))
+
+    def test_shut_from_its_caret_out_of_the_tabs_sight_the_caret_stays_put(self):
+        toggle = self.fn("setTrayOpen")
+        assert "function setTrayOpen(open, caret)" in toggle
+        # Only shutting, only from the caret, only with the tabs scrolled
+        # above the screen's top.
+        assert ("const keep = caret && !open && strip && strip.getBoundingClientRect().top < 0;"
+                in toggle)
+        # Whatever the caret moved, put back each frame while the tray slides;
+        # a newer tap lets go.
+        assert "if (pin !== TRAY_PIN) return;" in toggle
+        assert "const d = caret.getBoundingClientRect().top - y0;" in toggle
+        assert "window.scrollBy(0, d)" in toggle
+        assert "if (FOLD_MOVES.has(tray)) requestAnimationFrame(hold);" in toggle
+        assert toggle.index("const y0 = ") < toggle.index("slideFolds(") < toggle.index("hold();")
+
+    def test_each_tab_carries_its_height(self):
+        card = self.fn("swellCard")
+        assert "h: tray ? tabHeight(c.hsWindow, c.aged)" in card
+        # The Buoys tab: 46232's combined height, the anchor every break's
+        # numbers are read from.
+        assert "h: tray ? tabHeight(buoy && buoy.hs_m, buoyAged)" in card
+        js = (UNITS_JS + "const FT_PER_M = 3.28084;\n" + self.fn("tabHeight")
+              + "\nconst out = [tabHeight(1.958), tabHeight(null, ' data-aged-at=\"x\"')];"
+              + "\nUNITS = 'imperial'; out.push(tabHeight(1.958));"
+              + "\nUNITS = 'metric'; out.push(tabHeight(1.958));"
+              + "\nconsole.log(JSON.stringify(out));")
+        both, gap, imperial, metric = json.loads(self._node(js))
+        # Feet to the tenth, as the headline; metric on a line of its own.
+        assert both == '<span class="tab-h">6.4 ft<span class="tab-m unit">(1.96 m)</span></span>'
+        assert gap == '<span class="tab-h" data-aged-at="x">—</span>'
+        assert imperial == '<span class="tab-h">6.4 ft</span>'
+        assert metric == '<span class="tab-h">1.96 m</span>'
+
+    def test_the_map_is_the_trays_width_and_its_caption_the_foot(self):
+        css = SOURCE[SOURCE.index("/* THE SWELL CARD'S TABS BOX AND ITS TRAY"):]
+        css = css[:css.index(".swell-brief{")]
+        assert ".tab-tray .sm-face{margin:0 -11px}" in css
+        assert ".tab-tray{display:flex;flex-direction:column;background:var(--card);" in css
+        assert "padding:12.9px 11px 0}" in css
+        assert ".tab-tray .sm-face:last-child{margin-bottom:0}" in css
+        assert ".tab-tray .rose.sea{margin-left:-11px;margin-right:-11px}" in css
+        # The buoys' station blocks too (owner's call, 2026-11-27).
+        assert ".tab-tray .buoy-info{margin-left:-11px;margin-right:-11px;" in SOURCE
+
+    def test_each_buoys_rose_and_station_block_are_one_plate(self):
+        # No card between them, a hairline on the words' 11 px, spaced as
+        # the Origin / Charts rule paints (17.3 / 16.2 px at 390; measured
+        # 17.2 / 15.8), and the last buoy's block, open, the box's foot
+        # (owner's calls, 2026-11-27).
+        assert ".tab-tray .rose.sea:has(+ .buoy-info){margin-bottom:-11px}" in SOURCE
+        assert ".tab-tray .rose.sea:has(+ .buoy-info) .rose-tray{border-bottom:0;padding-bottom:11.5px}" in SOURCE
+        assert "border-top:0;padding-top:12.5px}" in SOURCE
+        assert "left:11px;right:11px;\n" in SOURCE
+        assert ("border-top:1px solid var(--line)}" in
+                SOURCE[SOURCE.index(".tab-tray .rose.sea + .buoy-info::before{"):][:200])
+        # The tray's last buoy's plate, open, is the box's foot: Tanner Bank
+        # on LIVE, 46232 on Forecast (owner's report, 2026-11-28).
+        assert (".tab-tray > :is(.pane.after, #swell-pane-buoy:last-child) > .buoy-fold:last-child"
+                ":has(> .buoy-info:last-child){margin-bottom:-12px}") in SOURCE
+        assert (".tab-tray > :is(.pane.after, #swell-pane-buoy:last-child) > .buoy-fold:last-child"
+                " > .buoy-info:last-child{border-bottom:0}") in SOURCE
+
+    def test_the_ranges_sparkline_is_112_by_28_where_it_fits(self):
+        # Owner's pick, 2026-11-27: drawn at that size (its line and dot as
+        # thick as the Briefing's), the Briefing's 64 x 18 beside it for a
+        # phone under 361 px or a range that would wrap beside it.
+        brief = self.fn("swellBrief")
+        assert 'briefSpark(s.spark, s.window_h || 24, {w: 112, h: 28, cls: "big"}) + r.spark' in brief
+        fit = self.fn("fitSwellSpark")
+        assert 'window.matchMedia("(max-width: 360px)")' in fit
+        assert "big.offsetHeight > 1.5 * parseFloat(getComputedStyle(big).lineHeight)" in fit
+        assert ".swell-brief .brief-spark.big{width:112px;height:28px}" in SOURCE
+        assert ("new MutationObserver(() => fitSwellSpark())\n"
+                '    .observe(document.getElementById("conditions"), {childList: true, subtree: true});') in SOURCE
+        js = (self.fn("briefSpark") + "\nconst pts = [[0, 1.0], [1800, 1.4], [3600, 1.2]];"
+              + "\nconsole.log(JSON.stringify([briefSpark(pts, 1), briefSpark(pts, 1, {w: 112, h: 28, cls: 'big'})]));")
+        small, big = json.loads(self._node(js))
+        assert small.startswith('<svg class="brief-spark" viewBox="0 0 64 18"')
+        assert big.startswith('<svg class="brief-spark big" viewBox="0 0 112 28"')
+        # The newest reading at the right end, 3 units in, as the small one.
+        assert 'cx="109.0"' in big and 'cx="61.0"' in small
+
+    def test_a_sparkline_can_start_at_an_hour_and_dot_it(self):
+        # The Forecast headline's: the 24 h from the picked hour, its dot on
+        # that hour; readings outside the window are not drawn.
+        js = (self.fn("briefSpark") + "\nconst pts = [[-3600, 9], [0, 1.0], [1800, 1.4], [3600, 1.2], [7200, 9]];"
+              + "\nconsole.log(briefSpark(pts, 1, {start: 0, dot: 1800}));")
+        svg = self._node(js)
+        # Two circles would mean the newest's dot as well; the window's ends
+        # are 0 and 1 h, so the dot at half an hour sits halfway across.
+        assert svg.count("<circle") == 1 and 'cx="31.0"' in svg
+        assert svg.count(",") == 3                     # three readings, one polyline
+
+    FC_CARDS = [
+        # 28 Nov 03Z on the run of 27 Nov 15:33Z: Center's one row, peaking
+        # at 19.0 s, credited to the 12.7 s buoy train (0); South's 19.0 s
+        # row to the 19.0 s one (1). One line a buoy train read "W at 19.0 s"
+        # twice; one line a swell reads W at 19.0 s and W at 12.7 s.
+        {"id": "coronado_north", "hsWindow": 0.658, "trains": [
+            {"hs_m": 0.452, "period_s": 11.9, "from_deg": 215, "swell": 0},
+            {"hs_m": 0.358, "period_s": 19.0, "from_deg": 268, "swell": 1}]},
+        {"id": "coronado_center", "hsWindow": 0.913, "trains": [
+            {"hs_m": 0.912, "period_s": 19.0, "from_deg": 271, "swell": 0}]},
+        {"id": "coronado_south", "hsWindow": 1.055, "trains": [
+            {"hs_m": 0.772, "period_s": 12.7, "from_deg": 276, "swell": 0},
+            {"hs_m": 0.72, "period_s": 19.0, "from_deg": 276, "swell": 1},
+            {"hs_m": 0.9, "period_s": 3.1, "from_deg": 270, "local": True}]},
+    ]
+
+    def _fc(self, cards, setup=""):
+        js = (UNITS_JS + "const FT_PER_M = 3.28084;\n" + SOURCE[SOURCE.index("const feetRange = "):SOURCE.index("\nconst speed = ")] + "\n"
+              + self.fn("point") + self.fn("briefSpark") + self.fn("briefSwellRow")
+              + "const briefNum = (s) => `<b>${s}</b>`;\n"
+              + "const briefWindow = (h) => (h >= 48 ? `${Math.round(h / 24)} d` : `${h} h`);\n"
+              + 'const ORDER = ["coronado_north", "coronado_center", "coronado_south"];\n'
+              + "const FC_SPARK_H = 24;\nconst fcBeachSpark = () => [[0, 0.5], [10800, 1.1], [21600, 0.8]];\n"
+              + SOURCE[SOURCE.index("const fcHeading = "):SOURCE.index("\nfunction fcSwellTrains(")] + "\n"
+              + self.fn("fcSwellTrains") + self.fn("fcSwellBrief") + setup
+              + f"\nconsole.log(JSON.stringify(fcSwellBrief({{valid_utc: '1970-01-01T00:00:00Z'}}, {json.dumps(cards)})));")
+        return json.loads(self._node(js))
+
+    def test_the_forecast_headline_is_the_model_alone(self):
+        # The Forecast chain never borrows a measurement (CLAUDE.md, App):
+        # nothing from now.json, the Briefing or the other buoys.
+        for name in ("fcSwellBrief", "fcSwellTrains", "fcBeachSpark"):
+            body = self.fn(name)
+            for live in ("BRIEFING", "NOW", "BUOYS", "measured", "coming", "dark"):
+                assert live not in body, (name, live)
+        assert "cardsForForecast(st)" in self.fn("fcBeachSpark")
+
+    def test_the_forecast_headline_is_one_line_a_swell(self):
+        # Owner's call, 2026-11-28 (handoff item 30): one line a swell, not a
+        # buoy train -- W at 19.0 s and W at 12.7 s, two lines, as LIVE's
+        # `briefing.same_swell` lists them.
+        html = self._fc(self.FC_CARDS)
+        lines = re.findall(r'<div class="brief-sub">(.*?)</div>', html)
+        assert lines == ["<b>W</b> at <b>19.0\u00a0s</b>", "<b>W</b> at <b>12.7\u00a0s</b>"]
+        assert "LINE_PERIOD_RATIO = 1.25, LINE_HEADING_DEG = 45;" in SOURCE   # briefing's numbers
+        assert "brief-sep" not in html                 # no trend word (owner's pick)
+        # The range as the cards show it, the Briefing's rounding.
+        assert "2–4\u00a0ft" in html
+        # The window is the 24 h from the hour, its dot on the hour.
+        assert "next 24 h" in html and 'class="brief-spark big"' in html
+        assert 'cx="1.0"' in html
+
+    def test_the_forecast_lines_are_the_briefings_row_for_row(self):
+        # fcSwellTrains and briefing.listed_trains are one rule on two tabs.
+        import random
+
+        from forecast import briefing as bf
+
+        rng, cases = random.Random(28), []
+        for _ in range(200):
+            cards = [{"id": b, "hsWindow": 1.0, "trains": [
+                {"hs_m": round(rng.uniform(0.1, 1.5), 3), "from_deg": rng.randint(180, 300),
+                 "period_s": rng.choice([7.7, 9.1, 11.1, 12.7, 13.6, 15.4, 16.6, 19.0]),
+                 "swell": rng.choice([None, 0, 1, 2])} for _ in range(rng.randint(1, 3))]}
+                for b in ("coronado_north", "coronado_center", "coronado_south")]
+            cases.append(cards)
+        js = (SOURCE[SOURCE.index("const fcHeading = "):SOURCE.index("\nfunction fcSwellTrains(")] + "\n"
+              + 'const ORDER = ["coronado_north", "coronado_center", "coronado_south"];\n'
+              + self.fn("fcSwellTrains")
+              + f"\nconsole.log(JSON.stringify({json.dumps(cases)}.map((c) => fcSwellTrains(c).map((t) => [t.period_s, t.from_deg]))));")
+        got = json.loads(self._node(js))
+        want = [[[t["period_s"], t["from_deg"]] for t in bf.listed_trains(c)] for c in cases]
+        assert got == want
+
+    def test_the_forecast_headline_lists_trains_by_the_briefings_rule(self):
+        cards = [
+            {"id": "coronado_north", "hsWindow": 0.8, "trains": [
+                {"hs_m": 0.8, "period_s": 14.5, "from_deg": 280, "swell": 0},
+                {"hs_m": 0.39, "period_s": 16.6, "from_deg": 200, "swell": 1}]},     # under half: unsaid
+            {"id": "coronado_south", "hsWindow": 0.7, "trains": [
+                {"hs_m": 0.7, "period_s": 13.6, "from_deg": 255, "swell": 0},        # the same buoy train
+                {"hs_m": 0.5, "period_s": 4.6, "from_deg": 225, "swell": 2, "wind_sea": True}]},
+        ]
+        html = self._fc(cards)
+        lines = re.findall(r'<div class="brief-sub">(.*?)</div>', html)
+        assert lines == ["<b>W</b> at <b>14.5\u00a0s</b>", "<b>SW</b> wind sea at <b>4.6\u00a0s</b>"]
+        # Only chop: the biggest break's lead, as the Briefing falls back.
+        chop = [{"id": "coronado_center", "hsWindow": 0.3, "trains": [
+            {"hs_m": 0.3, "period_s": 3.0, "from_deg": 270, "local": True}]}]
+        assert "<b>W</b> at <b>3.0\u00a0s</b>" in self._fc(chop)
+        # No heights, no headline.
+        assert self._fc([{"id": "coronado_north", "hsWindow": None, "trains": []}]) == ""
+
+    def test_an_open_buoys_plate_is_the_rule_above_the_next_buoy(self):
+        # Owner's call, 2026-11-27: the plate's foot lies on the next buoy's
+        # rule (measured at 390: 31 and 21 px of card above it before), by the
+        # FOLD's own margin, which the slide moves, the plate inside it.
+        assert ".tab-tray :is(#swell-pane-buoy, .pane.after) > .buoy-fold > .buoy-info:last-child{margin-bottom:0}" in SOURCE
+        assert (".tab-tray > #swell-pane-buoy:has(+ .pane.after) > .buoy-fold:last-child"
+                ":has(> .buoy-info:last-child){margin-bottom:-13.5px}") in SOURCE
+        assert (".tab-tray .pane.after > .buoy-fold:not(:last-child)"
+                ":has(> .buoy-info:last-child){margin-bottom:-13px}") in SOURCE
+        assert ".pane hr{border:0;border-top:1px solid var(--line);margin:0;width:100%}" in SOURCE
+
+    def test_nothing_under_a_buoy_moves_when_its_fold_hides(self):
+        # A fold is hidden only once its slide ends: spacing keyed to [hidden]
+        # moved everything under it in the last frame (owner's report,
+        # 2026-11-28: -9.6, +0.9 and +11.9 px on LIVE). The pane's spacing is
+        # the shut one; the open fold's margin makes the difference.
+        tray_css = SOURCE[SOURCE.index(".tab-tray{display:flex"):SOURCE.index("/* Where the tide is going next.")]
+        assert ".buoy-fold[hidden]" not in tray_css
+        assert ".buoy-fold:last-child[hidden]" not in tray_css
+        assert ":not([hidden])" not in tray_css
+        fold = self.fn("slideFold")
+        assert 'marginBottom: cs.marginBottom' in fold
+
+    def test_the_caret_sits_clear_of_the_tabs(self):
+        # With the tray shut the caret's strip sits under the tabs, its
+        # hairline the tray's top edge (owner's call, 2026-11-28); before, the
+        # caret was balanced against the tab names' ink with no line.
+        card = self.fn("swellCard")
+        box = card[card.index('<div class="tabbox" data-tabbox>'):]
+        assert box.index("${strip}") < box.index('class="tray-toggle"')
+
+    def test_each_tab_is_centred_by_its_ink(self):
+        # Line boxes put the caps' empty leading under them: 12.3 / 8.9 px
+        # of tab above and below the ink (12.3 / 6.2 in Both); now 10.3 /
+        # 10.9 and 9.3 / 9.1, pixel-snapped at 2x (owner's call, 2026-11-27).
+        assert "gap:1px;padding:4.6px 2px 6.4px}" in SOURCE
+        assert ".tabbox .subtabs button:has(.tab-m){padding:2.95px 2px 8.05px}" in SOURCE
+
+    def test_the_trays_first_ink_sits_in_the_cards_rhythm(self):
+        # About 17.5 px under the tray's edge (17.3 / 17.4 / 17.3 measured on
+        # a break, in Both, on the Buoys tab), as round the box (owner's
+        # call, 2026-11-27; it was 12.6 on a break).
+        assert "padding:12.9px 11px 0}" in SOURCE[SOURCE.index(".tab-tray{display:flex;"):][:200]
+
+    def test_a_buoys_fold_spans_the_tray_so_its_slide_never_clips_it(self):
+        # `.fold-moving` clips a sliding fold; a rose reaching past the fold
+        # showed its sides only once the slide ended (owner's report).
+        assert ".fold-moving{overflow:hidden;box-sizing:border-box}" in SOURCE
+        assert ".tab-tray .buoy-fold{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px}" in SOURCE
+
+    def test_the_picked_tab_drops_its_height_while_the_tray_is_open(self):
+        # The name slides to the tab's middle (by its ink: 19.8 / 19.9 and
+        # 26.3 / 26.6 px of tab above and below it open) and the height slides
+        # WITH it as it fades, so the 1 px between them holds on every frame
+        # (owner's calls, 2026-11-27: a fade alone left the height under the
+        # name, which the fold's ease moves 40% of its way in 10 ms).
+        assert ".tabbox .subtabs button{overflow:hidden;--tab-shift:9.4px}" in SOURCE
+        assert ".tabbox .subtabs button:has(.tab-m){--tab-shift:17.15px}" in SOURCE
+        assert ('.cond[data-tray-open] .tabbox .subtabs button[aria-selected="true"] :is(.tab-name,.tab-h)'
+                "{transform:translateY(var(--tab-shift))}") in SOURCE
+        rule = SOURCE[SOURCE.index('.cond[data-tray-open] .tabbox .subtabs button[aria-selected="true"] .tab-h{opacity:0;'):]
+        rule = rule[:rule.index("}\n")]
+        assert "opacity:0;" in rule and "transition:opacity .12s linear,transform .24s cubic-bezier(.05,.7,.1,1)" in rule
+        # The fold's own timing: 240 ms on its ease.
+        assert ".tabbox .tab-h{transition:opacity .24s linear,transform .24s cubic-bezier(.05,.7,.1,1)}" in SOURCE
+        assert 'const FOLD_SLIDE = {ms: 240, ease: "cubic-bezier(.05,.7,.1,1)"};' in SOURCE
+
+    def test_a_tab_names_o_and_u_stand_a_little_apart(self):
+        # Barlow Condensed sets O and U as close as its straight letters and
+        # SOUTH and BUOYS read squeezed (owner's calls, 2026-11-27, replacing
+        # a 6% scale of the picked name): 0.05 em more before one, 0.04 after
+        # (0.06 each side, then 0.05, read loose), 0.04 em between an O and a
+        # U side by side (0.03 read tight); then CENTER's EN and BUOYS' YS
+        # opened 0.01 em and its OY closed 0.02 (`TAB_KERN`).
+        assert "scale(1.06)" not in SOURCE
+        assert ":is(.tabbox,.offbox) .tab-ou{margin:0 .04em 0 .05em}" in SOURCE
+        assert ":is(.tabbox,.offbox) .tab-ou + .tab-ou{margin-left:0}" in SOURCE
+        assert "const TAB_KERN = {EN: 0.01, YS: 0.01, OY: -0.02};" in SOURCE
+        assert "${tabLetters(tab.title)}" in self.fn("swellCard")
+        start = SOURCE.index("const TAB_KERN = ")
+        js = SOURCE[start:SOURCE.index('}).join("");', start) + 12] + (
+            "\nconsole.log(JSON.stringify(['South', 'Center', 'North', 'Buoys'].map(tabLetters)));")
+        got = json.loads(self._node(js))
+        assert got == [
+            'S<span class="tab-ou">o</span><span class="tab-ou">u</span>th',
+            'Ce<span style="margin-left:0.01em">n</span>ter',
+            'N<span class="tab-ou">o</span>rth',
+            'B<span class="tab-ou">u</span><span class="tab-ou">o</span>'
+            '<span style="margin-left:-0.02em">y</span><span style="margin-left:0.01em">s</span>',
+        ]
+
+    def test_the_buoys_tab_keeps_the_trays_rhythm(self):
+        # 17.5 px painted above and below each buoy's name and under its
+        # height line (owner's call, 2026-11-27), 16.9-17.9 measured at 2x
+        # but for one 18.5 a device pixel of snapping.
+        for rule in (".tab-tray .pane.after > hr + .chead{margin-top:2.5px}",
+                     ".tab-tray .pane > .chead:has(> .buoy-name) + .val-line{margin-top:-1px}",
+                     ".tab-tray .pane > .val-line + .buoy-fold{margin-top:-6.5px}",
+                     ".tab-tray .pane.after > .buoy-fold + hr{margin-top:1px}",
+                     ".tab-tray > :is(.pane.after, #swell-pane-buoy:last-child){padding-bottom:12px}",
+                     ".tab-tray > #swell-pane-buoy:has(+ .pane.after){padding-bottom:1.5px}"):
+            assert rule in SOURCE, rule
+
+    def test_46232s_pills_leave_the_title_row_only_while_the_tray_is_open(self):
+        assert ('.cond.swell[data-buoy-pills][data-tab="buoy"][data-tray-open] > .chead > :not(.lbl){display:none}'
+                in SOURCE)
+        assert '.cond.swell[data-buoy-pills][data-tab="buoy"]:not(:has(> .tabbox)) > .chead > :not(.lbl),' in SOURCE
+        assert '${tray && TRAY_OPEN ? " data-tray-open" : ""}>' in self.fn("swellCard")
+        # As the tray starts to open or shut (owner's call, 2026-11-27).
+        toggle = self.fn("setTrayOpen")
+        assert 'if (card) card.toggleAttribute("data-tray-open", open);' in toggle
+        assert toggle.index('toggleAttribute("data-tray-open", open)') < toggle.index("slideFolds(")
+
+    def test_the_box_sits_as_far_from_its_neighbours_as_the_range_from_the_title(self):
+        # 17.5 px painted at 390 each (owner's call, 2026-11-27): title ink to
+        # range ink, the headline's last ink to the box (8 px card gap + 6),
+        # the box's foot to the Origin rule (8 + 7.5 + the fold's own 2).
+        assert ".swell-brief{margin-bottom:6px}" in SOURCE
+        assert ".tabbox{margin-bottom:7.5px}" in SOURCE
+        assert ".cond.swell{gap:8px}" in SOURCE

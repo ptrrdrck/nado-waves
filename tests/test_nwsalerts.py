@@ -42,8 +42,15 @@ def props(n: int, event: str = "Coastal Flood Warning", *, sent: str = "2026-10-
         "headline": f"{event} issued October 24 at 3:12AM PDT until October 25 at 2:00PM PDT by NWS San Diego CA",
         "description": "* WHAT...Flooding caused by high tides.", "instruction": None,
         "parameters": {"NWSheadline": [f"{event.upper()} REMAINS IN EFFECT UNTIL 2 PM PDT SUNDAY"],
-                       "VTEC": [f"/O.{vtec}.KSGX.CF.W.0003.261024T1012Z-261025T2100Z/"] if vtec else []},
+                       "VTEC": [f"/O.{vtec}.KSGX.{VTEC_CODE.get(event, 'ZZ.S')}.0003.261024T1012Z-261025T2100Z/"]
+                                if vtec else []},
     }
+
+
+#: Each event's VTEC phenomenon and significance, so two events in a test are
+#: never one VTEC event.
+VTEC_CODE = {"Coastal Flood Warning": "CF.W", "Coastal Flood Watch": "CF.A", "High Surf Advisory": "SU.Y",
+             "Rip Current Statement": "RP.S", "Small Craft Advisory": "SC.Y"}
 
 
 def feature(p: dict) -> dict:
@@ -61,6 +68,8 @@ def keep(tmp_path: Path, *ps: dict) -> Path:
 class TestTheArchive:
     def test_it_asks_for_the_coast_and_its_waters(self):
         assert nwsalerts.listing_url() == "https://api.weather.gov/alerts/active?zone=CAZ043,PZZ750"
+        # And the last seven days, active or not.
+        assert nwsalerts.recent_url() == "https://api.weather.gov/alerts?zone=CAZ043,PZZ750"
 
     def test_each_alert_is_kept_byte_for_byte_once(self, tmp_path):
         a, b = props(1), props(2, "Small Craft Advisory", ugc=("PZZ750",))
@@ -72,6 +81,8 @@ class TestTheArchive:
             calls.append(url)
             if url == nwsalerts.listing_url():
                 return json.dumps({"features": [feature(a), feature(b)]}).encode()
+            if url == nwsalerts.recent_url():
+                return json.dumps({"features": [feature(a)]}).encode()
             return raw[url]
 
         assert nwsalerts.archive(tmp_path, fetch) == (2, 0, [])
@@ -81,18 +92,63 @@ class TestTheArchive:
         # Seen again: never fetched or written twice.
         calls.clear()
         assert nwsalerts.archive(tmp_path, fetch) == (0, 2, [])
-        assert calls == [nwsalerts.listing_url()]
+        assert calls == [nwsalerts.listing_url(), nwsalerts.recent_url()]
 
-    def test_a_document_for_another_alert_is_refused(self, tmp_path):
+    def test_an_alert_gone_from_the_active_listing_is_kept_from_the_recent_one(self, tmp_path):
+        """Owner's call, 2026-11-25: the upgrade that ended the 22 Nov Coastal
+        Flood Watch was never archived, so the Watch read in force to its old
+        end. The recent listing, followed page by page, keeps such an alert."""
+        watch, upgrade, other = props(1, "Coastal Flood Watch"), props(2, "Coastal Flood Watch", vtec="UPG"), props(3)
+        docs = {f"https://api.weather.gov/alerts/{p['id']}": json.dumps(feature(p)).encode()
+                for p in (watch, upgrade, other)}
+        page2 = "https://api.weather.gov/alerts?zone=CAZ043,PZZ750&cursor=abc"
+
+        def fetch(url):
+            if url == nwsalerts.listing_url():
+                return json.dumps({"features": [feature(watch)]}).encode()
+            if url == nwsalerts.recent_url():
+                return json.dumps({"features": [feature(watch), feature(upgrade)],
+                                   "pagination": {"next": page2}}).encode()
+            if url == page2:
+                return json.dumps({"features": [feature(other)], "pagination": {"next": page2 + "x"}}).encode()
+            if url == page2 + "x":
+                return json.dumps({"features": []}).encode()
+            return docs[url]
+
+        assert nwsalerts.archive(tmp_path, fetch) == (3, 0, [])
+        assert nwsalerts.path_for(tmp_path, upgrade["id"], upgrade["sent"]).exists()
+
+    def test_a_failed_recent_listing_keeps_the_active_ones_and_fails(self, tmp_path):
         a = props(1)
 
         def fetch(url):
             if url == nwsalerts.listing_url():
                 return json.dumps({"features": [feature(a)]}).encode()
+            if url == nwsalerts.recent_url():
+                raise urllib.error.URLError("HTTP Error 500")
+            return json.dumps(feature(a)).encode()
+
+        written, known, failed = nwsalerts.archive(tmp_path, fetch)
+        assert (written, known) == (1, 0) and failed and "recent listing" in failed[0]
+
+    def test_it_follows_only_nws_own_pages(self):
+        def fetch(url):
+            return json.dumps({"features": [feature(props(1))],
+                               "pagination": {"next": "https://example.com/alerts?zone=x"}}).encode()
+
+        got, failed = nwsalerts.recent(fetch)
+        assert len(got) == 1 and "not NWS's" in failed[0]
+
+    def test_a_document_for_another_alert_is_refused(self, tmp_path):
+        a = props(1)
+
+        def fetch(url):
+            if url in (nwsalerts.listing_url(), nwsalerts.recent_url()):
+                return json.dumps({"features": [feature(a)]}).encode()
             return json.dumps(feature(props(9))).encode()
 
         written, known, failed = nwsalerts.archive(tmp_path, fetch)
-        assert (written, known) == (0, 0) and "says it is" in failed[0]
+        assert (written, known) == (0, 0) and failed == [f"{a['id']}: the document says it is {props(9)['id']!r}"]
         assert not (tmp_path / "alerts").exists()
 
     def test_an_unusable_id_is_never_a_path(self):
@@ -162,6 +218,41 @@ class TestWhatIsShown:
             assert [s["id"] for s in segs] == [first["id"]]
             assert segs[0]["stop_utc"] == "2026-10-24T16:00:00Z"
 
+    def test_the_next_version_of_its_vtec_event_replaces_it_without_a_reference(self, tmp_path):
+        """2026-11-25: NWS re-sent the 20 Nov Coastal Flood Watch as a fresh
+        "Alert" naming no earlier version, then upgraded it with a Cancel
+        naming only the newest; the first version ran on to its own end and
+        the Watch read in force beside the Warning for 57 h. NWS's VTEC event
+        chains the versions; a version for another zone, or another event,
+        does not."""
+        def watch(n, action, sent, message="Alert", refs=(), ugc=("CAZ043", "CAZ552")):
+            got = props(n, "Coastal Flood Watch", sent=sent, onset="2026-10-24T10:56:00-07:00",
+                        ends="2026-10-28T13:00:00-07:00", message=message, refs=refs, ugc=ugc)
+            got["parameters"]["VTEC"] = [f"/O.{action}.KSGX.CF.A.0001.261026T1100Z-261028T2000Z/"]
+            return got
+        first = watch(1, "NEW", "2026-10-24T10:56:00-07:00")
+        again = watch(2, "CON", "2026-10-24T21:51:00-07:00")
+        upgrade = watch(3, "UPG", "2026-10-25T11:40:00-07:00", message="Cancel", refs=(again["id"],))
+        segs = alerts.segments(alerts.load(keep(tmp_path, first, again, upgrade)))
+        assert [(s["id"], s["stop_utc"]) for s in segs] == [
+            (first["id"], "2026-10-25T04:51:00Z"), (again["id"], "2026-10-25T18:40:00Z")]
+        # Neither runs to the Watch's own end.
+        assert alerts.in_force(segs, _t("2026-10-27T12:00:00Z")) == []
+        # A cancel for another zone alone, or another event's version, cuts nothing.
+        other_zone = watch(4, "CAN", "2026-10-25T11:40:00-07:00", ugc=("CAZ552",))
+        other_event = {**props(5, sent="2026-10-25T11:40:00-07:00")}
+        segs = alerts.segments(alerts.load(keep(tmp_path / "b", first, other_zone, other_event)))
+        assert [s["stop_utc"] for s in segs if s["id"] == first["id"]] == ["2026-10-28T20:00:00Z"]
+
+    def test_a_cancel_naming_no_version_ends_its_event(self, tmp_path):
+        """14 Nov 2026: NWS cancelled the Coastal Flood Advisory at 2:41 PM
+        with an "Alert" (VTEC CAN) naming no earlier version; it read in
+        force to 4 PM."""
+        first = props(1, vtec="CON", message="Update")
+        cancel = props(2, sent="2026-10-24T09:00:00-07:00", vtec="CAN")
+        segs = alerts.segments(alerts.load(keep(tmp_path, first, cancel)))
+        assert [(s["id"], s["stop_utc"]) for s in segs] == [(first["id"], "2026-10-24T16:00:00Z")]
+
     def test_one_line_an_event(self, tmp_path):
         land = props(1, "Hurricane Warning", ugc=("CAZ043",), ends="2026-10-25T12:00:00-07:00")
         sea = props(2, "Hurricane Warning", ugc=("PZZ750",))
@@ -186,6 +277,34 @@ class TestWhatIsShown:
         assert [a["event"] for a in got] == ["Coastal Flood Warning"]
         assert set(got[0]) == {"id", "event", "headline", "url", "start_utc", "ends_utc"}
 
+    def test_the_briefing_also_says_one_issued_that_starts_later(self, tmp_path):
+        """Owner's call, 2026-11-25: a High Surf Advisory issued at 1:51 AM
+        for 1 PM read as missing at 9 AM. The Briefing lists one sent by its
+        build that starts later, after those in force; an event in force
+        keeps its one line; a version replaced or cancelled before its onset
+        is never listed."""
+        surf = props(2, "High Surf Advisory", onset="2026-10-24T13:00:00-07:00", ends="2026-10-26T04:00:00-07:00")
+        flood_later = props(3, onset="2026-10-25T20:00:00-07:00", ends="2026-10-26T20:00:00-07:00")
+        keep(tmp_path, props(1), surf, flood_later)
+        got = alerts.briefing(tmp_path, _t("2026-10-24T16:00:00Z"))
+        assert [(a["event"], a["start_utc"]) for a in got] == [
+            ("Coastal Flood Warning", "2026-10-24T10:12:00Z"), ("High Surf Advisory", "2026-10-24T20:00:00Z")]
+        assert [a["id"] for a in got] == [props(1)["id"], surf["id"]]
+        # Once it starts it is simply in force.
+        got = alerts.briefing(tmp_path, _t("2026-10-24T21:00:00Z"))
+        assert [a["event"] for a in got] == ["Coastal Flood Warning", "High Surf Advisory"]
+        # Cancelled before its onset: never listed.
+        cancel = props(4, "High Surf Advisory", sent="2026-10-24T08:00:00-07:00", vtec="CAN", message="Update",
+                       refs=(surf["id"],))
+        keep(tmp_path, cancel)
+        assert [a["event"] for a in alerts.briefing(tmp_path, _t("2026-10-24T16:00:00Z"))] == ["Coastal Flood Warning"]
+
+    def test_the_forecast_hours_never_show_one_before_it_starts(self, tmp_path):
+        surf = props(2, "High Surf Advisory", onset="2026-10-24T13:00:00-07:00")
+        segs = alerts.segments(alerts.load(keep(tmp_path, surf)))
+        assert alerts.in_force(segs, _t("2026-10-24T16:00:00Z")) == []
+        assert segs[0]["start_utc"] == "2026-10-24T20:00:00Z"
+
     def test_the_page_file_reaches_48_h_back_as_of_its_build(self, tmp_path):
         old = props(1, sent="2026-10-20T03:00:00-07:00", onset="2026-10-20T03:00:00-07:00",
                     ends="2026-10-20T09:00:00-07:00", expires="2026-10-20T09:00:00-07:00")
@@ -203,6 +322,19 @@ class TestThePage:
 
     def test_the_forecast_line_sits_above_the_swell_card(self):
         assert PAGE.index('id="fc-alerts"') < PAGE.index('<section id="panel"')
+
+    def test_a_phone_and_the_stack_fold_them_under_a_triangle_before_the_weekday(self):
+        """Owner's request, 2026-11-23: on a phone and the stack the Forecast
+        tab's alerts fold under a triangle on the hour's line, before the
+        weekday; tapped, they slide out where they sat, as the Briefing does.
+        The tablet and the console keep the lines."""
+        seek = PAGE[PAGE.index('<nav class="seek" id="seek"'):PAGE.index("</nav>", PAGE.index('id="seek"'))]
+        assert seek.index('id="fc-alert-toggle"') < seek.index('id="when-label"')
+        assert 'aria-controls="fc-alerts"' in seek
+        assert 'const fcAlertsFolded = () => LAYOUT === "phone" || LAYOUT === "stack";' in PAGE
+        toggle = PAGE[PAGE.index("function toggleFcAlerts()"):]
+        assert 'slideFolds([$("fc-alerts")], FC_ALERTS_OPEN)' in toggle[:toggle.index("\n}\n")]
+        assert "let FC_ALERTS_OPEN = false;" in PAGE
 
     def test_nws_words_are_escaped(self):
         row = PAGE[PAGE.index("const alertRow = "):]

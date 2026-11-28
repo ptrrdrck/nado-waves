@@ -71,6 +71,12 @@ try {
    the root alone, because the Briefing scrolls inside itself: a scroller
    ends the ancestors' say. Zero specificity, so the charts' pan-y stands. */
 *{box-sizing:border-box;touch-action:manipulation}
+/* No grey tap flash anywhere (owner's call, 2026-11-27): WebKit paints one
+   over any tapped control that does not opt out, and it spilled past the
+   Swell card's tray caret onto the tabs. Every control here answers a tap
+   by changing state; keyboard focus keeps its outlines. One rule for the
+   page, replacing sixteen per-element opt-outs. */
+html{-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{
   background:var(--paper); color:var(--ink);
@@ -153,19 +159,18 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 /* A second reading inside a card, under its own small label: the Forecast
    tab's model wind "At the buoy" under the local forecast wind. */
 .cond .subcond{display:flex;flex-direction:column;gap:2px;margin-top:12px}
-/* Each arrival under ORIGIN: its sea, the line under it, its provenance.
-   The tide's phase paragraphs are set the same way (owner's request,
-   2026-10-14): a heading at the card's value size over a body in the
-   supporting line's grey. */
+/* Each origin under a train, and the tide's phase paragraphs (owner's
+   request, 2026-10-14): a paragraph in the supporting line's grey; a phase
+   paragraph has a heading at the card's value size over it, an origin none
+   (owner's call, 2026-11-28). */
 .cond .origin,.cond .phase-entry{display:flex;flex-direction:column;gap:2px}
 .cond .origin + .origin,.cond .phase-entry + .phase-entry{margin-top:10px;padding-top:12px;position:relative}
-/* Entries inside Origin, and the phase's paragraphs, are set apart by a
-   centred dot, never a rule: a full-width rule is what opens a section on
+/* Two origins under one train, and the phase's paragraphs, are set apart by
+   a centred dot, never a rule: a full-width rule is what opens a section on
    this card (owner's call, 2026-10-14). */
 .cond .origin + .origin::before,.cond .phase-entry + .phase-entry::before{content:"";position:absolute;
                                 top:-2px;left:calc(50% - 2px);
                                 width:4px;height:4px;border-radius:50%;background:var(--soft)}
-.cond .origin > .val > .unit{white-space:nowrap}
 /* THE BRIEFING (owner's requests, 2026-10-16, -17 and -22) sits on the
    page's backdrop above the LIVE cards, in a fold of its own -- not a card:
    no border, no fill, its line the Charts line's weight with the same caret
@@ -251,7 +256,7 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-block.brief-cond{gap:6px}
 .brief-row{display:grid;grid-template-columns:62px 9px minmax(0,1fr) auto;column-gap:6px;align-items:start;
            width:100%;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;
-           text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+           text-align:left;cursor:pointer}
 .brief-key{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;font-size:12.5px;
            letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .brief-arrow{display:block;width:9px;height:9px;fill:var(--ink)}
@@ -291,7 +296,7 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 /* The day's tide as a curve (owner's choice, 2026-10-23): greys and ink,
    the hours gone grey, nights shaded as the Tide card's charts are. */
 .brief-tide{display:block;width:100%;height:151px;padding:0;margin:0;border:0;background:none;font:inherit;
-            color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+            color:inherit;cursor:pointer}
 .brief-tide svg{display:block;overflow:visible}
 .brief-tide path{fill:none;stroke-linejoin:round}
 .brief-tide path.gone{stroke:var(--faint);stroke-width:1.4}
@@ -326,7 +331,7 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
    tab a line above the Swell card on the backdrop. */
 .alerts{display:flex;flex-direction:column;gap:6px;padding:0 13px}
 .alert{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start;
-       font-size:15px;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+       font-size:15px;color:var(--ink);cursor:pointer}
 .alert-tri{display:block;width:16px;height:16px;margin-top:2px;color:var(--ink)}
 .alert-line a{font-weight:600}
 .alert-when{white-space:nowrap}
@@ -361,26 +366,6 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
    and the dot between them takes that grey too, a step more contrast than
    the rule colour it had (owner's request, 2026-10-14). */
 .cond .origin > .turn,.cond .phase-entry > .turn{font-size:15px}
-/* A tab's last readable arrival (owner's request, 2026-10-12): a line saying
-   nothing readable is arriving at the tab, then the entry, its lines at the
-   size the grey "last readable arrival" tag had beside the head. */
-.cond .origin.last > .turn{font-size:15px}
-/* A blank line between that opening line and the entry it introduces
-   (owner's request, 2026-10-13): one line of its own 15 px text. */
-.cond .origin.last > .turn:first-child{margin-bottom:1.2em}
-/* A named storm's symbol after its name: the meteorological tropical cyclone
-   symbol, two arms around the eye as a Northern Hemisphere storm turns, the
-   eye open for a tropical storm and filled for a hurricane. */
-.cond .origin .storm-sym{width:1em;height:1em;margin-left:.3em;vertical-align:-.14em;
-                         fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.cond .origin .storm-sym .eye{fill:var(--card)}
-.cond .origin .storm-sym[data-kind="hurricane"] .eye{fill:currentColor}
-/* ORIGIN folds out like the charts, from its own line with the same caret,
-   right above "Charts" and under a rule of its own (owner's call,
-   2026-10-02): the swell card's one other rule. Closed until opened. */
-.cond > .origin-fold{display:flex;flex-direction:column;gap:6px;
-                     border-top:1px solid var(--line);padding-top:9px;margin-top:2px}
-.origin-fold .fold-body{display:flex;flex-direction:column;gap:2px}
 .cond .sublbl{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;
               letter-spacing:.06em;font-size:11.5px;color:var(--soft)}
 /* A number inside a provenance line ("of 3.8 ft (1.15 m) at the buoy") stays
@@ -402,6 +387,177 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .subtabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 .subtabs button:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
 .pane{display:flex;flex-direction:column;gap:11px;padding-top:4px}
+/* THE SWELL CARD'S TABS BOX AND ITS TRAY (owner's design, 2026-11-27; LIVE
+   tab, phone layout). The Briefing's swell block is the card's headline,
+   under its title row; each tab carries its own height under its name (a
+   break's breaking height, the Buoys tab 46232's combined), metric on a line
+   of its own in "Both"; the box is the tabs and a tray folding out under
+   them, closed until opened (a caret under the tabs, or the picked tab tapped
+   again), holding what the picked tab showed before: a break's headline (its
+   caret still folds the calculation), trains and map, the map edge to edge
+   and its caption the box's foot. */
+.tabbox{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;
+        background:var(--paper);overflow:hidden}
+.tabbox > .subtabs{border:0;border-radius:0;background:transparent}
+.tabbox .subtabs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4.6px 2px 6.4px}
+/* Centred by its ink, not its line boxes (owner's call, 2026-11-27): the
+   caps' line box carries empty leading below them, so the name and height
+   sat 1.7 px low (3 px in Both, the bracket's line under them), measured
+   12.3 / 8.9 and 12.3 / 6.2 px of tab above and below their ink at 390. */
+.tabbox .subtabs button:has(.tab-m){padding:2.95px 2px 8.05px}
+.tabbox .tab-h{font:500 15px/1.15 Archivo,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);
+               font-variant-numeric:tabular-nums}
+.tabbox .subtabs button:not([aria-selected="true"]) .tab-h{color:var(--soft)}
+.tabbox .tab-m{display:block;font-size:11.5px;color:var(--faint)}
+/* The tray open, the picked tab's height is the tray's headline's: the name
+   slides to the tab's middle, half the height's lines and the 1 px gap, on
+   the fold's ease, and the height slides down WITH it, out of the tab, as it
+   fades (owner's calls, 2026-11-27). Together, so the 1 px between them
+   holds: the ease moves the name 40% of its way in 10 ms, and a fade alone
+   left the height under it. Out in 120 ms, back over the fold's 240. */
+.tabbox .subtabs button{overflow:hidden;--tab-shift:9.4px}
+.tabbox .subtabs button:has(.tab-m){--tab-shift:17.15px}
+.tabbox .tab-name{transition:transform .24s cubic-bezier(.05,.7,.1,1)}
+.tabbox .tab-h{transition:opacity .24s linear,transform .24s cubic-bezier(.05,.7,.1,1)}
+.cond[data-tray-open] .tabbox .subtabs button[aria-selected="true"] :is(.tab-name,.tab-h){transform:translateY(var(--tab-shift))}
+/* A tab name's O and U a little apart from their neighbours (owner's call,
+   2026-11-27): Barlow Condensed sets them as close as its straight letters,
+   1.7-2.0 px painted, and SOUTH and BUOYS read squeezed. 0.05 em more before
+   one, 0.04 after (UT, OR, OY read loose at 0.05; 0.06 each side before
+   that); between an O and a U side by side 0.04 em, not twice the side's
+   (0.03 read tight). Other pairs: `TAB_KERN`. */
+:is(.tabbox,.offbox) .tab-ou{margin:0 .04em 0 .05em}
+:is(.tabbox,.offbox) .tab-ou + .tab-ou{margin-left:0}
+.cond[data-tray-open] .tabbox .subtabs button[aria-selected="true"] .tab-h{opacity:0;
+  transition:opacity .12s linear,transform .24s cubic-bezier(.05,.7,.1,1)}
+@media (prefers-reduced-motion: reduce){ .tabbox .tab-name,.tabbox .tab-h{transition:none} }
+/* The caret its own strip, the box's foot (owner's calls, 2026-11-28):
+   under the open panes, and under the tabs with the tray shut, a hairline
+   across its top either way (the tray's top edge, kept when it is shut),
+   the box's own paper, and the caret between that hairline and the box's
+   edge, as much paper above its ink as under it: 10.25 px each side at
+   390, measured 10.5 / 10.0 painted. Its ink sits on the same rows open or
+   shut (the page's carets, below), so one padding serves both, and the
+   strip is one height in every unit mode, so nothing jumps as the tray
+   starts to move. It is opaque and above the tray, because a shutting fold
+   keeps its top padding under a negative margin (`slideFold`) and the
+   caret rides over it; the tray is its own stacking context so the map's
+   controls stay under the caret. The hairline is drawn, not a border, so
+   it never moves the caret. */
+.tray-toggle{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:28.8px;
+             padding:4px 0 2.8px;border:0;background:var(--paper);color:var(--soft);cursor:pointer}
+.tray-toggle::before{content:"";position:absolute;top:0;left:0;right:0;border-top:1px solid var(--line)}
+.tab-tray{isolation:isolate}
+.tray-toggle:hover{color:var(--ink)}
+.tray-toggle:focus-visible{outline:2px solid var(--surf);outline-offset:-2px}
+.tray-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
+                 stroke-linecap:round;stroke-linejoin:round;transform-origin:8px 7.75px;
+                 transition:transform .15s ease-out}
+@media (prefers-reduced-motion: reduce){ .tray-toggle svg{transition:none} }
+/* The tray's first ink about 17.5 px under its edge, the card's rhythm round
+   the box (owner's call, 2026-11-27; it was 12.6 on a break, 13.3 on the
+   Buoys tab): measured 17.3 on a break, 17.4 in Both, 17.3 on the Buoys tab. */
+.tab-tray{display:flex;flex-direction:column;background:var(--card);border-top:1px solid var(--line);
+          padding:12.9px 11px 0}
+.tab-tray > .pane{padding-top:0}
+.tab-tray > .pane + .pane.after{padding-top:11px}
+/* The map the tray's width, its caption the box's foot. */
+.tab-tray .sm-face{margin:0 -11px}
+.tab-tray .sm-face:last-child{margin-bottom:0}
+.tab-tray .sm-plate{border-left:0;border-right:0;border-radius:0}
+.tab-tray .sm-cap{border-left:0;border-right:0;border-bottom:0;border-radius:0}
+/* A buoy's fold the tray's width, its contents padded back: the fold's
+   slide clips it (`.fold-moving`), and a rose or plate reaching past it
+   showed its sides only once the slide ended (owner's report, 2026-11-27). */
+.tab-tray .buoy-fold{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px}
+/* 46232's rose likewise on the Buoys tab, the box's width. */
+.tab-tray .rose.sea{margin-left:-11px;margin-right:-11px}
+.tab-tray .rose-plate,.tab-tray .rose-tray{border-left:0;border-right:0;border-radius:0}
+.tab-tray .rose-plate > .rose-sea{border-radius:0}
+.tab-tray > .pane:not(:has(> .sm-face:last-child)){padding-bottom:11px}
+/* The box sits as far from the headline above it and the rule below it
+   (Origin's until 2026-11-28, Charts' since: still 17.5 px, measured) as the
+   range's ink sits under the title's (owner's call, 2026-11-27):
+   17.5 px painted at 390, title ink to range ink, the last headline line's
+   ink to the box's hairline, the box's foot to the rule. */
+.swell-brief{margin-bottom:6px}
+/* The Forecast headline's last line never has a descender (no trend word, so
+   no "g"): 2.5 px less, so its ink sits as far above the box as LIVE's. */
+.swell-brief.fc{margin-bottom:3.5px}
+/* The range's sparkline at 112 x 28 (owner's pick, 2026-11-27), as tall as
+   the range's line allows; the 64 x 18 where it cannot fit (`fitSwellSpark`). */
+.swell-brief .brief-spark.big{width:112px;height:28px}
+.swell-brief .brief-head:not(.tight) .brief-spark:not(.big),
+.swell-brief .brief-head.tight .brief-spark.big{display:none}
+.tabbox{margin-bottom:7.5px}
+/* THE OFFSHORE BOX (owner's design, 2026-11-28): the tabs box's hairline,
+   paper and corners, its full width, under it on the card's rhythm (17.5 px
+   between the boxes, as from either box to the Charts rule); its one title
+   in the tab names' type, and each swell two lines, the first a train's
+   line, the second the plain words under it, the Briefing's grey signal
+   mark hung beside them. Inside, 12 px painted from
+   the box's edge to the title's ink, from the title to the first line and
+   from the last line to the edge; 17.5 between two swells. */
+.offbox{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;
+        background:var(--paper);padding:9px 11px 6.5px;margin:2.5px 0 7.5px;font-size:15px;color:var(--soft)}
+.offbox-title{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;
+              letter-spacing:.06em;font-size:14px;line-height:1.15;color:var(--soft);margin-bottom:-1.5px}
+.off-words{display:flex;flex-direction:column;gap:2px;min-width:0}
+.off-due{font-size:14.5px}
+/* Each arrow's words wrap as one, so a phone's line breaks before an arrow,
+   never inside "beach 30–40 min later" (owner's design, 2026-11-28). */
+.off-leg{display:inline-block}
+.off-swell + .off-swell{margin-top:1px}
+.off-swell{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start}
+/* The buoys' station blocks the tray's width too, their words on the
+   tray's own 11 px. */
+.tab-tray .buoy-info{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px;
+                     border-left:0;border-right:0;border-radius:0}
+/* Each buoy's rose and station block ONE plate (owner's call, 2026-11-27):
+   no card between them, a hairline across them on the words' 11 px, spaced
+   as the rule between Origin and Charts was (painted, below). */
+.tab-tray .rose.sea:has(+ .buoy-info){margin-bottom:-11px}
+.tab-tray .rose.sea:has(+ .buoy-info) .rose-tray{border-bottom:0;padding-bottom:11.5px}
+.tab-tray .rose.sea + .buoy-info{position:relative;margin-top:0;border-top:0;padding-top:12.5px}
+.tab-tray .rose.sea + .buoy-info::before{content:"";position:absolute;top:0;left:11px;right:11px;
+                                         border-top:1px solid var(--line)}
+/* 17.5 px painted above and below each buoy's name and under its height
+   line, the tray's rhythm (owner's call, 2026-11-27; it was 14.9-15.4 above
+   a context buoy's name, 18.5 under every name, 24.0 to the trains, 27.1 to
+   the rule under 46232 shut and 16.1-16.6 under the others). */
+.tab-tray .pane.after > hr + .chead{margin-top:2.5px}
+.tab-tray .pane > .chead:has(> .buoy-name) + .val-line{margin-top:-1px}
+.tab-tray .pane > .val-line + .buoy-fold{margin-top:-6.5px}
+/* WHAT A BUOY'S FOLD CHANGES BELOW IT IS ITS OWN BOTTOM MARGIN, never a
+   rule keyed to the fold being hidden: `slideFold` slides that margin, and
+   the fold is hidden only once its slide ends, so a [hidden] rule moved
+   everything under it in the last frame (owner's report, 2026-11-28:
+   -9.6, +0.9 and +11.9 px at 46232, 46086 and 46047 on LIVE). The pane's
+   spacing is the shut one; open, the margin makes the difference, and the
+   plate stays inside its fold, so the slide's clip never cuts it (its
+   own margins outside the tray, 9-11 px, are dropped in it).
+   An open buoy's plate is the rule above the next buoy (owner's call,
+   2026-11-27): its foot's hairline lies on that rule, so no card and no
+   second line between them, and the next name as far under it as under
+   the rule. Measured at 390: 31 and 21 px of card above the rule before.
+   On LIVE 46232's plate on the after-pane's first rule (its 11 px of
+   padding, 11 of the pane's own when open, the rule's 1 px)... */
+.tab-tray :is(#swell-pane-buoy, .pane.after) > .buoy-fold > .buoy-info:last-child{margin-bottom:0}
+.tab-tray > #swell-pane-buoy:has(+ .pane.after){padding-bottom:1.5px}
+.tab-tray > #swell-pane-buoy:has(+ .pane.after) > .buoy-fold:last-child{margin-bottom:9.5px}
+.tab-tray > #swell-pane-buoy:has(+ .pane.after) > .buoy-fold:last-child:has(> .buoy-info:last-child){margin-bottom:-13.5px}
+/* ...a context buoy's on the next buoy's rule (the pane's 11 px gap)... */
+.tab-tray .pane.after > .buoy-fold + hr{margin-top:1px}
+.tab-tray .pane.after > .buoy-fold:not(:last-child){margin-bottom:-1px}
+.tab-tray .pane.after > .buoy-fold:not(:last-child):has(> .buoy-info:last-child){margin-bottom:-13px}
+/* ...and the tray's last buoy's the box's foot: Tanner Bank on LIVE, and
+   46232 on Forecast, the Buoys tab's only buoy there. Shut, 12 px under its
+   height line to the caret's hairline (owner's report, 2026-11-28: 46232 on
+   Forecast had LIVE's 1.5 px, a rule below it in mind, and its open plate
+   ran 12 px under the caret). */
+.tab-tray > :is(.pane.after, #swell-pane-buoy:last-child){padding-bottom:12px}
+.tab-tray > :is(.pane.after, #swell-pane-buoy:last-child) > .buoy-fold:last-child:has(> .buoy-info:last-child){margin-bottom:-12px}
+.tab-tray > :is(.pane.after, #swell-pane-buoy:last-child) > .buoy-fold:last-child > .buoy-info:last-child{border-bottom:0}
 /* Where the tide is going next. Dim like any other supporting line, with the
    direction itself at full ink because that is the word being read. */
 /* Inline, not flex: the height carries its own metric span and flex would
@@ -415,20 +571,21 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
                  letter-spacing:.06em;margin-left:5px;white-space:nowrap}
 /* The tide's MEASURED rate beside its height on "LIVE" (owner's choice,
    2026-11-04: B of a mock of five): the Briefing's arrowhead, or its dash
-   for slack, then the speed at the value's 15 px in ink, metric grey. It is
+   for slack, then the speed in ink, metric grey, at the height's own sizes
+   (owner's request, 2026-11-24: 19 px, metric 15 px, from 15 px). It is
    the gauge's last 30 minutes (forecast.tiderate, BRIEFING §50), so it greys
    with the height it was measured beside.
    22 px from the height (owner's pick, 2026-11-17, from 10), as a flex
    column gap rather than a margin: where "Both" is too wide for one line
    (a 320 px phone) the rate wraps under the height flush left, never
    indented by the gap. The height is one item, its metric inside it, so no
-   gap opens inside "3.8 ft (1.16 m)"; `top` stands in for the inline
-   `vertical-align` it had, which a flex item ignores. */
+   gap opens inside "3.8 ft (1.16 m)". The rate's text is baseline-aligned,
+   so at the height's size it sits on the height's own line (measured: 0 px
+   apart, where the `top:-1px` nudge it had left it 0.6 px low); only the
+   arrowhead is centred. */
 .cond .val.tide-val{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:22px}
-.cond .val .rate{display:inline-flex;align-items:center;gap:5px;font-size:15px;
-                 white-space:nowrap;position:relative;top:-1px}
-.cond .val .rate .unit{font-size:15px}
-.rate-arr{display:block;flex:none;width:9px;height:9px;fill:var(--ink)}
+.cond .val .rate{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
+.rate-arr{display:block;flex:none;align-self:center;width:9px;height:9px;fill:var(--ink)}
 #conditions [data-aged-at].aged .rate-arr{fill:var(--faint)}
 /* THE WIND ROSE (owner's design, 2026-11-17, mocked as "Wind Card Rose";
    `windRose`): the ring turned so its top is the break's facing heading, its
@@ -514,15 +671,38 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .train:not(.lead){opacity:.72}
 /* A train with an arrow on the drawing picks it there (owner's request,
    2026-10-05). */
-.train[data-train]{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:4px}
+.train[data-train]{cursor:pointer;border-radius:4px}
 .train[data-train]:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
 /* On the Buoys tab a row lights its period range on the rose (owner's
    request, 2026-10-08); the lit row reads as pressed. */
-.train[data-rose-train]{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:4px}
+.train[data-rose-train]{cursor:pointer;border-radius:4px}
 .train[data-rose-train]:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
 /* A picked row reads as pressed, on the Buoys tab and on a break's alike
    (owner's request, 2026-10-09). */
 .train[data-rose-train][aria-pressed="true"],.train[data-train][aria-pressed="true"]{background:var(--paper);opacity:1}
+/* ORIGIN ON THE TRAINS (owner's request, 2026-11-28, replacing the Origin
+   fold): a train an origin is matched to carries a dotted underline on its
+   period and its kind's mark -- the tropical cyclone symbol for a named
+   storm, eye open for a tropical storm and filled for a hurricane, a ring
+   for Origin's own reading -- in the period's grey. A tap on the row folds
+   the origin's line out under it, or under its swell's bracket.
+   The mark sits LEFT of the period (owner's call, same day), out of the
+   flow so nothing on the row moves, its ink centred on the row as the
+   period's digits are (measured at 4x: both on 10.5 of a 21 px row). The
+   two symbols are drawn on one 20-unit grid at one stroke; the ring is 15.5
+   units across against the storm's 15 on a diagonal, its ink 10.5 px to the
+   storm's 11-11.5, a closed circle reading as large as the open arms. */
+.train.has-origin .tp{text-decoration:underline dotted;text-decoration-thickness:1px;
+                      text-underline-offset:3px;position:relative}
+.train .tp > .omark{position:absolute;right:calc(100% + 4px);top:calc(50% - 6.5px);
+                    display:flex;gap:3px;color:var(--soft)}
+.train .omark svg{display:block;width:13px;height:13px;fill:none;stroke:currentColor;
+                  stroke-width:2;stroke-linecap:round}
+.train .omark .storm-sym .eye{fill:none}
+.train .omark .storm-sym[data-kind="hurricane"] .eye{fill:currentColor}
+/* In "Both" a height runs 87-96 px of its 96 px column, which leaves no room
+   for the mark; the column takes the mark's lane there, on every list. */
+.trains.both .train .ht{min-width:110px}
 /* Each LIVE card's provenance is two lines of joined pills (owner's
    requests, 2026-10-09 to -12): where and when; then the station, "NDBC
    <id>", "METAR KNZY" or "NOAA 9410170", with a dot on that
@@ -588,7 +768,7 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
    state, no selection (owner's call, 2026-11-08). The keyboard's focus ring
    stays: it is not shown for a tap. */
 button.chead-pills{font:inherit;color:inherit;background:none;border:0;padding:0;margin-left:auto;
-  border-radius:4px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  border-radius:4px;cursor:pointer;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button.chead-pills:focus{outline:none}
 button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2px}
@@ -641,7 +821,7 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
    Every card's title is now the same capitals a size up, bold and in ink
    (the "At the buoy" heading too); the pills lose their fills -- the age or
    the model in the faint grey, a hairline, the station in ink -- so the two
-   sides weigh about the same; the fold rows (Origin, Charts, Phase) take the
+   sides weigh about the same; the fold rows (Charts, Phase) take the
    old title type, so the reading is the heaviest thing on a card. */
 .cond > .lbl,.chead > .lbl,.chead > .sublbl{font-family:"Barlow Condensed",Archivo,sans-serif;
   font-size:14px;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.1em}
@@ -659,6 +839,13 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
    report, 2026-11-12: "Overdue 2 d 12:35:31" put 46086's pills under its
    name). */
 .chead:has(> .buoy-name){flex-wrap:nowrap}
+/* A Forecast card's title gives way the same way to a tapped pill's longer
+   text ("At the buoy" first; owner's request, 2026-11-22): it ends on an
+   ellipsis for those five seconds, never the pills to a second line. A
+   Forecast pill that switches is the one button with no `data-head-live`. */
+.chead:has(> button.chead-pills:not([data-head-live])){flex-wrap:nowrap}
+.chead:has(> button.chead-pills:not([data-head-live])) > :is(.lbl,.sublbl){flex:0 1 auto;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chart-head:not([data-brief-head]){font-family:"Barlow Condensed",Archivo,sans-serif;font-size:12.5px;
   font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--soft)}
 /* "predicted" and "computed" set as the provenance was, a word on the
@@ -728,7 +915,7 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 .bi-v .unit{font-weight:400;white-space:nowrap}
 .bi-t{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
 .buoy-info:not(.bi-times) .bi-t{display:none}
-.bi-read[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bi-read[role=button]{cursor:pointer}
 .bi-read[role=button]:focus-visible{outline:2px solid var(--surf);outline-offset:2px;border-radius:4px}
 .bi-none .bi-v{font-weight:400;color:var(--faint)}
 .bi-rule{height:1px;background:var(--line)}
@@ -745,8 +932,16 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 .calc-toggle:hover{color:var(--ink)}
 .calc-toggle:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
 .calc-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
-                 stroke-linecap:round;stroke-linejoin:round;transition:transform .15s ease-out}
-.calc-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+                 stroke-linecap:round;stroke-linejoin:round;transform-origin:8px 7.75px;
+                 transition:transform .15s ease-out}
+/* THE PAGE'S CARETS, every fold's and the Swell card's tray's: DOWN while
+   closed, UP while open (owner's call, 2026-11-28; it was the other way
+   round). Drawn up, and turned about the middle of its ink (4.5-11 of 16),
+   so a caret's ink sits on the same rows open or shut, where a closed one's
+   sat before; turned clockwise as it opens, as before. A select's arrow
+   (the forecast hour's, a chart's picker) points down always: it marks a
+   menu, not a fold. */
+:is(.calc-toggle,.tray-toggle):not([aria-expanded="true"]) svg{transform:rotate(-180deg)}
 @media (prefers-reduced-motion: reduce){ .calc-toggle svg{transition:none} }
 /* The calculation, one effect per row. Heights in the leading train's ink and
    weight, the metric under the imperial so four columns fit a phone. */
@@ -813,6 +1008,13 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 #when-label{white-space:nowrap}
 .seek-when .wd-short{display:none}
 @media (max-width:348px){.seek-when .wd-long{display:none}.seek-when .wd-short{display:inline}}
+/* The NWS triangle before the weekday, on a phone and the stack, while an
+   alert is in force over the hour: in ink, its left edge on the alert
+   lines' triangles below and the weekday on their words (16 px and the
+   8 px gap), so the row takes 24 px more and the short weekday comes in
+   24 px sooner. Its tap target reaches 6 px left into the row's padding. */
+.seek .seek-alert{width:26px;margin-left:-6px;padding:0 4px 0 6px;color:var(--ink);place-items:center start}
+@media (max-width:372px){.seek.alerting .wd-long{display:none}.seek.alerting .wd-short{display:inline}}
 .seek-when svg{flex:none;width:13px;height:13px;color:var(--soft)}
 /* The real control, invisible but on top, so a tap opens the native list. */
 .seek-when select{position:absolute;inset:0;width:100%;height:100%;opacity:0;
@@ -877,7 +1079,7 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
    -- the things in the drawing that are not geometry-as-obstacle -- and a
    picked window washed in grey. */
 .aperture{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;overflow:visible;
-  cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  cursor:pointer;touch-action:manipulation}
 .aperture [data-pick]{outline:none}
 .aperture .win{fill:var(--soft);fill-opacity:0;stroke:none}
 .aperture .win.on{fill-opacity:.3}
@@ -918,7 +1120,6 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 /* The whole line folds the charts out, not only its caret (owner's call,
    2026-09-30); the caret still lights with it. */
 .chart-head:hover .calc-toggle{color:var(--ink)}
-.origin-fold .chart-head:hover .calc-toggle{color:var(--ink)}
 .chart-head .count{margin-left:2px;color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}
 /* The Briefing's line is one line: it fills the row beside its caret, and
    `fitBriefLine` says as many of the update's changes as fit there. */
@@ -943,7 +1144,7 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 .brief-cont .count{margin-left:0;color:var(--soft);font-weight:400}
 /* Tapped, it shuts the fold as the line does, and lights the caret as the
    line's hover does (owner's request, 2026-11-02). */
-.brief-cont{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.brief-cont{cursor:pointer;-webkit-user-select:none;user-select:none}
 .chart-head:has(+ .brief-cont:hover) .calc-toggle{color:var(--ink)}
 /* Closed, the line takes taps from the space around it too (owner's
    request, 2026-11-02, after missing it below): an empty layer reaching
@@ -955,8 +1156,7 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 /* The "Charts" line is the last thing on every card, below the provenance,
    under a rule (owner's call, 2026-10-02): 8 px of margin on the card's 2 px
    gap above it, 9 px below. The swell card's gap is wider, so it takes less
-   margin to match. The only rule on the card, but for the swell card's Origin
-   line on LIVE, which takes one of its own just above. */
+   margin to match. The only rule on the card. */
 .cond > .chart{border-top:1px solid var(--line);padding-top:9px;margin-top:8px}
 .cond.swell > .chart{margin-top:2px}
 .chart-fold,.chart-body{display:flex;flex-direction:column;gap:6px}
@@ -983,7 +1183,7 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 .chart .ranges button:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
 .chart .chart-note{font-size:12px;color:var(--faint);align-self:stretch}
 .series{display:block;width:100%;height:auto;overflow:visible;cursor:crosshair;
-        touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+        touch-action:pan-y}
 .series:focus-visible{outline:2px solid var(--surf);outline-offset:2px;border-radius:4px}
 .series .grid{stroke:var(--line);stroke-width:1}
 .series .zero{stroke:var(--line-strong);stroke-width:1}
@@ -1099,7 +1299,7 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 .rose .rose-play svg{width:12px;height:12px;fill:currentColor}
 .rose .rose-track{flex:1 1 auto;min-width:0;height:28px;box-sizing:border-box;display:flex;align-items:center;gap:8px;
   padding:0 10px 0 8px;border:1px solid transparent;border-radius:6px;background:var(--card);color:var(--ink);
-  box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:ew-resize;touch-action:none;-webkit-tap-highlight-color:transparent}
+  box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:ew-resize;touch-action:none}
 .rose .rose-when{flex:none;min-width:4.9em;text-align:right;font:600 12px/1 Archivo,sans-serif;
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .rose .rose-rail{position:relative;flex:1 1 auto;height:2px;border-radius:1px;background:var(--line-strong)}
@@ -1156,6 +1356,12 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
    leading train's arrow greys. The id outranks every card rule it replaces. */
 #conditions [data-aged-at].aged,#conditions [data-aged-at].aged *{color:var(--faint)}
 #conditions .trains.aged .train{opacity:1}
+/* An origin's line under a stale list keeps its colours, as the Origin fold
+   did: it was right for the reading it was made from (`agedAttr`). The row
+   above it, and its mark, grey with the reading. */
+#conditions [data-aged-at].aged .train-origin .turn,
+#conditions [data-aged-at].aged .train-origin .turn *{color:var(--soft)}
+#conditions [data-aged-at].aged .train-origin .turn a{color:var(--surf)}
 #conditions .aperture.aged .swell.lead line{stroke:var(--faint)}
 #conditions .aperture.aged .swell.lead polygon{fill:var(--faint)}
 /* A rose frame that went past it unreplaced (`roseAged`): its petals and
@@ -1261,7 +1467,7 @@ a{color:var(--surf)}
 .links .bar{width:1px;height:14px;background:var(--line-strong);flex:none}
 @media (max-width:369px){ .links{gap:8px} .links .bar{display:none} }
 /* Observer: a real checkbox, drawn as a small switch. */
-.links .logger{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.links .logger{position:relative;cursor:pointer}
 .links .logger input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .links .logger .sw{position:relative;width:28px;height:16px;border-radius:8px;background:var(--line-strong);
                    transition:background-color .2s;flex:none}
@@ -1280,14 +1486,13 @@ a{color:var(--surf)}
 .links .units{display:inline-flex;align-items:center;gap:6px}
 .links .units button{display:inline-grid;place-items:center;height:22px;padding:0 7px;margin:0;
                      border:1px solid var(--line-strong);border-radius:5px;background:transparent;
-                     font:inherit;font-size:12.5px;line-height:1;color:var(--ink);cursor:pointer;
-                     -webkit-tap-highlight-color:transparent}
+                     font:inherit;font-size:12.5px;line-height:1;color:var(--ink);cursor:pointer;}
 .links .units button > span{grid-area:1/1;transform:translateY(.3px)}
 .links .units button > span:not(.on){visibility:hidden}
 /* Theme: one glyph, a half-lit disc, its lit half turned to the theme a
    tap gives. 18 px drawn in a 32 px target. */
 .links .theme{display:grid;place-items:center;width:32px;height:32px;margin:-7px -4px -7px -7px;padding:0;border:0;
-              background:none;color:var(--soft);cursor:pointer;-webkit-tap-highlight-color:transparent}
+              background:none;color:var(--soft);cursor:pointer}
 .links .theme:hover{color:var(--ink)}
 .links .theme svg{display:block;width:18px;height:18px;transition:transform .35s ease}
 :root[data-theme="dark"] .links .theme svg{transform:rotate(180deg)}
@@ -1321,6 +1526,17 @@ select{font:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:1px 
 :root[data-layout="tablet"] .conditions > .cond.swell{grid-column:1/-1}
 
 .main-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+/* The swell headline above the break columns and the Offshore box under
+   them, each one column wide (owner's picks from a mock, 2026-11-28): the
+   columns' width with their two 28 px gaps taken out. On the card's rhythm,
+   painted at 1440 and 1100: 17.5-18.5 px from the headline's last ink to the
+   columns' names (the Forecast headline's last line has no descender, so
+   2.5 px less margin), 18 from the columns to the box, 12 from the box to
+   the card's edge, as from the columns when there is no box. */
+.main-col .swell-brief,.main-col .offbox{width:calc((100% - 56px) / 3)}
+.main-col .swell-brief{margin-bottom:-2px}
+.main-col .swell-brief.fc{margin-bottom:-4.5px}
+.main-col .offbox{margin:10px 0 0}
 /* Each break a column, each column a phone card's width or more: 262 px is
    a 320 px phone's, and the console's narrowest (1280) leaves ~283. */
 .break-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px;align-items:start}
@@ -1330,13 +1546,6 @@ select{font:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:1px 
 .break-cols .pane > .col-lbl + *{margin-top:-6px}
 /* One context buoy's block starts with its own headline, no rule. */
 .buoys-card .break-cols .pane > hr:first-child{display:none}
-/* Origin for the beach: each arrival once, with the breaks it reaches over
-   it, apart by the card's centred dot. */
-.cond .origin-group{display:flex;flex-direction:column;gap:2px}
-.cond .origin-group + .origin-group{margin-top:10px;padding-top:12px;position:relative}
-.cond .origin-group + .origin-group::before{content:"";position:absolute;top:-2px;left:calc(50% - 2px);
-  width:4px;height:4px;border-radius:50%;background:var(--soft)}
-.cond .origin-group > .sublbl{margin-bottom:2px}
 /* The swell charts' own card on a wide screen, the break they draw picked
    above the plot as the phone's tabs pick it. */
 .cond.charts-card > .chart{border-top:0;padding-top:0;margin-top:0}
@@ -1410,8 +1619,7 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 .week-names,.week-day{display:grid;grid-template-rows:var(--wk-date) repeat(3,var(--wk-cell));row-gap:var(--wk-gap)}
 .week-names{align-items:center;font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;
   text-transform:uppercase;letter-spacing:.08em;font-size:12.5px;color:var(--soft)}
-.week-date,.week-cell{font:inherit;margin:0;border:0;cursor:pointer;color:var(--ink);
-  -webkit-tap-highlight-color:transparent}
+.week-date,.week-cell{font:inherit;margin:0;border:0;cursor:pointer;color:var(--ink);}
 .week-date{background:none;padding:0;font-size:12.5px;font-weight:600;color:var(--soft);white-space:nowrap}
 .week-day.on .week-date{color:var(--ink)}
 .week-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:7px;
@@ -1470,8 +1678,7 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
    (owner's request, 2026-11-21: 28 px square, the glyph 16 px at a 1.4
    stroke, as the map's Layers button). */
 .week-today{position:absolute;z-index:1;display:grid;place-items:center;width:28px;height:28px;
-  padding:0;border:0;border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;
-  -webkit-tap-highlight-color:transparent}
+  padding:0;border:0;border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;}
 .week-today svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;
   stroke-linejoin:round}
 .week-today:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
@@ -1494,7 +1701,8 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 /* On the LIVE Buoys tab 46232's pills sit across from its name, as the
    context buoys' do (owner's request, 2026-11-11), so the Swell card's title
    row is its title alone there. */
-.cond.swell[data-buoy-pills][data-tab="buoy"] > .chead > :not(.lbl){display:none}
+.cond.swell[data-buoy-pills][data-tab="buoy"]:not(:has(> .tabbox)) > .chead > :not(.lbl),
+.cond.swell[data-buoy-pills][data-tab="buoy"][data-tray-open] > .chead > :not(.lbl){display:none}
 /* ONE plate for the drawing and the map (owner's requests, 2026-11-11): the
    map's square (owner's request, 2026-11-08: room to move about in, never
    more than most of a phone's screen). Its height is the script's (`space`),
@@ -1529,8 +1737,12 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 .sm-cap{position:relative;margin-top:0;padding:7px 12px 8px;color:var(--ink);text-align:center;
   background:var(--paper);border:1px solid var(--line);border-radius:0 0 7px 7px;
   font:400 14px/21px Archivo,sans-serif;text-wrap:balance;pointer-events:none}
+/* The headings' hairline (owner's request, 2026-11-23): a stroke painted
+   under the fill, so only its outer half shows round each letter, as the
+   edges' degrees on the canvas are stroked. */
 .sm-tag{color:var(--sm-ink,#fff);font:600 11px/1 "Barlow Condensed",Archivo,sans-serif;letter-spacing:.05em;
-  text-transform:uppercase;white-space:nowrap;text-shadow:var(--sm-glow,none);pointer-events:none}
+  text-transform:uppercase;white-space:nowrap;text-shadow:var(--sm-glow,none);pointer-events:none;
+  -webkit-text-stroke:var(--sm-outline-w,0) var(--sm-outline,transparent);paint-order:stroke fill}
 .sm-tag span{display:inline-block;transform:translate(8px,-50%)}
 /* Along the map's foot, aligned right: return, then + and - (owner's
    request, 2026-11-08), 4 px in from the corner, the card's colour with a
@@ -1614,6 +1826,12 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
        <select>, laid transparently over the label, so the native picker
        opens on tap and the control stays keyboard-reachable. -->
   <nav class="seek" id="seek" aria-label="Forecast hour" hidden>
+    <!-- On a phone and the stack, the hour's NWS alerts fold under this
+         triangle (`fcAlertsFolded`); shown only while one is in force. -->
+    <button type="button" class="seek-alert" id="fc-alert-toggle" aria-controls="fc-alerts"
+      aria-expanded="false" aria-label="NWS alerts" hidden><svg viewBox="0 0 24 24"
+      aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path
+      d="M12 9v4"/><path d="M12 17h.01"/></svg></button>
     <span class="seek-when">
       <span id="when-label">&hellip;</span><svg viewBox="0 0 16 16"
         aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg><span class="count when-time"
@@ -1910,11 +2128,14 @@ function fromText(t) {
 // there is room -- "WNW 282° & WSW 248°", "SSW 197°" -- except a TAGGED row
 // with two directions, which names them by point at most ("WNW & WSW") beside
 // its tag. Then points, then one point: the larger direction's (lobes come
-// largest first), the last resort on a narrow phone.
+// largest first), the last resort on a narrow phone. Every row ends on its
+// point alone (owner's call, 2026-11-28): in "Both" the height column takes
+// an origin mark's lane, and on a 320 px phone "SSW 204°" ran up to 20 px
+// past the list.
 function trainForms(t, tagged = false) {
   const h = headings(t);
   const one = point(h[0]);
-  if (h.length < 2) return tagged ? [compass(h[0]), one] : [compass(h[0])];
+  if (h.length < 2) return [compass(h[0]), one];
   const points = h.map(point).join(" & ");
   return tagged ? [points, one] : [fromText(t), points, one];
 }
@@ -2660,7 +2881,11 @@ function briefSwell(B) {
     const from = (c.sector_deg[0] + c.sector_deg[1]) / 2;
     out.push({kind: "off", from, body: `${head}, ${off}; `
       + `due at ${briefBuoy(B, B.station || "46232")} around ${briefAt(c.due_buoy_utc, B)}`
-      + (legs.length ? `, and at the breaks ${lo}–${hi} min later` : "") + "."});
+      + (legs.length ? `, and at the breaks ${lo}–${hi} min later` : "") + ".",
+      // Its parts, for the Swell card's Offshore box (`offshoreBox`).
+      point: BRIEF_SECTOR[c.sector] || c.sector, band: `${c.band_s[0]}–${c.band_s[1]}\u00a0s`,
+      trend: c.trend || "", buoy: briefBuoy(B, B.station || "46232"), due: briefAt(c.due_buoy_utc, B),
+      legs: legs.length ? `${lo}–${hi}` : ""});
   }
   return out;
 }
@@ -2701,9 +2926,18 @@ const briefWindow = (h) => (h >= 48 ? `${Math.round(h / 24)} d` : `${h} h`);
 // `gapH`), the newest an ink dot. `log` scales the values by their
 // logarithm, for a quantity that spans decades; `dots` marks a reading the
 // line cannot join, between two gaps, with a small faint dot.
-function briefSpark(points, windowH, {gapH = 1.5, log = false, dots = false} = {}) {
+// `w` and `h` draw it at another size, its line and dot as thick as ever
+// (the Swell card's headline, 112 x 28); `cls` tags it. `start` (Unix
+// seconds) draws the window from then instead of the one ending at the
+// newest reading, and `dot` puts the ink dot on the reading at that time
+// instead of the newest (the Forecast tab's headline: the 24 h from the
+// picked hour, its dot on that hour).
+function briefSpark(points, windowH, {gapH = 1.5, log = false, dots = false, w = 64, h = 18, cls = "",
+                                      start = null, dot = null} = {}) {
+  if (start != null) points = (points || []).filter((p) => p[0] >= start && p[0] <= start + windowH * 3600);
   if (!points || points.length < 2) return "";
-  const W = 64, H = 18, t1 = points[points.length - 1][0], t0 = t1 - windowH * 3600;
+  const W = w, H = h, t1 = start != null ? start + windowH * 3600 : points[points.length - 1][0],
+    t0 = t1 - windowH * 3600;
   const val = log ? (v) => Math.log10(Math.max(v, 1)) : (v) => v;
   const ys = points.map((p) => val(p[1])), lo = Math.min(...ys), hi = Math.max(...ys);
   const X = (t) => 1 + (t - t0) / (t1 - t0) * (W - 4), Y = (v) => H - 2 - (hi > lo ? (val(v) - lo) / (hi - lo) : 0.5) * (H - 4);
@@ -2712,11 +2946,11 @@ function briefSpark(points, windowH, {gapH = 1.5, log = false, dots = false} = {
     if (i && p[0] - points[i - 1][0] > gapH * 3600) runs.push([]);
     runs[runs.length - 1].push([X(p[0]).toFixed(1), Y(p[1]).toFixed(1)]);
   });
-  const last = points[points.length - 1];
-  return `<svg class="brief-spark" viewBox="0 0 ${W} ${H}" aria-hidden="true">`
+  const last = dot != null ? points.find((p) => p[0] === dot) : points[points.length - 1];
+  return `<svg class="brief-spark${cls ? ` ${cls}` : ""}" viewBox="0 0 ${W} ${H}" aria-hidden="true">`
     + runs.map((r) => (r.length > 1 ? `<polyline points="${r.map((q) => q.join(",")).join(" ")}"/>`
       : dots ? `<circle class="lone" cx="${r[0][0]}" cy="${r[0][1]}" r="1"/>` : "")).join("")
-    + `<circle cx="${X(last[0]).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="2.2"/></svg>`;
+    + (last ? `<circle cx="${X(last[0]).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="2.2"/>` : "") + "</svg>";
 }
 // Rain's week: a bar a Pacific day, today's in ink; a day with no reports
 // has no bar and no baseline.
@@ -3514,7 +3748,9 @@ function briefingFold(B) {
   const blocks = [
     parts.alerts.length
       && `<div class="brief-block brief-alerts">${parts.alerts.map((a) => alertRow(a, B.built_utc)).join("")}</div>`,
-    parts.swell.length && `<div class="brief-block brief-swell">${parts.swell.map(briefSwellRow).join("")}</div>`,
+    // The swell block is the Swell card's headline on every layout (owner's
+    // design, 2026-11-27 on a phone, 2026-11-28 wider), so the Briefing goes
+    // from the alerts to the tides.
     parts.tides.length && `<div class="brief-block brief-tides">${briefTideBlock(parts.tides, B)}</div>`,
     (waterRows.length || parts.water_quality.length)
       && `<div class="brief-block brief-cond brief-water">${waterRows.map((r) => briefCondRow(r, B)).join("")}`
@@ -3648,7 +3884,7 @@ const KEEP = {mode: "nado-waves.mode", swell: "nado-waves.swell-tab",
               calc: "nado-waves.calc", chart: "nado-waves.chart",
               fcChart: "nado-waves.fc-chart", chartOpen: "nado-waves.chart-open",
               windChart: "nado-waves.wind-chart-open", tideChart: "nado-waves.tide-chart-open",
-              wtView: "nado-waves.wt-view", originOpen: "nado-waves.origin-open",
+              wtView: "nado-waves.wt-view",
               roseMode: "nado-waves.rose-mode", phaseOpen: "nado-waves.phase-open",
               buoyOpen: "nado-waves.buoy-open", briefOpen: "nado-waves.brief-open"};
 function recall(key) {
@@ -3798,31 +4034,63 @@ function cardsForForecast(step) {
 // even when it repeats that number (owner's call, 2026-11-11, reversing
 // 2026-11-09's drop: without it the period and heading jumped sideways
 // between break tabs).
-function trainList(trains, {limit = 4, drawn = () => false, rose = null, aged = "", headline = null} = {}) {
+function trainList(trains, {limit = 4, drawn = () => false, rose = null, aged = "", headline = null,
+                            origins = [], site = ""} = {}) {
   if (!trains || !trains.length) return "";
+  const blocks = swellGroups(trains.slice(0, limit));
+  // Each origin's line goes under the block (a row, or its swell's bracket)
+  // holding the last of its rows, and opens from every row of the blocks
+  // its rows are in: a tap on one row of a bracket picks the whole swell.
+  const blockOf = (i) => blocks.findIndex((b) => b.some((r) => r.i === i));
+  const lines = new Map();
+  for (const g of origins) {
+    const at = Math.max(...g.rows.map(blockOf));
+    if (at < 0) continue;
+    const line = lines.get(at) || {origins: [], rows: new Set()};
+    line.origins.push(g);
+    g.rows.forEach((i) => blocks[blockOf(i)].forEach((r) => line.rows.add(r.i)));
+    lines.set(at, line);
+  }
+  const lineId = (at) => `origin-${site}-${at}`;
+  const lineOf = (i) => [...lines.entries()].find(([, l]) => l.rows.has(i));
   const row = ({t, i}, group) => {
     const tag = t.local ? "chop" : t.wind_sea ? "ws" : "";
     const forms = trainForms(t, !!tag);
     // On the Buoys tab a row lights its period range on the rose below.
     const onRose = rose && roseTrainOK(rose, i);
     const of = group ? group.map((r) => r.i).sort((a, b) => a - b).join(".") : "";
+    const own = origins.filter((g) => g.rows.includes(i));
+    const opens = lineOf(i);
+    const mark = own.length ? `<span class="omark" aria-hidden="true">${own.map(originMark).join("")}</span>` : "";
+    const where = opens ? " and where it came from" : "";
     return `
-    <div class="train${i === 0 ? " lead" : ""}"${drawn(i)
+    <div class="train${i === 0 ? " lead" : ""}${own.length ? " has-origin" : ""}"${drawn(i)
       ? ` data-train="${i}" tabindex="0" role="button"${of ? ` data-group="${of}"` : ""} aria-pressed="false"`
-        + ` aria-label="${of ? "Show this swell's trains on the drawing" : "Show this train on the drawing"}"`
+        + ` aria-label="${of ? "Show this swell's trains on the drawing" : "Show this train on the drawing"}${where}"`
       : onRose ? ` data-rose-train="${i}" data-rose-for="${rose}" tabindex="0" role="button"`
-        + ` aria-pressed="${ROSE_TRAIN[rose] === i}" aria-label="Show this period range on the rose"` : ""}>
+        + ` aria-pressed="${ROSE_TRAIN[rose] === i}" aria-label="Show this period range on the rose${where}"`
+      : opens ? ` data-origin-row="${i}" tabindex="0" role="button" aria-expanded="false"`
+        + ` aria-label="Show where this train came from"` : ""}${opens
+      ? ` aria-controls="${lineId(opens[0])}"` : ""}>
       <span class="ht">${height(t.hs_m)}</span>
-      <span class="tp">${t.period_s.toFixed(1)} s</span>
+      <span class="tp">${t.period_s.toFixed(1)} s${mark}</span>
       <span class="dr">${forms.map((f, k) => `<span${k ? " hidden" : ""}>${f}</span>`).join("")}</span>
       ${tag === "chop" ? '<span class="tag">local chop</span>'
         : tag === "ws" ? '<span class="tag">wind sea</span>' : ""}
     </div>`;
   };
-  return `<div class="trains"${aged}>` + swellGroups(trains.slice(0, limit)).map((g) => (g.length > 1
+  const line = (at) => {
+    const l = lines.get(at);
+    if (!l) return "";
+    const key = `${site}|${l.origins.map((g) => g.key).join("+")}`;
+    return `<div class="train-origin" id="${lineId(at)}" data-origin-line="${key}"`
+      + ` data-origin-rows="${[...l.rows].sort((a, b) => a - b).join(".")}"`
+      + `${ORIGIN_LINES.has(key) ? "" : " hidden"}>${l.origins.map((g) => g.html).join("")}</div>`;
+  };
+  return `<div class="trains${UNITS === "both" ? " both" : ""}"${aged}>` + blocks.map((g, at) => (g.length > 1
     ? `<div class="swell-group" role="group" aria-label="One swell, ${g.length} trains">`
       + `${g.map((r) => row(r, g)).join("")}</div>`
-    : row(g[0], null))).join("") + `</div>`;
+    : row(g[0], null)) + line(at)).join("") + `</div>`;
 }
 // The drawing's caption for one swell divided into rows: what it was at the
 // buoy (the rows' `swell_at_buoy`), and how many trains reach the break.
@@ -3924,6 +4192,8 @@ if (typeof MutationObserver !== "undefined" && document.getElementById("conditio
   new MutationObserver(() => fitPills($("conditions")))
     .observe(document.getElementById("conditions"), {childList: true, subtree: true});
   new MutationObserver(() => fitHeads($("conditions")))
+    .observe(document.getElementById("conditions"), {childList: true, subtree: true});
+  new MutationObserver(() => fitSwellSpark())
     .observe(document.getElementById("conditions"), {childList: true, subtree: true});
 }
 
@@ -4049,7 +4319,8 @@ function breakPanel(c) {
   return `
     ${head}
 
-    ${c.trains && c.trains.length ? trainList(c.trains, {drawn, aged, headline: c.hsWindow}) : `
+    ${c.trains && c.trains.length ? trainList(c.trains, {drawn, aged, headline: c.hsWindow,
+      origins: rowOrigins(c.origin, c.trains), site: c.id}) : `
     <div class="quiet"${aged}>
       peak <b>${c.period ? c.period.toFixed(1) + " s" : "—"}</b>
       from <b>${compass(c.direction)}</b>
@@ -4089,9 +4360,8 @@ function originFor(site) {
   // An arrival whose bearing was withheld because 46047's energy at it was
   // split (BRIEFING §38) is the storm's only from within SAME_SOURCE_DEG of one
   // of the directions it held: withholding a place must not make a name easier.
-  const near = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180) <= SAME_SOURCE_DEG;
-  const sameSource = (a, deg) => a.bearing_deg != null ? near(a.bearing_deg, deg)
-    : (a.bearing_lobes || []).length ? a.bearing_lobes.some(([h]) => near(h, deg))
+  const sameSource = (a, deg) => a.bearing_deg != null ? nearDeg(a.bearing_deg, deg)
+    : (a.bearing_lobes || []).length ? a.bearing_lobes.some(([h]) => nearDeg(h, deg))
     : true;
   const isNamed = (c) => hurricanes.some((h) => stormPeriods(h.at).includes(c.train_period_s)
     && sameSource(A[c.arrival], h.at.bearing_deg));
@@ -4099,44 +4369,9 @@ function originFor(site) {
     hurricanes,
     current: (s.current || []).filter((c) => A[c.arrival] && !isNamed(c))
       .map((c) => ({...A[c.arrival], train_period_s: c.train_period_s})),
-    last: s.last != null && A[s.last] ? A[s.last] : null,
-    lastStorm: lastStormAt(site, O),
-    site, lookback: O.lookback_days, names: O.station_names || {},
+    site, names: O.station_names || {},
     bearingStations: O.bearing_stations || [],
   };
-}
-
-// The last storm the card named at this tab, from origins.json's named moments
-// (forecast.originhistory): its newest within the lookback, as of now.json's
-// spectrum, and the first moment it was named there with the fix that sent
-// that same train, for the day the train shown arrived (owner's request,
-// 2026-10-12: "Arrived Oct 5" under a train sent Oct 10 was the storm's first
-// train at South, not this one). The
-// "last readable arrival" is whichever of it and Origin's own last reading
-// ended later (owner's report, 2026-10-12: South read "Aleutian storm track",
-// ended 2 Oct, when Tropical Storm Rachel was named there to 11 Oct). A
-// reading origins.json credits to a storm at this tab is that storm's, so it
-// never stands in for it. Without origins.json, Origin's reading alone.
-function lastStormAt(site, O) {
-  const end = Date.parse((NOW && NOW.observed_utc) || "");
-  if (!ORIGINS || !ORIGINS.named || !Number.isFinite(end)) return null;
-  const from = end - (O.lookback_days || 21) * 24 * HOUR_MS;
-  const here = ORIGINS.named.filter((n) => n.sites && n.sites[site])
-    .map((n) => ({...n, t: Date.parse(n.time_utc)})).filter((n) => n.t <= end && n.t >= from);
-  if (!here.length) return null;
-  const last = here.reduce((a, b) => (b.t > a.t ? b : a));
-  const sent = last.sites[site].fix_utc;
-  const first = here.filter((n) => n.storm === last.storm && n.sites[site].fix_utc === sent)
-    .reduce((a, b) => (b.t < a.t ? b : a));
-  return {...last, at: last.sites[site], since: first.time_utc};
-}
-const namedHere = (a, site) => Boolean(a && ORIGINS && (ORIGINS.arrivals || []).some(
-  (b) => b.first_utc === a.first_utc && (b.named || {})[site]));
-function lastArrival(o) {
-  const reading = o.last && !namedHere(o.last, o.site) ? o.last : null;
-  const storm = o.lastStorm;
-  if (storm && (!reading || storm.t >= Date.parse(reading.last_utc))) return {storm};
-  return reading ? {reading} : o.last ? {reading: o.last} : {};
 }
 
 // Rounded in each unit to `step`: 500 for Origin's dispersion distances, which
@@ -4152,18 +4387,17 @@ const onDay = (iso) => new Date(iso).toLocaleString(undefined, {month: "short", 
 // "A", "A and B", "A, B and C".
 const andList = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
-// Every origin is a head and one paragraph, whatever kind it is (owner's
-// design, 2026-10-04; one paragraph since the owner's rewrite of 2026-10-14),
-// and each part is a fixed run of slots (owner's formula, 2026-10-10,
-// docs/origin_wording.md): a slot with no value is dropped with its joining
-// words, and nothing is reworded per case.
-//   WHAT:  the head alone (a hurricane or tropical storm by name, the name
-//          linked to NHC's page, and its symbol; a sea; or an unplaced
-//          storm); a tab's last readable arrival opens with a line saying no
-//          readable swell is arriving there now.
-//   SENT:  "The {T} s train, sent [about] {date} from about {far} away."
-//          "about" when the day is fitted off the swell, bare when it is
-//          NHC's fix.
+// Every origin is ONE paragraph in the supporting line's style, whatever kind
+// it is (owner's call, 2026-11-28, when Origin moved onto the trains: no head
+// of its own, no storm symbol -- the row carries it -- and no "The {T} s
+// train", the row it opens under saying the period), each part a fixed run
+// of slots (owner's formula, 2026-10-10, docs/origin_wording.md): a slot
+// with no value is dropped with its joining words, and nothing is reworded
+// per case.
+//   WHAT:  "{Hurricane|Tropical Storm} {Name}.", the name alone linked to
+//          NHC's page; "{Sea}."; or "Unplaced storm.".
+//   SENT:  "Sent [about] {date} from about {far} away." "about" when the
+//          day is fitted off the swell, bare when it is NHC's fix.
 //   HELD:  where its direction comes from, in a sentence of its own: a named
 //          storm's "NHC had it at {deg}, with winds of {speed} and {mb} mb
 //          pressure at that time", the fix that sent the train; a reading's,
@@ -4173,12 +4407,11 @@ const andList = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join("
 //          does not have it.
 //   KNOWN: how long it has been arriving, "Arriving for {h} h so far." on
 //          every kind (owner's call, 2026-10-14): a named storm's by its
-//          track, a reading's as read off the swell; past, the day it
-//          arrived, "no longer arriving", and no hours, on every kind.
+//          track, a reading's as read off the swell.
 // No provenance block follows them (owner's call, 2026-10-14): how a storm is
 // read and matched is on docs.html, and each buoy is named where it is used.
 const SAME_SOURCE_DEG = 45;
-const ORIGIN_SEP = " &middot; ";
+const nearDeg = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180) <= SAME_SOURCE_DEG;
 // NHC's own page for the storm, with its advisories, track and cone map
 // (owner's call, 2026-10-12): the readable page rather than the best-track
 // file collector.besttracks archives and the card reads. Rachel in 2026 is
@@ -4212,36 +4445,27 @@ const stormSymbol = (kind) => `<svg class="storm-sym" data-kind="${kind.toLowerC
   + ` viewBox="0 0 20 20" role="img" aria-label="${kind.toLowerCase()} symbol">`
   + `<path d="M6.6 10C6.6 4.2 12 1.6 17.6 3M13.4 10c0 5.8-5.4 8.4-11 7"/>`
   + `<circle class="eye" cx="10" cy="10" r="3.2"/></svg>`;
-// On the fold the storm's name alone links to NHC's page for it (owner's
-// call, 2026-10-14, when the provenance line that carried the link went),
-// and its symbol follows the name. The Origins chart's readout, which a
-// finger scrubs, names the storm with neither (owner's call, same day): the
-// symbol is drawn by the fold's styles alone, and the dot is the chart's mark.
+// Under a train the storm's name alone links to NHC's page for it (owner's
+// call, 2026-10-14, when the provenance line that carried the link went);
+// its symbol is the row's mark, never repeated in the line (owner's call,
+// 2026-11-28). The Origins chart's readout, which a finger scrubs, names the
+// storm unlinked (owner's call, 2026-10-14).
 const stormName = (name, at, link = false) => `${stormKind(at)} `
   + (link ? `<a href="${stormPageUrl(name, at.fix_utc)}" rel="noopener">${name}</a>` : name);
-const stormHead = (name, at) => stormName(name, at, true) + stormSymbol(stormKind(at));
-// A tab's last readable arrival opens with a line of its own, and carries no
-// tag (owner's request, 2026-10-12; reworded 2026-10-14, without the tab).
-const LAST_INTRO = "No readable swell arriving here now. The last one was:";
-function originEntry({head, intro, body, storm}) {
-  return `<div class="origin${intro ? " last" : ""}"${storm ? ` data-hurricane="${storm}"` : ""}>
-    ${intro ? `<span class="turn">${intro}</span>` : ""}
-    <span class="val">${head}</span>
-    <span class="turn">${body}</span>
-  </div>`;
+function originEntry({what, body, storm}) {
+  return `<div class="origin"${storm ? ` data-hurricane="${storm}"` : ""}>`
+    + `<span class="turn">${what}. ${body}</span></div>`;
 }
 
-// The paragraph's first sentence, for every kind: the train, when it was
-// sent, and how far.
+// The paragraph's second sentence, for every kind: when the train was sent,
+// and how far. Its period is the row's.
 const bearingText = (d) => `${Math.round(d)}&deg; ${point(d)}`;
 // A storm's swell the break's splitter cut into adjacent rows is one band at
-// the open-ocean buoy, and is named as one: "The 10.5 and 11.1 s trains"
-// (owner's request, 2026-10-11; forecast.stormtrack `also_periods_s`).
+// the open-ocean buoy (owner's request, 2026-10-11; forecast.stormtrack
+// `also_periods_s`): its line is one, under every row it reaches.
 const stormPeriods = (at) => [at.train_period_s, ...(at.also_periods_s || [])];
-const trainAt = ({period, also = [], sent, fitted, km, step}) =>
-  `The ${andList([period, ...also].sort((x, y) => x - y).map((p) => p.toFixed(1)))}`
-  + `&nbsp;s train${also.length ? "s" : ""}, sent ${fitted ? "about " : ""}${onDay(sent)}`
-  + ` from ${farAway(km, step)} away.`;
+const sentFrom = ({sent, fitted, km, step}) =>
+  `Sent ${fitted ? "about " : ""}${onDay(sent)} from ${farAway(km, step)} away.`;
 
 // A reading's direction, in a sentence naming the buoy it is read at (owner's
 // rewrite, 2026-10-14): the bearing it holds the train from; every direction
@@ -4271,88 +4495,106 @@ function heldAt(a, o) {
 // from, never how big it is. Where the storm was, and how strong, are NHC's: the fix that
 // sent the train now arriving, in the sentence after the day it was sent,
 // because the storm has moved on since. Never Origin's distance.
-// Past, as a tab's last readable arrival (owner's request, 2026-10-12): after
-// the line saying so, the head and the train's sentence, then "Arrived {date},
-// no longer arriving." on the day the train shown first arrived; no counts.
-function hurricaneEntry(h, o, past = false) {
+function hurricaneEntry(h, o) {
   const s = h.at;
   const hours = Object.values(h.match || {}).map((m) => m.hours).filter((v) => v != null);
   return originEntry({
-    head: stormHead(h.name, s),
-    intro: past ? LAST_INTRO : "",
+    what: stormName(h.name, s, true),
     storm: h.storm,
-    body: trainAt({period: s.train_period_s, also: s.also_periods_s || [],
-                   sent: s.fix_utc, fitted: false, km: s.distance_km, step: 100})
+    body: sentFrom({sent: s.fix_utc, fitted: false, km: s.distance_km, step: 100})
       + ` NHC had it at ${bearingText(s.bearing_deg)}, with winds of ${speed(s.vmax_kt)}`
       + (s.mslp_mb ? ` and ${s.mslp_mb} mb pressure` : "") + " at that time."
-      + (past ? ` Arrived ${onDay(h.since)}, no longer arriving.`
-        : hours.length ? ` Arriving for ${Math.max(...hours)} h so far.` : ""),
+      + (hours.length ? ` Arriving for ${Math.max(...hours)} h so far.` : ""),
   });
 }
 
-// An arrival read backwards off the swell: still arriving, or the last one
-// this tab had. The last is the train it was at its peak hour, when it was
-// matched to this tab's own trains.
-function readingEntry(a, o, past = false) {
+// An arrival read backwards off the swell, still arriving.
+function readingEntry(a, o) {
   const hours = Math.max(1, Math.round(a.hours_read));
   return originEntry({
-    head: isPlaced(a) ? sea(a.region) : "Unplaced storm",
-    intro: past ? LAST_INTRO : "",
-    body: trainAt({period: past ? (a.peak_period_s || a.lead_period_s) : a.train_period_s,
-                   sent: a.generated_utc, fitted: true, km: a.distance_km, step: 500})
-      + ` ${heldAt(a, o)} `
-      + (past ? `Arrived ${onDay(a.first_utc)}, no longer arriving.`
-        : `Arriving for ${hours} h so far.`),
+    what: isPlaced(a) ? sea(a.region) : "Unplaced storm",
+    body: sentFrom({sent: a.generated_utc, fitted: true, km: a.distance_km, step: 500})
+      + ` ${heldAt(a, o)} Arriving for ${hours} h so far.`,
   });
 }
 
-// What folds out under the "Origin" line: the entries, and nothing under them.
-function originBody(o) {
-  return originEntries(o).join("");
+// ORIGIN ON THE TRAINS (owner's request, 2026-11-28, replacing the Origin
+// fold and the wide screen's one block for the beach): each origin arriving
+// now is a line under the train it is matched to, folded until that row is
+// tapped. Only what is arriving now: a tab's last readable arrival has no
+// train to sit on, and is left to the Origins chart (owner's call, same day).
+//
+// Which row. A named storm's is the row its own test passed
+// (`stormtrack._from_storm`): its period, or one the splitter cut its band
+// into (`also_periods_s`), from within SAME_SOURCE_DEG of NHC's bearing on
+// either of the row's directions -- two rows may share a period and only one
+// come from the storm (South, 6 Oct 12Z: 14.3 s from 257 and from 173
+// degrees, Rachel at 167). A reading's is the first row of its period, as
+// `origin.match` takes it. A row past the list's limit is not on the card,
+// and neither is its origin.
+const trainHeads = (t) => (t.lobes && t.lobes.length ? t.lobes.map((l) => l[0]) : [t.from_deg]);
+const samePeriod = (t, p) => p != null && Math.abs(t.period_s - p) < 0.05;
+function rowOrigins(o, trains, limit = 4) {
+  if (!o) return [];
+  const shown = (trains || []).slice(0, limit).map((t, i) => ({t, i}));
+  const out = [];
+  for (const h of o.hurricanes) {
+    const rows = stormPeriods(h.at).map((p) => shown.find(({t}) => samePeriod(t, p)
+      && trainHeads(t).some((d) => d != null && nearDeg(d, h.at.bearing_deg))))
+      .filter(Boolean).map((r) => r.i);
+    if (rows.length) {
+      out.push({rows: [...new Set(rows)], kind: stormKind(h.at), key: h.storm, html: hurricaneEntry(h, o)});
+    }
+  }
+  for (const a of o.current) {
+    const r = shown.find(({t}) => samePeriod(t, a.train_period_s));
+    if (r) out.push({rows: [r.i], kind: "reading", key: a.first_utc, html: readingEntry(a, o)});
+  }
+  return out;
 }
-// The same, an entry each, for the wide screen's one block (`beachOrigin`).
-function originEntries(o) {
-  const now = o.hurricanes.length || o.current.length;
-  const {storm, reading} = now ? {} : lastArrival(o);
-  return now
-    ? [...o.hurricanes.map((h) => hurricaneEntry(h, o)), ...o.current.map((a) => readingEntry(a, o))]
-    : [storm ? hurricaneEntry(storm, o, true)
-      : reading ? readingEntry(reading, o, true)
-        : `<span class="val"><span class="unit">No readable swell in the last ${o.lookback} days.</span></span>`];
-}
+// The mark: the storm's own symbol, as its head carries it, or a ring.
+const originMark = (g) => (g.kind === "reading"
+  ? '<svg class="ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.75"/></svg>'
+  : stormSymbol(g.kind));
 
-// Whether Origin is folded out. One state for every tab, like the charts',
-// and kept across a refresh the same way.
-let ORIGIN_OPEN = false;
-// The count beside the title (owner's request, 2026-10-03), in parentheses and
-// only when something is arriving (owner's call, same day): what the fold
-// lists as arriving now, named hurricanes and Origin's own readings, each one
-// of this tab's trains. A "last readable arrival" is not now, and is not counted.
-function originCount(o) {
-  return o.hurricanes.length + o.current.length;
-}
-function originFold(id, o, hidden = false) {
-  if (!o) return "";
-  const n = originCount(o);
-  const said = `${n} origin${n === 1 ? "" : "s"} arriving now`;
-  return `<div class="origin-fold" data-origin-tab="${id}"${hidden ? " hidden" : ""}>
-    <div class="chart-head" data-origin-head><span>Origin${n ? ` <span class="count"
-      data-origin-count title="${said}">(${n})</span>` : ""}</span><button type="button"
-      class="calc-toggle" data-origin-toggle aria-controls="origin-fold-${id}"
-      aria-expanded="${ORIGIN_OPEN}" aria-label="Origin${n ? `, ${said}` : ""}"><svg viewBox="0 0 16 16"
-      aria-hidden="true"><path d="M3.5 10 8 5.5 12.5 10"/></svg></button></div>
-    <div class="fold-body" id="origin-fold-${id}"${ORIGIN_OPEN ? "" : " hidden"}>${originBody(o)}</div>
-  </div>`;
-}
-function setOriginOpen(open) {
-  ORIGIN_OPEN = open;
-  remember(KEEP.originOpen, open ? "open" : "closed");
-  const folds = [...document.querySelectorAll("[data-origin-toggle]")].map((btn) => {
-    btn.setAttribute("aria-expanded", String(open));
-    return $(btn.getAttribute("aria-controls"));
+// Which lines are open, by site and origin: closed on every load, kept
+// across a redraw (the tray's rule).
+const ORIGIN_LINES = new Set();
+function setOriginLine(line, open) {
+  if (!line || line.hidden === !open) return;
+  if (open) ORIGIN_LINES.add(line.dataset.originLine); else ORIGIN_LINES.delete(line.dataset.originLine);
+  line.closest(".trains").querySelectorAll("[data-origin-row]").forEach((r) => {
+    if (r.getAttribute("aria-controls") === line.id) r.setAttribute("aria-expanded", String(open));
   });
-  slideFolds(folds, open);
+  slideFolds([line], open);
 }
+const rowIndex = (row) => row.getAttribute("data-train") ?? row.getAttribute("data-rose-train")
+  ?? row.getAttribute("data-origin-row");
+const lineRows = (line) => line.getAttribute("data-origin-rows").split(".");
+// A tap on a row: one that picks (its arrows, its period on the rose) opens
+// its line with the pick and shuts it with the pick, so a second tap undoes
+// both; picking another row shuts the first's. A row that picks nothing
+// opens and shuts its own line. Runs after the pick has been made.
+function originTap(row) {
+  const list = row.closest(".trains");
+  if (!list) return;
+  const i = rowIndex(row);
+  const picks = row.hasAttribute("aria-pressed");
+  for (const line of list.querySelectorAll("[data-origin-rows]")) {
+    const mine = lineRows(line).includes(i);
+    if (!picks) { if (mine) setOriginLine(line, line.hidden); continue; }
+    if (mine) setOriginLine(line, row.getAttribute("aria-pressed") === "true");
+    else syncOriginLine(line);
+  }
+}
+// A picking line stays open only while one of its rows is picked: picked
+// elsewhere (an arrow on the drawing, another row), it shuts.
+function syncOriginLine(line) {
+  const rows = [...line.closest(".trains").querySelectorAll(".train")]
+    .filter((r) => r.hasAttribute("aria-pressed") && lineRows(line).includes(rowIndex(r)));
+  if (rows.length && !rows.some((r) => r.getAttribute("aria-pressed") === "true")) setOriginLine(line, false);
+}
+const syncOriginLines = (root) => root && root.querySelectorAll("[data-origin-rows]").forEach(syncOriginLine);
 
 // A depth for a label: whole feet, metres to one decimal below ten.
 function depthText(m) {
@@ -4797,6 +5039,8 @@ function togglePick(svg, key) {
   const id = svg.getAttribute("data-break");
   PICKED[id] = key && PICKED[id] !== key ? key : null;
   showPick(svg, PICKED[id]);
+  // A line under a row the pick has left shuts with it.
+  syncOriginLines(svg.closest(".pane"));
 }
 
 function restorePicks() {
@@ -4822,7 +5066,7 @@ function wireDrawings() {
   const settle = (svg) => showPick(svg, PICKED[svg.getAttribute("data-break")] || null);
   strip.addEventListener("click", (e) => {
     const got = rowOf(e);
-    if (got) togglePick(got.svg, got.key);
+    if (got) { togglePick(got.svg, got.key); originTap(got.row); }
   });
   strip.addEventListener("pointerover", (e) => {
     const got = e.pointerType === "mouse" && rowOf(e);
@@ -4837,6 +5081,7 @@ function wireDrawings() {
     if (!got) return;
     e.preventDefault();
     togglePick(got.svg, got.key);
+    originTap(got.row);
   });
   strip.addEventListener("click", (e) => {
     const svg = e.target.closest("svg.aperture");
@@ -4894,17 +5139,19 @@ function wireDrawings() {
 // `pills`: its own pills across from its name, as the context buoys' are
 // (owner's request, 2026-11-11: 46232's on the LIVE Buoys tab, which the
 // Swell card's title row then leaves out).
-function buoyPanel(buoy, measured = null, station = null, rose = "", aged = "", {named = true, pills = ""} = {}) {
+function buoyPanel(buoy, measured = null, station = null, rose = "", aged = "",
+                   {named = true, pills = "", origin = null} = {}) {
   const line = measuredLine(measured, (m) => m.buoy);
   const id = station && station.id;
   const head = named ? headRow(buoyTitle(station && station.name), pills) : "";
-  // The station block under the rose, LIVE only as the rose is: on Forecast the
-  // buoy's numbers are a model run, not its spectrum.
-  const note = rose ? buoyAbout(id) : "";
+  // The station block under the rose, on both chains since 2026-11-23 (owner's
+  // request): on Forecast its readings are the picked hour's model run
+  // (`fcAbout`), never the buoy's.
+  const note = rose ? buoyAbout(id, MODE === "forecast" ? fcAbout(buoy) : null) : "";
   if (!buoy || buoy.hs_m == null) {
     return head + valLine('<span class="val"><span class="unit">no spectrum</span></span>') + rose + note + line;
   }
-  return head + buoyReading(buoy, id, {roseFor: rose ? id : null, rose, note, aged}) + line;
+  return head + buoyReading(buoy, id, {roseFor: rose ? id : null, rose, note, aged, origin}) + line;
 }
 // A buoy's name above its headline: NDBC's, its state dropped, set as the
 // station is in the pills across from it (owner's request, 2026-11-09).
@@ -4953,8 +5200,8 @@ document.addEventListener("keydown", (e) => {
 // A reading's own time: "5:40 AM", or "Nov 9, 11:00 PM" on another day.
 const infoWhen = (iso) => (coastDay(Date.parse(iso)) === coastDay(Date.now())
   ? clock(iso) : `${onDay(iso)}, ${clock(iso)}`).replace(/ (AM|PM)$/, "\u00a0$1");
-function buoyAbout(station) {
-  const a = BUOYS && BUOYS.about && BUOYS.about[station];
+function buoyAbout(station, model = null) {
+  const a = model || (BUOYS && BUOYS.about && BUOYS.about[station]);
   if (!a || !a.uses) return "";
   const r = a.readings || {};
   const never = r.never || [];
@@ -4969,12 +5216,27 @@ function buoyAbout(station) {
     : `<div class="bi-read bi-none"><span class="bi-k">${label}</span>`
       + `<span class="bi-v">none in ${r.stdmet_within_h || 24} h</span></div>`);
   const reads = [];
-  if (r.spectrum_utc) {
+  if (a.model) {
+    // The picked hour's GFS-Wave grid at the buoy (owner's request,
+    // 2026-11-23): its peak as the reading's, its mean period and spread,
+    // and the model's own wind. No time line, and nothing greys: the hour is
+    // the picker's, and none of it was measured. The model carries no water
+    // or pressure, so neither is said.
+    const b = a.hour || {};
+    reads.push(b.peak_period_s != null
+      ? cell("wave", "Peak", `${b.peak_period_s.toFixed(1)} s, ${compass(b.peak_direction_deg)}`) : "");
+    reads.push(b.mean_period_s != null ? cell("wave", "Mean period", `${b.mean_period_s.toFixed(1)} s`) : "");
+    reads.push(b.spread_deg != null ? cell("spread", "Spread at peak", `${b.spread_deg}&deg;`) : "");
+    reads.push(b.wind_kt != null
+      ? cell("wind", "Model wind", Math.round(b.wind_kt) === 0 ? "Calm" : `${point(b.wind_from_deg)} ${speed(b.wind_kt)}`.trim())
+      : "");
+  } else if (r.spectrum_utc) {
     reads.push(r.peak_period_s != null
       ? cell("wave", "Peak", `${r.peak_period_s.toFixed(1)} s, ${compass(r.peak_from_deg)}`, r.spectrum_utc) : "");
     reads.push(r.mean_period_s != null ? cell("wave", "Mean period", `${r.mean_period_s.toFixed(1)} s`, r.spectrum_utc) : "");
     reads.push(r.spread_deg != null ? cell("spread", "Spread at peak", `${r.spread_deg}&deg;`, r.spectrum_utc) : "");
   }
+  if (!a.model) {
   reads.push(r.water_c != null
     ? cell("water", "Water", dual(`${Math.round(fahrenheit(r.water_c))} &deg;F`, `${r.water_c.toFixed(1)} &deg;C`), r.water_utc)
     : none("water", "Water", "water"));
@@ -4986,6 +5248,7 @@ function buoyAbout(station) {
     ? cell("pressure", "Pressure", dual(`${(r.pressure_hpa / HPA_PER_INHG).toFixed(2)} inHg`, `${Math.round(r.pressure_hpa)} hPa`),
         r.pressure_utc)
     : none("pressure", "Pressure", "pressure"));
+  }
   const fact = (icon, label, body) => `<div class="bi-fact" role="group" aria-label="${label}">${BI_ICON[icon]}<div>${body}</div></div>`;
   const ns = (v, pos, neg) => `${Math.abs(v).toFixed(3)}&deg;&nbsp;${v >= 0 ? pos : neg}`;
   const coords = a.latitude != null && a.longitude != null
@@ -5000,15 +5263,30 @@ function buoyAbout(station) {
   const located = where ? `<div>${where}</div>${sub(coords)}${sub(deep)}`
     : coords ? `<div>${coords}</div>${sub(deep)}` : deep ? `<div>${deep}</div>` : "";
   const c = a.cadence;
-  const every = !c ? "" : c.every_min === 60
+  // A model run's cadence: every six hours, out 5 h 22-27 min after its
+  // cycle on the runs measured (`live.CYCLE_LAG_HOURS`).
+  const lag = (m) => `${Math.floor(m / 60)} h ${m % 60}`;
+  const every = !c ? "" : c.every_h ? `New GFS-Wave run every ${c.every_h} h`
+    : c.every_min === 60
     ? `Spectrum every hour, ${c.marks[0] === 0 ? "on the hour" : `at :${pad2(c.marks[0])}`}`
     : `Spectrum every ${c.every_min} min, at ${c.marks.map((m) => `:${pad2(m)}`).join(" and ")}`;
   return `<div class="buoy-info${BI_TIMES ? " bi-times" : ""}">`
     + `<div class="bi-reads">${reads.join("")}</div><div class="bi-rule"></div><div class="bi-facts">`
     + (located ? fact("pin", "Location", located) : "")
-    + (every ? fact("clock", "Updates", `<div>${every}</div>${sub(`Usually collected within ${c.lag_min} min`)}`) : "")
+    + (every ? fact("clock", "Updates", `<div>${every}</div>${sub(c.every_h
+      ? `Usually out ${lag(c.lag_min_lo)}\u2013${c.lag_min_hi % 60} min after its cycle`
+      : `Usually collected within ${c.lag_min} min`)}`) : "")
     + fact("uses", "Used for", `<div class="bi-uses">${a.uses.map((u) => `<div>${u}</div>`).join("")}</div>`)
     + `</div></div>`;
+}
+
+// The Forecast tab's station block (owner's request, 2026-11-23): where
+// 46232 is, from forecast.json's `buoy_about` (as LIVE's from buoys.json),
+// the model's cadence and uses, and the picked hour's own readings off its
+// `buoy` entry. No forecast.json block, no block.
+function fcAbout(buoy) {
+  const a = DATA && DATA.buoy_about;
+  return a && a.uses ? {...a, model: true, hour: buoy || {}} : null;
 }
 
 // In a break headline's row, so the buoys' line sits where a break's does;
@@ -5020,8 +5298,9 @@ const valLine = (val) => `<div class="val-line">${val}</div>`;
 // trains, the rose and the words under them. Closed until opened, each buoy
 // its own, kept across a refresh. Nothing to fold, no caret. Under a past
 // Forecast hour the observed line stays outside it, as on a break's tab.
-function buoyReading(buoy, id, {roseFor = null, rose = "", note = "", aged = ""} = {}) {
-  const trains = buoy.trains && buoy.trains.length ? trainList(buoy.trains, {rose: roseFor, aged, headline: buoy.hs_m})
+function buoyReading(buoy, id, {roseFor = null, rose = "", note = "", aged = "", origin = null} = {}) {
+  const trains = buoy.trains && buoy.trains.length ? trainList(buoy.trains, {rose: roseFor, aged, headline: buoy.hs_m,
+    origins: rowOrigins(origin, buoy.trains), site: BUOY_TAB})
     : buoy.period_s ? `<div class="quiet"${aged}>peak <b>${buoy.period_s.toFixed(1)} s</b>`
       + ` from <b>${compass(buoy.from_deg)}</b></div>` : "";
   const value = `<span class="val"${aged}>${height(buoy.hs_m)} <span class="unit">combined</span></span>`;
@@ -5098,9 +5377,9 @@ const anchorFeed = (now, due, late) => (now && now.station
 
 // The Forecast tab's (owner's request, 2026-11-08): the first part pinned at
 // the right with no dot, the second in the pill at its left, and a tap
-// switching that pill to the third and back -- it stays as tapped (owner's
-// call, same day): neither is a value on a clock. A line of two parts has
-// nothing to switch, and is no button.
+// showing the third for `HEAD_TAP_MS`, as LIVE's countdown is (owner's
+// request, 2026-11-22; it stayed as tapped from 2026-11-08). A line of two
+// parts has nothing to switch, and is no button.
 function modelPills(key, ...parts) {
   const [head, a = "", b = ""] = parts.filter(Boolean);
   if (!head) return "";
@@ -5109,8 +5388,9 @@ function modelPills(key, ...parts) {
 
 // THE TITLE ROW'S PILLS (owner's design, 2026-11-08). The station pill at the
 // right; at its left one pill holding two texts, `a` shown and `b` a tap
-// away. On LIVE, `a` is the age and `b` the countdown, `b` shown for
-// `HEAD_TAP_MS` after a tap -- overdue too, where the red dot says so and the
+// away, `b` shown for `HEAD_TAP_MS` after a tap on either tab (owner's
+// request, 2026-11-22). On LIVE, `a` is the age and `b` the countdown --
+// overdue too, where the red dot says so and the
 // tap shows the red count (owner's call, 2026-11-12: the count up ran wider
 // than the age and broke the row). A tap changes that text and nothing
 // else. Which is shown is kept by `key` across renders (`HEAD_ALT`): the
@@ -5137,8 +5417,7 @@ function tickHeads() {
   const now = Date.now();
   document.querySelectorAll("[data-head-key]").forEach((btn) => {
     const key = btn.getAttribute("data-head-key");
-    const alt = btn.hasAttribute("data-head-live") ? (HEAD_ALT[key] || 0) > now : !!HEAD_ALT[key];
-    const showB = alt;
+    const showB = (HEAD_ALT[key] || 0) > now;
     const a = btn.querySelector('[data-head-text="a"]');
     const b = btn.querySelector('[data-head-text="b"]');
     if (!a || !b) return;
@@ -5148,9 +5427,8 @@ function tickHeads() {
   fitHeads(document, true);
 }
 // One tap toggles every pill on that key -- 46232's sits on two cards wide.
-function tapHead(key, live) {
-  if (live) HEAD_ALT[key] = (HEAD_ALT[key] || 0) > Date.now() ? 0 : Date.now() + HEAD_TAP_MS;
-  else HEAD_ALT[key] = !HEAD_ALT[key];
+function tapHead(key) {
+  HEAD_ALT[key] = (HEAD_ALT[key] || 0) > Date.now() ? 0 : Date.now() + HEAD_TAP_MS;
   tickHeads();
 }
 
@@ -5285,13 +5563,59 @@ const roseOnSea = () => !!(window.roseSea && window.roseSea.ok());
 // swell, since nothing follows a train from one spectrum to the next.
 let ROSE_TRAIN = {};
 
-const roseOf = (station) => (BUOYS && BUOYS.roses && BUOYS.roses[station]) || null;
+const roseOf = (station) => (MODE === "forecast" ? fcRose(station)
+  : (BUOYS && BUOYS.roses && BUOYS.roses[station]) || null);
+
+// THE FORECAST TAB'S ROSE (owner's request and calls, 2026-11-23): GFS-Wave's
+// own directional grid at 46232, the one the hour's reading is integrated
+// from (`rose.model_hour`, on each `buoy` entry the picker offers). It opens
+// on the picked hour, the one the headline reads; play runs forward through
+// the next seven the picker offers, every FC_ROSE_STEP_H, then back to the
+// picked hour. Only this run's hours: an earlier run's hour kept no grid, and
+// a run built from partitions has none, so the plate stands on the seabed
+// with no petals and the tray says why. A tapped row lights the picked
+// hour's frame only: its trains are that hour's, and nothing follows a train
+// from one hour to the next.
+const FC_ROSE_HOURS = 24;
+// The picker's step: publish.HOUR_STEP, and the `lead_h % 3` filter.
+const FC_ROSE_STEP_H = 3;
+let FC_ROSE = {key: null, rose: null};
+function fcRose(station) {
+  const step = DATA && STEPS.length ? STEPS[CURSOR] : null;
+  if (!step || station !== DATA.station) return null;
+  const key = `${DATA.generated_utc}|${step.from}|${step.valid_utc}`;
+  if (FC_ROSE.key === key) return FC_ROSE.rose;
+  const t0 = Date.parse(step.valid_utc);
+  const every = FC_ROSE_STEP_H * 3600000;
+  const rose = {fc: true, t0, t1: t0 + FC_ROSE_HOURS * 3600000, interval_min: FC_ROSE_STEP_H * 60, frames: []};
+  if (step.from === "past") rose.none = "An earlier run's hour keeps no spectrum";
+  else if (DATA.wave_source !== "spectrum") rose.none = "No GFS-Wave spectrum this cycle · forecast from its partitions";
+  else {
+    const rows = (DATA.buoy || []).filter((b) => b.rose
+      && Date.parse(b.valid_utc) >= t0 && Date.parse(b.valid_utc) < rose.t1);
+    rose.frames = rows.map((b) => {
+      if (Date.parse(b.valid_utc) === t0) return b.rose;
+      const {train_share, trains, ...rest} = b.rose;
+      return rest;
+    });
+    const first = rows.length && Date.parse(rows[0].valid_utc) === t0 ? rows[0].rose : null;
+    if (first && first.trains) {
+      rose.trains = first.trains;
+      rose.trains_from_utc = step.valid_utc;
+    }
+    // The run's last hours: the line ends a step after its last frame.
+    if (rows.length) rose.t1 = Math.min(rose.t1, Date.parse(rows[rows.length - 1].valid_utc) + every);
+  }
+  FC_ROSE = {key, rose};
+  return rose;
+}
 
 // A row can light the rose only when the rose's trains were split from the
 // very spectrum the reading above it lists.
 function roseTrainOK(station, i) {
   const rose = roseOf(station);
   if (!rose || !rose.trains || !rose.trains[i]) return false;
+  if (rose.fc) return !!rose.trains_from_utc;
   const observed = NOW && station === NOW.station ? NOW.observed_utc
     : (((BUOYS && BUOYS.buoys) || []).find((b) => b.station === station) || {}).observed_utc;
   return !!observed && observed === rose.trains_from_utc;
@@ -5315,6 +5639,10 @@ const roseTime = (f) => new Date(f.time_utc).getTime();
 // one, just outside the six hours (owner's report, 2026-10-07). The earlier
 // buoy loses nothing: its first frame is the one in force at the start.
 function roseSpan() {
+  if (MODE === "forecast") {
+    const r = DATA && roseOf(DATA.station);
+    return r ? {t0: r.t0, t1: r.t1} : null;
+  }
   const firsts = [], times = [];
   Object.values((BUOYS && BUOYS.roses) || {}).forEach((r) => {
     const own = (r.frames || []).map(roseTime);
@@ -5322,11 +5650,21 @@ function roseSpan() {
     firsts.push(Math.min(...own));
     times.push(...own);
   });
-  if (!times.length) return null;
+  if (!times.length) {
+    // No buoy has a frame: the six hours themselves, so a buoy's last
+    // spectrum still stands on its plate under an empty bar.
+    const r = Object.values((BUOYS && BUOYS.roses) || {}).find((x) => x.window_start_utc && x.window_end_utc);
+    return r ? {t0: Date.parse(r.window_start_utc), t1: Date.parse(r.window_end_utc)} : null;
+  }
   return {t0: Math.max(...firsts), t1: Math.max(...times)};
 }
 
+// On Forecast the rest is the picked hour, the loop's start, and the hold
+// after a play returns there.
 function roseMoment(span) {
+  if (MODE === "forecast") {
+    return ROSE_PHASE >= ROSE_PLAY_MS ? span.t0 : span.t0 + (span.t1 - span.t0) * ROSE_PHASE / ROSE_PLAY_MS;
+  }
   return ROSE_PHASE >= ROSE_PLAY_MS ? span.t1
     : span.t0 + (span.t1 - span.t0) * ROSE_PHASE / ROSE_PLAY_MS;
 }
@@ -5339,7 +5677,7 @@ function roseMoment(span) {
 // falling short (owner's report, 2026-10-07: 2, 4 and 5 ft read as uneven).
 // Fixed across the loop, so a petal that grows between frames really grew.
 function roseScale(mode, station) {
-  const frames = (roseOf(station) || {}).frames || [];
+  const frames = roseFramesOf(roseOf(station));
   const top = Math.max(0, ...frames.flatMap((f) => mode === "height"
     ? f.sector_hs_m.map(roseHt)
     : f.period_share.map((row) => row.reduce((a, b) => a + b, 0))));
@@ -5363,22 +5701,36 @@ function roseScaleLine(mode, station) {
     : `Rings every ${rosePct(sc.step)}`;
 }
 
-// What a buoy's rose shows at a moment: a frame, a gap, or a stamp not in yet.
+// The frames a buoy's scale is set by: its loop's, or, with none in the six
+// hours, its last spectrum's (`last`, however old).
+const roseFramesOf = (rose) => (rose && rose.frames && rose.frames.length ? rose.frames
+  : rose && rose.last ? [rose.last] : []);
+
+// What a buoy's rose shows at a moment: a frame, a gap, or a stamp not in yet
+// -- or, with nothing in the six hours, its last spectrum, greyed and named
+// by its own day and time in the tray (owner's call, 2026-11-23), never a
+// frame of the loop: no tick on the six hours, its day and time in the pill.
 function roseAt(rose, t) {
   const frames = rose.frames || [];
+  if (rose.none) return {key: "none", at: new Date(rose.t0).toISOString(), note: rose.none};
+  const what = rose.fc ? "No GFS-Wave spectrum" : "No spectrum";
+  if (!frames.length && rose.last) {
+    return {key: `last${rose.last.time_utc}`, frame: rose.last, last: true, at: rose.last.time_utc,
+      note: "No spectrum in the last six hours"};
+  }
   let k = -1;
   frames.forEach((f, i) => { if (roseTime(f) <= t + 1000) k = i; });
   const every = (rose.interval_min || 60) * 60000;
   if (k < 0) {
     const at = new Date(t).toISOString();
-    return {key: "none", at, note: "No spectrum yet at " + clock(at)};
+    return {key: "none", at, note: `${what}${rose.fc ? "" : " yet"} at ${clock(at)}`};
   }
   // The newest is shown until a newer one lands, under its own time: a stamp
   // not published yet is not a gap, and a paused rose rests on the newest.
   const due = roseTime(frames[k]) + every;
   if (k === frames.length - 1 || t + 1000 < due) return {key: String(k), frame: frames[k], k, at: frames[k].time_utc};
   const at = new Date(due).toISOString();
-  return {key: "gap" + k, at, note: `No spectrum at ${clock(at)}`};
+  return {key: "gap" + k, at, note: `${what} at ${clock(at)}`};
 }
 
 const rosePt = (r, deg) => {
@@ -5407,6 +5759,8 @@ const rosePct = (s) => `${Math.round(s * 100)}%`;
 // and the line under it; never the rings or N / E / S / W.
 const roseAged = (rose, state) => {
   const frames = (rose && rose.frames) || [];
+  if (rose && rose.fc) return false;                     // a model hour is never stale
+  if (state && state.last) return true;
   if (!state || !state.frame || !Number.isInteger(state.k)) return false;
   const until = state.k + 1 < frames.length ? roseTime(frames[state.k + 1]) : Date.now();
   return until - roseTime(frames[state.k]) > staleLimitH() * 3600000;
@@ -5465,7 +5819,7 @@ function rosePlot(state, mode, station) {
       said += `; ${range} lit`;
     }
   }
-  const when = state.frame ? clock(state.frame.time_utc) : "";
+  const when = !state.frame ? "" : state.last ? roseLastWhen(state.frame) : clock(state.frame.time_utc);
   const aria = state.frame ? `${mode === "height" ? "Height" : "Period"} rose at ${when}: ${said}`
     : state.note;
   return `<svg class="rose-svg${pick != null ? " picked" : ""}${roseAged(roseOf(station), state) ? " aged" : ""}" viewBox="0 0 240 240" role="img" aria-label="${aria}">`
@@ -5486,7 +5840,10 @@ function roseReadout(state, station) {
   const sep = " · ";
   const scale = seg(roseScaleLine(ROSE_MODE, station))
     + (roseOnSea() ? sep + seg(roseReach()) : "");
-  if (!state.frame) return scale + sep + seg(state.note);
+  const said = state.note ? state.note.split(sep).map((n) => seg(n)).join(sep) : "";
+  if (roseOf(station) && roseOf(station).none) return (roseOnSea() ? seg(roseReach()) + sep : "") + said;
+  if (!state.frame) return scale + sep + said;
+  if (state.last) return scale + sep + seg(state.note) + sep + seg(`last ${roseLastWhen(state.frame)}`);
   const f = state.frame;
   const k = rosePick(station);
   const share = k != null && f.train_share && f.train_share[k];
@@ -5498,6 +5855,8 @@ function roseReadout(state, station) {
   }
   return scale + sep + seg(`${height(f.hs_m)} <span class="unit">combined</span>`, " v");
 }
+// A last spectrum days old is not "at 3:50 PM": "15 Nov, 3:50 PM".
+const roseLastWhen = (f) => `${dayOfUtc(f.time_utc)}, ${clock(f.time_utc)}`;
 const roseReach = () => `Map ${dualText(`${Math.round(ROSE_SEA_KM * MI_PER_KM)} mi`, `${ROSE_SEA_KM} km`)} to the edge`;
 
 // The six hours under the rose, in the bar's pill (owner's request,
@@ -5523,7 +5882,7 @@ function roseHead(el, v) {
 }
 // The pill's words: the shown frame's time, or the moment a gap or a stamp
 // not in yet is named by.
-const roseWhen = (state) => (state.at ? clock(state.at) : "");
+const roseWhen = (state) => (state.last ? roseLastWhen(state.frame) : state.at ? clock(state.at) : "");
 
 // The Period legend, in the rose's tray; on Height it takes no room, the
 // tray a line shorter (owner's request, 2026-11-11, replacing 2026-10-08's
@@ -5554,6 +5913,7 @@ function roseView(station) {
     rose, span, t, state, station};
 }
 
+const roseValueText = (state) => (state.frame && !state.last ? clock(state.frame.time_utc) : state.note);
 const rosePercent = (v) => (v.span.t1 > v.span.t0
   ? Math.round(100 * (v.t - v.span.t0) / (v.span.t1 - v.span.t0)) : 100);
 
@@ -5564,7 +5924,9 @@ function roseBlock(station) {
   const rose = roseOf(station);
   if (!rose) return "";
   const v = roseView(station);
-  if (!v || !(rose.frames || []).length) {
+  // With nothing in the six hours the plate still stands, the last spectrum
+  // greyed on it and the tray saying so (owner's request, 2026-11-23).
+  if (!v || (!roseFramesOf(rose).length && !rose.none)) {
     return `<p class="quiet buoy-note rose-none">No spectrum from ${buoyFeed(station)} in the last six hours.</p>`;
   }
   // On a plate as the swell's drawing and map are (owner's requests,
@@ -5581,7 +5943,7 @@ function roseBlock(station) {
     <div class="rose-plot" data-rose-live>${rosePlot(v.state, ROSE_MODE, station)}</div>
     <div class="rose-bar">${rosePlayButton()}<div class="rose-track" data-rose-scrub role="slider"
       aria-label="Moment shown" tabindex="0" aria-valuemin="0" aria-valuemax="100"
-      aria-valuenow="${rosePercent(v)}" aria-valuetext="${v.state.frame ? clock(v.state.frame.time_utc) : v.state.note}"><span
+      aria-valuenow="${rosePercent(v)}" aria-valuetext="${roseValueText(v.state)}"><span
       class="rose-when" data-rose-live>${roseWhen(v.state)}</span><span class="rose-rail" data-rose-live>${roseLine(rose, v.span, v.t, v.state)}</span></div>${roseSwitch()}</div>
     </div>
     <div class="rose-tray">
@@ -5605,7 +5967,7 @@ function roseUpdate(el) {
     el.querySelector(".rose-when").textContent = roseWhen(v.state);
     el.querySelector(".rose-rail").innerHTML = roseLine(v.rose, v.span, v.t, v.state);
     const track = el.querySelector(".rose-track");
-    track.setAttribute("aria-valuetext", v.state.frame ? clock(v.state.frame.time_utc) : v.state.note);
+    track.setAttribute("aria-valuetext", roseValueText(v.state));
   }
   el.querySelector(".rose-track").setAttribute("aria-valuenow", rosePercent(v));
   roseHead(el, v);
@@ -5616,7 +5978,6 @@ function roseTick() {
   const at = performance.now();
   const dt = Math.min(at - ROSE_LAST, 250);
   ROSE_LAST = at;
-  if (MODE !== "now") return;
   if (ROSE_PLAYING) ROSE_PHASE = (ROSE_PHASE + dt) % (ROSE_PLAY_MS + ROSE_HOLD_MS);
   document.querySelectorAll("[data-rose]").forEach(roseUpdate);
 }
@@ -5651,7 +6012,7 @@ function roseShown() {
 
 // A tap or an arrow key on the six hours goes to that moment and pauses.
 function roseSeek(phase) {
-  ROSE_PHASE = Math.max(0, Math.min(ROSE_PLAY_MS, phase));
+  ROSE_PHASE = Math.max(0, Math.min(MODE === "forecast" ? ROSE_PLAY_MS - 1 : ROSE_PLAY_MS, phase));
   setRosePlaying(false);
   document.querySelectorAll("[data-rose]").forEach(roseUpdate);
 }
@@ -5666,6 +6027,21 @@ function toggleRoseTrain(row) {
   document.querySelectorAll(`[data-rose="${station}"]`).forEach(roseUpdate);
 }
 
+// A train that picks nothing, but has an origin: its row opens its line.
+function wireOriginRows() {
+  const strip = $("conditions");
+  strip.addEventListener("click", (e) => {
+    const row = e.target.closest("[data-origin-row]");
+    if (row) originTap(row);
+  });
+  strip.addEventListener("keydown", (e) => {
+    const row = (e.key === "Enter" || e.key === " ") && e.target.closest("[data-origin-row]");
+    if (!row) return;
+    e.preventDefault();
+    originTap(row);
+  });
+}
+
 function wireRoses() {
   const strip = $("conditions");
   strip.addEventListener("keydown", (e) => {
@@ -5673,10 +6049,11 @@ function wireRoses() {
     if (!row) return;
     e.preventDefault();
     toggleRoseTrain(row);
+    originTap(row);
   });
   strip.addEventListener("click", (e) => {
     const row = e.target.closest("[data-rose-train]");
-    if (row) { toggleRoseTrain(row); return; }
+    if (row) { toggleRoseTrain(row); originTap(row); return; }
     const mode = e.target.closest("[data-rose-mode]");
     if (mode) {
       ROSE_MODE = mode.getAttribute("data-rose-mode");
@@ -5723,12 +6100,14 @@ function wireRoses() {
     if (!e.target.closest("[data-rose-scrub]")) return;
     const span = roseSpan();
     if (!span || span.t1 <= span.t0) return;
-    // Half an hour a key: the context buoys' stamp spacing, the finest.
-    const half = ROSE_PLAY_MS * 1800000 / (span.t1 - span.t0);
+    // Half an hour a key: the context buoys' stamp spacing, the finest; on
+    // Forecast the picker's step.
+    const fc = MODE === "forecast";
+    const half = ROSE_PLAY_MS * (fc ? FC_ROSE_STEP_H * 3600000 : 1800000) / (span.t1 - span.t0);
     const step = e.key === "ArrowRight" ? half : e.key === "ArrowLeft" ? -half : null;
     if (step == null) return;
     e.preventDefault();
-    roseSeek(Math.min(ROSE_PHASE, ROSE_PLAY_MS) + step);
+    roseSeek((ROSE_PHASE >= ROSE_PLAY_MS ? (fc ? 0 : ROSE_PLAY_MS) : ROSE_PHASE) + step);
   });
 }
 
@@ -8150,16 +8529,204 @@ function cardChart(id) {
 // stale reading has to be marked whichever tab is open. Tucked into the
 // buoy's tab, an overdue spectrum would sit behind three tabs of window
 // energy derived from it with no mark on any of them.
+// A tab's name with each O and U in a span of its own, spaced apart from
+// its neighbours (owner's call, 2026-11-27; `.tab-ou`), and the pairs that
+// still read uneven moved by eye, in em before the second letter (owner's
+// calls, same day): CENTER's EN and BUOYS' YS opened, its OY closed.
+const TAB_KERN = {EN: 0.01, YS: 0.01, OY: -0.02};
+const tabLetters = (title) => [...String(title)].map((ch, i, all) => {
+  const kern = i ? TAB_KERN[(all[i - 1] + ch).toUpperCase()] : 0;
+  const ou = /[OU]/i.test(ch);
+  if (!ou && !kern) return ch;
+  return `<span${ou ? ' class="tab-ou"' : ""}${kern ? ` style="margin-left:${kern}em"` : ""}>${ch}</span>`;
+}).join("");
+// A tab's height under its name (owner's design, 2026-11-27): a break's
+// breaking height or the Buoys tab's combined, as its headline shows it, the
+// metric on a line of its own in "Both" (four tabs share a phone's width);
+// grey as that headline greys.
+function tabHeight(m, aged = "") {
+  if (m == null) return `<span class="tab-h"${aged}>\u2014</span>`;
+  const ft = `${(m * FT_PER_M).toFixed(1)} ft`, met = `${m.toFixed(2)} m`;
+  return `<span class="tab-h"${aged}>${UNITS === "metric" ? met : ft}`
+    + `${UNITS === "both" ? `<span class="tab-m unit">(${met})</span>` : ""}</span>`;
+}
+// The swell card's tray, open or shut: shut on every load, kept across a
+// redraw (owner's design, 2026-11-27).
+let TRAY_OPEN = false;
+let TRAY_PIN = 0;
+function setTrayOpen(open, caret) {
+  TRAY_OPEN = open;
+  const pin = ++TRAY_PIN;
+  const btn = document.querySelector("[data-tray-toggle]");
+  if (btn) btn.setAttribute("aria-expanded", String(open));
+  const tray = $("swell-tray");
+  if (!tray) return;
+  // As the tray starts to open or shut (owner's call, 2026-11-27): 46232's
+  // pills move between the title row and Point Loma South's line, and the
+  // picked tab's height fades as its name slides to the tab's middle.
+  const box = document.querySelector("[data-tabbox]"), card = box && box.closest(".cond");
+  if (card) card.toggleAttribute("data-tray-open", open);
+  // Shut from its caret with the tabs scrolled out of sight, the page scrolls
+  // with the shutting tray, so the caret stays under the finger and the shut
+  // box ends in view (owner's call, 2026-11-28); with the tabs in sight the
+  // caret rises to them, as it does when the tab is tapped. Each frame puts
+  // back whatever the caret has moved, so a browser's own scroll anchoring
+  // is never added twice. Tapped again, the pin lets go.
+  const strip = box && box.querySelector(".subtabs");
+  const keep = caret && !open && strip && strip.getBoundingClientRect().top < 0;
+  const y0 = keep ? caret.getBoundingClientRect().top : 0;
+  slideFolds([tray], open, () => { if (SWELL_TAB === BUOY_TAB) roseShown(); });
+  if (!keep) return;
+  const hold = () => {
+    if (pin !== TRAY_PIN) return;
+    const d = caret.getBoundingClientRect().top - y0;
+    if (Math.abs(d) >= 0.5) window.scrollBy(0, d);
+    if (FOLD_MOVES.has(tray)) requestAnimationFrame(hold);
+  };
+  hold();
+}
+// The Briefing's swell block as the Swell card's headline (owner's design,
+// 2026-11-27), its words and numbers the Briefing's own.
+function swellBrief(B) {
+  const parts = briefingParts(B);
+  if (!parts || !parts.swell.length) return "";
+  // Its sparkline at 112 x 28 (owner's pick, 2026-11-27), the Briefing's
+  // 64 x 18 beside it for where that cannot fit (`fitSwellSpark`).
+  const s = B.swell || {};
+  // Tanner Bank's lines are the Offshore box's, under the tabs (below).
+  const rows = parts.swell.filter((r) => r.kind !== "off").map((r) => (r.kind === "beach" && r.spark
+    ? {...r, spark: briefSpark(s.spark, s.window_h || 24, {w: 112, h: 28, cls: "big"}) + r.spark} : r));
+  return `<div class="brief-block brief-swell swell-brief">${rows.map(briefSwellRow).join("")}</div>`;
+}
+// Tanner Bank's swells still on their way, out of the headline into a box of
+// their own under the tabs box (owner's design, 2026-11-28): one "Offshore"
+// title over them all, and two lines a swell, its point and band set as a
+// train's line above them ("NW at 14–17 s · building") and when it is due
+// at 46232 and the beach ("→ Point Loma South around 9:50 PM → beach 30–40
+// min later."), the Briefing's grey signal mark hung beside them (owner's
+// pick from the mock, same day). The Briefing's own sentence
+// (`briefSwellText`) and its record are unchanged. Wider, under the break
+// columns (`swellWide`). Shown only while one is on its way.
+function offshoreBox(B) {
+  const parts = briefingParts(B);
+  const rows = parts ? parts.swell.filter((r) => r.kind === "off") : [];
+  if (!rows.length) return "";
+  return `<div class="offbox"><div class="offbox-title">${tabLetters("Offshore")}</div>`
+    + rows.map((r) => `<div class="off-swell">${briefSignal(r.from)}`
+      + `<div class="off-words"><div class="off-head">${briefNum(r.point)} at ${briefNum(r.band)}`
+      + `${r.trend ? `<span class="brief-sep">·</span>${r.trend}` : ""}</div>`
+      + `<div class="off-due"><span class="off-leg">\u2192 ${r.buoy} around ${r.due}${r.legs ? "" : "."}</span>`
+      + `${r.legs ? ` <span class="off-leg">\u2192 beach ${r.legs} min later.</span>` : ""}</div></div></div>`).join("")
+    + `</div>`;
+}
+// The Forecast tab's swell headline (owner's design and picks, 2026-11-27,
+// from a mock on that day's run): LIVE's headline at the picked hour from
+// forecast.json alone -- the Forecast chain never borrows a measurement, so
+// no 46047 lines and no dark-buoy line. The range over the three cards'
+// breaking heights as they show them (`feetRange`); a sparkline of the
+// biggest each step over the 24 h FROM the picked hour, its dot on that
+// hour; then a line a train by the Briefing's rule (`fcSwellTrains`). No
+// trend word (owner's pick): nothing follows a train between model hours.
+const FC_SPARK_H = 24;
+let FC_SPARK_MEMO = null;
+function fcBeachSpark() {
+  if (FC_SPARK_MEMO && FC_SPARK_MEMO.data === DATA && FC_SPARK_MEMO.steps === STEPS) return FC_SPARK_MEMO.pts;
+  const pts = [];
+  for (const st of STEPS) {
+    const hs = cardsForForecast(st).map((c) => c.hsWindow).filter((v) => v != null);
+    if (hs.length) pts.push([Date.parse(st.valid_utc) / 1000, Math.max(...hs)]);
+  }
+  FC_SPARK_MEMO = {data: DATA, steps: STEPS, pts};
+  return pts;
+}
+// A train's heading as the Briefing reads it (`briefing._heading`): the
+// larger direction of a two-direction train, else its own.
+const fcHeading = (t) => ((t.lobes || []).length >= 2 ? t.lobes[0][0] : t.from_deg);
+// `briefing.listed_trains` on the cards' own rows: every train at any break
+// at >= half the biggest anywhere (`MIX_SHARE`), biggest first, North first
+// on a tie, ONE LINE A SWELL (`fcSameSwell`, `briefing.same_swell`; owner's
+// call, 2026-11-28, docs/handoff.md item 30), never local chop; with nothing
+// but chop, the biggest break's lead. Until then one line a buoy train
+// (`swell`), and at 28 Nov 03Z it said "W at 19.0 s" twice and never the
+// 12.7 s swell.
+// A row is a line's swell when their peaks are within LINE_PERIOD_RATIO and
+// they are one model buoy train (`swell`) or within LINE_HEADING_DEG.
+const LINE_PERIOD_RATIO = 1.25, LINE_HEADING_DEG = 45;
+function fcSameSwell(row, line) {
+  const a = row.period_s, b = line.period_s;
+  if (!a || !b || Math.max(a, b) / Math.min(a, b) > LINE_PERIOD_RATIO) return false;
+  if (row.swell != null && row.swell === line.swell) return true;
+  const ha = fcHeading(row), hb = fcHeading(line);
+  return ha != null && hb != null && Math.abs(((ha - hb + 540) % 360) - 180) <= LINE_HEADING_DEG;
+}
+function fcSwellTrains(cards) {
+  const order = Object.fromEntries(ORDER.map((id, k) => [id, k]));
+  const pool = [];
+  for (const c of cards) {
+    for (const t of c.trains || []) if (!t.local && fcHeading(t) != null) pool.push({t, id: c.id});
+  }
+  pool.sort((a, b) => (b.t.hs_m || 0) - (a.t.hs_m || 0) || order[a.id] - order[b.id]);
+  if (!pool.length) {
+    const top = cards.filter((c) => c.hsWindow != null).sort((a, b) => b.hsWindow - a.hsWindow)[0];
+    const lead = top && (top.trains || [])[0];
+    return lead ? [lead] : [];
+  }
+  const biggest = pool[0].t.hs_m || 0, out = [];
+  for (const {t} of pool) {
+    if ((t.hs_m || 0) < 0.5 * biggest) break;
+    if (!out.some((l) => fcSameSwell(t, l))) out.push(t);
+  }
+  return out;
+}
+function fcSwellBrief(step, cards) {
+  const hs = cards.map((c) => c.hsWindow).filter((v) => v != null);
+  if (!step || !hs.length) return "";
+  const [lo, hi] = feetRange(hs);
+  const at = Date.parse(step.valid_utc) / 1000, pts = fcBeachSpark();
+  // Model steps are 3 h apart: a gap is a missing step, not a missing hour.
+  const opts = {start: at, dot: at, gapH: 4.5};
+  const spark = briefSpark(pts, FC_SPARK_H, {...opts, w: 112, h: 28, cls: "big"}) + briefSpark(pts, FC_SPARK_H, opts);
+  const rows = [{kind: "beach", range: dual(`${lo}–${hi}\u00a0ft`,
+    `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)}\u00a0m`, briefNum),
+    spark, window: spark ? `next ${briefWindow(FC_SPARK_H)}` : ""}];
+  for (const tn of fcSwellTrains(cards)) {
+    const dir = fcHeading(tn);
+    const from = dir != null ? briefNum(point(dir)) + (tn.wind_sea ? " wind sea" : "") : tn.wind_sea ? "Wind sea" : "";
+    const per = tn.period_s != null ? `${from ? "at" : "At"} ${briefNum(`${tn.period_s.toFixed(1)}\u00a0s`)}` : "";
+    const html = [from, per].filter(Boolean).join(" ");
+    if (html) rows.push({kind: "train", html, trend: ""});
+  }
+  return `<div class="brief-block brief-swell swell-brief fc">${rows.map(briefSwellRow).join("")}</div>`;
+}
+// The big sparkline unless the phone is under 361 px or the range would
+// wrap beside it (two-digit feet in "Both" under 390 px): then the small.
+const SPARK_WIDTH = new WeakMap();
+const sparkResize = typeof ResizeObserver === "undefined" ? null
+  : new ResizeObserver((entries) => entries.forEach(({target, contentRect}) => {
+    const width = Math.round(contentRect.width);
+    if (width && SPARK_WIDTH.get(target) !== width) { SPARK_WIDTH.set(target, width); fitSwellSpark(); }
+  }));
+function fitSwellSpark() {
+  const head = document.querySelector(".swell-brief .brief-head");
+  if (!head || !head.querySelector(".brief-spark.big")) return;
+  head.classList.remove("tight");
+  const big = head.querySelector(".brief-big");
+  const narrow = !!(window.matchMedia && window.matchMedia("(max-width: 360px)").matches);
+  const wraps = !!big && big.offsetHeight > 1.5 * parseFloat(getComputedStyle(big).lineHeight);
+  if (narrow || wraps) head.classList.add("tight");
+  if (sparkResize && !SPARK_WIDTH.has(head)) { SPARK_WIDTH.set(head, Math.round(head.clientWidth)); sparkResize.observe(head); }
+}
+
 function swellCard({label, buoy, station, stationName = null, others = [], cards, source,
                     due = "", measured = null, chart = false, origin = null, buoyRose = "", buoyAged = "",
-                    lead = "", buoyPills = false}) {
+                    lead = "", buoyPills = false, headline = "", tray = false, below = ""}) {
   if (WIDE()) {
     return swellWide({label, buoy, station, stationName, others, cards, source, due, measured, chart,
-                      origin, buoyRose, buoyAged, lead});
+                      origin, buoyRose, buoyAged, lead, headline, below});
   }
   const tabs = rankByEnergy(cards || []).map((c) => ({
     id: c.id, title: SHORT[c.id] || c.name, body: breakPanel(c), chart: !!c.chart,
-    origin: c.origin || null,
+    h: tray ? tabHeight(c.hsWindow, c.aged) : "",
   }));
   // "Buoys" on both chains (owner's request, 2026-10-06), though only the
   // LIVE tab carries a second one: GFS-Wave's run is at 46232 alone. The id
@@ -8168,26 +8735,45 @@ function swellCard({label, buoy, station, stationName = null, others = [], cards
   // its own headline; shown and hidden with the tab like its pane.
   tabs.push({id: BUOY_TAB, title: "Buoys",
              body: buoyPanel(buoy, measured, {id: station, name: stationName}, buoyRose, buoyAged,
-                             {pills: buoyPills ? due : ""}),
-             after: others.map(contextBuoy).join(""), chart, origin});
+                             {pills: buoyPills ? due : "", origin}),
+             after: others.map(contextBuoy).join(""), chart,
+             h: tray ? tabHeight(buoy && buoy.hs_m, buoyAged) : ""});
   const chosen = tabs.some((tab) => tab.id === SWELL_TAB) ? SWELL_TAB : tabs[0].id;
   // The Wind card, built after this one, shows the line for the open tab.
   SWELL_TAB = chosen;
 
-  return `<div class="cond swell" data-card="swell" data-tab="${chosen}"${buoyPills ? " data-buoy-pills" : ""}>
-    ${headRow(`<span class="lbl">${label}</span>`, due)}
-    <div class="subtabs" role="tablist" aria-label="${label} at each break, then at the buoys">
+  const strip = `<div class="subtabs" role="tablist" aria-label="${label} at each break, then at the buoys">
       ${tabs.map((tab) => `<button type="button" role="tab" id="swell-tab-${tab.id}"
         data-swell-tab="${tab.id}" aria-controls="swell-pane-${tab.id}"
         aria-selected="${tab.id === chosen}" tabindex="${tab.id === chosen ? 0 : -1}"
-        >${tab.title}</button>`).join("")}
-    </div>
-    ${tabs.map((tab) => `<div class="pane" role="tabpanel" id="swell-pane-${tab.id}"
-      aria-labelledby="swell-tab-${tab.id}"${tab.id === chosen ? "" : " hidden"}>${tab.body}</div>`).join("")}
-    ${srcLines(source)}
-    ${tabs.filter((tab) => tab.after).map((tab) => `<div class="pane after" data-after-tab="${tab.id}"`
-      + `${tab.id === chosen ? "" : " hidden"}>${tab.after}</div>`).join("")}
-    ${tabs.map((tab) => originFold(tab.id, tab.origin, tab.id !== chosen)).join("")}
+        >${tray ? `<span class="tab-name">${tabLetters(tab.title)}</span>${tab.h}` : tab.title}</button>`).join("")}
+    </div>`;
+  const panes = tabs.map((tab) => `<div class="pane" role="tabpanel" id="swell-pane-${tab.id}"
+      aria-labelledby="swell-tab-${tab.id}"${tab.id === chosen ? "" : " hidden"}>${tab.body}</div>`).join("");
+  const after = tabs.filter((tab) => tab.after).map((tab) => `<div class="pane after" data-after-tab="${tab.id}"`
+      + `${tab.id === chosen ? "" : " hidden"}>${tab.after}</div>`).join("");
+  // The tabs box and its tray (owner's design, 2026-11-27): the tabs, the
+  // panes folded under them, closed until opened, and the caret the box's
+  // foot, under the panes when open (owner's call, 2026-11-28), so the tray
+  // shuts from its foot as well as from the tab.
+  const box = !tray ? `${strip}${panes}${srcLines(source)}${after}`
+    : `<div class="tabbox" data-tabbox>
+      ${strip}
+      <div class="tab-tray" id="swell-tray"${TRAY_OPEN ? "" : " hidden"}>${panes}${after}</div>
+      <button type="button" class="tray-toggle" data-tray-toggle aria-controls="swell-tray"
+        aria-expanded="${TRAY_OPEN}" aria-label="${label} at the picked tab"><svg viewBox="0 0 16 16"
+        aria-hidden="true"><path d="M3.5 10 8 5.5 12.5 10"/></svg></button>
+    </div>${srcLines(source)}`;
+
+  // 46232's pills leave the title row for Point Loma South's line on the
+  // Buoys tab only while the tray is open (owner's call, 2026-11-27): with
+  // it shut they would vanish into it. The picked tab drops its height then.
+  return `<div class="cond swell" data-card="swell" data-tab="${chosen}"${buoyPills ? " data-buoy-pills" : ""}`
+    + `${tray && TRAY_OPEN ? " data-tray-open" : ""}>
+    ${headRow(`<span class="lbl">${label}</span>`, due)}
+    ${headline}
+    ${box}
+    ${below}
     ${tabs.filter((tab) => tab.chart).map((tab) => seriesChart(tab.id, tab.id !== chosen)).join("")}
   </div>`;
 }
@@ -8200,26 +8786,30 @@ function swellCard({label, buoy, station, stationName = null, others = [], cards
 // so the console's rail stacks beside it. The pills in the Swell card's
 // title row are 46232's, as on every phone tab: every break's numbers are
 // that one spectrum; the buoys' card carries them again above 46232's own
-// headline, as each buoy's above its own (owner's call, 2026-11-08). Origin is one block for the beach (`beachOrigin`), each arrival
-// once with the breaks it reaches.
+// headline, as each buoy's above its own (owner's call, 2026-11-08). Origin
+// is on each column's trains, as on the phone's tabs (owner's request,
+// 2026-11-28; it was one block for the beach). The swell headline heads the
+// card above the columns and the Offshore box closes it under them, each one
+// column wide, as on a phone (owner's picks from a mock, 2026-11-28; until
+// then the headline was the always-open Briefing's): no tabs, tray or caret.
 function swellWide({label, buoy, station, stationName, others, cards, source, due, measured, chart,
-                    origin, buoyRose, buoyAged, lead = ""}) {
+                    origin, buoyRose, buoyAged, lead = "", headline = "", below = ""}) {
   const breaks = ORDER.map((id) => (cards || []).find((c) => c.id === id)).filter(Boolean);
   const cols = breaks.map((c) => `<div class="pane" data-break-col="${c.id}">
       <span class="col-lbl">${SHORT[c.id] || c.name}</span>${breakPanel(c)}</div>`).join("");
   const swell = `<div class="cond swell" data-card="swell">
     ${headRow(`<span class="lbl">${label}</span>`, due)}
+    ${headline}
     <div class="break-cols" data-align>${cols}</div>
     ${srcLines(source)}
-    ${beachOrigin(breaks)}
+    ${below}
   </div>`;
   const anchor = `<div class="pane">${headRow(buoyTitle(stationName), due)}`
-    + `${buoyPanel(buoy, measured, {id: station, name: stationName}, buoyRose, buoyAged, {named: false})}`
+    + `${buoyPanel(buoy, measured, {id: station, name: stationName}, buoyRose, buoyAged, {named: false, origin})}`
     + `${srcLines(source)}</div>`;
   const buoys = `<div class="cond swell buoys-card" data-card="buoys">
     <span class="lbl">Buoys</span>
     <div class="break-cols">${anchor}${others.map((b) => `<div class="pane">${contextBuoy(b)}</div>`).join("")}</div>
-    ${origin ? originFold(BUOY_TAB, origin) : ""}
   </div>`;
   // The charts: one fold, the break picked inside it, each break's charts
   // kept as on the phone's tabs and shown by `selectSwellTab`.
@@ -8241,38 +8831,6 @@ function swellWide({label, buoy, station, stationName, others, cards, source, du
     </div>
   </div>`;
   return `<div class="main-col">${lead}${swell}${buoys}${charts}</div>`;
-}
-
-// Origin for the beach on a wide screen: every break's entries as each
-// break's own fold would show them, each distinct entry once, under the
-// breaks it is shown at ("North and Center"). Nothing is reworded: an entry
-// that reads differently at two breaks -- another train, another period --
-// is two entries. The count is the arrivals now, each once.
-function beachOrigin(breaks) {
-  const groups = [];
-  const now = new Set();
-  for (const c of breaks) {
-    const o = c.origin;
-    if (!o) continue;
-    for (const html of originEntries(o)) {
-      const got = groups.find((g) => g.html === html);
-      if (got) got.ids.push(c.id); else groups.push({html, ids: [c.id]});
-      if (originCount(o)) now.add(html);
-    }
-  }
-  if (!groups.length) return "";
-  const n = now.size;
-  const said = `${n} origin${n === 1 ? "" : "s"} arriving now`;
-  const body = groups.map((g) => `<div class="origin-group"><span class="sublbl">`
-    + `${andList(g.ids.map((id) => SHORT[id]))}</span>${g.html}</div>`).join("");
-  return `<div class="origin-fold">
-    <div class="chart-head" data-origin-head><span>Origin${n ? ` <span class="count"
-      data-origin-count title="${said}">(${n})</span>` : ""}</span><button type="button"
-      class="calc-toggle" data-origin-toggle aria-controls="origin-fold-beach"
-      aria-expanded="${ORIGIN_OPEN}" aria-label="Origin${n ? `, ${said}` : ""}"><svg viewBox="0 0 16 16"
-      aria-hidden="true"><path d="M3.5 10 8 5.5 12.5 10"/></svg></button></div>
-    <div class="fold-body" id="origin-fold-beach"${ORIGIN_OPEN ? "" : " hidden"}>${body}</div>
-  </div>`;
 }
 
 // THE WEEK STRIP (owner's request, 2026-10-30): the Forecast tab's days, a
@@ -8690,9 +9248,6 @@ function selectSwellTab(id, {focus = false} = {}) {
   document.querySelectorAll("[data-chart-tab]").forEach((chart) => {
     chart.hidden = chart.getAttribute("data-chart-tab") !== id;
   });
-  document.querySelectorAll("[data-origin-tab]").forEach((fold) => {
-    fold.hidden = fold.getAttribute("data-origin-tab") !== id;
-  });
   document.querySelectorAll("[data-after-tab]").forEach((block) => {
     block.hidden = block.getAttribute("data-after-tab") !== id;
   });
@@ -8712,10 +9267,16 @@ function wireSwellTabs() {
   const strip = $("conditions");
   strip.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-swell-tab]");
-    if (btn) selectSwellTab(btn.getAttribute("data-swell-tab"));
+    // The picked tab tapped again opens or shuts the tray under the tabs,
+    // as its caret does (owner's design, 2026-11-27).
+    const tabId = btn && btn.getAttribute("data-swell-tab");
+    if (btn && tabId === SWELL_TAB && btn.closest("[data-tabbox]")) setTrayOpen(!TRAY_OPEN);
+    else if (btn) selectSwellTab(tabId);
+    const caret = e.target.closest("[data-tray-toggle]");
+    if (caret) setTrayOpen(!TRAY_OPEN, caret);
     // A card's title-row pills: the left pill's other text.
     const head = e.target.closest("[data-head-key]");
-    if (head) tapHead(head.getAttribute("data-head-key"), head.hasAttribute("data-head-live"));
+    if (head) tapHead(head.getAttribute("data-head-key"));
     // The caret, or anywhere else on the headline's line.
     if (e.target.closest("[data-calc-toggle]") || e.target.closest(".val-row")) setCalcOpen(!CALC_OPEN);
     // A buoy's, likewise.
@@ -8724,8 +9285,6 @@ function wireSwellTabs() {
       const id = buoyHead.getAttribute("data-buoy-head");
       setBuoyOpen(id, !BUOY_OPEN[id]);
     }
-    // Origin's caret, or anywhere else on its line.
-    if (e.target.closest("[data-origin-head]")) setOriginOpen(!ORIGIN_OPEN);
     // The tide phase's caret, or anywhere else on its line.
     if (e.target.closest("[data-phase-head]")) setPhaseOpen(!PHASE_OPEN);
   });
@@ -8825,6 +9384,11 @@ function renderConditions(step, cards) {
       buoyPills: true,
       chart: true,
       origin: originFor("buoy"),
+      // The Briefing's swell block heads the card, and the tabs carry their
+      // heights and fold into a tray (owner's design, 2026-11-27; the phone).
+      headline: swellBrief(BRIEFING),
+      tray: true,
+      below: offshoreBox(BRIEFING),
     }));
 
     // Wind and Tide grey on their own readings' ages (`agedAttr`); the
@@ -8903,6 +9467,11 @@ function renderConditions(step, cards) {
       source: buoy ? [] : [`The spectral product was unavailable for this cycle, so there are no trains`],
       due: modelPills("fc-swell", anchor, "GFS-Wave", run),
       chart: true,
+      buoyRose: roseBlock(DATA.station),
+      // LIVE's card on a phone (owner's design, 2026-11-27): a headline at
+      // the picked hour from the model alone, each tab's height, the tray.
+      headline: fcSwellBrief(step, cards),
+      tray: true,
     }));
 
     // Wind and tide under an earlier run's hour: the log kept neither, so
@@ -9089,8 +9658,18 @@ function drawPage() {
   $("tab-forecast").setAttribute("aria-selected", String(forecasting));
 
   const alertsHere = forecasting ? fcAlerts(STEPS[CURSOR]) : "";
-  $("fc-alerts").hidden = !alertsHere;
-  $("fc-alerts").innerHTML = alertsHere;
+  const alertFold = $("fc-alerts"), alertRun = FOLD_MOVES.get(alertFold);
+  const folded = Boolean(alertsHere) && fcAlertsFolded();
+  $("fc-alert-toggle").hidden = !folded;
+  $("fc-alert-toggle").setAttribute("aria-expanded", String(FC_ALERTS_OPEN));
+  $("seek").classList.toggle("alerting", folded);
+  if (alertRun && !folded) {
+    alertRun.anims.forEach((a) => a.cancel());
+    FOLD_MOVES.delete(alertFold);
+    alertFold.classList.remove("fold-moving");
+  }
+  if (!FOLD_MOVES.has(alertFold)) alertFold.hidden = !alertsHere || (folded && !FC_ALERTS_OPEN);
+  alertFold.innerHTML = alertsHere;
 
   if (forecasting) {
     const step = STEPS[CURSOR];
@@ -9157,6 +9736,17 @@ function fcAlerts(step) {
   const rows = [...byEvent.values()].sort((x, y) => Date.parse(x.start_utc) - Date.parse(y.start_utc));
   return rows.map((a) => alertRow(a, step.valid_utc)).join("");
 }
+// On a phone and the stack the hour's alerts fold under a triangle before
+// the weekday: tapped, they slide out where they sit, as the Briefing does;
+// tapped again, back. Shut at start, and kept as it is from hour to hour.
+// The tablet and the console show them as lines, as before.
+let FC_ALERTS_OPEN = false;
+const fcAlertsFolded = () => LAYOUT === "phone" || LAYOUT === "stack";
+function toggleFcAlerts() {
+  FC_ALERTS_OPEN = !FC_ALERTS_OPEN;
+  $("fc-alert-toggle").setAttribute("aria-expanded", String(FC_ALERTS_OPEN));
+  slideFolds([$("fc-alerts")], FC_ALERTS_OPEN);
+}
 // A tapped alert shows NWS's headline under it, or hides it; its link goes
 // to NWS's page.
 function toggleAlert(e) {
@@ -9179,7 +9769,11 @@ function note() {
 }
 
 function setMode(mode) {
-  if (mode === "now" && MODE !== "now") roseShown();
+  // Each chain's rose comes into view paused on its own rest, no row lit.
+  if (mode !== MODE) {
+    ROSE_TRAIN = {};
+    roseShown();
+  }
   MODE = mode;
   if (mode === "forecast") advancePastDefault();
   remember(KEEP.mode, mode);
@@ -9544,6 +10138,11 @@ function advancePastDefault() {
 // The reader stepped the picker: that hour is now theirs.
 function choose(cursor) {
   CURSOR = cursor;
+  // A new hour: its rose paused on it, its own trains unlit.
+  if (MODE === "forecast" && DATA) {
+    ROSE_TRAIN[DATA.station] = null;
+    roseShown();
+  }
   CHOSEN = currentHour();
   show();
 }
@@ -9558,6 +10157,7 @@ function boot(data, observed, measured, series, windtide) {
   wireSwellTabs();
   wireWeek();
   wireRoses();
+  wireOriginRows();
   wireDrawings();
   wireCharts();
 
@@ -9569,6 +10169,7 @@ function boot(data, observed, measured, series, windtide) {
   }, {capture: true, passive: true});
   window.addEventListener("resize", () => briefEdges(true), {passive: true});
   $("fc-alerts").addEventListener("click", toggleAlert);
+  $("fc-alert-toggle").addEventListener("click", toggleFcAlerts);
   $("briefing").addEventListener("click", (e) => {
     // The line carried on is the line's, so it opens and shuts the fold
     // as the line does (owner's request, 2026-11-02).
@@ -9624,7 +10225,6 @@ function boot(data, observed, measured, series, windtide) {
   FC_MODE0 = FC_MODES.some((m) => m.id === fcView) ? fcView : FC_MODES[0].id;
   // Folded away until the reader opens it, as the calculation is.
   CHART_OPEN = recall(KEEP.chartOpen) === "open";
-  ORIGIN_OPEN = recall(KEEP.originOpen) === "open";
   PHASE_OPEN = recall(KEEP.phaseOpen) === "open";
   BRIEF_OPEN = recall(KEEP.briefOpen) === "open";
   CARD_CHART_OPEN.wind = recall(KEEP.windChart) === "open";
@@ -9750,17 +10350,22 @@ Promise.all([
   // colour on the map. On a dark map the rays add up where they crowd
   // (`raysGlow`); on a light one that washes out to white, so they lie over
   // each other instead.
+  // The headings' hairline: the NDBC tags and the outermost edges' degrees,
+  // stroked this wide under their fill, so half of it shows (the mock's).
+  const HEADING_OUTLINE_PX = 1.5;
   const MAP_THEMES = {
     light: {land: "#e9e0cc", shallow: "#d6ecf4", deep: "#2c628a", curve: 0.95,
       contour: "#173f5c", contourOpacity: 0.22, contourWidth: 0.8, coast: "#7d6d50", coastWidth: 1,
       window: "#ffffff", windowOpacity: 0.1, shadow: "#0d2a40", shadowOpacity: 0.1,
       ink: "#ffffff", halo: "#ffffff", haloOpacity: 0, inkOpacity: 1,
-      rays: "#e8590c", raysOpacity: 0.5, raysWidth: 1.3, raysGlow: false},
+      rays: "#e8590c", raysOpacity: 0.5, raysWidth: 1.3, raysGlow: false,
+      outline: true, outlineColor: "#000000"},
     dark: {land: "#38362f", shallow: "#3a6d85", deep: "#0a1b28", curve: 0.85,
       contour: "#a6cde0", contourOpacity: 0.28, contourWidth: 0.8, coast: "#d9ceb6", coastWidth: 1.1,
       window: "#ffffff", windowOpacity: 0.1, shadow: "#000000", shadowOpacity: 0.1,
       ink: "#ffffff", halo: "#ffffff", haloOpacity: 0, inkOpacity: 1,
-      rays: "#ffd84d", raysOpacity: 0.55, raysWidth: 1.3, raysGlow: true},
+      rays: "#ffd84d", raysOpacity: 0.55, raysWidth: 1.3, raysGlow: true,
+      outline: true, outlineColor: "#000000"},
   };
   // The map's two other looks, one at a time and each in the page's light or
   // dark (owner's picks, 2026-11-16, from the same mock): GRAYSCALE, the
@@ -9774,24 +10379,28 @@ Promise.all([
         contour: "#3b3b3b", contourOpacity: 0.22, contourWidth: 0.8, coast: "#6f6f6f", coastWidth: 1,
         window: "#ffffff", windowOpacity: 0.1, shadow: "#282828", shadowOpacity: 0.1,
         ink: "#ffffff", halo: "#ffffff", haloOpacity: 0, inkOpacity: 1,
-        rays: "#25292c", raysOpacity: 0.5, raysWidth: 1.3, raysGlow: false},
+        rays: "#25292c", raysOpacity: 0.5, raysWidth: 1.3, raysGlow: false,
+        outline: true, outlineColor: "#000000"},
       dark: {land: "#363636", shallow: "#666666", deep: "#191919", curve: 0.85,
         contour: "#c6c6c6", contourOpacity: 0.28, contourWidth: 0.8, coast: "#cfcfcf", coastWidth: 1.1,
         window: "#ffffff", windowOpacity: 0.1, shadow: "#000000", shadowOpacity: 0.1,
         ink: "#ffffff", halo: "#ffffff", haloOpacity: 0, inkOpacity: 1,
-        rays: "#dbdbdb", raysOpacity: 0.55, raysWidth: 1.3, raysGlow: true},
+        rays: "#dbdbdb", raysOpacity: 0.55, raysWidth: 1.3, raysGlow: true,
+        outline: true, outlineColor: "#000000"},
     },
     lines: {
       light: {land: "#e3e8e6", shallow: "#f6f8f7", deep: "#f6f8f7", curve: 1,
         contour: "#16232b", contourOpacity: 0.35, contourWidth: 0.8, coast: "#16232b", coastWidth: 1.3,
         window: "#ffffff", windowOpacity: 0, shadow: "#16232b", shadowOpacity: 0.1,
         ink: "#16232b", halo: "#ffffff", haloOpacity: 0.35, inkOpacity: 1,
-        rays: "#e8590c", raysOpacity: 0.5, raysWidth: 1.3, raysGlow: false},
+        rays: "#e8590c", raysOpacity: 0.5, raysWidth: 1.3, raysGlow: false,
+        outline: true, outlineColor: "#000000"},
       dark: {land: "#1d2c34", shallow: "#132029", deep: "#132029", curve: 1,
         contour: "#c9d7dd", contourOpacity: 0.45, contourWidth: 0.8, coast: "#e4ece9", coastWidth: 1.4,
         window: "#ffffff", windowOpacity: 0.08, shadow: "#000000", shadowOpacity: 0.3,
         ink: "#ffffff", halo: "#0e1a20", haloOpacity: 0.35, inkOpacity: 1,
-        rays: "#ffd84d", raysOpacity: 0.55, raysWidth: 1.3, raysGlow: true},
+        rays: "#ffd84d", raysOpacity: 0.55, raysWidth: 1.3, raysGlow: true,
+        outline: true, outlineColor: "#000000"},
     },
   };
   // The layer list (owner's picks, 2026-11-16): windows, shadows and the
@@ -10351,6 +10960,8 @@ Promise.all([
       });
       this.el.style.background = th.land;
       this.el.style.setProperty("--sm-ink", rgba(th.ink, 0.9 * k));
+      this.el.style.setProperty("--sm-outline", th.outline ? th.outlineColor : "transparent");
+      this.el.style.setProperty("--sm-outline-w", th.outline ? `${HEADING_OUTLINE_PX}px` : "0");
       this.el.style.setProperty("--sm-glow", th.haloOpacity > 0
         ? `0 0 2px ${rgba(th.halo, Math.min(1, 2.8 * th.haloOpacity))},0 0 4px ${rgba(th.halo, Math.min(1, 2.8 * th.haloOpacity))}` : "none");
       map.triggerRepaint();
@@ -10447,6 +11058,10 @@ Promise.all([
           const [x, y] = g.at(a, g.r * 0.86), text = deg(this.b.normal + a);
           if (th.haloOpacity > 0) {
             ctx.lineWidth = 3; ctx.strokeStyle = halo(0.7); ctx.lineJoin = "round";
+            ctx.strokeText(text, x, y);
+          }
+          if (th.outline) {
+            ctx.lineWidth = HEADING_OUTLINE_PX; ctx.strokeStyle = th.outlineColor; ctx.lineJoin = "round";
             ctx.strokeText(text, x, y);
           }
           ctx.fillStyle = ink; ctx.fillText(text, x, y);

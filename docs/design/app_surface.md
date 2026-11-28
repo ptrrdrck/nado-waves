@@ -41,7 +41,11 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    with a 0.5 px gap), the arc the share of the wait left from the
    reading's stamp to due. On Forecast (`modelPills`) the first part is at
    the right with no dot, the second beside it, and a tap switches to the
-   third and STAYS until the next tap (owner's call, same day). 46047's and
+   third for the same 5 s as LIVE's (owner's request, 2026-11-22; from
+   2026-11-08 it stayed until the next tap), and the card's title -- "At
+   the buoy" first -- ends on an ellipsis while it shows, as a buoy's name
+   does, so the pills never wrap under it
+   (`.chead:has(> button.chead-pills:not([data-head-live]))`). 46047's and
    46086's sit above their own headlines with no title beside them, and in
    the wide layouts each Buoys-card column's too, 46232's included (owner's
    call, same day). The space under a title row is the space above the
@@ -337,11 +341,13 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    the three breaks as columns NORTH TO SOUTH, never ranked (a column's
    place is its break's), each column's headline, calculation rows (by
    step name), trains and measured line held level by `alignCols`, one
-   caret opening all three calculations; the buoys a card of their own,
-   three across; Origin ONE block for the beach (`beachOrigin`): each
-   entry exactly as a break's fold words it, once, under the breaks that
-   show it, so nothing is reworded and an entry that differs by train or
-   period is two; the swell's charts a card of their own with the break
+   caret opening all three calculations, the swell headline above them and
+   the Offshore box under them, each one column wide (since 2026-11-28; "The
+   swell headline and Offshore box on a wide screen"); the buoys a card of their own,
+   three across; Origin on each column's trains as on a phone's tab (since
+   2026-11-28; until then ONE block for the beach, `beachOrigin`, each entry
+   once under the breaks that showed it; origin.md, "Origin on the
+   trains"); the swell's charts a card of their own with the break
    picked above the plot (`selectSwellTab` picks only that, there), and
    every chart drawn at its own width (`chartDims`: 320 units on a phone,
    its CSS pixels wider, so the text stays the phone's size) with a
@@ -522,3 +528,336 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    on the next two frames as charts settle, unless the reader scrolls
    meanwhile. iPhone has no scroll anchoring; measured with it off and on,
    120 px added above the reader moved nothing, with no double correction.
+
+## The page's carets
+
+   **Every fold's caret points DOWN while closed and UP while open**
+   (owner's call, 2026-11-28; it was the other way round, up closed and
+   turned down open): the calculation's, the Briefing's, Origin's, both
+   kinds of Charts', each buoy's headline's, the tide's Phase's, and the
+   Swell card's tray's. One rule, `:is(.calc-toggle,.tray-toggle)`: the
+   caret is still drawn up (`M3.5 10 8 5.5 12.5 10`) and turned -180° while
+   `aria-expanded` is not true, about the middle of its ink (4.5-11 of its
+   16 px, `transform-origin: 8px 7.75px`), so a caret's ink sits on the
+   same rows open or shut: a closed caret's exactly where a closed caret's
+   sat before (Origin's measured identical at 2x), an open one 0.5 px
+   higher than the old open one. It still turns clockwise as it opens.
+   A select's arrow (the forecast hour's, a chart's picker) points down
+   always: it marks a menu, not a fold. docs.html names "the caret" and
+   never its direction, so it is unchanged. `tests/test_app_surface.py`
+   pins the rule, and that every caret drawn is a fold's button.
+
+## The Swell card's tabs box and tray (LIVE, phone)
+
+   **Since 2026-11-27 the LIVE Swell card on a phone is headline, tabs box,
+   tray** (owner's design and calls, same day; branch
+   claude/swell-card-redesign-acrmw7, mocked on the branch's own page with
+   that day's published data before merging):
+
+   - **The Briefing's swell block is the card's headline** (`swellBrief`),
+     under its title row: the range, the 24 h sparkline, a line a train,
+     the 46047 offshore lines and the dark-buoy line, the same rows
+     `briefSwellRow` draws, from briefing.json, never a second rendering
+     (BRIEFING §44; the block is rebuilt every collection, so it matches the
+     tabs under it). The Briefing fold on a phone goes from the alerts to the
+     tides; its line, changes and record are unchanged. A wide screen showed
+     the block in the Briefing until 2026-11-28 (below, "The swell headline
+     and Offshore box on a wide screen").
+   - **Each tab carries its own height under its name** (`tabHeight`): a
+     break's breaking height, `hsWindow`, to the tenth of a foot as its
+     headline; the Buoys tab 46232's combined height, the anchor every
+     break's numbers come from. In "Both" the metric is a grey line of its
+     own under the feet (four tabs share a 330 px box). Greyed with the
+     headline by `c.aged` / the buoy's age; a dash with no spectrum.
+   - **The tabs box folds out a tray** (`.tabbox`, `#swell-tray`,
+     `TRAY_OPEN`): the box's hairline and paper round the tabs and a caret
+     under them, the tray on the card's colour beneath, its full width
+     (since 2026-11-28 the tray opens ABOVE the caret, the box's foot;
+     below).
+     Closed on every load and kept across a redraw. The caret, or the
+     picked tab tapped again, opens and shuts it with the folds' slide
+     (`slideFolds`); picking another tab leaves it as it was.
+   - **The tray holds what the picked tab showed before**: a break's
+     headline, whose caret still folds the calculation, its trains and its
+     map, all at one level; the map edge to edge across the tray (328 px
+     inside the box's hairline at 390, the width it had), its caption the
+     box's foot. The Buoys tab's whole pane, every buoy's rose and station
+     block the tray's width too (owner's call, same day), and 46086's and
+     46047's blocks. Charts stays below the box (Origin did until
+     2026-11-28, when it moved onto the trains in the tray; origin.md).
+   - **The box's spacing** (owner's call, same day): as far from the
+     headline above it and the rule below it (Origin's until 2026-11-28,
+     Charts' since, measured still 17.5 px on both tabs) as the range's ink
+     sits under the title's, 17.5 px painted at 390 each, measured in pixels with
+     the tray shut and open (`.swell-brief` 6 px and `.tabbox` 7.5 px of
+     margin on the card's 8 px gap; it was 13.5 above, 10 below).
+   - **Each buoy's rose and station block are ONE plate in the tray**
+     (owner's calls, same day): no card between them, a hairline across
+     them on the words' 11 px, spaced as the rule between Origin and Charts
+     paints (17.3 px from the ink above, 16.2 to the ink below, at 390;
+     the plate measures 17.2 / 15.8). The last buoy's block, open, is the
+     box's foot, as the map's caption is on a break. An open buoy's block
+     is the rule above the next buoy (owner's call, same day): pulled down
+     by its margin so its foot's hairline lies on that rule (31 and 21 px of
+     card sat above it), the next name 11 px under it as under the rule; a
+     margin, not a hidden rule, so a fold's slide never jumps. (It still
+     jumped as the slide ENDED, by spacing keyed to the shut fold's
+     [hidden]: fixed 2026-11-28, below.)
+   - (Superseded 2026-11-28 by the caret's own ruled strip, below.) The
+     tray's caret sits 5 px further from the tabs (owner's call, same
+     day): its ink 12.5 px under the tab buttons, and above the box's foot
+     (or the open tray) a little less than the tab names' ink sits under
+     the box's top edge, which reads as equal: 14.4 px against 15.3 painted
+     at 390 (owner's calls, same day; it was 8, then 15.4, which read large),
+     and 12.7 against 13.3 once the names were centred by their ink (below),
+     Both's names 3 px higher and its caret likewise.
+   - **Each tab's name and height are centred by their ink** (owner's
+     call, same day): the caps' line box carries empty leading under them,
+     so they sat 12.3 / 8.9 px of tab above and below their ink (12.3 / 6.2
+     in Both, the bracket's line under them); now 10.3 / 10.9 and 9.3 / 9.1,
+     pixel-snapped at 2x, the tab's height unchanged. The open tab's lone
+     name likewise, by `--tab-shift` measured (9.4 / 17.15 px): 19.8 / 19.9
+     and 26.3 / 26.6.
+   - **The tray's first ink about 17.5 px under its edge** (owner's call,
+     same day; it was 12.6 on a break): 17.3 on a break, 17.4 in Both,
+     17.3 on the Buoys tab, the card's rhythm round the box. **The Buoys tab
+     keeps it** (owner's call, same day): 17.5 px painted above and below
+     each buoy's name and under its height line, to the trains or the next
+     rule (it was 14.9-15.4 above a context buoy's name, 18.5 under every
+     name, 24.0 to the trains, 27.1 under 46232 shut); 16.9-17.9 measured at
+     2x, one 18.5 a device pixel of snapping under an open plate.
+   - **A tab name's O and U stand a little apart** (owner's call, same
+     day, replacing a 6% scale of the picked name, which answered the wrong
+     question): every name is 14 px with 10 px of caps painted, and SOUTH
+     read smaller because Barlow Condensed sets O and U as close as its
+     straight letters (1.7-2.0 px painted), so the round letters look
+     squeezed. Each O and U is a span (`tabLetters`, `.tab-ou`) with 0.05 em
+     more before it and 0.04 after (owner's calls, same day: 0.06 each side
+     read loose, then UT, OR and OY at 0.05), and 0.04 em between an O and a
+     U side by side, not twice the side's (0.03 read tight). Pairs that still
+     read uneven are moved by eye in `TAB_KERN`, em before the second letter:
+     CENTER's EN and BUOYS' YS +0.01, BUOYS' OY -0.02 (owner's calls, same
+     day; -0.01 read a hair wide).
+   - A buoy's fold spans the tray with its contents padded back in: the
+     folds' slide clips a moving fold (`.fold-moving`), and a rose or plate
+     reaching past it showed its sides only once the slide had ended
+     (owner's report, same day).
+   - **46232's pills move to Point Loma South's line only while the tray
+     is open** (owner's calls, same day): on the Buoys tab with the tray
+     shut they stay in the title row (they had vanished into the shut
+     tray). `data-tray-open` is set and cleared as the tray STARTS to open
+     or shut (once the slide ended, the move read as late), and drawn in by
+     a redraw while open.
+   - **The picked tab drops its height while the tray is open** (owner's
+     call, same day: the tray's headline repeats it): the name slides to
+     the tab's middle on the fold's ease (`--tab-shift`, by its ink, above),
+     and the height slides down WITH it, out of the tab (clipped), fading in
+     120 ms; back over the fold's 240. A fade alone left the height under
+     the name (owner's report, same day): the ease moves the name 40% of
+     its way in 10 ms. Sampled frame by frame, the 1 px between them holds
+     opening and shutting. Picking another tab with the tray open swaps
+     them the same way.
+   - **No grey tap flash anywhere on the page** (owner's call, same day):
+     WebKit's default highlight spilled past the tray's caret onto the tabs.
+     One `html` rule replaces the sixteen per-element opt-outs; every
+     control answers a tap by changing state, keyboard focus keeps its
+     outlines. docs.html and the beach log pages are unchanged.
+   - **The range's sparkline is 112 x 28** (owner's pick of three options,
+     same day; it was the Briefing's 64 x 18): as tall as the range's
+     29.7 px line allows, drawn at that size so its line and dot keep their
+     weight (`briefSpark`'s `w` / `h`). The 64 x 18 is drawn beside it and
+     shown instead under 361 px, or wherever the range would wrap beside
+     the big one (`fitSwellSpark`): measured, "10–14 ft (3.0–4.3 m)" in
+     Both does at 390 and 375, today's "3–7 ft (0.9–2.1 m)" does not.
+   - The Forecast tab's card is the same on a phone since the same day
+     (below); the wide layouts took the headline on 2026-11-28 (below), with
+     no tabs or tray.
+
+   **Since 2026-11-28 the caret is the box's foot** (owner's calls, same
+   day; mocked on the branch's own page with that day's published data,
+   merged without a PR at the owner's word, the Tests workflow green on the
+   branch first). LIVE and Forecast share `swellCard`, so both changed:
+
+   - **The tray opens between the tabs and the caret**, so the caret rides
+     the tray's bottom edge as it slides, and the tray shuts from its foot
+     as well as from the picked tab. The caret is opaque (the box's paper)
+     and above the tray (`z-index: 1`), because a shutting fold keeps its
+     top padding under a negative margin (`slideFold`) and the caret rides
+     over it; the tray is its own stacking context (`isolation`) so the
+     map's controls stay under the caret. Frozen frame by frame both ways,
+     nothing of the tray shows past the caret.
+   - **The caret is its own ruled strip, open or shut** (owner's calls,
+     same day): a hairline across its top, drawn (`::before`), never a
+     border, so it never moves the caret. Shut, it sits under the tabs --
+     the tray's top edge, kept (it had none: the caret was balanced
+     against the tab names' ink, above); open, it is the tray's foot, the
+     map's caption or the last plate on it. The caret's ink midway between
+     the hairline and the box's edge: 28.8 px, 4 / 2.8 px of padding, 10.5
+     px above the ink and 10.8 below in layout; painted at 390, 10.5 above
+     and 10.0-11.0 below by where it snaps at 2x, shut, open and in Both.
+     One height and padding in every state and unit mode (Both's caret had
+     1.35 px less, under its taller tabs), so nothing jumps as the tray
+     starts to move. The caret turns with the page's (above): down shut,
+     up open (owner's call, same day, after a mock of it up both ways).
+   - **Shut from its caret with the tabs scrolled out of sight, the caret
+     stays under the finger** (owner's call, same day): each frame of the
+     slide the page scrolls by whatever the caret moved, so the reader ends
+     looking at the shut box, not at whatever lay below the tray; with the
+     tabs in sight the caret rises to them, as when the tab is tapped. Only
+     the residual is put back, so a browser's own scroll anchoring is never
+     added twice; a newer tap lets go (`TRAY_PIN`). Measured in Chromium on
+     a 420 px tall window: pinned to the pixel until the page's top stops
+     it.
+   - **A buoy's fold shuts without a jump** (owner's report, same day: the
+     last frame of shutting 46232 and 46047 on LIVE): frame by frame at
+     390 the last frame moved everything under it -9.6 px at 46232, +0.9 at
+     46086, +11.9 at 46047, because the spacing under each was keyed to its
+     fold being [hidden], and a fold is hidden only once its slide ends.
+     The panes now keep their shut spacing and the open fold's OWN bottom
+     margin makes the difference, which `slideFold` slides: -13.5 px for
+     46232 onto the after-pane's rule (the pane 1.5 px shut), -13 for a
+     context buoy onto the next rule (that rule 1 px down always), -12 for
+     the tray's last buoy, whose plate is the box's foot (its pane 12 px).
+     Every shut now ends -2.1, -0.9, -0.07 px; the open layouts are as
+     they were to the pixel; the plate stays inside its fold, so the
+     slide's clip no longer cuts its last 23 px as a shut starts. The
+     plate's own margins outside the tray (9-11 px) are dropped in it. A
+     test fails if any spacing in the tray keys on [hidden] again. (The
+     open slide's uneven steps in headless Chromium follow its frame times
+     while a rose's map draws; the caret moves exactly with the fold.)
+
+## The Offshore box (LIVE, phone)
+
+   **Since 2026-11-28 Tanner Bank's swells on their way have a box of their
+   own under the tabs box** (owner's design and pick, same day; mocked on
+   the branch's own page with that day's published data, a real NW 14–17 s
+   swell building and due at Point Loma South at 9:51 PM; merged without a
+   PR at the owner's word, the Tests workflow green on the branch first):
+
+   - **Out of the headline**: `swellBrief` drops the Briefing's offshore
+     rows (`kind: "off"`) and `offshoreBox` draws them, passed to
+     `swellCard` as `below` on the LIVE call only. Forecast's headline has
+     none. The Briefing's own sentence ("NW 14–17 s, building offshore; due
+     at Point Loma South around 9:50 PM, and at the breaks 30–40 min
+     later."), its record, the line's changes and docs/briefing_wording.md
+     are unchanged: `briefSwell`'s offshore row carries its
+     parts beside that sentence (point, band, trend, buoy, due, legs).
+     Shown only while one is on its way, as the Briefing's lines were.
+   - **The box is the tabs box's kind**: its hairline, paper, 8 px corners
+     and full width, between the tabs box and the Charts rule. One title,
+     "Offshore", in the tab names' type and O / U spacing (`tabLetters`),
+     over every swell on its way.
+   - **Two lines a swell** (owner's wording): "**NW** at **14–17 s** ·
+     building", set as a train's line in the headline (point and band in
+     ink, the trend after the same dot, dropped with its word); then
+     "→ Point Loma South around 9:50 PM → beach 30–40 min later." in plain
+     words, the arrows true arrows, a time on another day with its date,
+     and with no rays' legs the buoy's time ends the line. Each arrow's
+     words wrap as one (`.off-leg`, inline-block), so at 390 the line breaks
+     before the second arrow, never inside "beach 30–40 min later".
+   - **The Briefing's grey signal mark** (a dot sending two arcs, turned the
+     way the swell travels) hangs beside each swell's two lines (owner's
+     pick from the mock's switch, same day).
+   - **Spacing** (owner's rhythm, measured painted at 390): 12.0 px from the
+     box's edge to the title's ink, 11.5 to the first line, 12.5 under the
+     last; 18.0 between the two boxes and 17.0 to the Charts rule, the
+     card's 17.5 by where they snap; 17.5 between two swells (layout).
+   - Wider, the box moved with the headline on 2026-11-28 (next section).
+
+## The swell headline and Offshore box on a wide screen
+
+   **Since 2026-11-28 the wide layouts' Swell card carries the swell
+   headline above its break columns and the Offshore box under them**
+   (owner's picks, same day, docs/handoff.md item 29; mocked as an artifact
+   on that day's published bundle, 15:08Z, with switches for the open
+   choices; the bundle had no swell on its way, so the mock added the
+   11:28Z briefing's real one with its times moved on):
+
+   - **Stack and console only** (`swellWide`, passed `headline` and
+     `below` by `swellCard`): the tablet and the phone draw the phone card
+     and were checked unchanged, full-page screenshots at 320, 390, 414,
+     698, 820 and 949 px on both tabs equal to the branch's before (the
+     only differing pixels, 4, were the Tide card's countdown ring, which
+     moves with the clock). No tabs, tray or caret.
+   - **The order**: title row, headline, the three columns, the Offshore
+     box. LIVE's headline is `swellBrief`'s, the Briefing's own rows;
+     Forecast's is `fcSwellBrief`'s, new on the wide Forecast tab (it had
+     no headline there). The Offshore box is LIVE's only, as on a phone.
+   - **Each one column wide** (owner's picks of three for the headline --
+     the card's width, which put the sparkline 900 px from its range at
+     1440; the sparkline beside the range; one column -- and of two for
+     the box, the card's width or one column): the columns' width with
+     their two 28 px gaps taken out, so both sit exactly over and under
+     North's column, at 278 px (950, 1280) to 318 px (1440). In "Both"
+     at 950 and 1280 the range falls back to the 64 x 18 sparkline
+     (`fitSwellSpark`), never wrapping; the box's due line wraps before
+     its second arrow, as at 390.
+   - **The Briefing goes from the alerts to the tides on every layout**:
+     the console's rail and stack's band drop the swell block; stack's band
+     keeps three columns (tides, water, the other conditions). Its line,
+     changes, dot and record are unchanged.
+   - **Spacing** (the card's rhythm, measured painted at 1440, 1280, 1100
+     and 950): title ink to the range's 17.5 px; the headline's last ink to
+     the columns' names 17.5-18.5 by where they snap (`.main-col
+     .swell-brief` -2 px of margin, Forecast's -4.5, its last line having
+     no descender); the columns' foot to the box 18.0; the box to the
+     card's edge 12, as from the columns when there is no box.
+
+## The Forecast tab's Swell card (phone)
+
+   **Since 2026-11-27 the Forecast tab's Swell card on a phone is LIVE's:
+   headline, tabs box, tray** (owner's design and picks, same day, docs/
+   handoff.md item 28; mocked as an artifact on that day's published run
+   with a switcher for the options, before building):
+
+   - **The same tabs box and tray** (`tray: true` on the Forecast call):
+     every rule in the section above holds unchanged. A break tab's height
+     is its card's `hsWindow`, the Buoys tab's the model's combined height
+     at 46232 (a dash for an hour with no spectral product). The box sits
+     17.5 px under the headline's ink and over the Charts rule (there is no
+     Origin on this tab), painted at 390 with the tray shut and open and on
+     the Buoys tab. Its last line never has a descender -- no trend word, so
+     no "g" -- which painted 20.5 px against LIVE's 18.0 on the same day, so
+     `.swell-brief.fc` has 2.5 px less margin.
+   - **Its headline is its own, from forecast.json alone**
+     (`fcSwellBrief`): the Forecast chain never borrows a measurement, so
+     it is NOT the Briefing's block and has no 46047 lines and no dark-buoy
+     line. At the picked hour: the range over the three cards' breaking
+     heights as they show them (`feetRange`, LIVE's rounding); a sparkline
+     of the biggest break each step over the **24 h FROM the picked hour**,
+     its dot on that hour, "next 24 h" beside it (owner's pick of four: 24 h
+     to the hour, 12 h either side, 24 h on, the whole run), the 112 x 28 and
+     64 x 18 pair `fitSwellSpark` chooses between; then a line a train by
+     the Briefing's rule (`fcSwellTrains`, `briefing.listed_trains` on the
+     cards' rows, one line a model buoy train, `swell`). The sparkline's
+     steps are the picker's (3 h apart), a gap a missing step; past hours
+     are the log's, as the page showed them; near the run's end the line
+     stops where the run does.
+   - **No trend word** (owner's pick, same day, of none, LIVE's 3 h back,
+     and 3 h on). Mocked from the model's rose at 46232 -- the train's buoy
+     train's 22.5° sector and period band, LIVE's thresholds -- it moved
+     between all four words over most of 28 Nov on one run, and nothing
+     follows a train between model hours; how often each would fire was
+     never measured.
+   - **One line a swell** (since 2026-11-28, both tabs, owner's call,
+     docs/handoff.md item 30; `fcSameSwell`, briefing.md's Swell block): a
+     row is unsaid only when a said line peaks within ×1.25 of its period
+     and is the same model buoy train (`swell`) or within 45°. It replaced
+     the merge of lines whose words match (2026-11-27, which the rule now
+     covers): at 28 Nov 03Z two buoy trains each surfaced as a W 19.0 s
+     row (Center's one row, peaking at 19.0 s, was credited to the 12.7 s
+     buoy train), so the rule printed "W at 19.0 s" twice and left the
+     12.7 s swell unsaid; it now reads W at 19.0 s and W at 12.7 s, two
+     lines (owner's pick over one "W at 19.0 s and 12.7 s"). Over the
+     Forecast log since 4 Nov the headline changes on 262 of 1,888 build
+     hours, lines 1.63 -> 1.76 an hour. A test pins fcSwellTrains to
+     `briefing.listed_trains` row for row.
+   - `briefSpark` takes `start` and `dot` (the window from an hour, the dot
+     on a reading) for it; every other sparkline draws as before.
+   - **46232 is the Buoys tab's last buoy here** (owner's report,
+     2026-11-28): the tab has no context buoys on Forecast, but 46232 was
+     spaced as on LIVE, a ruled buoy in mind below it: 1.5 px under its
+     height line to the box's foot shut, and its open plate ran 12 px under
+     the caret. It takes the tray's last buoy's rules (`#swell-pane-buoy:
+     last-child`, LIVE's Tanner Bank's): 12 px to the caret's hairline
+     shut, its plate the box's foot open.

@@ -494,7 +494,8 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           order they sit on the sand, never ranked, so a column's place is its break's. Each
           column's headline, calculation rows, trains and map sit level with the same ones
           beside it, and one caret opens all three calculations. The buoys get a card of their
-          own, three across. <a href="#swell-origin">Origin</a> becomes one block for the beach.
+          own, three across. Each column's trains carry their own <a href="#swell-origin">origins</a>,
+          as a break's tab does.
           The swell's charts get a card of their own too, with the break or the buoys picked
           above the plot. The Wind card gives every break's offshore, cross-shore or onshore
           line, and the Sun card every break's sunset, each under its break's name.</li>
@@ -548,9 +549,9 @@ svg text{font-family:Archivo,system-ui,sans-serif}
       <p>Its Buoys tab also shows two more buoys, NDBC 46086 at San Clemente Basin and NDBC 46047 at Tanner
         Banks, measured the same way, and a <a href="#swell-roses">rose</a> under each buoy. Nothing
         on any other tab is computed from either. <a href="#swell-tabs">Why they are there</a>.</p>
-      <p>Above its cards, the <a href="#briefing">Briefing</a> folds out a short read of the swell,
-        the conditions and the day's tides, from the same measurements and North Island's weather
-        reports.</p>
+      <p>Above its cards, the <a href="#briefing">Briefing</a> folds out a short read of the
+        conditions and the day's tides, from the same measurements and North Island's weather
+        reports. Its read of the swell heads the Swell card.</p>
     </section>
 
     <section id="chains-forecast">
@@ -597,24 +598,24 @@ svg text{font-family:Archivo,system-ui,sans-serif}
     <section id="briefing-stories">
       <h3>What it says</h3>
       <p>When the National Weather Service has a coast or ocean alert in force, it comes first, a
-        line each (<a href="#briefing-alerts">below</a>). Then four blocks, always in the same
-        order:</p>
-      <ul>
-        <li><b>Swell</b>: two sources, never matched to each other. First the beach, from NDBC
+        line each (<a href="#briefing-alerts">below</a>). Then three blocks, always in the same
+        order: tides, water and conditions. Its read of the swell is drawn at the head of the Swell
+        card instead, above the breaks.</p>
+      <p id="briefing-swell"><b>The swell</b>, at the head of the Swell card: two sources, never matched to each other. First the beach, from NDBC
           46232: the breaking height at the three breaks as one range in whole feet, the lowest
           rounded down and the highest rounded up from each card's height as the card shows it, to
           the tenth of a foot, so a card reading 4.0 ft never makes the range 5 ft: the cards' own
           numbers, a significant height, not
           a face height. It is set as a headline, beside it a line of the biggest breaking height
           each hour over the last 24 hours, broken where an hour is missing. Under it, a line for
-          each swell train at any of the three breaks at least half the height of the biggest one
-          anywhere, biggest first. Each break sees only the part of a swell its windows let in, so
-          one swell can read a few degrees and a second apart at two breaks: W at 9.1&nbsp;s at one
-          and WSW at 9.9&nbsp;s at another. Each break's train is therefore matched to the train at
-          NDBC 46232 it belongs to, the one holding its peak period (and where the buoy split a band by
-          direction, the side holding its heading), and trains that are one train at the buoy are
-          one line, the biggest's. Two swells only a second or two apart, or from directions the
-          buoy cannot part, can still read as one. Local chop is never listed. A
+          each swell at any of the three breaks at least half the height of the biggest one
+          anywhere, biggest first: one line a swell. Each break sees only the part of a swell its
+          windows let in, so one swell can read a few degrees and a second apart at two breaks: W at
+          9.1&nbsp;s at one and WSW at 9.9&nbsp;s at another. So a break's train is left unsaid when a
+          line already said peaks within a quarter of its period and is either the same train at
+          NDBC 46232 (the one that carried most of it there) or comes from within 45&deg; of it.
+          Two swells only a second or two apart can still read as one, and one swell can take two
+          lines when two breaks see it peak far apart. Local chop is never listed. A
           <a href="#wind-sea">wind sea</a> is, and says so: &ldquo;NW wind sea at 4.5&nbsp;s&rdquo;.
           Each says where it comes from and its period, as its row on the card does: offshore, not
           the direction it arrives from in 5&nbsp;m of water. Then its status, read at NDBC 46232 in
@@ -624,12 +625,14 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           quarter or more, <i>peaking</i> when the day's highest came in the last three hours, and
           <i>holding</i> otherwise. Nothing follows a train from one spectrum to the next, so this
           is the band's energy, measured at the buoy before the windows, not the train's at the
-          break. Then each west or north-west swell Tanner Bank holds, a line each opening on its
-          compass point, with how it is doing there (&ldquo;building offshore&rdquo;) and when it is
-          due here, while some of it is still to arrive (<a href="#briefing-upstream">below</a>).
-          A small grey mark in the margin, a dot sending two arcs, points the way that swell is
-          travelling. If NDBC 46232 is dark it says so and nothing
-          else.</li>
+          break. Under the breaks, while some of it is still to arrive, an
+          <b>Offshore</b> box holds each west or north-west swell Tanner Bank holds, in two lines:
+          its compass point and periods with how it is doing there (&ldquo;NW at 14&ndash;17&nbsp;s
+          &middot; building&rdquo;), then when it is due at NDBC 46232 and at the beach
+          (<a href="#briefing-upstream">below</a>). A small grey mark beside it, a dot sending two
+          arcs, points the way that swell is travelling. If NDBC 46232 is dark it says so and nothing
+          else.</p>
+      <ul>
         <li><b>Tides</b>: today's tide as a curve, from midnight to midnight at Coronado, never
           past it: the harmonic prediction at the open coast with the gauge's departure, as the Tide
           card carries it. Each high and low tide has its height by its dot and its time on the axis
@@ -1069,18 +1072,21 @@ K   0.012   0.041   0.250   1.259   0.844
       <p>The islands use the same idea twice. By Babinet's principle an obstacle is open water
         minus the wave through a slit its shape, so each island is a slit subtracted from open
         water.</p>
-      <p>A ray that runs into an island or a headland brings only what diffracts round it. It
-        leaves along the heading of the nearest ray that clears the land, carrying the share the
-        formula gives for its place in the shadow, which is small deep inside it.</p>
+      <p>A ray that runs into an island brings only what diffracts round it, along the
+        heading of the nearest ray that clears the island, carrying the share the formula
+        gives for its place in the shadow. Behind a headland — Point Loma's tip, the Baja
+        tangent — it brings what arrives across the strip beside the edge where diffraction
+        acts: every ray that clears the edge inside it, weighted evenly, because rays
+        grazing a headland leave the shelf on headings that jump from one to the next.</p>
       <figure>
         <div class="mapbox" data-map data-view="islands" data-dists="0"></div>
         <figcaption>The two island screens. Each is diffracted as its own slit, so the channel
           between them stays open water.</figcaption>
       </figure>
 <pre class="math"><span class="c">worked hour</span>
-North    0.830 → 0.868 m    +4.6%
-Center   0.627 → 0.669 m    +6.7%
-South    0.691 → 0.766 m   +11%</pre>
+North    0.830 → 0.873 m    +5.2%
+Center   0.627 → 0.659 m    +5.1%
+South    0.691 → 0.774 m   +12%</pre>
       <p>Diffraction added at all three, most at South: more leaked into the shadows than was lost
         along the edges.</p>
     </section>
@@ -1102,9 +1108,9 @@ h = 15 m     95.7%       93.1%
 h = 10 m     91.1%       85.7%
 
 <span class="c">worked hour, tide +1.02 m</span>
-North    0.868 → 0.691 m   −20%     <span class="c">energy × 0.63</span>
-Center   0.669 → 0.576 m   −14%
-South    0.766 → 0.655 m   −14.5%</pre>
+North    0.873 → 0.695 m   −20%     <span class="c">energy × 0.63</span>
+Center   0.659 → 0.568 m   −14%
+South    0.774 → 0.662 m   −14.5%</pre>
       <div class="choice"><span class="lbl">Model choice · Madsen's friction law, untuned</span>
         <p>The law and the bed's roughness are SWAN's defaults, from the literature, and have not
           been adjusted. Because the loss depends on the sea, it is worked out ahead of time along
@@ -1125,9 +1131,9 @@ South    0.766 → 0.655 m   −14.5%</pre>
 Ks  = √(9.76 / 6.56) = 1.22           <span class="c">+22% in height</span>
 
 <span class="c">worked hour, the whole spectrum</span>
-North    0.691 → 0.848 m   +23%
-Center   0.576 → 0.693 m   +20%
-South    0.655 → 0.739 m   +13%</pre>
+North    0.695 → 0.851 m   +22%
+Center   0.568 → 0.683 m   +20%
+South    0.662 → 0.745 m   +13%</pre>
       <div class="choice"><span class="lbl">Model choice · hand over at 5 m</span>
         <p>The ray tables stop in 5 m of water, close in and still inside Point Loma's shadow.
           From there the surf zone takes over (step 8). A table that stopped further out would
@@ -1150,7 +1156,7 @@ U₁₀ = 4.12 m/s,  C_D = 0.00124,  u* = 0.145 m/s
 Hm0 = 0.092 m,   Tp = 1.1 s           → 0.3 ft (0.09 m)
 
 chop and swell add in energy:
-√(0.848² + 0.092²) = 0.853 m          +0.6%</pre>
+√(0.851² + 0.092²) = 0.856 m          +0.6%</pre>
       <div class="choice"><span class="lbl">Model choice · two kinds of fetch</span>
         <p>The growth law is the Coastal Engineering Manual's (US Army Corps of Engineers, 2002).
           Only a wind blowing from the sea toward the break makes chop that reaches it. When the
@@ -1179,16 +1185,16 @@ D = ¼·α·f_p·Qb·Hmax²,   α = 1,   Hmax = γ·h           <span class="c">
 (1 − Qb) / ln Qb = −(Hrms / Hmax)²                    <span class="c">Qb: the share of waves breaking</span>
 γ = 0.5 + 0.4·tanh(33·s₀),   s₀ = Hrms,deep / L₀      <span class="c">Battjes &amp; Stive (1985)</span>
 
-<span class="c">worked hour, North: 0.853 m at 5 m, 12.5 s</span>
-Hrms,deep = 0.853/√2 × √(6.56/9.76) = 0.494 m
-s₀ = 0.494 / 244 = 0.0020  →  γ = 0.527
+<span class="c">worked hour, North: 0.856 m at 5 m, 12.5 s</span>
+Hrms,deep = 0.856/√2 × √(6.56/9.76) = 0.496 m
+s₀ = 0.496 / 244 = 0.0020  →  γ = 0.527
 
 tide at the open coast: +1.022 m above mean sea level  <span class="c">(see the Tide card's math)</span>
 largest Hs 93 m in from the start point, in h = 2.11 m of water
-Hmax = 0.527 × 2.11 = 1.112 m,   Hrms = 0.997/√2 = 0.705 m
-(Hrms/Hmax)² = 0.402  →  Qb = 0.11                    <span class="c">11% of waves breaking</span>
+Hmax = 0.527 × 2.11 = 1.112 m,   Hrms = 1.000/√2 = 0.707 m
+(Hrms/Hmax)² = 0.404  →  Qb = 0.112                   <span class="c">11% of waves breaking</span>
 
-Hs = 0.997 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 m) depth   +17%</pre>
+Hs = 1.000 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 m) depth   +17%</pre>
       <div class="choice"><span class="lbl">Model choice · the standard 1-D surf zone, γ from the literature</span>
         <p>One line straight in, the same all along the beach, one period (the peak's). That is
           the textbook surf-zone model and no more. The breaker index γ is taken from Battjes
@@ -1275,8 +1281,8 @@ Hs = 0.997 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 
         Weather Service last updated that grid, which under a past hour is the update the build
         that showed it read. The tide: &ldquo;NOAA 9410170&rdquo;, with &ldquo;Harmonic&rdquo;
         beside it; a tap shows the gauge's measured departure from the prediction over the last
-        3 days that the hour carries, or &ldquo;No departure&rdquo;. On this tab a tap stays
-        until the next tap. The hour itself is the one in the bar above the cards.</p>
+        3 days that the hour carries, or &ldquo;No departure&rdquo;. As on LIVE, the tap's
+        text shows for 5 seconds, then the grey text again. The hour itself is the one in the bar above the cards.</p>
       <p>On &ldquo;LIVE&rdquo; the Buoys tab also shows NDBC 46086 at San Clemente Basin, 81 km
         west-south-west. It is read the same way as 46232: the combined height of its directional
         spectrum, and its <a href="#swell-trains">swell trains</a>, with a train fed from two
@@ -1294,7 +1300,7 @@ Hs = 0.997 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 
         because the model run is read at NDBC 46232 alone.</p>
       <p>Each buoy's headline folds out, as a break's does: tap it, or the caret at its end, and
         what belongs to it opens beneath it &mdash; its swell trains,
-        and on &ldquo;LIVE&rdquo; its rose and, under it on a grey plate, the buoy's station block.
+        its rose and, under it on a grey plate, the buoy's station block.
         It opens with readings, each with its own time and grey once that reading is three hours
         old: the peak period and the direction it comes from, the mean period and the directional
         spread at the peak, all from the same spectrum as the headline; then the water temperature,
@@ -1312,8 +1318,15 @@ Hs = 0.997 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 
         each. It is closed until opened, except NDBC 46232's, which opens
         whenever the Buoys tab is selected. Each buoy opens on its
         own, and the page keeps them as the reader left them across a refresh. On the Forecast
-        tab it folds NDBC 46232's trains; the observed line under a past hour stays out of it, as it
-        does on a break's tab.</p>
+        tab it folds NDBC 46232's trains for the hour picked, its rose, and a station block of
+        the model run rather than the buoy: the peak, the mean period and the spread at the peak,
+        worked out as above from GFS-Wave's own spectrum for that hour, and the model's wind at
+        the buoy, with no time lines, since every one is the picked hour's; no water temperature
+        or pressure, which the model does not carry; where the buoy is, as above; how often a new
+        run comes out and how long after its cycle; and what the model run at NDBC 46232 is used
+        for. The model's spectrum reaches shorter periods (about 1&nbsp;s) than the buoy measures
+        (about 1.7&nbsp;s), so its mean period and the buoy's are not the same measurement. The
+        observed line under a past hour stays out of the fold, as it does on a break's tab.</p>
     </section>
 
     <section id="swell-headline">
@@ -1440,17 +1453,17 @@ Hs = 0.997 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 
           <tr><th scope="row">SSW 210&deg;</th><td class="num">190&deg;</td><td class="num">205&deg;</td><td class="num">211&deg;</td></tr>
           <tr><th scope="row">SW 220&deg;</th><td class="num">192&deg;</td><td class="num">205&deg;</td><td class="num">212&deg;</td></tr>
           <tr><th scope="row">SW 230&deg;</th><td class="num">197&deg;</td><td class="num">205&deg;</td><td class="num">212&deg;</td></tr>
-          <tr><th scope="row">WSW 240&deg;</th><td class="num">202&deg;</td><td class="num">206&deg;</td><td class="num">215&deg;</td></tr>
-          <tr><th scope="row">WSW 250&deg;</th><td class="num">205&deg;</td><td class="num">210&deg;</td><td class="num">217&deg;</td></tr>
-          <tr><th scope="row">W 260&deg;</th><td class="num">206&deg;</td><td class="num">215&deg;</td><td class="num">221&deg;</td></tr>
-          <tr><th scope="row">W 270&deg;</th><td class="num">208&deg;</td><td class="num">218&deg;</td><td class="num">226&deg;</td></tr>
-          <tr><th scope="row">W 280&deg;</th><td class="num">&mdash;</td><td class="num">222&deg;</td><td class="num">228&deg;</td></tr>
-          <tr><th scope="row">WNW 290&deg;</th><td class="num">&mdash;</td><td class="num">224&deg;</td><td class="num">228&deg;</td></tr>
-          <tr><th scope="row">WNW 300&deg;</th><td class="num">&mdash;</td><td class="num">223&deg;</td><td class="num">229&deg;</td></tr>
-          <tr><th scope="row">NW 310&deg;</th><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">229&deg;</td></tr>
-          <tr><th scope="row">NW 320&deg;</th><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">229&deg;</td></tr>
+          <tr><th scope="row">WSW 240&deg;</th><td class="num">201&deg;</td><td class="num">206&deg;</td><td class="num">215&deg;</td></tr>
+          <tr><th scope="row">WSW 250&deg;</th><td class="num">204&deg;</td><td class="num">211&deg;</td><td class="num">217&deg;</td></tr>
+          <tr><th scope="row">W 260&deg;</th><td class="num">207&deg;</td><td class="num">215&deg;</td><td class="num">220&deg;</td></tr>
+          <tr><th scope="row">W 270&deg;</th><td class="num">211&deg;</td><td class="num">218&deg;</td><td class="num">223&deg;</td></tr>
+          <tr><th scope="row">W 280&deg;</th><td class="num">&mdash;</td><td class="num">220&deg;</td><td class="num">226&deg;</td></tr>
+          <tr><th scope="row">WNW 290&deg;</th><td class="num">&mdash;</td><td class="num">222&deg;</td><td class="num">228&deg;</td></tr>
+          <tr><th scope="row">WNW 300&deg;</th><td class="num">&mdash;</td><td class="num">222&deg;</td><td class="num">230&deg;</td></tr>
+          <tr><th scope="row">NW 310&deg;</th><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">230&deg;</td></tr>
+          <tr><th scope="row">NW 320&deg;</th><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">230&deg;</td></tr>
         </tbody></table></div>
-      <p class="foot">At 10 s and 18.2 s instead of 14.3 s, the heading in 5 m moves by 3&deg; at the median and 12&deg; at most, over the 27 cells all three periods give.</p>
+      <p class="foot">At 10 s and 18.2 s instead of 14.3 s, the heading in 5 m moves by 3&deg; at the median and 10&deg; at most, over the 27 cells all three periods give.</p>
       <!-- bending:end -->
       <p>Read down a column and a wide spread of offshore directions arrives inside a narrow
         one. By 5 m of water, the direction a swell came from offshore is mostly gone: from
@@ -1577,9 +1590,20 @@ Hs = 0.997 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 
         the foot of each rose is a bar, as on the Swell card map: the play button, then those six
         hours, with the time of the spectrum shown and a tick for every spectrum that buoy sent; a
         missing spectrum is a missing tick, and while the loop passes it the rose says so rather
-        than showing the one before. Tap or drag along the six hours to go to a moment, or step
+        than showing the one before. A buoy that has sent no spectrum in the six hours keeps its
+        rose: its last spectrum, however old, is drawn in grey with its date and time on the bar,
+        and the line under it says there has been no spectrum in the last six hours. Tap or drag along the six hours to go to a moment, or step
         them with the arrow keys. The button at the bar's right end switches the view: <b>ft</b>
         for Height, <b>s</b> for Period.</p>
+      <p>On the Forecast tab, NDBC 46232's rose is drawn from GFS-Wave's own directional spectrum
+        at the buoy for the hour picked, the same spectrum its headline and trains come from: a
+        model, not a measurement. It opens paused on the picked hour, and the play button runs
+        forward through the next 24 hours the hour picker offers, eight roses three hours apart,
+        then goes back to the picked hour; the bar has a tick for each. The scale holds over those
+        eight. A tapped train lights the picked hour's rose only, because the trains are that
+        hour's. When this run's spectrum was unavailable and the forecast was built from its swell
+        partitions, or under an earlier run's hour, which keeps no spectrum, the seabed stays with
+        no rose on it and the line under it says why.</p>
       <p><b>Height</b> gives each sector's energy as a height. Heights combine in energy, so the
         petals do not add up to the combined height above them; the square root of the sum of
         their squares does, exactly. <b>Period</b> gives each sector's share of the spectrum's
@@ -1613,17 +1637,16 @@ Hs = 0.997 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 
 
     <section id="swell-origin">
       <h3>Origin: where the swell was born</h3>
-      <p>On a wide screen, where the breaks sit side by side, Origin is one block for the beach
-        under them: each arrival once, under the names of the breaks it reaches. An arrival that
-        reads differently at two breaks, another train or another period, is listed for each, in
-        its own words. The rest of this section describes one break's.</p>
-      <p>On &ldquo;LIVE&rdquo;, the <b>Origin</b> line folds out, like the charts, from its own
-        line right above &ldquo;Charts&rdquo;. The number in parentheses beside its title counts the
-        origins arriving at that tab now, named hurricanes and readings alike, and is not there
-        when nothing is arriving; a last readable arrival is not counted. Under it, each train that came from a distant storm
-        says where that storm was: a sea, about how far away and in which direction, and when the swell
-        left it. It is read backwards off the buoy's own spectrum. It is not a forecast, and
-        nothing observes the storm.</p>
+      <p>On &ldquo;LIVE&rdquo;, a train that came from a distant storm has its period underlined
+        with dots and a mark to the left of it: the tropical cyclone symbol for a named storm, its
+        eye open for a tropical storm and filled for a hurricane, or a ring for a storm read off the
+        swell. Tap the train and a line opens under it saying where that storm was: a sea, about
+        how far away and in which direction, and when the swell left it. The tap still shows the
+        train on the drawing, or its periods on the rose on the Buoys tab, and a second tap closes
+        both. Where a swell's trains are bracketed, the line sits under the bracket and a tap on
+        any of them opens it. On a wide screen each column's trains carry their own. It is read
+        backwards off the buoy's own spectrum. It is not a forecast, and nothing observes the
+        storm.</p>
       <p>Long-period waves travel faster than short ones. In deep water a wave group moves at
         <i>gT</i>/4&pi;, so a 20-second swell outruns a 14-second one. A storm makes every period at
         once, and by the time the energy has crossed an ocean the long periods have pulled ahead.
@@ -1645,16 +1668,17 @@ t₀ = where the line reaches f = 0    <span class="c">when it blew</span></pre>
         known, and their average would point between them. An arrival with no direction read gets a
         distance and a date and no place.</p>
       <p>An origin belongs to a train, so a break shows only the arrivals that are one of its own
-        trains, and the buoy's tab only those among the buoy's.</p>
-      <p>Every origin is written the same way, a head and one paragraph, whatever kind it is,
-        and each is the same run of parts in the same order: a part with nothing to say is left
-        out, and nothing is reworded. The head says what it is: a hurricane or tropical storm by
-        name, the name linking to the National Hurricane Center's page for it, with its track and
-        map; a sea; or an <b>unplaced storm</b>, either because NDBC 46047 has the train from several
-        directions at once or because NDBC 46047 does not have the train at all. The paragraph opens
-        with one sentence: the train, the day it was sent, and how far away the storm was. A
-        reading's day is &ldquo;about&rdquo;, because it is fitted off the swell like the distance;
-        a named storm's is the time of NHC's position. The next sentence says where the direction
+        trains, and the buoy's tab only those among the buoy's. Only what is arriving now is shown;
+        the Origins chart, under Charts, keeps the ones before.</p>
+      <p>Every origin is written the same way, one paragraph, whatever kind it is, and each is
+        the same run of parts in the same order: a part with nothing to say is left out, and nothing
+        is reworded. It opens with what it is: a hurricane or tropical storm by name, the name
+        linking to the National Hurricane Center's page for it, with its track and map; a sea; or
+        an <b>unplaced storm</b>, either because NDBC 46047 has the train from several directions at
+        once or because NDBC 46047 does not have the train at all. The next sentence gives the day
+        the swell was sent and how far away the storm was; the train's period is the one on its
+        row. A reading's day is &ldquo;about&rdquo;, because it is fitted off the swell like the
+        distance; a named storm's is the time of NHC's position. The next sentence says where the direction
         comes from. For a named storm it is NHC: where NHC had it, by bearing in degrees and compass
         point, and its winds and central pressure at that time, when it sent the train, which
         may not be what they are now. For a reading it names NDBC 46047 and says what it holds: the train from one bearing; the
@@ -1664,12 +1688,7 @@ t₀ = where the line reaches f = 0    <span class="c">when it blew</span></pre>
         what names the storm (described below), and is not repeated on the card; for a reading, how
         long the swell it is read from has been arriving, because a reading can still move while
         the train is arriving. Either way it reads &ldquo;Arriving for&nbsp;&hellip;&nbsp;h so
-        far.&rdquo; When no readable swell is arriving, the last readable arrival
-        at that tab in the last three weeks is shown after a line saying so: whichever ended later
-        of the last swell read backwards there, with the train it was at its busiest hour, and the
-        last storm named there, as it was last named, its paragraph ending with the day that train
-        arrived, with no hours. A named storm's name is followed by its symbol, the eye open for a
-        tropical storm and filled for a hurricane. No sources are listed under the entries: every
+        far.&rdquo; No sources are listed under the lines: every
         train is read off NDBC 46232's spectrum, a named storm's too; a reading's storm is then read
         backwards from it, with its direction from NDBC 46047; a named storm's position, winds and
         pressure are NHC's best track, an analysis; and each is described in this section.</p>
@@ -2163,8 +2182,8 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
           weakened to a tropical storm, that the card would have named then (see <a href="#swell-origin">Origin</a>), at the distance of NHC's
           position that sent the train; its name sits by its first dot in view. A grey bar is an
           arrival read off the swell itself with no storm named for it, at its dispersion
-          distance, over the hours it was arriving. The readout names each as the Origin fold
-          does: a storm by name, a sea, or an unplaced storm with no bearing. Distance runs on a log
+          distance, over the hours it was arriving. The readout names each as the line under a
+          train does: a storm by name, a sea, or an unplaced storm with no bearing. Distance runs on a log
           scale, 500 to 10,000 miles. Each mark is on a tab only where it was one of that tab's
           own trains, as on the card; and an arrival is drawn as the storm, not as a bar, where
           the storm's train at that tab is the arrival's own and Origin read it from within
@@ -2493,12 +2512,12 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
  "wind":{"from_deg":270.0,"speed_kt":8.0},
  "tide":{"gauge_height_m":2.005,"height_m":1.893},
  "breaks":{
-  "coronado_north":{"effects":{"buoy_hs_m":1.296,"window_hs_m":0.839,"refracted_hs_m":0.83,"diffracted_hs_m":0.868,"friction_hs_m":0.691,"shoaled_hs_m":0.848,"with_chop_hs_m":0.853,"local":{"hs_m":0.092,"tp_s":1.1,"fetch_km":2.3,"fetch":"closed","wind":"KNZY"}},
-    "breaking":{"hs_m":0.997,"depth_m":2.11,"distance_m":92.5,"tide_m":1.022,"gamma":0.527,"fraction_breaking":0.11,"outside_start":false}},
-  "coronado_center":{"effects":{"buoy_hs_m":1.296,"window_hs_m":0.875,"refracted_hs_m":0.627,"diffracted_hs_m":0.669,"friction_hs_m":0.576,"shoaled_hs_m":0.693,"with_chop_hs_m":0.705,"local":{"hs_m":0.133,"tp_s":1.5,"fetch_km":4.9,"fetch":"closed","wind":"KNZY"}},
-    "breaking":{"hs_m":0.86,"depth_m":1.99,"distance_m":114.0,"tide_m":1.022,"gamma":0.509,"fraction_breaking":0.076,"outside_start":false}},
-  "coronado_south":{"effects":{"buoy_hs_m":1.296,"window_hs_m":0.899,"refracted_hs_m":0.691,"diffracted_hs_m":0.766,"friction_hs_m":0.655,"shoaled_hs_m":0.739,"with_chop_hs_m":0.753,"local":{"hs_m":0.145,"tp_s":1.5,"fetch_km":5.7,"fetch":"closed","wind":"KNZY"}},
-    "breaking":{"hs_m":0.882,"depth_m":2.28,"distance_m":141.0,"tide_m":1.022,"gamma":0.527,"fraction_breaking":0.027,"outside_start":false}}
+  "coronado_north":{"effects":{"buoy_hs_m":1.296,"window_hs_m":0.839,"refracted_hs_m":0.83,"diffracted_hs_m":0.873,"friction_hs_m":0.695,"shoaled_hs_m":0.851,"with_chop_hs_m":0.856,"local":{"hs_m":0.092,"tp_s":1.1,"fetch_km":2.3,"fetch":"closed","wind":"KNZY"}},
+    "breaking":{"hs_m":1.0,"depth_m":2.11,"distance_m":92.5,"tide_m":1.022,"gamma":0.527,"fraction_breaking":0.112,"outside_start":false}},
+  "coronado_center":{"effects":{"buoy_hs_m":1.296,"window_hs_m":0.875,"refracted_hs_m":0.627,"diffracted_hs_m":0.659,"friction_hs_m":0.568,"shoaled_hs_m":0.683,"with_chop_hs_m":0.696,"local":{"hs_m":0.133,"tp_s":1.5,"fetch_km":4.9,"fetch":"closed","wind":"KNZY"}},
+    "breaking":{"hs_m":0.85,"depth_m":1.99,"distance_m":114.0,"tide_m":1.022,"gamma":0.509,"fraction_breaking":0.071,"outside_start":false}},
+  "coronado_south":{"effects":{"buoy_hs_m":1.296,"window_hs_m":0.899,"refracted_hs_m":0.691,"diffracted_hs_m":0.774,"friction_hs_m":0.662,"shoaled_hs_m":0.745,"with_chop_hs_m":0.758,"local":{"hs_m":0.145,"tp_s":1.5,"fetch_km":5.7,"fetch":"closed","wind":"KNZY"}},
+    "breaking":{"hs_m":0.888,"depth_m":2.31,"distance_m":139.5,"tide_m":1.022,"gamma":0.528,"fraction_breaking":0.026,"outside_start":false}}
  }}
 </script>
 
@@ -2882,6 +2901,9 @@ function renderStanding(el, standing) {
 // everywhere on this page.
 const DRAWING = (() => {
 const UNITS = "both";
+// The forecast page's togglePick shuts an origin's line under a train the
+// pick has left (2026-11-28); this page has no train rows, so nothing.
+const syncOriginLines = () => {};
 // ---- from app/forecast.html ----
 const AWAY = "pointed away from this beach";
 const dualText = (imp, met) => (UNITS === "imperial" ? imp : UNITS === "metric" ? met : `${imp} (${met})`);
@@ -3190,6 +3212,8 @@ function togglePick(svg, key) {
   const id = svg.getAttribute("data-break");
   PICKED[id] = key && PICKED[id] !== key ? key : null;
   showPick(svg, PICKED[id]);
+  // A line under a row the pick has left shuts with it.
+  syncOriginLines(svg.closest(".pane"));
 }
 // ---- end ----
 return {windowDrawing, showPick, pickAt, pickDrawn, togglePick, PICKED};
