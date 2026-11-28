@@ -1071,6 +1071,42 @@ def report_controls(known: dict, ctrl: dict) -> list[str]:
           f"{'met' if abs(worst_e['ratio'] - 1) <= 0.015 and abs(worst_d['dir_err']) <= 1.0 else 'NOT met'}. "
           f"The chain's own rays on the same beach (`raytrace.trace`, a 2° beam per heading): worst "
           f"{worst_r['ratio']:.4f} of Ks²·Kr² over {len(rays)} cases.", ""]
+    # What step 1 says, from the numbers above and below.
+    som = known["sommerfeld"]
+    cut = [v for k, v in som.items() if k.endswith("_cut")]
+    worst_ctrl = 0.0
+    worst_sub = 0.0
+    for f, row in ctrl.items():
+        for brk in ("coronado_center", "coronado_south"):
+            for label, v in row[brk]["variants"].items():
+                worst_ctrl = max(worst_ctrl, abs(v[(255.0, 290.0)] - 1.0))
+                worst_sub = max(worst_sub, max(abs(v[s_] - 1.0) for s_ in CONTROL_SECTORS))
+    edge = {f: row["meta"]["edge_share"] for f, row in ctrl.items()}
+    marg = {f: max(abs(row[brk]["variants"].get("margins 6 Fresnel widths", {}).get((255.0, 290.0), 1.0) - 1.0)
+                   for brk in ("coronado_center", "coronado_south")) for f, row in ctrl.items()}
+    L += ["### What step 1 says", "",
+          f"- **The planar beach meets its line** (worst {abs(worst_e['ratio'] - 1) * 100:.2f}% and "
+          f"{abs(worst_d['dir_err']):.2f}°), as the chain's own rays do on it.",
+          f"- **Sommerfeld meets the median line and not the strict one**: median |ΔKd²| "
+          f"{min(v['median'] for v in cut):.4f}-{max(v['median'] for v in cut):.4f} (line 0.01), worst relative "
+          f"{min(v['rel_max'] for v in cut) * 100:.1f}-{max(v['rel_max'] for v in cut) * 100:.1f}% (line 3%), the worst "
+          "points within 5-12 wavelengths of the tip and in the lit-side ripple 45-75° off the axis. Against the exact "
+          f"one-way answer for an absorbing screen the model's median error is {min(v['one_way_median'] for v in cut):.4f}-"
+          f"{max(v['one_way_median'] for v in cut):.4f}; that answer differs from Sommerfeld's black edge by up to "
+          f"{max(v['screen_max'] for v in cut):.2f} in Kd². Most of the miss is the absorbing screen, which the rays assume "
+          "too, not the solver. A damped knife edge (three cells of land) sits one or two cells into the water "
+          f"(median {min(v['median'] for k, v in som.items() if k.endswith('_damped')):.4f}-"
+          f"{max(v['median'] for k, v in som.items() if k.endswith('_damped')):.4f}); the real headland is km wide and "
+          "the absorber control moves it below.",
+          f"- **On the real seabed every control moves Center's and South's 255-290° transfer by at most "
+          f"{worst_ctrl * 100:.1f}%** at both periods (sub-sectors up to {worst_sub * 100:.1f}%): grid, absorber depth, "
+          "sub-frequencies, the λ/2 disc, the curvature term, the march axis ±20° and wider margins.",
+          "- **The stated check that under 0.1% of the receivers' sensitivity sits in the start line's taper and sides "
+          "failed**: " + ", ".join(f"{e * 100:.1f}% at {1 / f:.1f} s" for f, e in edge.items()) + ". Margins half as "
+          "wide again cut it and moved the readouts by " + ", ".join(f"{m * 100:.2f}%" for m in marg.values())
+          + ": the share belongs to headings outside the sector read, not to the readouts.",
+          "- **For scale only, not a verdict** (two bins, one sector, before friction, no carry, no Imperial Beach): "
+          "the base runs against the chain's rays are in the first rows below.", ""]
     L += ["### On the real seabed", "",
           "Center and South, offshore headings 255-290° (the core of the big-westerly wrap), the middle axis (65°). "
           "Each control's sector transfer (∫K²dθ0) over the base run's; the base run against the chain's own rays "
