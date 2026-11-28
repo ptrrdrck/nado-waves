@@ -7,7 +7,7 @@ _Read at the start of a session that picks up open work, and update it before st
 - CLAUDE.md holds the lasting rules; `docs/design/*.md` holds each area's full
   design history, moved there verbatim on 2026-11-14.
 - BRIEFING.md is in the private `ptrrdrck/nado-waves-notes`: attach it to the
-  session (it is 4,982 lines; read only the sections an item names).
+  session (over 6,000 lines; read only the sections an item names).
 
 ## Backlog
 
@@ -410,14 +410,40 @@ sections).
        the edge, weighted evenly.
     e. **The beach log**: the owner's big-westerly sessions across breaks,
        the long-run judge (`docs/observation_log.md`).
+    f. **The ray method round the tip** -- open, next (owner, 2026-11-28;
+       Opus, max effort: open design). Where things stand: the wrap is
+       70-75% of Center's and South's big-westerly 5 m energy (§60), not
+       the comb (§60), not the fill's level (§61), not kelp (§62, parked),
+       and not the rock the chart knows (§63a: 0-5% at ten times sand's
+       roughness; only a rough bed under the whole wrap, which the chart
+       does not show, takes a fifth to two fifths, §63). Every test so far
+       ran inside the ray method, which refracts by rays and adds
+       diffraction edge by edge. The test: the same transfer by a model
+       that does refraction and diffraction together (a parabolic or
+       elliptic mild-slope solver, run in a session or on Actions, never
+       in production) on the chain's own seabed and islands, compared per
+       frequency and offshore heading, then through the shipped carry on
+       §60's hours, friction held at shipped. Known-answer controls first
+       (semi-infinite breakwater on a flat bottom against Sommerfeld; a
+       planar beach against Snell), then Imperial Beach against CDIP 155
+       (2024, as 24d; restore with `git checkout 38e295e --
+       data/nearshore_test`): if the new model does not match there about
+       as well as the chain (1.03x on W-WNW >= 2 m), its shadow result
+       means little. Model against model: it can clear or name the ray
+       method, never say the headline is right. Proposal before building.
 
 Open, the owner's calls:
+
+- PR #258 (`claude/trusting-franklin-nnc3wh`, item 27d's reef half and
+  `collector.seabed`): Tests green on every push; waiting on the owner's
+  review and merge. Report only; production defaults unchanged.
 
 - How the HEADLINE reads when `outside_start` is true: moot on the archive
   since item 26 (no hour flagged); it would take a sea above 46232 ≈ 5.8 m
   at South. Still the number, with the note under the calculation table.
-- The westerly half of the excess (the wrap round Point Loma): item 24
-  first, so a table fault is not credited to the friction or the reverse.
+- The westerly half of the excess (the wrap round Point Loma): items 24
+  and 27a-d done; friction (Madsen's level, §57), the comb, the fill, kelp
+  and the charted rock are excluded as its stage. Item 27f is next.
 - Item 24d: whether to switch any leg to MOP, or adjust the height. At the
   one observed site the shipped chain is 1.06x (1.02x on days >= 2 m), MOP
   about right in total but ~25% low on long-period south swell; neither
