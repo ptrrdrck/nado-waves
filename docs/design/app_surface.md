@@ -483,7 +483,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    opens its readings and facts** (the station block), "for now", its
    trains always out and its rose on the right.
    **Master's Swell card of 2026-11-28, on the console** (mock version 3,
-   28 Nov, the bundle of 18:48Z; proposals, not yet the owner's calls):
+   28 Nov, the bundle of 18:48Z; the owner's calls the same day):
    the swell headline (`swellBrief`, Forecast's `fcSwellBrief`) heads the
    left column under the title, on Breaks and Buoys alike, as it heads the
    phone's card over every tab; the Offshore box (LIVE, a swell on its way)

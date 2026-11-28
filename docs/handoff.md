@@ -445,21 +445,20 @@ and greying read as they did. Mock only, never committed.
     (origin.md). A fix would match a row, not a period, in `origin.match`;
     the owner has the numbers, no decision yet.
 
-### Group 8: the console on one screen -- in progress (branch claude/nado-waves-console-layout-3wrhyh)
+### Group 8: the console on one screen -- in progress (the design on master; nothing built)
 
 The owner's goal (2026-11-21): no vertical or horizontal scrolling from
 1280 px, reached one console change at a time (app_surface.md "The console
 on one screen (in progress)", every call and measurement there). Nothing in
-`app/forecast.html` has changed yet; the branch holds the design record and
-a merge of master.
+`app/forecast.html` has changed yet.
 
 32. **The console's Swell card** -- designed, not built. The owner's calls
     are in that section; the mock is the claude.ai artifact "Nado Waves
-    Console Mock" (version 3, on the bundle of 28 Nov 18:48Z). Open before
-    building: the owner's look at version 3's proposals (the headline over
-    the list, the Offshore box at the left column's foot, the pills moving
-    to each buoy's line on Buoys). The proposed architecture, not yet the
-    owner's OK: a console-only renderer chosen when `LAYOUT === "console"`
+    Console Mock" (version 3, on the bundle of 28 Nov 18:48Z), whose
+    proposals the owner took the same day (the headline over the list, the
+    Offshore box at the left column's foot, the pills moving to each
+    buoy's line on Buoys). The proposed architecture, not yet the owner's
+    OK: a console-only renderer chosen when `LAYOUT === "console"`
     (stack keeps `swellWide`), its own "THE CONSOLE" CSS block keyed to
     `[data-layout="console"]` with `cx-` class names, shared atoms keeping
     their rules; `alignCols` skips the console. The map's height (`hMap` in
@@ -496,14 +495,13 @@ wait for Tests, don't merge." to each.
 - Group 8, item 32 (Opus, high effort: careful, not open design -- the
   design is settled in the mock, but a console-only renderer in a page of
   ~11,000 lines must be proven not to reach the phone or the stack):
-  "Repo ptrrdrck/nado-waves, branch claude/nado-waves-console-layout-3wrhyh.
+  "Repo ptrrdrck/nado-waves; branch from master.
   Read CLAUDE.md's 'Working with the owner' and app sections, then
   app_surface.md 'The console on one screen (in progress)', 'The Swell
   card's tabs box and tray' and 'The swell headline and Offshore box on a
   wide screen', and docs/handoff.md Group 8. Task: build item 32, the
   console's Swell card, as the mock 'Nado Waves Console Mock' version 3
-  shows it. First ask me about version 3's open proposals and the proposed
-  CSS architecture. Before each change say which layouts it reaches; prove
+  shows it. First ask me about the proposed CSS architecture. Before each change say which layouts it reaches; prove
   the phone untouched with Group 8's layout dumps. Don't merge or open a PR
   until I say."
 - Group 2: "Repo ptrrdrck/nado-waves; attach ptrrdrck/nado-waves-notes.
