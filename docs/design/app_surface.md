@@ -440,6 +440,65 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    That question is the ONE place the page links to the log; docs.html
    still never does.
 
+## The console on one screen (in progress)
+
+   **The console is to fit one screen** (owner's request, 2026-11-21: no
+   vertical or horizontal scrolling from 1280 px, a dashboard), reached one
+   change at a time and judged as it takes shape, the console free to differ
+   from the stack and the phone as far as a change needs (owner's call,
+   2026-11-22). Measured before any change (master at 09358fa, the bundle of
+   2026-11-21 08:07Z, 1366 px wide, folds closed): LIVE 1235 px tall, the
+   rail 1187 of it (the Briefing alone 604) against the main column's 770;
+   Forecast 1148, the rail about 1100 against 951. Nothing scrolls sideways
+   at 1280, 1366 or 1920 px, folds closed or all open, with the scrollbars
+   real. Wind and Tide moved under the Swell card, alone, made Forecast
+   taller (1357): the main column took what the rail gave up, and the three
+   maps' row (297 px) is the only height in it that can give.
+   **The Swell card on the console** (owner's calls, 2026-11-22, from a mock
+   on claude.ai of three put to the owner): the same title line; under it
+   the breaks stacked on the left, each its headline and trains, and ONE
+   map on the right, from under the title to the card's foot, its caption's
+   tray under it. A tap on a break picks it and the map follows, as a break
+   tab does on the phone; the picked break has the week strip's outline
+   (1.5 px ink; a tab's raised row and a blue bar were mocked and not
+   taken). The breaks are RANKED by height, top to bottom, as the phone's
+   tabs are left to right (`rankByEnergy`: the headline's own number, ties
+   north to south) -- for the console a reversal of 2026-10-29's "north to
+   south, never ranked", which the stack keeps. The card opens on the break
+   the phone opens on, the top one. Each break's caret opens its own
+   calculation, and a tap on the picked break's headline does too (on the
+   stack one caret opens all three, levelled). The pick is the card's own:
+   it does not move the charts' break, or the Wind and Sun cards' lines.
+   **The buoys are a tab of the Swell card on the console** (same day),
+   laid out as the breaks are: the buoys stacked, the picked one's map-rose
+   on the right; the Buoys card goes. Of four switches mocked (a segmented
+   control over the list, one in the title line, text tabs in the title
+   line, a row in the list) the owner took **text tabs in the title line**,
+   "Breaks" and "Buoys" in the title's lettering beside "Swell", the picked
+   one in ink and underlined (2026-11-28). The same day: **the buoys keep
+   the phone's order** (46232 first, every break being read from it; ranked
+   by height, Tanner Bank and a dark 46086 would lead); **Forecast's Buoys
+   view has the model's rose on the right**, the GFS-Wave rose at 46232
+   the phone has drawn since 2026-11-23 (buoys.md); and **a buoy's caret
+   opens its readings and facts** (the station block), "for now", its
+   trains always out and its rose on the right.
+   **Master's Swell card of 2026-11-28, on the console** (mock version 3,
+   28 Nov, the bundle of 18:48Z; the owner's calls the same day):
+   the swell headline (`swellBrief`, Forecast's `fcSwellBrief`) heads the
+   left column under the title, on Breaks and Buoys alike, as it heads the
+   phone's card over every tab; the Offshore box (LIVE, a swell on its way)
+   is the left column's foot; the map or rose still runs from under the
+   title to the card's foot. Origin's marks and lines ride the train rows,
+   which are the phone's own markup. No tabs box, tray or caret strip. On
+   Buoys the title's pills move to each buoy's line, as 46232's do on a
+   phone while its tray is open. The rose grows to the right side (the
+   mock's drawn with `.rose-svg` at 380 px, its seabed to scale).
+   Measured at 1366 px, folds shut: the main column 612 px on LIVE (891 on
+   master the same hour, the Buoys card 109 of it) and 693 on Forecast
+   (961). The rail is now the long pole: LIVE 1086 (the Briefing 504, its
+   swell block gone to the card), Forecast 1159. Nothing scrolls sideways
+   at 1280, 1366 or 1920.
+
 ## Imperial leads, metric in parentheses
 
 - **Imperial leads, metric in parentheses, everywhere a number is shown
