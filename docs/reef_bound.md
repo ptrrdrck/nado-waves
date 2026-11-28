@@ -73,7 +73,7 @@ R1 and R2 take a sample's nature for the ground round it: a judgement, swept ove
 
 Falsifier, stated before running: R2 at 0.5 m keeping more than 0.95 of the headline at Center and South means the rock the chart knows cannot make the excess.
 
-**Verdict**: R2 at 0.5 m keeps Center 0.97, South 0.95 (median): the falsifier fired; the charted rock is ruled out as the stage.
+**Verdict**: R2 at 0.5 m keeps Center 0.968, South 0.952 (median): the falsifier fired; South within a point of the line, so the verdict there rests on R2's radius, a judgement. The rock the chart knows is not the stage.
 
 Controls: the row-by-row energy sum gives the shipped 5 m energy to 2.2e-12% (worst); each path's share on rock is the same in every K's build (yes); a located bed with no step on rock gives the shipped-roughness build back exactly, and every step on rock the uniform build (`tests/test_reefbound.py`).
 

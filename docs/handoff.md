@@ -385,6 +385,20 @@ sections).
        how far each wrap ray runs near rock samples or over the charted
        areas, which would locate §63's bound; that is the next step to
        propose, the owner's call.
+       **Located bound** -- done, report only (owner, 2026-11-28; BRIEFING
+       §63, `docs/reef_bound.md`, same command; 18 located tables built
+       with `--build K BREAK --rule R`, ~1 h on 4 cores, then ~15 min for
+       the report). The rough k_N only on wet steps the chart puts on rock,
+       every ray, Center and South: R0 (inside a charted rock area) 1.00
+       at every K; R1 (nearest sample within 250 m is rock) 0.99 at 0.5 m;
+       R2 (within 1 km) 0.968 Center, 0.952 South at 0.5 m (45% of South's
+       hours below 0.95). 1-2% (R1) and 6-8% (R2) of the energy's path
+       length is on rock, and 89-97% of what it takes comes off the wrap.
+       **The falsifier fired: the rock the chart knows is not the stage**,
+       South at its line under the generous radius. Left: rock the chart
+       does not sample (its samples are points 1998-2012), a rock roughness
+       from a paper read, and item 2 (the ray method). Not adjusted;
+       nothing shipped.
        **Found on the way and fixed (owner's choice of design, 2026-11-21):
        the Point Loma / Baja diffraction fill** -- BRIEFING §61, chain.md "A
        headland's fill is read across the Fresnel zone", `docs/fill_shift.md`.

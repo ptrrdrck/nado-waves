@@ -471,7 +471,7 @@ def located_report(res: dict) -> list[str]:
         ("; " + ", ".join(name[b] for b, v in r2.items() if abs(v - FALSIFIER) < 0.01)
          + " within a point of the line, so the verdict there rests on R2's radius, a "
          "judgement." if any(abs(v - FALSIFIER) < 0.01 for v in r2.values()) else ".")
-        + (" On the rock the chart knows, the charted rock is not the stage." if fired else ""),
+        + (" The rock the chart knows is not the stage." if fired else ""),
         "",
         "Controls: the row-by-row energy sum gives the shipped 5 m energy to "
         f"{100 * res['worst_rows']:.1e}% (worst); each path's share on rock is the same in "
