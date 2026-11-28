@@ -434,9 +434,6 @@ sections).
 
 Open, the owner's calls:
 
-- PR #258 (`claude/trusting-franklin-nnc3wh`, item 27d's reef half and
-  `collector.seabed`): Tests green on every push; waiting on the owner's
-  review and merge. Report only; production defaults unchanged.
 
 - How the HEADLINE reads when `outside_start` is true: moot on the archive
   since item 26 (no hour flagged); it would take a sea above 46232 ≈ 5.8 m
