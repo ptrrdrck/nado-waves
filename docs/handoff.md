@@ -7,7 +7,7 @@ _Read at the start of a session that picks up open work, and update it before st
 - CLAUDE.md holds the lasting rules; `docs/design/*.md` holds each area's full
   design history, moved there verbatim on 2026-11-14.
 - BRIEFING.md is in the private `ptrrdrck/nado-waves-notes`: attach it to the
-  session (it is 4,982 lines; read only the sections an item names).
+  session (over 6,000 lines; read only the sections an item names).
 
 ## Backlog
 
@@ -351,7 +351,54 @@ sections).
        points-only is exit 4; run 18 stored the 45), `forecast.kelpcross`
        (never run; refuses without an area). Reopens on a measured
        swell-band attenuation from a paper read, or a beach-log observation
-       naming the wrap. Reef (Madsen at a rock roughness) was not asked for.
+       naming the wrap.
+       **Reef: Madsen at a rougher bed, an upper bound** -- done, report only
+       (owner, 2026-11-28; BRIEFING §63, `docs/reef_bound.md`, `python -m
+       forecast.reefbound --write`, ~4 min once the nine rough tables are
+       cached in `data/live/reefbound/`; build each with `python -m
+       forecast.reefbound --build K BREAK`, ~12 min, four at a time on 4
+       cores ~35 min). No seabed-type map is in the archive, so the rough
+       bed lies under the WHOLE of every wrap path (A) or every path (B), on
+       170 big westerly hours (8-28 Nov). k_N = 0.1 / 0.2 / 0.5 m, a sweep,
+       not a rock value (no paper read). A: Center and South headline 0.92 /
+       0.80 / 0.62-0.63 of shipped, North 0.95 / 0.89 / 0.85, flat with
+       46232's size; B: 0.90 / 0.74-0.76 / 0.49-0.53. The falsifier (A at
+       0.5 m keeping > 0.95) did not fire: the reef's roughness is not ruled
+       out as the stage. Not measured: where the rock is (the ENC's SBDARE,
+       seabed nature, from Actions; `collector.enc_layers` already counts
+       it) and a rock roughness from a paper actually read. Either is the
+       owner's call. B is the bound for the whole chain, and would also
+       lower Imperial Beach's open-shelf result (1.03x observed at 0.05 m),
+       how far not measured (the owner skipped that check).
+       **The chart's seabed nature, fetched** (owner, 2026-11-28;
+       `collector.seabed`, `shoreline.yml` input `seabed`, run 19, answered
+       first time; `data/seabed/`). S-57 SBDARE in (-117.45, 32.50,
+       -117.10, 32.80): 485 features, **24 areas and 461 points**. Every
+       area is rock (22) or boulder (2), all small (tens to a few hundred
+       metres) and WATLEV 4 (covers and uncovers): the intertidal rocks
+       along Point Loma's west shore from the tip (32.663° N) to 32.727° N,
+       and two near the harbour, surveys 1998-2012. No subtidal area at any
+       scale. The points are bottom samples (sand 215, mud 76, sand+shells
+       72, rock 61, ...); in the water south of the tip (32.60-32.665° N,
+       117.26-117.17° W) 84 samples, 10 of them rock, 39 sand, 21
+       sand+shells. A point is one sample, not an extent. Not yet measured:
+       how far each wrap ray runs near rock samples or over the charted
+       areas, which would locate §63's bound; that is the next step to
+       propose, the owner's call.
+       **Located bound** -- done, report only (owner, 2026-11-28; BRIEFING
+       §63, `docs/reef_bound.md`, same command; 18 located tables built
+       with `--build K BREAK --rule R`, ~1 h on 4 cores, then ~15 min for
+       the report). The rough k_N only on wet steps the chart puts on rock,
+       every ray, Center and South: R0 (inside a charted rock area) 1.00
+       at every K; R1 (nearest sample within 250 m is rock) 0.99 at 0.5 m;
+       R2 (within 1 km) 0.968 Center, 0.952 South at 0.5 m (45% of South's
+       hours below 0.95). 1-2% (R1) and 6-8% (R2) of the energy's path
+       length is on rock, and 89-97% of what it takes comes off the wrap.
+       **The falsifier fired: the rock the chart knows is not the stage**,
+       South at its line under the generous radius. Left: rock the chart
+       does not sample (its samples are points 1998-2012), a rock roughness
+       from a paper read, and item 2 (the ray method). Not adjusted;
+       nothing shipped.
        **Found on the way and fixed (owner's choice of design, 2026-11-21):
        the Point Loma / Baja diffraction fill** -- BRIEFING §61, chain.md "A
        headland's fill is read across the Fresnel zone", `docs/fill_shift.md`.
@@ -363,14 +410,40 @@ sections).
        the edge, weighted evenly.
     e. **The beach log**: the owner's big-westerly sessions across breaks,
        the long-run judge (`docs/observation_log.md`).
+    f. **The ray method round the tip** -- open, next (owner, 2026-11-28;
+       Opus, max effort: open design). Where things stand: the wrap is
+       70-75% of Center's and South's big-westerly 5 m energy (§60), not
+       the comb (§60), not the fill's level (§61), not kelp (§62, parked),
+       and not the rock the chart knows (§63a: 0-5% at ten times sand's
+       roughness; only a rough bed under the whole wrap, which the chart
+       does not show, takes a fifth to two fifths, §63). Every test so far
+       ran inside the ray method, which refracts by rays and adds
+       diffraction edge by edge. The test: the same transfer by a model
+       that does refraction and diffraction together (a parabolic or
+       elliptic mild-slope solver, run in a session or on Actions, never
+       in production) on the chain's own seabed and islands, compared per
+       frequency and offshore heading, then through the shipped carry on
+       §60's hours, friction held at shipped. Known-answer controls first
+       (semi-infinite breakwater on a flat bottom against Sommerfeld; a
+       planar beach against Snell), then Imperial Beach against CDIP 155
+       (2024, as 24d; restore with `git checkout 38e295e --
+       data/nearshore_test`): if the new model does not match there about
+       as well as the chain (1.03x on W-WNW >= 2 m), its shadow result
+       means little. Model against model: it can clear or name the ray
+       method, never say the headline is right. Proposal before building.
 
 Open, the owner's calls:
+
+- PR #258 (`claude/trusting-franklin-nnc3wh`, item 27d's reef half and
+  `collector.seabed`): Tests green on every push; waiting on the owner's
+  review and merge. Report only; production defaults unchanged.
 
 - How the HEADLINE reads when `outside_start` is true: moot on the archive
   since item 26 (no hour flagged); it would take a sea above 46232 ≈ 5.8 m
   at South. Still the number, with the note under the calculation table.
-- The westerly half of the excess (the wrap round Point Loma): item 24
-  first, so a table fault is not credited to the friction or the reverse.
+- The westerly half of the excess (the wrap round Point Loma): items 24
+  and 27a-d done; the comb, the fill's heading, kelp and the charted
+  rock's roughness are excluded as its stage. Item 27f is next.
 - Item 24d: whether to switch any leg to MOP, or adjust the height. At the
   one observed site the shipped chain is 1.06x (1.02x on days >= 2 m), MOP
   about right in total but ~25% low on long-period south swell; neither
