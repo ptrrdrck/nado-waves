@@ -442,8 +442,8 @@ Open, the owner's calls:
   since item 26 (no hour flagged); it would take a sea above 46232 ≈ 5.8 m
   at South. Still the number, with the note under the calculation table.
 - The westerly half of the excess (the wrap round Point Loma): items 24
-  and 27a-d done; friction (Madsen's level, §57), the comb, the fill, kelp
-  and the charted rock are excluded as its stage. Item 27f is next.
+  and 27a-d done; the comb, the fill's heading, kelp and the charted
+  rock's roughness are excluded as its stage. Item 27f is next.
 - Item 24d: whether to switch any leg to MOP, or adjust the height. At the
   one observed site the shipped chain is 1.06x (1.02x on days >= 2 m), MOP
   about right in total but ~25% low on long-period south swell; neither
