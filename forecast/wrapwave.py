@@ -226,10 +226,11 @@ class Plan:
 
 
 def plan(site: str, axis_index: int, f: float, lo: float, hi: float, dx_factor: float = 1.0,
-         read: tuple[float, float] | None = None, axis: float | None = None) -> Plan:
+         read: tuple[float, float] | None = None, axis: float | None = None,
+         edge_u: float | None = None) -> Plan:
     """The frame for one site, axis and bin (see the module docstring)."""
 
-    from .parabolic import Frame, SIDE_L0, SPONGE_M, G, edge_margin
+    from .parabolic import EDGE_U, Frame, SIDE_L0, SPONGE_M, G, edge_margin
 
     bearing, r0, r1, u0, u1 = AXES[site][axis_index]
     bearing = axis if axis is not None else bearing
@@ -260,7 +261,7 @@ def plan(site: str, axis_index: int, f: float, lo: float, hi: float, dx_factor: 
             for g in gam:
                 if abs(g) > 75.0:
                     continue
-                m, t = edge_margin(l0, xr, g)
+                m, t = edge_margin(l0, xr, g, edge_u or EDGE_U)
                 ys = yr - xr * math.tan(math.radians(g))
                 spans += [ys - m, ys + m]
                 tapers.append(t)
@@ -276,7 +277,7 @@ def plan(site: str, axis_index: int, f: float, lo: float, hi: float, dx_factor: 
             ys = ya + s * (d[0] * ey[0] + d[1] * ey[1])
             g = ((bearing - (off + 180.0) + 180.0) % 360.0) - 180.0
             xr = max(x for x, _ in rel) + l_up
-            m, t = edge_margin(l0, xr, g)
+            m, t = edge_margin(l0, xr, g, edge_u or EDGE_U)
             spans += [ys - m, ys + m]
         y_lo, y_hi = min(spans), max(spans)
         taper = max(tapers)
@@ -324,7 +325,7 @@ def run_job(site: str, axis_index: int, f: float, lo: float, hi: float, variant:
         return path
     t0 = time.time()
     p = plan(site, axis_index, f, lo, hi, dx_factor=variant.get("dx_factor", 1.0),
-             read=variant.get("read"), axis=variant.get("axis"))
+             read=variant.get("read"), axis=variant.get("axis"), edge_u=variant.get("edge_u"))
     frame = p.frame
     grid = frame.depth_grid(depth_fn)
     h_absorb = variant.get("h_absorb", pb.H_ABSORB)
@@ -478,6 +479,11 @@ CONTROL_VARIANTS = (
     ("curvature term on", {"curvature": 1}),
     ("axis 45° (−20°)", {"axis": 45.0, "read": (245.0, 295.0)}),
     ("axis 85° (+20°)", {"axis": 85.0, "read": (245.0, 295.0)}),
+    # Added after the first runs: the stated check that under 0.1% of the
+    # receivers' sensitivity sits in the start line's taper and sides failed
+    # (1.2% at 14.3 s, 26.5% at 11.1 s); what that does to the readouts is
+    # measured by margins half as wide again.
+    ("margins 6 Fresnel widths", {"edge_u": 6.0}),
 )
 #: The headings every control reads at Center and South, and its sectors.
 CONTROL_SECTORS = ((255.0, 270.0), (270.0, 290.0), (255.0, 290.0))
