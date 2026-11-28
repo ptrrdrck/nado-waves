@@ -12,3 +12,6 @@ rasterio>=1.4
 # forecast.seabedvector contours the grids and simplifies the lines.
 contourpy>=1.2
 shapely>=2.0
+# forecast.parabolic (handoff 27f, report only) solves tridiagonal systems
+# with LAPACK through scipy.
+scipy>=1.11
