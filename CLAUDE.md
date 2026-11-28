@@ -114,10 +114,12 @@ forecaster actually verifies against, Surfline included.
   commit message, never here. Editing this file mid-session re-sends all of it.
 - **Read the design doc before working in its area.** Each rule below points
   to one; the doc holds the full history, measurements and owner's calls.
-- **Sessions.** When a PR has merged and the next request is unrelated, or the
-  conversation has run long, say so and suggest a new session. Give a
-  ready-to-paste carryover prompt (task, context, where things are, what's
-  open), and update `docs/handoff.md` before stopping. **Every carryover or
+- **Sessions.** When a code session has run past the length that is efficient
+  for the work it is doing (its context summarised, or re-reading costing more
+  than the next step), say so unprompted and give a ready-to-paste carryover
+  prompt (task, context, where things are, what's open); likewise when a PR has
+  merged and the next request is unrelated. Update `docs/handoff.md` before
+  stopping. **Every carryover or
   handoff prompt names the model and effort level to run it at**, with a line
   on why (routine, careful, or open design), and the order when there are
   several.
