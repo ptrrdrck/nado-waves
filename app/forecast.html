@@ -253,7 +253,7 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 /* The conditions as a ledger (owner's calls, 2026-10-23): name in the
    page's small caps, an ink arrowhead, the value, a sparkline and its
    window, each row a button that shows when it was read. */
-.brief-block.brief-cond{gap:6px}
+.brief-block.brief-cond,.brief-block.brief-sunblock{gap:6px}
 .brief-row{display:grid;grid-template-columns:62px 9px minmax(0,1fr) auto;column-gap:6px;align-items:start;
            width:100%;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;
            text-align:left;cursor:pointer}
@@ -294,17 +294,39 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-row.brief-wq .wq-dir{grid-column:2;grid-row:2}
 .brief-row.brief-wq .wq-sample{grid-column:3 / 5;grid-row:2}
 /* The day's tide as a curve (owner's choice, 2026-10-23): greys and ink,
-   the hours gone grey, nights shaded as the Tide card's charts are. */
-.brief-tide{display:block;width:100%;height:151px;padding:0;margin:0;border:0;background:none;font:inherit;
+   the hours gone grey, nights shaded as the Tide card's charts are. On the
+   Tide card since 2026-11-29, without the sun's row (owner's request: the
+   sunrise and sunset stay in the Briefing). */
+.brief-tide{display:block;width:100%;height:132px;padding:0;margin:0;border:0;background:none;font:inherit;
             color:inherit;cursor:pointer}
 .brief-tide svg{display:block;overflow:visible}
 .brief-tide path{fill:none;stroke-linejoin:round}
 .brief-tide path.gone{stroke:var(--faint);stroke-width:1.4}
 .brief-tide path.ahead{stroke:var(--ink);stroke-width:1.8}
 .brief-tide .night{fill:var(--ink);opacity:.04}
-.brief-tide svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;
-                    stroke-linejoin:round}
-.brief-tide svg.sun.gone{stroke:var(--faint)}
+:root[data-mock-shade="off"] .brief-tide .night{display:none}
+.cond > .tide-day{margin-top:14px}
+.cond > .tide-day .brief-when{font-size:12px;color:var(--faint)}
+/* The day's sunrise and sunset, the Briefing's since the tide went to its
+   card: the curve's own icons (`BRIEF_SUN`) beside their times, grey once
+   passed. */
+svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;
+        stroke-linejoin:round}
+svg.sun.gone{stroke:var(--faint)}
+.brief-suns{display:flex;flex-wrap:wrap;column-gap:18px}
+.brief-suns .sun-at{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.brief-suns svg.sun{width:15px;height:15px;position:relative;top:-1px}
+.brief-suns .gone .brief-num,.brief-val.gone .brief-num{color:var(--faint);font-weight:400}
+.brief-sunstrip{display:block;width:100%;height:30px;padding:0;margin:0;border:0;background:none;
+                font:inherit;color:inherit;cursor:pointer}
+.brief-sunstrip svg{display:block;overflow:visible}
+.brief-sunstrip .night{fill:var(--ink);opacity:.07}
+.brief-sunstrip .day{fill:none;stroke:var(--line);stroke-width:1}
+.brief-sunstrip .now-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
+.brief-sunstrip text{font-family:inherit}
+.brief-sunstrip .time{font-size:11.5px;font-weight:600;fill:var(--ink)}
+.brief-sunstrip .time.gone{font-weight:400;fill:var(--faint)}
+.brief-when.brief-when-sun{padding-left:0;margin-top:2px}
 .brief-tide .now-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
 /* The now ring (owner's choices, 2026-10-25): from the dot's own size to
    3x while it fades, easing out like a ripple, then a rest (`ringNow`);
@@ -1584,6 +1606,17 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 /* As far under the line as the Forecast tab's under its date: 22.5 px here. */
 :root[data-layout="console"] .briefing .fold-body{padding-top:10px}
 :root[data-layout="stack"] .briefing .brief-block + .brief-block{border-top:0;padding-top:0;margin-top:0}
+/* MOCK: the band's shapes with the sun in it (2026-11-29). */
+:root[data-layout="stack"][data-mock-band="two"] .briefing .fold-body{grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-flow:row dense}
+:root[data-layout="stack"][data-mock-band="two"] .briefing .brief-sunblock,
+:root[data-layout="stack"][data-mock-band="two"] .briefing .brief-water{grid-column:1}
+:root[data-layout="stack"][data-mock-band="two"] .briefing .brief-cond:not(.brief-water){grid-column:2;grid-row:span 2}
+:root[data-layout="stack"][data-mock-band="two"] .briefing .brief-sunblock + .brief-water{border-top:1px solid var(--line);
+  padding-top:16px;margin-top:18px}
+:root[data-layout="stack"][data-mock-band="across"] .briefing .fold-body{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-layout="stack"][data-mock-band="across"] .briefing .brief-sunblock{grid-column:1/-1;
+  border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}
 /* Open on a wide screen: never cut to half of it. */
 :root[data-layout="stack"] .briefing .fold-body,
 :root[data-layout="console"] .briefing .fold-body{max-height:none;overflow:visible;
@@ -3108,11 +3141,12 @@ const briefWaterText = (r) => `${r.label} ${r.status}; ${r.sample}${r.dir ? `, $
 // gone grey and the rest ink, an open dot where the tide is now (no line
 // and no word: owner's calls, 2026-10-24) with a ring rippling out of it
 // (2026-10-25), nights shaded as the Tide card's charts
-// are, from under a row of the day's sunrise and sunset to just above the
-// turns' times, so every height sits on the shading (owner's requests,
-// 2026-10-24). Tapped,
-// what it stands on. Its words are the ledger's (`briefTideText`), so the
-// curve was no update.
+// are, from the top to just above the turns' times, so every height sits on
+// the shading (owner's requests, 2026-10-24). Tapped, what it stands on. Its
+// words are the ledger's (`briefTideText`), so the curve was no update.
+// Drawn on the Tide card since 2026-11-29, from the same rows (owner's
+// request): only where it is drawn moved, as the swell's did; the sunrise
+// and sunset that topped it stay in the Briefing (`briefSunBlock`).
 const briefHalf = (iso) => (Number(new Date(iso).toLocaleString("en-US",
   {hour: "numeric", hour12: false, timeZone: COAST_TZ})) % 24 < 12 ? "AM" : "PM");
 function briefTides(B) {
@@ -3124,7 +3158,7 @@ function briefTides(B) {
     at: x.valid_utc, m: x.height_m, event: x.event, when}));
 }
 const briefTideText = (r) => `${r.label} ${r.value} at ${briefNum(r.time)}`;
-const BRIEF_TIDE_H = 151;
+const BRIEF_TIDE_H = 132;
 // The now ring's cycle: 2.6 s growing to 3× while it fades, then 2 s of
 // rest (owner's choices, 2026-10-25, slowed from 2 s and 1 s the same day).
 const BRIEF_RING_GROW_MS = 2600, BRIEF_RING_REST_MS = 2000;
@@ -3147,8 +3181,8 @@ function ringNow(el) {
 }
 // The times' ink: the cap height of the times' 11.5 px (8 px, measured in
 // painted pixels: the font's own metrics said 9), and the gap kept between
-// the shading and the times on both sides of it, the sun row's above and
-// the turns' below (owner's request, 2026-10-25).
+// the shading and the turns' times below it (owner's request, 2026-10-25,
+// when the sun's row was above it too).
 const BRIEF_TIME_CAP = 8, BRIEF_TIME_GAP = 7;
 // The tick under each turn at the shading's foot, inside the gap above its time.
 const BRIEF_TICK = 4;
@@ -3178,7 +3212,7 @@ function briefRow(labels, W) {
   }
   return ls;
 }
-// The day's sunrise and sunset, oldest first: the edges of the shading's
+// The day's sunrise and sunset, oldest first: the edges of the curve's
 // nights that fall inside the day (a night clipped at midnight has none).
 function briefSuns(T) {
   const out = [];
@@ -3190,21 +3224,19 @@ function briefSuns(T) {
 }
 // Sunrise and sunset as icons (owner's choice, 2026-10-24): the horizon,
 // the half sun on it, and an arrow up for sunrise and down for sunset, in
-// the turns' times' ink, grey once passed.
+// the times' ink, grey once passed.
 const BRIEF_SUN_ICON = 16;
 const BRIEF_SUN = {rise: '<path d="M1 21h22M17 21a5 5 0 0 0-10 0M12 3v7M8.5 6.5 12 3l3.5 3.5"/>',
                    set: '<path d="M1 21h22M17 21a5 5 0 0 0-10 0M12 3v7M8.5 6.5 12 10l3.5-3.5"/>'};
 function briefTideChart(B, rows, W, nowMs = Date.now()) {
   const T = B.tide || {}, curve = T.curve || [];
   if (curve.length < 2 || !T.start_utc || !T.end_utc || W <= 0) return "";
-  // A top row for the sun, the shaded day under it from just below
-  // that row to just above the turns' times, so every height sits on it
-  // (owner's request, 2026-10-24), and the curve inside it with room for a
-  // high's label above it and a low's below.
-  // The sun row's baseline, the shading BRIEF_TIME_GAP under it, the turns'
+  // The shaded day from the top to just above the turns' times, so every
+  // height sits on it (owner's request, 2026-10-24), and the curve inside it
+  // with room for a high's label above it and a low's below. The turns'
   // times BRIEF_TIME_GAP under the shading's foot (their caps, not their
-  // baseline): the same gap above the shading and below it.
-  const sunBase = 12, H = BRIEF_TIDE_H, shadeTop = sunBase + BRIEF_TIME_GAP, shadeBot = H - 20;
+  // baseline). The sun's row that topped it stays in the Briefing.
+  const H = BRIEF_TIDE_H, shadeTop = 0, shadeBot = H - 20;
   const timeBase = shadeBot + BRIEF_TIME_GAP + BRIEF_TIME_CAP, top = shadeTop + 22, bot = H - shadeBot + 22;
   const t0 = Date.parse(T.start_utc) / 1000, t1 = Date.parse(T.end_utc) / 1000, now = nowMs / 1000;
   const hs = curve.map((p) => p[1]).concat(rows.map((r) => r.m));
@@ -3240,24 +3272,10 @@ function briefTideChart(B, rows, W, nowMs = Date.now()) {
         + `<circle class="now-dot" cx="${xn.toFixed(1)}" cy="${Y(yn).toFixed(1)}" r="3.4"/>`;
     }
   }
-  // Sunrise and sunset above the shading, at the edges of its nights inside
-  // the day (owner's request, 2026-10-24): the times the shading is drawn
-  // from (`forecast.daylight`, the sea horizon at the center break), each
-  // as near its edge as the row allows (`briefRow`), an icon and the time
-  // set as the turns' times are, grey once passed (owner's choices, same
-  // day). Now is the open dot on the curve alone, no line and no word
-  // (owner's calls, same day): the curve grey before it and ink after
-  // already says what it is.
-  const labels = briefSuns(T).map((u) => ({...u, time: clock(u.at), x: X(Date.parse(u.at) / 1000),
-    w: BRIEF_SUN_ICON + 4 + 6.6 * clock(u.at).length}));
-  for (const l of briefRow(labels, W)) {
-    const x0 = l.cx - l.w / 2, gone = Date.parse(l.at) / 1000 < now;
-    s += `<svg class="sun${gone ? " gone" : ""}" x="${x0.toFixed(1)}" y="${sunBase - 14}" width="${BRIEF_SUN_ICON}"`
-      + ` height="${BRIEF_SUN_ICON}" viewBox="0 0 24 24">${BRIEF_SUN[l.rise ? "rise" : "set"]}</svg>`
-      + `<text class="time${gone ? " gone" : ""}" x="${(x0 + BRIEF_SUN_ICON + 4).toFixed(1)}" y="${sunBase}"`
-      + ` style="text-anchor:start">${l.time}</text>`;
-  }
-  // The turns' times on one row as the sun's are (`briefRow`: in order,
+  // Now is the open dot on the curve alone, no line and no word (owner's
+  // calls, 2026-10-24): the curve grey before it and ink after already says
+  // what it is.
+  // The turns' times on one row (`briefRow`: in order,
   // apart, each as near its turn as it can sit), so two turns close in
   // time never print over each other, and a tick at the shading's foot
   // under every turn, so a time slid aside still points at its own turn
@@ -3283,8 +3301,7 @@ function briefTideChart(B, rows, W, nowMs = Date.now()) {
 function briefTideBlock(rows, B) {
   const open = BRIEF_ROWS.has("tide");
   const said = rows.map((r) => `${r.label} ${UNITS === "metric" ? `${r.m.toFixed(2)} metres`
-    : `${(r.m * FT_PER_M).toFixed(1)} feet`} at ${r.time}`)
-    .concat(briefSuns(B.tide || {}).map((u) => `${u.rise ? "sunrise" : "sunset"} ${clock(u.at)}`)).join(", ");
+    : `${(r.m * FT_PER_M).toFixed(1)} feet`} at ${r.time}`).join(", ");
   return `<button type="button" class="brief-tide" data-brief-row="tide" data-brief-tide aria-expanded="${open}"`
     + ` aria-label="Today's tide, predicted: ${said}"></button>`
     + `<div class="brief-when brief-when-tide"${open ? "" : " hidden"}>${rows[0].when}</div>`;
@@ -3308,12 +3325,107 @@ function fitBriefTide() {
   if (tideResize) tideResize.observe(el);
   drawBriefTide(el);
 }
+// The day's curve on the Tide card (owner's request, 2026-11-29): the
+// Briefing's tide block, drawn under the card's reading and its next turn.
+function tideDay(B) {
+  const rows = B && B.available ? briefTides(B) : [];
+  return rows.length ? `<div class="tide-day">${briefTideBlock(rows, B)}</div>` : "";
+}
+
+// MOCK (2026-11-29, not for commit): the sun's three forms, the stack
+// band's three shapes and the curve's shading, set by the mock's panel.
+const MOCK = Object.assign({sun: "row", band: "three", shade: "on"}, window.MOCK_STATE || {});
+function mockRead() {
+  document.documentElement.dataset.mockBand = MOCK.band;
+  document.documentElement.dataset.mockShade = MOCK.shade;
+}
+mockRead();
+
+// The day's sunrise and sunset, which stay in the Briefing when the tide
+// goes to its card (owner's request, 2026-11-29): the times the curve's
+// shading was drawn from (`forecast.daylight`, the sea horizon at the
+// center break), each with the curve's own icon, grey once passed.
+const BRIEF_SUN_WHEN = "Computed · the sea horizon at Center";
+const briefSunIcon = (u, gone) => `<svg class="sun${gone ? " gone" : ""}" viewBox="0 0 24 24" aria-hidden="true">`
+  + `${BRIEF_SUN[u.rise ? "rise" : "set"]}</svg>`;
+function briefSunBlock(B, nowMs = Date.now()) {
+  const suns = briefSuns(B.tide || {});
+  if (!suns.length) return "";
+  const said = suns.map((u) => `${u.rise ? "sunrise" : "sunset"} ${clock(u.at)}`).join(", ");
+  const whenLine = (key, cls = "") => `<div class="brief-when${cls}"${BRIEF_ROWS.has(key) ? "" : " hidden"}>${BRIEF_SUN_WHEN}</div>`;
+  if (MOCK.sun === "rows") {
+    return suns.map((u) => {
+      const key = u.rise ? "sunrise" : "sunset", gone = Date.parse(u.at) < nowMs;
+      return `<button type="button" class="brief-row" data-brief-row="${key}" aria-expanded="${BRIEF_ROWS.has(key)}">`
+        + `<span class="brief-key">${u.rise ? "Sunrise" : "Sunset"}</span><span class="brief-dir"></span>`
+        + `<span class="brief-val${gone ? " gone" : ""}"><span class="brief-num">${clock(u.at)}</span></span>`
+        + `<span class="brief-trend"><span class="brief-window"></span></span></button>` + whenLine(key);
+    }).join("");
+  }
+  if (MOCK.sun === "strip") {
+    return `<button type="button" class="brief-sunstrip" data-brief-row="sun" data-brief-sun`
+      + ` aria-expanded="${BRIEF_ROWS.has("sun")}" aria-label="Today's sun: ${said}"></button>` + whenLine("sun", " brief-when-sun");
+  }
+  return `<button type="button" class="brief-row" data-brief-row="sun" aria-expanded="${BRIEF_ROWS.has("sun")}"`
+    + ` aria-label="Today's sun: ${said}"><span class="brief-key">Sun</span><span class="brief-dir"></span>`
+    + `<span class="brief-val brief-suns">${suns.map((u) => {
+      const gone = Date.parse(u.at) < nowMs;
+      return `<span class="sun-at${gone ? " gone" : ""}">${briefSunIcon(u, gone)}<span class="brief-num">${clock(u.at)}</span></span>`;
+    }).join("")}</span><span class="brief-trend"><span class="brief-window"></span></span></button>` + whenLine("sun");
+}
+// The strip: the day midnight to midnight as a bar, its nights shaded as
+// the curve's were, the sun's icons and times above at their edges as the
+// curve's top row set them (`briefRow`), and now an open dot on the bar.
+const BRIEF_SUNSTRIP_H = 30;
+function briefSunStrip(B, W, nowMs = Date.now()) {
+  const T = B.tide || {};
+  if (!T.start_utc || !T.end_utc || W <= 0) return "";
+  const t0 = Date.parse(T.start_utc), t1 = Date.parse(T.end_utc);
+  const X = (ms) => (ms - t0) / (t1 - t0) * W;
+  const sunBase = 12, barTop = sunBase + BRIEF_TIME_GAP, barH = 8;
+  let s = `<svg width="${W}" height="${BRIEF_SUNSTRIP_H}" viewBox="0 0 ${W} ${BRIEF_SUNSTRIP_H}" aria-hidden="true">`
+    + `<rect class="day" x=".5" y="${barTop + 0.5}" width="${W - 1}" height="${barH - 1}"/>`;
+  for (const [a, b] of T.nights || []) {
+    const x0 = Math.max(0, X(Date.parse(a))), x1 = Math.min(W, X(Date.parse(b)));
+    if (x1 > x0) s += `<rect class="night" x="${x0.toFixed(1)}" y="${barTop}" width="${(x1 - x0).toFixed(1)}" height="${barH}"/>`;
+  }
+  const labels = briefSuns(T).map((u) => ({...u, time: clock(u.at), x: X(Date.parse(u.at)),
+    w: BRIEF_SUN_ICON + 4 + 6.6 * clock(u.at).length}));
+  for (const l of briefRow(labels, W)) {
+    const x0 = l.cx - l.w / 2, gone = Date.parse(l.at) < nowMs;
+    s += `<svg class="sun${gone ? " gone" : ""}" x="${x0.toFixed(1)}" y="${sunBase - 14}" width="${BRIEF_SUN_ICON}"`
+      + ` height="${BRIEF_SUN_ICON}" viewBox="0 0 24 24">${BRIEF_SUN[l.rise ? "rise" : "set"]}</svg>`
+      + `<text class="time${gone ? " gone" : ""}" x="${(x0 + BRIEF_SUN_ICON + 4).toFixed(1)}" y="${sunBase}">${l.time}</text>`;
+  }
+  if (nowMs >= t0 && nowMs <= t1) {
+    s += `<circle class="now-dot" cx="${X(nowMs).toFixed(1)}" cy="${barTop + barH / 2}" r="3.4"/>`;
+  }
+  return s + "</svg>";
+}
+const SUN_WIDTH = new WeakMap();
+function drawBriefSun(el) {
+  const width = el.clientWidth;
+  if (!width || !BRIEFING) return;
+  SUN_WIDTH.set(el, width);
+  el.innerHTML = briefSunStrip(BRIEFING, width);
+}
+const sunResize = typeof ResizeObserver === "undefined" ? null
+  : new ResizeObserver((entries) => entries.forEach(({target, contentRect}) => {
+    const width = Math.round(contentRect.width);
+    if (width && SUN_WIDTH.get(target) !== width) drawBriefSun(target);
+  }));
+function fitBriefSun() {
+  const el = document.querySelector("[data-brief-sun]");
+  if (!el) return;
+  if (sunResize) sunResize.observe(el);
+  drawBriefSun(el);
+}
 
 // Every block in the fold's order; an empty block drops.
 function briefingParts(B, nowMs = Date.now()) {
   if (!B || !B.available) return null;
   return {alerts: briefAlerts(B, nowMs), swell: briefSwell(B), tides: briefTides(B), conditions: briefConditions(B),
-          water_quality: briefWater(B)};
+          water_quality: briefWater(B), sun: briefSuns(B.tide || {})};
 }
 
 // What the update changed, as the line says it (owner's copy, 2026-11-01):
@@ -3749,9 +3861,10 @@ function briefingFold(B) {
     parts.alerts.length
       && `<div class="brief-block brief-alerts">${parts.alerts.map((a) => alertRow(a, B.built_utc)).join("")}</div>`,
     // The swell block is the Swell card's headline on every layout (owner's
-    // design, 2026-11-27 on a phone, 2026-11-28 wider), so the Briefing goes
-    // from the alerts to the tides.
-    parts.tides.length && `<div class="brief-block brief-tides">${briefTideBlock(parts.tides, B)}</div>`,
+    // design, 2026-11-27 on a phone, 2026-11-28 wider), and the day's tide
+    // the Tide card's (owner's request, 2026-11-29), so the Briefing goes
+    // from the alerts to the day's sunrise and sunset, which stayed.
+    parts.sun.length && `<div class="brief-block brief-sunblock">${briefSunBlock(B)}</div>`,
     (waterRows.length || parts.water_quality.length)
       && `<div class="brief-block brief-cond brief-water">${waterRows.map((r) => briefCondRow(r, B)).join("")}`
        + `${parts.water_quality.map((r) => briefWaterRow(r, B)).join("")}</div>`,
@@ -9421,6 +9534,7 @@ function renderConditions(step, cards) {
         ? `<span>${height(tide.height_m)}</span>` + tideRate(tide)
         : '<span class="unit">not collected</span>'}</span>
       ${turnLine((NOW && NOW.tide_turns) || [], new Date().toISOString(), {tagged: true, named: true})}
+      ${tideDay(BRIEFING)}
       ${tide.height_m != null
         // The place the numbers are carried to, while the place line is shown.
         ? srcLines([placeWhen(NOW.tide_place || NOW.tide_site, tide.observed_utc)])
@@ -9541,6 +9655,7 @@ function renderConditions(step, cards) {
 
   $("conditions").innerHTML = rows.join("");
   replate();
+  fitBriefTide();
   restorePicks();
   // Fill the countdowns now rather than leaving them blank until the first
   // second's tick lands.
@@ -9640,7 +9755,7 @@ function drawPage() {
   const brief = forecasting ? "" : briefingFold(BRIEFING);
   $("briefing").hidden = !brief;
   $("briefing").innerHTML = brief;
-  fitBriefTide();
+  fitBriefSun();
   fitBriefLine();
   if (briefLineResize) {
     briefLineResize.disconnect();
@@ -10170,6 +10285,14 @@ function boot(data, observed, measured, series, windtide) {
   window.addEventListener("resize", () => briefEdges(true), {passive: true});
   $("fc-alerts").addEventListener("click", toggleAlert);
   $("fc-alert-toggle").addEventListener("click", toggleFcAlerts);
+  $("conditions").addEventListener("click", (e) => {
+    const row = e.target.closest("[data-brief-tide]");
+    if (!row) return;
+    const open = row.getAttribute("aria-expanded") !== "true";
+    row.setAttribute("aria-expanded", String(open));
+    row.nextElementSibling.hidden = !open;
+    if (open) BRIEF_ROWS.add(row.dataset.briefRow); else BRIEF_ROWS.delete(row.dataset.briefRow);
+  });
   $("briefing").addEventListener("click", (e) => {
     // The line carried on is the line's, so it opens and shuts the fold
     // as the line does (owner's request, 2026-11-02).
