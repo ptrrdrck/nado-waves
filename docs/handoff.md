@@ -546,6 +546,35 @@ first if it reaches the phone; layout dumps of master and the branch at 320,
 tab), compared exactly, plus a stack dump at 1100; screenshots at 1100,
 1366 and 1920 in light and dark.
 
+### Group 9: the Briefing's tide to the Tide card -- in progress (branch claude/tide-section-to-card-covq9c)
+
+Owner's request, 2026-11-29: the day's tide curve moves from the LIVE
+Briefing into the LIVE Tide card, under the reading and its next turn;
+sunrise and sunset stay in the Briefing where the tides were. Built on the
+branch in WIP commits, the mock "Tide Card Mock"
+(claude.ai/artifact/NdmhLzSReqGCehTLNjyr7a, version 5) built from it by
+the session's `mkmock2.py` (snapshots of the forecast bundle at 5f176f9 and
+9616512, the clock held).
+
+- Done and settled: the curve on the card (`tideDay`, `fitBriefTide` after
+  `renderConditions`); the Wind, Tide and Sun cards' type at the Swell
+  card's sizes (a7287757); the curve's heights 15 px, times 14 px, 149 px
+  tall, widths measured, a leader per turn (9bb2dbc3). tide_wind_sun.md's
+  last two sections hold the measurements.
+- Open, the owner's picks in the mock: the sun in the Briefing (One row /
+  Two rows / Day strip), the band at Stack (Three columns / Two columns /
+  Sun across), the card curve's shading (Nights shaded / No shading), and
+  the sun row's tap wording (placeholder "Computed · the sea horizon at
+  Center").
+- Then: remove the MOCK knobs (`MOCK`, `mockRead`, the `data-mock-*` CSS,
+  the forms and shapes not picked); fix the six failing tests in
+  test_app_surface.py, all from the move (the Briefing's tide block pins,
+  `fitBriefTide` after the briefing, the fold's block order); add tests for
+  the card's curve and the sun block; briefing.md, app_surface.md and
+  tide_wind_sun.md for the move; reword docs.html's Briefing section ("three
+  blocks... tides, water and conditions", the Tides bullet). No PR until
+  the owner says.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
@@ -574,6 +603,14 @@ wait for Tests, don't merge." to each.
   shows it. First ask me about the proposed CSS architecture. Before each change say which layouts it reaches; prove
   the phone untouched with Group 8's layout dumps. Don't merge or open a PR
   until I say."
+- Group 9 (Opus, medium effort: routine finishing once the owner's picks
+  are in; the design is settled in the mock):
+  "Repo ptrrdrck/nado-waves; branch claude/tide-section-to-card-covq9c.
+  Read CLAUDE.md's 'Working with the owner', docs/handoff.md Group 9 and
+  tide_wind_sun.md's last two sections. My picks from the Tide Card Mock:
+  sun <One row|Two rows|Day strip>, band at Stack <...>, curve <...>, sun
+  tap wording <...>. Restate the finish list and wait for my yes, then
+  build it, run the tests and push. No PR until I say."
 - Group 2: "Repo ptrrdrck/nado-waves; attach ptrrdrck/nado-waves-notes.
   Group 2 of docs/handoff.md (items 4 and 3), geometry and ray diagnosis.
   Read the design docs and BRIEFING sections it names first. Report the
