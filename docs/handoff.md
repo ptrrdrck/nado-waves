@@ -514,6 +514,12 @@ and greying read as they did. Mock only, never committed.
     period alone: 6.5% of reading hours over the archive, 3.6-9.9% by site
     (origin.md). A fix would match a row, not a period, in `origin.match`;
     the owner has the numbers, no decision yet.
+34. **The Offshore box's status** -- done (branch
+    claude/offshore-swell-card-status-tqkd2y; app_surface.md "The Offshore
+    box's status"): always shown, 46047's pills in its title row from the
+    Briefing's own build (`swell.upstream`), "No W or NW swell rising."
+    with none on its way, which spectrum it last had past three hours.
+    Open: the owner's iPhone (checked in Chromium at 320, 390 and 1440).
 
 ### Group 8: the console on one screen -- in progress (the design on master; nothing built)
 

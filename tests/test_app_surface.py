@@ -2108,11 +2108,14 @@ class TestEveryMeasurementSaysHowOldItIs:
         one is aged by `ageSpan`."""
 
         assert "observedAt" not in SOURCE
-        assert SOURCE.count("feedPills(") == 5       # the definition plus four uses
+        # The definition plus five uses: the Offshore box's 46047 since
+        # 2026-11-29 (owner's pick).
+        assert SOURCE.count("feedPills(") == 6
         for site in ("feedPills(`METAR ${wind.station}`, wind.observed_utc,",
                      "feedPills(`NOAA ${NOW.tide_station}`, tide.observed_utc,",
                      "now.observed_utc,\n             due, late",
-                     "feedPills(`NDBC ${b.station}`, b.observed_utc,"):
+                     "feedPills(`NDBC ${b.station}`, b.observed_utc,",
+                     "feedPills(feedName(up.station), up.observed_utc,"):
             assert site in SOURCE, site
         assert SOURCE.count('<span class="age">') == 1
         assert SOURCE.count("ageSpan(") == 2      # the definition and feedPills
@@ -5446,15 +5449,46 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert 'parts.swell.filter((r) => r.kind !== "off").map((r) =>' in brief
         assert 'class="brief-block brief-swell swell-brief"' in brief
 
-    def _offshore(self, rows):
+    def _offshore(self, rows, B=None, age_h=0.5):
         start = SOURCE.index("const TAB_KERN = ")
         letters = SOURCE[start:SOURCE.index('}).join("");', SOURCE.index("const tabLetters = ")) + 12]
         js = (letters + "\nconst briefNum = (s) => `<b>${s}</b>`;\n"
               "const briefSignal = (d) => `<svg class='brief-signal' data-from='${d}'></svg>`;\n"
+              "const briefWhen = (iso) => `<b>${iso}</b>`;\n"
+              "const feedName = (s) => `NDBC ${s}`;\n"
+              f"const ageHours = () => {age_h};\n"
+              "const feedPills = (label, obs, due, late, o) => "
+              "`<pills ${label}|${obs}|${due}|${late}|${o.forceOver}>`;\n"
               f"const briefingParts = () => ({{swell: {json.dumps(rows)}}});\n"
               + self.fn("offshoreBox")
-              + "\nprocess.stdout.write(offshoreBox({}));")
+              + f"\nprocess.stdout.write(offshoreBox({json.dumps(B or {})}));")
         return self._node(js)
+
+    UPSTREAM = {"station": "46047", "observed_utc": "2026-11-29T18:20:00Z", "next_expected": "2026-11-29T19:15:00Z",
+                "overdue_after": "2026-11-29T20:15:00Z", "stale": False, "stale_hours": 3.0}
+
+    def test_the_offshore_box_shows_tanner_banks_status_with_no_swell_on_its_way(self):
+        # Owner's pick, 2026-11-29 (A of four mocked): always shown, 46047's
+        # pills in its title row as a card's, from the Briefing's own build.
+        B = {"swell": {"dark": False, "upstream": self.UPSTREAM}}
+        html = self._offshore([{"kind": "beach"}], B)
+        assert ('<div class="chead"><div class="offbox-title">' in html
+                and "<pills NDBC 46047|2026-11-29T18:20:00Z|2026-11-29T19:15:00Z|2026-11-29T20:15:00Z|false>" in html)
+        # Only W and NW are timed from Tanner Banks (BRIEFING §43): never "no swell".
+        assert '<div class="off-none">No <b>W</b> or <b>NW</b> swell rising.</div>' in html
+        assert "readable" not in html and "No swell" not in html
+        # With a swell on its way, the pills over its lines and no empty line.
+        html = self._offshore([self.OFF_ROW], B)
+        assert "<pills NDBC 46047|" in html and 'class="off-swell"' in html and "off-none" not in html
+        # Past its three hours, the build reads no swell from it: which spectrum it last had, in red.
+        html = self._offshore([], {"swell": {"dark": False, "upstream": {**self.UPSTREAM, "stale": True}}}, 3.5)
+        assert "|true>" in html
+        assert "No spectrum from NDBC 46047 since <b>2026-11-29T18:20:00Z</b>." in html
+        # Aged past three hours on the reader's clock: red, its lines the build's.
+        assert "|true>" in self._offshore([], B, 3.5) and "swell rising." in self._offshore([], B, 3.5)
+        # 46232 dark: the build read no swell at all, so no box.
+        assert self._offshore([], {"swell": {"dark": True, "upstream": self.UPSTREAM}}) == ""
+        assert ".offbox > .chead{margin:-1px 0 -2.5px;column-gap:10px}" in SOURCE
 
     OFF_ROW = {"kind": "off", "from": 305, "point": "NW", "band": "14\u201317\u00a0s", "trend": "building",
                "buoy": "Point Loma South", "due": "9:50\u00a0PM", "legs": "30\u201340", "body": "the Briefing's"}
@@ -5473,7 +5507,8 @@ class TestTheSwellCardsTabsBoxAndTray:
         swell = self.fn("briefSwell")
         assert "due at ${briefBuoy(B, B.station || \"46232\")} around ${briefAt(c.due_buoy_utc, B)}" in swell
         assert "point: BRIEF_SECTOR[c.sector] || c.sector" in swell
-        # No swell on its way, no box.
+        # No swell on its way and no Tanner Banks status (a build before
+        # 2026-11-29's), no box.
         assert self._offshore([{"kind": "beach"}]) == ""
 
     def test_the_offshore_box_says_each_swell_in_two_lines_under_one_title(self):
