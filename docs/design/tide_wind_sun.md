@@ -257,3 +257,25 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   old when it publishes, so the forecast starts in the past, and it runs to
   +168 h. Fetching from *now* to +96 h covered 100 of 169 hours and the rest
   read "not collected" (BRIEFING §13).
+
+## The cards' type matches the Swell card's (2026-11-29)
+
+- **The Wind, Tide and Sun cards' headlines are set as the swell range is,
+  and their lines as the swell lines are** (owner's request, 2026-11-29,
+  both tabs, the Sun card included): the headline 27 px at a line height of
+  1.1 and -.01em (from 19 px at 1.25), its small words and metric still
+  15 px as the range's "ft" is; the lines under it ("offshore at this
+  break", the next turn, the sunset's lines) 15 px from 13.5; the
+  `predicted` and `computed` tags keep their 11 px. Scoped to those three
+  cards: the Swell card's break and buoy heights share `.val` and keep
+  19 px, and the Tide card's phase fold keeps its headings and paragraphs.
+  The tide's rate stays the height's size (2026-11-24 above), its
+  arrowhead 13 px from 9 (x27/19).
+- **The wind breaks only between its direction and "at"** (`windVal`'s
+  `.keep` spans): at 27 px a LIVE reading beside its rose wrapped
+  "ESE 110° at 5 / mph" at 390 px. Measured on the 28 Nov bundle: the LIVE
+  wind takes two lines at 320 and 390 px ("ESE 110°" / "at 5 mph"), one
+  at 1300; Forecast's "SW 220° at 3 mph gusting 8 mph" two at 390, three
+  in "Both"; the tide reading stays one line at 390 even in "Both" with a
+  moving rate ("1.4 ft (0.43 m)  ▲ 0.7 ft/h (0.22 m/h)"), its next-turn
+  line putting its `predicted` tag on a second line there.

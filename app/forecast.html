@@ -609,6 +609,18 @@ svg.sun.gone{stroke:var(--faint)}
 .cond .val .rate{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
 .rate-arr{display:block;flex:none;align-self:center;width:9px;height:9px;fill:var(--ink)}
 #conditions [data-aged-at].aged .rate-arr{fill:var(--faint)}
+/* The Wind, Tide and Sun cards' headlines at the swell range's type, and
+   their lines at the swell lines' size, on both tabs (owner's request,
+   2026-11-29): 27 px at 1.1 and -.01em from 19 px at 1.25, their small
+   words and metric still 15 px, as the range's "ft" is; the lines 15 px from
+   13.5. The tide's rate stays the height's size, its arrowhead grown with
+   it (9 px x 27/19). The phase fold's headings and paragraphs keep theirs. */
+.cond:is([data-card="wind"],[data-card="tide"],[data-card="sun"]) .val:not(.phase-entry .val){
+  font-size:27px;line-height:1.1;letter-spacing:-.01em}
+.cond:is([data-card="wind"],[data-card="tide"],[data-card="sun"]) .val .unit{letter-spacing:0}
+.cond:is([data-card="wind"],[data-card="tide"],[data-card="sun"]) .turn:not(.phase-entry .turn){font-size:15px}
+.cond[data-card="tide"] .rate-arr{width:13px;height:13px}
+.cond .keep{white-space:nowrap}
 /* THE WIND ROSE (owner's design, 2026-11-17, mocked as "Wind Card Rose";
    `windRose`): the ring turned so its top is the break's facing heading, its
    shore normal, the four 90-degree headings named by compass point, and a
@@ -4032,9 +4044,12 @@ function sense(offshore, kt) {
 
 // A measured or local wind as the card shows it: Calm at 0 kt, never "N 0°",
 // and a METAR's VRB, which has a speed and no direction, "Variable at" --
-// capitalised as a compass point is (owner's request, 2026-10-15).
+// capitalised as a compass point is (owner's request, 2026-10-15). At the
+// swell range's size it can wrap on a phone, so it breaks only between the
+// direction and "at": never inside "ESE 110°" or between "5" and "mph".
 const windVal = (from, kt) => (kt === 0 ? "Calm"
-  : `${from == null ? "Variable" : compass(from)} <span class="unit">at</span> ${speed(kt || 0)}`);
+  : `<span class="keep">${from == null ? "Variable" : compass(from)}</span>`
+    + ` <span class="keep"><span class="unit">at</span> ${speed(kt || 0)}</span>`);
 // Was a wind reported at all? A variable one has a speed and no direction.
 const windHeard = (w) => !!w && (w.from_deg != null || w.speed_kt != null);
 
