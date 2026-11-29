@@ -297,7 +297,7 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
    the hours gone grey, nights shaded as the Tide card's charts are. On the
    Tide card since 2026-11-29, without the sun's row (owner's request: the
    sunrise and sunset stay in the Briefing). */
-.brief-tide{display:block;width:100%;height:145px;padding:0;margin:0;border:0;background:none;font:inherit;
+.brief-tide{display:block;width:100%;height:149px;padding:0;margin:0;border:0;background:none;font:inherit;
             color:inherit;cursor:pointer}
 .brief-tide svg{display:block;overflow:visible}
 .brief-tide path{fill:none;stroke-linejoin:round}
@@ -338,11 +338,11 @@ svg.sun.gone{stroke:var(--faint)}
 .brief-tide circle.turn{fill:var(--ink)}
 .brief-tide circle.turn.gone{fill:var(--faint)}
 .brief-tide text{font-family:inherit;text-anchor:middle}
-.brief-tide .level{font-size:var(--tide-level,12px)}
+.brief-tide .level{font-size:15px}
 .brief-tide .level .ft{font-weight:600;fill:var(--ink)}
 .brief-tide .level.gone .ft{fill:var(--faint)}
 .brief-tide .level .m{fill:var(--faint)}
-.brief-tide .time{font-size:var(--tide-time,11.5px);font-weight:600;fill:var(--ink)}
+.brief-tide .time{font-size:14px;font-weight:600;fill:var(--ink)}
 .brief-tide .time.gone{font-weight:400;fill:var(--faint)}
 .brief-tide .tick{stroke:var(--ink);stroke-width:1.2}
 .brief-tide .tick.gone{stroke:var(--faint)}
@@ -3170,7 +3170,6 @@ function briefTides(B) {
     at: x.valid_utc, m: x.height_m, event: x.event, when}));
 }
 const briefTideText = (r) => `${r.label} ${r.value} at ${briefNum(r.time)}`;
-const BRIEF_TIDE_BAND = 68;
 // The now ring's cycle: 2.6 s growing to 3× while it fades, then 2 s of
 // rest (owner's choices, 2026-10-25, slowed from 2 s and 1 s the same day).
 const BRIEF_RING_GROW_MS = 2600, BRIEF_RING_REST_MS = 2000;
@@ -3191,13 +3190,24 @@ function ringNow(el) {
   const a = ring.animate(BRIEF_RING, {duration: BRIEF_RING_MS, iterations: Infinity});
   a.startTime = 0;
 }
-// The times' ink: the cap height of the times' 11.5 px (8 px, measured in
-// painted pixels: the font's own metrics said 9), and the gap kept between
-// the shading and the turns' times below it (owner's request, 2026-10-25,
-// when the sun's row was above it too).
-const BRIEF_TIME_CAP = 8, BRIEF_TIME_GAP = 7;
-// The tick under each turn at the shading's foot, inside the gap above its time.
+// The times' ink: the cap height of the times' 14 px (10 px, measured in
+// painted pixels, as 11.5 px's 8 was: the font's own metrics say 10 and 9),
+// and the gap kept between the shading and the turns' times below it
+// (owner's request, 2026-10-25, when the sun's row was above it too).
+const BRIEF_TIME_CAP = 10, BRIEF_TIME_GAP = 7;
+// Each turn's leader at the shading's foot (`briefTideChart`): BRIEF_TICK up
+// into the drawing under the turn, and BRIEF_TICK down to the middle of its time.
 const BRIEF_TICK = 4;
+// The heights at 15 px and the times at 14 px (owner's picks, 2026-11-29,
+// from 12 and 11.5 px), the drawing taller to keep them: the room above the
+// highest high's dot and under the lowest low's grown with the heights from
+// 22 px at 12 px, the curve's own band kept at 68 px, BRIEF_TICK more under
+// the lowest low so its height never sits on its leader, and the times' row
+// (BRIEF_TIDE_FOOT) under the shading's foot. 149 px in all, from 132.
+const BRIEF_LEVEL_PX = 15, BRIEF_TIME_PX = 14, BRIEF_LEVEL_K = BRIEF_LEVEL_PX / 12;
+const BRIEF_TIDE_ROOM = 22 * BRIEF_LEVEL_K, BRIEF_TIDE_BAND = 68;
+const BRIEF_TIDE_FOOT = BRIEF_TIME_GAP + BRIEF_TIME_CAP + 5;
+const BRIEF_TIDE_H = Math.round(BRIEF_TIDE_ROOM + BRIEF_TIDE_BAND + BRIEF_TIDE_ROOM + BRIEF_TICK + BRIEF_TIDE_FOOT);
 // A smooth line through the curve's points (Catmull-Rom as cubic Béziers):
 // the half-hourly prediction drawn as a tide, not as a polyline.
 function briefSmooth(pts) {
@@ -3240,19 +3250,10 @@ function briefSuns(T) {
 const BRIEF_SUN_ICON = 16;
 const BRIEF_SUN = {rise: '<path d="M1 21h22M17 21a5 5 0 0 0-10 0M12 3v7M8.5 6.5 12 3l3.5 3.5"/>',
                    set: '<path d="M1 21h22M17 21a5 5 0 0 0-10 0M12 3v7M8.5 6.5 12 10l3.5-3.5"/>'};
-// The heights' and times' type, one size for both (owner's request,
-// 2026-11-29): 15 px where the curve is at least 300 px wide, 14 px under
-// it, where four times at 15 px ran off a 320 px phone's card on 21 of 75
-// days of the archive. Today's 12 / 11.5 px kept for the mock's "Today".
-const BRIEF_TIDE_NARROW = 300;
-function briefTideType(W) {
-  if (MOCK.type === "today") return {level: 12, time: 11.5, est: true};
-  const px = MOCK.type === "14" || W < BRIEF_TIDE_NARROW ? 14 : 15;
-  return {level: px, time: px, est: false};
-}
 // A label's width as painted, in the page's own font (a canvas measures it;
 // the chart is drawn again once the fonts have loaded). The estimate it
-// replaced, 6.6 px a character, ran wide: 4.5% on a time, 25-45% on a height.
+// replaced, 6.6 px a character, ran wide: 4.5% on a time, 25-45% on a
+// height, and at the new sizes put the times off a 320 px phone's card.
 let briefCanvas = null;
 function briefTextW(text, px, weight) {
   briefCanvas = briefCanvas || document.createElement("canvas").getContext("2d");
@@ -3262,17 +3263,14 @@ function briefTextW(text, px, weight) {
 function briefTideChart(B, rows, W, nowMs = Date.now()) {
   const T = B.tide || {}, curve = T.curve || [];
   if (curve.length < 2 || !T.start_utc || !T.end_utc || W <= 0) return "";
-  const type = briefTideType(W), k = type.level / 12, cap = BRIEF_TIME_CAP * type.time / 11.5;
   // The shaded day from the top to just above the turns' times, so every
   // height sits on it (owner's request, 2026-10-24), and the curve inside it
   // with room for a high's label above it and a low's below. The turns'
   // times BRIEF_TIME_GAP under the shading's foot (their caps, not their
   // baseline). The sun's row that topped it stays in the Briefing.
-  // Room above and below the curve grows with the type, the curve's own
-  // band staying BRIEF_TIDE_BAND (68 px at 12 / 11.5 px, 132 px in all).
-  const strip = 12 + cap, top = 22 * k, bot = 22 * k + strip;
-  const H = Math.round(top + BRIEF_TIDE_BAND + bot), shadeTop = 0, shadeBot = H - strip;
-  const timeBase = shadeBot + BRIEF_TIME_GAP + cap;
+  const H = BRIEF_TIDE_H, shadeTop = 0, shadeBot = H - BRIEF_TIDE_FOOT, k = BRIEF_LEVEL_K;
+  const timeBase = shadeBot + BRIEF_TIME_GAP + BRIEF_TIME_CAP;
+  const top = BRIEF_TIDE_ROOM, bot = BRIEF_TIDE_ROOM + BRIEF_TICK + BRIEF_TIDE_FOOT;
   const t0 = Date.parse(T.start_utc) / 1000, t1 = Date.parse(T.end_utc) / 1000, now = nowMs / 1000;
   const hs = curve.map((p) => p[1]).concat(rows.map((r) => r.m));
   const lo = Math.min(...hs), hi = Math.max(...hs);
@@ -3293,8 +3291,7 @@ function briefTideChart(B, rows, W, nowMs = Date.now()) {
   }).join("");
   // Each label kept inside the drawing: centred on its turn where it fits.
   const inside = (x, w) => Math.max(w / 2, Math.min(W - w / 2, x));
-  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"`
-    + ` style="--tide-level:${type.level}px;--tide-time:${type.time}px">${shade}`
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${shade}`
     + `<clipPath id="brief-tide-ahead"><rect x="${today ? xn.toFixed(1) : now < t0 ? 0 : W}" y="0" width="${W}" height="${H}"/></clipPath>`
     + `<path class="gone" d="${line}"/><path class="ahead" d="${line}" clip-path="url(#brief-tide-ahead)"/>`;
   if (today) {
@@ -3313,25 +3310,26 @@ function briefTideChart(B, rows, W, nowMs = Date.now()) {
   // what it is.
   // The turns' times on one row (`briefRow`: in order,
   // apart, each as near its turn as it can sit), so two turns close in
-  // time never print over each other, and a tick at the shading's foot
-  // under every turn, so a time slid aside still points at its own turn
-  // (owner's choice, 2026-11-01: A2 of five mocked; close pairs touched on
-  // 15 of 48 days at a 320 px phone).
-  const timeW = (t) => type.est ? 6.6 * t.length : briefTextW(t, type.time, 600);
-  const timeX = new Map(briefRow(rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000), w: timeW(r.time)})), W)
-    .map((l) => [l.r, l.cx]));
+  // time never print over each other (owner's choice, 2026-11-01: A2 of
+  // five mocked; close pairs touched on 15 of 48 days at a 320 px phone),
+  // and under every turn a leader, so a time slid aside still points at
+  // its own turn: up into the drawing under the turn's dot, along the
+  // shading's foot to the middle of its time, and down to it, one line
+  // (owner's request, 2026-11-29, for a tick under the turn alone).
+  const timeX = new Map(briefRow(rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000),
+    w: briefTextW(r.time, BRIEF_TIME_PX, 600)})), W).map((l) => [l.r, l.cx]));
   for (const r of rows) {
     const t = Date.parse(r.at) / 1000, x = X(t), y = Y(r.m), gone = t < now, high = r.event === "high";
     // The leading value in ink, a bracketed metric after it only on "both".
     const ftv = briefMinus(`${(r.m * FT_PER_M).toFixed(1)} ft`), mv = briefMinus(`${r.m.toFixed(2)} m`);
     const ft = UNITS === "metric" ? mv : ftv, m = UNITS === "both" ? `(${mv})` : "";
-    const w = type.est ? 6.6 * (ft.length + (m ? m.length + 1 : 0))
-      : briefTextW(ft, type.level, 600) + (m ? briefTextW(` ${m}`, type.level, 400) : 0);
+    const w = briefTextW(ft, BRIEF_LEVEL_PX, 600) + (m ? briefTextW(` ${m}`, BRIEF_LEVEL_PX, 400) : 0), cx = timeX.get(r);
     s += `<circle class="turn${gone ? " gone" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"/>`
       + `<text class="level${gone ? " gone" : ""}" x="${inside(x, w).toFixed(1)}"`
       + ` y="${(high ? y - 9 * k : y + 17 * k).toFixed(1)}"><tspan class="ft">${ft}</tspan>${m ? ` <tspan class="m">${m}</tspan>` : ""}</text>`
-      + `<path class="tick${gone ? " gone" : ""}" d="M${x.toFixed(1)},${shadeBot}v${BRIEF_TICK}"/>`
-      + `<text class="time${gone ? " gone" : ""}" x="${timeX.get(r).toFixed(1)}" y="${timeBase}">${r.time}</text>`;
+      + `<path class="tick${gone ? " gone" : ""}" d="M${x.toFixed(1)},${shadeBot - BRIEF_TICK}V${shadeBot}`
+      + `H${cx.toFixed(1)}v${BRIEF_TICK}"/>`
+      + `<text class="time${gone ? " gone" : ""}" x="${cx.toFixed(1)}" y="${timeBase}">${r.time}</text>`;
   }
   return s + "</svg>";
 }
@@ -3351,8 +3349,6 @@ function drawBriefTide(el) {
   if (!width || !BRIEFING) return;
   TIDE_WIDTH.set(el, width);
   el.innerHTML = briefTideChart(BRIEFING, briefTides(BRIEFING), width);
-  const svg = el.firstElementChild;
-  if (svg) el.style.height = `${svg.getAttribute("height")}px`;
   ringNow(el);
 }
 const tideResize = typeof ResizeObserver === "undefined" ? null
@@ -3377,7 +3373,7 @@ function tideDay(B) {
 
 // MOCK (2026-11-29, not for commit): the sun's three forms, the stack
 // band's three shapes and the curve's shading, set by the mock's panel.
-const MOCK = Object.assign({sun: "row", band: "three", shade: "on", type: "15"}, window.MOCK_STATE || {});
+const MOCK = Object.assign({sun: "row", band: "three", shade: "on"}, window.MOCK_STATE || {});
 function mockRead() {
   document.documentElement.dataset.mockBand = MOCK.band;
   document.documentElement.dataset.mockShade = MOCK.shade;

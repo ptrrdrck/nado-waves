@@ -4532,15 +4532,13 @@ class TestTheBriefing:
         assert '<svg class="sun${gone ? " gone" : ""}"' in chart and '<text class="time${gone ? " gone" : ""}"' in chart
         assert '<path class="gone" d="${line}"/><path class="ahead" d="${line}" clip-path=' in chart
         assert "(T.nights || []).map(" in chart
-        assert "y=\"${(high ? y - 9 : y + 17).toFixed(1)}\"" in chart
+        assert "y=\"${(high ? y - 9 * k : y + 17 * k).toFixed(1)}\"" in chart
         assert '<text class="time${gone ? " gone" : ""}"' in chart
         # The turns' times packed as the sun's are, never each centred alone
-        # (2026-11-01: close turns printed over each other), with a tick
-        # under every turn at the shading's foot.
-        assert "briefRow(rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000), w: 6.6 * r.time.length})), W)" in chart
-        assert 'x="${timeX.get(r).toFixed(1)}" y="${timeBase}"' in chart
-        assert "inside(x, 6.6 * r.time.length)" not in chart
-        assert '<path class="tick${gone ? " gone" : ""}" d="M${x.toFixed(1)},${shadeBot}v${BRIEF_TICK}"/>' in chart and "const BRIEF_TICK = 4;" in SOURCE
+        # (2026-11-01: close turns printed over each other), each led to its
+        # turn (`test_the_tide_curves_labels_are_measured_and_led_to_their_turns`).
+        assert "briefRow(rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000)," in chart
+        assert 'x="${cx.toFixed(1)}" y="${timeBase}"' in chart
         assert "p[0] - curve[i - 1][0] > 3600" in chart                  # a missing stamp is a gap
         assert '${briefTideBlock(parts.tides, B)}' in self.BLOCK
         assert 'data-brief-row="tide" data-brief-tide' in self.BLOCK
@@ -4549,6 +4547,40 @@ class TestTheBriefing:
         assert "const briefTideText = (r) => `${r.label} ${r.value} at ${briefNum(r.time)}`;" in self.BLOCK
         assert "tides: p.tides.map((r) => text(briefTideText(r)))" in \
             (APP.parent.parent / "forecast" / "briefingwording.py").read_text(encoding="utf-8")
+
+    def test_the_tide_curves_labels_are_measured_and_led_to_their_turns(self):
+        """Owner's picks, 2026-11-29: the heights at 15 px and the times at
+        14 px, the drawing taller to keep them, each label's width measured in
+        the page's font (the 6.6 px a character it replaced ran wide and put
+        the times off a 320 px phone's card), and under every turn one line:
+        up into the drawing under its dot, along the shading's foot to the
+        middle of its time, and down to it. Measured on 75 days of the
+        archive at 260-501 px: no time off the card, no two leaders meeting,
+        no leader under a height."""
+        chart = self.BLOCK[self.BLOCK.index("function briefTideChart("):self.BLOCK.index("function briefTideBlock(")]
+        assert ".brief-tide .level{font-size:15px}" in SOURCE
+        assert ".brief-tide .time{font-size:14px;font-weight:600;fill:var(--ink)}" in SOURCE
+        assert "const BRIEF_LEVEL_PX = 15, BRIEF_TIME_PX = 14, BRIEF_LEVEL_K = BRIEF_LEVEL_PX / 12;" in SOURCE
+        assert "const BRIEF_TIME_CAP = 10, BRIEF_TIME_GAP = 7;" in SOURCE and "const BRIEF_TICK = 4;" in SOURCE
+        # The drawing's height in JS is the button's in CSS, so nothing jumps
+        # when it is drawn: two rooms for the heights, the curve's band, the
+        # lowest low's leader and the times' row.
+        assert "const BRIEF_TIDE_ROOM = 22 * BRIEF_LEVEL_K, BRIEF_TIDE_BAND = 68;" in SOURCE
+        assert "const BRIEF_TIDE_FOOT = BRIEF_TIME_GAP + BRIEF_TIME_CAP + 5;" in SOURCE
+        assert "Math.round(BRIEF_TIDE_ROOM + BRIEF_TIDE_BAND + BRIEF_TIDE_ROOM + BRIEF_TICK + BRIEF_TIDE_FOOT)" in SOURCE
+        h = round(2 * 22 * 15 / 12 + 68 + 4 + (7 + 10 + 5))
+        assert h == 149 and f".brief-tide{{display:block;width:100%;height:{h}px;" in SOURCE
+        assert "top = BRIEF_TIDE_ROOM, bot = BRIEF_TIDE_ROOM + BRIEF_TICK + BRIEF_TIDE_FOOT;" in chart
+        # Widths measured, never estimated.
+        assert "6.6" not in chart
+        assert "w: briefTextW(r.time, BRIEF_TIME_PX, 600)" in chart
+        assert "briefTextW(ft, BRIEF_LEVEL_PX, 600) + (m ? briefTextW(` ${m}`, BRIEF_LEVEL_PX, 400) : 0)" in chart
+        assert "measureText(text).width" in SOURCE and "getComputedStyle(document.body).fontFamily" in SOURCE
+        assert "document.fonts.ready.then(() => fitBriefTide())" in SOURCE
+        # The leader, one path from under the dot to the middle of its time.
+        assert ('<path class="tick${gone ? " gone" : ""}" d="M${x.toFixed(1)},${shadeBot - BRIEF_TICK}V${shadeBot}`\n'
+                '      + `H${cx.toFixed(1)}v${BRIEF_TICK}"/>`') in chart
+        assert "cx = timeX.get(r)" in chart
 
     def test_the_swell_is_a_headline_a_line_a_train_over_hung_offshore_lines(self):
         """Owner's choices, 2026-10-23: the range a headline with its 24 h
