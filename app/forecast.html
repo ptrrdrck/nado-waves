@@ -509,6 +509,11 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .off-leg{display:inline-block}
 .off-swell + .off-swell{margin-top:1px}
 .off-swell{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start}
+/* The title row with 46047's pills (owner's pick, 2026-11-29): a card's
+   title row on the box's rhythm, the 18 px pills centred on the title's
+   16.1 px line, so the title's ink and the first line sit where they did. */
+.offbox > .chead{margin:-1px 0 -2.5px;column-gap:10px}
+.offbox > .chead > .offbox-title{flex:none;margin:0}
 /* The buoys' station blocks the tray's width too, their words on the
    tray's own 11 px. */
 .tab-tray .buoy-info{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px;
@@ -8606,17 +8611,38 @@ function swellBrief(B) {
 // min later."), the Briefing's grey signal mark hung beside them (owner's
 // pick from the mock, same day). The Briefing's own sentence
 // (`briefSwellText`) and its record are unchanged. Wider, under the break
-// columns (`swellWide`). Shown only while one is on its way.
+// columns (`swellWide`).
+// SHOWN WHETHER OR NOT ONE IS ON ITS WAY (owner's pick, 2026-11-29: A of
+// four mocked): the title row carries 46047's pills as every card's does --
+// its age, a tap for its countdown, NDBC 46047 in its ring -- from the
+// Briefing's own build (`briefing.upstream_status`), so waiting, due and
+// overdue are the ring's and the pills' words. With none on its way, "No W
+// or NW swell rising.": the box times only those (BRIEFING §43), so never
+// "no swell". Past the build's three hours, which spectrum it last had. None
+// while 46232 is dark: the build reads no swell then, Tanner Bank's included.
 function offshoreBox(B) {
   const parts = briefingParts(B);
   const rows = parts ? parts.swell.filter((r) => r.kind === "off") : [];
-  if (!rows.length) return "";
-  return `<div class="offbox"><div class="offbox-title">${tabLetters("Offshore")}</div>`
-    + rows.map((r) => `<div class="off-swell">${briefSignal(r.from)}`
+  const s = (B && B.swell) || {};
+  const up = !s.dark && s.upstream ? s.upstream : null;
+  if (!rows.length && !up) return "";
+  const title = `<div class="offbox-title">${tabLetters("Offshore")}</div>`;
+  // Red past its measured worst, or past three hours by the reader's clock
+  // as the Buoys card's 46047 is (`contextBuoy`).
+  const old = up && up.observed_utc
+    && (up.stale || (ageHours(up.observed_utc) || 0) > (up.stale_hours || 3));
+  const head = up ? `<div class="chead">${title}${feedPills(feedName(up.station), up.observed_utc,
+    up.observed_utc ? up.next_expected : null, up.overdue_after, {forceOver: !!old || !up.observed_utc})}</div>` : title;
+  const none = !up ? "" : up.stale || !up.observed_utc
+    ? `No spectrum from ${feedName(up.station)}${up.observed_utc ? ` since ${briefWhen(up.observed_utc, B)}` : ""}.`
+    : `No ${briefNum("W")} or ${briefNum("NW")} swell rising.`;
+  return `<div class="offbox">${head}`
+    + (rows.length ? rows.map((r) => `<div class="off-swell">${briefSignal(r.from)}`
       + `<div class="off-words"><div class="off-head">${briefNum(r.point)} at ${briefNum(r.band)}`
       + `${r.trend ? `<span class="brief-sep">·</span>${r.trend}` : ""}</div>`
       + `<div class="off-due"><span class="off-leg">\u2192 ${r.buoy} around ${r.due}${r.legs ? "" : "."}</span>`
       + `${r.legs ? ` <span class="off-leg">\u2192 beach ${r.legs} min later.</span>` : ""}</div></div></div>`).join("")
+      : `<div class="off-none">${none}</div>`)
     + `</div>`;
 }
 // The Forecast tab's swell headline (owner's design and picks, 2026-11-27,

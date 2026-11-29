@@ -377,6 +377,26 @@ def test_a_dark_buoy_is_said_and_nothing_else():
     assert got == {"dark": True, "newest_utc": "2026-10-21T22:00:00Z"}
 
 
+def test_the_offshore_box_gets_tanner_banks_status_from_the_same_build():
+    """Owner's pick, 2026-11-29: the Offshore box shows 46047's newest
+    spectrum and its countdown even with no swell on its way, from the
+    buoys payload this build read, so its status and its lines agree."""
+    buoys = {"buoys": [{"station": "46086", "observed_utc": "2026-10-22T13:50:00Z"},
+                       {"station": "46047", "observed_utc": "2026-10-22T13:50:00Z", "stale": False,
+                        "stale_hours": 3.0, "next_expected": "2026-10-22T14:45:00Z",
+                        "overdue_after": "2026-10-22T15:45:00Z", "hs_m": 2.1}]}
+    assert bf.upstream_status(buoys) == {
+        "station": "46047", "observed_utc": "2026-10-22T13:50:00Z", "next_expected": "2026-10-22T14:45:00Z",
+        "overdue_after": "2026-10-22T15:45:00Z", "stale": False, "stale_hours": 3.0}
+    # No 46047 in the payload: nothing to show, never a guessed status.
+    assert bf.upstream_status(None) is None
+    assert bf.upstream_status({"buoys": [buoys["buoys"][0]]}) is None
+    now = {"observed_utc": "2026-10-22T14:00:00Z", "stale": False, "breaks": []}
+    stale = {"buoys": [{**buoys["buoys"][1], "stale": True}]}
+    got = bf.swell_story(now, stale, _at("2026-10-22T18:16:00Z"), Path("."))
+    assert got["coming"] == [] and got["upstream"]["stale"] is True
+
+
 def _band(due, hi=50):
     return {"band_s": [12.0, 14.0], "due_buoy_utc": due, "legs": [{"id": "coronado_north", "lo_min": 30, "hi_min": hi}]}
 

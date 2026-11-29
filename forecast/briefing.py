@@ -855,6 +855,24 @@ def upstream_story(data_dir: Path, buoys: dict | None, at: datetime, spectra=Non
     return out
 
 
+def upstream_status(buoys: dict | None) -> dict | None:
+    """46047's newest spectrum and when its next is due, from the buoys
+    payload this build read: the Swell card's Offshore box shows it beside
+    `coming`, so the box says which spectrum it read, and whether the next is
+    waiting, due or overdue, even with no swell on its way (owner's pick,
+    2026-11-29, docs/design/app_surface.md "The Offshore box"). From the same
+    build as `coming`, never the page's separately refetched buoys.json, so
+    the two cannot disagree. Not words: an update is decided by the words,
+    so a new stamp every 30 min is never one."""
+
+    b = next((b for b in (buoys or {}).get("buoys", []) if b.get("station") == UPSTREAM), None)
+    if b is None:
+        return None
+    return {"station": UPSTREAM, "observed_utc": b.get("observed_utc"),
+            "next_expected": b.get("next_expected"), "overdue_after": b.get("overdue_after"),
+            "stale": bool(b.get("stale")), "stale_hours": b.get("stale_hours")}
+
+
 def next_band(swell: dict, at: datetime) -> dict | None:
     """The band of a Tanner Bank swell the Briefing names at `at`: the
     first, by its due time, whose window at the breaks (due at 46232 plus
@@ -1137,7 +1155,8 @@ def swell_story(now: dict, buoys: dict | None, at: datetime, data_dir: Path,
                 series: dict | None = None, spectra=None) -> dict:
     """The breaking height at each break as the cards show it; the trains
     the page lists, pooled over the three breaks, each with its status; the
-    biggest breaking height's last day; and 46047's swells."""
+    biggest breaking height's last day; and 46047's swells, with its newest
+    spectrum and next due (`upstream_status`)."""
 
     newest = _utc(now.get("observed_utc"))
     if now.get("stale") or newest is None:
@@ -1164,7 +1183,8 @@ def swell_story(now: dict, buoys: dict | None, at: datetime, data_dir: Path,
             "breaks": [{"id": b["id"], "hs_m": b["hs_nearshore_m"]} for b in sites],
             "trains": trains, "spark": beach_spark(steps), "window_h": SPARK_H["beach"],
             "coming": [{"sector": c["sector"], "sector_deg": c["sector_deg"], **band, "trend": c["trend"]}
-                       for c, band in coming if band is not None]}
+                       for c, band in coming if band is not None],
+            "upstream": upstream_status(buoys)}
 
 
 # ------------------------------------------------------------------ tide
