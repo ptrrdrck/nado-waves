@@ -653,6 +653,15 @@ without the ring and no line. tide_wind_sun.md's last section, docs.html
 `#tide-day`. Open: the owner's look on an iPhone (WebKit); whether an
 earlier run's hour should draw a curve (none for now, as the Phase fold).
 
+### Group 14: a quote at the foot of the page -- sourced, awaiting the owner's picks (branch claude/dreamy-hawking-lna2n0)
+
+Owner's request and calls, 2026-11-30, in docs/design/quotes.md: forecast.html
+only, below the foot line with a rule above, verified quotes only, no tap for
+another. 82 candidates checked against scans of their sources
+(`docs/quotes/`), 74 found; the owner keeps or drops them on the private
+review page, which also mocks three styles. Open: the picks, the style, then
+the build.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,

@@ -1,0 +1,2566 @@
+[
+ {
+  "id": "masefield-sea-fever",
+  "author": "John Masefield",
+  "role": "poet",
+  "work": "“Sea-Fever”, Salt-Water Ballads",
+  "year": 1902,
+  "text": "I must down to the seas again, to the lonely sea and the sky,\nAnd all I ask is a tall ship and a star to steer her by",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": "The 1902 first edition has no “go”; later printings added it.",
+  "verified": true,
+  "chunks": [
+   "I must down to the seas again to",
+   "the lonely sea and the sky And all",
+   "I ask is a tall ship and a",
+   "star to steer her by"
+  ],
+  "scan": {
+   "id": "saltwaterpoemsba00maseiala",
+   "title": "Salt-water poems and ballads",
+   "year": 1916,
+   "leaf": 236
+  },
+  "check": {
+   "creator_match": [
+    "masefield"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "dickinson-exultation",
+  "author": "Emily Dickinson",
+  "role": "poet",
+  "work": "Poems, Second Series",
+  "year": 1891,
+  "text": "Exultation is the going\nOf an inland soul to sea,—\nPast the houses, past the headlands,\nInto deep eternity!",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "Exultation is the going Of an inland",
+   "soul to sea Past the houses past",
+   "the headlands Into deep eternity"
+  ],
+  "scan": {
+   "id": "selectedpoemsofe0000dick_s5q3",
+   "title": "Selected poems of Emily Dickinson",
+   "year": 1970,
+   "leaf": 174
+  },
+  "check": {
+   "creator_match": [
+    "dickinson"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "dickinson-started-early",
+  "author": "Emily Dickinson",
+  "role": "poet",
+  "work": "Poems, Second Series",
+  "year": 1891,
+  "text": "I started early, took my dog,\nAnd visited the sea;\nThe mermaids in the basement\nCame out to look at me.",
+  "theme": [
+   "beach"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "I started early took my dog And",
+   "visited the sea The mermaids in the",
+   "basement Came out to look at me"
+  ],
+  "scan": {
+   "id": "mysteryofbeautyp00dick",
+   "title": "The mystery of beauty : poems",
+   "year": 1976,
+   "leaf": 123
+  },
+  "check": {
+   "creator_match": [
+    "dickinson"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "whitman-beach-night",
+  "author": "Walt Whitman",
+  "role": "poet",
+  "work": "“On the Beach at Night Alone”, Leaves of Grass",
+  "year": 1856,
+  "text": "On the beach at night alone,\nAs the old mother sways her to and fro singing her husky song",
+  "theme": [
+   "beach"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "On the beach at night alone As",
+   "the old mother sways her to and",
+   "fro singing her husky song"
+  ],
+  "scan": {
+   "id": "bookofheavenlyde00whitrich",
+   "title": "The book of heavenly death",
+   "year": 1905,
+   "leaf": 152
+  },
+  "check": {
+   "creator_match": [
+    "whitman"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "whitman-you-sea",
+  "author": "Walt Whitman",
+  "role": "poet",
+  "work": "“Song of Myself”, Leaves of Grass",
+  "year": 1855,
+  "text": "You sea! I resign myself to you also—I guess what you mean",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "You sea I resign myself to you",
+   "also I guess what you mean"
+  ],
+  "scan": {
+   "id": "cu31924022222057",
+   "title": "Song of myself",
+   "year": 1904,
+   "leaf": 100
+  },
+  "check": {
+   "creator_match": [
+    "whitman"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "melville-meditation",
+  "author": "Herman Melville",
+  "role": "novelist",
+  "work": "Moby-Dick, ch. 1",
+  "year": 1851,
+  "text": "Yes, as every one knows, meditation and water are wedded for ever.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "Yes as every one knows meditation",
+   "and water are wedded for ever"
+  ],
+  "scan": {
+   "id": "mobydick0001herm",
+   "title": "Moby Dick",
+   "year": 1929,
+   "leaf": 342
+  },
+  "check": {
+   "creator_match": [
+    "melville"
+   ],
+   "title_match": [
+    "moby",
+    "whale"
+   ]
+  }
+ },
+ {
+  "id": "melville-pacific",
+  "author": "Herman Melville",
+  "role": "novelist",
+  "work": "Moby-Dick, ch. 111, “The Pacific”",
+  "year": 1851,
+  "text": "There is, one knows not what sweet mystery about this sea, whose gently awful stirrings seem to speak of some hidden soul beneath",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "There is one knows not what sweet mystery",
+   "about this sea whose gently awful stirrings seem",
+   "to speak of some hidden soul beneath"
+  ],
+  "scan": {
+   "id": "mobydickorwhale02melvuoft",
+   "title": "Moby-Dick; or, The whale",
+   "year": 1922,
+   "leaf": 386
+  },
+  "check": {
+   "creator_match": [
+    "melville"
+   ],
+   "title_match": [
+    "moby",
+    "whale"
+   ]
+  }
+ },
+ {
+  "id": "chopin-awakening",
+  "author": "Kate Chopin",
+  "role": "novelist",
+  "work": "The Awakening, ch. VI",
+  "year": 1899,
+  "text": "The voice of the sea speaks to the soul. The touch of the sea is sensuous, enfolding the body in its soft, close embrace.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The voice of the sea speaks to the",
+   "soul The touch of the sea is sensuous",
+   "enfolding the body in its soft close embrace"
+  ],
+  "scan": {
+   "id": "awakeningauthori0000chop",
+   "title": "The awakening : an authoritative text, contexts, criticism",
+   "year": 1976,
+   "leaf": 246
+  },
+  "check": {
+   "creator_match": [
+    "chopin"
+   ],
+   "title_match": [
+    "awakening"
+   ]
+  }
+ },
+ {
+  "id": "conrad-mirror",
+  "author": "Joseph Conrad",
+  "role": "novelist and sailor",
+  "work": "The Mirror of the Sea",
+  "year": 1906,
+  "text": "The sea has never been friendly to man. At most it has been the accomplice of human restlessness",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The sea has never been friendly to man At",
+   "most it has been the accomplice of human restlessness"
+  ],
+  "scan": {
+   "id": "mirrorofsea00conruoft",
+   "title": "The mirror of the sea",
+   "year": 1906,
+   "leaf": 348
+  },
+  "check": {
+   "creator_match": [
+    "conrad"
+   ],
+   "title_match": [
+    "mirror"
+   ]
+  }
+ },
+ {
+  "id": "byron-roll-on",
+  "author": "Lord Byron",
+  "role": "poet",
+  "work": "Childe Harold’s Pilgrimage, Canto IV",
+  "year": 1818,
+  "text": "Roll on, thou deep and dark blue Ocean—roll!\nTen thousand fleets sweep over thee in vain;",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "Roll on thou deep and dark blue Ocean roll",
+   "Ten thousand fleets sweep over thee in vain"
+  ],
+  "scan": {
+   "id": "thirtyillustrati01artu",
+   "title": "Thirty illustrations of Childe Harold : the original drawings produced expressly for the Art Union of London",
+   "year": 1855,
+   "leaf": 138
+  },
+  "check": {
+   "creator_match": [
+    "byron"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "longfellow-tide",
+  "author": "Henry Wadsworth Longfellow",
+  "role": "poet",
+  "work": "“The Tide Rises, the Tide Falls”, Ultima Thule",
+  "year": 1880,
+  "text": "The tide rises, the tide falls,\nThe twilight darkens, the curlew calls;\nAlong the sea-sands damp and brown\nThe traveller hastens toward the town,\nAnd the tide rises, the tide falls.",
+  "theme": [
+   "tide",
+   "beach"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The tide rises the tide falls The twilight",
+   "darkens the curlew calls Along the sea sands",
+   "damp and brown The traveller hastens toward the",
+   "town And the tide rises the tide falls"
+  ],
+  "scan": {
+   "id": "ultimathule00longgoog",
+   "title": "Ultima Thule",
+   "year": 1880,
+   "leaf": 73
+  },
+  "check": {
+   "creator_match": [
+    "longfellow"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "tennyson-break",
+  "author": "Alfred, Lord Tennyson",
+  "role": "poet",
+  "work": "“Break, Break, Break”",
+  "year": 1842,
+  "text": "Break, break, break,\nOn thy cold gray stones, O Sea!\nAnd I would that my tongue could utter\nThe thoughts that arise in me.",
+  "theme": [
+   "surf"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "Break break break On thy cold gray stones",
+   "O Sea And I would that my tongue",
+   "could utter The thoughts that arise in me"
+  ],
+  "scan": {
+   "id": "tennysongems00tenn",
+   "title": "Tennyson gems",
+   "year": 1889,
+   "leaf": 42
+  },
+  "check": {
+   "creator_match": [
+    "tennyson"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "thoreau-neutral-ground",
+  "author": "Henry David Thoreau",
+  "role": "writer and naturalist",
+  "work": "Cape Cod",
+  "year": 1865,
+  "text": "The sea-shore is a sort of neutral ground, a most advantageous point from which to contemplate this world.",
+  "theme": [
+   "beach"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The sea shore is a sort of",
+   "neutral ground a most advantageous point from",
+   "which to contemplate this world"
+  ],
+  "scan": {
+   "id": "capecod00watsgoog",
+   "title": "Cape Cod",
+   "year": "1896",
+   "leaf": 225
+  },
+  "check": {
+   "creator_match": [
+    "thoreau"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "swinburne-great-sweet-mother",
+  "author": "Algernon Charles Swinburne",
+  "role": "poet",
+  "work": "“The Triumph of Time”, Poems and Ballads",
+  "year": 1866,
+  "text": "I will go back to the great sweet mother,\nMother and lover of men, the sea.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "I will go back to the great sweet",
+   "mother Mother and lover of men the sea"
+  ],
+  "scan": {
+   "id": "anactoriaotherly00swiniala",
+   "title": "Anactoria, and other lyrical poems",
+   "year": 1906,
+   "leaf": 92
+  },
+  "check": {
+   "creator_match": [
+    "swinburne"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "verne-living-infinite",
+  "author": "Jules Verne",
+  "role": "novelist",
+  "work": "Twenty Thousand Leagues Under the Sea (Mercier Lewis translation)",
+  "year": 1872,
+  "text": "It is an immense desert, where man is never lonely, for he feels life stirring on all sides.",
+  "theme": [
+   "ocean",
+   "marine life"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "It is an immense desert where man is never",
+   "lonely for he feels life stirring on all sides"
+  ],
+  "scan": {
+   "id": "20000leaguesunde0000jule_i2m4",
+   "title": "20,000 Leagues Under the Sea",
+   "year": 1971,
+   "leaf": 326
+  },
+  "check": {
+   "creator_match": [
+    "verne"
+   ],
+   "title_match": [
+    "twenty thousand",
+    "leagues"
+   ]
+  }
+ },
+ {
+  "id": "twain-surf-bathing",
+  "author": "Mark Twain",
+  "role": "writer",
+  "work": "Roughing It, ch. LXXIII",
+  "year": 1872,
+  "text": "I got the board placed right, and at the right moment, too; but missed the connection myself.",
+  "theme": [
+   "surf"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "I got the board placed right and at the",
+   "right moment too but missed the connection myself"
+  ],
+  "scan": {
+   "id": "marktwaininhawai00mark",
+   "title": "Mark Twain in Hawaii : roughing it in the Sandwich Islands",
+   "year": 1990,
+   "leaf": 150
+  },
+  "check": {
+   "creator_match": [
+    "twain",
+    "clemens"
+   ],
+   "title_match": [
+    "roughing"
+   ]
+  }
+ },
+ {
+  "id": "twain-natives",
+  "author": "Mark Twain",
+  "role": "writer",
+  "work": "Roughing It, ch. LXXIII",
+  "year": 1872,
+  "text": "None but natives ever master the art of surf-bathing thoroughly.",
+  "theme": [
+   "surf"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "None but natives ever master the",
+   "art of surf bathing thoroughly"
+  ],
+  "scan": {
+   "id": "marktwaininhawai00mark",
+   "title": "Mark Twain in Hawaii : roughing it in the Sandwich Islands",
+   "year": 1990,
+   "leaf": 150
+  },
+  "check": {
+   "creator_match": [
+    "twain",
+    "clemens"
+   ],
+   "title_match": [
+    "roughing"
+   ]
+  }
+ },
+ {
+  "id": "london-brown-mercury",
+  "author": "Jack London",
+  "role": "novelist",
+  "work": "“A Royal Sport”, The Cruise of the Snark",
+  "year": 1911,
+  "text": "He is a Mercury—a brown Mercury. His heels are winged, and in them is the swiftness of the sea.",
+  "theme": [
+   "surf"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "He is a Mercury a brown Mercury",
+   "His heels are winged and in them",
+   "is the swiftness of the sea"
+  ],
+  "scan": {
+   "id": "cruisesnark00londgoog",
+   "title": "The cruise of the Snark",
+   "year": 1911,
+   "leaf": 369
+  },
+  "check": {
+   "creator_match": [
+    "london"
+   ],
+   "title_match": [
+    "snark"
+   ]
+  }
+ },
+ {
+  "id": "coleridge-water",
+  "author": "Samuel Taylor Coleridge",
+  "role": "poet",
+  "work": "The Rime of the Ancient Mariner",
+  "year": 1817,
+  "text": "Water, water, every where,\nNor any drop to drink.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": "1817 text; the 1798 Lyrical Ballads reads “Ne any drop”.",
+  "verified": true,
+  "chunks": [
+   "Water water every where Nor any drop to drink"
+  ],
+  "scan": {
+   "id": "cu31924015792629",
+   "title": "The rime of the ancient mariner",
+   "year": 1893,
+   "leaf": 70
+  },
+  "check": {
+   "creator_match": [
+    "coleridge"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "keats-on-the-sea",
+  "author": "John Keats",
+  "role": "poet",
+  "work": "“On the Sea”",
+  "year": 1817,
+  "text": "It keeps eternal whisperings around\nDesolate shores",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "It keeps eternal whisperings around Desolate shores"
+  ],
+  "scan": {
+   "id": "keatsdaybydayedb00keat",
+   "title": "Keats day by day; ed. by Constance M. Spender",
+   "year": 1910,
+   "leaf": 120
+  },
+  "check": {
+   "creator_match": [
+    "keats"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "arnold-dover-beach",
+  "author": "Matthew Arnold",
+  "role": "poet",
+  "work": "“Dover Beach”",
+  "year": 1867,
+  "text": "The sea is calm to-night.\nThe tide is full, the moon lies fair\nUpon the straits;",
+  "theme": [
+   "tide",
+   "beach"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The sea is calm to night The tide is",
+   "full the moon lies fair Upon the straits"
+  ],
+  "scan": {
+   "id": "scholargypsy0000arno",
+   "title": "The scholar gypsy",
+   "year": 1996,
+   "leaf": 70
+  },
+  "check": {
+   "creator_match": [
+    "arnold"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "stevenson-seaside",
+  "author": "Robert Louis Stevenson",
+  "role": "novelist and poet",
+  "work": "“At the Sea-Side”, A Child’s Garden of Verses",
+  "year": 1885,
+  "text": "When I was down beside the sea\nA wooden spade they gave to me\nTo dig the sandy shore.\nMy holes were empty like a cup,\nIn every hole the sea came up,\nTill it could come no more.",
+  "theme": [
+   "beach"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "When I was down beside the sea A",
+   "wooden spade they gave to me To dig",
+   "the sandy shore My holes were empty like",
+   "a cup In every hole the sea came",
+   "up Till it could come no more"
+  ],
+  "scan": {
+   "id": "robertlouissteve0000stev_q9c4",
+   "title": "Robert Louis Stevenson's A child's garden of verses",
+   "year": 1977,
+   "leaf": 34
+  },
+  "check": {
+   "creator_match": [
+    "stevenson"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "carroll-walrus-sun",
+  "author": "Lewis Carroll",
+  "role": "writer",
+  "work": "“The Walrus and the Carpenter”, Through the Looking-Glass",
+  "year": 1871,
+  "text": "The sun was shining on the sea,\nShining with all his might:\nHe did his very best to make\nThe billows smooth and bright—",
+  "theme": [
+   "ocean",
+   "marine life"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The sun was shining on the sea Shining",
+   "with all his might He did his very",
+   "best to make The billows smooth and bright"
+  ],
+  "scan": {
+   "id": "bwb_W8-BIR-092",
+   "title": "Adventures from the original Alice in Wonderland",
+   "year": 1951,
+   "leaf": 46
+  },
+  "check": {
+   "creator_match": [
+    "carroll",
+    "dodgson"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "carroll-time-has-come",
+  "author": "Lewis Carroll",
+  "role": "writer",
+  "work": "“The Walrus and the Carpenter”, Through the Looking-Glass",
+  "year": 1871,
+  "text": "“The time has come,” the Walrus said,\n“To talk of many things:\nOf shoes—and ships—and sealing-wax—\nOf cabbages—and kings—”",
+  "theme": [
+   "marine life"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The time has come the Walrus said To",
+   "talk of many things Of shoes and ships",
+   "and sealing wax Of cabbages and kings"
+  ],
+  "scan": {
+   "id": "bwb_O6-DJR-359",
+   "title": "Adventures from the original Alice in Wonderland and through the looking glass (Big treasure books)",
+   "year": 1951,
+   "leaf": 26
+  },
+  "check": {
+   "creator_match": [
+    "carroll",
+    "dodgson"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "lear-owl",
+  "author": "Edward Lear",
+  "role": "poet and painter",
+  "work": "“The Owl and the Pussy-cat”",
+  "year": 1871,
+  "text": "The Owl and the Pussy-cat went to sea\nIn a beautiful pea-green boat",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The Owl and the Pussy cat went to",
+   "sea In a beautiful pea green boat"
+  ],
+  "scan": {
+   "id": "owlspussycatsnon0000lear",
+   "title": "Owls and Pussycats : nonsense verse",
+   "year": 1993,
+   "leaf": 82
+  },
+  "check": {
+   "creator_match": [
+    "lear"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "emerson-seashore",
+  "author": "Ralph Waldo Emerson",
+  "role": "essayist and poet",
+  "work": "“Seashore”",
+  "year": 1867,
+  "text": "I heard or seemed to hear the chiding Sea\nSay, Pilgrim, why so late and slow to come?",
+  "theme": [
+   "beach"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "I heard or seemed to hear the chiding Sea",
+   "Say Pilgrim why so late and slow to come"
+  ],
+  "scan": {
+   "id": "poemsofralphwald742emer",
+   "title": "Poems of Ralph Waldo Emerson",
+   "year": 1925,
+   "leaf": 70
+  },
+  "check": {
+   "creator_match": [
+    "emerson"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "sandburg-young-sea",
+  "author": "Carl Sandburg",
+  "role": "poet",
+  "work": "“Young Sea”, Chicago Poems",
+  "year": 1916,
+  "text": "The sea is never still.\nIt pounds on the shore\nRestless as a young heart,\nHunting.",
+  "theme": [
+   "surf"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The sea is never still It pounds on",
+   "the shore Restless as a young heart Hunting"
+  ],
+  "scan": {
+   "id": "chicagopoems00sandrich",
+   "title": "Chicago poems",
+   "year": 1916,
+   "leaf": 210
+  },
+  "check": {
+   "creator_match": [
+    "sandburg"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "hughes-sea-calm",
+  "author": "Langston Hughes",
+  "role": "poet",
+  "work": "“Sea Calm”, The Weary Blues",
+  "year": 1926,
+  "text": "How still,\nHow strangely still\nThe water is today.\nIt is not good\nFor water\nTo be so still that way.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "How still How strangely still The water",
+   "is today It is not good For",
+   "water To be so still that way"
+  ],
+  "scan": {
+   "id": "selectedpoems0000hugh_u0t6",
+   "title": "Selected poems",
+   "year": 1959,
+   "leaf": 328
+  },
+  "check": {
+   "creator_match": [
+    "hughes"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "gibran-sand-foam",
+  "author": "Kahlil Gibran",
+  "role": "poet and painter",
+  "work": "Sand and Foam",
+  "year": 1926,
+  "text": "I am forever walking upon these shores,\nBetwixt the sand and the foam.\nThe high tide will erase my foot-prints,\nAnd the wind will blow away the foam.\nBut the sea and the shore will remain\nForever.",
+  "theme": [
+   "beach",
+   "tide"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "I am forever walking upon these shores Betwixt",
+   "the sand and the foam The high tide",
+   "will erase my foot prints And the wind",
+   "will blow away the foam But the sea",
+   "and the shore will remain Forever"
+  ],
+  "scan": {
+   "id": "sandfoambookofap00gibr",
+   "title": "Sand and foam; a book of aphorisms",
+   "year": 1926,
+   "leaf": 122
+  },
+  "check": {
+   "creator_match": [
+    "gibran"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "tagore-seashore",
+  "author": "Rabindranath Tagore",
+  "role": "poet",
+  "work": "Gitanjali, 60",
+  "year": 1912,
+  "text": "On the seashore of endless worlds children meet.",
+  "theme": [
+   "beach"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "On the seashore of endless worlds children meet"
+  ],
+  "scan": {
+   "id": "gitanjalisongoff00tago_0",
+   "title": "Gitanjali (song offerings)",
+   "year": 1912,
+   "leaf": 94
+  },
+  "check": {
+   "creator_match": [
+    "tagore"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "shakespeare-tide",
+  "author": "William Shakespeare",
+  "role": "playwright",
+  "work": "Julius Caesar, IV.iii",
+  "year": 1623,
+  "text": "There is a tide in the affairs of men,\nWhich, taken at the flood, leads on to fortune;",
+  "theme": [
+   "tide"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "There is a tide in the affairs of men"
+  ],
+  "scan": {
+   "id": "tragedyofjulcaes00shakrich",
+   "title": "The Tragedy of Julius Caesar (Yale Shakespeare), IV.iii.216",
+   "year": 1919,
+   "leaf": null,
+   "url": "https://archive.org/details/tragedyofjulcaes00shakrich"
+  },
+  "check": {
+   "creator_match": [
+    "shakespeare"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "shakespeare-sea-change",
+  "author": "William Shakespeare",
+  "role": "playwright",
+  "work": "The Tempest, I.ii",
+  "year": 1623,
+  "text": "Nothing of him that doth fade\nBut doth suffer a sea-change\nInto something rich and strange.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "Nothing of him that doth fade But doth suffer",
+   "a sea change Into something rich and strange"
+  ],
+  "scan": {
+   "id": "cihm_98063",
+   "title": "Shakespeare's comedy of The tempest [microform]",
+   "year": 1919,
+   "leaf": 294
+  },
+  "check": {
+   "creator_match": [
+    "shakespeare"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "ecclesiastes-rivers",
+  "author": "Ecclesiastes 1:7",
+  "role": "King James Bible",
+  "work": "King James Bible",
+  "year": 1611,
+  "text": "All the rivers run into the sea; yet the sea is not full;",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": "Scan check is weak for scripture; the KJV text is not in doubt.",
+  "verified": true,
+  "chunks": [
+   "All the rivers run into the sea"
+  ],
+  "scan": {
+   "id": "wikisource-kjv-eccl",
+   "title": "Wikisource: Bible (King James), Ecclesiastes 1:7",
+   "year": 1611,
+   "leaf": null,
+   "url": "https://en.wikisource.org/wiki/Bible_(King_James)/Ecclesiastes"
+  },
+  "check": {
+   "creator_match": [
+    "bible"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "psalm-107",
+  "author": "Psalm 107:23–24",
+  "role": "King James Bible",
+  "work": "King James Bible",
+  "year": 1611,
+  "text": "They that go down to the sea in ships, that do business in great waters;\nThese see the works of the LORD, and his wonders in the deep.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "They that go down to the sea in ships"
+  ],
+  "scan": {
+   "id": "wikisource-kjv-ps",
+   "title": "Wikisource: Bible (King James), Psalm 107:23–24",
+   "year": 1611,
+   "leaf": null,
+   "url": "https://en.wikisource.org/wiki/Bible_(King_James)/Psalms"
+  },
+  "check": {
+   "creator_match": [
+    "bible"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "seneca-harbour",
+  "author": "Seneca",
+  "role": "Stoic philosopher",
+  "work": "Moral Letters to Lucilius, LXXI (Gummere translation)",
+  "year": 1920,
+  "text": "When a man does not know what harbour he is making for, no wind is the right wind.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "When a man does not know what harbour he is making for"
+  ],
+  "scan": {
+   "id": "adlucilium02sene",
+   "title": "Ad Lucilium epistulae morales, vol. II (Loeb, Gummere)",
+   "year": 1920,
+   "leaf": null
+  },
+  "check": {
+   "creator_match": [
+    "seneca"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "newton-seashore",
+  "author": "Isaac Newton",
+  "role": "physicist",
+  "work": "as recorded in Brewster’s Memoirs of Sir Isaac Newton, vol. II",
+  "year": 1855,
+  "text": "I seem to have been only like a boy playing on the sea-shore, and diverting myself in now and then finding a smoother pebble or a prettier shell than ordinary, whilst the great ocean of truth lay all undiscovered before me.",
+  "theme": [
+   "beach",
+   "science"
+  ],
+  "rights": "public domain",
+  "note": "Reported speech: Newton never wrote it; Spence recorded it after his death.",
+  "verified": true,
+  "chunks": [
+   "I seem to have been only like a boy",
+   "playing on the sea shore and diverting myself in",
+   "now and then finding a smoother pebble or a",
+   "prettier shell than ordinary whilst the great ocean of",
+   "truth lay all undiscovered before me"
+  ],
+  "scan": {
+   "id": "memoirslifewrit02brewgoog",
+   "title": "Memoirs of the Life, Writings, and Discoveries of Sir Isaac Newton, vol. II",
+   "year": 1855,
+   "leaf": null
+  },
+  "check": {
+   "creator_match": [
+    "spence",
+    "newton",
+    "brewster"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "blake-grain-of-sand",
+  "author": "William Blake",
+  "role": "poet and painter",
+  "work": "“Auguries of Innocence”",
+  "year": 1863,
+  "text": "To see a World in a Grain of Sand\nAnd a Heaven in a Wild Flower,\nHold Infinity in the palm of your hand\nAnd Eternity in an hour.",
+  "theme": [
+   "beach"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "To see a World in a Grain of",
+   "Sand And a Heaven in a Wild Flower",
+   "Hold Infinity in the palm of your hand",
+   "And Eternity in an hour"
+  ],
+  "scan": {
+   "id": "grainofsanda0000will",
+   "title": "Grain of Sand, a",
+   "year": 1967,
+   "leaf": 106
+  },
+  "check": {
+   "creator_match": [
+    "blake"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "beston-three-sounds",
+  "author": "Henry Beston",
+  "role": "naturalist",
+  "work": "The Outermost House",
+  "year": 1928,
+  "text": "The three great elemental sounds in nature are the sound of rain, the sound of wind in a primeval wood, and the sound of outer ocean on a beach.",
+  "theme": [
+   "beach",
+   "surf"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The three great elemental sounds in nature are",
+   "the sound of rain the sound of wind",
+   "in a primeval wood and the sound of",
+   "outer ocean on a beach"
+  ],
+  "scan": {
+   "id": "bestonoutermost2",
+   "title": "The outermost house; a year of life on the great beach of Cape Cod",
+   "year": 1928,
+   "leaf": 312
+  },
+  "check": {
+   "creator_match": [
+    "beston"
+   ],
+   "title_match": [
+    "outermost"
+   ]
+  }
+ },
+ {
+  "id": "cook-king-surfing",
+  "author": "James King",
+  "role": "officer on Cook’s third voyage",
+  "work": "A Voyage to the Pacific Ocean, vol. III",
+  "year": 1784,
+  "text": "the boldness and address, with which we saw them perform these difficult and dangerous manoeuvres, was altogether astonishing, and is scarcely to be credited.",
+  "theme": [
+   "surf"
+  ],
+  "rights": "public domain",
+  "note": "The first European account of surfing, at Kealakekua Bay, 1779. The end of the sentence was checked in a second Cook edition.",
+  "verified": true,
+  "chunks": [
+   "the boldness and address with which we saw",
+   "them perform these difficult and dangerous manoeuvres was",
+   "altogether astonishing and is scarcely to be credited"
+  ],
+  "scan": {
+   "id": "cihm_17700",
+   "title": "The Three Voyages of Captain James Cook",
+   "year": 1821,
+   "leaf": null
+  },
+  "check": {
+   "creator_match": [
+    "cook",
+    "king"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "andersen-mermaid",
+  "author": "Hans Christian Andersen",
+  "role": "writer",
+  "work": "“The Little Mermaid” (H. P. Paull translation)",
+  "year": 1872,
+  "text": "Far out in the ocean, where the water is as blue as the prettiest cornflower, and as clear as crystal, it is very, very deep",
+  "theme": [
+   "ocean",
+   "marine life"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "Far out in the ocean where the water is",
+   "as blue as the prettiest cornflower and as clear",
+   "as crystal it is very very deep"
+  ],
+  "scan": {
+   "id": "littlemermaidot00ande",
+   "title": "The little mermaid and other tales",
+   "year": 2005,
+   "leaf": 294
+  },
+  "check": {
+   "creator_match": [
+    "andersen"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "woolf-lighthouse",
+  "author": "Virginia Woolf",
+  "role": "novelist",
+  "work": "To the Lighthouse",
+  "year": 1927,
+  "text": "the monotonous fall of the waves on the beach",
+  "theme": [
+   "surf",
+   "beach"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "the monotonous fall of the waves on the beach"
+  ],
+  "scan": {
+   "id": "bwb_O8-AMD-079",
+   "title": "To the lighthouse",
+   "year": 1927,
+   "leaf": 230
+  },
+  "check": {
+   "creator_match": [
+    "woolf"
+   ],
+   "title_match": [
+    "lighthouse"
+   ]
+  }
+ },
+ {
+  "id": "dinesen-salt-water",
+  "author": "Isak Dinesen",
+  "role": "writer",
+  "work": "“The Deluge at Norderney”, Seven Gothic Tales",
+  "year": 1934,
+  "text": "I know of a cure for everything: salt water.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": "Spoken by a character: “Why, yes,” he said, “I know of a cure for everything: salt water.”",
+  "verified": true,
+  "chunks": [
+   "I know of a cure for everything salt water"
+  ],
+  "scan": {
+   "id": "sevengothictales0000isak_e8o8",
+   "title": "Seven Gothic tales",
+   "year": 1934,
+   "leaf": 458
+  },
+  "check": {
+   "creator_match": [
+    "dinesen",
+    "blixen"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "dinesen-salt-water-b",
+  "author": "Isak Dinesen",
+  "role": "writer",
+  "work": "“The Deluge at Norderney”, Seven Gothic Tales",
+  "year": 1934,
+  "text": "The cure for anything is salt water",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": false,
+  "chunks": [
+   "The cure for anything is salt water"
+  ],
+  "scan": null,
+  "reason": "The popular wording, “sweat, tears, or the sea”. It is not in her books: her actual line is kept above.",
+  "check": {
+   "creator_match": [
+    "dinesen",
+    "blixen"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "carson-edge",
+  "author": "Rachel Carson",
+  "role": "marine biologist",
+  "work": "The Edge of the Sea",
+  "year": 1955,
+  "text": "The edge of the sea is a strange and beautiful place.",
+  "theme": [
+   "beach",
+   "science"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The edge of the sea is",
+   "a strange and beautiful place"
+  ],
+  "scan": {
+   "id": "edgeofseasignetn0000rach",
+   "title": "The Edge of the Sea (Signet Non Fiction)",
+   "year": 1955,
+   "leaf": 246
+  },
+  "check": {
+   "creator_match": [
+    "carson"
+   ],
+   "title_match": [
+    "edge of the sea"
+   ]
+  }
+ },
+ {
+  "id": "carson-return",
+  "author": "Rachel Carson",
+  "role": "marine biologist",
+  "work": "The Sea Around Us",
+  "year": 1951,
+  "text": "For all at last return to the sea—to Oceanus, the ocean river, like the ever-flowing stream of time, the beginning and the end.",
+  "theme": [
+   "ocean",
+   "science"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "For all at last return to the sea to",
+   "Oceanus the ocean river like the ever flowing stream",
+   "of time the beginning and the end"
+  ],
+  "scan": {
+   "id": "bwb_P8-AIQ-120",
+   "title": "The Sea Around Us",
+   "year": 1958,
+   "leaf": 170
+  },
+  "check": {
+   "creator_match": [
+    "carson"
+   ],
+   "title_match": [
+    "sea around us"
+   ]
+  }
+ },
+ {
+  "id": "carson-curving-beach",
+  "author": "Rachel Carson",
+  "role": "marine biologist",
+  "work": "Lost Woods: The Discovered Writing of Rachel Carson",
+  "year": 1998,
+  "text": "in every curving beach, in every grain of sand, there is a story of the earth",
+  "theme": [
+   "beach",
+   "science"
+  ],
+  "rights": "excerpt",
+  "note": "Unpublished in her lifetime.",
+  "verified": true,
+  "chunks": [
+   "in every curving beach in every grain of",
+   "sand there is a story of the earth"
+  ],
+  "scan": {
+   "id": "lostwoodsdiscove00cars",
+   "title": "Lost woods : the discovered writing of Rachel Carson",
+   "year": 1999,
+   "leaf": 394
+  },
+  "check": {
+   "creator_match": [
+    "carson"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "cousteau-silent-world",
+  "author": "Jacques-Yves Cousteau",
+  "role": "oceanographer",
+  "work": "The Silent World",
+  "year": 1953,
+  "text": "From birth, man carries the weight of gravity on his shoulders. He is bolted to earth. But man has only to sink beneath the surface and he is free.",
+  "theme": [
+   "ocean",
+   "science"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": false,
+  "chunks": [
+   "From birth man carries the weight of gravity",
+   "on his shoulders He is bolted to earth",
+   "But man has only to sink beneath the",
+   "surface and he is free"
+  ],
+  "scan": null,
+  "reason": "Not found in scans of The Silent World; found only in self-help books.",
+  "check": {
+   "creator_match": [
+    "cousteau"
+   ],
+   "title_match": [
+    "silent world"
+   ]
+  }
+ },
+ {
+  "id": "cousteau-spell",
+  "author": "Jacques-Yves Cousteau",
+  "role": "oceanographer",
+  "work": "Life and Death in a Coral Sea (with Philippe Diolé)",
+  "year": 1971,
+  "text": "The sea, once it casts its spell, holds one in its net of wonder forever.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": "Usually quoted with no source; it is in his own book.",
+  "verified": true,
+  "chunks": [
+   "The sea once it casts its spell holds",
+   "one in its net of wonder forever"
+  ],
+  "scan": {
+   "id": "lifedeathincoral00cous",
+   "title": "Life and death in a coral sea",
+   "year": null,
+   "leaf": 316
+  },
+  "check": {
+   "creator_match": [
+    "cousteau"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "cousteau-same-boat",
+  "author": "Jacques-Yves Cousteau",
+  "role": "oceanographer",
+  "work": "National Geographic, 1981",
+  "year": 1981,
+  "text": "The sea, the great unifier, is man's only hope. Now, as never before, the old phrase has a literal meaning: we are all in the same boat.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": false,
+  "chunks": [
+   "The sea the great unifier is man's only hope",
+   "Now as never before the old phrase has a",
+   "literal meaning we are all in the same boat"
+  ],
+  "scan": null,
+  "reason": "Found only in quote collections; the 1981 National Geographic article it is credited to was not checked.",
+  "check": {
+   "creator_match": [
+    "cousteau",
+    "national geographic"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "earle-no-blue",
+  "author": "Sylvia Earle",
+  "role": "oceanographer",
+  "work": "The World Is Blue",
+  "year": 2009,
+  "text": "No water, no life. No blue, no green.",
+  "theme": [
+   "ocean",
+   "science"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "No water no life No blue no green"
+  ],
+  "scan": {
+   "id": "worldisbluehowou0000earl",
+   "title": "The world is blue : how our fate and the ocean's are one",
+   "year": 2009,
+   "leaf": 314
+  },
+  "check": {
+   "creator_match": [
+    "earle"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "kabat-zinn-surf",
+  "author": "Jon Kabat-Zinn",
+  "role": "writer and teacher",
+  "work": "Wherever You Go, There You Are",
+  "year": 1994,
+  "text": "You can't stop the waves, but you can learn to surf.",
+  "theme": [
+   "surf"
+  ],
+  "rights": "excerpt",
+  "note": "Very often credited to others, or to “Swami Satchidananda”.",
+  "verified": true,
+  "chunks": [
+   "You can't stop the waves but",
+   "you can learn to surf"
+  ],
+  "scan": {
+   "id": "whereveryougothe0000kaba_d4w1",
+   "title": "Wherever you go, there you are : mindfulness meditation in everyday life",
+   "year": 1994,
+   "leaf": 318
+  },
+  "check": {
+   "creator_match": [
+    "kabat"
+   ],
+   "title_match": [
+    "wherever you go"
+   ]
+  }
+ },
+ {
+  "id": "jfk-tied-to-ocean",
+  "author": "John F. Kennedy",
+  "role": "president",
+  "work": "remarks at the America’s Cup dinner, Newport, 14 Sept 1962",
+  "year": 1962,
+  "text": "We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch it, we are going back from whence we came.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": false,
+  "chunks": [
+   "We are tied to the ocean And when",
+   "we go back to the sea whether it",
+   "is to sail or to watch it we",
+   "are going back from whence we came"
+  ],
+  "scan": {
+   "id": "viewatcolumbiapo00robi",
+   "title": "The view at Columbia Point : a self-guiding tour",
+   "year": 1990,
+   "leaf": 24
+  },
+  "reason": "The remarks are real (America’s Cup dinner, Newport, 14 Sept 1962), but the JFK Library and the Public Papers refused this session, and the scans that matched are compilations. It can come back once someone reads the JFK Library transcript.",
+  "check": {
+   "creator_match": [
+    "kennedy",
+    "united states",
+    "president"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "eiseley-magic",
+  "author": "Loren Eiseley",
+  "role": "anthropologist",
+  "work": "The Immense Journey",
+  "year": 1957,
+  "text": "If there is magic on this planet, it is contained in water.",
+  "theme": [
+   "ocean",
+   "science"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "If there is magic on this",
+   "planet it is contained in water"
+  ],
+  "scan": {
+   "id": "immensejourney0000eise",
+   "title": "The immense journey. --",
+   "year": 1957,
+   "leaf": 234
+  },
+  "check": {
+   "creator_match": [
+    "eiseley"
+   ],
+   "title_match": [
+    "immense journey"
+   ]
+  }
+ },
+ {
+  "id": "lindbergh-anxious",
+  "author": "Anne Morrow Lindbergh",
+  "role": "writer and aviator",
+  "work": "Gift from the Sea",
+  "year": 1955,
+  "text": "The sea does not reward those who are too anxious, too greedy, or too impatient.",
+  "theme": [
+   "beach"
+  ],
+  "rights": "excerpt",
+  "note": "Anthologies credit it to Helen Keller.",
+  "verified": true,
+  "chunks": [
+   "The sea does not reward those who are",
+   "too anxious too greedy or too impatient"
+  ],
+  "scan": {
+   "id": "bwb_Y0-BZG-493",
+   "title": "gift from the sea",
+   "year": 1955,
+   "leaf": 134
+  },
+  "check": {
+   "creator_match": [
+    "lindbergh",
+    "anne"
+   ],
+   "title_match": [
+    "gift from the sea"
+   ]
+  }
+ },
+ {
+  "id": "lindbergh-patience",
+  "author": "Anne Morrow Lindbergh",
+  "role": "writer and aviator",
+  "work": "Gift from the Sea",
+  "year": 1955,
+  "text": "Patience, patience, patience, is what the sea teaches.",
+  "theme": [
+   "beach"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "Patience patience patience is what the sea teaches"
+  ],
+  "scan": {
+   "id": "giftfromseabyann0000unse",
+   "title": "Gift from the Sea by Anne Morrow Lindbergh",
+   "year": 1955,
+   "leaf": 134
+  },
+  "check": {
+   "creator_match": [
+    "lindbergh",
+    "anne"
+   ],
+   "title_match": [
+    "gift from the sea"
+   ]
+  }
+ },
+ {
+  "id": "lindbergh-shells",
+  "author": "Anne Morrow Lindbergh",
+  "role": "writer and aviator",
+  "work": "Gift from the Sea",
+  "year": 1955,
+  "text": "One cannot collect all the beautiful shells on the beach. One can collect only a few, and they are more beautiful if they are few.",
+  "theme": [
+   "beach"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "One cannot collect all the beautiful shells on the",
+   "beach One can collect only a few and they",
+   "are more beautiful if they are few"
+  ],
+  "scan": {
+   "id": "selectionsfromgi00lind",
+   "title": "Selections from Gift from the sea",
+   "year": null,
+   "leaf": 74
+  },
+  "check": {
+   "creator_match": [
+    "lindbergh",
+    "anne"
+   ],
+   "title_match": [
+    "gift from the sea"
+   ]
+  }
+ },
+ {
+  "id": "cummings-maggie",
+  "author": "E. E. Cummings",
+  "role": "poet",
+  "work": "“maggie and milly and molly and may”",
+  "year": 1956,
+  "text": "For whatever we lose (like a you or a me)\nit's always ourselves we find in the sea",
+  "theme": [
+   "beach"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "For whatever we lose like a you or a",
+   "me it's always ourselves we find in the sea"
+  ],
+  "scan": {
+   "id": "95poems00cumm",
+   "title": "95 poems",
+   "year": 1958,
+   "leaf": 120
+  },
+  "check": {
+   "creator_match": [
+    "cummings"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "eliot-river-within",
+  "author": "T. S. Eliot",
+  "role": "poet",
+  "work": "“The Dry Salvages”, Four Quartets",
+  "year": 1941,
+  "text": "The river is within us, the sea is all about us;",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The river is within us the",
+   "sea is all about us"
+  ],
+  "scan": {
+   "id": "fourquartets00eliorich",
+   "title": "Four quartets",
+   "year": 1943,
+   "leaf": 60
+  },
+  "check": {
+   "creator_match": [
+    "eliot"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "hemingway-la-mar",
+  "author": "Ernest Hemingway",
+  "role": "novelist",
+  "work": "The Old Man and the Sea",
+  "year": 1952,
+  "text": "He always thought of the sea as la mar which is what people call her in Spanish when they love her.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "He always thought of the sea as",
+   "la mar which is what people call",
+   "her in Spanish when they love her"
+  ],
+  "scan": {
+   "id": "bwb_O8-BOU-944",
+   "title": "the old man and the sea",
+   "year": 1952,
+   "leaf": 154
+  },
+  "check": {
+   "creator_match": [
+    "hemingway"
+   ],
+   "title_match": [
+    "old man and the sea"
+   ]
+  }
+ },
+ {
+  "id": "steinbeck-tide-pool",
+  "author": "John Steinbeck and Ed Ricketts",
+  "role": "novelist; marine biologist",
+  "work": "Sea of Cortez",
+  "year": 1941,
+  "text": "It is advisable to look from the tide pool to the stars and then back to the tide pool again.",
+  "theme": [
+   "marine life",
+   "tide",
+   "science"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "It is advisable to look from the",
+   "tide pool to the stars and then",
+   "back to the tide pool again"
+  ],
+  "scan": {
+   "id": "logfromseaofcort0000john",
+   "title": "the log from the sea of cortez",
+   "year": 1951,
+   "leaf": 366
+  },
+  "check": {
+   "creator_match": [
+    "steinbeck",
+    "ricketts"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "frost-neither-out-far",
+  "author": "Robert Frost",
+  "role": "poet",
+  "work": "“Neither Out Far Nor In Deep”, A Further Range",
+  "year": 1936,
+  "text": "The people along the sand\nAll turn and look one way.\nThey turn their back on the land.\nThey look at the sea all day.",
+  "theme": [
+   "beach"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The people along the sand All turn and look",
+   "one way They turn their back on the land",
+   "They look at the sea all day"
+  ],
+  "scan": {
+   "id": "furtherrange0000fros",
+   "title": "A further range",
+   "year": 1936,
+   "leaf": 114
+  },
+  "check": {
+   "creator_match": [
+    "frost"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "woolf-waves",
+  "author": "Virginia Woolf",
+  "role": "novelist",
+  "work": "The Waves",
+  "year": 1931,
+  "text": "The sun had not yet risen. The sea was indistinguishable from the sky, except that the sea was slightly creased as if a cloth had wrinkles in it.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The sun had not yet risen The",
+   "sea was indistinguishable from the sky except",
+   "that the sea was slightly creased as",
+   "if a cloth had wrinkles in it"
+  ],
+  "scan": {
+   "id": "wavesbyvirginiaw00001882",
+   "title": "The Waves (first UK edition)",
+   "year": 1931,
+   "leaf": null
+  },
+  "check": {
+   "creator_match": [
+    "woolf"
+   ],
+   "title_match": [
+    "waves"
+   ]
+  }
+ },
+ {
+  "id": "stevens-genius",
+  "author": "Wallace Stevens",
+  "role": "poet",
+  "work": "“The Idea of Order at Key West”",
+  "year": 1935,
+  "text": "She sang beyond the genius of the sea.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "She sang beyond the genius of the sea"
+  ],
+  "scan": {
+   "id": "ideasoforder0000wall_1sted",
+   "title": "Ideas of order",
+   "year": 1936,
+   "leaf": 86
+  },
+  "check": {
+   "creator_match": [
+    "stevens"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "bishop-fishhouses",
+  "author": "Elizabeth Bishop",
+  "role": "poet",
+  "work": "“At the Fishhouses”",
+  "year": 1955,
+  "text": "It is like what we imagine knowledge to be:\ndark, salt, clear, moving, utterly free",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "It is like what we imagine knowledge to",
+   "be dark salt clear moving utterly free"
+  ],
+  "scan": {
+   "id": "poemsnorthsouthc0000bish",
+   "title": "Poems : North & South ; A cold spring",
+   "year": 1955,
+   "leaf": 112
+  },
+  "check": {
+   "creator_match": [
+    "bishop"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "walcott-sea-is-history",
+  "author": "Derek Walcott",
+  "role": "poet, Nobel laureate",
+  "work": "“The Sea Is History”",
+  "year": 1979,
+  "text": "Sirs,\nin that grey vault. The sea. The sea\nhas locked them up. The sea is History.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "Sirs in that grey vault The sea The sea",
+   "has locked them up The sea is History"
+  ],
+  "scan": {
+   "id": "collectedpoems190000walc",
+   "title": "Collected poems, 1948-1984",
+   "year": 1988,
+   "leaf": 534
+  },
+  "check": {
+   "creator_match": [
+    "walcott"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "seuss-fish",
+  "author": "Dr. Seuss",
+  "role": "writer, of La Jolla",
+  "work": "One Fish Two Fish Red Fish Blue Fish",
+  "year": 1960,
+  "text": "One fish two fish red fish blue fish",
+  "theme": [
+   "marine life"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "One fish two fish red fish blue fish"
+  ],
+  "scan": {
+   "id": "onefishtwofishre00seus",
+   "title": "One fish, two fish, red fish, blue fish",
+   "year": 1988,
+   "leaf": 76
+  },
+  "check": {
+   "creator_match": [
+    "seuss",
+    "geisel"
+   ],
+   "title_match": [
+    "one fish"
+   ]
+  }
+ },
+ {
+  "id": "seal-easy-day",
+  "author": "Navy SEAL training",
+  "role": "BUD/S, at NAB Coronado beside Gator Beach",
+  "work": "the instructors’ saying, as recorded in U.S. Special Forces",
+  "year": 1999,
+  "text": "The only easy day was yesterday.",
+  "theme": [
+   "lifeguarding"
+  ],
+  "rights": "excerpt",
+  "note": "A saying, not one person’s words.",
+  "verified": true,
+  "chunks": [
+   "The only easy day was yesterday"
+  ],
+  "scan": {
+   "id": "usspecialforcesm00flan",
+   "title": "U.S. special forces : Airborne Rangers, Delta & U.S. Navy SEALs",
+   "year": 1999,
+   "leaf": 392
+  },
+  "check": {
+   "creator_match": [
+    "navy",
+    "naval"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "uslss-go-out",
+  "author": "U.S. Life-Saving Service",
+  "role": "the surfmen’s unofficial motto",
+  "work": "as recorded in The Story of the U.S. Coast Guard",
+  "year": 1961,
+  "text": "You have to go out, but you don't have to come back.",
+  "theme": [
+   "lifeguarding"
+  ],
+  "rights": "public domain",
+  "note": "A saying, not one person’s words; later the Coast Guard’s unofficial motto.",
+  "verified": true,
+  "chunks": [
+   "You have to go out but",
+   "you don't have to come back"
+  ],
+  "scan": {
+   "id": "storyofuscoastgu00rach",
+   "title": "The story of the U.S. Coast Guard",
+   "year": 1961,
+   "leaf": 196
+  },
+  "check": {
+   "creator_match": [
+    "coast guard",
+    "life saving",
+    "life-saving"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "edwards-best-surfer",
+  "author": "Phil Edwards",
+  "role": "surfer",
+  "work": "attributed",
+  "year": 1970,
+  "text": "The best surfer out there is the one having the most fun.",
+  "theme": [
+   "surf"
+  ],
+  "rights": "excerpt",
+  "note": "Also credited to Duke Kahanamoku.",
+  "verified": false,
+  "chunks": [
+   "The best surfer out there is",
+   "the one having the most fun"
+  ],
+  "scan": null,
+  "reason": "Found only in self-help and children’s books, credited to Phil Edwards or to no one; no original source.",
+  "check": {
+   "creator_match": [
+    "edwards",
+    "kahanamoku"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "kahanamoku-nothing",
+  "author": "Duke Kahanamoku",
+  "role": "surfer, swimmer, lifeguard",
+  "work": "attributed",
+  "year": 1960,
+  "text": "Out of the water, I am nothing.",
+  "theme": [
+   "surf",
+   "lifeguarding"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": false,
+  "chunks": [
+   "Out of the water I am nothing"
+  ],
+  "scan": null,
+  "reason": "Found only in surf books and a novel, none saying where or when he said it.",
+  "check": {
+   "creator_match": [
+    "kahanamoku"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "clarke-planet-ocean",
+  "author": "Arthur C. Clarke",
+  "role": "writer",
+  "work": "attributed",
+  "year": 1990,
+  "text": "How inappropriate to call this planet Earth when it is quite clearly Ocean.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": false,
+  "chunks": [
+   "How inappropriate to call this planet Earth",
+   "when it is quite clearly Ocean"
+  ],
+  "scan": null,
+  "reason": "Not in any scanned book of his; quote collections have it only second-hand.",
+  "check": {
+   "creator_match": [
+    "clarke"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "melville-subtleness",
+  "author": "Herman Melville",
+  "role": "novelist",
+  "work": "Moby-Dick, ch. 58, “Brit”",
+  "year": 1851,
+  "text": "Consider the subtleness of the sea; how its most dreaded creatures glide under water, unapparent for the most part, and treacherously hidden beneath the loveliest tints of azure.",
+  "theme": [
+   "marine life"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "Consider the subtleness of the sea how",
+   "its most dreaded creatures glide under water",
+   "unapparent for the most part and treacherously",
+   "hidden beneath the loveliest tints of azure"
+  ],
+  "scan": {
+   "id": "mobydick0001herm",
+   "title": "Moby Dick",
+   "year": 1929,
+   "leaf": 342
+  },
+  "check": {
+   "creator_match": [
+    "melville"
+   ],
+   "title_match": [
+    "moby",
+    "whale"
+   ]
+  }
+ },
+ {
+  "id": "frost-once-by-pacific",
+  "author": "Robert Frost",
+  "role": "poet",
+  "work": "“Once by the Pacific”, West-Running Brook",
+  "year": 1928,
+  "text": "The shattered water made a misty din.\nGreat waves looked over others coming in,\nAnd thought of doing something to the shore\nThat water never did to land before.",
+  "theme": [
+   "surf"
+  ],
+  "rights": "public domain",
+  "note": "Each line checked separately in Frost’s books.",
+  "verified": true,
+  "chunks": [
+   "thought of doing something to the shore"
+  ],
+  "scan": {
+   "id": "bwb_P9-AOM-702",
+   "title": "Selected Poems (Robert Frost)",
+   "year": 1934,
+   "leaf": null
+  },
+  "check": {
+   "creator_match": [
+    "frost"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "jeffers-continents-end",
+  "author": "Robinson Jeffers",
+  "role": "poet of the California coast",
+  "work": "“Continent’s End”, Tamar",
+  "year": 1924,
+  "text": "The ocean swelled for a far storm and beat its boundary, the ground-swell shook the beds of granite.",
+  "theme": [
+   "surf",
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "The ocean swelled for a far storm",
+   "and beat its boundary the ground swell",
+   "shook the beds of granite"
+  ],
+  "scan": {
+   "id": "roanstalliontama0000robi_h6v7",
+   "title": "Roan Stallion, Tamar and Other Poems",
+   "year": 1926,
+   "leaf": 266
+  },
+  "check": {
+   "creator_match": [
+    "jeffers"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "feynman-surf",
+  "author": "Richard Feynman",
+  "role": "physicist",
+  "work": "“The Value of Science”",
+  "year": 1955,
+  "text": "There are the rushing waves\nmountains of molecules\neach stupidly minding its own business\ntrillions apart\nyet forming white surf in unison.",
+  "theme": [
+   "surf",
+   "science"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "There are the rushing waves mountains of molecules",
+   "each stupidly minding its own business trillions apart",
+   "yet forming white surf in unison"
+  ],
+  "scan": {
+   "id": "whatdoyoucarewha0000feyn",
+   "title": "What do YOU care what other people think? : further adventures of a curious character",
+   "year": 1988,
+   "leaf": 266
+  },
+  "check": {
+   "creator_match": [
+    "feynman"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "slocum-go",
+  "author": "Joshua Slocum",
+  "role": "first to sail alone around the world",
+  "work": "Sailing Alone Around the World",
+  "year": 1900,
+  "text": "To young men contemplating a voyage I would say go.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "To young men contemplating a",
+   "voyage I would say go"
+  ],
+  "scan": {
+   "id": "sailingalonearou00sloc",
+   "title": "Sailing alone around the world",
+   "year": 1900,
+   "leaf": 324
+  },
+  "check": {
+   "creator_match": [
+    "slocum"
+   ],
+   "title_match": [
+    "sailing alone"
+   ]
+  }
+ },
+ {
+  "id": "rossetti-by-the-sea",
+  "author": "Christina Rossetti",
+  "role": "poet",
+  "work": "“By the Sea”",
+  "year": 1866,
+  "text": "Why does the sea moan evermore?\nShut out from heaven it makes its moan,",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "Why does the sea moan evermore Shut",
+   "out from heaven it makes its moan"
+  ],
+  "scan": {
+   "id": "poems0000ross_f0v8",
+   "title": "Poems",
+   "year": 1993,
+   "leaf": 266
+  },
+  "check": {
+   "creator_match": [
+    "rossetti"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "longfellow-secret",
+  "author": "Henry Wadsworth Longfellow",
+  "role": "poet",
+  "work": "“The Secret of the Sea”",
+  "year": 1849,
+  "text": "Only those who brave its dangers\nComprehend its mystery!",
+  "theme": [
+   "ocean",
+   "lifeguarding"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "Only those who brave its dangers Comprehend its mystery"
+  ],
+  "scan": {
+   "id": "quotablelongfell0000long",
+   "title": "Quotable Longfellow",
+   "year": 2014,
+   "leaf": 112
+  },
+  "check": {
+   "creator_match": [
+    "longfellow"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "earle-touches",
+  "author": "Sylvia Earle",
+  "role": "oceanographer",
+  "work": "The World Is Blue",
+  "year": 2009,
+  "text": "Even if you never have the chance to see or touch the ocean, the ocean touches you with every breath you take, every drop of water you drink, every bite you consume.",
+  "theme": [
+   "ocean",
+   "science"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "Even if you never have the chance to",
+   "see or touch the ocean the ocean touches",
+   "you with every breath you take every drop",
+   "of water you drink every bite you consume"
+  ],
+  "scan": {
+   "id": "worldisbluehowou0000earl",
+   "title": "The world is blue : how our fate and the ocean's are one",
+   "year": 2009,
+   "leaf": 314
+  },
+  "check": {
+   "creator_match": [
+    "earle"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "baum-sea-fairies",
+  "author": "L. Frank Baum",
+  "role": "writer, wrote it in Coronado",
+  "work": "The Sea Fairies",
+  "year": 1911,
+  "text": "“Nobody,” said Cap’n Bill solemnly, “ever sawr a mermaid an’ lived.”",
+  "theme": [
+   "marine life"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "Nobody said Cap'n Bill solemnly ever",
+   "sawr a mermaid an' lived"
+  ],
+  "scan": {
+   "id": "seafairies00baum",
+   "title": "The sea fairies",
+   "year": 1911,
+   "leaf": 276
+  },
+  "check": {
+   "creator_match": [
+    "baum"
+   ],
+   "title_match": [
+    "sea fairies"
+   ]
+  }
+ },
+ {
+  "id": "vangogh-mackerel",
+  "author": "Vincent van Gogh",
+  "role": "painter",
+  "work": "letter to Theo, Saintes-Maries-de-la-Mer, June 1888",
+  "year": 1888,
+  "text": "The Mediterranean has the colours of mackerel, changeable I mean.",
+  "theme": [
+   "ocean",
+   "marine life"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "verified": false,
+  "chunks": [
+   "The Mediterranean has the colours",
+   "of mackerel changeable I mean"
+  ],
+  "scan": null,
+  "reason": "The letter is real (to Theo, June 1888), but the Van Gogh Museum’s edition would not open from here; found only in books quoting it.",
+  "check": {
+   "creator_match": [
+    "gogh"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "carson-sea-change",
+  "author": "Rachel Carson",
+  "role": "marine biologist",
+  "work": "The Sea Around Us, preface to the revised edition",
+  "year": 1961,
+  "text": "It is a curious situation that the sea, from which life first arose should now be threatened by the activities of one form of that life.",
+  "theme": [
+   "ocean",
+   "science"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "verified": true,
+  "chunks": [
+   "It is a curious situation that the sea from",
+   "which life first arose should now be threatened by",
+   "the activities of one form of that life"
+  ],
+  "scan": {
+   "id": "seaaroundus0000cars_s2m6",
+   "title": "The sea around us",
+   "year": 1989,
+   "leaf": 294
+  },
+  "check": {
+   "creator_match": [
+    "carson"
+   ],
+   "title_match": null
+  }
+ }
+]
