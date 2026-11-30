@@ -4679,7 +4679,8 @@ class TestTheBriefing:
         assert 'x="${cx.toFixed(1)}" y="${timeBase}"' in chart
         assert "p[0] - curve[i - 1][0] > 3600" in chart                  # a missing stamp is a gap
         assert "briefTideBlock(parts.tides" not in self.BLOCK
-        assert 'data-brief-row="tide" data-brief-tide' in self.BLOCK
+        assert 'data-brief-row="${key}" data-brief-tide${src ? `="${src}"` : ""}' in self.BLOCK
+        assert '{key = "tide", src = "", title = "Today\'s tide"} = {}' in self.BLOCK   # LIVE's defaults
         assert ".brief-tide .night{fill:var(--ink);opacity:.04}" in SOURCE
         assert "replate();\n  fitBriefTide();" in SOURCE
         assert "const briefTideText = (r) => `${r.label} ${r.value} at ${briefNum(r.time)}`;" in self.BLOCK
@@ -4722,6 +4723,34 @@ class TestTheBriefing:
         # No switch of the mock's is left.
         for gone in ("MOCK_STATE", "data-mock-", "mockRead", "MOCK."):
             assert gone not in SOURCE, gone
+
+    def test_the_forecast_tide_card_draws_the_same_curve_around_the_picked_hour(self):
+        """Owner's request and calls, 2026-11-30: LIVE's curve on the Forecast
+        Tide card, 24 h of the run's own hourly tide with the picked hour a
+        quarter of the way in, where the charts keep the present (6 h before,
+        18 h after); LIVE's open dot on it without the ring and no line, the
+        curve grey before it and ink after; none under an earlier run's
+        hour. LIVE's drawing is unchanged (compared byte for byte in Chromium
+        at 320, 390 and 1366 px when this was built)."""
+        chart = self.BLOCK[self.BLOCK.index("function briefTideChart("):self.BLOCK.index("function briefTideBlock(")]
+        assert "function briefTideChart(B, rows, W, nowMs = Date.now(), ring = true) {" in chart
+        assert '(ring ? `<circle class="now-ring"' in chart
+        # One chart: Forecast's goes through the same drawing, its data handed
+        # in from outside the Briefing's code, which never reads the model.
+        assert "briefTideChart(c.B, c.rows, width, c.at, c.ring)" in self.BLOCK
+        assert "function fcTideDay(" not in self.BLOCK
+        fc = SOURCE[SOURCE.index("function fcTideDay(step, tide) {"):]
+        fc = fc[:fc.index("\n}\n")]
+        assert "const FC_TIDE_BEFORE_H = 6, FC_TIDE_AFTER_H = 18;" in SOURCE
+        assert "const t0 = at - FC_TIDE_BEFORE_H * HOUR_MS, t1 = at + FC_TIDE_AFTER_H * HOUR_MS;" in fc
+        assert "DATA.hourly" in fc and "if (v != null && ms >= t0 && ms <= t1)" in fc   # a gap stays a gap
+        assert 'TIDE_CURVES.set("fc", {B, rows, at, ring: false});' in fc
+        assert '{key: "fc-tide", src: "fc"' in fc and "briefTideBlock(rows, B," in fc
+        # On the Forecast card under its turn line, never under a past hour.
+        card = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide">\n      <div class="chead"><span class="lbl">Tide</span>${modelPills('):]
+        card = card[:card.index("</div>`);")]
+        assert card.index("turnLine(") < card.index('${past ? "" : fcTideDay(step, tide)}') < card.index("phaseFold(")
+        assert "nowline" not in fc and "cross" not in fc
 
     def test_the_tide_curves_labels_are_measured_and_led_to_their_turns(self):
         """Owner's picks, 2026-11-29: the heights at 15 px and the times at

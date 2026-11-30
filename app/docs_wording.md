@@ -693,6 +693,8 @@ The next turn is NOAA's own prediction of high and low water, computed from the 
 
 On “LIVE”, under the next turn, is today's tide as a curve, from midnight to midnight at Coronado, never past it: the harmonic prediction at the open coast with the gauge's departure, as the card carries it. Each high and low has its height by its dot and its time under the curve, and a line from under the dot runs along the curve's foot to the middle of its time, so two turns close together keep their times apart and each time still points at its own turn. The hours already gone, and their turns, are grey; an open dot marks where the tide is now, a ring rippling out of it every few seconds; nights are faintly shaded. Tap it to see that it is predicted, from which gauge, and the departure it carries.
 
+On Forecast the Tide card draws the same curve around the hour you pick: 24 hours of the run's own tide, 6 before that hour and 18 after it, so the hour sits a quarter of the way in, where the charts keep the present. The open dot marks the picked hour, without the ring; the curve is grey before it and dark after. Hours the run does not reach are left empty, never filled in. Under an hour from an earlier run there is no curve, because that card's tide is the earlier build's and the curve would be this run's.
+
 ### [tide-departure] The measured departure
 
 The harmonic prediction is tied to sea level as it was in 1983–2001, and knows nothing of the rise since or of the season. So the gauge's measured level less its prediction, averaged over the last 3 days, is added to the predicted turn's height and to every forecast hour's tide. The measured level itself never gets it, because the departure *is* measured minus predicted.
