@@ -360,8 +360,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   ... current setting time, place/season and the date that it will switch
   seasons"). Each row: the break's sunset (`briefNum`, saying "tomorrow"
   once today's has passed, the card's LIVE rule, its season read on that
-  day), then the card's words — "**in the sea**, left of the point, until
-  25 Feb" on the one line, or "**behind Point Loma**, 7 min early" (the two
+  day; the time alone in bold, owner's call, same day, over the card's
+  bold place), then the card's words — "in the sea, left of the point,
+  until 25 Feb" on the one line, or "behind Point Loma, 7 min early" (the two
   clocks' own difference) with the season under it ("In the sea, left of
   the point, 9 Nov–1 Feb", North's "Never clears the point here: closest
   19 Dec, 1 min early"; `.brief-sea-next`). A time, a date or the minutes

@@ -325,7 +325,6 @@ svg.sun.gone{stroke:var(--faint)}
    (62 + 21 = 83 px, as a row's 62 + 6 + 9 + 6). */
 .brief-seas{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .brief-sea{display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:21px;align-items:baseline}
-.brief-sea .brief-val b{color:var(--ink);font-weight:600}
 .brief-sea-next{display:block}
 .brief-tide .now-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
 /* The now ring (owner's choices, 2026-10-25): from the dot's own size to
@@ -3357,7 +3356,8 @@ function briefSunBlock(B, sun = NOW && NOW.sun, nowMs = Date.now()) {
 // Under the strip, the Sun card's lines for each break (owner's requests,
 // 2026-11-30, when the card went: every break at once, North to South, all
 // year; then, the same day, all of the card's text, not only its season):
-// the break's next sunset, where it goes down -- "in the sea, left of the
+// the break's next sunset, the time alone in bold (owner's call, same day),
+// where it goes down -- "in the sea, left of the
 // point" or "behind Point Loma, 7 min early" -- and when that switches, in
 // the card's words: "until 25 Feb" on the line while it sets in the sea,
 // the next season ("In the sea, left of the point, 9 Nov–1 Feb") or North's
@@ -3387,8 +3387,8 @@ function briefSeaLines(sun, nowMs = Date.now()) {
     // The minutes are the two clocks' own difference, so they never
     // disagree with the times they compare.
     const text = s.kind === "sea"
-      ? `${time} <b>in the sea</b>, left of the point${season ? `, ${season}` : ""}`
-      : `${time} <b>behind Point Loma</b>, `
+      ? `${time} in the sea, left of the point${season ? `, ${season}` : ""}`
+      : `${time} behind Point Loma, `
         + `${Math.round((Date.parse(day.sunset_utc) - Date.parse(s.seen_utc)) / 60000)} min early`
         + (season ? `<span class="brief-sea-next">${season}</span>` : "");
     lines.push(`<div class="brief-sea"><span class="brief-key">${SHORT[b] || b}</span>`

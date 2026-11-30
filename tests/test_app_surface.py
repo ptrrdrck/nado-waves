@@ -4304,15 +4304,15 @@ class TestTheSunSeason:
                                   'console.log(briefSeaLines(P.sun, Date.parse("2026-11-30T19:00:00Z")));\n')
         assert autumn == (
             '<div class="brief-seas">'
-            + line("North", f"{t('01:07')} <b>behind Point Loma</b>, 7{nb}min early<span class=\"brief-sea-next\">"
+            + line("North", f"{t('01:07')} behind Point Loma, 7{nb}min early<span class=\"brief-sea-next\">"
                             f"Never clears the point here: closest 19{nb}Dec, 1{nb}min early</span>")
-            + line("Center", f"{t('01:07')} <b>behind Point Loma</b>, 7{nb}min early<span class=\"brief-sea-next\">"
+            + line("Center", f"{t('01:07')} behind Point Loma, 7{nb}min early<span class=\"brief-sea-next\">"
                              f"In the sea, left of the point, 9{nb}Nov–1{nb}Feb</span>")
-            + line("South", f"{t('01:14')} <b>in the sea</b>, left of the point, until 25{nb}Feb")
+            + line("South", f"{t('01:14')} in the sea, left of the point, until 25{nb}Feb")
             + "</div>")
-        assert line("Center", f"{t('00:44')} <b>in the sea</b>, left of the point, until 1{nb}Feb") in winter
-        assert line("South", f"{t('00:44')} <b>in the sea</b>, left of the point, until 25{nb}Feb") in winter
-        assert f"behind Point Loma</b>, 1{nb}min early" in winter
+        assert line("Center", f"{t('00:44')} in the sea, left of the point, until 1{nb}Feb") in winter
+        assert line("South", f"{t('00:44')} in the sea, left of the point, until 25{nb}Feb") in winter
+        assert f"behind Point Loma, 1{nb}min early" in winter
 
     def test_a_passed_sunset_gives_tomorrows(self):
         """The card's LIVE rule (owner's question, 2026-10-16): each time is
@@ -4320,8 +4320,8 @@ class TestTheSunSeason:
         sunset at North and Center has gone, South's in the sea has not."""
         got = self.run('console.log(briefSeaLines(P.sun, Date.parse("2026-10-17T01:10:00Z")));')[0]
         t = lambda hm: f'<b class="brief-num">{hm}{self.nb}PM</b>'
-        assert f"{t('01:06')} tomorrow <b>behind Point Loma</b>, 7{self.nb}min early" in got
-        assert f"{t('01:14')} <b>in the sea</b>" in got and got.count("tomorrow") == 2
+        assert f"{t('01:06')} tomorrow behind Point Loma, 7{self.nb}min early" in got
+        assert f"{t('01:14')} in the sea" in got and got.count("tomorrow") == 2
 
     def test_none_without_the_payloads_sun(self):
         got = self.run('console.log(JSON.stringify(briefSeaLines(null, Date.parse("2026-11-30T19:00:00Z"))));\n'
