@@ -486,6 +486,12 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    the record, the line and the wide layouts, and carries its parts beside
    it for the box.
 
+   **Since 2026-11-29 the swell block carries `upstream`**
+   (`upstream_status`): 46047's newest stamp, next due, overdue and stale,
+   copied from the buoys payload the build read, for the Offshore box's
+   title row (app_surface.md "The Offshore box's status"). Not words, so
+   never an update; the Briefing's sentences are unchanged.
+
    The Forecast tab's Swell card has a headline of the same shape since the
    same day, but NOT this block (app_surface.md "The Forecast tab's Swell
    card"): built on the page from forecast.json at the picked hour, by the

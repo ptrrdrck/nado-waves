@@ -1,0 +1,96 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.16287d61269f975f17b676c7abeb6a2eb725b4cc.002.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.16287d61269f975f17b676c7abeb6a2eb725b4cc.002.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.16287d61269f975f17b676c7abeb6a2eb725b4cc.002.1",
+        "areaDesc": "San Diego County Coastal Areas; San Diego County Inland Valleys; San Diego County Mountains; Coachella Valley; San Diego County Deserts",
+        "geocode": {
+            "SAME": [
+                "006073",
+                "006065"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ050",
+                "CAZ058",
+                "CAZ061",
+                "CAZ062"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ050",
+            "https://api.weather.gov/zones/forecast/CAZ058",
+            "https://api.weather.gov/zones/forecast/CAZ061",
+            "https://api.weather.gov/zones/forecast/CAZ062"
+        ],
+        "references": [],
+        "sent": "2026-11-29T12:01:00-08:00",
+        "effective": "2026-11-29T12:01:00-08:00",
+        "onset": "2026-12-01T08:00:00-08:00",
+        "expires": "2026-11-29T22:30:00-08:00",
+        "ends": "2026-12-02T04:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Severe",
+        "certainty": "Possible",
+        "urgency": "Future",
+        "event": "Flood Watch",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Flood Watch issued November 29 at 12:01PM PST until December 2 at 4:00AM PST by NWS San Diego CA",
+        "description": "* WHAT...A period of moderate to heavy rainfall may lead to flooding\nin low-lying and flood-prone areas.\n\n* WHERE...A portion of Southwest California, including the following\nareas, Coachella Valley, San Diego County Coastal Areas, San Diego\nCounty Deserts, San Diego County Mountains and San Diego County\nValleys.\n\n* WHEN...From Tuesday morning through late Tuesday night.\n\n* IMPACTS...Excessive runoff may result in flooding of rivers,\ncreeks, streams, and other low-lying and flood-prone locations.\nFlooding may occur in poor drainage and urban areas. Extensive\nstreet flooding and flooding of creeks and rivers are possible.\n\n\n* ADDITIONAL DETAILS...\n- Rain rates near 0.50-1.00 inch per hour, locally higher in\nthunderstorms. Some of these rain bands with the storm may train\nover the same areas at times, where large amounts of rain will\noccur in a short period of time, leading to quick rises rivers\nand streams and other flood impacts.\n\nRain totals will range up to 1 inch in the lower deserts with 1\nto 3 inches expected from the coast to the mountains in San Diego\nCounty.\n- https://www.weather.gov/safety/flood",
+        "instruction": "You should monitor later forecasts and be alert for possible Flood\nWarnings. Those living in areas prone to flooding should be prepared\nto take action should flooding develop.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "FFASGX"
+            ],
+            "WMOidentifier": [
+                "WGUS66 KSGX 292001"
+            ],
+            "NWSheadline": [
+                "FLOOD WATCH IN EFFECT FROM TUESDAY MORNING THROUGH LATE TUESDAY NIGHT"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "EAS-ORG": [
+                "WXR"
+            ],
+            "VTEC": [
+                "/O.NEW.KSGX.FA.A.0002.261201T1600Z-261202T1200Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-02T04:00:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "FFA"
+            ],
+            "NationalWeatherService": [
+                "FAA"
+            ]
+        }
+    }
+}

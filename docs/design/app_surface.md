@@ -486,7 +486,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    28 Nov, the bundle of 18:48Z; the owner's calls the same day):
    the swell headline (`swellBrief`, Forecast's `fcSwellBrief`) heads the
    left column under the title, on Breaks and Buoys alike, as it heads the
-   phone's card over every tab; the Offshore box (LIVE, a swell on its way)
+   phone's card over every tab; the Offshore box (LIVE)
    is the left column's foot; the map or rose still runs from under the
    title to the card's foot. Origin's marks and lines ride the train rows,
    which are the phone's own markup. No tabs box, tray or caret strip. On
@@ -766,7 +766,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      later."), its record, the line's changes and docs/briefing_wording.md
      are unchanged: `briefSwell`'s offshore row carries its
      parts beside that sentence (point, band, trend, buoy, due, legs).
-     Shown only while one is on its way, as the Briefing's lines were.
+     Shown only while one was on its way until 2026-11-29 ("The Offshore
+     box's status", below).
    - **The box is the tabs box's kind**: its hairline, paper, 8 px corners
      and full width, between the tabs box and the Charts rule. One title,
      "Offshore", in the tab names' type and O / U spacing (`tabLetters`),
@@ -787,6 +788,56 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      last; 18.0 between the two boxes and 17.0 to the Charts rule, the
      card's 17.5 by where they snap; 17.5 between two swells (layout).
    - Wider, the box moved with the headline on 2026-11-28 (next section).
+
+## The Offshore box's status
+
+   **Since 2026-11-29 the box is shown whether or not a swell is on its
+   way, with Tanner Banks' status in its title row** (owner's pick, same
+   day: A of four mocked -- pills in the title row, a status word, a
+   footer line, one row when quiet -- on a page with live countdowns and
+   switches for each state; the owner's own idea was waiting, with a
+   countdown, then checking, then reading or no readable swell):
+
+   - **The title row is a card's**: "Offshore" at the left, 46047's
+     `feedPills` across from it -- its age, a tap for its countdown,
+     NDBC 46047 in its ring. Waiting is the draining ring and "Update in",
+     checking the pulsing dot and "Update due", red past its measured worst
+     (85 min, `forecast/buoys.py`) or three hours by the reader's clock, as
+     the Buoys card's 46047. No new words: the mock showed the owner's
+     three statuses ARE the ring's three, and that waiting never ends
+     while a swell is shown -- the countdown runs beside the result, so the
+     box splits into the feed's status and what its last spectrum showed.
+   - **Its status comes from the Briefing's own build** (owner's call):
+     `briefing.upstream_status` copies 46047's stamp, `next_expected`,
+     `overdue_after` and `stale` from the buoys payload the build read into
+     `swell.upstream`, so the ring and the lines cannot disagree as two
+     separately refetched payloads could. It is not words: an update is
+     decided by the words, so a new stamp every 30 min is never one, and
+     the record keeps it only on lines kept for other reasons.
+   - **With none on its way: "No W or NW swell rising."** (owner's pick of
+     three; points in ink). The box times only west and north-west swell,
+     8–17 s, that rose threefold at Tanner Banks in 72 h; south swell is
+     never timed from 46047 (BRIEFING §43), so never "no swell" and never
+     "no readable swell". The record, 23 Oct to 29 Nov: a swell on its way
+     212 h of 892 (24%), in 72 stretches; the rest is this line.
+   - **Past the build's three hours** the build reads no swell from 46047
+     (`upstream_story`), so the line says which spectrum it last had: "No
+     spectrum from NDBC 46047 since 10:50 PM.", the ring red. Before this,
+     the box vanished then, which read as nothing coming: 46047 sent
+     nothing for 12.0, 3.5 and 5.0 h on 2-3 Nov.
+   - **No box while 46232 is dark**: the build reads no swell at all then,
+     Tanner Banks' included. A build without `upstream` (before this) and
+     no swell draws none, as before.
+   - **Spacing**: the 18 px pills centred on the title's 16.1 px line, the
+     row pulled 1 px up and 2.5 px under, so the title's ink and the first
+     line sit where they did (measured at 390 and 1440: 9.95 and 30.5 px
+     from the box's edge, against 10.0 and 30.6). At 320 the pills wrap
+     under the title, every card title row's rule, the title 1 px higher.
+   - **Unchanged**: the Briefing still leaves its offshore sentence out
+     when nothing is coming, and its words and record are as they were
+     (owner's call). Wide, the box stays one column under North; the Buoys
+     card's 46047 pills are the same countdown in a second place, and one
+     tap swaps both (one key).
 
 ## The swell headline and Offshore box on a wide screen
 
