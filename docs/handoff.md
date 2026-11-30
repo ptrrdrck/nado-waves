@@ -563,10 +563,70 @@ measured, a leader per turn. briefing.md "The day's tide to the Tide card;
 the sun a strip", tide_wind_sun.md's last two sections, docs.html
 `#tide-day`. The sun strip's times are still 11.5 px, unasked.
 
+### Group 10: one Charts card a tab -- designed, not built (branch claude/card-chart-fold-redesign-45lq2y)
+
+Owner's request and calls, 2026-11-30, from the claude.ai artifact "Charts
+card options" (version 1 put five selectors to the owner; version 3 is the
+design as picked, drawn from the archive's hours at phone width). Nothing in
+`app/forecast.html` has changed yet.
+
+35. **Every card's Charts fold moves into one Charts card** on "LIVE" and
+    on Forecast, on every layout. The calls:
+    - **Option A, one menu a chart**: the page's `.pick` menu, every view
+      grouped Swell / Wind / Tide (`CHART_MODES`, `FC_MODES`, `WT_MODES`,
+      in their order); under it the break row (North, Center, South,
+      Buoys) only for a view drawn at a break, a choice that view does
+      not offer greyed (Window and North vs. South have no Buoys; Ensemble
+      is the buoy's alone; Shore direction is a break's). Tab rows for the
+      views stay off (2026-09-27's call).
+    - **The card sits last on the tab; its fold stays** (the "Charts"
+      title line and caret, sliding as every fold does). On the stack and
+      console it is last in the main column and replaces `swellWide`'s
+      swell-only charts card; Wind and Tide (the console's rail) lose their
+      charts to it. The Swell, Wind and Tide cards lose their Charts lines.
+    - **+ and x**: "+ Add a chart" at the card's FOOT, left of the one
+      1D / 7D / ... row; x on each chart's menu row, none while one chart
+      is left; no cap. A new chart is the first subject not on the card,
+      else the first view not shown. **It opens with three charts: Swell,
+      Wind, Tide** (each subject's first view). Every chart on a tab shares
+      the tab's window and picked hour, as today; each keeps its
+      full-screen button on a wide screen. Each tab keeps its own list
+      (view and break a chart) across a refresh, the way `KEEP.chart` /
+      `KEEP.fcChart` keep the view today.
+    - **A chart's break opens on the Swell card's picked tab, and ALWAYS
+      follows it**: every tap on a Swell tab moves every chart to that
+      break (a view that cannot take it keeps its own); a break picked on
+      the Charts card holds until the next Swell tab tap. On the console
+      this reverses 2026-11-22's "the pick ... does not move the charts'
+      break" (owner's call, 2026-11-30).
+    - **The "LIVE" Tide chart ends at now like the others** (owner's call,
+      same day): stacked, its 24 h of prediction put its swiped hour's line
+      out of step with the charts above it. So its dashed "Predicted, next
+      24 h" line goes; the card's predicted next turn stays, labelled as
+      before.
+    - docs.html's `#charts` sections ("under each card", the LIVE tide's
+      prediction) are rewritten for the one card; app_surface.md, the
+      tests (`tests/test_app_surface.py` pins `data-card="charts"` and the
+      chart sections) and tide_wind_sun.md follow.
+    - Group 8's console work is open: the Charts card moving there takes
+      Wind's and Tide's charts out of the rail, which shortens it.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
 wait for Tests, don't merge." to each.
+
+- Group 10, item 35 (Opus, high effort: careful, not open design -- the
+  design is settled in the mock, but it moves every chart's fold, state and
+  slide in a page of ~12,000 lines across four layouts): "Repo
+  ptrrdrck/nado-waves, branch claude/card-chart-fold-redesign-45lq2y.
+  Read CLAUDE.md's 'Working with the owner' and app sections, then
+  app_surface.md 'The Forecast tab's past hours, and the charts', 'Every
+  fold slides' and 'The foot of the page, wide layouts', tide_wind_sun.md
+  on the Wind and Tide charts, and docs/handoff.md Group 10. Task: build
+  item 35 as the claude.ai artifact 'Charts card options' version 3 shows
+  it. First restate the plan in a line an item, and say which layouts
+  each change reaches."
 
 - Item 27, first (diagnosis; the strongest model, high effort, because
   the stage responsible is unknown and each next test has to be chosen
