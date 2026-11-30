@@ -275,7 +275,7 @@ class TestTheDrawingIsInteractive:
         assert 'e.key !== "Enter" && e.key !== " "' in self.DRAW
 
     def test_the_pick_survives_a_re_render(self):
-        assert '$("conditions").innerHTML = rows.join("");\n  replate();\n  restorePicks();' in SOURCE
+        assert '$("conditions").innerHTML = rows.join("");\n  replate();\n  fitBriefTide();\n  restorePicks();' in SOURCE
 
     def test_swell_aimed_behind_the_beach_is_the_sand_not_a_shadow(self):
         assert "taken(AWAY)" in self.DRAW and "nothing blocks it" in self.DRAW
@@ -1613,7 +1613,8 @@ class TestAnUpdateAnnouncesItself:
         # earlier run's hour, which carries only the measurement; and the
         # Sun card, one function for every tab; and on a wide screen the
         # swell again, with the buoys and the charts as cards of their own
-        assert SOURCE.count('data-card="') == 12
+        # (in the markup: the CSS's [data-card="…"] selectors are not cards)
+        assert len(re.findall(r'(?<!\[)data-card="', SOURCE)) == 12
         assert 'data-card="swell"' in SOURCE and 'data-card="week"' in SOURCE
         assert 'data-card="buoys"' in SOURCE and 'data-card="charts"' in SOURCE
 
@@ -4271,11 +4272,14 @@ class TestTheBriefing:
 
     def test_the_water_is_one_section_and_the_other_conditions_another(self):
         """Owner's request, 2026-10-31: the county's water quality under the
-        water temperature, and air, humidity, pressure and rain below them."""
+        water temperature, and air, humidity, pressure and rain below them;
+        the day's sunrise and sunset above them where the tide was (owner's
+        request, 2026-11-29)."""
         fold = self.BLOCK[self.BLOCK.index("function briefingFold"):]
         fold = fold[:fold.index("\n}\n")]
         water, other = fold.index("brief-cond brief-water"), fold.index('<div class="brief-block brief-cond">')
-        assert fold.index("brief-tides") < water < other
+        assert fold.index("brief-alerts") < fold.index("brief-sunblock") < water < other
+        assert "brief-tides" not in fold
         assert 'parts.conditions.filter((r) => r.key === "water")' in fold
 
     def test_at_either_end_its_scroll_carries_on_to_the_page(self):
@@ -4291,7 +4295,7 @@ class TestTheBriefing:
     def test_a_redraw_keeps_the_readers_place(self):
         """Owner's request, 2026-10-24: an automatic refresh no longer puts the
         open Briefing back at its top."""
-        assert ('  $("briefing").innerHTML = brief;\n  fitBriefTide();\n') in SOURCE
+        assert ('  $("briefing").innerHTML = brief;\n  fitBriefSun();\n') in SOURCE
         assert "if (briefBody && BRIEF_SCROLL > 0) briefBody.scrollTop = BRIEF_SCROLL;" in SOURCE
 
     def test_it_is_live_only(self):
@@ -4388,7 +4392,7 @@ class TestTheBriefing:
         assert "const BRIEF_NO_END = /(?:^|\\s)(?:now|at|new|&)$/;" in self.BLOCK
         assert ".chart-head [data-brief-line]{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;" in SOURCE
         assert ".chart-head [data-brief-line] .brief-what{flex:0 1 auto;min-width:0;overflow:hidden}" in SOURCE
-        assert "  fitBriefTide();\n  fitBriefLine();" in SOURCE
+        assert "  fitBriefSun();\n  fitBriefLine();" in SOURCE
         assert 'document.fonts.addEventListener("loadingdone", () => fitBriefLine());' in SOURCE
 
     def test_the_dot_is_the_pills_and_shows_only_on_an_unopened_update(self):
@@ -4511,9 +4515,11 @@ class TestTheBriefing:
         turn's height by its dot and its time on the axis under it, the hours
         gone grey, a dashed now line, nights shaded; tapped, what it stands
         on. Its words are the ledger's, so the curve was no update. Since
-        2026-10-24 the shading runs from under a row of the day's sunrise and
-        sunset to just above the times, so every height sits on it, and now
-        is the open dot on the curve alone (owner's requests)."""
+        2026-10-24 the shading runs to just above the times, so every height
+        sits on it, and now is the open dot on the curve alone (owner's
+        requests). Since 2026-11-29 it is the LIVE Tide card's, under the
+        reading and its next turn, and the sun's row that topped it stays in
+        the Briefing as a strip of its own (owner's request)."""
         chart = self.BLOCK[self.BLOCK.index("function briefTideChart("):self.BLOCK.index("function briefTideBlock(")]
         assert "const xn = X(now), today = now >= t0 && now <= t1;" in chart
         # Now is the open dot alone: no line, no word (owner's calls, 2026-10-24).
@@ -4527,9 +4533,8 @@ class TestTheBriefing:
         assert "ringNow(el);" in SOURCE and ".brief-tide .now-ring{display:none}" in SOURCE
         assert "@keyframes brief-now-ring" not in SOURCE
         assert 'y="${shadeTop}"' in chart and 'height="${shadeBot - shadeTop}"' in chart
-        assert "briefSuns(T)" in chart and "briefRow(labels, W)" in chart
-        # Sunrise and sunset as icons, each time set as the turns' are, grey once passed.
-        assert '<svg class="sun${gone ? " gone" : ""}"' in chart and '<text class="time${gone ? " gone" : ""}"' in chart
+        assert "briefSuns" not in chart and '<svg class="sun' not in chart
+        assert "briefRow(rows.map(" in chart and '<text class="time${gone ? " gone" : ""}"' in chart
         assert '<path class="gone" d="${line}"/><path class="ahead" d="${line}" clip-path=' in chart
         assert "(T.nights || []).map(" in chart
         assert "y=\"${(high ? y - 9 * k : y + 17 * k).toFixed(1)}\"" in chart
@@ -4540,13 +4545,50 @@ class TestTheBriefing:
         assert "briefRow(rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000)," in chart
         assert 'x="${cx.toFixed(1)}" y="${timeBase}"' in chart
         assert "p[0] - curve[i - 1][0] > 3600" in chart                  # a missing stamp is a gap
-        assert '${briefTideBlock(parts.tides, B)}' in self.BLOCK
+        assert "briefTideBlock(parts.tides" not in self.BLOCK
         assert 'data-brief-row="tide" data-brief-tide' in self.BLOCK
         assert ".brief-tide .night{fill:var(--ink);opacity:.04}" in SOURCE
-        assert "  $(\"briefing\").innerHTML = brief;\n  fitBriefTide();" in SOURCE
+        assert "replate();\n  fitBriefTide();" in SOURCE
         assert "const briefTideText = (r) => `${r.label} ${r.value} at ${briefNum(r.time)}`;" in self.BLOCK
         assert "tides: p.tides.map((r) => text(briefTideText(r)))" in \
             (APP.parent.parent / "forecast" / "briefingwording.py").read_text(encoding="utf-8")
+
+    def test_the_tide_is_the_tide_cards_and_the_sun_a_strip_of_its_own(self):
+        """Owner's request and picks, 2026-11-29: the day's curve moves from
+        the Briefing to the LIVE Tide card, under its reading and next turn
+        and above the place line and the Charts fold, its tap still saying
+        "Predicted"; the sunrise and sunset stay in the Briefing where the
+        tide was, as a strip (of one row, two rows and a strip mocked), and
+        at Stack they run across the band under the alerts (of three shapes),
+        the water and the conditions side by side; the curve's nights stay
+        shaded. The record and its words are unchanged."""
+        live = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide">'):]
+        live = live[:live.index("</div>`);")]
+        turn, day = live.index("${turnLine("), live.index("${tideDay(BRIEFING)}")
+        assert turn < day < live.index("srcLines(") < live.index('${cardChart("tide")}')
+        assert SOURCE.count("${tideDay(BRIEFING)}") == 1          # LIVE's card only
+        assert '<div class="tide-day">${briefTideBlock(rows, B)}</div>' in self.BLOCK
+        assert ".cond > .tide-day{margin-top:14px}" in SOURCE
+        # Its tap opens what it stands on, as it did in the Briefing.
+        wire = SOURCE[SOURCE.index('$("conditions").addEventListener("click", (e) => {'):]
+        wire = wire[:wire.index("});")]
+        assert 'e.target.closest("[data-brief-tide]")' in wire and "row.nextElementSibling.hidden = !open;" in wire
+        # The sun: a strip, drawn at its own width, tapped for what it stands on.
+        sun = self.BLOCK[self.BLOCK.index("function briefSunBlock(B)"):]
+        sun = sun[:sun.index("\n}\n")]
+        assert 'class="brief-sunstrip" data-brief-row="sun" data-brief-sun' in sun
+        assert '<div class="brief-when brief-when-sun"' in sun and "${BRIEF_SUN_WHEN}" in sun
+        assert 'const BRIEF_SUN_WHEN = "Computed · the sea horizon at Center";' in self.BLOCK
+        assert 'class="brief-row"' not in sun and "sun-at" not in sun  # the forms not picked
+        assert '`<div class="brief-block brief-sunblock">${briefSunBlock(B)}</div>`' in self.BLOCK
+        assert "function briefSunStrip(B, W, nowMs = Date.now())" in self.BLOCK
+        # The band at Stack: alerts, then the sun, across; water | conditions.
+        assert (':root[data-layout="stack"] .briefing .fold-body{display:grid;'
+                'grid-template-columns:repeat(2,minmax(0,1fr));') in SOURCE
+        assert ':root[data-layout="stack"] .briefing .brief-sunblock{grid-column:1/-1;' in SOURCE
+        # No switch of the mock's is left.
+        for gone in ("MOCK_STATE", "data-mock-", "mockRead", "MOCK."):
+            assert gone not in SOURCE, gone
 
     def test_the_tide_curves_labels_are_measured_and_led_to_their_turns(self):
         """Owner's picks, 2026-11-29: the heights at 15 px and the times at

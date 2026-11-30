@@ -491,3 +491,40 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    card"): built on the page from forecast.json at the picked hour, by the
    same train rule, with no trend word and no 46047 or dark-buoy lines. It
    is never issued or kept.
+
+## The day's tide to the Tide card; the sun a strip (2026-11-29)
+
+Owner's request, 2026-11-29, after the swell block went to the Swell card:
+"move [the tide section] from the Briefing into the tide card. Sunrise/sunset
+can stay in the Briefing." Mocked first (the "Tide Card Mock" artifact,
+versions 1-5, built from the page on the branch with the published bundle's
+data at 11:59 AM and 8:41 PM on 28 Nov, the clock held), then the owner's
+picks.
+
+- **The curve is the LIVE Tide card's** (`tideDay`, under the reading and
+  its next turn, above the place line and the Charts fold; drawn after
+  `renderConditions` by `fitBriefTide`), the same `briefTideChart` and the
+  same tap, "Predicted · NOAA 9410170 · departure …", without the sun's row
+  that topped it. Its nights stay shaded (owner's pick over none). The
+  heights 15 px, the times 14, 149 px tall, widths measured, and a leader
+  from under each turn's dot to the middle of its time: tide_wind_sun.md
+  "The Tide card's curve: its labels and leaders".
+- **The sun stays in the Briefing where the tide was**, after any alerts
+  and before the water, as a strip (`briefSunBlock`, `briefSunStrip`,
+  `fitBriefSun`; owner's pick of three mocked, over one ledger row "Sun"
+  with both icons and times, and two rows "Sunrise" / "Sunset"): the day
+  midnight to midnight a bar, its nights shaded, each time above its edge
+  beside the curve's old icon (`BRIEF_SUN`), packed by `briefRow`, grey once
+  passed, now an open dot on the bar. The same times the curve's shading
+  was drawn from (`daylight`, the sea horizon at the center break). Tapped:
+  "Computed · the sea horizon at Center" (`BRIEF_SUN_WHEN`).
+- **Stack's band**: the alerts across it, the sun's strip across under
+  them with the alerts' rule, then two columns, water and the other
+  conditions (owner's pick, "Sun across", over three columns sun | water |
+  conditions and two with the sun over the water). The console's rail and
+  the phone keep the fold's order.
+- **The record, its words and the update line are unchanged**: the
+  briefing still keeps the day's turns (`tide_story`, `briefTides`,
+  `briefTideText`), "today's tides" and "tide height" still announce an
+  update, and briefing_wording.md's sentences stand. The update now points
+  at the Tide card; docs.html says so (`#tide-day`).

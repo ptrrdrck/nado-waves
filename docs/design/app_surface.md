@@ -819,7 +819,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    - **The Briefing goes from the alerts to the tides on every layout**:
      the console's rail and stack's band drop the swell block; stack's band
      keeps three columns (tides, water, the other conditions). Its line,
-     changes, dot and record are unchanged.
+     changes, dot and record are unchanged. Since 2026-11-29 the tide is the LIVE Tide card's
+     (briefing.md "The day's tide to the Tide card"): stack's band is the
+     alerts across it, the sun's strip across under them, then two columns,
+     water and the other conditions (owner's pick of three mocked).
    - **Spacing** (the card's rhythm, measured painted at 1440, 1280, 1100
      and 950): title ink to the range's 17.5 px; the headline's last ink to
      the columns' names 17.5-18.5 by where they snap (`.main-col
