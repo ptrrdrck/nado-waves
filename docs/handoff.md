@@ -644,6 +644,15 @@ sections, briefing.md's sun strip, docs.html `#sun`, `#sun-season`,
 `#wind-three`. Group 8's rail figure "Forecast 1159 (Wind, Tide, Sun)" is
 now shorter by the Sun card: re-measure before item 33.
 
+### Group 13: LIVE's tide curve on the Forecast Tide card -- built, not merged (branch claude/tide-chart-forecast-redesign-vpxukn)
+
+Owner's request and calls, 2026-11-30: the LIVE Tide card's curve on the
+Forecast Tide card, 24 h with the picked hour a quarter of the way in (6 h
+before, 18 h after, as the charts keep the present), LIVE's open dot on it
+without the ring and no line. tide_wind_sun.md's last section, docs.html
+`#tide-day`. Open: the owner's look on an iPhone (WebKit); whether an
+earlier run's hour should draw a curve (none for now, as the Phase fold).
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,

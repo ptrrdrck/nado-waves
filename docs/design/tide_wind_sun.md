@@ -414,3 +414,30 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   and the containment moves no element of either card (every descendant's
   box compared with it on and off at the same size). A browser without
   container units keeps 18 px.
+
+## The Forecast Tide card draws LIVE's curve around the picked hour (2026-11-30)
+
+- **The same chart** (owner's request, 2026-11-30): `briefTideChart`,
+  its heights, times, leaders, nights and tap ("Predicted · NOAA 9410170 ·
+  departure …"), drawn under the Forecast card's turn line and above its
+  Phase fold (`fcTideDay`). The chart takes where it turns from grey to ink
+  as `nowMs` and whether the dot has its ring as `ring`; LIVE passes neither
+  and draws byte for byte as before (compared in Chromium at 320, 390 and
+  1366 px on a locally built bundle).
+- **24 h around the picked hour, a quarter of the way in** (owner's calls,
+  same day): 6 h before it and 18 h after, where the charts keep the
+  present (`chartView`'s `ahead`), so the dot stays in one place as the
+  hour changes and the curve moves under it. Drawn from the run's own
+  `hourly.tide_m` (the card's prediction with the gauge's departure; LIVE's
+  half-hourly points are the same hourly prediction interpolated), its
+  `tide_turns` and `hourly.nights`; hours the run does not reach are left
+  out (the run's last hour draws its 6 h before and nothing after).
+- **The dot is LIVE's open dot, on the picked hour, without the ring, and
+  no line** (owner's calls): the grey-to-ink split says where it is.
+- **None under an earlier run's hour**, as the Phase fold: that card's tide
+  is the earlier build's detail and this curve would be this run's.
+  A judgement call the owner can reverse.
+- The Briefing's code never reads the model (pinned): `fcTideDay` lives
+  outside it and hands the curve to `drawBriefTide` through `TIDE_CURVES`,
+  keyed by the button's `data-brief-tide="fc"`. Its tap is kept open apart
+  from LIVE's (`fc-tide`).

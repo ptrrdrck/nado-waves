@@ -3244,7 +3244,10 @@ function briefTextW(text, px, weight) {
   briefCanvas.font = `${weight} ${px}px ${getComputedStyle(document.body).fontFamily}`;
   return briefCanvas.measureText(text).width;
 }
-function briefTideChart(B, rows, W, nowMs = Date.now()) {
+// `nowMs` is where the curve turns from grey to ink and the open dot sits:
+// the reader's present on LIVE, the picked hour on Forecast (`fcTideDay`),
+// which draws the dot without its ring (`ring` false).
+function briefTideChart(B, rows, W, nowMs = Date.now(), ring = true) {
   const T = B.tide || {}, curve = T.curve || [];
   if (curve.length < 2 || !T.start_utc || !T.end_utc || W <= 0) return "";
   // The shaded day from the top to just above the turns' times, so every
@@ -3280,12 +3283,13 @@ function briefTideChart(B, rows, W, nowMs = Date.now()) {
     + `<path class="gone" d="${line}"/><path class="ahead" d="${line}" clip-path="url(#brief-tide-ahead)"/>`;
   if (today) {
     const i = curve.findIndex((p) => p[0] >= now);
-    const yn = i > 0 ? curve[i - 1][1] + (curve[i][1] - curve[i - 1][1]) * (now - curve[i - 1][0]) / (curve[i][0] - curve[i - 1][0])
+    // On a stamp (Forecast's picked hour always is) its own height, even the first.
+    const yn = i >= 0 && curve[i][0] === now ? curve[i][1] : i > 0 ? curve[i - 1][1] + (curve[i][1] - curve[i - 1][1]) * (now - curve[i - 1][0]) / (curve[i][0] - curve[i - 1][0])
       : null;
     // A ring under the dot that grows and fades, then rests (owner's
     // choice, 2026-10-25), set going by `ringNow` once drawn.
     if (yn != null) {
-      s += `<circle class="now-ring" cx="${xn.toFixed(1)}" cy="${Y(yn).toFixed(1)}" r="3.4"/>`
+      s += (ring ? `<circle class="now-ring" cx="${xn.toFixed(1)}" cy="${Y(yn).toFixed(1)}" r="3.4"/>` : "")
         + `<circle class="now-dot" cx="${xn.toFixed(1)}" cy="${Y(yn).toFixed(1)}" r="3.4"/>`;
     }
   }
@@ -3318,21 +3322,27 @@ function briefTideChart(B, rows, W, nowMs = Date.now()) {
   return s + "</svg>";
 }
 // The tides block: the curve, drawn at its own width (`drawBriefTide`), a
-// button whose tap says what it stands on, as a ledger row's does.
-function briefTideBlock(rows, B) {
-  const open = BRIEF_ROWS.has("tide");
+// button whose tap says what it stands on, as a ledger row's does. Forecast's
+// (`fcTideDay`) keeps its own open tap (`key`) and names its curve (`src`).
+function briefTideBlock(rows, B, {key = "tide", src = "", title = "Today's tide"} = {}) {
+  const open = BRIEF_ROWS.has(key);
   const said = rows.map((r) => `${r.label} ${UNITS === "metric" ? `${r.m.toFixed(2)} metres`
     : `${(r.m * FT_PER_M).toFixed(1)} feet`} at ${r.time}`).join(", ");
-  return `<button type="button" class="brief-tide" data-brief-row="tide" data-brief-tide aria-expanded="${open}"`
-    + ` aria-label="Today's tide, predicted: ${said}"></button>`
+  return `<button type="button" class="brief-tide" data-brief-row="${key}" data-brief-tide${src ? `="${src}"` : ""}`
+    + ` aria-expanded="${open}" aria-label="${title}, predicted: ${said}"></button>`
     + `<div class="brief-when brief-when-tide"${open ? "" : " hidden"}>${rows[0].when}</div>`;
 }
 const TIDE_WIDTH = new WeakMap();
+// A curve drawn from other than the Briefing, by its button's
+// `data-brief-tide` (Forecast's, `fcTideDay`): {B, rows, at, ring}.
+const TIDE_CURVES = new Map();
 function drawBriefTide(el) {
   const width = el.clientWidth;
-  if (!width || !BRIEFING) return;
+  const c = el.dataset.briefTide ? TIDE_CURVES.get(el.dataset.briefTide) : null;
+  if (!width || !(c || (!el.dataset.briefTide && BRIEFING))) return;
   TIDE_WIDTH.set(el, width);
-  el.innerHTML = briefTideChart(BRIEFING, briefTides(BRIEFING), width);
+  el.innerHTML = c ? briefTideChart(c.B, c.rows, width, c.at, c.ring)
+    : briefTideChart(BRIEFING, briefTides(BRIEFING), width);
   ringNow(el);
 }
 const tideResize = typeof ResizeObserver === "undefined" ? null
@@ -3931,6 +3941,41 @@ function briefingFold(B) {
     </div>`;
 }
 // End of the briefing.
+
+// The same curve on the Forecast tab's Tide card (owner's request and calls,
+// 2026-11-30): 24 h of this run's own hourly tide (`hourly.tide_m`, the
+// card's prediction with the gauge's departure), its turns and its nights,
+// the picked hour a quarter of the way in, where the charts keep the present
+// (6 h before it, 18 h after), LIVE's open dot on it without the ring and no
+// line, the curve grey before it and ink after. Hours the run does not reach
+// are left out, never filled. None under an earlier run's hour: that card's
+// tide is the earlier build's, and this curve is this run's.
+// Outside the Briefing's code, which never reads the model: it hands the
+// curve to `drawBriefTide` through TIDE_CURVES.
+const FC_TIDE_BEFORE_H = 6, FC_TIDE_AFTER_H = 18;
+function fcTideDay(step, tide) {
+  TIDE_CURVES.delete("fc");
+  const H = (DATA && DATA.hourly) || {}, vals = H.tide_m || [];
+  const at = Date.parse(step.valid_utc), s0 = Date.parse(H.start_utc), per = (H.step_h || 1) * HOUR_MS;
+  if (!isFinite(at) || !isFinite(s0)) return "";
+  const t0 = at - FC_TIDE_BEFORE_H * HOUR_MS, t1 = at + FC_TIDE_AFTER_H * HOUR_MS;
+  const curve = [];
+  vals.forEach((v, i) => {
+    const ms = s0 + i * per;
+    if (v != null && ms >= t0 && ms <= t1) curve.push([ms / 1000, v]);
+  });
+  const turns = (DATA.tide_turns || []).filter((t) => {
+    const ms = Date.parse(t.valid_utc);
+    return ms >= t0 && ms < t1;
+  });
+  const B = {tide: {station: DATA.tide_station, departure_m: tide.departure_m == null ? null : tide.departure_m,
+    start_utc: isoHour(t0), end_utc: isoHour(t1), curve, nights: H.nights || [], turns}};
+  const rows = briefTides(B);
+  if (curve.length < 2 || !rows.length) return "";
+  TIDE_CURVES.set("fc", {B, rows, at, ring: false});
+  return `<div class="tide-day">${briefTideBlock(rows, B,
+    {key: "fc-tide", src: "fc", title: `The tide around ${clock(step.valid_utc)}`})}</div>`;
+}
 
 // The log-first gate (owner's call, 2026-10-16). "Wave observer" is this
 // device's, so it lives in localStorage, not the tab's sessionStorage; so
@@ -9785,6 +9830,7 @@ function renderConditions(step, cards) {
       ${stamp && stamp.valid_utc
         ? turnLine(DATA.tide_turns || [], step.valid_utc)
         : ""}
+      ${past ? "" : fcTideDay(step, tide)}
       ${seenTide}
       ${past ? "" : phaseFold(DATA, coastDay(Date.parse(step.valid_utc)))}
     </div>`);
