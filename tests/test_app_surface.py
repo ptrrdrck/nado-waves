@@ -5110,13 +5110,22 @@ class TestTheWideLayouts:
         assert 'data-wind-for="coronado_center" hidden' in tablet
 
     def test_the_wind_and_tide_headlines_fit_the_widest_reading(self):
-        """18 px, the largest at which "WNW 284° at 44 mph" stays on one line
-        at 360 px and 700 px beside the rose (owner's request, 2026-11-30,
-        measured in Chromium); the tide's at the same size. A gust is always
-        a line of its own, on both tabs."""
+        """The size grows with the Wind card's room, 18 px to the owner's
+        24 px cap (owner's request, 2026-11-30): (room - 14) / 8.6, the
+        largest at which "WNW 284° at 44 mph" stays on one line (measured
+        in Chromium). The room on a phone or tablet is the card less the
+        122 px rose and its 10 px gap; the tide's at the same size. A gust is
+        always a line of its own, on both tabs."""
         css = SOURCE[:SOURCE.index("</style>")]
+        assert '.cond:is([data-card="wind"],[data-card="tide"]){container-type:inline-size}' in css
         assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){\n'
-                '  font-size:18px;') in css
+                '  font-size:18px;font-size:clamp(18px,calc((100cqi - 146px) / 8.6),24px);') in css
+        assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){\n'
+                '  font-size:clamp(18px,calc((100cqi - 14px) / 8.6),24px)}') in css
+        # The 146 is the rose's 122 px and its 10 px gap: a rose resized
+        # must move it.
+        assert "const WROSE = {w: 122," in SOURCE
+        assert ".wind-read{display:flex;align-items:flex-start;gap:10px}" in css
         assert '.cond[data-card="wind"] .val .gust{display:block;' in css
         assert SOURCE.count("gustLine(") == 2 and "unit\">gusting ${" not in SOURCE
 

@@ -396,3 +396,21 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   "cross-shore at North", where it said "at this break"; wide already did.
   `app/docs.html`'s sample row ("cross-shore at this break") is unchanged:
   the docs page is outside this request's scope.
+- **The size grows with the room, capped at 24 px** (owner's request and
+  cap, same day, "a little larger than 18 px at 390"). The widest reading's
+  width is linear in the size, 8.6 px per px plus 12.7 px (the 15 px "at"
+  and "mph" do not grow; measured at 18 and 24 px, Archivo loaded), so the
+  largest size that fits is a formula of the room: (room - 14 px) / 8.6,
+  1.3 px of slack, clamped 18-24. Each card is a CSS container
+  (`container-type:inline-size`) and the room is `100cqi` less the rose's
+  122 px (`WROSE.w`) and its 10 px gap on a phone or tablet; wide, the
+  roses sit under the reading and the room is the card's. The Tide card
+  uses the Wind card's formula on its own width, which holds because the
+  two cards are the same width on every layout (measured 320-1920 px).
+  Measured sizes: 18 at 320 and 360 (320 still wraps the widest reading),
+  19.65 at 375, 21.4 at 390, 21.7 at 393, 22.8 at 402, 24 at 430; tablet
+  18.0 at 700, 22.0 at 768, 23.4 at 820-949; 24 on every wide layout. The
+  widest reading is on one line at each from 360 up, both tabs the same,
+  and the containment moves no element of either card (every descendant's
+  box compared with it on and off at the same size). A browser without
+  container units keeps 18 px.

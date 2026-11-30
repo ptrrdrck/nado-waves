@@ -611,18 +611,31 @@ svg.sun.gone{stroke:var(--faint)}
 .cond .val .rate{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
 .rate-arr{display:block;flex:none;align-self:center;width:9px;height:9px;fill:var(--ink)}
 #conditions [data-aged-at].aged .rate-arr{fill:var(--faint)}
-/* The Wind and Tide cards' headlines at 18 px (owner's request, 2026-11-30,
-   from the swell range's 27 px of 2026-11-29, which overpowered them): the
-   largest size at which the widest reading, "WNW 284° at 44 mph" (WNW
-   the widest point, 44 the widest two-digit speed), stays on one line at
-   360 px and on the narrowest tablet, 700 px, the rose beside it on both.
-   Measured: 18.25 wraps at both. Their small words and metric stay 15 px,
-   the lines 15 px. A gust is a line of its own under the reading, always,
-   at the small words' size with its speed in the headline's ink and weight
-   (`gustLine`). The tide's rate stays the height's size, its arrowhead the
-   base 9 px again. The phase fold's headings and paragraphs keep theirs. */
+/* The Wind and Tide cards' headlines grow with the room the Wind card's
+   reading has, from 18 px to 24 px (owner's request, 2026-11-30, after a
+   fixed 18 px that fitted the narrowest screens; 24 the owner's cap), both
+   cards at the same size. The size is the largest at which the widest
+   reading, "WNW 284° at 44 mph" (WNW the widest point, 44 the widest
+   two-digit speed), stays on one line: measured in Chromium, Archivo
+   loaded, its width is 8.6 px per px of size plus 12.7 px (the 15 px "at"
+   and "mph" do not grow), so the size is (room - 14 px) / 8.6, 1.3 px of
+   slack. The room is the card's content width (`100cqi`, each card its own
+   container, the two the same width on every layout, measured) less the
+   rose beside the reading on a phone or tablet: 122 px and its 10 px gap,
+   hence 146; wide, the roses sit under the reading and the room is the
+   card's. 18 px at 360 px and 700 px, 21.4 at 390, the cap from about
+   400 px on a phone and on every wide layout. A browser without container
+   units keeps 18 px. Their small words and metric stay 15 px, the lines
+   15 px. A gust is a line of its own under the reading, always, at the
+   small words' size with its speed in the headline's ink and weight
+   (`gustLine`). The tide's rate stays the height's size, its arrowhead
+   the base 9 px. The phase fold's headings and paragraphs keep theirs. */
+.cond:is([data-card="wind"],[data-card="tide"]){container-type:inline-size}
 .cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){
-  font-size:18px;line-height:1.25;letter-spacing:-.01em}
+  font-size:18px;font-size:clamp(18px,calc((100cqi - 146px) / 8.6),24px);
+  line-height:1.25;letter-spacing:-.01em}
+:root:is([data-layout="stack"],[data-layout="console"]) .cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){
+  font-size:clamp(18px,calc((100cqi - 14px) / 8.6),24px)}
 .cond:is([data-card="wind"],[data-card="tide"]) .val .unit{letter-spacing:0}
 .cond:is([data-card="wind"],[data-card="tide"]) .turn:not(.phase-entry .turn){font-size:15px}
 .cond[data-card="wind"] .val .gust{display:block;font-size:15px;letter-spacing:0;white-space:nowrap}
