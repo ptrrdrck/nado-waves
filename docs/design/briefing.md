@@ -523,7 +523,10 @@ picks.
   beside the curve's old icon (`BRIEF_SUN`), packed by `briefRow`, grey once
   passed, now an open dot on the bar. The same times the curve's shading
   was drawn from (`daylight`, the sea horizon at the center break). Tapped:
-  "Computed · the sea horizon at Center" (`BRIEF_SUN_WHEN`).
+  "Computed · the sea horizon at Center" (`BRIEF_SUN_WHEN`). Under it
+  since 2026-11-30, each break's line on where it sees the sun set, moved
+  from the retired Sun card (`briefSeaLines`; tide_wind_sun.md, "The Sun
+  card goes; its season line moves to the Briefing").
 - **Stack's band**: the alerts across it, the sun's strip across under
   them with the alerts' rule, then two columns, water and the other
   conditions (owner's pick, "Sun across", over three columns sun | water |

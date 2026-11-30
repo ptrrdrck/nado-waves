@@ -409,7 +409,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    full-screen button (`setChartMax`, Escape closes); the Wind card every
    break's rose and verdict, each naming its break (tide_wind_sun.md, "The
    Wind card's rose"), and the Sun card every break's
-   sunset. Console adds a rail: the tabs, the Briefing ALWAYS OPEN with no
+   sunset (the Sun card retired 2026-11-30: tide_wind_sun.md). Console adds a rail: the tabs, the Briefing ALWAYS OPEN with no
    caret, then Wind, Tide and Sun, the main column one grid item spanning
    every row (`grid-template-rows: repeat(14, auto) 1fr`) so the rail
    stacks on its own. On a wide screen the Briefing's dot marks an update

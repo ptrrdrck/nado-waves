@@ -1,4 +1,4 @@
-_Read before touching the Wind, Tide or Sun cards, the tide phase fold, tide direction / turns / rate, or the bay-to-coast tide transfer._
+_Read before touching the Wind or Tide cards, the sun's season line in the Briefing, the tide phase fold, tide direction / turns / rate, or the bay-to-coast tide transfer._
 
 # Wind, tide and sun
 
@@ -44,7 +44,11 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    (`forecast/tidephasewording.py`). LIVE: the reader's day at Coronado;
    Forecast: the picked hour's day, none under a past hour.
 
-## The Sun card
+## The Sun card (gone since 2026-11-30)
+
+   _History: the card came off the Forecast tab on 2026-11-30 (owner's
+   request); its season line lives on in the LIVE Briefing — see "The Sun
+   card goes; its season line moves to the Briefing" below._
 
    **The Sun card** (owner's request, 2026-10-16; `forecast/sunset.py`,
    BRIEFING §42), after Tide (owner's choice of a card over a Tide fold),
@@ -93,7 +97,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   on the sand. Since 2026-09-30 the Wind card carries the local wind,
   and since 2026-10-20 it LEADS (owner's request): the NWS wind first, with
   KNZY's observed wind under it on a past hour, then GFS-Wave's under an
-  "At the buoy" heading — "Local" is no longer a heading. The local wind is
+  "At the buoy" heading — "Local" is no longer a heading. Since 2026-11-30
+  the "At the buoy" reading is gone (owner's request; see "GFS-Wave's wind
+  off the Wind card" below). The local wind is
   the NWS forecast grid at Coronado's center break
   (`collector.localwind`, fetched by `forecast.live` on Actions;
   api.weather.gov and aviationweather.gov are both denied at CONNECT from a
@@ -323,3 +329,38 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   on 7 (a high clamped at the left edge as the curve climbs past it, e.g.
   13 Nov's 12:02 AM "3.5 ft (1.06 m)"); at 301-330 px a height touches the
   curve on 2 days; none at 370 and above.
+
+## GFS-Wave's wind off the Wind card (2026-11-30)
+
+- **The Forecast tab's Wind card carries the local NWS wind alone** (owner's
+  request, 2026-11-30): GFS-Wave's wind under "At the buoy", with its
+  "NDBC 46232 | GFS-Wave | run" pills, is gone. KNZY's observed wind still
+  follows the local one under a past hour. The model's wind stays in the
+  payload and on the page where it is used: the build labels the Forecast
+  tab's wind sea from it (`live.label_model`), the Wind chart draws it in
+  grey under the local forecast, and the Buoys tab's 46232 model block
+  reads it. The `.subcond` and `.sublbl` styles it alone used went with it.
+
+## The Sun card goes; its season line moves to the Briefing (2026-11-30)
+
+- **No Sun card on either tab** (owner's request, 2026-11-30). It had been
+  on Forecast only since 2026-10-20; `sunCard`, `SHOW_LIVE_SUN`, `sunNow`,
+  the `data-sun-for` lines and the `.at-break` layout are gone. Each break's
+  Point Loma sunset time is no longer on screen; the Briefing's strip keeps
+  the day's sea-horizon sunrise and sunset at Center. The Forecast payload's
+  `sun` block stays: the week strip's daylight steps read its days.
+- **The season line moved under the Briefing's sun strip**
+  (`briefSeaLines`, called from `briefSunBlock` with LIVE's own `NOW.sun`
+  and the reader's coast day): one line a break, North to South, the
+  break's name in the ledger's key column and the words where the ledger's
+  values start (83 px). The owner's picks: every break at once (over the
+  open swell tab's break, or South's alone), shown all year, in the card's
+  words — "**In the sea**, left of the point, until 25 Feb" while the sun
+  sets in the sea there (ink, as the card's bold), "In the sea, left of the
+  point, 9 Nov–1 Feb" / "…, from …" out of season, and North's "Never
+  clears the point here: closest 19 Dec, 1 min early". The only change of
+  wording is the capital that starts a line (the card's in-season line
+  began lowercase under its headline). A break with no line to give (no
+  run of sea sunsets ahead) shows none. Client-side only: the briefing's
+  record and its update rule are unchanged, so the lines never announce an
+  update.

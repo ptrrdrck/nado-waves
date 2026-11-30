@@ -632,6 +632,17 @@ the label's 46086 reading is the latest within 30 min AFTER the spectrum, so
 a rebuilt past hour can read a row the live build never saw -- chain.md
 "Wind sea is the wind's call", the Open bullet.
 
+### Group 12: the Wind card's buoy wind and the Sun card off -- built, not merged (branch claude/forecast-wind-sun-cleanup-4xg0ak)
+
+Owner's request, 2026-11-30: GFS-Wave's wind "At the buoy" off the
+Forecast tab's Wind card (the Wind chart keeps it in grey, the build still
+labels wind sea from it); the Sun card gone from both tabs, its season line
+moved under the LIVE Briefing's sun strip, every break North to South, all
+year, in the card's words (owner's picks). tide_wind_sun.md's last two
+sections, briefing.md's sun strip, docs.html `#sun`, `#sun-season`,
+`#wind-three`. Group 8's rail figure "Forecast 1159 (Wind, Tide, Sun)" is
+now shorter by the Sun card: re-measure before item 33.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
