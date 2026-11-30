@@ -707,7 +707,7 @@ Breaking needs it. Without a departure the forecast computes no breaking height 
 
 ### [tide-phase] The tide's phase
 
-Above the card's Charts line, a line reads *Phase*. On “LIVE” it is tagged *predicted*. Opened, it gives three paragraphs, each under a heading: the day (*Today*), the next spring or neap (*Around 17 Oct*) and the one after (*Late October*), set apart by a dot as Origin's entries are. The first says where the tide is in its cycles: spring tides, neap tides, building toward springs or easing toward neaps. On “LIVE” the day is the reader's day at Coronado. On Forecast it is the picked hour's day, and a past hour has none. No provenance follows the paragraphs: what they stand on is set out here.
+At the foot of the Tide card, a line reads *Phase*. On “LIVE” it is tagged *predicted*. Opened, it gives three paragraphs, each under a heading: the day (*Today*), the next spring or neap (*Around 17 Oct*) and the one after (*Late October*), set apart by a dot as Origin's entries are. The first says where the tide is in its cycles: spring tides, neap tides, building toward springs or easing toward neaps. On “LIVE” the day is the reader's day at Coronado. On Forecast it is the picked hour's day, and a past hour has none. No provenance follows the paragraphs: what they stand on is set out here.
 
 Three cycles shape the tide here. Spring and neap, every 14.8 days, is the moon's and the sun's twice-daily tides falling into and out of step. The Moon's declination, every 13.7 days, makes one tide of the day much bigger than the other when the Moon is far north or south, and evens them out over the equator. Perigee and apogee, every 27.6 days, make a spring bigger or a neap smaller. San Diego's tide is mixed, mainly twice a day: the ratio of its once-daily to its twice-daily constituents is 0.72.
 
@@ -790,28 +790,30 @@ Because both figures go through the same physics, the difference between them is
 
 ## [charts] Charts
 
-Every card ends with a “Charts” line, closed until opened. The charts carry no description of their own; this section is where each is explained.
+Each tab's charts are in one card, the last on the tab, folded under its “Charts” line, closed until opened. The charts carry no description of their own; this section is where each is explained.
 
 ### [charts-using] Using the charts
 
-- **Pick a view** from the menu above the plot.
-- **Zoom and pan** with 1D / 7D / 1M / All (Forecast's swell chart: 1D / 3D / 7D / All), or pinch, drag, or ctrl + scroll.
+- **Pick a view** from the menu above each plot. Every view on the tab is in it, grouped Swell, Wind and Tide.
+- **Pick a break** in the row under the menu, for a view drawn at a break: North, Center, South, and for a swell view the buoys. A place the view cannot be drawn at is greyed: the Window has no buoy, the Ensemble is the buoy's alone, and North vs. South and the wind's and tide's views are not drawn at a place. A chart follows the Swell card's tab: every tap on a Swell tab moves every chart to that break, and a break picked on the Charts card holds until the next tap. A view that cannot be drawn there keeps the last break.
+- **Add a chart** with “+ Add a chart” at the card's foot, and take one off with the × beside its menu. The card opens with the Swell, Wind and Tide charts; a new one is the first subject not on the card, else the first view not shown.
+- **Zoom and pan** with 1D / 7D / 1M / All at the card's foot (on Forecast: 1D / 3D / 7D / All), or pinch, drag, or ctrl + scroll. Every chart on the tab shares the window.
 - **Read a value** by swiping sideways across the plot. The readout above the plot follows your finger and keeps the last hour when you let go. A vertical swipe still scrolls the page.
-- **The tabs keep their own** window, picked hour and view, and the Wind and Tide charts share the tab's window and picked hour.
+- **The tabs keep their own** window, picked hour and charts, and every chart on a tab shares its window and picked hour. Wider than a phone, each chart has a button to open it full screen.
 - **A gap is a gap**: an hour with no reading is a break in the line at every zoom, never filled from the hour beside it.
 
 ### [charts-live-swell] “LIVE”: the Swell charts
 
 NDBC 46232's own spectrum at every hour, carried in by the same chain as the reading above them. They open on the last day; zoom and pan them to go back to the start of the buoy's archive (4 August 2026). Every hour is rebuilt with today's windows, seabed and surf zone, so an earlier hour shows what the current chain makes of it, not what this page said at the time: the last week on every collection, the rest once a day. When the older hours no longer match today's chain they are not shown until they have been rebuilt, so two versions of the chain are never drawn on one line.
 
-An hour with no buoy spectrum is a gap: a pale band with no line through it, at every zoom, never filled from the hour beside it. A break has no breaking height for an hour whose water level was not measured, which is every hour before 17 September 2026. Each tab draws its own line, in ink; only Height draws anything beside it.
+An hour with no buoy spectrum is a gap: a pale band with no line through it, at every zoom, never filled from the hour beside it. A break has no breaking height for an hour whose water level was not measured, which is every hour before 17 September 2026. Each chart draws its own place's line, in ink; only Height draws anything beside it.
 
 - **Height**
-  The break's breaking height, with the other two breaks' in lighter lines under it, the more southern of the two dashed, so the three can be compared at a glance on one axis. On the buoy's tab, the buoy's own height, and under it in a lighter line NDBC 46047's, Tanner Bank, and in a lighter dashed one NDBC 46086's, San Clemente Basin, each at its own readings: they measure at :20 and :50 past the hour, so each is drawn where it was taken and read out with its own time, never moved onto NDBC 46232's hour. A missing reading is a gap in its line. NDBC 46047 is the open ocean before the Channel Islands, NDBC 46086 sits in the south break's window, and neither is carried to a break.
+  The break's breaking height, with the other two breaks' in lighter lines under it, the more southern of the two dashed, so the three can be compared at a glance on one axis. At the buoys, NDBC 46232's own height, and under it in a lighter line NDBC 46047's, Tanner Bank, and in a lighter dashed one NDBC 46086's, San Clemente Basin, each at its own readings: they measure at :20 and :50 past the hour, so each is drawn where it was taken and read out with its own time, never moved onto NDBC 46232's hour. A missing reading is a gap in its line. NDBC 46047 is the open ocean before the Channel Islands, NDBC 46086 sits in the south break's window, and neither is carried to a break.
 - **Window**
   A break's height through its windows as a share of the buoy's, before the seabed: the [Windows row](#calc-windows). Under it, a dot for each hour marks where the buoy's peak came from, over the break's open windows shaded. The share is the whole spectrum through the windows, so it moves with how widely the swell is spread as well as with where its peak sits. A dot is never “inside” or “outside”: a single bearing tested against a window is the yes-or-no the model refuses.
 - **Origins**
-  Where the swell arriving at the tab came from, over time, on every break's tab and the buoy's. A black dot every six hours is a hurricane, or one since weakened to a tropical storm, that the card would have named then (see [Origin](#swell-origin)), at the distance of NHC's position that sent the train; its name sits by its first dot in view. A grey bar is an arrival read off the swell itself with no storm named for it, at its dispersion distance, over the hours it was arriving. The readout names each as the line under a train does: a storm by name, a sea, or an unplaced storm with no bearing. Distance runs on a log scale, 500 to 10,000 miles. Each mark is on a tab only where it was one of that tab's own trains, as on the card; and an arrival is drawn as the storm, not as a bar, where the storm's train at that tab is the arrival's own and Origin read it from within 45° of the storm. Under it, the bearing each came from, as seen from the buoy, never tested against the windows. A moment with no NDBC 46232 spectrum, such as the outage of 1 to 17 September, places a named storm on no tab, so Marie's swell, which arrived then, is not on this chart. Rebuilt with today's chain like the rest: the whole archive once a day, the newest hours with every collection.
+  Where the swell arriving at the chart's place came from, over time, at every break and at the buoy. A black dot every six hours is a hurricane, or one since weakened to a tropical storm, that the card would have named then (see [Origin](#swell-origin)), at the distance of NHC's position that sent the train; its name sits by its first dot in view. A grey bar is an arrival read off the swell itself with no storm named for it, at its dispersion distance, over the hours it was arriving. The readout names each as the line under a train does: a storm by name, a sea, or an unplaced storm with no bearing. Distance runs on a log scale, 500 to 10,000 miles. Each mark is drawn at a place only where it was one of that place's own trains, as on the card; and an arrival is drawn as the storm, not as a bar, where the storm's train there is the arrival's own and Origin read it from within 45° of the storm. Under it, the bearing each came from, as seen from the buoy, never tested against the windows. A moment with no NDBC 46232 spectrum, such as the outage of 1 to 17 September, places a named storm at no break, so Marie's swell, which arrived then, is not on this chart. Rebuilt with today's chain like the rest: the whole archive once a day, the newest hours with every collection.
 - **North vs. South**
   North's less South's. Where it crosses zero, which of the two is bigger has flipped.
 
@@ -824,9 +826,9 @@ On the same hours and the same window as the Swell charts. Both are read straigh
 - **Wind**
   The airfield's report taken in the hour up to each hour: its speed, a dot for any gust, and under it the direction it blows from, which a calm or a variable wind does not have. A report is never carried into the next hour. An hour with no report is a gap. The newest report is on the chart as soon as it is on the card, under the coming hour it stands for.
 - **Shore direction**
-  How often the airfield's wind has been offshore, cross-shore, onshore or light at the break whose tab is open (on a wide screen, the break picked above the swell's charts), one bar for each hour of the day on your clock. Each bar is that hour on every day counted, one reading a day, by the [same rule](#wind-sense) as the card. The readout says “over N days”, because a bar is many days' readings, not one hour's.
+  How often the airfield's wind has been offshore, cross-shore, onshore or light at the chart's break, one bar for each hour of the day on your clock. Each bar is that hour on every day counted, one reading a day, by the [same rule](#wind-sense) as the card. The readout says “over N days”, because a bar is many days' readings, not one hour's.
 - **Tide**
-  The gauge's sample at each hour exactly, carried to the open coast as the card's is. Past the present, the next 24 hours of harmonic prediction, dashed, with the measured departure added: the one modelled line on this tab, as the card's next turn is its one modelled number.
+  The gauge's sample at each hour exactly, carried to the open coast as the card's is, to the newest sample: it ends at the present like the charts beside it. The card's next turn, labelled predicted, is this tab's one modelled number.
 - **Departure**
   The gauge's measured level less its prediction at each hour, on the open coast, with the 3-day mean of it that the forecast's tide carries.
 
@@ -843,7 +845,7 @@ Drawn from the model, every 3 hours, from 48 hours back to the end of the run. T
 - **North vs. South**
   North's forecast breaking height less South's.
 - **Ensemble**
-  On the buoy's tab only. GEFS-Wave is the same wave model run 31 times from slightly different weather. The dashed line is the mean of its members at the buoy and the shading one standard deviation either side, beside the newest GFS-Wave run and the blue line. It is total height at the buoy with no direction, so it cannot be carried through a break's windows and says nothing about the beach. The chart states how often NDBC 46232 has fallen inside the shading, per lead time, over which dates and how many hours. So far that is far less often than a range that size would imply, because the members agree with each other more closely than any of them agrees with the sea, and their mean runs above the buoy. Nothing has been removed from it or added to it to make it look better.
+  At the buoy only. GEFS-Wave is the same wave model run 31 times from slightly different weather. The dashed line is the mean of its members at the buoy and the shading one standard deviation either side, beside the newest GFS-Wave run and the blue line. It is total height at the buoy with no direction, so it cannot be carried through a break's windows and says nothing about the beach. The chart states how often NDBC 46232 has fallen inside the shading, per lead time, over which dates and how many hours. So far that is far less often than a range that size would imply, because the members agree with each other more closely than any of them agrees with the sea, and their mean runs above the buoy. Nothing has been removed from it or added to it to make it look better.
 
 Only the Ensemble view carries a band, and only beside how often the buoy it is drawn for has fallen inside it. No chart shows a difference between the forecast and the blue line.
 
@@ -854,7 +856,7 @@ Hourly, over the same reach.
 - **Wind**
   The National Weather Service's forecast wind at Coronado (the card's Local wind), with a dot for any gust and its direction under it. Beside the hours that have passed, the airfield's measured wind in blue. In grey, GFS-Wave's own wind at the buoy, the one the model makes its wind sea from: hourly to five days and every third hour after, joined across the hours it does not give, never across a measured gap.
 - **Shore direction**
-  The local forecast's wind at the break whose tab is open (on a wide screen, the break picked above the swell's charts), one row a day and one square an hour, so which mornings are offshore reads straight off it. An hour the forecast does not cover is an empty square.
+  The local forecast's wind at the chart's break, one row a day and one square an hour, so which mornings are offshore reads straight off it. An hour the forecast does not cover is an empty square.
 - **Tide**
   The harmonic tide at the open coast with the measured departure added, as the card's is, and the gauge's measured level in blue beside the hours that have passed.
 - **Daily range**

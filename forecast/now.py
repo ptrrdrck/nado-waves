@@ -588,8 +588,8 @@ def wind_sea_of_buoy(trains, buoy_trains, split, frequencies) -> None:
     is (owner's decision, 2026-11-30): the label judges 46232's sea against
     the offshore wind, and was measured on the buoy's own trains. A break's window
     takes a slice of that sea's headings; wave age on the slice's heading
-    would judge the slice -- on 29 Nov 22 PST the buoy's 4.3 s train from
-    258° was driven and its slice at South, from 236°, was not. Each is the
+    would judge the slice -- on 30 Nov 03Z the buoy's 4.5 s train from 252°
+    was driven and every break's row of it, from 214-232°, was not. Each is the
     buoy train its row's `buoy_train` names; none, no label."""
 
     shown_at = {n: m for n, t in enumerate(split) for m, r in enumerate(buoy_trains)

@@ -563,7 +563,62 @@ measured, a leader per turn. briefing.md "The day's tide to the Tide card;
 the sun a strip", tide_wind_sun.md's last two sections, docs.html
 `#tide-day`. The sun strip's times are still 11.5 px, unasked.
 
-### Group 10: wind sea, driven and let go -- done (branch claude/elegant-allen-omioio)
+### Group 10: one Charts card a tab -- built, PR open (branch claude/card-chart-fold-redesign-45lq2y)
+
+Owner's request and calls, 2026-11-30, from the claude.ai artifact "Charts
+card options" (version 1 put five selectors to the owner; version 3 is the
+design as picked, drawn from the archive's hours at phone width). Built the
+same day as the calls below say (app_surface.md "One Charts card a tab");
+open after merge: nothing but the owner's look on an iPhone (WebKit), and
+Group 8's console Swell card, whose pick will move the charts there.
+Judgement calls the owner can reverse: on a tablet the card spans the
+grid's full width; a tap on the picked Swell tab (the tray's toggle) also
+moves the charts; a Swell tab tap moves both tabs' charts, the tab being
+one for both; the break a break-only view falls back to is kept across a
+refresh.
+
+35. **Every card's Charts fold moves into one Charts card** on "LIVE" and
+    on Forecast, on every layout. The calls:
+    - **Option A, one menu a chart**: the page's `.pick` menu, every view
+      grouped Swell / Wind / Tide (`CHART_MODES`, `FC_MODES`, `WT_MODES`,
+      in their order); under it the break row (North, Center, South,
+      Buoys) only for a view drawn at a break, a choice that view does
+      not offer greyed (Window and North vs. South have no Buoys; Ensemble
+      is the buoy's alone; Shore direction is a break's). Tab rows for the
+      views stay off (2026-09-27's call).
+    - **The card sits last on the tab; its fold stays** (the "Charts"
+      title line and caret, sliding as every fold does). On the stack and
+      console it is last in the main column and replaces `swellWide`'s
+      swell-only charts card; Wind and Tide (the console's rail) lose their
+      charts to it. The Swell, Wind and Tide cards lose their Charts lines.
+    - **+ and x**: "+ Add a chart" at the card's FOOT, left of the one
+      1D / 7D / ... row; x on each chart's menu row, none while one chart
+      is left; no cap. A new chart is the first subject not on the card,
+      else the first view not shown. **It opens with three charts: Swell,
+      Wind, Tide** (each subject's first view). Every chart on a tab shares
+      the tab's window and picked hour, as today; each keeps its
+      full-screen button on a wide screen. Each tab keeps its own list
+      (view and break a chart) across a refresh, the way `KEEP.chart` /
+      `KEEP.fcChart` keep the view today.
+    - **A chart's break opens on the Swell card's picked tab, and ALWAYS
+      follows it**: every tap on a Swell tab moves every chart to that
+      break (a view that cannot take it keeps its own); a break picked on
+      the Charts card holds until the next Swell tab tap. On the console
+      this reverses 2026-11-22's "the pick ... does not move the charts'
+      break" (owner's call, 2026-11-30).
+    - **The "LIVE" Tide chart ends at now like the others** (owner's call,
+      same day): stacked, its 24 h of prediction put its swiped hour's line
+      out of step with the charts above it. So its dashed "Predicted, next
+      24 h" line goes; the card's predicted next turn stays, labelled as
+      before.
+    - docs.html's `#charts` sections ("under each card", the LIVE tide's
+      prediction) are rewritten for the one card; app_surface.md, the
+      tests (`tests/test_app_surface.py` pins `data-card="charts"` and the
+      chart sections) and tide_wind_sun.md follow.
+    - Group 8's console work is open: the Charts card moving there takes
+      Wind's and Tide's charts out of the rail, which shortens it.
+
+### Group 11: wind sea, driven and let go -- done (branch claude/elegant-allen-omioio)
 
 Owner's request, 2026-11-30, over 29 Nov 22 PST's untagged 4.3 s SW row:
 on LIVE 46086's wind alone decides wind sea (KNZY, on land, dropped from
@@ -572,7 +627,10 @@ italic, traced back an hour at a time as the same swell; a break's row
 takes the tag of the buoy train it is. BRIEFING §51's amendment;
 chain.md "Wind sea is the wind's call"; app_surface.md "Wind sea, driven
 and let go"; docs.html `#wind-sea`. Open, unasked: whether the Forecast
-tab should say let go from GFS-Wave's own wind history.
+tab should say let go from GFS-Wave's own wind history; and (found at merge)
+the label's 46086 reading is the latest within 30 min AFTER the spectrum, so
+a rebuilt past hour can read a row the live build never saw -- chain.md
+"Wind sea is the wind's call", the Open bullet.
 
 ### Carryover prompts
 

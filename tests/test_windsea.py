@@ -55,15 +55,18 @@ def test_46086_alone_decides_and_no_wind_is_no_label():
 
 
 def test_the_owners_case_29_nov():
-    """29 Nov 22 PST (30 Nov 06Z): a 4.3 s train from 258° under 46086's
-    290° at 5.0 m/s (×1.09 to 10 m) is driven, just; KNZY's E 4 kt land
-    breeze, which vetoed it until 30 Nov, would not have been."""
+    """29 Nov 22 PST (30 Nov 06Z): a 4.3 s train from 258°. Under 46086's
+    06:00Z reading, 290° at 5.0 m/s (×1.09 to 10 m), it is driven, just;
+    under its 06:30Z reading, 300°, it is not (0.90): the case sits on the
+    threshold. KNZY's E 4 kt land breeze, which vetoed it until 30 Nov,
+    never drove it. Fixed winds: the archive's rows are not re-read here."""
 
-    t = datetime(2026, 11, 30, 6, tzinfo=timezone.utc)
-    wind = W.offshore_wind(t)
-    assert wind is not None and wind.from_deg == 290.0
-    assert W.driven(4.3, 258.0, wind, W.LIVE_BETA) is True
-    assert W.driven(4.3, 258.0, W.knzy_at(t), W.LIVE_BETA) is False
+    at_0600 = W.Wind(5.0 * W.STDMET_U10, 290.0, "46086")
+    at_0630 = W.Wind(5.0 * W.STDMET_U10, 300.0, "46086")
+    knzy = W.Wind(4 * W.KT_TO_MS, 90.0, "KNZY")
+    assert W.driven(4.3, 258.0, at_0600, W.LIVE_BETA) is True
+    assert W.driven(4.3, 258.0, at_0630, W.LIVE_BETA) is False
+    assert W.driven(4.3, 258.0, knzy, W.LIVE_BETA) is False
 
 
 AT = datetime(2026, 11, 30, 6, tzinfo=timezone.utc)
@@ -158,17 +161,18 @@ def test_the_offshore_wind_is_a_wind_never_a_spectrum():
 def test_a_break_carries_its_buoy_trains_tag():
     """The label judges 46232's sea, and a break's row takes the tag of the
     buoy train it is (`now.wind_sea_of_buoy`), never wave age on its own
-    heading: on 30 Nov 06Z South's slice of the 4.3 s train, from 236°, is
-    not driven by 46086's 290° wind on its own, and the buoy's train is.
-    An hour earlier the same train was let go, at the buoy and every break."""
+    heading. On 30 Nov 03Z (19 PST) the buoy's 4.5 s train from 252° was
+    driven by 46086's wind, and every break's row of it, from 214-232°,
+    would not have been on its own; at 04Z the same train was let go, at
+    the buoy and every break. Hours whose 46086 rows are long settled."""
 
     from pathlib import Path
 
     from forecast import now as N
     from forecast.transform import load_spectra
 
-    spectra = {s.time: s for s in load_spectra(Path(W.DEFAULT_DATA_DIR) / "spectra" / "46232", limit=24)}
-    for hour, let_go in ((6, False), (5, True)):
+    spectra = {s.time: s for s in load_spectra(Path(W.DEFAULT_DATA_DIR) / "spectra" / "46232", limit=200)}
+    for hour, let_go in ((3, False), (4, True)):
         t = datetime(2026, 11, 30, hour, tzinfo=timezone.utc)
         r = N.build(now=t, spectrum=spectra[t], as_of=True)
         short = [k for k, x in enumerate(r.buoy["trains"]) if x["period_s"] < 8]
@@ -176,7 +180,10 @@ def test_a_break_carries_its_buoy_trains_tag():
         sea = r.buoy["trains"][short[0]]
         assert sea["wind_sea"] and bool(sea.get("wind_sea_let_go")) is let_go
         rows = [x for b in r.breaks for x in b.trains if x.get("buoy_train") == short[0]]
-        assert len(rows) == 3
+        assert {b.id for b in r.breaks if any(x.get("buoy_train") == short[0] for x in b.trains)} \
+            == set(N.BREAKS)   # every break has a row of it; South two at 04Z
         assert all(x["wind_sea"] and bool(x.get("wind_sea_let_go")) is let_go for x in rows)
-    assert W.driven(4.3, 236.0, W.offshore_wind(datetime(2026, 11, 30, 6, tzinfo=timezone.utc)),
-                    W.LIVE_BETA) is False
+        if not let_go:
+            wind = W.offshore_wind(t)
+            assert W.driven(sea["period_s"], sea["from_deg"], wind, W.LIVE_BETA) is True
+            assert not any(W.driven(x["period_s"], x["from_deg"], wind, W.LIVE_BETA) for x in rows)

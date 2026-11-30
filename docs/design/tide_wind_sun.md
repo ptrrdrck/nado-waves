@@ -10,8 +10,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    **The Tide card's phase fold** (owner's request, 2026-10-11;
    `forecast/tidephase.py`, BRIEFING §41), on the Forecast tab only since
    2026-10-20 (owner's request: off LIVE "for now", `SHOW_LIVE_PHASE`
-   brings it back), right above its
-   Charts line under a rule of its own, its caret like Origin's: the line is
+   brings it back), at the card's foot (right above its Charts line until
+   2026-11-30, when every chart moved into the one Charts card) under a
+   rule of its own, its caret like Origin's: the line is
    a fixed title, "Phase" (owner's edit, same day, replacing the phase
    itself), tagged `predicted` on LIVE as the turn line is; open, three
    PARAGRAPHS, never bullets (owner's call), each a heading over its

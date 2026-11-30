@@ -140,7 +140,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    hour whose build kept only a headline says "The calculation for this hour
    was not kept" rather than borrowing another build's detail. Under it, in
    blue, is the measured chain rebuilt for that hour (`measured.json`). It opens on the first hour not yet passed, never
-   one that has. **Under each Now card are the hourly charts** (owner's
+   one that has. **Under each Now card are the hourly charts** (in ONE
+   Charts card a tab since 2026-11-30: "One Charts card a tab", below; owner's
    requests, 2026-09-27; `forecast/series.py`), in the owner's order
    (2026-10-05): Height, Window (ratio), **Origins** (owner's request, 2026-10-03;
    below) and North vs. South (north less south) — the 24 h %K view taken off
@@ -197,8 +198,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    report lands (2026-10-16: the :52 METAR's hour had no slot until the
    clock reached it, and the chart sat a report behind the card) — and the
    gauge's sample AT the hour on the open coast;
-   plus the tide's next 24 h of harmonic prediction with the departure,
-   dashed, the tab's one modelled line beside its one modelled number. On
+   plus, until 2026-11-30, the tide's next 24 h of harmonic prediction with
+   the departure, dashed, the tab's one modelled line beside its one
+   modelled number (it went with the one card: the LIVE tide now ends at
+   now like the others, below). On
    Forecast, `forecast.json`'s `hourly` (the NWS local wind, and the card's
    tide) to the run's end, the measured hours in blue, and GFS-Wave's own
    buoy wind in grey (owner's request, same day) — hourly to +120 h and
@@ -237,6 +240,57 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    (owner's wording, same day). The Tide view is shaded by night on both tabs
    (`forecast/daylight.py`: NOAA's solar equations at the center break from
    spots.json, within a minute of `astral`; `nights` in both payloads).
+
+## One Charts card a tab
+
+   **Every card's Charts fold moved into one Charts card** (owner's request
+   and calls, 2026-11-30, from the claude.ai mock "Charts card options":
+   version 1 put five selectors to the owner, version 3 is the design as
+   picked; `chartsCard`, `CHARTS`). On "LIVE" and on Forecast, on every
+   layout, **the card sits last on the tab and its fold stays** -- the
+   "Charts" title line and caret, closed until opened, one state for both
+   tabs kept across a refresh (`KEEP.chartOpen`), sliding as every fold
+   does. On a phone it follows Tide on "LIVE" and Sun on Forecast; on a
+   tablet the same, the grid's full width; on the stack and console it is
+   last in the main column, replacing the swell-only charts card, and Wind
+   and Tide (the console's rail) lose their charts to it. The Swell, Wind
+   and Tide cards have no Charts line.
+   **Option A, one menu a chart**: the page's `.pick` menu, every view on
+   the tab grouped Swell / Wind / Tide (`chartViews`: `CHART_MODES`,
+   `FC_MODES`, `WT_MODES`, in their order); under it the break row (North,
+   Center, South, Buoys) only for a view drawn at a break (`at`), a choice
+   that view does not offer greyed: Window has no Buoys; Ensemble is the
+   buoy's alone and North vs. South the same at every break, so neither
+   has a row; Shore direction is a break's (North, Center, South, no
+   Buoys). Tab rows for the views stay off (2026-09-27's call).
+   **+ and x**: "+ Add a chart" at the card's FOOT, left of the one
+   1D / 7D / ... row (shown while any chart is drawn over time); x on each
+   chart's menu row, none while one chart is left; no cap. A new chart is
+   the first subject not on the card, else the first view not shown.
+   **It opens with three charts: Swell, Wind, Tide**, each subject's first
+   view. Every chart on a tab shares the tab's window and picked hour, as
+   before; each keeps its full-screen button wider than a phone. Each tab
+   keeps its own list (view, break and whether the break was picked on the
+   card) across a refresh (`KEEP.charts`), replacing `KEEP.chart`,
+   `KEEP.fcChart`, `KEEP.wtView` and the wind and tide folds' keys; a view
+   a tab does not know is left off.
+   **A chart's break opens on the Swell card's picked tab and ALWAYS follows
+   it** (`chartsFollow`): every tap on a Swell tab -- the picked one too,
+   which also opens or shuts the tray, and a break picked on the map --
+   moves every chart on both tabs to that break; a view that cannot take
+   it keeps the last break the tab was on (`LAST_BREAK`, kept across a
+   refresh); a break picked on the Charts card holds until the next tap and
+   never moves the Swell card's tab. The stack and console have no Swell
+   tabs, so their charts open on the remembered tab's break (else North)
+   and each picks its own; on the console this reverses 2026-11-22's "the
+   pick ... does not move the charts' break" once Group 8's Swell card
+   gives it a pick.
+   **The "LIVE" Tide chart ends at now like the others** (owner's call,
+   same day): stacked, its 24 h of prediction put its swiped hour's line
+   out of step with the charts above it. Its dashed "Predicted, next 24 h"
+   line, the 2D window and its two-day opening went; it shares the tab's
+   24 h window. The card's predicted next turn stays, labelled as before.
+   `windtide.json` still carries `prediction`; the page no longer reads it.
 
 ## Chart descriptions, refresh, the delivery repository, vocabulary
 
@@ -277,8 +331,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
 
    **Every other fold slides the same way** (owner's settings, 2026-11-01,
    from a mock built on the real page's rendered DOM; `slideFolds`,
-   `FOLD_SLIDE`): the calculation, the swell's and the Wind and Tide cards'
-   Charts, Origin, the tide's Phase, each buoy's headline and an alert's NWS
+   `FOLD_SLIDE`): the calculation, the Charts card (until 2026-11-30 the
+   swell's and the Wind and Tide cards' Charts), Origin, the tide's Phase, each buoy's headline and an alert's NWS
    headline (the Briefing's and the Forecast tab's) — 240 ms, the same
    easing, NO RISE, and none of the Briefing's fade at its foot or reach
    below (owner's call). One helper, each fold's open state and storage
@@ -347,8 +401,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    three across; Origin on each column's trains as on a phone's tab (since
    2026-11-28; until then ONE block for the beach, `beachOrigin`, each entry
    once under the breaks that showed it; origin.md, "Origin on the
-   trains"); the swell's charts a card of their own with the break
-   picked above the plot (`selectSwellTab` picks only that, there), and
+   trains"); the Charts card last in the main column (since 2026-11-30;
+   until then a swell-only charts card with the break picked above the
+   plot), and
    every chart drawn at its own width (`chartDims`: 320 units on a phone,
    its CSS pixels wider, so the text stays the phone's size) with a
    full-screen button (`setChartMax`, Escape closes); the Wind card every

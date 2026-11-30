@@ -343,9 +343,16 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
 - **The test is made on the buoy's trains; a break's row carries the tag of
   the buoy train it is** (`now.wind_sea_of_buoy`, the row's `buoy_train`;
   none, no tag). A break's window takes a slice of the sea's headings, and
-  wave age on the slice's heading judges the slice: on 30 Nov 06Z the buoy's
-  4.3 s train from 258° was driven and South's slice, from 236°, was not on
-  its own. §51 measured buoy trains only.
+  wave age on the slice's heading judges the slice: on 30 Nov 03Z the buoy's
+  4.5 s train from 252° was driven and every break's row of it, from
+  214-232°, was not on its own heading. §51 measured buoy trains only.
+- **Open (found 2026-11-30, not changed):** "as of the spectrum" takes 46086's
+  latest row up to 30 min AFTER it (§51's window), so a rebuilt past hour can
+  read a row the live build had not yet seen (NDBC's lag is ~45 min). The
+  owner's case sits on the threshold: live at 22:55 PST it read 06:10's 290°
+  (1.03, driven); rebuilt after 06:30's 300° landed, 0.90 -- let go, traced
+  to 03Z. `now.build(as_of=True)` reads KNZY's wind and the tide only up to
+  the moment it rebuilds; this window reaches 30 min past it.
 - On Forecast GFS-Wave decides: its own 10 m wind at the buoy at WAVEWATCH
   III's own multiplier (1.7), or on the partition fallback its bulletin's
   flags. No let go there.
