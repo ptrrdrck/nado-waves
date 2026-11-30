@@ -647,10 +647,10 @@ class TestWindAndTideAreHoisted:
         file carries — and since the titles are bare quantities now, the
         provenance line is the only thing telling them apart."""
 
-        # Forecast's in pills since 2026-10-15: the buoy, the model, the run.
+        # Forecast's in pills since 2026-10-15: the NWS grid and its update.
         # No observation stands in for a forecast wind there (owner's call,
         # same day): KNZY is not a forecast.
-        assert 'modelPills("fc-buoy-wind", anchor, "GFS-Wave", run)' in SOURCE
+        assert 'modelPills("fc-local-wind", "NWS", grid, issued)' in SOURCE
         fc = SOURCE[SOURCE.index("function localWindBlock"):SOURCE.index("function renderConditions")]
         fc += SOURCE[SOURCE.index("  } else {\n    const past = step.from"):SOURCE.index("\nfunction renderBreaks(")]
         assert "METAR" not in fc and "DATA.wind" not in fc
@@ -659,20 +659,15 @@ class TestWindAndTideAreHoisted:
         assert "placeWhen(wind.station_name, wind.observed_utc)" in SOURCE
         assert "feedPills(`METAR ${wind.station}`, wind.observed_utc, due.wind, late.wind)" in SOURCE
 
-    def test_model_wind_is_named_as_a_forecast(self):
-        """The model's wind at the buoy names the model and its run, and no
-        observation stands in for it (owner's call, 2026-10-15)."""
-        render = SOURCE[SOURCE.index("function renderConditions"):]
-        render = render[render.index('data-wind="buoy"'):]
+    def test_the_model_wind_is_off_the_card(self):
+        """Owner's request, 2026-11-30: GFS-Wave's wind "At the buoy" came off
+        the Forecast tab's Wind card; the Wind chart keeps it, in grey."""
+        render = SOURCE[SOURCE.index("  } else {\n    const past = step.from"):]
+        render = render[render.index('rows.push(`<div class="cond" data-card="wind">\n      <div class="chead">'):]
         render = render[:render.index('data-card="tide"')]
-        assert "modelPills(\"fc-buoy-wind\", anchor, \"GFS-Wave\", run)" in render
-        assert "METAR" not in render and "observed_utc" not in render
-        # A past hour whose run had no model wind says so, rather than that it
-        # was not kept (owner's wording, 2026-10-15).
-        assert '${past ? "no model wind for this hour" : "not collected yet"}' in render
-
-    def test_it_prefers_the_model_wind_and_falls_back(self):
-        assert "hour.wind_from_deg != null" in SOURCE
+        assert "fc-buoy-wind" not in SOURCE and 'data-wind="buoy"' not in SOURCE
+        assert "At the buoy" not in render and "hour.wind_from_deg" not in render
+        assert 'lines: [{cls: "model", label: "GFS-Wave wind", values: model, bridge: 3},' in SOURCE
         assert "wind.station_name" in SOURCE
 
     def test_the_per_break_offshore_reading_stays_per_break(self):
@@ -780,10 +775,10 @@ class TestTheTwoChains:
 
     def test_forecast_labels_its_inputs_as_a_model(self):
         """Each Forecast card's pills name the model it stands on (owner's
-        request, 2026-10-15): GFS-Wave for the swell and the wind at the
-        buoy, the NWS grid for the local wind, the harmonic tide."""
+        request, 2026-10-15): GFS-Wave for the swell, the NWS grid for the
+        local wind, the harmonic tide."""
 
-        assert SOURCE.count('"GFS-Wave", run)') == 2
+        assert SOURCE.count('"GFS-Wave", run)') == 1
         assert 'modelPills("fc-local-wind", "NWS", grid, issued)' in SOURCE
         assert '"Harmonic", departurePill(tide)' in SOURCE
 
@@ -938,7 +933,8 @@ class TestItDegradesVisibly:
         assert "forecast.live" in TEXT
 
     def test_missing_wind_and_tide_render_as_not_collected(self):
-        assert "not collected yet" in TEXT
+        assert "not collected</span>" in TEXT
+        assert "not collected for this hour" in TEXT
 
 
 class TestThePageIsSelfContainedAndThemed:
@@ -1370,8 +1366,9 @@ class TestTheSwellCardIsOnBothTabs:
         assert "const lead = step.lead_h != null ? `, ${step.lead_h} h ahead` : \"\";" in SOURCE
         assert "what this page showed for that hour" not in SOURCE
         assert "fromLine" not in SOURCE
-        # Swell and model wind both end on it.
-        assert SOURCE.count('"GFS-Wave", run)') == 2
+        # The swell ends on it (the model wind's pills went with its reading,
+        # owner's request, 2026-11-30).
+        assert SOURCE.count('"GFS-Wave", run)') == 1
 
     def test_the_forecast_card_reads_the_per_hour_buoy_series(self):
         assert "(DATA.buoy || []).find" in SOURCE
@@ -1612,11 +1609,11 @@ class TestAnUpdateAnnouncesItself:
         card can move in the strip without its contents changing."""
 
         # swell, then wind/tide on both tabs, and wind/tide again for an
-        # earlier run's hour, which carries only the measurement; and the
-        # Sun card, one function for every tab; and on a wide screen the
-        # swell again, with the buoys and the charts as cards of their own
-        # (in the markup: the CSS's [data-card="…"] selectors are not cards)
-        assert len(re.findall(r'(?<!\[)data-card="', SOURCE)) == 12
+        # earlier run's hour, which carries only the measurement; and on a
+        # wide screen the swell again, with the buoys and the charts as cards
+        # of their own (in the markup: the CSS's [data-card="…"] selectors
+        # are not cards). The Sun card went on 2026-11-30 (owner's request).
+        assert len(re.findall(r'(?<!\[)data-card="', SOURCE)) == 11
         assert 'data-card="swell"' in SOURCE and 'data-card="week"' in SOURCE
         assert 'data-card="buoys"' in SOURCE and 'data-card="charts"' in SOURCE
 
@@ -2129,7 +2126,6 @@ class TestEveryMeasurementSaysHowOldItIs:
         so their pills carry no `ageSpan`."""
 
         for predicted in ('modelPills("fc-swell", anchor, "GFS-Wave", run)',
-                          'modelPills("fc-buoy-wind", anchor, "GFS-Wave", run)',
                           'modelPills("fc-local-wind", "NWS", grid, issued)',
                           '`NOAA ${DATA.tide_station}`, "Harmonic", departurePill(tide)'):
             assert predicted in SOURCE, predicted
@@ -3448,25 +3444,24 @@ class TestTheProvenanceDivider:
         render = SOURCE[SOURCE.index("function renderConditions"):]
         assert "localWindBlock(hour, cards, past, seenWind)" in render
 
-    def test_the_local_wind_leads_and_the_buoys_follows(self):
-        """Owner's request, 2026-10-20: on the Forecast tab the NWS wind (and
-        KNZY's observed wind after it under a past hour) comes first, and
-        GFS-Wave's wind follows under "At the buoy"; "Local" is no heading."""
+    def test_the_local_wind_is_the_cards_only_reading(self):
+        """Owner's requests: on the Forecast tab the NWS wind (and KNZY's
+        observed wind after it under a past hour) leads (2026-10-20), and
+        GFS-Wave's wind "At the buoy" that followed it is gone (2026-11-30);
+        "Local" is no heading."""
 
         render = SOURCE[SOURCE.index("function renderConditions"):]
         card = render[render.index('const local = localWindBlock('):]
         card = card[:card.index('data-card="tide"')]
-        assert card.index('<span class="lbl">Wind</span>') < card.index("${local}") \
-            < card.index('<span class="sublbl">At the buoy</span>') \
-            < card.index('modelPills("fc-buoy-wind", anchor, "GFS-Wave", run)')
-        assert '<span class="sublbl">Local</span>' not in SOURCE
+        assert card.index('<span class="lbl">Wind</span>') < card.index("${local}")
+        assert "At the buoy" not in card and "sublbl" not in SOURCE
 
     def test_a_measured_box_under_a_value_gets_room_above_it(self):
         """Owner's design, 2026-09-27: on the wind and tide cards the measured box
         sat in the card's 2 px gap, tight against the value above it."""
 
         css = SOURCE[:SOURCE.index("</style>")]
-        assert ".cond > .measured,.cond .subcond > .measured{margin-top:8px}" in css
+        assert ".cond > .measured{margin-top:8px}" in css
 
     def test_the_chart_no_longer_draws_its_own(self):
         css = SOURCE[:SOURCE.index("</style>")]
@@ -4203,13 +4198,11 @@ class TestTheTidePhaseFold:
         assert 'past ? "" : phaseFold(DATA, coastDay(Date.parse(step.valid_utc)))' in SOURCE
 
     def test_it_is_off_on_live_for_now(self):
-        """Owner's request, 2026-10-20: the phase fold and the Sun card come
-        off LIVE and stay on Forecast; a switch each keeps them returnable."""
+        """Owner's request, 2026-10-20: the phase fold comes off LIVE and
+        stays on Forecast; a switch keeps it returnable."""
         assert "const SHOW_LIVE_PHASE = false;" in SOURCE
-        assert "const SHOW_LIVE_SUN = false;" in SOURCE
         assert ("${SHOW_LIVE_PHASE ? phaseFold(NOW, coastDay(Date.now()), {tagged: true}) : \"\"}"
                 in SOURCE)
-        assert "if (SHOW_LIVE_SUN) rows.push(sunNow());" in SOURCE
 
     def test_its_body_is_paragraphs_never_a_list(self):
         fold = SOURCE[SOURCE.index("function phaseFold("):SOURCE.index("let DATA = null;")]
@@ -4236,30 +4229,40 @@ class TestTheTidePhaseFold:
         assert 'PHASE_OPEN = recall(KEEP.phaseOpen) === "open";' in SOURCE
 
 
-class TestTheSunCard:
-    """Owner's request, 2026-10-16 (forecast.sunset, BRIEFING §42): the
-    sunset each break sees -- behind Point Loma or in the sea, left of the
-    point -- following the open swell tab as the wind's verdict does."""
+class TestTheSunSeason:
+    """Owner's request, 2026-10-16 (forecast.sunset, BRIEFING §42): where
+    each break sees the sun set -- behind Point Loma or in the sea, left of
+    the point. The Sun card that carried it came off the Forecast tab on
+    2026-11-30 (owner's request); its text for each break moved to the LIVE
+    Briefing under the day's strip: the next sunset, where it goes down, and
+    when that switches, every break at once and all year."""
 
-    SUN = SOURCE[SOURCE.index("const SUN_TABS = "):SOURCE.index("// LIVE: the reader's day at Coronado")]
+    SUN = SOURCE[SOURCE.index("const SUN_TABS = "):SOURCE.index("// THE BRIEFING (owner's requests")]
+    SEA = SOURCE[SOURCE.index("function briefSeaLines("):]
+    SEA = SEA[:SEA.index("\n}\n") + 3]
     DAYS = SOURCE[SOURCE.index("const COAST_TZ = "):SOURCE.index("const listJoin = ")]
 
     def run(self, script: str) -> list[str]:
         node = shutil.which("node")
         if node is None:
             pytest.skip("node is not available")
-        prelude = ('const clock = (iso) => iso.slice(11, 16);\n'
-                   'const BUOY_TAB = "buoy"; let SWELL_TAB = "coronado_center";\n'
-                   'let LAYOUT = "phone"; const WIDE = () => LAYOUT === "stack" || LAYOUT === "console";\n'
+        prelude = ('const clock = (iso) => iso.slice(11, 16) + " PM";\n'
+                   'const briefNum = (s) => `<b class="brief-num">${s}</b>`;\n'
                    'const SHORT = {coronado_north: "North", coronado_center: "Center",'
                    ' coronado_south: "South"};\n')
+        day = lambda rise, sea, north, center, south, ck, sk: {
+            "sunrise_utc": rise, "sunset_utc": sea, "breaks": {
+                "coronado_north": {"seen_utc": north, "kind": "point_loma"},
+                "coronado_center": {"seen_utc": center, "kind": ck},
+                "coronado_south": {"seen_utc": south, "kind": sk}}}
         payload = json.dumps({"sun": {
-            "days": {"2026-10-16": {
-                "sunrise_utc": "2026-10-16T13:54:00Z", "sunset_utc": "2026-10-17T01:14:00Z",
-                "breaks": {
-                    "coronado_north": {"seen_utc": "2026-10-17T01:07:00Z", "kind": "point_loma", "early_min": 7.5},
-                    "coronado_center": {"seen_utc": "2026-10-17T01:07:00Z", "kind": "point_loma", "early_min": 7.1},
-                    "coronado_south": {"seen_utc": "2026-10-17T01:14:00Z", "kind": "sea", "early_min": 0.0}}}},
+            "days": {
+                "2026-10-16": day("2026-10-16T13:54:00Z", "2026-10-17T01:14:00Z", "2026-10-17T01:07:00Z",
+                                  "2026-10-17T01:07:00Z", "2026-10-17T01:14:00Z", "point_loma", "sea"),
+                "2026-10-17": day("2026-10-17T13:55:00Z", "2026-10-18T01:13:00Z", "2026-10-18T01:06:00Z",
+                                  "2026-10-18T01:06:00Z", "2026-10-18T01:13:00Z", "point_loma", "sea"),
+                "2026-11-30": day("2026-11-30T14:35:00Z", "2026-12-01T00:44:00Z", "2026-12-01T00:43:00Z",
+                                  "2026-12-01T00:44:00Z", "2026-12-01T00:44:00Z", "sea", "sea")},
             "seasons": {
                 "coronado_north": {"runs": [{"kind": "point_loma", "from": "2026-10-16", "to": "2027-10-16"}],
                                    "closest": {"day": "2026-12-19", "early_min": 1.0}},
@@ -4270,63 +4273,72 @@ class TestTheSunCard:
                 "coronado_south": {"runs": [
                     {"kind": "sea", "from": "2026-10-16", "to": "2027-02-25"},
                     {"kind": "point_loma", "from": "2027-02-26", "to": "2027-10-16"}]}}}})
-        out = subprocess.run([node, "-e", prelude + self.DAYS + self.SUN
+        out = subprocess.run([node, "-e", prelude + self.DAYS + self.SUN + self.SEA
                               + f"const P = {payload};\n" + script],
                              capture_output=True, text=True, check=True)
         return out.stdout.strip().split("\n")
+
+    nb = "\u00a0"  # a time or a date never splits over a line's end ("until 1 / Feb" at 390 px)
+
+    @staticmethod
+    def line(name, text):
+        return (f'<div class="brief-sea"><span class="brief-key">{name}</span>'
+                f'<span class="brief-val">{text}</span></div>')
 
     def test_each_break_says_where_the_sun_goes(self):
         got = self.run(
             'for (const b of ["coronado_north", "coronado_center", "coronado_south"]) {\n'
             '  console.log(b + ": " + (sunSeason(P.sun, b, "2026-10-16") || "-"));\n'
-            '}\n'
-            'const card = sunCard(P, "2026-10-16", {tagged: true});\n'
-            'console.log(card.replace(/\\s+/g, " "));\n')
+            '}\n')
         assert got[0] == "coronado_north: Never clears the point here: closest 19 Dec, 1 min early"
         assert got[1] == "coronado_center: In the sea, left of the point, 9 Nov–1 Feb"
         assert got[2] == "coronado_south: until 25 Feb"
-        card = got[3]
-        assert 'data-card="sun"' in card
-        # The open tab's lines show; every other tab's are there but hidden.
-        assert '<span class="val" data-sun-for="coronado_center">01:07 <span class="unit">sunset</span>' in card
-        assert 'data-sun-for="coronado_north" hidden' in card and 'data-sun-for="buoy" hidden' in card
-        assert "<b>behind Point Loma</b>, 7 min early" in card
-        assert "<b>in the sea</b>, left of the point, until 25 Feb" in card
-        assert "at the sea horizon" in card
-        assert 'Sunrise 13:54' in card and '<span class="tag">computed</span>' in card
 
-    def test_live_moves_each_time_on_once_it_has_passed(self):
-        """Owner's question, 2026-10-16: after sunset, "Sunrise 6:54 AM ·
-        sea horizon 6:14 PM" read as either day's. Each time is the next one
-        and says "tomorrow" when it is; the sea-horizon clock is gone."""
+    def test_the_briefing_carries_the_cards_text_for_every_break(self):
+        """Owner's requests, 2026-11-30: under the strip, each break's
+        sunset time, where it goes down, and when that switches -- every
+        break, North to South, all year, in the card's words."""
+        nb, line = self.nb, self.line
+        t = lambda hm: f'<b class="brief-num">{hm}{nb}PM</b>'
+        autumn, winter = self.run('console.log(briefSeaLines(P.sun, Date.parse("2026-10-16T19:00:00Z")));\n'
+                                  'console.log(briefSeaLines(P.sun, Date.parse("2026-11-30T19:00:00Z")));\n')
+        assert autumn == (
+            '<div class="brief-seas">'
+            + line("North", f"{t('01:07')} behind Point Loma, 7{nb}min early<span class=\"brief-sea-next\">"
+                            f"Never clears the point here: closest 19{nb}Dec, 1{nb}min early</span>")
+            + line("Center", f"{t('01:07')} behind Point Loma, 7{nb}min early<span class=\"brief-sea-next\">"
+                             f"In the sea, left of the point, 9{nb}Nov–1{nb}Feb</span>")
+            + line("South", f"{t('01:14')} in the sea, left of the point, until 25{nb}Feb")
+            + "</div>")
+        assert line("Center", f"{t('00:44')} in the sea, left of the point, until 1{nb}Feb") in winter
+        assert line("South", f"{t('00:44')} in the sea, left of the point, until 25{nb}Feb") in winter
+        assert f"behind Point Loma, 1{nb}min early" in winter
 
-        day2 = ('P.sun.days["2026-10-17"] = JSON.parse(JSON.stringify(P.sun.days["2026-10-16"]));\n'
-                'const d2 = P.sun.days["2026-10-17"]; d2.sunrise_utc = "2026-10-17T13:55:00Z";\n'
-                'd2.sunset_utc = "2026-10-18T01:13:00Z"; d2.breaks.coronado_center.seen_utc = "2026-10-18T01:06:00Z";\n')
-        at = lambda iso: (f'Date.now = () => Date.parse("{iso}");\n'
-                          'console.log(sunCard(P, "2026-10-16", {live: true}).replace(/\\s+/g, " "));\n')
-        morning, evening, night = self.run(day2 + at("2026-10-16T12:00:00Z")
-                                           + at("2026-10-17T01:10:00Z") + at("2026-10-17T05:00:00Z"))
-        assert "01:07 <span class=\"unit\">sunset</span>" in morning and "Sunrise 13:54</span>" in morning
-        # 6:10 PM: Center's Point Loma sunset has gone, the sea's has not.
-        assert "01:06 <span class=\"unit\">sunset tomorrow</span>" in evening
-        assert "01:14 <span class=\"unit\">sunset</span>" in evening
-        assert "Sunrise 13:55 tomorrow" in evening and "Sunrise 13:55 tomorrow" in night
-        assert "sea horizon 0" not in night
+    def test_a_passed_sunset_gives_tomorrows(self):
+        """The card's LIVE rule (owner's question, 2026-10-16): each time is
+        the next one, saying "tomorrow" when it is. 6:10 PM: Point Loma's
+        sunset at North and Center has gone, South's in the sea has not."""
+        got = self.run('console.log(briefSeaLines(P.sun, Date.parse("2026-10-17T01:10:00Z")));')[0]
+        t = lambda hm: f'<b class="brief-num">{hm}{self.nb}PM</b>'
+        assert f"{t('01:06')} tomorrow behind Point Loma, 7{self.nb}min early" in got
+        assert f"{t('01:14')} in the sea" in got and got.count("tomorrow") == 2
 
-    def test_the_minutes_are_the_clocks_own_difference(self):
-        """early_min 7.5 rounds to 8, but 01:07 and 01:14 read 7 apart."""
+    def test_none_without_the_payloads_sun(self):
+        got = self.run('console.log(JSON.stringify(briefSeaLines(null, Date.parse("2026-11-30T19:00:00Z"))));\n'
+                       'console.log(JSON.stringify(briefSeaLines(P.sun, Date.parse("2027-03-01T19:00:00Z"))));')
+        assert got == ['""', '""']
 
-        card = self.run('console.log(sunCard(P, "2026-10-16").replace(/\\s+/g, " "));')[0]
-        assert card.count("7 min early") == 2 and "8 min" not in card
-        assert '<span class="tag">computed</span>' not in card
+    def test_it_sits_under_the_strip_from_lives_own_sun(self):
+        block = SOURCE[SOURCE.index("function briefSunBlock("):SOURCE.index("function briefSeaLines(")]
+        assert "function briefSunBlock(B, sun = NOW && NOW.sun, nowMs = Date.now()) {" in block
+        assert block.index("BRIEF_SUN_WHEN}</div>`") < block.index("+ briefSeaLines(sun, nowMs);")
+        assert ".brief-sea-next{display:block}" in SOURCE
 
-    def test_it_follows_the_swell_tab_and_sits_on_both_chains(self):
-        select = SOURCE[SOURCE.index("function selectSwellTab("):]
-        select = select[:select.index("\n}\n")]
-        assert '"[data-sun-for]"' in select
-        assert SOURCE.count("rows.push(sunNow());") == 1
-        assert SOURCE.count("rows.push(sunCard(DATA, coastDay(Date.parse(step.valid_utc))));") == 2
+    def test_the_card_is_gone(self):
+        """Owner's request, 2026-11-30: no Sun card on either tab."""
+        for gone in ("function sunCard(", "sunNow", "SHOW_LIVE_SUN", 'data-card="sun"',
+                     "data-sun-for", "at-break"):
+            assert gone not in SOURCE, gone
 
 
 class TestTheBriefing:
@@ -4694,7 +4706,7 @@ class TestTheBriefing:
         wire = wire[:wire.index("});")]
         assert 'e.target.closest("[data-brief-tide]")' in wire and "row.nextElementSibling.hidden = !open;" in wire
         # The sun: a strip, drawn at its own width, tapped for what it stands on.
-        sun = self.BLOCK[self.BLOCK.index("function briefSunBlock(B)"):]
+        sun = self.BLOCK[self.BLOCK.index("function briefSunBlock(B, "):]
         sun = sun[:sun.index("\n}\n")]
         assert 'class="brief-sunstrip" data-brief-row="sun" data-brief-sun' in sun
         assert '<div class="brief-when brief-when-sun"' in sun and "${BRIEF_SUN_WHEN}" in sun
@@ -5095,16 +5107,6 @@ class TestTheWideLayouts:
         # A tablet keeps the tabs, and so the phone's lines.
         assert "at this break" in tablet and 'data-wind-for="coronado_center" hidden' in tablet
 
-    def test_the_sun_card_shows_every_breaks_sunset(self):
-        sun = TestTheSunCard()
-        card = sun.run('LAYOUT = "stack";\n'
-                       'console.log(sunCard(P, "2026-10-16").replace(/\\s+/g, " "));\n')[0]
-        assert " hidden" not in card
-        for name in ("North", "Center", "South", "Sea horizon"):
-            assert f'<span class="sublbl">{name}</span>' in card
-        assert card.index(">North<") < card.index(">Center<") < card.index(">South<") < card.index(">Sea horizon<")
-        assert "at the sea horizon" not in card     # its label says it
-
     def test_the_briefing_stays_open_and_its_dot_waits_for_the_reader(self):
         """Owner's call, 2026-10-29: open on a wide screen, no caret, and its
         dot marks an update the reader has not been at the page since."""
@@ -5122,8 +5124,8 @@ class TestTheWideLayouts:
         select = self.fn("selectSwellTab")
         wide = select[:select.index("  if (id === BUOY_TAB")]
         assert "if (WIDE()) {" in wide and "return;" in wide
-        # No pane, Origin, wind or sun line follows it: all are on screen.
-        for attr in ("[data-wind-for]", "[data-sun-for]", "[data-origin-tab]", "[data-after-tab]"):
+        # No pane, Origin or wind line follows it: all are on screen.
+        for attr in ("[data-wind-for]", "[data-origin-tab]", "[data-after-tab]"):
             assert attr not in wide
 
     def test_full_screen_is_one_chart_and_escape_closes_it(self):
@@ -5394,11 +5396,10 @@ class TestTheTitleRowPills:
 
     def test_every_card_puts_its_pills_in_its_title_row(self):
         render = self.fn("renderConditions")
-        # LIVE's Wind and Tide, and the Forecast tab's three cards.
+        # LIVE's Wind and Tide, and the Forecast tab's two cards.
         assert '<div class="chead"><span class="lbl">Wind</span>${windHeard(wind)' in render
         assert '<div class="chead"><span class="lbl">Tide</span>${tide.height_m != null' in render
         assert '<div class="chead"><span class="lbl">Wind</span>${localWindPills(hour, updated)}</div>' in render
-        assert '<div class="chead"><span class="sublbl">At the buoy</span>${modelled' in render
         assert '<div class="chead"><span class="lbl">Tide</span>${modelPills("fc-tide",' in render
         # No provenance pills are left under any card.
         assert "srcLines([], pills(" not in SOURCE
@@ -5458,11 +5459,12 @@ class TestTheTitleRowPills:
             assert part in rule
 
     def test_a_forecast_title_gives_way_to_its_tapped_pill(self):
-        # Owner's request, 2026-11-22: "At the buoy" wrapped its pills under
-        # it on a tap. A Forecast title ellipsises as a buoy's name does.
+        # Owner's request, 2026-11-22: "At the buoy" (gone since 2026-11-30)
+        # wrapped its pills under it on a tap. A Forecast title ellipsises as
+        # a buoy's name does.
         row = ".chead:has(> button.chead-pills:not([data-head-live]))"
         assert row + "{flex-wrap:nowrap}" in SOURCE
-        rule = SOURCE.split(row + " > :is(.lbl,.sublbl){", 1)[1].split("}", 1)[0]
+        rule = SOURCE.split(row + " > .lbl{", 1)[1].split("}", 1)[0]
         for part in ("flex:0 1 auto", "min-width:0", "overflow:hidden", "text-overflow:ellipsis",
                      "white-space:nowrap"):
             assert part in rule
@@ -5506,7 +5508,7 @@ class TestTheBalancedTitleRow:
         return SOURCE[at:SOURCE.index("}", at) + 1]
 
     def test_card_titles_are_bold_ink_capitals(self):
-        r = self.rule(".cond > .lbl,.chead > .lbl,.chead > .sublbl{")
+        r = self.rule(".cond > .lbl,.chead > .lbl{")
         assert "font-size:14px;font-weight:700;color:var(--ink)" in r and "letter-spacing:.1em" in r
         # Never the measured box's label under a past hour: not a card title.
         assert ".measured .lbl" not in r

@@ -498,9 +498,9 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           as a break's tab does.
           The swell's charts get a card of their own too, with the break or the buoys picked
           above the plot. The Wind card gives every break's offshore, cross-shore or onshore
-          line, and the Sun card every break's sunset, each under its break's name.</li>
+          line, each under its break's name.</li>
         <li><b>From 1280 px</b>, what the whole beach shares sits in a column at the left: the
-          tabs, the Briefing, then Wind, Tide and Sun. The breaks, the buoys and the charts sit
+          tabs, the Briefing, then Wind and Tide. The breaks, the buoys and the charts sit
           beside it.</li>
       </ul>
       <p>On a wide screen the <a href="#briefing">Briefing</a> is always open. Its green dot then
@@ -641,8 +641,14 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           of the shading, beside a small sun on the horizon with an arrow up or down, grey once
           passed; an open dot on the strip marks now. Those are the times the sun crosses
           the sea horizon at the center break: through most of the year it drops behind Point Loma
-          from the beach a few minutes earlier (<a href="#sun">the Sun card</a>). Tap it to see that
-          they are computed, and where.</li>
+          from the beach a few minutes earlier (<a href="#sun">the sun</a>). Tap it to see that
+          they are computed, and where. Under it, a line for each break, North to South: the
+          sunset that break sees, where it goes down, and when that changes. While it sets in the
+          sea, &ldquo;4:44 PM in the sea, left of the point, until 25 Feb&rdquo;; otherwise
+          &ldquo;behind Point Loma&rdquo; and how many minutes before the sea-horizon time, with
+          the break's next run of sea sunsets under it, or, at North, that it never clears the
+          point (<a href="#sun-season">In the sea, left of the point</a>). Once a break's sunset
+          has passed, its line gives tomorrow's and says so.</li>
         <li><b>Water</b>: first its temperature off Coronado, from the receiver on one of the
           city's shark-monitoring buoys, which the lifeguards keep and the Shark Lab at California
           State University, Long Beach runs, about 3–7 ft (1–2 m) down: Center's buoy, else South's.
@@ -1272,8 +1278,8 @@ Hs = 1.000 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 
         The dot and the countdown change together, from the same two instants. With reduced
         motion on, a due dot holds at half strength instead of fading.</p>
       <p>On Forecast, every card's provenance sits in its title row the same way, with no dot,
-        because a model run is not a feed arriving on a clock. The swell, and the model's wind
-        at the buoy: &ldquo;NDBC 46232&rdquo;, the buoy the model is read at, with
+        because a model run is not a feed arriving on a clock. The swell:
+        &ldquo;NDBC 46232&rdquo;, the buoy the model is read at, with
         &ldquo;GFS-Wave&rdquo; in grey beside it; a tap shows the run and how far ahead of the hour it
         was made, as in &ldquo;Oct 15 at 5:00 AM, 9 h ahead&rdquo;. The local wind:
         &ldquo;NWS&rdquo;, with the forecast grid cell beside it; a tap shows when the National
@@ -1830,9 +1836,10 @@ t₀ = where the line reaches f = 0    <span class="c">when it blew</span></pre>
           offshore/onshore line comes from it. An hour the grid does not cover says so: KNZY's
           report never stands in on the Forecast tab, because it is an observation, not a
           forecast.</dd>
-        <dt>GFS-Wave</dt><dd>The wave model's own wind at the buoy, 29 km offshore. Kept on the
-          Forecast card because it is the wind the model grows its wind sea from, never used for
-          the offshore/onshore line.</dd>
+        <dt>GFS-Wave</dt><dd>The wave model's own wind at the buoy, 29 km offshore. It is not on
+          the card, where it read as the wind at the beach; it is drawn in grey on the Forecast
+          tab's <a href="#wind-chart">Wind chart</a>, because it is the wind the model grows its
+          wind sea from. It is never used for the offshore/onshore line.</dd>
       </dl>
     </section>
 
@@ -2007,7 +2014,7 @@ declination  (K1 − O1 Greenwich phase) / (K1 − O1 speed) = +14.4 h</pre>
 
   <!-- ================================================================ 7a -->
   <section id="sun">
-    <h2>The Sun card</h2>
+    <h2>The sun</h2>
 
     <section id="sun-point-loma">
       <h3>The Point Loma sunset</h3>
@@ -2015,10 +2022,11 @@ declination  (K1 − O1 Greenwich phase) / (K1 − O1 speed) = +14.4 h</pre>
         Coronado's sand the Point Loma peninsula stands between the breaks and that horizon for
         most of the year: its ridge is 4.5&ndash;8 km away and 90&ndash;130 m high, about 1&deg;
         above the horizon. The sun goes behind it some 5&ndash;8 minutes before the published
-        time. The card's headline is that sunset, at the open break: <em>behind Point Loma</em>
-        and how many minutes before the sea-horizon time. On the Buoys tab there is no beach, so
-        the headline is the sea-horizon time. On a wide screen every break's sunset is shown, each
-        under its name, then the sea horizon's.</p>
+        time. The <a href="#briefing">Briefing</a>'s strip gives the published, sea-horizon
+        times at the center break. The line for each break under it gives the sunset that break
+        sees: <em>behind Point Loma</em> and how many minutes before the sea-horizon time, or
+        <em>in the sea</em> (<a href="#sun-season">below</a>). Each time is the next one: once a
+        break's sunset has passed, its line gives tomorrow's and says so.</p>
       <p>Each break has its own skyline, traced from the break over the same USGS CoNED survey the
         seabed comes from: it is a topographic and bathymetric survey, so Point Loma's land is in
         it beside the seabed. Along each bearing, the highest angle any land stands above the
@@ -2033,10 +2041,8 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
       <p>The sun is computed, not fetched, from Meeus's solar theory. It agrees with an
         independent ephemeris to within 0.03&deg;, about seven seconds of sunset. Refraction is
         Bennett's standard formula. Sunrise is the sea-level time only, the same at every break:
-        the city and mountains east of the breaks are not in the survey. On
-        &ldquo;LIVE&rdquo; the card is tagged <em>computed</em>, and each time is the next one:
-        once the sunset or the sunrise has passed, it gives tomorrow's and says so. On Forecast
-        both are the picked hour's day.</p>
+        the city and mountains east of the breaks are not in the survey. The strip's tap says it
+        is computed, and where; every time on the strip is today's.</p>
     </section>
 
     <section id="sun-season">
@@ -2044,8 +2050,8 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
       <p>Through the winter the sun sets far enough south to go down in the sea, left of Point
         Loma's tip as you look out from the beach. How much of the winter that lasts depends on
         the break, because the bearing to the tip sweeps 18&deg; along 2.8 km of sand, as the
-        swell window's west edge does. The card says when the break's next run of sea sunsets is,
-        or, while the sun is setting in the sea, until when, on the one line:</p>
+        swell window's west edge does. Each break's line in the Briefing says when its next run of
+        sea sunsets is, or, while the sun is setting in the sea, until when:</p>
       <div class="tablebox"><table>
         <thead><tr><th>Break</th><th>The tip, from the break</th><th>Sun sets in the sea</th></tr></thead>
         <tbody>
@@ -2302,7 +2308,7 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
       <h3>Forecast: the Wind and Tide charts</h3>
       <p>Hourly, over the same reach.</p>
       <dl class="terms">
-        <dt>Wind</dt><dd>The National Weather Service's forecast wind at Coronado (the card's
+        <dt id="wind-chart">Wind</dt><dd>The National Weather Service's forecast wind at Coronado (the card's
           Local wind), with a dot for any gust and its direction under it. Beside the hours that
           have passed, the airfield's measured wind in blue. In grey, GFS-Wave's own wind at the
           buoy, the one the model makes its wind sea from: hourly to five days and every third hour
@@ -2340,11 +2346,11 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
           <tr><th scope="row">GFS-Wave (WAVEWATCH III), NOAA</th><td>The model's own directional spectrum and 10 m wind at the buoy, four runs a day</td><td>Forecast swell and its wind sea</td></tr>
           <tr><th scope="row">GEFS-Wave, NOAA</th><td>31-member ensemble at the buoy, height only</td><td>Ensemble chart</td></tr>
           <tr><th scope="row">National Weather Service grid</th><td>Hourly forecast wind at the center break, 7 days</td><td>Forecast wind, offshore line</td></tr>
-          <tr><th scope="row">USGS CoNED, GMRT</th><td>Surveyed seabed, beach profiles and Point Loma's land (2016)</td><td>Refraction, friction, shoaling, breaking, the Sun card's skyline</td></tr>
+          <tr><th scope="row">USGS CoNED, GMRT</th><td>Surveyed seabed, beach profiles and Point Loma's land (2016)</td><td>Refraction, friction, shoaling, breaking, the sunset's skyline</td></tr>
           <tr><th scope="row">NOAA electronic navigational charts</th><td>Coastline of Point Loma's tip, Middle Coronado and the break chords</td><td>The aperture</td></tr>
           <tr><th scope="row">Esri World Imagery</th><td>South Coronado's south-east tip, North Coronado and the Baja coast, where the charts are wrong; the three Coronado Islands' outlines, which GMRT leaves out</td><td>The aperture, refraction, the map's seabed</td></tr>
           <tr><th scope="row">NOAA solar equations</th><td>Sunrise and sunset, computed</td><td>Night shading</td></tr>
-          <tr><th scope="row">Meeus's solar theory</th><td>The sun's position, computed</td><td>The Sun card</td></tr>
+          <tr><th scope="row">Meeus's solar theory</th><td>The sun's position, computed</td><td>The Briefing's sunrise, sunset and each break's sea sunsets</td></tr>
           <tr><th scope="row">Meeus's lunar theory</th><td>The Moon's phase, distance and declination, computed</td><td>The tide's phase</td></tr>
         </tbody></table></div>
       <p>When GFS-Wave's directional spectrum is not available, the forecast is rebuilt from the
