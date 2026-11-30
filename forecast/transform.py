@@ -1018,7 +1018,10 @@ class Train:
     #: Wind sea: the wind still driving it, by wave age against the winds
     #: `forecast.windsea` reads for its chain -- never its period alone
     #: (owner's decision, 2026-11-08, BRIEFING §51). False until labelled.
+    #: On LIVE also a sea that wind drove lately and has let go, which sets
+    #: `wind_sea_let_go` beside it (owner's decision, 2026-11-30).
     wind_sea: bool = field(default=False, compare=False, repr=False)
+    wind_sea_let_go: bool = field(default=False, compare=False, repr=False)
 
     @property
     def is_short(self) -> bool:

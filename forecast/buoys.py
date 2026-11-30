@@ -142,7 +142,7 @@ ANCHOR = "46232"
 USES = {
     "46232": ("Every break's swell numbers",
               "The Briefing's water temperature when the shark buoys have none"),
-    "46086": ("The wind-sea tag, with KNZY's wind",
+    "46086": ("The wind-sea tag",
               "Hurricane track matching"),
     "46047": ("Origin's storm bearings",
               "The Briefing's offshore swell lines",

@@ -805,6 +805,22 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      open slide's uneven steps in headless Chromium follow its frame times
      while a rose's map draws; the caret moves exactly with the fold.)
 
+## Wind sea, driven and let go (LIVE)
+
+- **A wind sea the wind has let go of is the same words in italic**
+  (owner's call, 2026-11-30, from four styles mocked on that night's card:
+  italic, weight, a filled-or-dashed chip, a dotted underline). Driven
+  keeps the look it had. Italic was chosen because it leaves driven as it
+  was, changes no row's width -- the chip dropped Center's degrees at
+  390 px, `fitTrains` making room -- and borrows no meaning from elsewhere
+  on the page (grey is stale on LIVE; a dotted underline says "tap for a
+  definition"). On the swell lines (`windSea`, from the Briefing's
+  `wind_sea_let_go`) and the train rows' tag alike; the break drawing's
+  label and a screen reader say "no longer driven", and so does the
+  Briefing's record (`docs/briefing_wording.md` WS2), from a visually
+  hidden span. LIVE only: the Forecast tab has no let go. What it means:
+  `docs/design/chain.md`, "Wind sea is the wind's call".
+
 ## The Offshore box (LIVE, phone)
 
    **Since 2026-11-28 Tanner Bank's swells on their way have a box of their

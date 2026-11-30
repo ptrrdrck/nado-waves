@@ -618,6 +618,20 @@ refresh.
     - Group 8's console work is open: the Charts card moving there takes
       Wind's and Tide's charts out of the rail, which shortens it.
 
+### Group 11: wind sea, driven and let go -- done (branch claude/elegant-allen-omioio)
+
+Owner's request, 2026-11-30, over 29 Nov 22 PST's untagged 4.3 s SW row:
+on LIVE 46086's wind alone decides wind sea (KNZY, on land, dropped from
+the label); a sea that wind drove lately and has let go is wind sea in
+italic, traced back an hour at a time as the same swell; a break's row
+takes the tag of the buoy train it is. BRIEFING §51's amendment;
+chain.md "Wind sea is the wind's call"; app_surface.md "Wind sea, driven
+and let go"; docs.html `#wind-sea`. Open, unasked: whether the Forecast
+tab should say let go from GFS-Wave's own wind history; and (found at merge)
+the label's 46086 reading is the latest within 30 min AFTER the spectrum, so
+a rebuilt past hour can read a row the live build never saw -- chain.md
+"Wind sea is the wind's call", the Open bullet.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,

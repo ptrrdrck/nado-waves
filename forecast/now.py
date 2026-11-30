@@ -37,6 +37,7 @@ import math
 import sys
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 
 from collector.common import DEFAULT_DATA_DIR, ISO, utcnow
@@ -63,7 +64,7 @@ from .live import (
 from .tideturns import read_turns, turns_between
 from . import origin
 from . import sunset, tidephase, tiderate
-from .windsea import label_live, live_winds
+from .windsea import TRACE_H, hour_of, label_live, offshore_wind
 from .nearshore import (buoy_offset, buoy_split, carry, density_grids, load_tables, local_sea,
                         summarise, train_dicts)
 from .siting import load_coordinates
@@ -538,10 +539,66 @@ def as_trains(trains) -> list[dict]:
             "from_deg": None if math.isnan(t.from_deg) else round(t.from_deg),
             "share": round(t.share, 4),
             "wind_sea": t.wind_sea,
+            **({"wind_sea_let_go": True} if t.wind_sea_let_go else {}),
             "lobes": lobes_payload(t),
         }
         for t in trains
     ]
+
+
+@lru_cache(maxsize=2)
+def _archive(directory: str, stamp: tuple) -> tuple:
+    try:
+        return tuple(load_spectra(Path(directory)))
+    except (FileNotFoundError, ValueError):
+        return ()
+
+
+#: Each earlier hour's trains at the buoy and whether the offshore wind (`windsea.OFFSHORE_STATION`) drove
+#: them then, built once a process: a rebuilt week reads the same hours.
+_SEA_HOURS: dict = {}
+
+
+def sea_history(data_dir: Path, at: datetime) -> list:
+    """The hours before `at` a let-go trace may read (`windsea.let_go`),
+    newest first, within `windsea.TRACE_H`: 46232's own trains each hour,
+    as its row shows them (maximum entropy, `at_buoy`), each with whether
+    the offshore wind drove it then. Only spectra stamped before `at`, so a
+    rebuilt past hour sees what existed then."""
+
+    directory = Path(data_dir) / "spectra" / STATION
+    stamp = tuple(sorted((f.name, f.stat().st_mtime) for f in directory.glob("*.csv"))) \
+        if directory.is_dir() else ()
+    out = []
+    for sp in reversed(_archive(str(directory), stamp)):
+        if sp.time >= at:
+            continue
+        if at - sp.time > timedelta(hours=TRACE_H):
+            break
+        key = (str(directory), sp.time)
+        if key not in _SEA_HOURS:
+            _SEA_HOURS[key] = hour_of(sp.time, at_buoy(sp.with_spread("mem")).trains,
+                                      offshore_wind(sp.time, data_dir))
+        out.append(_SEA_HOURS[key])
+    return out
+
+
+def wind_sea_of_buoy(trains, buoy_trains, split, frequencies) -> None:
+    """A break's trains are wind sea, driven or let go, as the buoy train each
+    is (owner's decision, 2026-11-30): the label judges 46232's sea against
+    the offshore wind, and was measured on the buoy's own trains. A break's window
+    takes a slice of that sea's headings; wave age on the slice's heading
+    would judge the slice -- on 30 Nov 03Z the buoy's 4.5 s train from 252°
+    was driven and every break's row of it, from 214-232°, was not. Each is the
+    buoy train its row's `buoy_train` names; none, no label."""
+
+    shown_at = {n: m for n, t in enumerate(split) for m, r in enumerate(buoy_trains)
+                if t.bins == r.bins and t.arc == r.arc}
+    for t in trains:
+        k = shown_at.get(t.buoy) if t.buoy is not None else buoy_train(t, buoy_trains, frequencies)
+        src = buoy_trains[k] if k is not None else None
+        t.wind_sea = src is not None and src.wind_sea
+        t.wind_sea_let_go = src is not None and src.wind_sea_let_go
 
 
 def build(
@@ -735,13 +792,14 @@ def build(
     # height reading ~5% high: the Fourier shape's clamping added energy.
     spectrum = spectrum.with_spread("mem")
     raw = at_buoy(spectrum)
-    # Wind sea is the wind still driving a train: KNZY's AND the offshore
-    # anemometer's (`windsea.OFFSHORE_STATION`, its standard met -- a wind,
-    # never its spectrum), as of this spectrum, by wave age; never a train's
-    # period alone (owner's decision, 2026-11-08; BRIEFING §51). Either wind
-    # missing, no label. It names trains and changes no height.
-    sea_winds = live_winds(spectrum.time, data_dir)
-    label_live(raw.trains, sea_winds)
+    # Wind sea is the wind driving a train: the offshore anemometer's
+    # (`windsea.OFFSHORE_STATION`, its standard met -- a wind, never its
+    # spectrum), as of this spectrum, by wave age; never a train's period
+    # alone (owner's decisions, 2026-11-08 and -30; BRIEFING §51). A train
+    # it drove lately and has let go is wind sea too, said so. No wind, no
+    # label. It names trains and changes no height.
+    sea_wind = offshore_wind(spectrum.time, data_dir)
+    label_live(raw.trains, sea_wind, spectrum.time, sea_history(data_dir, spectrum.time))
     reading.buoy = {
         "hs_m": round(raw.hs_m, 3),
         "peak_period_s": None if math.isnan(raw.peak_period_s) else round(raw.peak_period_s, 1),
@@ -791,14 +849,14 @@ def build(
     for break_id in BREAKS:
         spot: Spot = by_id[break_id]
         got = through(spectrum, spot, blockers)
-        label_live(got.trains, sea_winds)
+        wind_sea_of_buoy(got.trains, raw.trains, [], spectrum.frequencies)
         offshore, note = wind_at_break(spot, reading.wind)
         near_hs, near = None, {}
         if break_id in tables:
             table = tables[break_id]
             # Madsen's friction at the measured coast tide; MSL without one.
             carried = carry(spectrum, table, grids, split, tide_m=tide_coast)
-            label_live(carried.trains, sea_winds)
+            wind_sea_of_buoy(carried.trains, raw.trains, split, spectrum.frequencies)
             # KNZY's wind on the water off the break: fresh over a closed
             # fetch, grown on from the carried wind sea over an open one.
             chop = local_sea(table, spot.normal, reading.wind.speed_kt, reading.wind.from_deg,
@@ -897,9 +955,9 @@ def trains_builder(spectra, by_id: dict, blockers, tables: dict,
         if past is None:
             return {}
         past = past.with_spread("mem")
-        winds = live_winds(past.time, data_dir)
         buoy_trains = at_buoy(past).trains
-        label_live(buoy_trains, winds)
+        label_live(buoy_trains, offshore_wind(past.time, data_dir), past.time,
+                   sea_history(data_dir, past.time))
         out = {"buoy": as_trains(buoy_trains)}
         grids = density_grids(past) if tables else {}
         split = buoy_split(past, grids) if tables else []
@@ -907,11 +965,11 @@ def trains_builder(spectra, by_id: dict, blockers, tables: dict,
         for break_id in BREAKS:
             if break_id in tables:
                 near = carry(past, tables[break_id], grids, split, tide_m=tide)
-                label_live(near.trains, winds)
+                wind_sea_of_buoy(near.trains, buoy_trains, split, past.frequencies)
                 out[break_id] = train_dicts(near.trains[:3], near.buoy)
             else:
                 trains = through(past, by_id[break_id], blockers).trains
-                label_live(trains, winds)
+                wind_sea_of_buoy(trains, buoy_trains, [], past.frequencies)
                 out[break_id] = as_trains(trains)
         return out
 
@@ -1046,7 +1104,7 @@ def format_table(reading: Now) -> str:
         lines.append("swell trains at the buoy:")
         for t in reading.buoy["trains"]:
             lines.append(f"    {fmt_height(t['hs_m']):>16s}  {t['period_s']:5.1f} s  "
-                         f"from {t['from_deg']:3}°  {'(wind sea)' if t['wind_sea'] else ''}")
+                         f"from {t['from_deg']:3}°  {('(wind sea, let go)' if t.get('wind_sea_let_go') else '(wind sea)') if t['wind_sea'] else ''}")
         lines.append("")
 
     lines.append(f"{'break':10s} {'breaking':>16s} {'window Hs':>16s} {'peak T':>7s} {'from':>6s}  wind")

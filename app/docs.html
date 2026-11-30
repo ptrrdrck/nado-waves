@@ -618,7 +618,8 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           NDBC 46232 (the one that carried most of it there) or comes from within 45&deg; of it.
           Two swells only a second or two apart can still read as one, and one swell can take two
           lines when two breaks see it peak far apart. Local chop is never listed. A
-          <a href="#wind-sea">wind sea</a> is, and says so: &ldquo;NW wind sea at 4.5&nbsp;s&rdquo;.
+          <a href="#wind-sea">wind sea</a> is, and says so: &ldquo;NW wind sea at 4.5&nbsp;s&rdquo;,
+          with <em>wind sea</em> in italic once the wind has let it go.
           Each says where it comes from and its period, as its row on the card does: offshore, not
           the direction it arrives from in 5&nbsp;m of water. Then its status, read at NDBC 46232 in
           that train's band: the periods it holds, from the offshore directions that hold nine
@@ -1490,22 +1491,29 @@ Hs = 1.000 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 
         The trains add up, in energy, to the number above them. When there is only one train,
         and its height is the number above it, its line gives only its period and direction,
         rather than repeating the height.</p>
-      <p id="wind-sea">A train is tagged <em>wind sea</em> only when the wind is still driving it:
-        when the wind along its direction is faster than its waves travel, a test called wave
-        age. A wave of period T moves at about 1.56&nbsp;T metres a second in deep water, so a
+      <p id="wind-sea">A train is tagged <em>wind sea</em> when the wind is driving it: when
+        the wind along its direction is faster than its waves travel, a test called wave age. A
+        wave of period T moves at about 1.56&nbsp;T metres a second in deep water, so a
         6.7&nbsp;s train needs about 14&nbsp;kt of wind blowing along it, and a 5&nbsp;s train
-        about 10&nbsp;kt. NDBC 46232 measures no wind, so on &ldquo;LIVE&rdquo; the wind is two
-        others&rsquo;, and both must agree: KNZY&rsquo;s on the sand and NDBC 46086&rsquo;s
-        offshore. They often disagree: when either says the wind is driving a train, the other
-        agrees less than a third of the time. When both agreed, between August and November 2026, a third
-        anemometer that played no part, Tanner Bank (NDBC 46047), also had the wind driving
-        the train 87% of the time, and the model&rsquo;s wind at the buoy 89%. On the Forecast
-        tab the model decides, from its own wind at the buoy and its own rule for what it
-        calls wind sea. Until November 2026 every train shorter than 8&nbsp;s was tagged; by the
-        wind, most of them were not being driven, but had been raised by wind further off and
-        had travelled in. A short train the wind is not driving has no tag: its period already
-        says it is short. Nothing here watches the sea being driven; this is a test of the
-        wind.</p>
+        about 10&nbsp;kt. NDBC 46232 measures no wind, so on &ldquo;LIVE&rdquo; the wind is
+        NDBC 46086&rsquo;s, over open water offshore. Until 30 November 2026 KNZY&rsquo;s wind
+        on the sand had to agree too; on land it reads lighter than the wind over the water, and
+        it held back most of what 46086 named. Between August and November 2026, when
+        46086&rsquo;s wind was driving a train, a third anemometer that plays no part, Tanner
+        Bank (NDBC 46047), agreed 88% of the time, and the model&rsquo;s wind at the buoy 57%.
+        The test is made on the buoy&rsquo;s trains, and a break&rsquo;s train carries the tag of
+        the buoy train it is.</p>
+      <p><em>Wind sea</em> in italic is a sea the wind drove and has let go: 46086&rsquo;s wind
+        is not driving it now, but it can be followed back an hour at a time, as the same swell
+        (within a quarter of its period and 45&deg; of its direction), to an hour when it was. A
+        missing hour ends the trail, and so does an hour the buoy did not list the train.
+        Between August and November 2026 the wind had let go of such a sea a median of 5 hours
+        before, and never more than 30. On the Forecast tab the model decides, from its own wind
+        at the buoy and its own rule for what it calls wind sea, and nothing is in italic. Until
+        November 2026 every train shorter than 8&nbsp;s was tagged; by the wind, most of them
+        were not being driven, but had been raised by wind further off and had travelled in. A
+        short train with no wind behind it, now or lately, has no tag: its period already says it
+        is short. Nothing here watches the sea being driven; this is a test of the wind.</p>
       <p>The split happens in two steps. First by period: the energy is followed from long
         periods to short, and cut wherever it dips between two peaks. A dip counts only if it is
         deeper than the buoy's own sampling noise could make it, so a single swell is not cut in
@@ -2326,8 +2334,8 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
         <tbody>
           <tr><th scope="row">NDBC 46232, Point Loma South</th><td>Hourly directional spectrum, 64 bands; position from NDBC's metadata</td><td>&ldquo;LIVE&rdquo; swell and its Origin, every chart's buoy line, the blue line</td></tr>
           <tr><th scope="row">NDBC 46047 and NDBC 46086, Tanner Bank and San Clemente Basin</th><td>Hourly directional spectra</td><td>Origin's direction (NDBC 46047), the hurricane match (both)</td></tr>
-          <tr><th scope="row">NDBC 46086, San Clemente Basin</th><td>10-minute wind (standard met)</td><td>&ldquo;LIVE&rdquo; wind sea, with KNZY</td></tr>
-          <tr><th scope="row">KNZY, NAS North Island</th><td>Hourly airfield report (METAR)</td><td>&ldquo;LIVE&rdquo; wind, local chop, Shore direction, wind sea (with NDBC 46086)</td></tr>
+          <tr><th scope="row">NDBC 46086, San Clemente Basin</th><td>10-minute wind (standard met)</td><td>&ldquo;LIVE&rdquo; wind sea</td></tr>
+          <tr><th scope="row">KNZY, NAS North Island</th><td>Hourly airfield report (METAR)</td><td>&ldquo;LIVE&rdquo; wind, local chop, Shore direction</td></tr>
           <tr><th scope="row">NOAA tide gauge 9410170, San Diego</th><td>6-minute measured level, hourly prediction, predicted highs and lows, harmonic constants</td><td>Tide card and its phase, breaking depth, departure</td></tr>
           <tr><th scope="row">GFS-Wave (WAVEWATCH III), NOAA</th><td>The model's own directional spectrum and 10 m wind at the buoy, four runs a day</td><td>Forecast swell and its wind sea</td></tr>
           <tr><th scope="row">GEFS-Wave, NOAA</th><td>31-member ensemble at the buoy, height only</td><td>Ensemble chart</td></tr>
@@ -3136,7 +3144,7 @@ function windowDrawing(c, aged = "") {
       const [px, py] = [Math.cos(th) * half, Math.sin(th) * half];
       const head = `${xy(at(a, tip))} ${xy([bx + px, by + py])} ${xy([bx - px, by - py])}`;
       const text = `${heightText(t.hs_m)} at ${t.period_s.toFixed(1)} s, ${pointsText(t)}`
-        + (t.wind_sea ? ", wind sea" : "");
+        + (t.wind_sea ? (t.wind_sea_let_go ? ", wind sea, no longer driven" : ", wind sea") : "");
       const said = text;
       const [ex, ey] = at(a, tip);
       trains.push({key, x0: +x0.toFixed(1), y0: +y0.toFixed(1), x1: +ex.toFixed(1), y1: +ey.toFixed(1)});
