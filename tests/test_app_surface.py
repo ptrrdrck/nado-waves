@@ -674,12 +674,12 @@ class TestWindAndTideAreHoisted:
         """One station, so one wind — but the three shore normals span 27°, so
         what that wind MEANS is per break. It sits on the Wind card as one
         line per break, shown only for the break whose swell tab is open, and
-        says so ("at this break")."""
+        names it ("cross-shore at North", owner's request, 2026-11-30)."""
 
         fn = SOURCE[SOURCE.index("function windAtBreaks"):]
         fn = fn[:fn.index("\n}\n")]
         assert "c.windOffshore" in fn
-        assert '<b>${s}</b> at this break' in fn
+        assert '<b>${s}</b> at ${SHORT[c.id] || c.name}' in fn and "this break" not in fn
         assert 'data-wind-for="${c.id}"' in fn and "c.id === SWELL_TAB" in fn
         select = SOURCE[SOURCE.index("function selectSwellTab"):]
         select = select[:select.index("\n}\n")]
@@ -3552,8 +3552,9 @@ class TestTheLocalWindOnTheForecastTab:
         )
         got, pill = got.splitlines()
         assert "sublbl" not in got and "NNE 30°" in got and "9 mph (8 kt)" in got
-        assert "gusting 16 mph" in got
-        assert "<b>offshore</b> at this break" in got and "<b>onshore</b> at this break" in got
+        # The gust a line of its own, its speed in the headline's weight.
+        assert '<span class="gust"><span class="unit">gusting</span> 16 mph</span></span>' in got
+        assert "<b>offshore</b> at North" in got and "<b>onshore</b> at South" in got
         # Its pills, without a dot (owner's request, 2026-10-15), in the
         # card's title row (2026-11-08): the service at the right, its grid
         # cell beside it, and a tap for when it was last updated.
@@ -5105,7 +5106,28 @@ class TestTheWideLayouts:
         assert "<b>no wind</b> at Center, so no side set" in wide
         assert "hidden" not in wide and "data-wind-for" not in wide
         # A tablet keeps the tabs, and so the phone's lines.
-        assert "at this break" in tablet and 'data-wind-for="coronado_center" hidden' in tablet
+        assert "<b>cross-shore</b> at North" in tablet and "this break" not in tablet
+        assert 'data-wind-for="coronado_center" hidden' in tablet
+
+    def test_the_wind_and_tide_headlines_fit_the_widest_reading(self):
+        """The size grows with the Wind card's room, 18 px to the owner's
+        24 px cap (owner's request, 2026-11-30): (room - 14) / 8.6, the
+        largest at which "WNW 284° at 44 mph" stays on one line (measured
+        in Chromium). The room on a phone or tablet is the card less the
+        122 px rose and its 10 px gap; the tide's at the same size. A gust is
+        always a line of its own, on both tabs."""
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert '.cond:is([data-card="wind"],[data-card="tide"]){container-type:inline-size}' in css
+        assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){\n'
+                '  font-size:18px;font-size:clamp(18px,calc((100cqi - 146px) / 8.6),24px);') in css
+        assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){\n'
+                '  font-size:clamp(18px,calc((100cqi - 14px) / 8.6),24px)}') in css
+        # The 146 is the rose's 122 px and its 10 px gap: a rose resized
+        # must move it.
+        assert "const WROSE = {w: 122," in SOURCE
+        assert ".wind-read{display:flex;align-items:flex-start;gap:10px}" in css
+        assert '.cond[data-card="wind"] .val .gust{display:block;' in css
+        assert SOURCE.count("gustLine(") == 2 and "unit\">gusting ${" not in SOURCE
 
     def test_the_briefing_stays_open_and_its_dot_waits_for_the_reader(self):
         """Owner's call, 2026-10-29: open on a wide screen, no caret, and its

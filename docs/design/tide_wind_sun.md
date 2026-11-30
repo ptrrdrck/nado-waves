@@ -89,7 +89,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   at north and centre and onshore at south, on the same reading. Hoist the
   measurement; keep the interpretation where it is made. Since 2026-09-26
   (owner's layout) the verdict sits on the Wind card as one line per break —
-  "offshore at this break" — shown only for the break whose swell tab is open
+  "offshore at North" (named since 2026-11-30, "at this break" before) — shown only for the break whose swell tab is open
   and hidden on the buoy's, so it is still per break. **On the Forecast tab
   the verdict comes from the LOCAL forecast wind, never the model's**:
   GFS-Wave's wind is at the buoy, 29 km offshore — kept on the card for the
@@ -371,3 +371,46 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   break the day has no entry for shows no row. Client-side only: the
   briefing's record and its update rule are unchanged, so the rows never
   announce an update.
+
+## The Wind and Tide headlines sized to the widest reading (2026-11-30)
+
+- **18 px, from 27** (owner's request: 27 px balanced the Swell card and
+  overpowered these two). The largest size at which the widest reading the
+  headline can show stays on one line: every direction label 0-359° and
+  "Variable", every speed 0-99 mph (KNZY's strongest archived wind, from
+  2026-09-18, is 28 kt, 32 mph), measured in Chromium on the page's own
+  card at 360 px and the narrowest tablet, 700 px, both with the rose
+  beside the reading (168 and 169 px for it). The widest is
+  **"WNW 284° at 44 mph"**; 18.25 px wraps it at both. At 375 px it fits to
+  19.75, at 393 to 21.75, wide (950 and up) to 33. A 320 px phone (128 px
+  beside the rose) cannot hold even "ESE 120° at 6 mph" above 15.5 px, so it
+  still wraps there between the direction and "at". Line height 1.25 (the
+  card's, from 1.1 for the 27 px display type), -.01em kept. The Tide
+  headline takes the same 18 px; its rate's arrowhead is the base 9 px
+  again. Small words and metric stay 15 px, the lines under them 15 px.
+  "Both" units not sized for (owner's call, same day).
+- **A gust is always a line of its own** under the reading, on both tabs
+  (`gustLine`): "gusting" in the small words' 15 px and grey, its speed at
+  15 px in the headline's ink and weight (600).
+- **The verdict line names its break** on phone and tablet,
+  "cross-shore at North", where it said "at this break"; wide already did.
+  `app/docs.html`'s sample row ("cross-shore at this break") is unchanged:
+  the docs page is outside this request's scope.
+- **The size grows with the room, capped at 24 px** (owner's request and
+  cap, same day, "a little larger than 18 px at 390"). The widest reading's
+  width is linear in the size, 8.6 px per px plus 12.7 px (the 15 px "at"
+  and "mph" do not grow; measured at 18 and 24 px, Archivo loaded), so the
+  largest size that fits is a formula of the room: (room - 14 px) / 8.6,
+  1.3 px of slack, clamped 18-24. Each card is a CSS container
+  (`container-type:inline-size`) and the room is `100cqi` less the rose's
+  122 px (`WROSE.w`) and its 10 px gap on a phone or tablet; wide, the
+  roses sit under the reading and the room is the card's. The Tide card
+  uses the Wind card's formula on its own width, which holds because the
+  two cards are the same width on every layout (measured 320-1920 px).
+  Measured sizes: 18 at 320 and 360 (320 still wraps the widest reading),
+  19.65 at 375, 21.4 at 390, 21.7 at 393, 22.8 at 402, 24 at 430; tablet
+  18.0 at 700, 22.0 at 768, 23.4 at 820-949; 24 on every wide layout. The
+  widest reading is on one line at each from 360 up, both tabs the same,
+  and the containment moves no element of either card (every descendant's
+  box compared with it on and off at the same size). A browser without
+  container units keeps 18 px.

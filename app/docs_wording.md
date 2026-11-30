@@ -51,7 +51,7 @@ From the top of the forecast page down. The figures are a real hour, noon on Mon
 - the swell trains, and the map under them
 - NDBC 46232 | 15 min ago | **Update in 59:12**
 - **Charts** ▴
-- **Wind** 9 mph (8 kt) from the west, cross-shore at this break · **Tide** 6.2 ft (1.89 m)
+- **Wind** 9 mph (8 kt) from the west, cross-shore at North · **Tide** 6.2 ft (1.89 m)
 
 1. **Two tabs.** “LIVE” is built only from measurements, Forecast only from a model. [Two tabs, two chains](#chains).
 2. **One tab per break**, ranked by how much swell each one's windows let in, with the buoy itself always last. [Break tabs](#swell-tabs).
