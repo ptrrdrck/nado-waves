@@ -550,8 +550,9 @@ svg text{font-family:Archivo,system-ui,sans-serif}
         Banks, measured the same way, and a <a href="#swell-roses">rose</a> under each buoy. Nothing
         on any other tab is computed from either. <a href="#swell-tabs">Why they are there</a>.</p>
       <p>Above its cards, the <a href="#briefing">Briefing</a> folds out a short read of the
-        conditions and the day's tides, from the same measurements and North Island's weather
-        reports. Its read of the swell heads the Swell card.</p>
+        conditions and the day's sunrise and sunset, from the same measurements and North Island's
+        weather reports. Its read of the swell heads the Swell card, and the day's tide is drawn on
+        the Tide card.</p>
     </section>
 
     <section id="chains-forecast">
@@ -587,7 +588,8 @@ svg text{font-family:Archivo,system-ui,sans-serif}
       ending; a break's water quality status; NDBC 46232 going dark or coming back; the surf range
       going up or down; a swell train new, dropped, moved to another point or period, or changing
       its status; a swell offshore at Tanner Bank first seen, passed, on to its next band or
-      changing its trend; the new day's tides; or a tide's height moving. Any other change to its
+      changing its trend; the new day's tides, or a tide's height moving, both drawn on the
+      <a href="#tide-day">Tide card</a>. Any other change to its
       words (an offshore swell's due time, a new county sample, the range only widening) still
       shows when you open it, but is not an update: the line and its time stay on the last one. A
       green dot sits beside it while that update is one you have not opened on this device;
@@ -599,8 +601,8 @@ svg text{font-family:Archivo,system-ui,sans-serif}
       <h3>What it says</h3>
       <p>When the National Weather Service has a coast or ocean alert in force, it comes first, a
         line each (<a href="#briefing-alerts">below</a>). Then three blocks, always in the same
-        order: tides, water and conditions. Its read of the swell is drawn at the head of the Swell
-        card instead, above the breaks.</p>
+        order: the sun, water and conditions. Its read of the swell is drawn at the head of the Swell
+        card instead, above the breaks, and the day's tide on the <a href="#tide-day">Tide card</a>.</p>
       <p id="briefing-swell"><b>The swell</b>, at the head of the Swell card: two sources, never matched to each other. First the beach, from NDBC
           46232: the breaking height at the three breaks as one range in whole feet, the lowest
           rounded down and the highest rounded up from each card's height as the card shows it, to
@@ -633,17 +635,13 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           arcs, points the way that swell is travelling. If NDBC 46232 is dark it says so and nothing
           else.</p>
       <ul>
-        <li><b>Tides</b>: today's tide as a curve, from midnight to midnight at Coronado, never
-          past it: the harmonic prediction at the open coast with the gauge's departure, as the Tide
-          card carries it. Each high and low tide has its height by its dot and its time on the axis
-          under it, by a small tick at its turn; two turns close together keep their times apart, each
-          as near its tick as it fits. The hours already gone, and their turns, are grey; an open dot marks where
-          the tide is now, a ring rippling out of it every few seconds; nights are faintly shaded, and the day's sunrise and sunset are above
-          the shading, at its edges, each a small sun on the horizon with an arrow up or down
-          beside its time, grey once passed. Those are the times the sun crosses
+        <li><b>The sun</b>: today's sunrise and sunset on a strip of the day, from midnight to
+          midnight at Coronado, the night faintly shaded at each end. Each time sits above its edge
+          of the shading, beside a small sun on the horizon with an arrow up or down, grey once
+          passed; an open dot on the strip marks now. Those are the times the sun crosses
           the sea horizon at the center break: through most of the year it drops behind Point Loma
-          from the beach a few minutes earlier (<a href="#sun">the Sun card</a>). Tap it to see that it is
-          predicted, from which gauge, and the departure it carries.</li>
+          from the beach a few minutes earlier (<a href="#sun">the Sun card</a>). Tap it to see that
+          they are computed, and where.</li>
         <li><b>Water</b>: first its temperature off Coronado, from the receiver on one of the
           city's shark-monitoring buoys, which the lifeguards keep and the Shark Lab at California
           State University, Long Beach runs, about 3–7 ft (1–2 m) down: Center's buoy, else South's.
@@ -1924,6 +1922,19 @@ slack = |rate| under 0.10 m/h (0.33 ft/h), or a predicted high or low inside tho
           minutes, and slack wherever the gauge cannot tell. Picking the highest hour of an hourly
           prediction would put the time of high water up to half an hour out, so the turns are
           NOAA's own, and there is no fallback from one to the other.</p></div>
+    </section>
+
+    <section id="tide-day">
+      <h3>The day's tide</h3>
+      <p>On &ldquo;LIVE&rdquo;, under the next turn, is today's tide as a curve, from midnight to
+        midnight at Coronado, never past it: the harmonic prediction at the open coast with the
+        gauge's departure, as the card carries it. Each high and low has its height by its dot and
+        its time under the curve, and a line from under the dot runs along the curve's foot to the
+        middle of its time, so two turns close together keep their times apart and each time still
+        points at its own turn. The hours already gone, and their turns, are grey; an open dot marks
+        where the tide is now, a ring rippling out of it every few seconds; nights are faintly
+        shaded. Tap it to see that it is predicted, from which gauge, and the departure it
+        carries.</p>
     </section>
 
     <section id="tide-departure">

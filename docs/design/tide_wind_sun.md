@@ -257,3 +257,68 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   old when it publishes, so the forecast starts in the past, and it runs to
   +168 h. Fetching from *now* to +96 h covered 100 of 169 hours and the rest
   read "not collected" (BRIEFING §13).
+
+## The cards' type matches the Swell card's (2026-11-29)
+
+- **The Wind, Tide and Sun cards' headlines are set as the swell range is,
+  and their lines as the swell lines are** (owner's request, 2026-11-29,
+  both tabs, the Sun card included): the headline 27 px at a line height of
+  1.1 and -.01em (from 19 px at 1.25), its small words and metric still
+  15 px as the range's "ft" is; the lines under it ("offshore at this
+  break", the next turn, the sunset's lines) 15 px from 13.5; the
+  `predicted` and `computed` tags keep their 11 px. Scoped to those three
+  cards: the Swell card's break and buoy heights share `.val` and keep
+  19 px, and the Tide card's phase fold keeps its headings and paragraphs.
+  The tide's rate stays the height's size (2026-11-24 above), its
+  arrowhead 13 px from 9 (x27/19).
+- **The wind breaks only between its direction and "at"** (`windVal`'s
+  `.keep` spans): at 27 px a LIVE reading beside its rose wrapped
+  "ESE 110° at 5 / mph" at 390 px. Measured on the 28 Nov bundle: the LIVE
+  wind takes two lines at 320 and 390 px ("ESE 110°" / "at 5 mph"), one
+  at 1300; Forecast's "SW 220° at 3 mph gusting 8 mph" two at 390, three
+  in "Both"; the tide reading stays one line at 390 even in "Both" with a
+  moving rate ("1.4 ft (0.43 m)  ▲ 0.7 ft/h (0.22 m/h)"), its next-turn
+  line putting its `predicted` tag on a second line there.
+
+## The Tide card's curve: its labels and leaders (2026-11-29)
+
+- **The heights 15 px, the times 14 px** (owner's picks, 2026-11-29, from
+  12 and 11.5; `BRIEF_LEVEL_PX`, `BRIEF_TIME_PX`), after a sweep of 12-18 px
+  over the 75 days of `9410170_turns.csv` with three or more turns
+  (19 Sep-6 Dec), drawn in Archivo at the curve's widths: 260 px (a 320 px
+  phone), 301 (360 px phone, tablet), 318 (console rail), 330 (390 px
+  phone), 501 (stack). **Width is the limit, never height**: four times on
+  one row ran off a 320 px phone's card on 21 of 75 days at 15 px and none
+  at 14, so the times stop at 14; Imperial heights collided nowhere up to
+  17 px; "Both"'s (up to 15 characters, "4.8 ft (1.46 m)") are the only
+  crowded ones.
+- **Taller to keep them, 149 px from 132** (`BRIEF_TIDE_H`): the room above
+  the highest high and under the lowest low grown with the heights' size
+  (22 px at 12 px, x15/12), the curve's own band kept at 68 px, 4 px more
+  under the lowest low so its height never sits on its leader, and the
+  times' row (`BRIEF_TIDE_FOOT`: the 7 px gap, the 14 px times' 10 px cap,
+  measured in painted pixels as 11.5 px's 8 was, and 5 px) under the
+  shading's foot. The button's CSS height is the drawing's, so nothing jumps.
+- **Each label's width is measured** (`briefTextW`, a canvas in the page's
+  own font, the chart drawn again once the fonts load), never estimated:
+  the 6.6 px a character it replaced ran 4.5% wide on a time and 25-45% on
+  a height, which at 14 px alone put the times off a 320 px phone's card on
+  18 days and moved edge heights inward onto their neighbours. At the old
+  sizes it also slid a time off its tick on 9 of 75 days at 390 px where
+  measured widths slide 6.
+- **A leader under every turn, one line** (owner's request, 2026-11-29, in
+  place of the 2026-11-01 tick under the turn alone): 4 px up into the
+  drawing under the turn's dot, along the shading's foot to the middle of
+  its time, and 4 px down to it; a time right under its turn is one
+  straight 8 px line across the foot. Grey once passed, ink ahead, as the
+  tick was. A leg shows on most days (65 of 75 at 260 px, 35 at 501),
+  nearly always the first or last time held inside the card's edge; the
+  longest is 59 px at 260, 48 at 330.
+- **Measured with the page's own `briefTideChart` on all 75 days, both
+  unit settings, at 260-501 px**: no time off the card or within 4 px of
+  its neighbour, no two leaders crossing or within 4 px, no leader under a
+  height, no height on a time. Left as they were, in "Both" only: on a
+  320 px phone two heights overlap on 7 days and a height touches the curve
+  on 7 (a high clamped at the left edge as the curve climbs past it, e.g.
+  13 Nov's 12:02 AM "3.5 ft (1.06 m)"); at 301-330 px a height touches the
+  curve on 2 days; none at 370 and above.

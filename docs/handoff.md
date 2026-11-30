@@ -552,6 +552,17 @@ first if it reaches the phone; layout dumps of master and the branch at 320,
 tab), compared exactly, plus a stack dump at 1100; screenshots at 1100,
 1366 and 1920 in light and dark.
 
+### Group 9: the Briefing's tide to the Tide card -- done (branch claude/tide-section-to-card-covq9c)
+
+Owner's request, 2026-11-29: the day's tide curve moved from the LIVE
+Briefing to the LIVE Tide card; sunrise and sunset stayed in the Briefing,
+as a strip (owner's picks from the "Tide Card Mock": Day strip, Sun across
+at Stack, nights shaded). With it the Wind, Tide and Sun cards' type at the
+Swell card's sizes, and the curve's heights 15 px, times 14 px, widths
+measured, a leader per turn. briefing.md "The day's tide to the Tide card;
+the sun a strip", tide_wind_sun.md's last two sections, docs.html
+`#tide-day`. The sun strip's times are still 11.5 px, unasked.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
