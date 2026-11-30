@@ -950,6 +950,7 @@ def train_dicts(trains, buoy: list | None = None) -> list[dict]:
             "from_deg": None if math.isnan(t.from_deg) else round(t.from_deg),
             "share": round(t.share, 4),
             "wind_sea": t.wind_sea,
+            **({"wind_sea_let_go": True} if t.wind_sea_let_go else {}),
             "lobes": lobes_payload(t),
             # Where it arrives from in 5 m of water, and each lobe's: the
             # break drawing's inner arrow, never a train row.

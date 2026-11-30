@@ -692,6 +692,13 @@ svg.sun.gone{stroke:var(--faint)}
    2026-10-28): on a secondary row the two are one colour under its fade. */
 .train .tag{font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;
             white-space:nowrap;flex:none}
+/* Wind sea the wind has let go of -- it drove it lately, not now -- is the
+   same words in italic (owner's call, 2026-11-30, from four mocked styles):
+   on the swell lines and the rows alike. Never a colour: on "LIVE" grey is
+   stale. Its words for a screen reader and the Briefing's record ride
+   beside it, out of sight and out of the row's measured width. */
+.ws.let-go,.train .tag.let-go{font-style:italic}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* One line per train (owner's calls, 2026-10-06 and -07). Each row carries
    its heading in every form it may take, longest first, and `fitTrains`
    shows the first that fits the row as it is -- so a row with room keeps its
@@ -2878,7 +2885,7 @@ const briefAlerts = (B, nowMs) => (B.alerts || [])
 // more, one line a train at the buoy (`briefing.listed_trains`,
 // `forecast.trainmatch`; owner's call, 2026-10-24) -- each
 // where it comes from offshore (its row's heading, never the 5 m one), and
-// "wind sea" when the wind is still driving it, its
+// "wind sea" when the wind is driving it or drove it lately (`windSea`), its
 // period, and its status: its band at the buoy (`briefing.train_trend`),
 // with no trend mark. Then, a line each, every west or north-west swell
 // Tanner Bank holds whose next band is still to reach the breaks
@@ -2887,6 +2894,14 @@ const briefAlerts = (B, nowMs) => (B.alerts || [])
 // (BRIEFING §43); once its last band has passed it is the headline's to
 // show (owner's calls, 2026-10-24). A slot with no value drops with its
 // words.
+// "wind sea", in italic when the wind has let it go (`forecast.windsea`;
+// owner's calls, 2026-11-08 and -30): the same words, with "(no longer
+// driven)" for a screen reader and the Briefing's record, never on screen.
+function windSea(t, words = "wind sea") {
+  return t.wind_sea_let_go
+    ? `<span class="ws let-go">${words}<span class="vh"> (no longer driven)</span></span>`
+    : `<span class="ws">${words}</span>`;
+}
 function briefSwell(B) {
   const s = B.swell || {};
   if (s.dark) {
@@ -2902,10 +2917,11 @@ function briefSwell(B) {
       spark: briefSpark(s.spark, s.window_h || 24),
       window: s.spark && s.spark.length > 1 ? briefWindow(s.window_h || 24) : ""});
     for (const tn of s.trains || []) {
-      // Wind sea, the wind still driving it (`forecast.windsea`), says so
-      // after its point: "NW wind sea at 4.5 s" (owner's call, 2026-11-08).
-      const from = tn.from_deg != null ? briefNum(point(tn.from_deg)) + (tn.wind_sea ? " wind sea" : "")
-        : tn.wind_sea ? "Wind sea" : "";
+      // Wind sea, the wind driving it or lately (`forecast.windsea`), says
+      // so after its point: "NW wind sea at 4.5 s" (owner's call,
+      // 2026-11-08), in italic once let go (2026-11-30).
+      const from = tn.from_deg != null ? briefNum(point(tn.from_deg)) + (tn.wind_sea ? ` ${windSea(tn)}` : "")
+        : tn.wind_sea ? windSea(tn, "Wind sea") : "";
       const at = tn.period_s != null ? `${from ? "at" : "At"} ${briefNum(`${tn.period_s.toFixed(1)}\u00a0s`)}` : "";
       if (from || at) out.push({kind: "train", html: [from, at].filter(Boolean).join(" "), trend: tn.trend || ""});
     }
@@ -4200,7 +4216,8 @@ function trainList(trains, {limit = 4, drawn = () => false, rose = null, aged = 
       <span class="tp">${t.period_s.toFixed(1)} s${mark}</span>
       <span class="dr">${forms.map((f, k) => `<span${k ? " hidden" : ""}>${f}</span>`).join("")}</span>
       ${tag === "chop" ? '<span class="tag">local chop</span>'
-        : tag === "ws" ? '<span class="tag">wind sea</span>' : ""}
+        : tag === "ws" ? `<span class="tag${t.wind_sea_let_go ? " let-go" : ""}">wind sea${t.wind_sea_let_go
+          ? '<span class="vh"> (no longer driven)</span>' : ""}</span>` : ""}
     </div>`;
   };
   const line = (at) => {
@@ -5044,7 +5061,7 @@ function windowDrawing(c, aged = "") {
       const [px, py] = [Math.cos(th) * half, Math.sin(th) * half];
       const head = `${xy(at(a, tip))} ${xy([bx + px, by + py])} ${xy([bx - px, by - py])}`;
       const text = `${heightText(t.hs_m)} at ${t.period_s.toFixed(1)} s, ${pointsText(t)}`
-        + (t.wind_sea ? ", wind sea" : "");
+        + (t.wind_sea ? (t.wind_sea_let_go ? ", wind sea, no longer driven" : ", wind sea") : "");
       const said = text;
       const [ex, ey] = at(a, tip);
       trains.push({key, x0: +x0.toFixed(1), y0: +y0.toFixed(1), x1: +ex.toFixed(1), y1: +ey.toFixed(1)});

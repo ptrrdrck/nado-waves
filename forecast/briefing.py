@@ -982,8 +982,9 @@ def listed_trains(sites: list[dict]) -> list[dict]:
     reached peaked in the other's periods, and hid a swell the buoy merged
     into another's train), which had replaced one a compass point (one W
     swell twice either side of the W / WSW boundary). Never local chop, and wind sea
-    -- the wind still driving it, `forecast.windsea` -- said as such
-    (`wind_sea`; owner's call, 2026-11-08, BRIEFING §51: until then every
+    -- the wind driving it, or driving it lately and let go,
+    `forecast.windsea` -- said as such (`wind_sea`, `wind_sea_let_go`;
+    owner's calls, 2026-11-08 and -30, BRIEFING §51: until 8 Nov every
     train under 8 s was left out as "wind sea"); with no train at all but
     chop, the biggest break's lead as its row gives it.
     Each with its offshore heading as its row names it, and its band at the
@@ -1015,7 +1016,8 @@ def listed_trains(sites: list[dict]) -> list[dict]:
         said.append(t)
         out.append({"period_s": t.get("period_s"), "from_deg": _heading(t), "hs_m": t.get("hs_m"),
                     "band_hz": t.get("band_hz"), "held_deg": t.get("held_deg"),
-                    **({"wind_sea": True} if t.get("wind_sea") else {})})
+                    **({"wind_sea": True} if t.get("wind_sea") else {}),
+                    **({"wind_sea_let_go": True} if t.get("wind_sea_let_go") else {})})
     return out
 
 

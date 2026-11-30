@@ -975,6 +975,8 @@ class TestItMatchesTheLiveOutput:
         from forecast.nearshore import train_dicts
         from forecast.transform import Train
         known |= set(train_dicts([Train(1.0, 12.0, 250.0, 1.0)])[0])  # a break's, 5 m heading too
+        let_go = Train(0.5, 4.3, 258.0, 1.0, wind_sea=True, wind_sea_let_go=True)
+        known |= set(train_dicts([let_go])[0])  # written only when let go (forecast.windsea)
         one = [Train(1.0, 12.0, 250.0, 0.5, buoy=0, buoy_from_deg=240.0),
                Train(0.5, 16.0, 200.0, 0.5, buoy=0, buoy_from_deg=245.0)]
         known |= set(train_dicts(one, [Train(1.1, 14.0, 230.0, 1.0)])[0])  # one swell's rows (§49)

@@ -563,6 +563,17 @@ measured, a leader per turn. briefing.md "The day's tide to the Tide card;
 the sun a strip", tide_wind_sun.md's last two sections, docs.html
 `#tide-day`. The sun strip's times are still 11.5 px, unasked.
 
+### Group 10: wind sea, driven and let go -- done (branch claude/elegant-allen-omioio)
+
+Owner's request, 2026-11-30, over 29 Nov 22 PST's untagged 4.3 s SW row:
+on LIVE 46086's wind alone decides wind sea (KNZY, on land, dropped from
+the label); a sea that wind drove lately and has let go is wind sea in
+italic, traced back an hour at a time as the same swell; a break's row
+takes the tag of the buoy train it is. BRIEFING §51's amendment;
+chain.md "Wind sea is the wind's call"; app_surface.md "Wind sea, driven
+and let go"; docs.html `#wind-sea`. Open, unasked: whether the Forecast
+tab should say let go from GFS-Wave's own wind history.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
