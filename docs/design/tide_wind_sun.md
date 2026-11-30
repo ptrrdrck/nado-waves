@@ -89,7 +89,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   at north and centre and onshore at south, on the same reading. Hoist the
   measurement; keep the interpretation where it is made. Since 2026-09-26
   (owner's layout) the verdict sits on the Wind card as one line per break —
-  "offshore at this break" — shown only for the break whose swell tab is open
+  "offshore at North" (named since 2026-11-30, "at this break" before) — shown only for the break whose swell tab is open
   and hidden on the buoy's, so it is still per break. **On the Forecast tab
   the verdict comes from the LOCAL forecast wind, never the model's**:
   GFS-Wave's wind is at the buoy, 29 km offshore — kept on the card for the
@@ -371,3 +371,28 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   break the day has no entry for shows no row. Client-side only: the
   briefing's record and its update rule are unchanged, so the rows never
   announce an update.
+
+## The Wind and Tide headlines sized to the widest reading (2026-11-30)
+
+- **18 px, from 27** (owner's request: 27 px balanced the Swell card and
+  overpowered these two). The largest size at which the widest reading the
+  headline can show stays on one line: every direction label 0-359° and
+  "Variable", every speed 0-99 mph (KNZY's strongest archived wind, from
+  2026-09-18, is 28 kt, 32 mph), measured in Chromium on the page's own
+  card at 360 px and the narrowest tablet, 700 px, both with the rose
+  beside the reading (168 and 169 px for it). The widest is
+  **"WNW 284° at 44 mph"**; 18.25 px wraps it at both. At 375 px it fits to
+  19.75, at 393 to 21.75, wide (950 and up) to 33. A 320 px phone (128 px
+  beside the rose) cannot hold even "ESE 120° at 6 mph" above 15.5 px, so it
+  still wraps there between the direction and "at". Line height 1.25 (the
+  card's, from 1.1 for the 27 px display type), -.01em kept. The Tide
+  headline takes the same 18 px; its rate's arrowhead is the base 9 px
+  again. Small words and metric stay 15 px, the lines under them 15 px.
+  "Both" units not sized for (owner's call, same day).
+- **A gust is always a line of its own** under the reading, on both tabs
+  (`gustLine`): "gusting" in the small words' 15 px and grey, its speed at
+  15 px in the headline's ink and weight (600).
+- **The verdict line names its break** on phone and tablet,
+  "cross-shore at North", where it said "at this break"; wide already did.
+  `app/docs.html`'s sample row ("cross-shore at this break") is unchanged:
+  the docs page is outside this request's scope.

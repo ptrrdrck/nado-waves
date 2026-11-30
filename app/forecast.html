@@ -611,17 +611,21 @@ svg.sun.gone{stroke:var(--faint)}
 .cond .val .rate{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
 .rate-arr{display:block;flex:none;align-self:center;width:9px;height:9px;fill:var(--ink)}
 #conditions [data-aged-at].aged .rate-arr{fill:var(--faint)}
-/* The Wind and Tide cards' headlines at the swell range's type, and
-   their lines at the swell lines' size, on both tabs (owner's request,
-   2026-11-29): 27 px at 1.1 and -.01em from 19 px at 1.25, their small
-   words and metric still 15 px, as the range's "ft" is; the lines 15 px from
-   13.5. The tide's rate stays the height's size, its arrowhead grown with
-   it (9 px x 27/19). The phase fold's headings and paragraphs keep theirs. */
+/* The Wind and Tide cards' headlines at 18 px (owner's request, 2026-11-30,
+   from the swell range's 27 px of 2026-11-29, which overpowered them): the
+   largest size at which the widest reading, "WNW 284° at 44 mph" (WNW
+   the widest point, 44 the widest two-digit speed), stays on one line at
+   360 px and on the narrowest tablet, 700 px, the rose beside it on both.
+   Measured: 18.25 wraps at both. Their small words and metric stay 15 px,
+   the lines 15 px. A gust is a line of its own under the reading, always,
+   at the small words' size with its speed in the headline's ink and weight
+   (`gustLine`). The tide's rate stays the height's size, its arrowhead the
+   base 9 px again. The phase fold's headings and paragraphs keep theirs. */
 .cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){
-  font-size:27px;line-height:1.1;letter-spacing:-.01em}
+  font-size:18px;line-height:1.25;letter-spacing:-.01em}
 .cond:is([data-card="wind"],[data-card="tide"]) .val .unit{letter-spacing:0}
 .cond:is([data-card="wind"],[data-card="tide"]) .turn:not(.phase-entry .turn){font-size:15px}
-.cond[data-card="tide"] .rate-arr{width:13px;height:13px}
+.cond[data-card="wind"] .val .gust{display:block;font-size:15px;letter-spacing:0;white-space:nowrap}
 .cond .keep{white-space:nowrap}
 /* THE WIND ROSE (owner's design, 2026-11-17, mocked as "Wind Card Rose";
    `windRose`): the ring turned so its top is the break's facing heading, its
@@ -2080,6 +2084,9 @@ const dual = (imp, met, lead = (x) => x) => (UNITS === "imperial" ? lead(imp)
 const dualText = (imp, met) => (UNITS === "imperial" ? imp : UNITS === "metric" ? met : `${imp} (${met})`);
 // A gust beside its wind, one unit as it always was: mph, or knots on metric.
 const gustSpeed = (kt) => (UNITS === "metric" ? `${Math.round(kt)} kt` : `${Math.round(kt * MPH_PER_KT)} mph`);
+// A gust on the Wind card, always on a line of its own under the reading,
+// its speed in the headline's ink and weight (owner's request, 2026-11-30).
+const gustLine = (kt) => (kt ? `<span class="gust"><span class="unit">gusting</span> ${gustSpeed(kt)}</span>` : "");
 
 // Beside the units, the layout the screen's width gives (`readLayout`): "phone",
 // "tablet", "stack" or "console". WIDE is the two that draw the breaks side
@@ -9335,8 +9342,9 @@ function wireWeek() {
 // break and only the one whose swell tab is open. The measurement is hoisted;
 // the interpretation is not, because it is made against each break's own
 // shore normal and those span 27° -- the same wind reads cross-shore at north
-// and onshore at south. So the line names its break ("at this break") and
-// changes with the tab; on the buoy's tab there is no shore and no line.
+// and onshore at south. So the line names its break ("cross-shore at North",
+// owner's request, 2026-11-30, for "at this break") and changes with the
+// tab; on the buoy's tab there is no shore and no line.
 //
 // Now tab only (owner's decision, 2026-09-26). The forecast's wind is
 // GFS-Wave's at the buoy, 29 km offshore, which is not the wind KNZY measures
@@ -9366,7 +9374,7 @@ function windAtBreaks(cards, aged = "") {
     if (!why && !s) return "";
     return `<span class="turn" data-wind-for="${c.id}"${c.id === SWELL_TAB ? "" : " hidden"}${aged}>`
       + (why ? `<b>${why}</b>, so no side set`
-        : `<b>${s}</b> at this break`
+        : `<b>${s}</b> at ${SHORT[c.id] || c.name}`
           + (c.windNote ? ` <span class="tag">${c.windNote}</span>` : ""))
       + `</span>`;
   }).join("");
@@ -9567,7 +9575,7 @@ function wireSwellTabs() {
 function localWindBlock(hour, cards, past, seen = "") {
   const L = (DATA && DATA.local_wind) || {};
   if (hour && hour.local_wind_from_deg != null) {
-    const gust = hour.local_gust_kt ? ` <span class="unit">gusting ${gustSpeed(hour.local_gust_kt)}</span>` : "";
+    const gust = gustLine(hour.local_gust_kt);
     // The rose draws this wind, the one the verdict reads, never the
     // model's at the buoy (owner's confirmation, 2026-11-17).
     return `${windReading(`<span class="val">${windVal(hour.local_wind_from_deg, hour.local_wind_kt)}${gust}</span>`,
@@ -9645,7 +9653,7 @@ function renderConditions(step, cards) {
         ? feedPills(`METAR ${wind.station}`, wind.observed_utc, due.wind, late.wind) : ""}</div>
       ${windReading(`<span class="val"${windAged}>${windHeard(wind)
         ? windVal(wind.from_deg, wind.speed_kt)
-          + (wind.gust_kt ? ` <span class="unit">gusting ${gustSpeed(wind.gust_kt)}</span>` : "")
+          + gustLine(wind.gust_kt)
         : '<span class="unit">not collected</span>'}</span>`,
         windHeard(wind) ? windAtBreaks(cards, windAged) : "",
         windHeard(wind) ? windRoses(cards, wind.from_deg, wind.speed_kt, windAged) : "")}
