@@ -1,0 +1,87 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9ab57e3416516fed627b163ea5e608395f19bbb6.001.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9ab57e3416516fed627b163ea5e608395f19bbb6.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.9ab57e3416516fed627b163ea5e608395f19bbb6.001.1",
+        "areaDesc": "San Diego County Coastal Areas; Orange County Coastal",
+        "geocode": {
+            "SAME": [
+                "006073",
+                "006059"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ552"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ552"
+        ],
+        "references": [],
+        "sent": "2026-11-30T11:52:00-08:00",
+        "effective": "2026-11-30T11:52:00-08:00",
+        "onset": "2026-12-01T04:00:00-08:00",
+        "expires": "2026-11-30T22:15:00-08:00",
+        "ends": "2026-12-02T22:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Minor",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "High Surf Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "High Surf Advisory issued November 30 at 11:52AM PST until December 2 at 10:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...Large breaking waves of 4 to 8 feet with local sets to 10\nfeet. Tidal overflow from large breaking waves combined with\nelevated sea levels and strong onshore winds.\n\n* WHERE...San Diego County Coastal Areas and Orange County\nCoastal Areas.\n\n* WHEN...From 4 AM Tuesday to 10 PM PST Wednesday.\n\n* IMPACTS...Dangerous swimming and surfing conditions and\nlocalized beach erosion. Minor coastal flooding. Dangerous\nconditions for all beach goers.\n\n* ADDITIONAL DETAILS...Surf will peak Tuesday, decreasing slightly\nfor but remaining elevated for most beaches Wednesday. Strong\nlow pressure and onshore winds will push waves farther up the\nbeach than usual. There is a chance for thunderstorms all day\nTuesday, which would bring dangerous lightning and potentially\nwaterspouts.",
+        "instruction": "Dangerous swimming and surfing conditions, stay out of the water.\nRough seas and thunderstorm potential will bring dangerous\nconditions for all beach goers, avoid the beaches on Tuesday. Stay\noff of rock jetties and sea walls as waves can sweep people off of\njetties into rough seas.",
+        "response": "Avoid",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "CFWSGX"
+            ],
+            "WMOidentifier": [
+                "WHUS46 KSGX 301952"
+            ],
+            "NWSheadline": [
+                "HIGH SURF ADVISORY IN EFFECT FROM 4 AM TUESDAY TO 10 PM PST WEDNESDAY"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.NEW.KSGX.SU.Y.0009.261201T1200Z-261203T0600Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-02T22:00:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "SUY"
+            ]
+        }
+    }
+}
