@@ -1217,6 +1217,32 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 .chart .ranges button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
 .chart .ranges button:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
 .chart .chart-note{font-size:12px;color:var(--faint);align-self:stretch}
+/* THE CHARTS CARD (owner's design, 2026-11-30, from the mock "Charts card
+   options", version 3), on every layout: its title line is the fold's, no
+   rule above it; a chart a slot, a hairline between them, each its menu
+   (x beside it, and full screen wider than a phone) and, for a view at a
+   break, the break row under it, a place the view cannot be drawn at
+   greyed; "+ Add a chart" at the foot, left of the one window row. */
+.cond.charts-card > .chart{border-top:0;padding-top:0;margin-top:0}
+.charts-card .subtabs{align-self:stretch}
+.charts-card .subtabs button:disabled{color:var(--line-strong);cursor:default}
+.charts-card .chart-body + .chart-body{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.chart .under:empty{display:none}
+.charts-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
+.chart-add{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:4px 2px;
+  margin-left:-2px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;color:var(--soft)}
+.chart-add:hover{color:var(--ink)}
+.chart-add:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
+.chart-add svg,.chart-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.chart-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chart-top .grow{flex:1}
+.chart-top .chart-max + .chart-x{margin-left:4px}
+.chart-max{flex:none;display:grid;place-items:center;width:32px;height:32px;margin:-4px -6px -4px 0;padding:0;
+  border:0;border-radius:6px;background:transparent;color:var(--soft);cursor:pointer}
+.chart-max:hover{color:var(--ink)}
+.chart-max:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
+.chart-max svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;
+  stroke-linejoin:round}
 .series{display:block;width:100%;height:auto;overflow:visible;cursor:crosshair;
         touch-action:pan-y}
 .series:focus-visible{outline:2px solid var(--surf);outline-offset:2px;border-radius:4px}
@@ -1581,17 +1607,11 @@ select{font:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:1px 
 .break-cols .pane > .col-lbl + *{margin-top:-6px}
 /* One context buoy's block starts with its own headline, no rule. */
 .buoys-card .break-cols .pane > hr:first-child{display:none}
-/* The swell charts' own card on a wide screen, the break they draw picked
-   above the plot as the phone's tabs pick it. */
-.cond.charts-card > .chart{border-top:0;padding-top:0;margin-top:0}
-.charts-card .subtabs{align-self:flex-start;min-width:min(100%,420px)}
-.chart-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.chart-max{flex:none;display:grid;place-items:center;width:32px;height:32px;margin:-4px -6px -4px 0;padding:0;
-  border:0;border-radius:6px;background:transparent;color:var(--soft);cursor:pointer}
-.chart-max:hover{color:var(--ink)}
-.chart-max:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
-.chart-max svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;
-  stroke-linejoin:round}
+/* The Charts card wider than a phone: full width on a tablet, a break row
+   no wider than it needs. */
+:root[data-layout="tablet"] .conditions > .charts-card{grid-column:1/-1}
+:root[data-layout="tablet"] .charts-card .subtabs,:root[data-layout="stack"] .charts-card .subtabs,
+:root[data-layout="console"] .charts-card .subtabs{align-self:flex-start;min-width:min(100%,420px)}
 /* A chart opened full screen: the chart alone, over the page dimmed. */
 .chart-body.maxed{position:fixed;z-index:30;top:max(16px,env(safe-area-inset-top,0px));bottom:16px;
   left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));
@@ -4002,10 +4022,8 @@ const BUOY_TAB = "buoy";
 // guarded, because private modes and blocked site data throw on the accessor
 // itself, and a page that cannot remember a tab must still render.
 const KEEP = {mode: "nado-waves.mode", swell: "nado-waves.swell-tab",
-              calc: "nado-waves.calc", chart: "nado-waves.chart",
-              fcChart: "nado-waves.fc-chart", chartOpen: "nado-waves.chart-open",
-              windChart: "nado-waves.wind-chart-open", tideChart: "nado-waves.tide-chart-open",
-              wtView: "nado-waves.wt-view",
+              calc: "nado-waves.calc",
+              charts: "nado-waves.charts", chartOpen: "nado-waves.chart-open",
               roseMode: "nado-waves.rose-mode", phaseOpen: "nado-waves.phase-open",
               buoyOpen: "nado-waves.buoy-open", briefOpen: "nado-waves.brief-open"};
 function recall(key) {
@@ -6235,7 +6253,8 @@ function wireRoses() {
   });
 }
 
-// THE CHARTS, under each card on the Now tab (owner's requests, 2026-09-27).
+// THE CHARTS, in the Charts card on each tab (owner's requests, 2026-09-27;
+// one card since 2026-11-30, below).
 //
 // series.json is the observed chain for every hour of the last seven days,
 // rebuilt each collection. series_all.json is every archived hour since
@@ -6250,8 +6269,8 @@ function wireRoses() {
 // across it -- at every zoom. A single hour between two gaps is a dot.
 //
 // Four views of the same hours, switched above the plot, in the owner's order
-// (2026-10-05). The buoy's tab has only the heights and the origins, because
-// the other two are about a break. Each tab plots its own line in ink
+// (2026-10-05). At the buoy only the heights and the origins, because the
+// other two are about a break. Each chart plots its own place's line in ink
 // (owner's call, 2026-09-28); Height alone draws the other two breaks under it,
 // lighter, so the three can be compared at a glance (owner's request,
 // 2026-10-05).
@@ -6259,52 +6278,125 @@ function wireRoses() {
 // The range view (a 24 h %K, buoy less break; `buildSpec`'s "range") is off
 // the menu by the owner's call the same day, and kept, with series.py's
 // pct_k / pct_d, so it can come back: put {id: "range", label: ...} back in
-// this list. A reader whose remembered view was "range" opens on Height.
+// this list.
 const CHART_MODES = [
-  {id: "height", label: "Height"},
-  {id: "window", label: "Window"},
-  {id: "origins", label: "Origins"},
-  {id: "diff", label: "North vs. South"},
+  {id: "height", label: "Height", at: "all"},
+  {id: "window", label: "Window", at: "breaks"},
+  {id: "origins", label: "Origins", at: "all"},
+  {id: "diff", label: "North vs. South", at: "breaks", row: false},
 ];
-let CHART_MODE = "height";
-// The Forecast tab's charts (owner's request, 2026-09-29): the same place on
-// its Swell card, over the model's 3-hourly hours instead of Now's hourly
-// observed ones. Past hours are what the page showed then, with 46232's own
-// spectrum carried in beside them in blue; nothing here is a band, a
-// range the swell will fall in, or a score.
+// The Forecast tab's charts (owner's request, 2026-09-29): over the model's
+// 3-hourly hours instead of Now's hourly observed ones. Past hours are what
+// the page showed then, with 46232's own spectrum carried in beside them in
+// blue; nothing here is a band, a range the swell will fall in, or a score.
 // "Forecast & observed" was folded into the runs view (owner's call,
 // 2026-09-30): the newest run, the earlier runs and 46232 on one plot.
+// Where each is drawn (`at`): at every break and the buoy, at the breaks
+// only, or at the buoy only -- the ensemble, because GEFS-Wave publishes
+// total height, no direction, so it cannot be carried through a break's
+// windows. North vs. South is about the breaks and the same at each, so it
+// has no break row (`row: false`).
 const FC_MODES = [
-  {id: "runs", label: "Forecast + Observed"},
-  {id: "trains", label: "Swell trains"},
-  {id: "diff", label: "North vs. South"},
-  {id: "ensemble", label: "Ensemble"},
+  {id: "runs", label: "Forecast + Observed", at: "all"},
+  {id: "trains", label: "Swell trains", at: "all"},
+  {id: "diff", label: "North vs. South", at: "breaks", row: false},
+  {id: "ensemble", label: "Ensemble", at: "buoy"},
 ];
-let FC_MODE0 = "runs";
-// The views a tab's menu offers: on Now's buoy tab, its height and the
-// origins; on the Forecast tab's buoy, everything but the two breaks'
-// difference, which is about the breaks.
-function chartModes(id) {
-  if (isWT(id)) return WT_MODES[CHAIN][id];
-  // The ensemble is at the buoy only: GEFS-Wave publishes total height, no
-  // direction, so it cannot be carried through a break's windows.
-  if (CHAIN === "fc") {
-    return FC_MODES.filter((m) => (id === BUOY_TAB ? m.id !== "diff" : m.id !== "ensemble"));
+
+// THE CHARTS CARD (owner's design, 2026-11-30, from the claude.ai mock
+// "Charts card options", version 3): every chart on a tab in one card, last
+// on the tab, each chart a menu of every view grouped Swell / Wind / Tide,
+// and under it, for a view drawn at a break, the break it is drawn at. A
+// chart is a slot {k, view, whose, own}: `whose` is a break or the buoy the
+// reader picked on the card, held (`own`) until the next tap on a Swell tab,
+// which moves every chart to that tab's break. Each tab keeps its own list
+// across a refresh; it opens with Swell, Wind and Tide, each subject's
+// first view.
+const CHART_SUBJECTS = [["swell", "Swell"], ["wind", "Wind"], ["tide", "Tide"]];
+function chartViews(chain = CHAIN) {
+  const wt = WT_MODES[chain];
+  return [...(chain === "fc" ? FC_MODES : CHART_MODES).map((m) => ({...m, subj: "swell"})),
+          ...wt.wind.map((m) => ({...m, subj: "wind"})), ...wt.tide.map((m) => ({...m, subj: "tide"}))];
+}
+const chartViewOf = (id, chain = CHAIN) => chartViews(chain).find((v) => v.id === id) || null;
+// Where a view can be drawn, or null for one that is not drawn at a place.
+function viewPlaces(v) {
+  if (!v || !v.at) return null;
+  return v.at === "buoy" ? [BUOY_TAB] : v.at === "breaks" ? [...ORDER] : [...ORDER, BUOY_TAB];
+}
+const CHARTS = {now: null, fc: null};
+let CHART_K = 0;
+// The last break the Swell card's tab was on: a chart that cannot be drawn
+// at the buoy stays there while the Buoys tab is open.
+let LAST_BREAK = null;
+function chartList(chain = CHAIN) {
+  if (!CHARTS[chain]) {
+    CHARTS[chain] = CHART_SUBJECTS.map(([s]) => newChart(chain, chartViews(chain).find((v) => v.subj === s).id));
   }
-  return id === BUOY_TAB ? CHART_MODES.filter((m) => m.id === "height" || m.id === "origins")
-    : CHART_MODES;
+  return CHARTS[chain];
 }
-function chartModeFor(id) {
-  const modes = chartModes(id);
-  const asked = isWT(id) ? WT_MODE[CHAIN][id] : CHART_MODE;
-  return modes.some((m) => m.id === asked) ? asked : modes.length ? modes[0].id : "height";
+// A new chart: the first subject not on the card, else the first view not
+// on it, else the first view.
+function newChart(chain, viewId = null) {
+  if (!viewId) {
+    const views = chartViews(chain);
+    const on = chartList(chain).map((c) => chartViewOf(c.view, chain)).filter(Boolean);
+    const subj = CHART_SUBJECTS.map(([s]) => s).find((s) => !on.some((v) => v.subj === s));
+    viewId = (subj ? views.find((v) => v.subj === subj)
+      : views.find((v) => !on.some((o) => o.id === v.id)) || views[0]).id;
+  }
+  return {k: ++CHART_K, view: viewId, whose: null, own: false};
 }
-// Whether the charts are folded out. One state for every tab, like the
-// calculation's, and kept across a refresh the same way.
+const chartKey = (c, chain = CHAIN) => `${chain}-${c.k}`;
+function chartSlot(key) {
+  const [chain, k] = String(key).split("-");
+  return ((CHARTS[chain] || [])).find((c) => String(c.k) === k) || null;
+}
+// Where a chart is drawn: its own pick while the view allows it, else the
+// Swell card's tab, else the last break that tab was on, else the first.
+function chartWhose(c, chain = CHAIN) {
+  const can = viewPlaces(chartViewOf(c.view, chain));
+  if (!can) return null;
+  if (c.own && can.includes(c.whose)) return c.whose;
+  if (can.includes(SWELL_TAB)) return SWELL_TAB;
+  if (can.includes(LAST_BREAK)) return LAST_BREAK;
+  return can[0];
+}
+// What the drawing code calls a chart's pane: the break or buoy a swell
+// view is drawn at, else the wind or the tide. Anything that is not a
+// chart's key (the static views ask for "wind") is its own pane.
+function paneOf(key) {
+  const c = chartSlot(key);
+  if (!c) return key;
+  const v = chartViewOf(c.view);
+  return !v || v.subj === "swell" ? chartWhose(c) : v.subj;
+}
+function chartModeFor(key) {
+  const c = chartSlot(key);
+  return c ? c.view : key;
+}
+// Each tab's list, kept across a refresh as the one view a tab was until 2026-11-30.
+function keepCharts(chain = CHAIN) {
+  remember(`${KEEP.charts}.${chain}`, JSON.stringify(chartList(chain)
+    .map((c) => ({view: c.view, whose: c.whose, own: c.own}))));
+}
+function recallCharts(chain) {
+  let got = null;
+  try { got = JSON.parse(recall(`${KEEP.charts}.${chain}`) || "null"); } catch (e) { got = null; }
+  if (!Array.isArray(got)) return;
+  const list = got.filter((c) => c && chartViewOf(c.view, chain)).map((c) => {
+    const can = viewPlaces(chartViewOf(c.view, chain)) || [];
+    const own = !!c.own && can.includes(c.whose);
+    return {k: ++CHART_K, view: c.view, whose: own ? c.whose : null, own};
+  });
+  if (list.length) CHARTS[chain] = list;
+}
+// Whether the card is folded out. One state for both tabs, kept across a
+// refresh, closed until opened.
 let CHART_OPEN = false;
-function chartToggle(id) {
+function chartToggle() {
   return `<button type="button" class="calc-toggle" data-chart-toggle
-    aria-controls="chart-fold-${id}" aria-expanded="${CHART_OPEN}"
+    aria-controls="charts-fold" aria-expanded="${CHART_OPEN}"
     aria-label="Charts"><svg viewBox="0 0 16 16" aria-hidden="true">`
     + `<path d="M3.5 10 8 5.5 12.5 10"/></svg></button>`;
 }
@@ -6317,7 +6409,7 @@ function setChartOpen(open) {
   const folds = [...document.querySelectorAll("[data-chart-toggle]")].map((btn) => {
     btn.setAttribute("aria-expanded", String(open));
     return $(btn.getAttribute("aria-controls"));
-  });
+  }).filter(Boolean);
   slideFolds(folds, open, refitCharts);
 }
 // The hour the reader picked, by valid_utc, or null for the newest reading.
@@ -6341,24 +6433,23 @@ const CHART_RANGES = [
 let CHART_VIEW = null;
 let ALL_STATE = "idle";  // series_all.json: idle | loading | loaded | failed
 
-// Two chains draw charts under the Swell card: Now's hourly observed series
-// and the Forecast tab's 3-hourly model hours. Only one is on screen at a
-// time, so the window, the picked hour and the view in the menu are kept per
-// chain and swapped in when the tab changes, never shared between them: an
-// hour picked on one is not an hour on the other.
+// Two chains draw charts: Now's hourly observed series and the Forecast
+// tab's 3-hourly model hours. Only one is on screen at a time, so the window
+// and the picked hour are kept per chain and swapped in when the tab
+// changes, never shared between them: an hour picked on one is not an hour
+// on the other. Each tab's list of charts is its own (`CHARTS`).
 let CHAIN = "now";
 const CHAIN_KEPT = {now: null, fc: null};
 function useChain(chain) {
   if (chain === CHAIN) return;
-  CHAIN_KEPT[CHAIN] = {view: CHART_VIEW, at: CHART_AT, mode: CHART_MODE};
-  const got = CHAIN_KEPT[chain] || {view: null, at: null, mode: chain === "fc" ? FC_MODE0 : "height"};
+  CHAIN_KEPT[CHAIN] = {view: CHART_VIEW, at: CHART_AT};
+  const got = CHAIN_KEPT[chain] || {view: null, at: null};
   CHART_VIEW = got.view;
   CHART_AT = got.at;
-  CHART_MODE = got.mode;
   CHAIN = chain;
 }
 // Whether the chain on screen has anything to draw from.
-const chartLive = (id) => (isWT(id) ? !!WT || (CHAIN === "fc" && !!DATA)
+const chartLive = (key) => (isWT(paneOf(key)) ? !!WT || (CHAIN === "fc" && !!DATA)
   : CHAIN === "fc" ? !!DATA : !!SERIES);
 // The forecast's view opens on three days with the present a quarter of the
 // way in, and zooms out to everything the file reaches: 48 h back to +168 h.
@@ -6369,7 +6460,7 @@ const FC_RANGES = [
   {id: "7d", label: "7D", hours: 168},
   {id: "all", label: "All", hours: Infinity},
 ];
-const chartRangeList = (steps) => (steps && steps.ranges) || (CHAIN === "fc" ? FC_RANGES : CHART_RANGES);
+const chartRangeList = () => (CHAIN === "fc" ? FC_RANGES : CHART_RANGES);
 // The time between two chart hours: one on Now, three on the forecast.
 const stepMs = (steps) => (steps.length > 1
   ? Date.parse(steps[1].valid_utc) - Date.parse(steps[0].valid_utc) : HOUR_MS);
@@ -6418,6 +6509,7 @@ function feetAxis(reach, {floor = 0.3, signed = false} = {}) {
 // it no longer matches today's chain) it is the week alone.
 let MERGED = null, MERGED_KEY = "";
 function chartSteps(id) {
+  id = paneOf(id);
   if (isWT(id)) return wtSteps(id);
   return CHAIN === "fc" ? fcSteps() : nowSteps();
 }
@@ -6466,14 +6558,14 @@ function chartView(steps) {
   const per = stepMs(steps);
   const fc = CHAIN === "fc";
   const asked = CHART_VIEW ? (CHART_VIEW.to - CHART_VIEW.from) / per
-    : (steps.defaultH || (fc ? FC_DEFAULT_H : CHART_DEFAULT_H)) * HOUR_MS / per;
+    : (fc ? FC_DEFAULT_H : CHART_DEFAULT_H) * HOUR_MS / per;
   const least = CHART_MIN_H * HOUR_MS / per;
   const span = Math.max(Math.min(least, last), Math.min(asked, last));
   const follow = !CHART_VIEW || CHART_VIEW.follow;
   // Where the present sits: a quarter of the way in on the forecast, so it
-  // opens on what is coming; half way on a chart that runs past it on Now
-  // (the tide's next day); at the right edge on anything that ends at it.
-  const ahead = steps.ahead != null ? steps.ahead : fc ? 0.75 : null;
+  // opens on what is coming; at the right edge on Now, where every chart
+  // ends at it.
+  const ahead = fc ? 0.75 : null;
   const want = !follow ? (CHART_VIEW.to - t0) / per
     : ahead != null ? (Date.now() - t0) / per + span * ahead : last;
   const end = Math.max(span, Math.min(last, want));
@@ -7535,80 +7627,140 @@ function chartLegend(spec) {
 // The time buttons: the gesture-free way to zoom, and the way back. One is
 // pressed while the window is the span it asked for, running to the newest
 // hour; after a pinch or a pan, none is.
-function chartRanges(steps) {
+function chartRanges() {
   const asked = CHART_VIEW ? (CHART_VIEW.to - CHART_VIEW.from) / HOUR_MS
-    : (steps && steps.defaultH) || (CHAIN === "fc" ? FC_DEFAULT_H : CHART_DEFAULT_H);
+    : CHAIN === "fc" ? FC_DEFAULT_H : CHART_DEFAULT_H;
   const follow = !CHART_VIEW || CHART_VIEW.follow;
-  return chartRangeList(steps).map((rg) => {
+  return chartRangeList().map((rg) => {
     const on = follow && (isFinite(rg.hours) ? Math.abs(asked - rg.hours) < 0.5 : asked >= 1e8);
     return `<button type="button" data-chart-range="${rg.id}" aria-pressed="${on}">${rg.label}</button>`;
   }).join("");
 }
 
 // The parts of a chart that move with the hour and the window, so a gesture
-// redraws them without rebuilding the card.
-function chartMoving(id, at, steps, view) {
-  const spec = chartSpec(id, chartModeFor(id), steps);
+// redraws them without rebuilding the card. The window's 1D / 7D / ... row
+// is the card's, at its foot, one for every chart on the tab.
+function chartMoving(key, at, steps, view) {
+  const spec = chartSpec(paneOf(key), chartModeFor(key), steps);
   const note = chartNote(steps);
   return {
     readout: `<div>${chartReadout(spec, at, steps)}</div>`,
-    plot: chartPlot(id, spec, at, steps, view),
-    under: `<div class="ranges" role="group" aria-label="How much time the chart shows">`
-      + `${chartRanges(steps)}</div>${note ? `<span class="chart-note">${note}</span>` : ""}`,
+    plot: chartPlot(key, spec, at, steps, view),
+    under: note ? `<span class="chart-note">${note}</span>` : "",
   };
 }
 
-// The line the charts fold out from, and the fold. One per swell tab, below
-// the card's provenance, shown with its tab (`selectSwellTab`).
-function seriesChart(id, hidden = false) {
-  return `<div class="chart" data-chart-tab="${id}"${hidden ? " hidden" : ""}>
-    <div class="chart-head"><span>Charts</span>${chartToggle(id)}</div>
-    <div class="chart-fold" id="chart-fold-${id}"${CHART_OPEN ? "" : " hidden"}>${chartBody(id)}</div>
-  </div>`;
+const CHART_X = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>`;
+const CHART_PLUS = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>`;
+// Which chart: every view on the tab in one menu, grouped by subject.
+function chartMenu(key, mode) {
+  const views = chartViews();
+  return `<span class="pick-wrap"><select class="pick" data-chart-mode aria-label="Which chart">`
+    + CHART_SUBJECTS.map(([subj, name]) => `<optgroup label="${name}">`
+      + views.filter((v) => v.subj === subj).map((v) => `<option value="${v.id}"${v.id === mode ? " selected" : ""}>`
+        + `${v.label}</option>`).join("") + `</optgroup>`).join("")
+    + `</select></span>`;
+}
+// Where a view at a break is drawn: the three breaks and, for a swell view,
+// the buoys, a place the view cannot be drawn at greyed.
+function chartWhoseRow(c, v) {
+  const can = viewPlaces(v);
+  if (!can || v.row === false || can.length < 2) return "";
+  const at = chartWhose(c);
+  const list = v.subj === "swell" ? [...ORDER, BUOY_TAB] : ORDER;
+  return `<div class="subtabs" role="tablist" aria-label="Where this chart is drawn">`
+    + list.map((w) => `<button type="button" role="tab" data-chart-whose="${w}" aria-selected="${w === at}"`
+      + `${can.includes(w) ? "" : " disabled"}>${w === BUOY_TAB ? "Buoys" : SHORT[w] || w}</button>`).join("")
+    + `</div>`;
 }
 
-function chartBody(id) {
-  const steps = chartSteps(id);
-  if (isWT(id) && WT_STATIC[chartModeFor(id)]) return WT_STATIC[chartModeFor(id)]();
-  if (!steps || steps.length < 2) {
-    return `<span class="src">${period(isWT(id) ? `The ${id}'s hours are not loaded`
-      : CHAIN === "fc" ? "The forecast's hours are not loaded"
-      : "The week's hourly chart is not loaded")}</span>`;
-  }
-  const mode = chartModeFor(id);
-  const spec = chartSpec(id, mode, steps);
-  const view = chartView(steps);
-  const moving = chartMoving(id, chartIndex(steps), steps, view);
-  const offered = chartModes(id);
-  const modes = !offered.length ? "" : `<span class="pick-wrap"><select class="pick" data-chart-mode aria-label="Which chart">`
-    + offered.map((m) => `<option value="${m.id}"${m.id === mode ? " selected" : ""}>`
-      + `${m.label}</option>`).join("") + `</select></span>`;
-  // The readout sits ABOVE the plot, so a finger swiping along the lines
-  // never covers the values it is reading.
-  // Wider than a phone, a button beside the menu opens the chart full screen.
-  const max = LAYOUT === "phone" ? "" : `<button type="button" class="chart-max" data-chart-max="${id}"`
-    + ` aria-pressed="${CHART_MAX === id}" aria-label="${CHART_MAX === id ? "Close full screen" : "Full screen"}">`
-    + `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${CHART_MAX === id
+// One chart in the card: its menu (with x while it is not the only one, and
+// full screen wider than a phone), its break row, then the readout and plot.
+function chartBody(key) {
+  const c = chartSlot(key);
+  const v = c && chartViewOf(c.view);
+  if (!v) return "";
+  const many = chartList().length > 1;
+  const max = LAYOUT === "phone" ? "" : `<button type="button" class="chart-max" data-chart-max="${key}"`
+    + ` aria-pressed="${CHART_MAX === key}" aria-label="${CHART_MAX === key ? "Close full screen" : "Full screen"}">`
+    + `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${CHART_MAX === key
       ? "M6.5 2.5v4h-4M9.5 13.5v-4h4M6.5 6.5l-4-4M9.5 9.5l4 4"
       : "M2.5 6.5v-4h4M13.5 9.5v4h-4M2.5 2.5l4 4M13.5 13.5l-4-4"}"/></svg></button>`;
-  return `<div class="chart-body${CHART_MAX === id ? " maxed" : ""}" data-chart="${id}">
-    ${max ? `<div class="chart-top">${modes || "<span></span>"}${max}</div>` : modes}
-    <div class="readout" aria-live="polite">${moving.readout}</div>
+  const x = !many ? "" : `<button type="button" class="chart-max chart-x" data-chart-remove="${key}"`
+    + ` aria-label="Remove this chart">${CHART_X}</button>`;
+  const top = `<div class="chart-top">${chartMenu(key, v.id)}<span class="grow"></span>${max}${x}</div>`;
+  const row = chartWhoseRow(c, v);
+  let inner;
+  if (WT_STATIC[v.id]) {
+    inner = WT_STATIC[v.id](chartWhose(c));
+  } else {
+    const steps = chartSteps(key);
+    if (!steps || steps.length < 2) {
+      inner = `<span class="src">${period(v.subj !== "swell" ? `The ${v.subj}'s hours are not loaded`
+        : CHAIN === "fc" ? "The forecast's hours are not loaded"
+        : "The week's hourly chart is not loaded")}</span>`;
+    } else {
+      const spec = chartSpec(paneOf(key), v.id, steps);
+      const moving = chartMoving(key, chartIndex(steps), steps, chartView(steps));
+      // The readout sits ABOVE the plot, so a finger swiping along the lines
+      // never covers the values it is reading.
+      inner = `<div class="readout" aria-live="polite">${moving.readout}</div>
     <div class="plot">${moving.plot}</div>
     <div class="under">${moving.under}</div>
     ${chartLegend(spec)}
-    ${spec.held ? `<span class="chart-note">${period(spec.held)}</span>` : ""}
+    ${spec.held ? `<span class="chart-note">${period(spec.held)}</span>` : ""}`;
+    }
+  }
+  return `<div class="chart-body${CHART_MAX === key ? " maxed" : ""}" data-chart="${key}">
+    ${top}${row}${inner}
   </div>`;
 }
 
-// Redraw one chart's moving parts for an hour, in place.
+// The card's foot: "+ Add a chart", and the window every chart on the tab
+// shares, while any of them is drawn over time.
+function chartsFoot() {
+  const timed = chartList().some((c) => !WT_STATIC[c.view]);
+  return `<div class="charts-foot"><button type="button" class="chart-add" data-chart-add>`
+    + `${CHART_PLUS}<span>Add a chart</span></button>`
+    + (timed ? `<div class="ranges" data-charts-ranges role="group" aria-label="How much time the charts show">`
+      + `${chartRanges()}</div>` : "")
+    + `</div>`;
+}
+function chartsFoldBody() {
+  return chartList().map((c) => chartBody(chartKey(c))).join("") + chartsFoot();
+}
+// The Charts card, last on the tab on every layout (owner's design,
+// 2026-11-30): its title line and caret, and the charts folded under it.
+function chartsCard() {
+  if (CHART_MAX && !chartList().some((c) => chartKey(c) === CHART_MAX)) setChartMax(null, {redraw: false});
+  return `<div class="cond charts-card" data-card="charts">
+    <div class="chart">
+      <div class="chart-head"><span>Charts</span>${chartToggle()}</div>
+      <div class="chart-fold" id="charts-fold"${CHART_OPEN ? "" : " hidden"}>${chartsFoldBody()}</div>
+    </div>
+  </div>`;
+}
+// The card's charts again, in place, when the Swell card's tab moves them:
+// the tab keeps its focus and nothing else is rebuilt.
+function chartsRefresh() {
+  const fold = $("charts-fold");
+  if (!fold) return;
+  fold.innerHTML = chartsFoldBody();
+  if (LAYOUT !== "phone" && chartResize) fold.querySelectorAll(".chart-body").forEach((el) => chartResize.observe(el));
+  refitCharts();
+}
+
+// Redraw one chart's moving parts for an hour, in place, and the window's
+// row at the card's foot.
 function chartUpdate(body, at) {
-  const id = body.getAttribute("data-chart");
-  const steps = chartSteps(id);
-  const moving = chartMoving(id, at, steps, chartView(steps));
+  const key = body.getAttribute("data-chart");
+  const steps = chartSteps(key);
+  const moving = chartMoving(key, at, steps, chartView(steps));
   body.querySelector(".readout").innerHTML = moving.readout;
   body.querySelector(".plot").innerHTML = moving.plot;
   body.querySelector(".under").innerHTML = moving.under;
+  const ranges = document.querySelector("#conditions [data-charts-ranges]");
+  if (ranges) ranges.innerHTML = chartRanges();
 }
 
 // A point's x in the plot's own units, and the hour nearest it. A plot's
@@ -7754,18 +7906,49 @@ function wireCharts() {
       setChartOpen(!CHART_OPEN);
       return;
     }
-    const card = pick("[data-card-chart-toggle]");
-    if (card) {
-      const which = card.getAttribute("data-card-chart-toggle");
-      setCardChartOpen(which, !CARD_CHART_OPEN[which]);
-      return;
-    }
     const range = e.target.closest("[data-chart-range]");
     if (range) {
-      const pane = idOf(range);
-      const pick = chartRangeList(chartSteps(pane)).find((rg) => rg.id === range.getAttribute("data-chart-range"));
-      setChartRange(pick.hours);
-      chartRedraw(`[data-chart="${pane}"] [data-chart-range="${pick.id}"]`);
+      const id = range.getAttribute("data-chart-range");
+      const rg = chartRangeList().find((r) => r.id === id);
+      if (!rg) return;
+      setChartRange(rg.hours);
+      chartRedraw(`[data-chart-range="${id}"]`);
+      return;
+    }
+    // + at the card's foot: the new chart scrolled into view, its menu focused.
+    if (e.target.closest("[data-chart-add]")) {
+      const c = newChart(CHAIN);
+      chartList().push(c);
+      keepCharts();
+      chartRedraw(`[data-chart="${chartKey(c)}"] select[data-chart-mode]`);
+      const el = $("conditions").querySelector(`[data-chart="${chartKey(c)}"]`);
+      if (el) el.scrollIntoView({block: "nearest", behavior: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+      return;
+    }
+    const remove = e.target.closest("[data-chart-remove]");
+    if (remove) {
+      const key = remove.getAttribute("data-chart-remove");
+      const list = chartList();
+      const k = list.findIndex((c) => chartKey(c) === key);
+      if (k < 0 || list.length < 2) return;
+      list.splice(k, 1);
+      keepCharts();
+      if (CHART_MAX === key) setChartMax(null, {redraw: false});
+      const next = list[Math.min(k, list.length - 1)];
+      chartRedraw(`[data-chart="${chartKey(next)}"] select[data-chart-mode]`);
+      return;
+    }
+    // A break picked on the card: this chart's own, until the next tap on a
+    // Swell tab. It never moves the Swell card's tab.
+    const whose = e.target.closest("[data-chart-whose]");
+    if (whose && !whose.disabled) {
+      const key = idOf(whose);
+      const c = chartSlot(key);
+      if (!c) return;
+      c.whose = whose.getAttribute("data-chart-whose");
+      c.own = true;
+      keepCharts();
+      chartRedraw(`[data-chart="${key}"] [data-chart-whose="${c.whose}"]`);
       return;
     }
   });
@@ -7773,19 +7956,12 @@ function wireCharts() {
   strip.addEventListener("change", (e) => {
     const pick = e.target.closest("select[data-chart-mode]");
     if (!pick) return;
-    const pane = pick.closest("[data-chart]").getAttribute("data-chart");
-    if (isWT(pane)) {
-      // The Wind and Tide cards keep their own view, the same on both tabs.
-      if (!WT_MODES[CHAIN][pane].some((m) => m.id === pick.value)) return;
-      WT_MODE[CHAIN][pane] = pick.value;
-      remember(`${KEEP.wtView}.${CHAIN}.${pane}`, pick.value);
-      chartRedraw(`[data-chart="${pane}"] select[data-chart-mode]`);
-      return;
-    }
-    if (!(CHAIN === "fc" ? FC_MODES : CHART_MODES).some((m) => m.id === pick.value)) return;
-    CHART_MODE = pick.value;
-    remember(CHAIN === "fc" ? KEEP.fcChart : KEEP.chart, CHART_MODE);
-    chartRedraw(`[data-chart="${pane}"] select[data-chart-mode]`);
+    const key = idOf(pick);
+    const c = chartSlot(key);
+    if (!c || !chartViewOf(pick.value)) return;
+    c.view = pick.value;
+    keepCharts();
+    chartRedraw(`[data-chart="${key}"] select[data-chart-mode]`);
   });
 
   strip.addEventListener("pointerdown", (e) => {
@@ -7957,16 +8133,16 @@ function wireCharts() {
   });
 }
 
-// THE WIND AND TIDE CHARTS (owner's request, 2026-09-30): the same fold,
-// plot and gestures as the Swell card's, under each of those cards on both
-// tabs. The window and the picked hour are the tab's, shared with the swell's
-// charts, so zooming one lines them all up on the same hours.
+// THE WIND AND TIDE CHARTS (owner's request, 2026-09-30): the same plot and
+// gestures as the swell's, in the Charts card on both tabs (since
+// 2026-11-30; until then under each of those cards). The window and the
+// picked hour are the tab's, shared with the swell's charts, so zooming one
+// lines them all up on the same hours.
 //
 // Now: what was MEASURED each hour (windtide.json, forecast.windtide) -- KNZY's
 // report taken in the hour up to it, the gauge's sample at the hour carried
-// to the open coast -- and on the tide, the next 24 h of harmonic prediction,
-// dashed and labelled, the one modelled line on the tab (owner's call: the
-// card already carries a predicted turn). Forecast: the forecast each hour to
+// to the open coast -- to the newest; the tide's next 24 h of prediction came
+// off with the one card (owner's call, 2026-11-30). Forecast: the forecast each hour to
 // the end of the run (forecast.json's `hourly`: the NWS local wind, and the
 // harmonic tide with the measured departure the card carries), with the
 // measured hours beside it in blue. A missing reading is a gap in its
@@ -7974,37 +8150,24 @@ function wireCharts() {
 function isWT(id) {
   return id === "wind" || id === "tide";
 }
-// Each card's views, picked from the same menu as the Swell card's, and kept
-// across a refresh. The same on both tabs: each tab draws its own chain.
+// The wind's and the tide's views, in the Charts card's one menu under the
+// swell's (`chartViews`).
 // Each tab has its own second view (owner's call, 2026-10-02): the measured
 // record's on "LIVE", and on Forecast the ones a forecast can answer --
 // shore direction day by day through the run, and each day's tide range --
 // because folding a week's forecast into one "how often" day threw away the
 // which-day it exists to say, and a measured departure has no future hours.
 const WT_MODES = {
-  now: {wind: [{id: "wind", label: "Wind"}, {id: "shore", label: "Shore direction"}],
+  now: {wind: [{id: "wind", label: "Wind"}, {id: "shore", label: "Shore direction", at: "breaks"}],
         tide: [{id: "tide", label: "Tide"}, {id: "departure", label: "Departure"}]},
-  fc: {wind: [{id: "wind", label: "Wind"}, {id: "week", label: "Shore direction"}],
+  fc: {wind: [{id: "wind", label: "Wind"}, {id: "week", label: "Shore direction", at: "breaks"}],
        tide: [{id: "tide", label: "Tide"}, {id: "range", label: "Daily range"}]},
 };
-const WT_MODE = {now: {wind: "wind", tide: "tide"}, fc: {wind: "wind", tide: "tide"}};
 // The views drawn by their own renderer: a grid or bars, not a line over the
-// tab's time axis, so they take no zoom, pan or shared hour.
-const WT_STATIC = {shore: () => shoreBody(chartSteps("wind")), week: () => weekBody(), range: () => rangeBody()};
-function wtMenu(id, mode) {
-  return `<span class="pick-wrap"><select class="pick" data-chart-mode aria-label="Which chart">`
-    + WT_MODES[CHAIN][id].map((m) => `<option value="${m.id}"${m.id === mode ? " selected" : ""}>${m.label}</option>`).join("")
-    + `</select></span>`;
-}
-// The Now tab's tide runs a day past the present, so it opens on two days
-// with the present in the middle, and has a button for that.
-const NOW_TIDE_RANGES = [
-  {id: "1d", label: "1D", hours: 24},
-  {id: "2d", label: "2D", hours: 48},
-  {id: "7d", label: "7D", hours: 168},
-  {id: "1m", label: "1M", hours: 720},
-  {id: "all", label: "All", hours: Infinity},
-];
+// tab's time axis, so they take no zoom, pan or shared hour. Shore direction
+// is drawn at the chart's break.
+const WT_STATIC = {shore: (brk) => shoreBody(chartSteps("wind"), brk), week: (brk) => weekBody(brk),
+                   range: () => rangeBody()};
 
 // Each column of windtide.json at one hour, or null for an hour it does not
 // hold.
@@ -8035,28 +8198,21 @@ function wtSteps(id) {
   return out;
 }
 
+// What was measured each hour, to the newest. The tide ends at now like the
+// others (owner's call, 2026-11-30): stacked in one card, its next 24 h of
+// prediction put its swiped hour's line out of step with the charts above
+// it, so the card's predicted next turn is the tab's one modelled number.
 function wtNowSteps(id) {
   if (!WT || !WT.hours) return [];
   const t0 = Date.parse(WT.start_utc);
-  const P = id === "tide" && WT.prediction ? WT.prediction : null;
-  const pred = (P && P.heights_m) || [];
-  const p0 = pred.length ? Date.parse(P.start_utc) : t0;
-  const end = Math.max(t0 + (WT.hours - 1) * HOUR_MS, pred.length ? p0 + (pred.length - 1) * HOUR_MS : 0);
   const out = [];
   let latest = null;
-  for (let ms = t0; ms <= end; ms += HOUR_MS) {
-    const seen = wtAt(wtIndex(ms));
-    const j = (ms - p0) / HOUR_MS;
-    const got = seen && (id === "tide" ? seen.tide : seen.kt) != null;
-    if (got) latest = out.length;
-    out.push({valid_utc: isoHour(ms), seen, pred: j >= 0 && j < pred.length ? pred[j] : null});
+  for (let k = 0; k < WT.hours; k++) {
+    const seen = wtAt(k);
+    if (seen && (id === "tide" ? seen.tide : seen.kt) != null) latest = k;
+    out.push({valid_utc: isoHour(t0 + k * HOUR_MS), seen});
   }
-  out.latest = latest == null ? Math.min(WT.hours, out.length) - 1 : latest;
-  if (pred.length) {
-    out.ahead = 0.5;
-    out.defaultH = 48;
-    out.ranges = NOW_TIDE_RANGES;
-  }
+  out.latest = latest == null ? out.length - 1 : latest;
   return out;
 }
 
@@ -8272,28 +8428,14 @@ function wtSpec(id, steps, mode) {
   const gauge = W.tide_station ? `${W.tide_station_name || "the"} gauge (${W.tide_station})` : "the bay gauge";
   const noSample = "no gauge sample at this hour, left as a gap";
   if (!fc) {
-    const P = W.prediction || {};
-    const pred = steps.map((s) => s.pred);
-    const dep = P.departure_m != null ? ` (${signedHeight(P.departure_m).replace(/<[^>]+>/g, "")})` : "";
     return {
       scale: "tide", now,
-      lines: [{cls: "pred", label: "Predicted", values: pred},
-              {cls: "main", label: "Measured", values: seen}],
-      legend: [{cls: "main", label: "Measured"}, {cls: "pred", label: "Predicted, next 24 h"},
-               {cls: "nightband", label: "Night"}],
+      lines: [{cls: "main", label: "Measured", values: seen}],
+      legend: [{cls: "main", label: "Measured"}, {cls: "nightband", label: "Night"}],
       night,
       says: `The water level each hour at ${site}, measured at the ${gauge} and carried out to the `
-        + "open coast, on its MLLW. Dashed, the next 24 hours of harmonic prediction, carried out "
-        + "the same way"
-        + (P.departure_m != null ? ", plus the gauge's measured departure from it over the last "
-          + `3 days${dep}` : "")
-        + ". The dashed line is a model, the one on this tab; the solid line is not",
-      read: (i) => {
-        const m = seen[i], p = pred[i];
-        if (m != null) return value(`Measured ${height(m)}`) + (p != null ? ` &middot; predicted ${height(p)}` : "");
-        if (p != null) return value(`Predicted ${height(p)}`, "pred");
-        return noSample;
-      },
+        + "open coast, on its MLLW, to the newest sample",
+      read: (i) => (seen[i] != null ? value(`Measured ${height(seen[i])}`) : noSample),
     };
   }
   const said = steps.map((s) => (s.fc ? s.fc.tide : null));
@@ -8336,10 +8478,10 @@ const SHORE_KINDS = [
   {id: "still", label: "Light or variable", cls: "sh-still"},
 ];
 
-function shoreProfile(steps) {
+function shoreProfile(steps, brk) {
   const fc = CHAIN === "fc";
   const cards = fc ? (DATA && DATA.breaks) || [] : (NOW && NOW.breaks) || [];
-  const card = cards.find((b) => b.id === SWELL_TAB);
+  const card = cards.find((b) => b.id === brk);
   if (!card || card.shore_normal_deg == null) return null;
   const blank = () => ({off: 0, cross: 0, on: 0, still: 0, n: 0});
   const rows = Array.from({length: 24}, blank);
@@ -8406,21 +8548,22 @@ function shorePlot(p, at) {
     + out + labels + `</svg>`;
 }
 
-function shoreBody(steps) {
-  const menu = wtMenu("wind", "shore");
-  const p = steps && steps.length ? shoreProfile(steps) : null;
-  const body = !SWELL_TAB || SWELL_TAB === BUOY_TAB
-    ? `<span class="src">Open a break's tab: the buoy has no shore, so no offshore or onshore.</span>`
-    : !p ? `<span class="src">${period(CHAIN === "fc" ? "No local forecast hours to count" : "The wind's hours are not loaded")}</span>`
+function shoreBody(steps, brk) {
+  const p = steps && steps.length ? shoreProfile(steps, brk) : null;
+  return !p ? `<span class="src">${period(CHAIN === "fc" ? "No local forecast hours to count" : "The wind's hours are not loaded")}</span>`
     : `<div class="readout" aria-live="polite"><div>${shoreRead(p, null)}</div></div>
        <div class="plot profile" data-kind="shore">${shorePlot(p, null)}</div>
        <div class="legend">${SHORE_KINDS.map((k) => `<span><i class="sw ${k.cls}"></i>${k.label}</span>`).join("")}</div>`;
-  return `<div class="chart-body" data-chart="wind">${menu}${body}</div>`;
 }
+// The break a static chart is drawn at.
+const plotBreak = (plot) => {
+  const c = chartSlot(plot.closest("[data-chart]").getAttribute("data-chart"));
+  return c ? chartWhose(c) : null;
+};
 
 // The hour under a pointer, read out and outlined; none puts the totals back.
 function shoreHover(plot, clientX) {
-  const p = shoreProfile(chartSteps("wind"));
+  const p = shoreProfile(chartSteps("wind"), plotBreak(plot));
   if (!p) return;
   let at = null;
   if (clientX != null) {
@@ -8437,7 +8580,7 @@ function shoreHover(plot, clientX) {
 function staticHover(plot, clientX, clientY) {
   const kind = plot.getAttribute("data-kind");
   if (kind === "shore") { shoreHover(plot, clientX); return; }
-  const view = kind === "week" ? weekData() : rangeData();
+  const view = kind === "week" ? weekData(plotBreak(plot)) : rangeData();
   if (!view) return;
   const at = clientX == null ? null : (kind === "week" ? weekAt : rangeAt)(plot, view, clientX, clientY);
   plot.closest("[data-chart]").querySelector(".readout").innerHTML =
@@ -8464,9 +8607,9 @@ const dayName = (ms) => `${new Date(ms).toLocaleDateString(undefined, {weekday: 
 // hours the Local reading uses; an hour the forecast does not cover is an
 // empty cell, never the hour beside it.
 const WEEK = {w: 320, l: 40, r: 6, t: 4, row: 15, b: 18};
-function weekData() {
-  if (CHAIN !== "fc" || !SWELL_TAB || SWELL_TAB === BUOY_TAB) return null;
-  const card = ((DATA && DATA.breaks) || []).find((b) => b.id === SWELL_TAB);
+function weekData(brk) {
+  if (CHAIN !== "fc" || !brk) return null;
+  const card = ((DATA && DATA.breaks) || []).find((b) => b.id === brk);
   if (!card || card.shore_normal_deg == null) return null;
   const rows = [], byDay = new Map();
   chartSteps("wind").forEach((s) => {
@@ -8524,15 +8667,12 @@ function weekPlot(v, at) {
     + ` aria-label="${svgText(`The local forecast's wind at ${v.name}, offshore, cross-shore or onshore, hour by hour through the run.`)}">`
     + out + `</svg>`;
 }
-function weekBody() {
-  const v = weekData();
-  const body = !SWELL_TAB || SWELL_TAB === BUOY_TAB
-    ? `<span class="src">Open a break's tab: the buoy has no shore, so no offshore or onshore.</span>`
-    : !v ? `<span class="src">No local forecast hours came with this run.</span>`
+function weekBody(brk) {
+  const v = weekData(brk);
+  return !v ? `<span class="src">No local forecast hours came with this run.</span>`
     : `<div class="readout" aria-live="polite"><div>${weekRead(v, null)}</div></div>
        <div class="plot profile" data-kind="week">${weekPlot(v, null)}</div>
        <div class="legend">${SHORE_KINDS.map((k) => `<span><i class="sw ${k.cls}"></i>${k.label}</span>`).join("")}</div>`;
-  return `<div class="chart-body" data-chart="wind">${wtMenu("wind", "week")}${body}</div>`;
 }
 
 // DAILY RANGE (owner's request, 2026-10-02): each day of the run as one bar,
@@ -8611,32 +8751,9 @@ function rangePlot(v, at) {
 }
 function rangeBody() {
   const v = rangeData();
-  const body = !v ? `<span class="src">No predicted turns came with this run.</span>`
+  return !v ? `<span class="src">No predicted turns came with this run.</span>`
     : `<div class="readout" aria-live="polite"><div>${rangeRead(v, null)}</div></div>
        <div class="plot profile" data-kind="range">${rangePlot(v, null)}</div>`;
-  return `<div class="chart-body" data-chart="tide">${wtMenu("tide", "range")}${body}</div>`;
-}
-
-// The fold under the Wind and Tide cards: its own caret and its own open
-// state, kept across a refresh like the swell's.
-const CARD_CHART_OPEN = {wind: false, tide: false};
-function setCardChartOpen(id, open) {
-  CARD_CHART_OPEN[id] = open;
-  remember(id === "wind" ? KEEP.windChart : KEEP.tideChart, open ? "open" : "closed");
-  const folds = [...document.querySelectorAll(`[data-card-chart-toggle="${id}"]`)].map((btn) => {
-    btn.setAttribute("aria-expanded", String(open));
-    return $(btn.getAttribute("aria-controls"));
-  });
-  slideFolds(folds, open, refitCharts);
-}
-function cardChart(id) {
-  const open = !!CARD_CHART_OPEN[id];
-  return `<div class="chart">
-    <div class="chart-head"><span>Charts</span><button type="button" class="calc-toggle"
-      data-card-chart-toggle="${id}" aria-controls="chart-fold-${id}" aria-expanded="${open}"
-      aria-label="Charts"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10 8 5.5 12.5 10"/></svg></button></div>
-    <div class="chart-fold" id="chart-fold-${id}"${open ? "" : " hidden"}>${chartBody(id)}</div>
-  </div>`;
 }
 
 // The swell card, for either chain. Same shape, different provenance: an
@@ -8886,6 +9003,10 @@ function swellCard({label, buoy, station, stationName = null, others = [], cards
   const chosen = tabs.some((tab) => tab.id === SWELL_TAB) ? SWELL_TAB : tabs[0].id;
   // The Wind card, built after this one, shows the line for the open tab.
   SWELL_TAB = chosen;
+  // The charts' break while the Buoys tab is open: the last break it was on,
+  // else the top one.
+  if (ORDER.includes(chosen)) LAST_BREAK = chosen;
+  else if (!LAST_BREAK) LAST_BREAK = (tabs.find((tab) => ORDER.includes(tab.id)) || {}).id || null;
 
   const strip = `<div class="subtabs" role="tablist" aria-label="${label} at each break, then at the buoys">
       ${tabs.map((tab) => `<button type="button" role="tab" id="swell-tab-${tab.id}"
@@ -8919,15 +9040,14 @@ function swellCard({label, buoy, station, stationName = null, others = [], cards
     ${headline}
     ${box}
     ${below}
-    ${tabs.filter((tab) => tab.chart).map((tab) => seriesChart(tab.id, tab.id !== chosen)).join("")}
   </div>`;
 }
 
 // The swell on a wide screen (owner's decision, 2026-10-29): the three
 // breaks side by side, North to South as they sit on the sand -- never
 // ranked, because a column's place is the break's -- then the buoys as a
-// card of their own, three across, then the swell's charts in a card with
-// the break they draw picked above the plot. One column of the main grid,
+// card of their own, three across, then the Charts card (every chart on the
+// tab, since 2026-11-30). One column of the main grid,
 // so the console's rail stacks beside it. The pills in the Swell card's
 // title row are 46232's, as on every phone tab: every break's numbers are
 // that one spectrum; the buoys' card carries them again above 46232's own
@@ -8956,25 +9076,12 @@ function swellWide({label, buoy, station, stationName, others, cards, source, du
     <span class="lbl">Buoys</span>
     <div class="break-cols">${anchor}${others.map((b) => `<div class="pane">${contextBuoy(b)}</div>`).join("")}</div>
   </div>`;
-  // The charts: one fold, the break picked inside it, each break's charts
-  // kept as on the phone's tabs and shown by `selectSwellTab`.
-  const picks = [...breaks.map((c) => [c.id, SHORT[c.id] || c.name]), [BUOY_TAB, "Buoys"]];
-  const chosen = picks.some(([id]) => id === SWELL_TAB) ? SWELL_TAB : picks[0][0];
-  SWELL_TAB = chosen;
-  const charts = !chart ? "" : `<div class="cond charts-card" data-card="charts">
-    <div class="chart">
-      <div class="chart-head"><span>Charts</span>${chartToggle("swell")}</div>
-      <div class="chart-fold" id="chart-fold-swell"${CHART_OPEN ? "" : " hidden"}>
-        <div class="subtabs" role="tablist" aria-label="Whose charts">
-          ${picks.map(([id, name]) => `<button type="button" role="tab" id="swell-tab-${id}"
-            data-swell-tab="${id}" aria-controls="swell-chart-${id}" aria-selected="${id === chosen}"
-            tabindex="${id === chosen ? 0 : -1}">${name}</button>`).join("")}
-        </div>
-        ${picks.map(([id]) => `<div class="chart-fold" role="tabpanel" id="swell-chart-${id}" data-chart-tab="${id}"
-          aria-labelledby="swell-tab-${id}"${id === chosen ? "" : " hidden"}>${chartBody(id)}</div>`).join("")}
-      </div>
-    </div>
-  </div>`;
+  // No tabs here: the picked tab stays as the phone left it, else the first
+  // break, so a chart that follows it is drawn somewhere.
+  if (![...ORDER, BUOY_TAB].includes(SWELL_TAB)) SWELL_TAB = breaks.length ? breaks[0].id : ORDER[0];
+  if (ORDER.includes(SWELL_TAB)) LAST_BREAK = SWELL_TAB;
+  // The Charts card, last in the main column (owner's design, 2026-11-30).
+  const charts = chart ? chartsCard() : "";
   return `<div class="main-col">${lead}${swell}${buoys}${charts}</div>`;
 }
 
@@ -9352,23 +9459,27 @@ function windReading(val, lines, roses) {
 
 // Switching tabs flips attributes rather than re-rendering, so focus stays on
 // the tab the reader is on and the countdowns keep their place.
+// Every pick of a Swell tab moves every chart to that break (owner's call,
+// 2026-11-30): a break picked on the Charts card holds only until then. Both
+// tabs' charts, because the Swell card's tab is one for both; a view that
+// cannot be drawn there keeps the last break.
+function chartsFollow(id) {
+  if (ORDER.includes(id)) { LAST_BREAK = id; remember(`${KEEP.charts}.break`, id); }
+  for (const chain of ["now", "fc"]) {
+    if (!CHARTS[chain]) continue;
+    CHARTS[chain].forEach((c) => { c.own = false; c.whose = null; });
+    keepCharts(chain);
+  }
+  chartsRefresh();
+}
+
 function selectSwellTab(id, {focus = false} = {}) {
-  // On a wide screen the tabs pick only whose charts are drawn: every break
-  // and buoy is already on screen, so nothing else follows the pick.
+  // On a wide screen nothing but the charts follows the pick: every break
+  // and buoy is already on screen.
   if (WIDE()) {
     SWELL_TAB = id;
     remember(KEEP.swell, id);
-    const shore = $("chart-fold-wind");
-    if (shore && ["shore", "week"].includes(chartModeFor("wind"))) shore.innerHTML = chartBody("wind");
-    document.querySelectorAll("[data-swell-tab]").forEach((btn) => {
-      const on = btn.getAttribute("data-swell-tab") === id;
-      btn.setAttribute("aria-selected", String(on));
-      btn.tabIndex = on ? 0 : -1;
-      const pane = $(btn.getAttribute("aria-controls"));
-      if (pane) pane.hidden = !on;
-      if (on && focus) btn.focus();
-    });
-    refitCharts();
+    chartsFollow(id);
     return;
   }
   if (id === BUOY_TAB && SWELL_TAB !== BUOY_TAB) {
@@ -9382,16 +9493,12 @@ function selectSwellTab(id, {focus = false} = {}) {
   SWELL_TAB = id;
   remember(KEEP.swell, id);
   document.querySelectorAll(".cond.swell").forEach((card) => { card.dataset.tab = id; });
-  const shore = $("chart-fold-wind");
-  if (shore && ["shore", "week"].includes(chartModeFor("wind"))) shore.innerHTML = chartBody("wind");
+  chartsFollow(id);
   document.querySelectorAll("[data-wind-for]").forEach((line) => {
     line.hidden = line.getAttribute("data-wind-for") !== id;
   });
   document.querySelectorAll("[data-sun-for]").forEach((line) => {
     line.hidden = line.getAttribute("data-sun-for") !== id;
-  });
-  document.querySelectorAll("[data-chart-tab]").forEach((chart) => {
-    chart.hidden = chart.getAttribute("data-chart-tab") !== id;
   });
   document.querySelectorAll("[data-after-tab]").forEach((block) => {
     block.hidden = block.getAttribute("data-after-tab") !== id;
@@ -9415,7 +9522,8 @@ function wireSwellTabs() {
     // The picked tab tapped again opens or shuts the tray under the tabs,
     // as its caret does (owner's design, 2026-11-27).
     const tabId = btn && btn.getAttribute("data-swell-tab");
-    if (btn && tabId === SWELL_TAB && btn.closest("[data-tabbox]")) setTrayOpen(!TRAY_OPEN);
+    // Either way it is a tap on a Swell tab, so the charts go to its break.
+    if (btn && tabId === SWELL_TAB && btn.closest("[data-tabbox]")) { setTrayOpen(!TRAY_OPEN); chartsFollow(tabId); }
     else if (btn) selectSwellTab(tabId);
     const caret = e.target.closest("[data-tray-toggle]");
     if (caret) setTrayOpen(!TRAY_OPEN, caret);
@@ -9552,7 +9660,6 @@ function renderConditions(step, cards) {
       ${windHeard(wind)
         ? srcLines([placeWhen(wind.station_name, wind.observed_utc)])
         : srcLines(wind.note)}
-      ${cardChart("wind")}
     </div>`);
     // The turn is asked for against the READER's clock, not the build's, so
     // it keeps being the next turn as turns pass beneath an open page.
@@ -9572,7 +9679,6 @@ function renderConditions(step, cards) {
         ? srcLines([placeWhen(NOW.tide_place || NOW.tide_site, tide.observed_utc)])
         : srcLines(tide.note)}
       ${SHOW_LIVE_PHASE ? phaseFold(NOW, coastDay(Date.now()), {tagged: true}) : ""}
-      ${cardChart("tide")}
     </div>`);
     if (SHOW_LIVE_SUN) rows.push(sunNow());
   } else {
@@ -9633,15 +9739,14 @@ function renderConditions(step, cards) {
         <span class="lbl">Wind</span>
         <span class="val"><span class="unit">not kept for earlier runs</span></span>
         ${seenWind}
-        ${cardChart("wind")}
       </div>`);
       rows.push(`<div class="cond" data-card="tide">
         <span class="lbl">Tide</span>
         <span class="val"><span class="unit">not kept for earlier runs</span></span>
         ${seenTide}
-        ${cardChart("tide")}
       </div>`);
       rows.push(sunCard(DATA, coastDay(Date.parse(step.valid_utc))));
+      if (!WIDE()) rows.push(chartsCard());
       $("conditions").innerHTML = rows.join("");
       replate();
       restorePicks();
@@ -9667,7 +9772,6 @@ function renderConditions(step, cards) {
           ? `${compass(hour.wind_from_deg)} <span class="unit">at</span> ${speed(hour.wind_kt || 0)}`
           : `<span class="unit">${past ? "no model wind for this hour" : "not collected yet"}</span>`}</span>
       </div>
-      ${cardChart("wind")}
     </div>`);
     rows.push(`<div class="cond" data-card="tide">
       <div class="chead"><span class="lbl">Tide</span>${modelPills("fc-tide",
@@ -9680,10 +9784,12 @@ function renderConditions(step, cards) {
         : ""}
       ${seenTide}
       ${past ? "" : phaseFold(DATA, coastDay(Date.parse(step.valid_utc)))}
-      ${cardChart("tide")}
     </div>`);
     rows.push(sunCard(DATA, coastDay(Date.parse(step.valid_utc))));
   }
+  // The Charts card, last on the tab (owner's design, 2026-11-30); wider than
+  // a tablet it closes the main column instead (`swellWide`).
+  if (!WIDE()) rows.push(chartsCard());
 
   $("conditions").innerHTML = rows.join("");
   replate();
@@ -10373,20 +10479,14 @@ function boot(data, observed, measured, series, windtide) {
   // Each buoy's headline likewise, by station.
   BUOY_OPEN = Object.fromEntries((recall(KEEP.buoyOpen) || "").split(",").filter(Boolean)
     .map((id) => [id, true]));
-  // The chart's view likewise; anything unrecognised is the heights.
-  const view = recall(KEEP.chart);
-  CHART_MODE = CHART_MODES.some((m) => m.id === view) ? view : "height";
-  const fcView = recall(KEEP.fcChart);
-  FC_MODE0 = FC_MODES.some((m) => m.id === fcView) ? fcView : FC_MODES[0].id;
+  LAST_BREAK = ORDER.includes(SWELL_TAB) ? SWELL_TAB
+    : ORDER.find((b) => b === recall(`${KEEP.charts}.break`)) || null;
+  // Each tab's charts likewise; a view it does not know is left off.
+  for (const chain of ["now", "fc"]) recallCharts(chain);
   // Folded away until the reader opens it, as the calculation is.
   CHART_OPEN = recall(KEEP.chartOpen) === "open";
   PHASE_OPEN = recall(KEEP.phaseOpen) === "open";
   BRIEF_OPEN = recall(KEEP.briefOpen) === "open";
-  CARD_CHART_OPEN.wind = recall(KEEP.windChart) === "open";
-  CARD_CHART_OPEN.tide = recall(KEEP.tideChart) === "open";
-  for (const chain of ["now", "fc"]) {
-    for (const id of ["wind", "tide"]) WT_MODE[chain][id] = recall(`${KEEP.wtView}.${chain}.${id}`) || WT_MODE[chain][id];
-  }
   setMode(recall(KEEP.mode) === "forecast" ? "forecast" : "now");
 
   // The observed age moves whether or not anything else does, so the observed

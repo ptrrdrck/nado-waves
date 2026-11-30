@@ -563,12 +563,19 @@ measured, a leader per turn. briefing.md "The day's tide to the Tide card;
 the sun a strip", tide_wind_sun.md's last two sections, docs.html
 `#tide-day`. The sun strip's times are still 11.5 px, unasked.
 
-### Group 10: one Charts card a tab -- designed, not built (branch claude/card-chart-fold-redesign-45lq2y)
+### Group 10: one Charts card a tab -- built, PR open (branch claude/card-chart-fold-redesign-45lq2y)
 
 Owner's request and calls, 2026-11-30, from the claude.ai artifact "Charts
 card options" (version 1 put five selectors to the owner; version 3 is the
-design as picked, drawn from the archive's hours at phone width). Nothing in
-`app/forecast.html` has changed yet.
+design as picked, drawn from the archive's hours at phone width). Built the
+same day as the calls below say (app_surface.md "One Charts card a tab");
+open after merge: nothing but the owner's look on an iPhone (WebKit), and
+Group 8's console Swell card, whose pick will move the charts there.
+Judgement calls the owner can reverse: on a tablet the card spans the
+grid's full width; a tap on the picked Swell tab (the tray's toggle) also
+moves the charts; a Swell tab tap moves both tabs' charts, the tab being
+one for both; the break a break-only view falls back to is kept across a
+refresh.
 
 35. **Every card's Charts fold moves into one Charts card** on "LIVE" and
     on Forecast, on every layout. The calls:
@@ -615,18 +622,6 @@ design as picked, drawn from the archive's hours at phone width). Nothing in
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
 wait for Tests, don't merge." to each.
-
-- Group 10, item 35 (Opus, high effort: careful, not open design -- the
-  design is settled in the mock, but it moves every chart's fold, state and
-  slide in a page of ~12,000 lines across four layouts): "Repo
-  ptrrdrck/nado-waves, branch claude/card-chart-fold-redesign-45lq2y.
-  Read CLAUDE.md's 'Working with the owner' and app sections, then
-  app_surface.md 'The Forecast tab's past hours, and the charts', 'Every
-  fold slides' and 'The foot of the page, wide layouts', tide_wind_sun.md
-  on the Wind and Tide charts, and docs/handoff.md Group 10. Task: build
-  item 35 as the claude.ai artifact 'Charts card options' version 3 shows
-  it. First restate the plan in a line an item, and say which layouts
-  each change reaches."
 
 - Item 27, first (diagnosis; the strongest model, high effort, because
   the stage responsible is unknown and each next test has to be chosen
