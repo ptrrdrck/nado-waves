@@ -326,6 +326,7 @@ svg.sun.gone{stroke:var(--faint)}
 .brief-seas{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .brief-sea{display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:21px;align-items:baseline}
 .brief-sea .brief-val b{color:var(--ink);font-weight:600}
+.brief-sea-next{display:block}
 .brief-tide .now-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
 /* The now ring (owner's choices, 2026-10-25): from the dot's own size to
    3x while it fades, easing out like a ripple, then a rest (`ringNow`);
@@ -3343,7 +3344,7 @@ function tideDay(B) {
 // was drawn from (`forecast.daylight`, the sea horizon at the center
 // break), drawn at its own width (`fitBriefSun`); tapped, what they stand on.
 const BRIEF_SUN_WHEN = "Computed · the sea horizon at Center";
-function briefSunBlock(B, sun = NOW && NOW.sun, key = coastDay(Date.now())) {
+function briefSunBlock(B, sun = NOW && NOW.sun, nowMs = Date.now()) {
   const suns = briefSuns(B.tide || {});
   if (!suns.length) return "";
   const said = suns.map((u) => `${u.rise ? "sunrise" : "sunset"} ${clock(u.at)}`).join(", ");
@@ -3351,28 +3352,47 @@ function briefSunBlock(B, sun = NOW && NOW.sun, key = coastDay(Date.now())) {
   return `<button type="button" class="brief-sunstrip" data-brief-row="sun" data-brief-sun`
     + ` aria-expanded="${open}" aria-label="Today's sun: ${said}"></button>`
     + `<div class="brief-when brief-when-sun"${open ? "" : " hidden"}>${BRIEF_SUN_WHEN}</div>`
-    + briefSeaLines(sun, key);
+    + briefSeaLines(sun, nowMs);
 }
-// Under the strip, where each break sees the sun set, North to South
-// (owner's request, 2026-11-30, the Sun card's line moved here; every break
-// at once, all year): "in the sea, left of the point, until 25 Feb" while
-// it does, in ink as the card's was; the next season, or North's "Never
-// clears the point here", while it does not. The card's words, the first
-// letter raised to begin a line. LIVE's own `sun` block, computed as the
-// strip's times are; none when the payload has none.
-function briefSeaLines(sun, key) {
-  if (!sun || !sun.seasons) return "";
+// Under the strip, the Sun card's lines for each break (owner's requests,
+// 2026-11-30, when the card went: every break at once, North to South, all
+// year; then, the same day, all of the card's text, not only its season):
+// the break's next sunset, where it goes down -- "in the sea, left of the
+// point" or "behind Point Loma, 7 min early" -- and when that switches, in
+// the card's words: "until 25 Feb" on the line while it sets in the sea,
+// the next season ("In the sea, left of the point, 9 Nov–1 Feb") or North's
+// "Never clears the point here" on a line under it while it does not. The
+// time is the card's LIVE one: today's until it has passed, then
+// tomorrow's, saying so, its season read on that day. LIVE's own `sun`
+// block, computed as the strip's times are; a break the day has no entry
+// for shows no line, and none at all without the block.
+function briefSeaLines(sun, nowMs = Date.now()) {
+  const key = coastDay(nowMs);
+  const today = sun && sun.days && sun.days[key];
+  if (!today || !sun.seasons) return "";
+  const nextKey = Object.keys(sun.days).find((k) => k > key);
+  const tomorrow = nextKey && sun.days[nextKey];
+  // A time, a date or the minutes never split over a line's end ("until 1 /
+  // Feb", "1 / min early" at 390 px).
+  const keep = (words) => words.replace(/(\d) (?=[A-Z][a-z]{2}\b|AM\b|PM\b|min\b)/g, "$1\u00a0");
   const lines = [];
   for (const b of SUN_TABS({sun})) {
-    const runs = sun.seasons[b].runs || [];
-    const now = runs.find((r) => r.from <= key && key <= r.to);
-    const season = sunSeason(sun, b, key);
-    // A date never splits over a line's end ("until 1 / Feb" at 390 px).
-    const text = (now && now.kind === "sea"
-      ? `<b>In the sea</b>, left of the point${season ? `, ${season}` : ""}` : season)
-      .replace(/(\d) (?=[A-Z][a-z]{2}\b)/g, "$1\u00a0");
-    if (text) lines.push(`<div class="brief-sea"><span class="brief-key">${SHORT[b] || b}</span>`
-      + `<span class="brief-val">${text}</span></div>`);
+    const seen = (d) => ((d.breaks || {})[b] || {}).seen_utc;
+    if (!seen(today)) continue;
+    const [day, dayKey, when] = tomorrow && seen(tomorrow) && nowMs > Date.parse(seen(today))
+      ? [tomorrow, nextKey, " tomorrow"] : [today, key, ""];
+    const s = day.breaks[b];
+    const season = sunSeason(sun, b, dayKey);
+    const time = `${briefNum(keep(clock(s.seen_utc)))}${when}`;
+    // The minutes are the two clocks' own difference, so they never
+    // disagree with the times they compare.
+    const text = s.kind === "sea"
+      ? `${time} <b>in the sea</b>, left of the point${season ? `, ${season}` : ""}`
+      : `${time} <b>behind Point Loma</b>, `
+        + `${Math.round((Date.parse(day.sunset_utc) - Date.parse(s.seen_utc)) / 60000)} min early`
+        + (season ? `<span class="brief-sea-next">${season}</span>` : "");
+    lines.push(`<div class="brief-sea"><span class="brief-key">${SHORT[b] || b}</span>`
+      + `<span class="brief-val">${keep(text)}</span></div>`);
   }
   return lines.length ? `<div class="brief-seas">${lines.join("")}</div>` : "";
 }

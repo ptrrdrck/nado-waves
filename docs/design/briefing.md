@@ -524,8 +524,8 @@ picks.
   passed, now an open dot on the bar. The same times the curve's shading
   was drawn from (`daylight`, the sea horizon at the center break). Tapped:
   "Computed · the sea horizon at Center" (`BRIEF_SUN_WHEN`). Under it
-  since 2026-11-30, each break's line on where it sees the sun set, moved
-  from the retired Sun card (`briefSeaLines`; tide_wind_sun.md, "The Sun
+  since 2026-11-30, each break's sunset and where it goes down, and when
+  that switches, moved from the retired Sun card (`briefSeaLines`; tide_wind_sun.md, "The Sun
   card goes; its season line moves to the Briefing").
 - **Stack's band**: the alerts across it, the sun's strip across under
   them with the alerts' rule, then two columns, water and the other

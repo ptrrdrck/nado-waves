@@ -345,22 +345,28 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
 
 - **No Sun card on either tab** (owner's request, 2026-11-30). It had been
   on Forecast only since 2026-10-20; `sunCard`, `SHOW_LIVE_SUN`, `sunNow`,
-  the `data-sun-for` lines and the `.at-break` layout are gone. Each break's
-  Point Loma sunset time is no longer on screen; the Briefing's strip keeps
+  the `data-sun-for` lines and the `.at-break` layout are gone; each break's
+  sunset and its lines are the Briefing's now (below), and the strip keeps
   the day's sea-horizon sunrise and sunset at Center. The Forecast payload's
   `sun` block stays: the week strip's daylight steps read its days.
-- **The season line moved under the Briefing's sun strip**
+- **The card's text for each break moved under the Briefing's sun strip**
   (`briefSeaLines`, called from `briefSunBlock` with LIVE's own `NOW.sun`
-  and the reader's coast day): one line a break, North to South, the
-  break's name in the ledger's key column and the words where the ledger's
-  values start (83 px). The owner's picks: every break at once (over the
-  open swell tab's break, or South's alone), shown all year, in the card's
-  words — "**In the sea**, left of the point, until 25 Feb" while the sun
-  sets in the sea there (ink, as the card's bold), "In the sea, left of the
-  point, 9 Nov–1 Feb" / "…, from …" out of season, and North's "Never
-  clears the point here: closest 19 Dec, 1 min early". The only change of
-  wording is the capital that starts a line (the card's in-season line
-  began lowercase under its headline). A break with no line to give (no
-  run of sea sunsets ahead) shows none. Client-side only: the briefing's
-  record and its update rule are unchanged, so the lines never announce an
-  update.
+  and the reader's clock): one row a break, North to South, the break's
+  name in the ledger's key column and the words where the ledger's values
+  start (83 px). The owner's picks: every break at once (over the open
+  swell tab's break, or South's alone), all year. First built with the
+  season line alone; corrected the same day (owner: "all of the sun card's
+  previous text regarding in the sea vs Point Loma sunset for each break
+  ... current setting time, place/season and the date that it will switch
+  seasons"). Each row: the break's sunset (`briefNum`, saying "tomorrow"
+  once today's has passed, the card's LIVE rule, its season read on that
+  day), then the card's words — "**in the sea**, left of the point, until
+  25 Feb" on the one line, or "**behind Point Loma**, 7 min early" (the two
+  clocks' own difference) with the season under it ("In the sea, left of
+  the point, 9 Nov–1 Feb", North's "Never clears the point here: closest
+  19 Dec, 1 min early"; `.brief-sea-next`). A time, a date or the minutes
+  never split over a line's end (390 px split "until 1 / Feb" and "1 /
+  min"). The card's sea-horizon sunset and its sunrise are the strip's. A
+  break the day has no entry for shows no row. Client-side only: the
+  briefing's record and its update rule are unchanged, so the rows never
+  announce an update.
