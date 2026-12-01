@@ -115,6 +115,22 @@ STATIONS = ("46086", "46047")
 #: :40 and :10. Half-hourly, where 46232 is hourly on :00.
 PUBLISH_MINUTES = {"46047": (20, 50), "46086": (20, 50)}
 
+#: A stamp off those minutes STANDS IN for the mark this many minutes after
+#: it: that slot never comes. Measured over the archive to 2026-12-01: 59 of
+#: 46086's 61 :10 / :40 stamps had no stamp 10 min later, 97 of 46047's 98;
+#: 46086's share off the minutes rose from 0.4-1.7% a week in Aug-Sep to
+#: 7.5-13.5% in Nov-Dec. Counted from the :40, the next mark is the :50 it
+#: replaced, and the countdown ran 30 min early to a stamp that never came.
+STAND_IN_MIN = 10
+
+
+def slot(taken: datetime, marks: tuple[int, ...]) -> datetime:
+    """The mark a stamp fills: its own, or the one `STAND_IN_MIN` after it."""
+
+    later = taken + timedelta(minutes=STAND_IN_MIN)
+    return later if taken.minute not in marks and later.minute in marks else taken
+
+
 #: Minutes from a stamp until the collection that typically has it, and the
 #: worst seen -- bracketed in the module docstring, each buoy on its own.
 PUBLISH_LAG_MIN = {"46047": 25, "46086": 25}
@@ -422,6 +438,9 @@ def reading(station: str, data_dir: Path, moment: datetime) -> dict:
     observed = spectrum.time.strftime(ISO)
     age = (moment - spectrum.time).total_seconds() / 3600.0
     marks = PUBLISH_MINUTES.get(station)
+    # The countdown runs from the mark the stamp fills (`slot`); the card
+    # keeps NDBC's own stamp.
+    filled = slot(spectrum.time, marks).strftime(ISO) if marks else observed
     # Maximum entropy, as on every number the LIVE tab shows (owner's
     # decision, 2026-09-25, BRIEFING §28); `at_buoy`, the whole circle with
     # nothing in the way, as 46232's own block is built in `forecast.now`.
@@ -430,8 +449,8 @@ def reading(station: str, data_dir: Path, moment: datetime) -> dict:
         "observed_utc": observed,
         "age_hours": round(age, 2),
         "stale": age > STALE_HOURS,
-        "next_expected": deadline(observed, marks, PUBLISH_LAG_MIN.get(station, 0)),
-        "overdue_after": deadline(observed, marks, PUBLISH_LAG_LATE_MIN.get(station, 0)),
+        "next_expected": deadline(filled, marks, PUBLISH_LAG_MIN.get(station, 0)),
+        "overdue_after": deadline(filled, marks, PUBLISH_LAG_LATE_MIN.get(station, 0)),
         "hs_m": round(raw.hs_m, 3),
         "peak_period_s": None if math.isnan(raw.peak_period_s) else round(raw.peak_period_s, 1),
         "peak_direction_deg": (

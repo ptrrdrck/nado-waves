@@ -101,7 +101,12 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    set, moved or cleared under a status that held (`water.lift`, added
    2026-11-20 when "Advisory until 5 PM Thu" came and went at 00:38Z and
    01:07Z and the record named it `water.other`; quiet, the owner's call),
-   the range only widening, the turns' times, a reordering — is kept in the record with
+   the range only widening, the turns' times, a reordering, a wind sea on
+   the same point and period let go of or driven again (`swell.driven`,
+   added 2026-12-01 when 46086's 11–14 m/s sat on the wave-age line for a
+   6.7 s SW sea and the label flipped at 18:38Z, 18:49Z and 19:09Z, read as
+   `swell.other`; quiet, the owner's call: announced, it would set the dot
+   each collection) — is kept in the record with
    `announced` false under the last announced update's key, time and words
    (`said`, what the page's line reads), and the fold shows the new words
    as it shows the conditions. Over the record from 25 Oct to 1 Nov, 10 of
