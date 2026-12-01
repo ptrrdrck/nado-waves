@@ -1,18 +1,18 @@
 {
   "660494": {
     "break": "coronado_south",
-    "fix_utc": "2026-11-20T23:58:14Z",
-    "km_from_break": 0.67,
-    "lat": 32.674904,
-    "lon": -117.181416,
+    "fix_utc": "2026-11-30T23:58:14Z",
+    "km_from_break": 0.68,
+    "lat": 32.674956,
+    "lon": -117.18148,
     "receiver": "667381"
   },
   "660495": {
     "break": "coronado_center",
-    "fix_utc": "2026-11-20T23:58:25Z",
+    "fix_utc": "2026-11-30T23:58:33Z",
     "km_from_break": 0.49,
-    "lat": 32.67808,
-    "lon": -117.187294,
+    "lat": 32.678177,
+    "lon": -117.187467,
     "receiver": "667382"
   }
 }
