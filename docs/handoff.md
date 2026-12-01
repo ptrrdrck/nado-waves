@@ -653,6 +653,15 @@ without the ring and no line. tide_wind_sun.md's last section, docs.html
 `#tide-day`. Open: the owner's look on an iPhone (WebKit); whether an
 earlier run's hour should draw a curve (none for now, as the Phase fold).
 
+### Group 14: a quote at the foot of the page -- built, PR open (branch claude/busy-curie-27nw4d)
+
+Owner's request and calls in docs/design/quotes.md. Built 2026-12-01: the
+owner's 52 kept picks as `app/quotes.json`, the quote under the foot line in
+`app/forecast.html`, `publish.copy_quotes`, `tests/test_quotes.py`
+(app_surface.md, "The quote at the foot"). Open: the owner's look on an
+iPhone, and the console rail with real data (measured only on a fixture's
+page). No carryover prompt needed.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
@@ -685,7 +694,6 @@ wait for Tests, don't merge." to each.
   Group 2 of docs/handoff.md (items 4 and 3), geometry and ray diagnosis.
   Read the design docs and BRIEFING sections it names first. Report the
   cause and the truth before changing anything."
-
 ### Working efficiently
 
 - Read only the design doc and BRIEFING sections a group names.

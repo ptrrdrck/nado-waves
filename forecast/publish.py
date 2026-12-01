@@ -157,6 +157,10 @@ BUNDLE_SEABED_PATH = "seabed/"
 #: each break's ray paths (`forecast.raytrace --paths-only`).
 REPO_FILL_PATH = "../data/live/fill.json"
 BUNDLE_FILL_PATH = "fill.json"
+#: app/quotes.json: the quote at the foot of the page (docs/design/quotes.md),
+#: the owner's kept picks. Static; the page fetches it after its first draw.
+QUOTES_SOURCE = REPO_ROOT / "app" / "quotes.json"
+BUNDLE_QUOTES_PATH = "quotes.json"
 REPO_NEARSHORE_PATH = "../data/nearshore/"
 BUNDLE_NEARSHORE_PATH = "nearshore/"
 NEARSHORE_SOURCE = REPO_ROOT / "data" / "nearshore"
@@ -277,6 +281,21 @@ def copy_measured(data_dir: Path, out_dir: Path, written: dict[str, int]) -> Non
             encoding="utf-8",
         )
         written[name] = target.stat().st_size
+
+
+def copy_quotes(out_dir: Path, written: dict[str, int]) -> None:
+    """`quotes.json`, minified, in BOTH builds: the page fetches it whichever
+    job published it, and a page without it simply shows no quote."""
+
+    if not QUOTES_SOURCE.exists():
+        return
+    target = out_dir / BUNDLE_QUOTES_PATH
+    target.write_text(
+        json.dumps(json.loads(QUOTES_SOURCE.read_text(encoding="utf-8")),
+                   separators=(",", ":"), ensure_ascii=False),
+        encoding="utf-8",
+    )
+    written[BUNDLE_QUOTES_PATH] = target.stat().st_size
 
 
 def copy_map(data_dir: Path, out_dir: Path, written: dict[str, int]) -> None:
@@ -432,6 +451,7 @@ def build(
 
     copy_measured(data_dir, out_dir, written)
     copy_map(data_dir, out_dir, written)
+    copy_quotes(out_dir, written)
 
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     written[".nojekyll"] = 0
@@ -498,6 +518,7 @@ def build_now_only(
     written["now.json"] = target.stat().st_size
     copy_measured(data_dir, out_dir, written)
     copy_map(data_dir, out_dir, written)
+    copy_quotes(out_dir, written)
     return written
 
 

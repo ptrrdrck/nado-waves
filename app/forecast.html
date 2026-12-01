@@ -1685,6 +1685,21 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
    apart. The console's sits in the rail, already that narrow. */
 :root[data-layout="tablet"] .links,:root[data-layout="stack"] .links{max-width:560px}
 
+/* The quote under the foot line (owner's design, 2026-12-01, style A of the
+   review page; docs/design/quotes.md): a rule, the words in Archivo italic
+   with a hanging indent, the author in Barlow Condensed caps, the work and
+   year in Archivo at the faint ink. Hidden until it has a quote, so a failed
+   fetch leaves the page as it was. The foot line is not touched. */
+.quote{margin:18px 0 0;padding:16px 13px 0;border-top:1px solid var(--line-strong);color:var(--soft)}
+.quote[hidden]{display:none}
+.quote blockquote{margin:0;font:italic 400 15px/1.5 Archivo,system-ui,sans-serif;color:var(--soft)}
+.quote blockquote span{display:block;padding-left:1.2em;text-indent:-1.2em}
+.quote figcaption{margin:6px 0 0}
+.quote .qa{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;
+  letter-spacing:.08em;font-size:13px;line-height:1.3;color:var(--soft)}
+.quote .qw{font:400 12px/1.4 Archivo,system-ui,sans-serif;color:var(--faint)}
+:root[data-layout="tablet"] .quote,:root[data-layout="stack"] .quote{max-width:560px}
+
 /* THE WEEK STRIP (owner's request, 2026-10-30, version C of the mock), on
    the Forecast tab only: a cell a day and a break, the range of breaking
    heights over the day's daylight steps, floored and ceiled to whole feet
@@ -1974,6 +1989,9 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
       cx="9" cy="9" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path
       d="M9 2.25a6.75 6.75 0 0 1 0 13.5z" fill="currentColor"/></svg></button>
   </nav>
+  <!-- The quote at the foot (docs/design/quotes.md): empty and hidden until
+       quotes.json arrives; one per page load, never chosen by the data. -->
+  <figure class="quote" id="quote" hidden></figure>
 </div>
 
 <script>
@@ -10565,6 +10583,52 @@ function boot(data, observed, measured, series, windtide) {
   setInterval(refreshForecast, FORECAST_REFRESH_MS);
 }
 
+// The quote at the foot of the page (docs/design/quotes.md). Fetched once,
+// after the first draw, with the page's other payloads' ?v= and no-store; a
+// failure shows nothing. Picked once per page load -- never again by a
+// refresh or a redraw, never by the conditions -- avoiding the last
+// QUOTE_KEEP shown, kept in localStorage through `stored` / `store`, which
+// catch a storage that throws.
+const QUOTES_SOURCE = PARAM.get("quotes") || "quotes.json";
+const QUOTE_KEY = "nado-waves.quotes", QUOTE_KEEP = 10;
+let QUOTE_DONE = false;
+function loadQuote() {
+  if (QUOTE_DONE) return;
+  QUOTE_DONE = true;
+  fetch(fresh(QUOTES_SOURCE), {cache: "no-store"})
+    .then((r) => (r.ok ? r.json() : null))
+    .then((list) => {
+      const box = document.getElementById("quote");
+      if (!box || !Array.isArray(list) || !list.length) return;
+      let recent = [];
+      try {
+        const got = JSON.parse(stored(QUOTE_KEY));
+        if (Array.isArray(got)) recent = got.slice(-QUOTE_KEEP);
+      } catch (e) { /* none kept */ }
+      const pool = list.filter((q) => q && q.text && q.author && !recent.includes(q.id));
+      const from = pool.length ? pool : list.filter((q) => q && q.text && q.author);
+      if (!from.length) return;
+      const q = from[Math.floor(Math.random() * from.length)];
+      store(QUOTE_KEY, JSON.stringify(recent.filter((id) => id !== q.id).concat(q.id).slice(-QUOTE_KEEP)));
+      const el = (tag, cls, text) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        n.textContent = text;
+        return n;
+      };
+      const words = document.createElement("blockquote");
+      String(q.text).split("\n").forEach((line) => words.appendChild(el("span", "", line)));
+      const cap = document.createElement("figcaption");
+      cap.appendChild(el("div", "qa", q.author));
+      const credit = q.attributed ? "attributed"
+        : [q.work, q.year].filter((x) => x !== null && x !== undefined && x !== "").join(", ");
+      if (credit) cap.appendChild(el("div", "qw", credit));
+      box.replaceChildren(words, cap);
+      box.hidden = false;
+    })
+    .catch(() => {});
+}
+
 // Before the data: the foot of the page works whether or not it loads, and
 // the Units setting is read before the first number is drawn.
 wireSettings();
@@ -10595,6 +10659,7 @@ Promise.all([
 ])
   .then(([forecast, observed, measured, series, windtide]) =>
     boot(forecast, observed, measured, series, windtide))
+  .then(loadQuote)
   .catch((err) => {
     NOTE = {live: true, text:
       "Could not load " + SOURCE + " (" + err.message + "). Run "
