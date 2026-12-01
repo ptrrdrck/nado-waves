@@ -1,0 +1,118 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b2427c4c9f0aea37571ad199c9c22fa181d4a806.001.1",
+    "type": "Feature",
+    "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+            [
+                [
+                    -117.05,
+                    32.54
+                ],
+                [
+                    -117.06,
+                    32.94
+                ],
+                [
+                    -116.76,
+                    32.94
+                ],
+                [
+                    -116.85,
+                    32.56
+                ],
+                [
+                    -117.05,
+                    32.54
+                ]
+            ]
+        ]
+    },
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b2427c4c9f0aea37571ad199c9c22fa181d4a806.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.b2427c4c9f0aea37571ad199c9c22fa181d4a806.001.1",
+        "areaDesc": "San Diego County Coastal Areas; San Diego County Inland Valleys",
+        "geocode": {
+            "SAME": [
+                "006073"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ050"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ050"
+        ],
+        "references": [],
+        "sent": "2026-12-01T13:34:00-08:00",
+        "effective": "2026-12-01T13:34:00-08:00",
+        "onset": "2026-12-01T13:34:00-08:00",
+        "expires": "2026-12-01T14:00:00-08:00",
+        "ends": null,
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Observed",
+        "urgency": "Expected",
+        "event": "Special Weather Statement",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Special Weather Statement issued December 1 at 1:34PM PST by NWS San Diego CA",
+        "description": "At 134 PM PST, Doppler radar was tracking a strong thunderstorm over\nOtay Mesa, or near Chula Vista, moving north at 55 mph.\n\nHAZARD...Wind gusts up to 50 mph.\n\nSOURCE...Radar indicated.\n\nIMPACT...Gusty winds could knock down tree limbs and blow around\nunsecured objects.\n\nLocations impacted include...\nChula Vista, El Cajon, La Mesa, Poway, Ramona, Alpine, Tierrasanta,\nSantee, Lemon Grove, Rancho San Diego, La Presa, Otay Mesa, San\nYsidro, Lake Murray, Spring Valley, Crest, Lakeside, Bonita, Rolando,\nand College East.",
+        "instruction": "If outdoors, consider seeking shelter inside a building.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "SPSSGX"
+            ],
+            "WMOidentifier": [
+                "WWUS86 KSGX 012134"
+            ],
+            "NWSheadline": [
+                "A STRONG THUNDERSTORM WILL IMPACT SOUTH CENTRAL SAN DIEGO COUNTY THROUGH 200 PM PST"
+            ],
+            "eventMotionDescription": [
+                "2026-12-01T21:34:00-00:00...storm...185DEG...50KT...32.6,-116.94"
+            ],
+            "maxWindGust": [
+                "50 MPH"
+            ],
+            "maxHailSize": [
+                "0.00"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "EAS-ORG": [
+                "WXR"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "SPS"
+            ],
+            "NationalWeatherService": [
+                "SPS"
+            ]
+        }
+    }
+}
