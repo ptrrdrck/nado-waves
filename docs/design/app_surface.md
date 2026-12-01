@@ -1010,3 +1010,30 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      the caret. It takes the tray's last buoy's rules (`#swell-pane-buoy:
      last-child`, LIVE's Tanner Bank's): 12 px to the caret's hairline
      shut, its plate the box's foot open.
+
+## The quote at the foot
+
+   **One quote under the foot line, on `forecast.html` only** (owner's
+   request, 2026-11-30; style A picked 2026-12-01). The list, the checks, the
+   rights rule and the owner's calls are in `docs/design/quotes.md`; this is
+   how the page carries it.
+
+   - `<figure class="quote" id="quote" hidden>` follows the foot line's
+     `<nav class="links">`, which is unchanged (`tests/test_quotes.py` pins
+     its markup). Empty and `hidden` until a quote arrives, so a failed fetch
+     leaves the page exactly as it was.
+   - A rule above (`--line-strong`), the words in Archivo italic 15 px
+     `--soft`, each line its own block with a hanging indent, the author in
+     Barlow Condensed caps, then the work and year in Archivo 12 px
+     `--faint`; "attributed" for the three attributed quotes, no year when
+     it is null. The italic is the browser's own slant of Archivo's upright:
+     the page's font request has no italic axis, and none was added.
+   - `loadQuote()` runs once, after the first draw (chained after `boot`),
+     fetching `quotes.json` through `fresh()` with `no-store`. It picks once
+     per page load, avoiding the last 10 kept in localStorage through
+     `stored` / `store`; refreshes and redraws never reach it, the data
+     never chooses it, and it has no tap behaviour.
+   - On tablet and stack it takes the foot line's 560 px cap; in the console
+     it is the next item in the rail, under the foot line.
+   - `forecast/publish.py` ships `app/quotes.json` as `quotes.json` in both
+     builds.

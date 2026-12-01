@@ -178,27 +178,29 @@ document per quote id `{pick: "keep"|"drop"}`. `choices/style` holds
 `{variant}` and `choices/note` holds `{text}`. They are read back with the
 ArtifactData tool.
 
-## For the build
+## Built (2026-12-01)
 
-The final list is every `picks` document with `pick: "keep"` (round 1's 42,
-the three attributed, and whatever the owner keeps of round 2), read from the
-review page's database with ArtifactData.
+The list is every `picks` document with `pick: "keep"`: 52 of 53 (one drop).
+Quotes the owner never marked are out, Masefield's among them. They were
+joined on id with `candidates.json` into `app/quotes.json`, with the fields
+id, text, author, role, work, year, rights, verified, scan, attributed, note;
+`attributed` is an explicit boolean on every entry.
 
-
-- **The record:** `app/quotes.json`, the kept quotes only, with the fields in
-  `docs/quotes/candidates.json` (text, author, role, work, year, rights,
-  scan, attributed, note). Year may be null (McTavish); the credit then
-  ends at the work.
-- **Publishing:** `forecast/publish.py` copies it into the bundle. The page
-  fetches it once, after everything else has drawn, with `?v=` and
-  `no-store` (infrastructure rule). A failed fetch shows no quote and no
-  error.
-- **Tests:**
-  - every entry has its fields and `verified: true` with a scan, except the
-    three pinned attributed ids, whose credit reads "attributed"
-  - at most 240 characters and 6 lines
-  - no duplicate ids or texts
-  - `rights` is "excerpt" for anything after 1930
-  - the vocabulary test's banned words are absent from the quotes too
-  - the foot line's layout is unchanged
-- **Docs:** an app_surface.md section pointing here.
+- **One data change:** `uslss-go-out` carried `rights: "public domain"` with
+  year 1961 (the book recording the saying). The "excerpt after 1930" test
+  caught it, so `app/quotes.json` says `excerpt`. `candidates.json` is
+  unchanged.
+- **Page:** `docs/design/app_surface.md`, "The quote at the foot".
+- **Publishing:** `forecast/publish.py:copy_quotes`, both builds.
+- **Tests:** `tests/test_quotes.py`: every field present; verified with a scan
+  except exactly the three attributed ids; at most 240 characters and 6
+  lines; no duplicate ids or texts; `excerpt` after 1930; the vocabulary
+  test's banned words (`BANNED` in `test_app_surface.py`) absent; the foot
+  line's markup pinned by hash; the fetch, the once-only pick and publish.
+  `test_app_surface.py` counts the page's `no-store` fetches, now 20.
+- **Measured** at 320, 390, 560 and the console on a fixture bundle: no
+  horizontal overflow, the foot line's top, height and width identical with
+  and without the quote; the block 79 px tall for a one-line quote at 390 and
+  560, 147 px at 320 for a five-line one, 169 px in the console's 336 px rail
+  for a long one. Not measured with real data (none in a session): the
+  console rail's row count.

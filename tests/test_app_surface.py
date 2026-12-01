@@ -36,6 +36,12 @@ UNITS_JS = (SOURCE[SOURCE.index("let UNITS = "):SOURCE.index("\nconst height = "
     'let UNITS = "imperial";', 'let UNITS = "both";')
 
 
+# The accuracy vocabulary no page may use; tests/test_quotes.py applies it to
+# the quotes too.
+BANNED = ("RMSE", "accuracy", "within a foot", "confidence interval",
+          "error bar of", "% accurate")
+
+
 class TestItSaysWhatItIsStandingOn:
     def test_the_levels_come_from_the_data_not_a_fixed_list(self):
         """The two chains name different levels — Now has no 'model' row and
@@ -77,11 +83,9 @@ class TestItSaysWhatItIsStandingOn:
         and there is no verification series. The safest enforcement is that the
         vocabulary of accuracy is simply absent."""
 
-        banned = ("RMSE", "accuracy", "within a foot", "confidence interval",
-                  "error bar of", "% accurate")
         for page in (TEXT, INFO_TEXT):
             lowered = page.lower()
-            for word in banned:
+            for word in BANNED:
                 assert word.lower() not in lowered, f"app surface claims {word!r}"
 
     def test_it_says_the_number_is_not_a_wave_height_at_the_beach(self):
@@ -1876,8 +1880,9 @@ class TestTheCdnCannotServeAStalePayload:
         """Different caches. The query parameter defeats shared ones; `no-store`
         defeats this browser's own. Dropping either leaves a gap."""
 
-        # 19 since 2026-11-10: the Swell card map's map.json and fill.json.
-        assert SOURCE.count('{cache: "no-store"}') == 19
+        # 19 since 2026-11-10: the Swell card map's map.json and fill.json;
+        # 20 since 2026-12-01: quotes.json.
+        assert SOURCE.count('{cache: "no-store"}') == 20
 
     def test_fresh_appends_without_breaking_an_existing_query(self):
         """`SOURCE` is overridable via `?data=`, so the URL may already carry a
