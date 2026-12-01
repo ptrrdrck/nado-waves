@@ -1369,8 +1369,8 @@
   "id": "dinesen-salt-water-b",
   "author": "Isak Dinesen",
   "role": "writer",
-  "work": "“The Deluge at Norderney”, Seven Gothic Tales",
-  "year": 1934,
+  "work": "attributed",
+  "year": null,
   "text": "The cure for anything is salt water",
   "theme": [
    "ocean"
@@ -1383,7 +1383,8 @@
    "The cure for anything is salt water"
   ],
   "scan": null,
-  "reason": "The popular wording, “sweat, tears, or the sea”. It is not in her books: her actual line is kept above.",
+  "attributed": true,
+  "reason": "The popular wording, “sweat, tears, or the sea”. It is not in her books; her actual line is also on the list. Kept as attributed by the owner’s call (1 December 2026).",
   "check": {
    "creator_match": [
     "dinesen",
@@ -1653,8 +1654,8 @@
   "id": "jfk-tied-to-ocean",
   "author": "John F. Kennedy",
   "role": "president",
-  "work": "remarks at the America’s Cup dinner, Newport, 14 Sept 1962",
-  "year": 1962,
+  "work": "attributed",
+  "year": null,
   "text": "We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch it, we are going back from whence we came.",
   "theme": [
    "ocean"
@@ -1675,7 +1676,8 @@
    "year": 1990,
    "leaf": 24
   },
-  "reason": "The remarks are real (America’s Cup dinner, Newport, 14 Sept 1962), but the JFK Library and the Public Papers refused this session, and the scans that matched are compilations. It can come back once someone reads the JFK Library transcript.",
+  "attributed": true,
+  "reason": "The remarks are real (America’s Cup dinner, Newport, 14 Sept 1962), but the JFK Library and the Public Papers refused this session, and the scans that matched are compilations. It can come back once someone reads the JFK Library transcript. Kept as attributed by the owner’s call (1 December 2026).",
   "check": {
    "creator_match": [
     "kennedy",
