@@ -204,3 +204,39 @@ id, text, author, role, work, year, rights, verified, scan, attributed, note;
   560, 147 px at 320 for a five-line one, 169 px in the console's 336 px rail
   for a long one. Not measured with real data (none in a session): the
   console rail's row count.
+
+## Follow-up calls (owner's, 2026-12-01)
+
+- **The credit is one flowing caption.** The name (Barlow Condensed caps,
+  `--soft`), then ", " + the role + ". " (Archivo 12 px, `--soft`, normal
+  case), then the work and, when the year is not null, ", " + the year
+  (Archivo 12 px, `--faint`), or "Attributed" for the three attributed
+  quotes. It wraps naturally and nothing on a line is forced. `note` is never
+  shown; it stays in the data as the record.
+- **No rule above the quote.** The `border-top` is gone; the margin and
+  padding are unchanged, so the block's top edge sits where it did.
+- **Punctuation**, in `app/quotes.json` and the same entries of
+  `docs/quotes/candidates.json`; the wording is unchanged (it was checked
+  against the sources ignoring punctuation):
+  - An excerpt that stops mid-sentence ends with "…", no space before it,
+    replacing a trailing `;`, `,` or `—`: bishop-fishhouses, carroll-walrus-sun,
+    conrad-mirror, eliot-river-within, melville-pacific, shakespeare-tide,
+    thoreau-wilderness. One that starts mid-sentence starts with "…"
+    (cook-king-surfing).
+  - Typographic marks only, never a straight ' or ": kabat-zinn-surf,
+    cummings-maggie, uslss-go-out.
+  - cummings-maggie and seuss-fish end without a mark in the original and are
+    left as printed.
+  - Credits read as sentences: works begin with a capital ("Interview with",
+    "As quoted in", "As recorded in", "The instructors’ saying"); three roles
+    reworded (baum-sea-fairies "writer, who wrote it in Coronado";
+    tomson-another-wave "1977 world champion surfer"; lopez-where-you-find-it
+    "surfer and shaper, known as Mr. Pipeline").
+  - The three attributed entries' `work` is "Attributed" in both files, so the
+    data matches the caption and every work starts with a capital.
+- **Tests** (`tests/test_quotes.py`): no straight ' or " in text, role or work;
+  text ends in . ! ? … ” or ’ except the two; lower-case starts begin with
+  "…"; every work starts with a capital or “; every role present and not
+  ending in punctuation; the caption carries the role and never the note;
+  `.quote` has no border; and `app/quotes.json` agrees with `candidates.json`
+  entry by entry on text, role and work.

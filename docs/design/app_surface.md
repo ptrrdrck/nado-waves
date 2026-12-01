@@ -1015,18 +1015,20 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
 
    **One quote under the foot line, on `forecast.html` only** (owner's
    request, 2026-11-30; style A picked 2026-12-01). The list, the checks, the
-   rights rule and the owner's calls are in `docs/design/quotes.md`; this is
-   how the page carries it.
+   rights rule and the owner's calls are in `docs/design/quotes.md`, which also holds the
+   punctuation calls of 2026-12-01; this is how the page carries it.
 
    - `<figure class="quote" id="quote" hidden>` follows the foot line's
      `<nav class="links">`, which is unchanged (`tests/test_quotes.py` pins
      its markup). Empty and `hidden` until a quote arrives, so a failed fetch
      leaves the page exactly as it was.
-   - A rule above (`--line-strong`), the words in Archivo italic 15 px
-     `--soft`, each line its own block with a hanging indent, the author in
-     Barlow Condensed caps, then the work and year in Archivo 12 px
-     `--faint`; "attributed" for the three attributed quotes, no year when
-     it is null. The italic is the browser's own slant of Archivo's upright:
+   - No rule above it (owner's call, 2026-12-01; the `border-top` went, the
+     margin and padding stayed). The words in Archivo italic 15 px `--soft`,
+     each line its own block with a hanging indent. The credit is one flowing
+     caption: the name in Barlow Condensed caps, ", role. " in Archivo 12 px
+     `--soft`, then the work and year in Archivo 12 px `--faint` ("Attributed"
+     for the three attributed quotes; no year when it is null). `note` is never
+     shown. The italic is the browser's own slant of Archivo's upright:
      the page's font request has no italic axis, and none was added.
    - `loadQuote()` runs once, after the first draw (chained after `boot`),
      fetching `quotes.json` through `fresh()` with `no-store`. It picks once
