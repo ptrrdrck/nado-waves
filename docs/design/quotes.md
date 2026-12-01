@@ -30,6 +30,63 @@ says otherwise:
 - At most 240 characters, and at most 6 lines for a poem. Lines keep their
   breaks and wrap with a hanging indent.
 
+## Round 1 picks (owner's calls, 2026-12-01)
+
+- **Style A**: Archivo italic for the words, the credit in Barlow Condensed
+  caps, then the work and year in Archivo at the faint ink.
+- **42 kept** of 74. The quotes left undecided are out.
+- **Two attributed quotes kept by the owner's call**, an exception to "unverified
+  quotes stay out" that covers these two only:
+  - Kahanamoku's "Out of the water, I am nothing."
+  - Clarke's "How inappropriate to call this planet Earth when it is quite
+    clearly Ocean."
+
+  Their credit says "attributed" where the work and year would go, and gives
+  no year. The 1990 shown on the review page was a placeholder, not a fact.
+  A test pins this list of two so no other unverified quote can follow them in.
+- **The owner's note asked for:**
+  - a second Thoreau
+  - more surf-culture voices: champions (Slater, Florence), shapers,
+    innovators, interviews
+
+  That became round 2.
+
+## Round 2: surf voices (2026-12-01)
+
+Twelve more, found the same way or read at the published source:
+
+- **Thoreau, *Cape Cod*:** "The ocean is a wilderness…" and "A man may stand
+  there and put all America behind him."
+- **Kelly Slater**, CNN, 29 May 2013, Nick Glass and Natasha Maguder. Three
+  lines: waves as balls for dogs, the barrel as the eye of the storm, and
+  "Surfing is my religion, if I have one." The page was read at source.
+- **John John Florence**, "The Ocean Is Everything", World Surf League,
+  1 March 2018, read at source. His "Basically," is left off the start.
+- **From their own books, by search-inside:**
+  - Gerry Lopez, *Surf Is Where You Find It* (2008)
+  - Laird Hamilton, *Force of Nature* (2008)
+  - Shaun Tomson, *The Code* (2013)
+  - William Finnegan, *Barbarian Days* (2015)
+- **Bob McTavish**, Liquid Salt interview by Glenn Sakamoto, read at source.
+  It is undated, so the credit has no year.
+- **Mark Foo**, reported in Andy Martin, *Stealing the Wave* (2007). The
+  credit says "as quoted in", as Newton's says "as recorded in". Foo died at
+  Mavericks in December 1994; the note says so for the owner's choice.
+
+What did not work:
+
+- **Florence:** the Esquire and Surfer interviews refuse automated fetches.
+- **Skip Frye:** the "like playing music" line exists only on quote
+  aggregators.
+- **Phil Edwards's *You Should Have Been Here an Hour Ago*** (1967) has a scan,
+  but the index returned nothing from it.
+- **Wikiquote** has nothing for these surfers, and its API rate-limits the
+  session's shared address. Its `/wiki/` pages still load.
+
+`docs/quotes/find.py` searches the index for a phrase and keeps only hits in
+books by the named creators. That is how round 2's book lines were found and
+read in context.
+
 ## How each quote was checked
 
 `docs/quotes/verify.py` against Open Library's search-inside (the Internet
@@ -121,15 +178,22 @@ ArtifactData tool.
 
 ## For the build
 
+The final list is every `picks` document with `pick: "keep"` (round 1's 42,
+the two attributed, and whatever the owner keeps of round 2), read from the
+review page's database with ArtifactData.
+
+
 - **The record:** `app/quotes.json`, the kept quotes only, with the fields in
   `docs/quotes/candidates.json` (text, author, role, work, year, rights,
-  scan).
+  scan, attributed, note). Year may be null (McTavish); the credit then
+  ends at the work.
 - **Publishing:** `forecast/publish.py` copies it into the bundle. The page
   fetches it once, after everything else has drawn, with `?v=` and
   `no-store` (infrastructure rule). A failed fetch shows no quote and no
   error.
 - **Tests:**
-  - every entry has its fields and `verified: true` with a scan
+  - every entry has its fields and `verified: true` with a scan, except the
+    two pinned attributed ids, whose credit reads "attributed"
   - at most 240 characters and 6 lines
   - no duplicate ids or texts
   - `rights` is "excerpt" for anything after 1930

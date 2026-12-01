@@ -653,14 +653,16 @@ without the ring and no line. tide_wind_sun.md's last section, docs.html
 `#tide-day`. Open: the owner's look on an iPhone (WebKit); whether an
 earlier run's hour should draw a curve (none for now, as the Phase fold).
 
-### Group 14: a quote at the foot of the page -- sourced, awaiting the owner's picks (branch claude/dreamy-hawking-lna2n0)
+### Group 14: a quote at the foot of the page -- picked (round 2 open), ready to build (branch claude/dreamy-hawking-lna2n0)
 
 Owner's request and calls, 2026-11-30, in docs/design/quotes.md: forecast.html
 only, below the foot line with a rule above, verified quotes only, no tap for
 another. 82 candidates checked against scans of their sources
 (`docs/quotes/`), 74 found; the owner keeps or drops them on the private
-review page, which also mocks three styles. Open: the picks, the style, then
-the build.
+review page, which also mocks three styles. 2026-12-01: style A, 42 kept, two
+attributed kept by the owner's call, round 2 (12 surf voices and Thoreau)
+added to the page. Open: round 2's picks, then the build (carryover prompt
+below).
 
 ### Carryover prompts
 
@@ -694,6 +696,53 @@ wait for Tests, don't merge." to each.
   Group 2 of docs/handoff.md (items 4 and 3), geometry and ray diagnosis.
   Read the design docs and BRIEFING sections it names first. Report the
   cause and the truth before changing anything."
+- Group 14, after the owner has picked round 2 (Sonnet, medium effort:
+  routine, because the design, the list and the style are settled, and the
+  work is one JSON file, one small block at the foot, one publish copy and
+  tests). The prompt is in the next paragraph, verbatim.
+
+  "Repo ptrrdrck/nado-waves; start from branch claude/dreamy-hawking-lna2n0
+  (docs/design/quotes.md and docs/quotes/ are there, not yet on master).
+  Read docs/design/quotes.md in full, then app_surface.md 'The foot of the
+  page' and 'Refresh and redraw', and infrastructure.md on payload fetches.
+  Task: build the quote at the foot of app/forecast.html (handoff Group 14).
+  1. The list: read the owner's picks with ArtifactData. The artifact URL is
+     https://claude.ai/artifact/4aRABwnfuL8RmKXBjStP4T, collection `picks`;
+     keep only pick == 'keep'. Join them on id with
+     docs/quotes/candidates.json and write app/quotes.json. If the
+     database can't be read, stop and ask; never guess the list.
+  2. The page: below the foot line, a rule, then one quote in style A as
+     the review page's mock draws it:
+     - the words in Archivo italic, 15px, --soft
+     - the author in Barlow Condensed caps
+     - then the work and year in Archivo, 12px, --faint
+     - 'attributed' in place of the work and year for the two attributed
+       quotes, and no year when the year is null
+     - lines keep their breaks, with a hanging indent
+     - picked once a page load, the last 10 avoided via localStorage in
+       try/catch, never re-picked on refresh or redraw, never chosen by
+       the conditions, no tap behaviour
+     - on wide layouts, wherever the foot line sits; ask if unclear
+  3. forecast/publish.py copies app/quotes.json into the bundle. The page
+     fetches it after the first draw, with ?v= and no-store; a failure
+     shows nothing.
+  4. Tests:
+     - every field is present
+     - verified with a scan, except exactly kahanamoku-nothing and
+       clarke-planet-ocean, which carry attributed: true
+     - at most 240 characters and 6 lines
+     - no duplicate ids or texts
+     - rights is 'excerpt' for anything after 1930
+     - the vocabulary test's banned words are absent from the quotes
+     - the foot line's markup is unchanged
+     - publish ships the file
+  5. app_surface.md gets a section pointing to quotes.md. docs.html stays
+     untouched (forecast.html only, the owner's call). Update quotes.md and
+     Group 14.
+  Measure at 320, 390 and 560 px and in the console layout (scrollWidth,
+  the quote block's height, the foot line unmoved); look at one screenshot
+  at the end. The owner checks on an iPhone. Confirm the plan in a few
+  lines before building. PR, wait for Tests, don't merge."
 
 ### Working efficiently
 
