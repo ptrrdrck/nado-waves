@@ -3236,7 +3236,9 @@ class TestTheChartsCard:
         foot = css[css.index(".charts-foot{"):]
         assert "margin-top:11.5px" in foot[:foot.index("}")]
         # The title's words 10 px over the first menu, as over a headline.
-        assert ".charts-card .chart-fold > .chart-body:first-child{margin-top:2.5px}" in css
+        # The title's ink 17.5 px over the first menu's border, as the
+        # Swell card's title over its headline's ink (measured in pixels).
+        assert ".charts-card .chart-fold > .chart-body:first-child{margin-top:5.5px}" in css
 
     def test_plus_and_x_never_focus_a_menu(self):
         """Owner's report, 2026-12-01: focusing a chart's menu after + or x
@@ -3249,6 +3251,11 @@ class TestTheChartsCard:
         remove = remove[:remove.index("// A break picked on the card")]
         assert "[data-chart-remove=" in remove and "{scroll: false}" in remove
         assert "data-chart-mode" not in add and "data-chart-mode" not in remove
+        # Picking a view refocuses the menu only with a fine pointer.
+        change = wire[wire.index('strip.addEventListener("change"'):]
+        change = change[:change.index("\n  });\n")]
+        assert 'matchMedia("(pointer: coarse)")' in change
+        assert "chartRedraw(coarse ? null :" in change
 
     def test_x_while_another_chart_is_left_and_plus_at_the_foot(self):
         body = SOURCE[SOURCE.index("function chartBody("):]

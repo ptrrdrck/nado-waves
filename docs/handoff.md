@@ -684,10 +684,11 @@ tab", its 2026-12-01 paragraph). On Group 10's card:
       its span, following the newest hour; a pan is not kept (judgement
       call the owner can reverse);
     - "+ Add a chart" on its own line, 17.5 px under the last chart;
-    - (second round, same day) the title's words 10 px over the first
-      menu, as over every card's headline; + and x no longer focus a menu
-      (iOS opened its picker and zoomed): focus stays on +, or moves to the
-      next chart's x.
+    - (later rounds, same day) the title's ink 17.5 px over the first
+      menu's border, as the Swell card's over its headline (pixels, not
+      boxes); + and x no longer focus a menu (iOS opened its picker and
+      zoomed): focus stays on +, or moves to the next chart's x; a picked
+      view refocuses its menu only with a fine pointer.
     Measured on the real page with the public payloads at iPhone 13 width;
     tests pin the CSS, the one-chart default and separate windows. Open:
     the owner's look on an iPhone, via the working-copy artifact "Charts
