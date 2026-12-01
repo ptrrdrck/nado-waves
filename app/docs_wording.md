@@ -798,10 +798,10 @@ Each tab's charts are in one card, the last on the tab, folded under its “Char
 
 - **Pick a view** from the menu above each plot. Every view on the tab is in it, grouped Swell, Wind and Tide.
 - **Pick a break** in the row under the menu, for a view drawn at a break: North, Center, South, and for a swell view the buoys. A place the view cannot be drawn at is greyed: the Window has no buoy, the Ensemble is the buoy's alone, and North vs. South and the wind's and tide's views are not drawn at a place. A chart follows the Swell card's tab: every tap on a Swell tab moves every chart to that break, and a break picked on the Charts card holds until the next tap. A view that cannot be drawn there keeps the last break.
-- **Add a chart** with “+ Add a chart” at the card's foot, and take one off with the × beside its menu. The card opens with the Swell, Wind and Tide charts; a new one is the first subject not on the card, else the first view not shown.
-- **Zoom and pan** with 1D / 7D / 1M / All at the card's foot (on Forecast: 1D / 3D / 7D / All), or pinch, drag, or ctrl + scroll. Every chart on the tab shares the window.
+- **Add a chart** with “+ Add a chart” under the last chart, and take one off with the × beside its menu. The card opens with one chart, the swell's; a new one is the first subject not on the card, else the first view not shown.
+- **Zoom and pan** with 1D / 7D / 1M / All under each chart (on Forecast: 1D / 3D / 7D / All), or pinch, drag, or ctrl + scroll. Each chart keeps its own window.
 - **Read a value** by swiping sideways across the plot. The readout above the plot follows your finger and keeps the last hour when you let go. A vertical swipe still scrolls the page.
-- **The tabs keep their own** window, picked hour and charts, and every chart on a tab shares its window and picked hour. Wider than a phone, each chart has a button to open it full screen.
+- **The tabs keep their own** picked hour and charts, and every chart on a tab shares its picked hour. Wider than a phone, each chart has a button to open it full screen.
 - **A gap is a gap**: an hour with no reading is a break in the line at every zoom, never filled from the hour beside it.
 
 ### [charts-live-swell] “LIVE”: the Swell charts

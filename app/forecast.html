@@ -1245,15 +1245,23 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 /* THE CHARTS CARD (owner's design, 2026-11-30, from the mock "Charts card
    options", version 3), on every layout: its title line is the fold's, no
    rule above it; a chart a slot, a hairline between them, each its menu
-   (x beside it, and full screen wider than a phone) and, for a view at a
-   break, the break row under it, a place the view cannot be drawn at
-   greyed; "+ Add a chart" at the foot, left of the one window row. */
+   (x beside it, and full screen wider than a phone), for a view at a
+   break the break row under it, a place the view cannot be drawn at
+   greyed, and its own 1D / 7D / ... row at its bottom right; "+ Add a
+   chart" on its own line under the last chart. Since 2026-12-01 (owner's
+   calls): the title in every card's title type, not the fold rows' grey;
+   the break row drawn as the chart's menu is, one grey outline round the
+   tabs, their words in ink, the picked tab outlined in ink; 17.5 px, the
+   cards' standard space, either side of the rule between two charts. */
 .cond.charts-card > .chart{border-top:0;padding-top:0;margin-top:0}
-.charts-card .subtabs{align-self:stretch}
+.charts-card > .chart > .chart-head{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.1em}
+.charts-card .subtabs{align-self:stretch;background:var(--card);border-color:var(--line-strong)}
+.charts-card .subtabs button{color:var(--ink)}
+.charts-card .subtabs button[aria-selected="true"]{background:transparent;box-shadow:inset 0 0 0 1px var(--ink)}
 .charts-card .subtabs button:disabled{color:var(--line-strong);cursor:default}
-.charts-card .chart-body + .chart-body{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.charts-card .chart-body + .chart-body{border-top:1px solid var(--line);padding-top:17.5px;margin-top:11.5px}
 .chart .under:empty{display:none}
-.charts-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
+.charts-foot{display:flex;align-items:center;gap:8px;min-height:24px;margin-top:11.5px}
 .chart-add{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:4px 2px;
   margin-left:-2px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;color:var(--soft)}
 .chart-add:hover{color:var(--ink)}
@@ -4102,7 +4110,8 @@ const BUOY_TAB = "buoy";
 // itself, and a page that cannot remember a tab must still render.
 const KEEP = {mode: "nado-waves.mode", swell: "nado-waves.swell-tab",
               calc: "nado-waves.calc",
-              charts: "nado-waves.charts", chartOpen: "nado-waves.chart-open",
+              charts: "nado-waves.charts", chartList: "nado-waves.chart-list",
+              chartOpen: "nado-waves.chart-open",
               roseMode: "nado-waves.rose-mode", phaseOpen: "nado-waves.phase-open",
               buoyOpen: "nado-waves.buoy-open", briefOpen: "nado-waves.brief-open"};
 function recall(key) {
@@ -6390,8 +6399,10 @@ const FC_MODES = [
 // chart is a slot {k, view, whose, own}: `whose` is a break or the buoy the
 // reader picked on the card, held (`own`) until the next tap on a Swell tab,
 // which moves every chart to that tab's break. Each tab keeps its own list
-// across a refresh; it opens with Swell, Wind and Tide, each subject's
-// first view.
+// across a refresh; it opens with one chart, the first Swell view (owner's
+// call, 2026-12-01; Swell, Wind and Tide until then). Each chart has its own
+// window (`win`, `chartView`) and its own 1D / 7D / ... row under it; the
+// picked hour stays the tab's, so every readout names the same hour.
 const CHART_SUBJECTS = [["swell", "Swell"], ["wind", "Wind"], ["tide", "Tide"]];
 function chartViews(chain = CHAIN) {
   const wt = WT_MODES[chain];
@@ -6411,7 +6422,7 @@ let CHART_K = 0;
 let LAST_BREAK = null;
 function chartList(chain = CHAIN) {
   if (!CHARTS[chain]) {
-    CHARTS[chain] = CHART_SUBJECTS.map(([s]) => newChart(chain, chartViews(chain).find((v) => v.subj === s).id));
+    CHARTS[chain] = [newChart(chain, chartViews(chain).find((v) => v.subj === "swell").id)];
   }
   return CHARTS[chain];
 }
@@ -6425,7 +6436,7 @@ function newChart(chain, viewId = null) {
     viewId = (subj ? views.find((v) => v.subj === subj)
       : views.find((v) => !on.some((o) => o.id === v.id)) || views[0]).id;
   }
-  return {k: ++CHART_K, view: viewId, whose: null, own: false};
+  return {k: ++CHART_K, view: viewId, whose: null, own: false, win: null};
 }
 const chartKey = (c, chain = CHAIN) => `${chain}-${c.k}`;
 function chartSlot(key) {
@@ -6455,19 +6466,24 @@ function chartModeFor(key) {
   const c = chartSlot(key);
   return c ? c.view : key;
 }
-// Each tab's list, kept across a refresh as the one view a tab was until 2026-11-30.
+// Each tab's list, kept across a refresh as the one view a tab was until
+// 2026-11-30. A chart's window is kept as the span it asked for, following
+// the newest hour: a pan is not kept. The key moved on 2026-12-01 so a list
+// of three kept from before opens as one, once.
 function keepCharts(chain = CHAIN) {
-  remember(`${KEEP.charts}.${chain}`, JSON.stringify(chartList(chain)
-    .map((c) => ({view: c.view, whose: c.whose, own: c.own}))));
+  remember(`${KEEP.chartList}.${chain}`, JSON.stringify(chartList(chain)
+    .map((c) => ({view: c.view, whose: c.whose, own: c.own,
+                  span: c.win ? c.win.to - c.win.from : null}))));
 }
 function recallCharts(chain) {
   let got = null;
-  try { got = JSON.parse(recall(`${KEEP.charts}.${chain}`) || "null"); } catch (e) { got = null; }
+  try { got = JSON.parse(recall(`${KEEP.chartList}.${chain}`) || "null"); } catch (e) { got = null; }
   if (!Array.isArray(got)) return;
   const list = got.filter((c) => c && chartViewOf(c.view, chain)).map((c) => {
     const can = viewPlaces(chartViewOf(c.view, chain)) || [];
     const own = !!c.own && can.includes(c.whose);
-    return {k: ++CHART_K, view: c.view, whose: own ? c.whose : null, own};
+    const win = typeof c.span === "number" && c.span > 0 ? {from: 0, to: c.span, follow: true} : null;
+    return {k: ++CHART_K, view: c.view, whose: own ? c.whose : null, own, win};
   });
   if (list.length) CHARTS[chain] = list;
 }
@@ -6506,25 +6522,26 @@ const CHART_RANGES = [
   {id: "1m", label: "1M", hours: 720},
   {id: "all", label: "All", hours: Infinity},
 ];
-// The window on the x axis, shared by every tab: null for the default (the
-// last day, owner's choice 2026-09-27), else its edges in epoch ms and whether the right edge follows
+// A chart's window on the x axis (`win` on its slot, each chart its own
+// since 2026-12-01): null for the default (the last day, owner's choice
+// 2026-09-27), else its edges in epoch ms and whether the right edge follows
 // the newest hour in. Kept as ASKED FOR, not as drawn: zooming out past the
 // loaded hours asks for the archive, and the view widens when it lands.
-let CHART_VIEW = null;
+const winOf = (key) => { const c = chartSlot(key); return c ? c.win : null; };
+function setWin(key, win) { const c = chartSlot(key); if (c) c.win = win; }
 let ALL_STATE = "idle";  // series_all.json: idle | loading | loaded | failed
 
 // Two chains draw charts: Now's hourly observed series and the Forecast
-// tab's 3-hourly model hours. Only one is on screen at a time, so the window
-// and the picked hour are kept per chain and swapped in when the tab
-// changes, never shared between them: an hour picked on one is not an hour
-// on the other. Each tab's list of charts is its own (`CHARTS`).
+// tab's 3-hourly model hours. Only one is on screen at a time, so the picked
+// hour is kept per chain and swapped in when the tab changes, never shared
+// between them: an hour picked on one is not an hour on the other. Each
+// tab's list of charts, and with it each chart's window, is its own (`CHARTS`).
 let CHAIN = "now";
 const CHAIN_KEPT = {now: null, fc: null};
 function useChain(chain) {
   if (chain === CHAIN) return;
-  CHAIN_KEPT[CHAIN] = {view: CHART_VIEW, at: CHART_AT};
-  const got = CHAIN_KEPT[chain] || {view: null, at: null};
-  CHART_VIEW = got.view;
+  CHAIN_KEPT[CHAIN] = {at: CHART_AT};
+  const got = CHAIN_KEPT[chain] || {at: null};
   CHART_AT = got.at;
   CHAIN = chain;
 }
@@ -6632,21 +6649,22 @@ function nowSteps() {
 // clamped to what is loaded. Now follows its newest hour in; the forecast
 // keeps the reader's present a quarter of the way in, so it opens on what is
 // coming with the last observed hours behind it.
-function chartView(steps) {
+function chartView(steps, key) {
+  const W = winOf(key);
   const last = steps.length - 1;
   const t0 = Date.parse(steps[0].valid_utc);
   const per = stepMs(steps);
   const fc = CHAIN === "fc";
-  const asked = CHART_VIEW ? (CHART_VIEW.to - CHART_VIEW.from) / per
+  const asked = W ? (W.to - W.from) / per
     : (fc ? FC_DEFAULT_H : CHART_DEFAULT_H) * HOUR_MS / per;
   const least = CHART_MIN_H * HOUR_MS / per;
   const span = Math.max(Math.min(least, last), Math.min(asked, last));
-  const follow = !CHART_VIEW || CHART_VIEW.follow;
+  const follow = !W || W.follow;
   // Where the present sits: a quarter of the way in on the forecast, so it
   // opens on what is coming; at the right edge on Now, where every chart
   // ends at it.
   const ahead = fc ? 0.75 : null;
-  const want = !follow ? (CHART_VIEW.to - t0) / per
+  const want = !follow ? (W.to - t0) / per
     : ahead != null ? (Date.now() - t0) / per + span * ahead : last;
   const end = Math.max(span, Math.min(last, want));
   return {v0: end - span, v1: end, t0, last};
@@ -6654,7 +6672,7 @@ function chartView(steps) {
 
 // Ask for a window, in step indices. On Now, past the loaded hours on the
 // left, or wider than all of them, asks for the archive.
-function setChartView(steps, v0, v1) {
+function setChartView(steps, v0, v1, key) {
   const last = steps.length - 1;
   const t0 = Date.parse(steps[0].valid_utc);
   const per = stepMs(steps);
@@ -6666,20 +6684,20 @@ function setChartView(steps, v0, v1) {
   }
   const now = CHAIN !== "fc";
   const from = t0 + v0 * per, to = t0 + v1 * per;
-  // The window is shared by every chart on the tab, so the swell's week
-  // decides whether the archive is wanted, whichever chart was zoomed.
+  // The swell's week decides whether the archive is wanted, whichever
+  // chart was zoomed.
   const week = now ? (steps.kind === "wt" ? nowSteps() : steps) : [];
   if (week.length > 1) {
     const w0 = Date.parse(week[0].valid_utc);
     if (from < w0 - HOUR_MS / 2 || to - from > (week.length - 1) * HOUR_MS + HOUR_MS / 2) wantAll();
   }
-  CHART_VIEW = {from, to, follow: now && v1 >= last - 0.5};
+  setWin(key, {from, to, follow: now && v1 >= last - 0.5});
 }
 
-function setChartRange(hours) {
+function setChartRange(hours, key) {
   if (!isFinite(hours) && CHAIN !== "fc") wantAll();
   const span = isFinite(hours) ? hours : 1e9;
-  CHART_VIEW = {from: 0, to: span * HOUR_MS, follow: true};
+  setWin(key, {from: 0, to: span * HOUR_MS, follow: true});
 }
 
 // Fetched once, the first time the reader asks for more than the week.
@@ -6703,17 +6721,18 @@ function wantAll() {
 }
 
 // Whether the reader has asked for more than is drawn.
-function chartWantsMore(steps) {
-  if (!CHART_VIEW || CHAIN === "fc") return false;
+function chartWantsMore(steps, key) {
+  const W = winOf(key);
+  if (!W || CHAIN === "fc") return false;
   const last = steps.length - 1, t0 = Date.parse(steps[0].valid_utc);
-  const span = (CHART_VIEW.to - CHART_VIEW.from) / HOUR_MS;
-  return span > last + 0.5 || (!CHART_VIEW.follow && CHART_VIEW.from < t0 - HOUR_MS / 2);
+  const span = (W.to - W.from) / HOUR_MS;
+  return span > last + 0.5 || (!W.follow && W.from < t0 - HOUR_MS / 2);
 }
 
 // Why the chart is showing less than was asked for, or nothing.
-function chartNote(steps) {
-  if (steps.kind === "wt") return wtNote(steps);
-  if (!chartWantsMore(steps)) return "";
+function chartNote(steps, key) {
+  if (steps.kind === "wt") return wtNote(steps, key);
+  if (!chartWantsMore(steps, key)) return "";
   if (ALL_STATE === "loading") return "Loading earlier hours…";
   if (ALL_STATE === "failed") return "Earlier hours could not be loaded.";
   if (SERIES_ALL && !SERIES_ALL.available) {
@@ -7506,7 +7525,7 @@ function laneDomain(values, a, z) {
   return [lo, hi];
 }
 
-function chartPlot(id, spec, at, steps = chartSteps(id), view = chartView(steps)) {
+function chartPlot(id, spec, at, steps = chartSteps(id), view = chartView(steps, id)) {
   const {w, h: tall, l, r, t, b} = chartDims(id);
   const h = tall + (spec.lane ? LANE.gap + LANE.h : 0);
   const n = steps.length;
@@ -7705,12 +7724,14 @@ function chartLegend(spec) {
 }
 
 // The time buttons: the gesture-free way to zoom, and the way back. One is
-// pressed while the window is the span it asked for, running to the newest
-// hour; after a pinch or a pan, none is.
-function chartRanges() {
-  const asked = CHART_VIEW ? (CHART_VIEW.to - CHART_VIEW.from) / HOUR_MS
+// pressed while the chart's window is the span it asked for, running to the
+// newest hour; after a pinch or a pan, none is. Each chart has its own row,
+// at its bottom right (owner's call, 2026-12-01).
+function chartRanges(key) {
+  const W = winOf(key);
+  const asked = W ? (W.to - W.from) / HOUR_MS
     : CHAIN === "fc" ? FC_DEFAULT_H : CHART_DEFAULT_H;
-  const follow = !CHART_VIEW || CHART_VIEW.follow;
+  const follow = !W || W.follow;
   return chartRangeList().map((rg) => {
     const on = follow && (isFinite(rg.hours) ? Math.abs(asked - rg.hours) < 0.5 : asked >= 1e8);
     return `<button type="button" data-chart-range="${rg.id}" aria-pressed="${on}">${rg.label}</button>`;
@@ -7718,15 +7739,16 @@ function chartRanges() {
 }
 
 // The parts of a chart that move with the hour and the window, so a gesture
-// redraws them without rebuilding the card. The window's 1D / 7D / ... row
-// is the card's, at its foot, one for every chart on the tab.
+// redraws them without rebuilding the card: with them the chart's own
+// 1D / 7D / ... row, at its bottom right.
 function chartMoving(key, at, steps, view) {
   const spec = chartSpec(paneOf(key), chartModeFor(key), steps);
-  const note = chartNote(steps);
+  const note = chartNote(steps, key);
   return {
     readout: `<div>${chartReadout(spec, at, steps)}</div>`,
     plot: chartPlot(key, spec, at, steps, view),
-    under: note ? `<span class="chart-note">${note}</span>` : "",
+    under: `<div class="ranges" role="group" aria-label="How much time this chart shows">${chartRanges(key)}</div>`
+      + (note ? `<span class="chart-note">${note}</span>` : ""),
   };
 }
 
@@ -7781,7 +7803,7 @@ function chartBody(key) {
         : "The week's hourly chart is not loaded")}</span>`;
     } else {
       const spec = chartSpec(paneOf(key), v.id, steps);
-      const moving = chartMoving(key, chartIndex(steps), steps, chartView(steps));
+      const moving = chartMoving(key, chartIndex(steps), steps, chartView(steps, key));
       // The readout sits ABOVE the plot, so a finger swiping along the lines
       // never covers the values it is reading.
       inner = `<div class="readout" aria-live="polite">${moving.readout}</div>
@@ -7796,15 +7818,11 @@ function chartBody(key) {
   </div>`;
 }
 
-// The card's foot: "+ Add a chart", and the window every chart on the tab
-// shares, while any of them is drawn over time.
+// The card's foot: "+ Add a chart", on its own line under the last chart
+// (owner's call, 2026-12-01).
 function chartsFoot() {
-  const timed = chartList().some((c) => !WT_STATIC[c.view]);
   return `<div class="charts-foot"><button type="button" class="chart-add" data-chart-add>`
-    + `${CHART_PLUS}<span>Add a chart</span></button>`
-    + (timed ? `<div class="ranges" data-charts-ranges role="group" aria-label="How much time the charts show">`
-      + `${chartRanges()}</div>` : "")
-    + `</div>`;
+    + `${CHART_PLUS}<span>Add a chart</span></button></div>`;
 }
 function chartsFoldBody() {
   return chartList().map((c) => chartBody(chartKey(c))).join("") + chartsFoot();
@@ -7830,17 +7848,15 @@ function chartsRefresh() {
   refitCharts();
 }
 
-// Redraw one chart's moving parts for an hour, in place, and the window's
-// row at the card's foot.
+// Redraw one chart's moving parts for an hour, in place, its window's row
+// with them.
 function chartUpdate(body, at) {
   const key = body.getAttribute("data-chart");
   const steps = chartSteps(key);
-  const moving = chartMoving(key, at, steps, chartView(steps));
+  const moving = chartMoving(key, at, steps, chartView(steps, key));
   body.querySelector(".readout").innerHTML = moving.readout;
   body.querySelector(".plot").innerHTML = moving.plot;
   body.querySelector(".under").innerHTML = moving.under;
-  const ranges = document.querySelector("#conditions [data-charts-ranges]");
-  if (ranges) ranges.innerHTML = chartRanges();
 }
 
 // A point's x in the plot's own units, and the hour nearest it. A plot's
@@ -7990,9 +8006,11 @@ function wireCharts() {
     if (range) {
       const id = range.getAttribute("data-chart-range");
       const rg = chartRangeList().find((r) => r.id === id);
+      const key = idOf(range);
       if (!rg) return;
-      setChartRange(rg.hours);
-      chartRedraw(`[data-chart-range="${id}"]`);
+      setChartRange(rg.hours, key);
+      keepCharts();
+      chartRedraw(`[data-chart="${key}"] [data-chart-range="${id}"]`);
       return;
     }
     // + at the card's foot: the new chart scrolled into view, its menu focused.
@@ -8057,7 +8075,7 @@ function wireCharts() {
     try { plot.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
     g.pointers.set(e.pointerId, {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY,
                                  type: e.pointerType});
-    g.view0 = chartView(steps);
+    g.view0 = chartView(steps, idOf(plot));
     if (g.pointers.size === 2) {
       const [p, q] = [...g.pointers.values()];
       g.kind = "pinch";
@@ -8079,7 +8097,7 @@ function wireCharts() {
     const g = GESTURE && GESTURE.plot === plot ? GESTURE : null;
     if (!g) {
       if (e.pointerType === "mouse") {
-        chartUpdate(plot.closest("[data-chart]"), hourAtX(plotX(plot, e.clientX), chartView(steps), steps.length, plotUnits(plot)));
+        chartUpdate(plot.closest("[data-chart]"), hourAtX(plotX(plot, e.clientX), chartView(steps, idOf(plot)), steps.length, plotUnits(plot)));
       }
       return;
     }
@@ -8100,19 +8118,19 @@ function wireCharts() {
       const under = g.view0.v0 + (g.pinch0.c - CHART.l) / plotW * s0;
       const span = s0 * g.pinch0.d / d;
       const v0 = under - (c - CHART.l) / plotW * span;
-      setChartView(steps, v0, v0 + span);
+      setChartView(steps, v0, v0 + span, idOf(plot));
       const now = chartSteps(idOf(plot));
       chartUpdate(g.body, g.at != null && now === steps ? g.at : chartIndex(now));
       return;
     }
     if (g.kind === "pan") {
       const shift = -(plotX(plot, p.x) - plotX(plot, p.x0)) / widthOf(plot) * (g.view0.v1 - g.view0.v0);
-      setChartView(steps, g.view0.v0 + shift, g.view0.v1 + shift);
+      setChartView(steps, g.view0.v0 + shift, g.view0.v1 + shift, idOf(plot));
       chartUpdate(g.body, chartIndex(chartSteps(idOf(plot))));
       return;
     }
     if (g.kind === "scrub" || (!g.kind && p.type !== "mouse")) {
-      g.at = hourAtX(plotX(plot, p.x), chartView(steps), steps.length, plotUnits(plot));
+      g.at = hourAtX(plotX(plot, p.x), chartView(steps, idOf(plot)), steps.length, plotUnits(plot));
       chartUpdate(g.body, g.at);
     }
   });
@@ -8133,10 +8151,11 @@ function wireCharts() {
       if (g.kind === "scrub" && g.at != null) {
         CHART_AT = steps[g.at].valid_utc;
       } else if (!g.kind && steps.length > 1) {
-        const hour = steps[hourAtX(plotX(g.plot, p.x), chartView(steps), steps.length, plotUnits(g.plot))].valid_utc;
+        const hour = steps[hourAtX(plotX(g.plot, p.x), chartView(steps, idOf(g.plot)), steps.length, plotUnits(g.plot))].valid_utc;
         CHART_AT = CHART_AT === hour ? null : hour;
       }
     }
+    if (g.kind === "pinch" || g.kind === "done" || g.kind === "pan") keepCharts();
     show();
   };
   strip.addEventListener("pointerup", end);
@@ -8163,39 +8182,41 @@ function wireCharts() {
     const steps = chartSteps(idOf(plot));
     if (steps.length < 2) return;
     e.preventDefault();
-    const view = chartView(steps);
+    const key = idOf(plot);
+    const view = chartView(steps, key);
     const span = view.v1 - view.v0;
     if (zoom) {
       const frac = (plotX(plot, e.clientX) - CHART.l) / widthOf(plot);
       const under = view.v0 + frac * span;
       const next = span * Math.exp(Math.max(-1, Math.min(1, e.deltaY * 0.01)));
-      setChartView(steps, under - frac * next, under - frac * next + next);
+      setChartView(steps, under - frac * next, under - frac * next + next, key);
     } else {
       const shift = e.deltaX / Math.max(1, plot.getBoundingClientRect().width) * plotUnits(plot) / widthOf(plot) * span;
-      setChartView(steps, view.v0 + shift, view.v1 + shift);
+      setChartView(steps, view.v0 + shift, view.v1 + shift, key);
     }
-    chartUpdate(plot.closest("[data-chart]"), chartIndex(chartSteps(idOf(plot))));
+    chartUpdate(plot.closest("[data-chart]"), chartIndex(chartSteps(key)));
     clearTimeout(WHEEL_SETTLE);
-    WHEEL_SETTLE = setTimeout(show, 300);
+    WHEEL_SETTLE = setTimeout(() => { keepCharts(); show(); }, 300);
   }, {passive: false});
 
   strip.addEventListener("keydown", (e) => {
     const svg = e.target.closest("svg.series");
     if (!svg || svg.closest(".profile") || !chartLive(svg.getAttribute("data-series"))) return;
-    const steps = chartSteps(svg.getAttribute("data-series"));
+    const key = svg.getAttribute("data-series");
+    const steps = chartSteps(key);
     const n = steps.length;
     if (n < 2) return;
-    const view = chartView(steps);
+    const view = chartView(steps, key);
     const span = view.v1 - view.v0;
     const from = chartIndex(steps);
     const selector = `svg.series[data-series="${svg.getAttribute("data-series")}"]`;
     if (e.key === "+" || e.key === "=" || e.key === "-" || e.key === "_") {
       const next = span * (e.key === "-" || e.key === "_" ? 2 : 0.5);
       const frac = Math.max(0, Math.min(1, (from - view.v0) / span));
-      setChartView(steps, from - frac * next, from - frac * next + next);
+      setChartView(steps, from - frac * next, from - frac * next + next, key);
     } else if (e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
       const shift = (e.key === "ArrowLeft" ? -1 : 1) * span / 4;
-      setChartView(steps, view.v0 + shift, view.v1 + shift);
+      setChartView(steps, view.v0 + shift, view.v1 + shift, key);
     } else {
       const to = e.key === "ArrowLeft" ? Math.max(0, from - 1)
         : e.key === "ArrowRight" ? Math.min(n - 1, from + 1)
@@ -8205,9 +8226,10 @@ function wireCharts() {
       if (to == null) return;
       CHART_AT = steps[to].valid_utc;
       // The window follows the picked hour when it steps out of view.
-      if (to < view.v0) setChartView(steps, to, to + span);
-      else if (to > view.v1) setChartView(steps, to - span, to);
+      if (to < view.v0) setChartView(steps, to, to + span, key);
+      else if (to > view.v1) setChartView(steps, to - span, to, key);
     }
+    keepCharts();
     e.preventDefault();
     chartRedraw(selector);
   });
@@ -8319,11 +8341,12 @@ function wtForecastSteps(id) {
 }
 
 // Where the wind and tide charts stop, when the window asks for more.
-function wtNote(steps) {
-  if (CHAIN === "fc" || !CHART_VIEW || steps.length < 2) return "";
+function wtNote(steps, key) {
+  const W = winOf(key);
+  if (CHAIN === "fc" || !W || steps.length < 2) return "";
   const t0 = Date.parse(steps[0].valid_utc);
-  if (CHART_VIEW.to - CHART_VIEW.from <= (steps.length - 1) * HOUR_MS + HOUR_MS / 2
-      && (CHART_VIEW.follow || CHART_VIEW.from >= t0 - HOUR_MS / 2)) return "";
+  if (W.to - W.from <= (steps.length - 1) * HOUR_MS + HOUR_MS / 2
+      && (W.follow || W.from >= t0 - HOUR_MS / 2)) return "";
   return `The ${steps.id} chart reaches back to ${dayOnly(steps[0].valid_utc)}.`;
 }
 

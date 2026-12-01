@@ -2322,9 +2322,9 @@ class TestTheWeekChart:
 
         got = self._run(
             "SERIES = {station: '46232', generated_utc: 'x', steps: week(0, 4000, [2000])};\n"
-            "setChartRange(Infinity);\n"
+            "const K = chartKey(chartList()[0]); setChartRange(Infinity, K);\n"
             "const svg = chartPlot('coronado_north', chartSpec('coronado_north', 'height'),"
-            " chartIndex());\n"
+            " chartIndex(), chartSteps(), chartView(chartSteps(), K));\n"
             "const main = svg.match(/<path class=\"ln main\" d=\"([^\"]+)\"/)[1];\n"
             "console.log((main.match(/M/g) || []).length);\n"
             "const band = svg.match(/class=\"gapband\" x=\"[^\"]+\" y=\"[^\"]+\" width=\"([^\"]+)\"/);\n"
@@ -2363,15 +2363,16 @@ class TestTheWeekChart:
     def test_the_window_opens_on_the_last_day_and_asks_for_the_archive_past_it(self):
         got = self._run(
             "SERIES = {station: '46232', generated_utc: 'g', steps: week(0, 191)};\n"
-            "let v = chartView(SERIES.steps); console.log(v.v1 - v.v0, v.v1);\n"
-            "setChartView(SERIES.steps, 100, 102); v = chartView(SERIES.steps);\n"
+            "const K = chartKey(chartList()[0]);\n"
+            "let v = chartView(SERIES.steps, K); console.log(v.v1 - v.v0, v.v1);\n"
+            "setChartView(SERIES.steps, 100, 102, K); v = chartView(SERIES.steps, K);\n"
             "console.log(v.v1 - v.v0);\n"
             "console.log(FETCHED.length);\n"
-            "setChartView(SERIES.steps, -50, 150);\n"
+            "setChartView(SERIES.steps, -50, 150, K);\n"
             "console.log(FETCHED.filter((u) => u === SERIES_ALL_SOURCE).length, ALL_STATE,"
             " FETCHED.filter((u) => u === BUOYS_ALL_SOURCE).length);\n"
-            "v = chartView(SERIES.steps); console.log(v.v0 >= 0, v.v1 <= 190);\n"
-            "console.log(chartNote(SERIES.steps));"
+            "v = chartView(SERIES.steps, K); console.log(v.v0 >= 0, v.v1 <= 190);\n"
+            "console.log(chartNote(SERIES.steps, K));"
         )
         assert got[0] == "24 190"                 # owner's default, 2026-09-27
         assert got[1] == "12"                     # never narrower than 12 hours
@@ -2383,11 +2384,11 @@ class TestTheWeekChart:
     def test_a_withheld_archive_says_why_the_view_stops(self):
         got = self._run(
             "SERIES = {station: '46232', generated_utc: 'g', steps: week(0, 191)};\n"
-            "setChartRange(Infinity); ALL_STATE = 'loaded';\n"
+            "const K = chartKey(chartList()[0]); setChartRange(Infinity, K); ALL_STATE = 'loaded';\n"
             "SERIES_ALL = {available: false, why: 'the chain changed'};\n"
-            "console.log(chartNote(chartSteps()));\n"
+            "console.log(chartNote(chartSteps(), K));\n"
             "SERIES_ALL = {available: false, why: 'no archive yet'};\n"
-            "console.log(chartNote(chartSteps()));"
+            "console.log(chartNote(chartSteps(), K));"
         )
         assert "being rebuilt with today's chain" in got[0]
         assert got[1] == "No earlier hours are archived yet."
@@ -2472,8 +2473,9 @@ class TestTheWeekChart:
 
         got = self._run(
             "SERIES = {station: '46232', generated_utc: 'g', steps: week(0, 191)};\n"
-            "console.log(chartRanges().match(/data-chart-range=\"(\\w+)\" aria-pressed=\"true\"/g).length,"
-            " /data-chart-range=\"1d\" aria-pressed=\"true\"/.test(chartRanges()));"
+            "const K = chartKey(chartList()[0]);\n"
+            "console.log(chartRanges(K).match(/data-chart-range=\"(\\w+)\" aria-pressed=\"true\"/g).length,"
+            " /data-chart-range=\"1d\" aria-pressed=\"true\"/.test(chartRanges(K)));"
         )
         assert got == ["1 true"]
         menu = self.SECTION[self.SECTION.index("function chartMenu("):]
@@ -2772,12 +2774,13 @@ class TestTheWindAndTideCharts:
 
     def test_both_tabs_carry_both_charts(self):
         """Since 2026-11-30 in the one Charts card, on Now, the forecast's own
-        hour and an earlier run's hour; it opens with Swell, Wind and Tide."""
+        hour and an earlier run's hour; Wind and Tide are a + away from the
+        one Swell chart it opens with (owner's call, 2026-12-01)."""
         assert "cardChart(" not in SOURCE and "seriesChart(" not in SOURCE
         assert SOURCE.count("if (!WIDE()) rows.push(chartsCard());") == 2
         assert 'const charts = chart ? chartsCard() : "";' in SOURCE
-        assert ("CHARTS[chain] = CHART_SUBJECTS.map(([s]) => newChart(chain, "
-                "chartViews(chain).find((v) => v.subj === s).id));") in SOURCE
+        assert ('CHARTS[chain] = [newChart(chain, chartViews(chain).find((v) => v.subj === "swell").id)];'
+                in SOURCE)
         assert 'const CHART_SUBJECTS = [["swell", "Swell"], ["wind", "Wind"], ["tide", "Tide"]];' in SOURCE
 
     def test_the_whole_line_folds_it_out_with_room_above_it(self):
@@ -3103,8 +3106,10 @@ class TestTheChartsCard:
     """Owner's design, 2026-11-30, from the claude.ai mock "Charts card
     options", version 3: every card's charts in one Charts card a tab, last
     on the tab; one menu a chart; a break row under a view drawn at a break;
-    + at the foot, x on each chart while another is left; Swell, Wind and
-    Tide to open; every tap on a Swell tab moves every chart to its break."""
+    + at the foot, x on each chart while another is left; every tap on a
+    Swell tab moves every chart to its break. Since 2026-12-01 (owner's
+    calls): one chart to open, each chart its own window and 1D / 7D / ...
+    row, "+ Add a chart" on its own line under the last chart."""
 
     PRELUDE = ("let SWELL_TAB = null; const STORE = {};\n"
                "globalThis.recall = (k) => (k in STORE ? STORE[k] : null);\n")
@@ -3112,19 +3117,41 @@ class TestTheChartsCard:
     def _run(self, script):
         return TestTheWeekChart()._run(self.PRELUDE + script)
 
-    def test_it_opens_with_swell_wind_and_tide_and_adds_what_is_not_shown(self):
+    def test_it_opens_with_one_chart_and_adds_what_is_not_shown(self):
         got = self._run(
             "for (const c of ['now', 'fc']) {\n"
             "  const list = chartList(c);\n"
             "  const views = () => list.map((x) => x.view).join(',');\n"
             "  console.log(views());\n"
+            "  list.push(newChart(c)); list.push(newChart(c)); console.log(views());\n"
             "  list.splice(1, 1); list.push(newChart(c)); console.log(views());\n"
             "  list.push(newChart(c)); list.push(newChart(c)); console.log(views());\n"
             "}"
         )
-        # The first subject not on the card, else the first view not on it.
-        assert got == ["height,wind,tide", "height,tide,wind", "height,tide,wind,window,origins",
-                       "runs,wind,tide", "runs,tide,wind", "runs,tide,wind,trains,diff"]
+        # The first Swell view to open (owner's call, 2026-12-01); then the
+        # first subject not on the card, else the first view not on it.
+        assert got == ["height", "height,wind,tide", "height,tide,wind",
+                       "height,tide,wind,window,origins",
+                       "runs", "runs,wind,tide", "runs,tide,wind", "runs,tide,wind,trains,diff"]
+
+    def test_each_chart_keeps_its_own_window(self):
+        got = self._run(
+            "SERIES = {station: '46232', generated_utc: 'g', steps: week(0, 191)};\n"
+            "const list = chartList('now'); list.push(newChart('now'));\n"
+            "const [a, b] = list.map((c) => chartKey(c));\n"
+            "setChartRange(168, b);\n"
+            "const span = (k) => { const v = chartView(SERIES.steps, k); return v.v1 - v.v0; };\n"
+            "console.log(span(a), span(b));\n"
+            "const on = (k) => (chartRanges(k).match(/data-chart-range=\"(\\w+)\" aria-pressed=\"true\"/) || [])[1];\n"
+            "console.log(on(a), on(b));\n"
+            "setChartView(SERIES.steps, 100, 130, a);\n"
+            "console.log(span(a), span(b), on(a) || 'none', on(b));"
+        )
+        assert got == ["24 168", "1d 7d", "30 168 none 7d"]
+        moving = SOURCE[SOURCE.index("function chartMoving("):]
+        moving = moving[:moving.index("\n}\n")]
+        assert "${chartRanges(key)}" in moving
+        assert "let CHART_VIEW" not in SOURCE
 
     def test_a_chart_follows_the_swell_tab_until_picked_and_keeps_a_break_it_can_take(self):
         got = self._run(
@@ -3135,7 +3162,7 @@ class TestTheChartsCard:
             "SWELL_TAB = 'buoy';\n"
             "console.log(chartWhose(h), chartWhose(w), chartWhose(s));\n"
             "h.whose = 'coronado_north'; h.own = true; console.log(chartWhose(h));\n"
-            "console.log(chartWhose(chartList('now')[1]), chartWhose(newChart('now', 'diff')));"
+            "console.log(chartWhose(newChart('now', 'wind')), chartWhose(newChart('now', 'diff')));"
         )
         assert got == ["coronado_south coronado_south coronado_south",
                        "buoy coronado_south coronado_south",       # Window has no buoy
@@ -3168,17 +3195,46 @@ class TestTheChartsCard:
 
     def test_each_tab_keeps_its_list_across_a_refresh(self):
         got = self._run(
-            "STORE[`${KEEP.charts}.now`] = JSON.stringify([{view: 'origins', whose: 'buoy', own: true},"
-            " {view: 'nonesuch'}, {view: 'window', whose: 'buoy', own: true}, {view: 'tide'}]);\n"
-            "STORE[`${KEEP.charts}.fc`] = 'not json';\n"
+            "STORE[`${KEEP.chartList}.now`] = JSON.stringify([{view: 'origins', whose: 'buoy', own: true},"
+            " {view: 'nonesuch'}, {view: 'window', whose: 'buoy', own: true, span: 604800000},"
+            " {view: 'tide', span: 'x'}]);\n"
+            "STORE[`${KEEP.chartList}.fc`] = 'not json';\n"
             "recallCharts('now'); recallCharts('fc');\n"
-            "console.log(chartList('now').map((c) => c.view + ':' + c.own + ':' + c.whose).join(','));\n"
+            "console.log(chartList('now').map((c) => c.view + ':' + c.own + ':' + c.whose"
+            " + ':' + (c.win ? c.win.to / 3600000 : null)).join(','));\n"
             "console.log(chartList('fc').map((c) => c.view).join(','));"
         )
         # A view the tab does not know is left off; a break the view cannot
-        # take is not held.
-        assert got == ["origins:true:buoy,window:false:null,tide:false:null", "runs,wind,tide"]
+        # take is not held; a window is kept as its span.
+        assert got == ["origins:true:buoy:null,window:false:null:168,tide:false:null:null", "runs"]
         assert "for (const chain of [\"now\", \"fc\"]) recallCharts(chain);" in SOURCE
+        # The key moved on 2026-12-01, so a list of three kept from before
+        # opens as one, once.
+        assert 'chartList: "nado-waves.chart-list"' in SOURCE
+        keep = SOURCE[SOURCE.index("function keepCharts("):]
+        assert "${KEEP.chartList}.${chain}" in keep[:keep.index("\n}\n")]
+
+    def test_its_title_break_row_and_spacing(self):
+        """Owner's calls, 2026-12-01: the title in every card's title type;
+        the break row drawn as the chart's menu is (one grey outline round
+        the tabs, words in ink, the picked tab outlined in ink); 17.5 px
+        either side of the rule between charts and above "+ Add a chart"."""
+        css = SOURCE[:SOURCE.index("</style>")]
+        title = css[css.index(".cond > .lbl,.chead > .lbl{"):]
+        title = title[:title.index("}")]
+        assert "font-size:14px;font-weight:700;color:var(--ink)" in title and "letter-spacing:.1em" in title
+        assert (".charts-card > .chart > .chart-head{font-size:14px;font-weight:700;color:var(--ink);"
+                "letter-spacing:.1em}") in css
+        assert ".charts-card .subtabs{align-self:stretch;background:var(--card);border-color:var(--line-strong)}" in css
+        assert ".charts-card .subtabs button{color:var(--ink)}" in css
+        assert ('.charts-card .subtabs button[aria-selected="true"]{background:transparent;'
+                "box-shadow:inset 0 0 0 1px var(--ink)}") in css
+        # The fold's 6 px gap plus 11.5 px of margin: 17.5 px, measured.
+        assert ".chart-fold,.chart-body{display:flex;flex-direction:column;gap:6px}" in css
+        assert ("padding-top:17.5px;margin-top:11.5px}" in
+                css[css.index(".charts-card .chart-body + .chart-body{"):])
+        foot = css[css.index(".charts-foot{"):]
+        assert "margin-top:11.5px" in foot[:foot.index("}")]
 
     def test_x_while_another_chart_is_left_and_plus_at_the_foot(self):
         body = SOURCE[SOURCE.index("function chartBody("):]
@@ -3186,8 +3242,8 @@ class TestTheChartsCard:
         assert "const many = chartList().length > 1;" in body
         foot = SOURCE[SOURCE.index("function chartsFoot("):]
         foot = foot[:foot.index("\n}\n")]
-        assert foot.index("data-chart-add") < foot.index("data-charts-ranges")
-        assert "<span>Add a chart</span>" in foot
+        # On its own line: the window's row is each chart's, not the foot's.
+        assert "<span>Add a chart</span>" in foot and "ranges" not in foot
         wire = SOURCE[SOURCE.index("function wireCharts"):]
         assert "if (k < 0 || list.length < 2) return;" in wire
 
@@ -3361,12 +3417,13 @@ class TestTheForecastCharts:
 
     def test_the_two_chains_keep_their_own_window_hour_and_view(self):
         got = self._run(
-            "chartList('fc')[0].view = 'trains'; CHART_AT = at(6); setChartRange(24);\n"
+            "const f = chartList('fc')[0]; f.view = 'trains'; CHART_AT = at(6);"
+            " setChartRange(24, chartKey(f, 'fc'));\n"
             "useChain('now');\n"
-            "console.log(chartList('now')[0].view, CHART_AT, CHART_VIEW);\n"
+            "console.log(chartList('now')[0].view, CHART_AT, chartList('now')[0].win);\n"
             "chartList('now')[0].view = 'window';\n"
             "useChain('fc');\n"
-            "console.log(chartList('fc')[0].view, CHART_AT, (CHART_VIEW.to - CHART_VIEW.from) / 3600000);\n"
+            "console.log(chartList('fc')[0].view, CHART_AT, (f.win.to - f.win.from) / 3600000);\n"
             "useChain('now');\n"
             "console.log(chartList('now')[0].view);"
         )

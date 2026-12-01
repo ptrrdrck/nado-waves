@@ -291,6 +291,24 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    line, the 2D window and its two-day opening went; it shares the tab's
    24 h window. The card's predicted next turn stays, labelled as before.
    `windtide.json` still carries `prediction`; the page no longer reads it.
+   **Since 2026-12-01 (owner's calls) the card is styled and windowed
+   otherwise**, superseding the above where they differ. Its "Charts" title
+   takes every card's title type (14 px bold ink capitals), no longer the
+   fold rows' grey; Origin and Phase keep theirs. The break row is drawn as
+   the chart's menu is: one grey (`--line-strong`) outline round all the
+   tabs on the card colour, their words in ink, the picked tab outlined in
+   ink with no raised chip; a place the view cannot take stays greyed. **It
+   opens with one chart**, the first Swell view (`KEEP.chartList`, a new
+   key, so a three-chart list kept from before opens as one, once). The
+   rule between two charts has 17.5 px, the cards' standard space, on
+   either side, measured box to box. **Each chart has its own window** and
+   its own 1D / 7D / ... row at its bottom right (`win` on the slot;
+   `chartView` and the rest take the chart's key): the 1D a new chart opens
+   on, a pinch, pan, wheel or key, and the archive it asks for are that
+   chart's; the picked hour stays the tab's, so every readout names the
+   same hour. A window is kept across a refresh as its span, following the
+   newest hour; a pan is not kept. "+ Add a chart" is on its own line,
+   17.5 px under the last chart; the card's foot has no window row.
 
 ## Chart descriptions, refresh, the delivery repository, vocabulary
 
