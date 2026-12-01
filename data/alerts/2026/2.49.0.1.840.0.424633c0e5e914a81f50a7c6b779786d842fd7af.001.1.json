@@ -1,0 +1,94 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.424633c0e5e914a81f50a7c6b779786d842fd7af.001.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.424633c0e5e914a81f50a7c6b779786d842fd7af.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.424633c0e5e914a81f50a7c6b779786d842fd7af.001.1",
+        "areaDesc": "San Diego County Coastal Areas; Orange County Coastal",
+        "geocode": {
+            "SAME": [
+                "006073",
+                "006059"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ552"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ552"
+        ],
+        "references": [
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9ab57e3416516fed627b163ea5e608395f19bbb6.001.1",
+                "identifier": "urn:oid:2.49.0.1.840.0.9ab57e3416516fed627b163ea5e608395f19bbb6.001.1",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-11-30T11:52:00-08:00"
+            }
+        ],
+        "sent": "2026-11-30T20:44:00-08:00",
+        "effective": "2026-11-30T20:44:00-08:00",
+        "onset": "2026-12-01T04:00:00-08:00",
+        "expires": "2026-12-01T06:15:00-08:00",
+        "ends": "2026-12-02T22:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Minor",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "High Surf Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "High Surf Advisory issued November 30 at 8:44PM PST until December 2 at 10:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...Large breaking waves of 4 to 8 feet with local sets to\n10 feet. Tidal overflow from large breaking waves combined\nwith elevated sea levels and strong onshore winds.\n\n* WHERE...San Diego County Coastal Areas and Orange County\nCoastal Areas.\n\n* WHEN...From 4 AM Tuesday to 10 PM PST Wednesday.\n\n* IMPACTS...Dangerous swimming and surfing conditions and\nlocalized beach erosion. Minor coastal flooding. Dangerous\nconditions for all beach goers.\n\n* ADDITIONAL DETAILS...Surf will peak Tuesday, decreasing\nslightly for but remaining elevated for most beaches\nWednesday. Strong low pressure and onshore winds will push\nwaves farther up the beach than usual. There is a chance for\nthunderstorms all day Tuesday, which would bring dangerous\nlightning and potentially waterspouts.",
+        "instruction": "Inexperienced swimmers should remain out of the water due to\ndangerous surf conditions.",
+        "response": "Avoid",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "CFWSGX"
+            ],
+            "WMOidentifier": [
+                "WHUS46 KSGX 010444"
+            ],
+            "NWSheadline": [
+                "HIGH SURF ADVISORY REMAINS IN EFFECT FROM 4 AM TUESDAY TO 10 PM PST WEDNESDAY"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.CON.KSGX.SU.Y.0009.261201T1200Z-261203T0600Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-02T22:00:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "SUY"
+            ]
+        }
+    }
+}
