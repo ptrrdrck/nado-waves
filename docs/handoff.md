@@ -662,6 +662,38 @@ owner's 52 kept picks as `app/quotes.json`, the quote under the foot line in
 iPhone, and the console rail with real data (measured only on a fixture's
 page). No carryover prompt needed.
 
+### Group 15: the Charts card's styling and own windows -- built, not merged (branch claude/charts-card-styling-5pnmoq)
+
+Owner's request and calls, 2026-12-01 (app_surface.md "One Charts card a
+tab", its 2026-12-01 paragraph). On Group 10's card:
+
+36. **The Charts card's title, break row, spacing, windows and +**:
+    - the title in every card's title type (14 px bold ink capitals), no
+      longer the fold rows' grey;
+    - the break row drawn as the chart's menu is: one grey
+      (`--line-strong`) outline round all the tabs, their words in ink, the
+      picked tab outlined in ink, no raised chip;
+    - it opens with ONE chart, the first Swell view; the kept list moved to
+      `KEEP.chartList` so a list of three kept from before opens as one, once;
+    - 17.5 px either side of the rule between two charts (measured box to
+      box at phone width);
+    - **each chart its own window** and 1D / 7D / ... row at its bottom
+      right (`win` on the slot; `chartView`, `setChartView`,
+      `setChartRange`, `chartRanges`, `chartNote` take the chart's key);
+      the picked hour stays the tab's. A window is kept across a refresh as
+      its span, following the newest hour; a pan is not kept (judgement
+      call the owner can reverse);
+    - "+ Add a chart" on its own line, 17.5 px under the last chart;
+    - (later rounds, same day) the title's ink 17.5 px over the first
+      menu's border, as the Swell card's over its headline (pixels, not
+      boxes); + and x no longer focus a menu (iOS opened its picker and
+      zoomed): focus stays on +, or moves to the next chart's x; a picked
+      view refocuses its menu only with a fine pointer.
+    Measured on the real page with the public payloads at iPhone 13 width;
+    tests pin the CSS, the one-chart default and separate windows. Open:
+    the owner's look on an iPhone, via the working-copy artifact "Charts
+    Card Working Copy".
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
