@@ -662,7 +662,7 @@ owner's 52 kept picks as `app/quotes.json`, the quote under the foot line in
 iPhone, and the console rail with real data (measured only on a fixture's
 page). No carryover prompt needed.
 
-### Group 15: the Charts card's styling and own windows -- built, not merged (branch claude/charts-card-styling-5pnmoq)
+### Group 15: the Charts card's styling and own windows -- merged to master without a PR (owner, 2026-12-01; branch claude/charts-card-styling-5pnmoq)
 
 Owner's request and calls, 2026-12-01 (app_surface.md "One Charts card a
 tab", its 2026-12-01 paragraph). On Group 10's card:
