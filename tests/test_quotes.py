@@ -99,3 +99,59 @@ def test_publish_ships_the_file(tmp_path):
     publish.copy_quotes(tmp_path, written)
     shipped = json.loads((tmp_path / "quotes.json").read_text(encoding="utf-8"))
     assert shipped == QUOTES and written["quotes.json"] > 0
+
+
+# Owner's calls, 2026-12-01 (docs/design/quotes.md, "Punctuation and the credit").
+CANDIDATES = {q["id"]: q for q in json.loads(
+    (ROOT / "docs" / "quotes" / "candidates.json").read_text(encoding="utf-8"))}
+# Original ends without a mark: left as printed.
+NO_FINAL_MARK = {"cummings-maggie", "seuss-fish"}
+
+
+def test_typographic_marks_only():
+    for q in QUOTES:
+        for f in ("text", "role", "work"):
+            assert "'" not in q[f] and '"' not in q[f], (q["id"], f)
+
+
+def test_text_ends_with_a_mark_except_the_two_printed_without_one():
+    for q in QUOTES:
+        if q["id"] in NO_FINAL_MARK:
+            assert q["text"][-1] not in ".!?…”’", q["id"]
+        else:
+            assert q["text"][-1] in ".!?…”’", (q["id"], q["text"][-10:])
+
+
+def test_text_that_starts_in_lower_case_starts_with_an_ellipsis():
+    for q in QUOTES:
+        if q["text"][0].islower():
+            assert q["text"].startswith("…"), q["id"]
+
+
+def test_every_work_starts_upper_case_or_with_a_quote_mark():
+    for q in QUOTES:
+        assert q["work"][0].isupper() or q["work"][0] == "“", (q["id"], q["work"])
+
+
+def test_every_role_is_present_and_does_not_end_in_punctuation():
+    for q in QUOTES:
+        assert q["role"].strip() and q["role"][-1] not in ".,;:!?…—", q["id"]
+
+
+def test_the_caption_carries_the_role_and_never_the_note():
+    block = SOURCE[SOURCE.index("function loadQuote"):SOURCE.index("// Before the data: the foot")]
+    assert "q.role" in block and '"Attributed"' in block
+    assert "q.note" not in block and ".note" not in block
+
+
+def test_the_quote_has_no_border():
+    css = re.search(r"\.quote\{[^}]*\}", SOURCE).group(0)
+    assert "border" not in css
+    assert "margin:18px 0 0;padding:16px 13px 0" in css
+
+
+def test_the_shipped_file_and_the_candidates_agree():
+    for q in QUOTES:
+        c = CANDIDATES[q["id"]]
+        for f in ("text", "role", "work"):
+            assert q[f] == c[f], (q["id"], f)
