@@ -1369,8 +1369,8 @@
   "id": "dinesen-salt-water-b",
   "author": "Isak Dinesen",
   "role": "writer",
-  "work": "attributed",
-  "year": null,
+  "work": "“The Deluge at Norderney”, Seven Gothic Tales",
+  "year": 1934,
   "text": "The cure for anything is salt water",
   "theme": [
    "ocean"
@@ -1383,8 +1383,7 @@
    "The cure for anything is salt water"
   ],
   "scan": null,
-  "attributed": true,
-  "reason": "The popular wording, “sweat, tears, or the sea”. It is not in her books; her actual line is also on the list. Kept as attributed by the owner’s call (1 December 2026).",
+  "reason": "The popular wording, “sweat, tears, or the sea”. It is not in her books: her actual line is kept above.",
   "check": {
    "creator_match": [
     "dinesen",

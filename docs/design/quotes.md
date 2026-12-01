@@ -35,19 +35,17 @@ says otherwise:
 - **Style A**: Archivo italic for the words, the credit in Barlow Condensed
   caps, then the work and year in Archivo at the faint ink.
 - **42 kept** of 74. The quotes left undecided are out.
-- **Four attributed quotes kept by the owner's call**, an exception to
-  "unverified quotes stay out" that covers these four only:
+- **Three attributed quotes kept by the owner's call**, an exception to
+  "unverified quotes stay out" that covers these three only:
   - Kahanamoku's "Out of the water, I am nothing."
   - Clarke's "How inappropriate to call this planet Earth when it is quite
     clearly Ocean."
-  - The popular Dinesen wording, "The cure for anything is salt water". Her
-    actual line is also kept, verified.
   - JFK's "We are tied to the ocean…". The remarks are real, but the session
     could not read the transcript.
 
   Their credit says "attributed" where the work and year would go, and gives
   no year. The 1990 shown on the review page was a placeholder, not a fact.
-  A test pins this list of four so no other unverified quote can follow them in.
+  A test pins this list of three so no other unverified quote can follow them in.
 - **The owner's note asked for:**
   - a second Thoreau
   - more surf-culture voices: champions (Slater, Florence), shapers,
@@ -183,7 +181,7 @@ ArtifactData tool.
 ## For the build
 
 The final list is every `picks` document with `pick: "keep"` (round 1's 42,
-the four attributed, and whatever the owner keeps of round 2), read from the
+the three attributed, and whatever the owner keeps of round 2), read from the
 review page's database with ArtifactData.
 
 
@@ -197,7 +195,7 @@ review page's database with ArtifactData.
   error.
 - **Tests:**
   - every entry has its fields and `verified: true` with a scan, except the
-    four pinned attributed ids, whose credit reads "attributed"
+    three pinned attributed ids, whose credit reads "attributed"
   - at most 240 characters and 6 lines
   - no duplicate ids or texts
   - `rights` is "excerpt" for anything after 1930

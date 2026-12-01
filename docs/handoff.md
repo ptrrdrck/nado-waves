@@ -659,7 +659,7 @@ Owner's request and calls, 2026-11-30, in docs/design/quotes.md: forecast.html
 only, below the foot line with a rule above, verified quotes only, no tap for
 another. 82 candidates checked against scans of their sources
 (`docs/quotes/`), 74 found; the owner keeps or drops them on the private
-review page, which also mocks three styles. 2026-12-01: style A, 42 kept, four
+review page, which also mocks three styles. 2026-12-01: style A, 42 kept, three
 attributed kept by the owner's call, round 2 (12 surf voices and Thoreau)
 added to the page. Open: round 2's picks, then the build (carryover prompt
 below).
@@ -716,7 +716,7 @@ wait for Tests, don't merge." to each.
      - the words in Archivo italic, 15px, --soft
      - the author in Barlow Condensed caps
      - then the work and year in Archivo, 12px, --faint
-     - 'attributed' in place of the work and year for the four attributed
+     - 'attributed' in place of the work and year for the three attributed
        quotes, and no year when the year is null
      - lines keep their breaks, with a hanging indent
      - picked once a page load, the last 10 avoided via localStorage in
@@ -729,8 +729,8 @@ wait for Tests, don't merge." to each.
   4. Tests:
      - every field is present
      - verified with a scan, except exactly kahanamoku-nothing,
-       clarke-planet-ocean, dinesen-salt-water-b and jfk-tied-to-ocean,
-       which carry attributed: true
+       clarke-planet-ocean and jfk-tied-to-ocean, which carry
+       attributed: true
      - at most 240 characters and 6 lines
      - no duplicate ids or texts
      - rights is 'excerpt' for anything after 1930
