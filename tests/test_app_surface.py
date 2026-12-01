@@ -3235,6 +3235,20 @@ class TestTheChartsCard:
                 css[css.index(".charts-card .chart-body + .chart-body{"):])
         foot = css[css.index(".charts-foot{"):]
         assert "margin-top:11.5px" in foot[:foot.index("}")]
+        # The title's words 10 px over the first menu, as over a headline.
+        assert ".charts-card .chart-fold > .chart-body:first-child{margin-top:2.5px}" in css
+
+    def test_plus_and_x_never_focus_a_menu(self):
+        """Owner's report, 2026-12-01: focusing a chart's menu after + or x
+        opened its picker on iOS and zoomed the page to its 14 px text."""
+        wire = SOURCE[SOURCE.index("function wireCharts"):]
+        add = wire[wire.index('if (e.target.closest("[data-chart-add]"))'):]
+        add = add[:add.index("return;")]
+        assert 'chartRedraw("[data-chart-add]", {scroll: false});' in add
+        remove = wire[wire.index('const remove = e.target.closest("[data-chart-remove]");'):]
+        remove = remove[:remove.index("// A break picked on the card")]
+        assert "[data-chart-remove=" in remove and "{scroll: false}" in remove
+        assert "data-chart-mode" not in add and "data-chart-mode" not in remove
 
     def test_x_while_another_chart_is_left_and_plus_at_the_foot(self):
         body = SOURCE[SOURCE.index("function chartBody("):]

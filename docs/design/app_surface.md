@@ -308,7 +308,13 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    chart's; the picked hour stays the tab's, so every readout names the
    same hour. A window is kept across a refresh as its span, following the
    newest hour; a pan is not kept. "+ Add a chart" is on its own line,
-   17.5 px under the last chart; the card's foot has no window row.
+   17.5 px under the last chart; the card's foot has no window row. The
+   title's words sit 10 px over the first chart's menu, as every card's
+   title sits over its headline (measured, label box to box). **+ and x
+   never focus a menu** (owner's report, same day): focusing the new or
+   next chart's `<select>` opened its picker on iOS and zoomed the page to
+   its 14 px text. After + the focus stays on +; after x it goes to the
+   next chart's x, else to +; neither scrolls the page to it.
 
 ## Chart descriptions, refresh, the delivery repository, vocabulary
 

@@ -1260,6 +1260,10 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 .charts-card .subtabs button[aria-selected="true"]{background:transparent;box-shadow:inset 0 0 0 1px var(--ink)}
 .charts-card .subtabs button:disabled{color:var(--line-strong);cursor:default}
 .charts-card .chart-body + .chart-body{border-top:1px solid var(--line);padding-top:17.5px;margin-top:11.5px}
+/* The title's words 10 px over the first chart's menu, as every card's
+   title is over its headline (owner's call, 2026-12-01): the fold's 6 px
+   gap leaves 7.5 under the 24 px line. Inside the fold, so it slides. */
+.charts-card .chart-fold > .chart-body:first-child{margin-top:2.5px}
 .chart .under:empty{display:none}
 .charts-foot{display:flex;align-items:center;gap:8px;min-height:24px;margin-top:11.5px}
 .chart-add{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:4px 2px;
@@ -7959,10 +7963,10 @@ function setChartMax(id, {redraw = true} = {}) {
 }
 
 // Re-render, then put focus back where it was: the strip is rebuilt whole.
-function chartRedraw(selector) {
+function chartRedraw(selector, {scroll = true} = {}) {
   show();
   const el = selector && $("conditions").querySelector(selector);
-  if (el) el.focus();
+  if (el) el.focus({preventScroll: !scroll});
 }
 
 // The gesture in progress on one chart, or null. While it runs, a refresh or
@@ -8013,12 +8017,14 @@ function wireCharts() {
       chartRedraw(`[data-chart="${key}"] [data-chart-range="${id}"]`);
       return;
     }
-    // + at the card's foot: the new chart scrolled into view, its menu focused.
+    // + at the card's foot: the new chart scrolled into view, the focus left
+    // on + (owner's call, 2026-12-01): focusing the new chart's menu opened
+    // its picker on iOS, and zoomed the page to its 14 px text.
     if (e.target.closest("[data-chart-add]")) {
       const c = newChart(CHAIN);
       chartList().push(c);
       keepCharts();
-      chartRedraw(`[data-chart="${chartKey(c)}"] select[data-chart-mode]`);
+      chartRedraw("[data-chart-add]", {scroll: false});
       const el = $("conditions").querySelector(`[data-chart="${chartKey(c)}"]`);
       if (el) el.scrollIntoView({block: "nearest", behavior: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
       return;
@@ -8032,8 +8038,11 @@ function wireCharts() {
       list.splice(k, 1);
       keepCharts();
       if (CHART_MAX === key) setChartMax(null, {redraw: false});
+      // The focus to the next chart's x, else to +, never to a menu (the
+      // same picker and zoom as above), and the page not scrolled to it.
       const next = list[Math.min(k, list.length - 1)];
-      chartRedraw(`[data-chart="${chartKey(next)}"] select[data-chart-mode]`);
+      chartRedraw(list.length > 1 ? `[data-chart-remove="${chartKey(next)}"]` : "[data-chart-add]",
+                  {scroll: false});
       return;
     }
     // A break picked on the card: this chart's own, until the next tap on a

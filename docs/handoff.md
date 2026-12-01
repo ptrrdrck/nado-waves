@@ -683,7 +683,11 @@ tab", its 2026-12-01 paragraph). On Group 10's card:
       the picked hour stays the tab's. A window is kept across a refresh as
       its span, following the newest hour; a pan is not kept (judgement
       call the owner can reverse);
-    - "+ Add a chart" on its own line, 17.5 px under the last chart.
+    - "+ Add a chart" on its own line, 17.5 px under the last chart;
+    - (second round, same day) the title's words 10 px over the first
+      menu, as over every card's headline; + and x no longer focus a menu
+      (iOS opened its picker and zoomed): focus stays on +, or moves to the
+      next chart's x.
     Measured on the real page with the public payloads at iPhone 13 width;
     tests pin the CSS, the one-chart default and separate windows. Open:
     the owner's look on an iPhone, via the working-copy artifact "Charts
