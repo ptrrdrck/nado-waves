@@ -336,6 +336,98 @@ class TestThePage:
         assert 'slideFolds([$("fc-alerts")], FC_ALERTS_OPEN)' in toggle[:toggle.index("\n}\n")]
         assert "let FC_ALERTS_OPEN = false;" in PAGE
 
+    def test_the_hour_triangle_and_the_lines_triangles_hand_over(self):
+        """Owner's request, 2026-12-02: opening the fold, the hour line's
+        triangle fades out moving down and its width eases to nothing while
+        the lines' triangles fade in moving down from the hour line; closing,
+        a tap on any line's triangle plays it back. The same 240 ms and
+        easing as the fold, the weekday where it sits with no alert, a
+        reversal consistent, reduced motion instant."""
+        swap = PAGE[PAGE.index("function swapAlertTri(open)"):]
+        swap = swap[:swap.index("\n}\n")]
+        # the fold's own timing, never a number of its own
+        assert "duration: FOLD_SLIDE.ms, easing: FOLD_SLIDE.ease" in swap
+        # the hour's triangle leaves entirely: its width and the gap it left
+        assert 'width: "0px"' in swap and 'marginLeft: "-4px"' in swap
+        # a reversal reverses what moves; reduced motion swaps at once
+        assert "run.anims.forEach((a) => a.reverse())" in swap
+        assert "prefers-reduced-motion: reduce" in swap and 'typeof Element.prototype.animate !== "function"' in swap
+        # focus goes to whichever triangle appears
+        assert "to.focus(" in swap
+        # `.alerting` goes when the collapse ends, returns before the expansion
+        end = PAGE[PAGE.index("function endSeekAlert("):PAGE.index("function swapAlertTri(open)")]
+        assert "setSeekAlert(true, run.open)" in end
+        assert 'classList.toggle("alerting", folded && !open)' in PAGE
+        assert 'classList.add("alerting")' in swap
+        # the fold is swapped by the toggle, once, after it slides
+        toggle = PAGE[PAGE.index("function toggleFcAlerts()"):]
+        assert "swapAlertTri(FC_ALERTS_OPEN)" in toggle[:toggle.index("\n}\n")]
+        # a redraw while open never brings the hour's triangle back
+        draw = PAGE[PAGE.index("const alertsHere = forecasting"):]
+        draw = draw[:draw.index("alertFold.innerHTML = alertsHere")]
+        assert "if (!SEEK_ALERT_RUN) setSeekAlert(folded, FC_ALERTS_OPEN);" in draw
+        assert 'classList.toggle("alerting", folded && !open)' in PAGE
+        assert 'hidden = !folded || open' in PAGE
+
+    def test_a_lines_triangle_is_the_fold_s_close_button_in_the_folded_layout_only(self):
+        """The line's triangle is a real button (aria-controls, aria-expanded,
+        a label) while the alerts fold; a tap on it shuts the fold and leaves
+        NWS's headline as it is. The Briefing, the tablet and the console
+        keep the plain mark: `alertRow` takes the mark as an argument."""
+        assert "const alertRow = (a, fromIso, tri = ALERT_TRI) =>" in PAGE
+        button = PAGE[PAGE.index("const fcAlertTri = () =>"):]
+        button = button[:button.index("\n// The hour's triangle")]
+        for part in ('type="button"', 'aria-controls="fc-alerts"', 'aria-expanded="${FC_ALERTS_OPEN}"',
+                     'aria-label="Hide NWS alerts"'):
+            assert part in button
+        assert "const tri = fcAlertsFolded() ? fcAlertTri() : ALERT_TRI;" in PAGE
+        # only #fc-alerts passes a mark; the Briefing's call does not
+        assert PAGE.count("alertRow(a, step.valid_utc, tri)") == 1
+        assert "alertRow(a, step.valid_utc)" not in PAGE
+        # a tap on it is its own click, never the headline's
+        handler = PAGE[PAGE.index("function toggleAlert(e)"):]
+        handler = handler[:handler.index("\n}\n")]
+        assert handler.index('.closest(".alert-fold-tri")') < handler.index('closest("[data-alert]")')
+        # the fold's clip lets the triangles past its top edge while it moves
+        assert "#fc-alerts.fold-moving{overflow:visible;clip-path:inset(-200px -13px 0 -13px)}" in PAGE
+
+    def test_the_briefing_line_hands_its_triangle_to_the_alert_lines(self):
+        """Owner's request, 2026-12-02: LIVE's Briefing does what the Forecast
+        tab's hour line does, but the whole line still opens and shuts the
+        fold. While an alert is in force and the fold is shut, NWS's triangle
+        stands before "Briefing" on a phone and a tablet (never on the wide
+        layouts, always open); it is a mark, not a control. Opening, it fades
+        out moving down and its width eases away, "Briefing" sliding left,
+        while a copy of it fades in moving down onto each alert line (the
+        fold clips anything above its first line's ink); shutting, reversed.
+        The line is fitted once before it moves, never on each frame."""
+        fold = PAGE[PAGE.index("function briefingFold(B)"):]
+        fold = fold[:fold.index("\n// End of the briefing.")]
+        assert "const tri = wide || !parts.alerts.length ? \"\"" in fold
+        assert '<span class="brief-tri" aria-hidden="true"${BRIEF_OPEN ? " hidden" : ""}>${ALERT_TRI}</span>' in fold
+        assert fold.index("${tri}<span data-brief-line>") > 0
+        # the line opens and shuts the fold, wherever it is tapped, as before
+        assert ('if (!WIDE() && e.target.closest("[data-brief-head], [data-brief-cont]")'
+                ' && !e.target.closest("a")) setBriefOpen(!BRIEF_OPEN);') in PAGE
+        opener = PAGE[PAGE.index("function setBriefOpen(open)"):]
+        opener = opener[:opener.index("\n}\n")]
+        assert opener.index("fitBriefTri(open)") < opener.index("slideBrief(body, open)") < opener.index("swapBriefTri(open)")
+        swap = PAGE[PAGE.index("function swapBriefTri(open)"):]
+        swap = swap[:swap.index("\n}\n")]
+        assert "duration: BRIEF_SLIDE.ms, easing: BRIEF_SLIDE.ease" in swap
+        assert 'width: "0px", marginRight: "-6px"' in swap
+        assert "run.anims.forEach((a) => a.reverse())" in swap
+        assert "prefers-reduced-motion: reduce" in swap and 'typeof Element.prototype.animate !== "function"' in swap
+        assert 'fly.className = "brief-tri-fly"' in swap and "document.body.appendChild(fly)" in swap
+        # fitted once, never on a frame of the move; a redraw ends a move
+        fit = PAGE[PAGE.index("function fitBriefLine()"):]
+        assert "if (!el || !BRIEFING || BRIEF_TRI_RUN) return;" in fit[:fit.index("\n}\n")]
+        draw = PAGE[PAGE.index("  endBriefTri();\n  const brief = forecasting"):]
+        assert draw.index("endBriefTri()") < draw.index('$("briefing").innerHTML = brief')
+        # its left edge on the lines' triangles, "Briefing" on their words
+        assert ".chart-head[data-brief-head] .brief-tri{flex:none;display:grid;place-items:center start;width:18px;" in PAGE
+        assert ".brief-tri-fly{position:fixed;" in PAGE
+
     def test_nws_words_are_escaped(self):
         row = PAGE[PAGE.index("const alertRow = "):]
         row = row[:row.index("\n};\n")]
