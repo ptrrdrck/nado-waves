@@ -729,7 +729,7 @@ day):
     change (2027-03-14) may drop another hour. Check its setting (UTC
     wanted); nothing in this repository can.
 
-### Group 17: the tide rate's test red on 1 Dec's front -- built, PR open (branch claude/tiderate-threshold-test-kgwahm)
+### Group 17: the tide rate's test red on 1 Dec's front -- merged (owner, 2026-12-02; PR #273, branch claude/tiderate-threshold-test-kgwahm)
 
 `test_the_archive_still_supports_the_threshold` read 19 / 17,844 (0.106%)
 against the 0.1% bound. Measured (BRIEFING §64, tide_wind_sun.md "The
@@ -739,7 +739,7 @@ test now judges the threshold on readings with no KNZY gust or wind ≥ 30 kt
 in the 12 h before them (5 / 17,453 = 0.029%), with guards on the storm
 hours' share and on their own motion. The card is unchanged.
 
-39. **Apply CO-OPS's corrections to the tide archive** -- open (carryover
+40. **Apply CO-OPS's corrections to the tide archive** -- open (carryover
     prompt below). `collector/tide.py`'s `append` keeps the first value
     served for every timestamp, observations included, and re-reads 24 h
     each run, so a correction CO-OPS makes within a day is fetched and
@@ -803,7 +803,7 @@ wait for Tests, don't merge." to each.
   line all afternoon. Keep `test_every_kept_update_names_its_changes_…`
   passing without changing its expected list. Confirm each item before
   building. PR, wait for Tests, don't merge."
-- Group 17, item 39 (Opus, high effort: careful, not routine -- it turns
+- Group 17, item 40 (Opus, high effort: careful, not routine -- it turns
   an append-only archive into one that revises, which touches the
   single-writer and rebase rules and what "first seen" means; every choice
   is the owner's before it is built): "Repo ptrrdrck/nado-waves; attach
@@ -812,7 +812,7 @@ wait for Tests, don't merge." to each.
   docs/design/infrastructure.md on the collectors' rebase loops and NDBC's
   revisions; collector/tide.py (its docstring, `append`,
   `collect_product`'s 24 h re-read) and collector/archive.py's revisions
-  handling (`data/revisions/`); docs/handoff.md item 39. Task: item 39,
+  handling (`data/revisions/`); docs/handoff.md item 40. Task: item 40,
   measure and propose first. CO-OPS replaced 22 of 9410170's archived
   6-minute samples on 13 Nov 11:36–14:36Z (three by +27 / +52 / +52 cm, a
   sensor fault in a squall); the collector keeps the first value served.
