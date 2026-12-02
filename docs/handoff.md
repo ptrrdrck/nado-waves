@@ -709,7 +709,7 @@ day):
   now counts from the mark a stamp fills (`buoys.slot`; buoys.md, "A stamp
   off :20 / :50").
 
-37. **A wind sea's own update kinds** -- built, PR open (owner's calls,
+37. **A wind sea's own update kinds** -- merged (owner, 2026-12-02, PR #272; owner's calls,
     2026-12-02; branch claude/admiring-cray-pcn57n). A wind sea is a train
     like a swell: the same kinds tagged `sea`, "new SW wind sea", "S wind
     sea now SW"; a swell and a wind sea on one point and period are one
@@ -727,14 +727,43 @@ day):
     dropped and one new. Item 37 gave wind seas 46232's own bands
     (`BANDS_46232_HZ`) and left swells as measured on 1 Nov; giving swells
     the same would change other announced lines, so replay first.
-38. **Re-bracket all three buoys' lags** -- open, owner's go-ahead
-    2026-12-02 (carryover prompt below). Bracketed against the commit log
-    from 31 Oct, collector gaps not separated: 46086's and 46047's
-    on-minute stamps reach the collection at a median H+35 (shipped typical
-    25: 44% and 24% by H+25), 46047 past its 85 worst (30 of 1,393 past
-    115); 46232's at H+15 on 75% (shipped 15) but past its 36 late on 3%
-    (H+45 to H+75), each a LIVE card red unless the collector, not NDBC,
-    was late (buoys.md; now.py `SPECTRA_PUBLISHED_MIN`).
+38. **Re-bracket all three buoys' lags** -- done 2026-12-02 (branch
+    claude/buoys-spectra-lag-bracket-o5dqfa). Measured by the new report
+    module `python -m forecast.spectralag --write` (docs/spectra_lag.md),
+    collector gaps separated from NDBC's lateness. Owner's calls: 46232
+    15 / 55, 46047 and 46086 35 / 115; for the spectra the late figure is
+    the run by which 99% of NDBC-clean stamps have landed (the worst seen
+    had passed the grey point), the typical the median run of the last
+    28 days. **Re-run the module** when a buoy's countdown or red looks
+    wrong, or every couple of months; it says what the rules give.
+39. **cron-job.org's time zone** -- open, not checked. Six dispatches
+    never came on 2026-11-01 08:05–08:55Z, the hour before US clocks went
+    back: consistent with a scheduler on Pacific time. If so, the spring
+    change (2027-03-14) may drop another hour. Check its setting (UTC
+    wanted); nothing in this repository can.
+
+### Group 17: the tide rate's test red on 1 Dec's front -- merged (owner, 2026-12-02; PR #273, branch claude/tiderate-threshold-test-kgwahm)
+
+`test_the_archive_still_supports_the_threshold` read 19 / 17,844 (0.106%)
+against the 0.1% bound. Measured (BRIEFING §64, tide_wind_sun.md "The
+threshold is judged on ordinary days"): 10 readings were 1 Dec's surge, 4
+were 13 Nov's squall over a gauge fault, and 5 were ordinary seiches. The
+test now judges the threshold on readings with no KNZY gust or wind ≥ 30 kt
+in the 12 h before them (5 / 17,453 = 0.029%), with guards on the storm
+hours' share and on their own motion. The card is unchanged.
+
+40. **Apply CO-OPS's corrections to the tide archive** -- open (carryover
+    prompt below). `collector/tide.py`'s `append` keeps the first value
+    served for every timestamp, observations included, and re-reads 24 h
+    each run, so a correction CO-OPS makes within a day is fetched and
+    dropped. NDBC's revisions are applied and logged (`collector.archive`,
+    `data/revisions/`); the tide's are not. Measured 2026-12-02 against
+    CO-OPS's current product: 22 of 18,132 samples differ, all 13 Nov
+    11:36–14:36Z: 11:42 / 11:48 / 11:54 archived 1.705 / 1.961 / 1.950 m,
+    now 1.431 / 1.438 / 1.432 (the primary sensor's one-minute record stops
+    at 11:32Z), and 19 more 1–2 cm low from 12:54. 10,800 samples are
+    NOAA-verified and none differ. CO-OPS answered from a session on
+    2026-12-02 (BRIEFING §8 and the collector's docstring say it is denied).
 
 ### Carryover prompts
 
@@ -764,29 +793,35 @@ wait for Tests, don't merge." to each.
   shows it. First ask me about the proposed CSS architecture. Before each change say which layouts it reaches; prove
   the phone untouched with Group 8's layout dumps. Don't merge or open a PR
   until I say."
-- Group 16, item 38 (Opus, medium effort: careful measurement, not
-  design -- the method exists in both docstrings and the one judgement is
-  separating NDBC's lateness from the collector's; the constants change
-  only on the owner's call): "Repo ptrrdrck/nado-waves; attach
-  ptrrdrck/nado-waves-notes and read BRIEFING §39 only. Read CLAUDE.md's
-  'Working with the owner' and Infrastructure; forecast/now.py from
-  `SPECTRA_PUBLISHED_MIN` to `PUBLISH_LAG_LATE_MIN` (46232's 15 / 36 and
-  its 2026-09-25 bracketing); forecast/buoys.py's module docstring (46047's
-  25 / 85, 46086's 25 / 115) and `slot`; docs/design/buoys.md 'A stamp off
-  :20 / :50'; docs/collection_trigger.md; docs/handoff.md item 38. Task:
-  item 38, report first. Re-bracket all three buoys' spectra lags by the
-  docstrings' own method (the first commit holding each stamp, in
-  collection-run time; fetch master with a bounded --depth, never
-  unshallow), with :10 / :40 stamps counted from the mark they fill. For
-  each buoy give the run-lag table, typical and worst, by week, so a drift
-  shows as a drift. Separate the collector from NDBC before any number
-  counts: a stamp is NDBC-late only if every scheduled collection between
-  its stamp and its first commit ran and committed (the trigger's own
-  cadence, `EXTERNAL_TRIGGER_CRON`); report the rest as collector gaps,
-  with their hours. Then say, per buoy, what typical and late you would
-  ship and what share of cycles each would show as due or red against the
-  current figures. Change no constant, test or doc until I pick. PR, wait
-  for Tests, don't merge."
+- Group 17, item 40 (Opus, high effort: careful, not routine -- it turns
+  an append-only archive into one that revises, which touches the
+  single-writer and rebase rules and what "first seen" means; every choice
+  is the owner's before it is built): "Repo ptrrdrck/nado-waves; attach
+  ptrrdrck/nado-waves-notes and read BRIEFING §64 and §8 only. Read
+  CLAUDE.md's 'Working with the owner', Non-negotiables and Infrastructure;
+  docs/design/infrastructure.md on the collectors' rebase loops and NDBC's
+  revisions; collector/tide.py (its docstring, `append`,
+  `collect_product`'s 24 h re-read) and collector/archive.py's revisions
+  handling (`data/revisions/`); docs/handoff.md item 40. Task: item 40,
+  measure and propose first. CO-OPS replaced 22 of 9410170's archived
+  6-minute samples on 13 Nov 11:36–14:36Z (three by +27 / +52 / +52 cm, a
+  sensor fault in a squall); the collector keeps the first value served.
+  Before proposing: (a) re-compare the whole observed archive with
+  CO-OPS's current water_level (month-sized requests, into the scratchpad,
+  never data/), and the turns and predictions files too; (b) find how soon
+  CO-OPS corrects -- whether a 24 h re-read would have seen 13 Nov's
+  correction (its preliminary values can be re-fetched by date) -- and
+  whether verification ever changes a value already preliminary-corrected;
+  (c) check whether api.tidesandcurrents.noaa.gov still answers from a
+  session, and say so. Then propose, with those numbers: how far back each
+  run re-reads; where a replaced value is logged (a revisions file beside
+  NDBC's, its name and columns); whether the 22 are corrected by the
+  collector on Actions or by a one-off, and how either keeps one writer per
+  file; what `first_seen_utc` then means; and what reads the archive and
+  would see the change (`forecast.tiderate.measure`, `tidesite.anomaly`,
+  the LIVE card's history). Never infer or fill a sample; a value CO-OPS
+  blanks is a gap. Change nothing until I pick. PR, wait for Tests, don't
+  merge."
 - Group 2: "Repo ptrrdrck/nado-waves; attach ptrrdrck/nado-waves-notes.
   Group 2 of docs/handoff.md (items 4 and 3), geometry and ray diagnosis.
   Read the design docs and BRIEFING sections it names first. Report the

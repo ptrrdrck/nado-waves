@@ -29,57 +29,46 @@ last six hours of spectra at 46232 and at 46047, one rose each, for the loop
 under each buoy's reading. 46232's are a picture of the anchor's spectrum at
 the buoy, as its block is; nothing reads them back.
 
-**Its countdown is its own, measured.** 46047's spectra are stamped at :20 and
-:50, not on the hour, and they reach the collection on a different lag from
-46232's. Bracketed 2026-10-06 against the collection log -- master's commit
-history, since the spectra files carry no first_seen_utc -- for every stamp
-from 2026-10-02 20Z, when 46047 joined the hourly collection
-(collect-beach-inputs.yml every ten minutes, :05, :15, ... ), to 10-06 00Z.
-148 stamps (74 at :20, 73 at :50, one stray :40), each between the last
-collection without it and the first with it, in COLLECTION-RUN time (the
-commits land ~1.7 min after each run starts; the run is what fetched):
+**Its countdown is its own, measured** -- and re-measured by
+``python -m forecast.spectralag --write`` (docs/spectra_lag.md), which
+brackets every stamp against the collection log: master's commit history,
+since the spectra files carry no first_seen_utc; the first commit holding all
+five components, in COLLECTION-RUN time; a :10 / :40 stamp counted from the
+mark it fills (`slot`); and a stamp counted as NDBC's only if every scheduled
+collection between it and its first commit ran and committed. The rules
+(owner's call, 2026-12-02, handoff item 38): the typical is the MEDIAN run
+over the last 28 days, the late figure the run by which 99% of NDBC-clean
+stamps have landed over the whole record. "The worst seen", the rule before,
+had reached H+305 (46047, an outage on 11-17) and H+345 (46086, the release
+after an eleven-day dark spell): past the point where the card greys
+(`STALE_HOURS` on the reading shown, slot + 150 min), so never red.
 
-    in the run at   share of stamps   cumulative
-        H+15              0%              0%      (absent there every time)
-        H+25             56%             56%
-        H+35             24%             80%
-        H+45             15%             95%
-        H+55              3%             98%
-        H+85              1%            100%      (10-05 08:20 and 08:50,
-                                                   which arrived together)
+Bracketed 2026-12-02 (NDBC-clean stamps; share landed by each run):
 
-So it is never fetchable within 15 minutes of its stamp, usually by 25, and
-the worst seen is 85 -- the countdown runs to the first and the card turns red
-only past the second, as `now.PUBLISH_LAG_MIN` / `PUBLISH_LAG_LATE_MIN` do for
-46232 (CLAUDE.md, Infrastructure: the lag is a distribution, two numbers).
-Both stamps behave alike (median 26.7 and 30.9 min by commit time). n = 148
-over three and a half days; revisit as the archive fills. Before 10-02 the
-lag was the collector's, not NDBC's: 46047 was fetched by collect.yml and
-first seen a median ~100 min after its stamp.
+    46047, from 10-02 20Z (n = 2,715)       46086, from 10-08 03:20Z (n = 790)
+      run    whole record   last 4 wk         run    whole record   last 4 wk
+      H+25       32.4%         20.0%          H+25       62.5%         28.3%
+      H+35       70.1%         60.8%          H+35       80.3%         53.0%
+      H+45       87.4%         80.4%          H+45       91.4%         81.8%
+      H+85       98.2%         97.3%          H+85       98.2%        100%
+      H+115      99.1%         98.3%          H+115      99.0%        100%
 
-**46086's, bracketed 2026-10-12 the same way**, from 2026-10-08 03:20Z, when
-its wave sensor came back after twelve days dark (2026-09-25 19:20Z, BRIEFING
-§38a), to 10-12 02:20Z. It has been in the hourly collection since 10-02, so
-every stamp it sent was fetched every ten minutes. 188 stamps (94 at :20, 88
-at :50, four :40, two :10):
+**46047 drifted**: 40-56% a week by H+25 through October, 14-23% a week
+since 2 Nov (by day: 56% on 1 Nov from 09Z, 10% on 2 Nov -- with its own
+eleven-hour dark spell, not the US clock change the day before); the median
+run has been H+35 every week since 12 Oct. **46086** shows the same step on
+a third of the stamps (dark for most of November). Hence **35 typical, 115
+late for both**: at 25 / 85, 46047's countdown ran out on 68% of cycles and
+its card was red on 1.7%; at 35 / 115, 30% and 0.8%. Before 10-02 46047's
+lag was the collector's, not NDBC's: it was fetched by collect.yml and first
+seen a median ~100 min after its stamp.
 
-    in the run at   share of stamps   cumulative
-        H+15             13%             13%
-        H+25             58%             71%
-        H+35             18%             88%
-        H+45              7%             95%
-        H+55              2%             97%
-        H+75              2%             98%
-        H+85              1%             99%
-       H+105              1%             99%      (10-08 09:50)
-       H+115              1%            100%      (10-10 07:50)
-
-Typical 25, worst seen 115. Both stamps alike (median 27.0 and 27.1 min by
-commit time). The three past H+85 are NDBC's, not the collector's: every
-collection in those hours committed, and 46047's same stamps were as late
-(10-10 07:50 at H+125 there) -- which is past 46047's own shipped 85, left
-for the owner, as §39 left 46232's 36. n = 188 over four days; revisit as
-the archive fills.
+**46086's 115 stands on a knife edge**, and is the owner's pick, not the
+rule's output alone: the eight stamps NDBC released together on 10-31,
+after its eleven-day dark spell (H+175 to H+345, the card grey for days),
+are 1.0% of its record, so the 99% run reads 115 or 175 by a stamp or two.
+Its last-28-day median read 45 on the first generated run (184 stamps,
+sensor dark for most of November). Re-run before trusting either.
 """
 
 from __future__ import annotations
@@ -131,10 +120,11 @@ def slot(taken: datetime, marks: tuple[int, ...]) -> datetime:
     return later if taken.minute not in marks and later.minute in marks else taken
 
 
-#: Minutes from a stamp until the collection that typically has it, and the
-#: worst seen -- bracketed in the module docstring, each buoy on its own.
-PUBLISH_LAG_MIN = {"46047": 25, "46086": 25}
-PUBLISH_LAG_LATE_MIN = {"46047": 85, "46086": 115}
+#: Minutes from a stamp until the collection that typically has it (median
+#: run, last 28 days), and until 99% have landed -- bracketed in the module
+#: docstring, each buoy on its own; re-measure with `forecast.spectralag`.
+PUBLISH_LAG_MIN = {"46047": 35, "46086": 35}
+PUBLISH_LAG_LATE_MIN = {"46047": 115, "46086": 115}
 
 #: What each context buoy's windows are, said in the standing-on line.
 #: `forecast.siting`'s verdicts, pinned to it by a test: 46086 is inside

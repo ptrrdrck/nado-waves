@@ -252,6 +252,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         best track and official forecast             [built]
       upstreamlag.py    46047 → 46232 → the breaks: deep-water lag, checked
                         against the archive; reports (BRIEFING §43)  [built]
+      spectralag.py     how late each buoy's spectra reach the collection,
+                        from the commit log and Actions runs; the measurement
+                        behind now / buoys' lag constants; re-run it, it
+                        reports, never edits (docs/spectra_lag.md)   [built]
       origin.py         the LIVE tab's Origin: each train's dispersion
                         ridge in 46232's spectrum, bearing at 46047
                         [built]

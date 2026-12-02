@@ -50,8 +50,17 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   on the late one. Swell 15/36, tide 5/10 (re-bracketed 2026-10-23 on ~6,800 samples: 8 sat inside the tail, 34 were still absent past it; an outage at CO-OPS is red and rightly, owner's call 2026-10-27, after ten samples of 26 Oct landed 100–154 min late in one batch), wind 3/4. n = 6 for the swell, which
   is thin; revisit as the archive fills (re-bracketed 2026-10-06 on 260: 15
   holds, and 36 rounds to the H+45 run, red on 4 of 260 that came later —
-  BRIEFING §39, not changed). 46047 on the Buoys tab: 25/85, its own, in
-  `forecast/buoys.py`, through `now.deadline`'s same arithmetic. The first version added
+  BRIEFING §39, not changed). **Spectra re-bracketed 2026-12-02 by
+  `python -m forecast.spectralag --write`** (docs/spectra_lag.md; handoff
+  item 38), the re-runnable form of the method, collector gaps separated
+  from NDBC's lateness: swell **15/55**, 46047 and 46086 on the Buoys tab
+  **35/115**, their own, in `forecast/buoys.py`, through `now.deadline`'s
+  same arithmetic. For the spectra the late figure is now the run by which
+  99% of NDBC-clean stamps have landed, and the typical the median run of
+  the last 28 days (owner's call, same day): the worst seen had reached
+  155 / 305 / 345 min, past where the card greys, so it could never turn
+  red. 46047's lag stepped later on 2 Nov (by H+25: 40–56% a week before,
+  14–23% after). The first version added
   `source interval + 2 × collection interval` to the reading on screen instead,
   which charged a tide sample due in ninety seconds a full six minutes and then
   twenty more as slack — **over twenty minutes of countdown for a source that
