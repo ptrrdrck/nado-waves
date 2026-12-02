@@ -4313,7 +4313,7 @@ function trainList(trains, {limit = 4, drawn = () => false, rose = null, aged = 
       <span class="dr">${forms.map((f, k) => `<span${k ? " hidden" : ""}>${f}</span>`).join("")}</span>
       ${tag === "chop" ? '<span class="tag">local chop</span>'
         : tag === "ws" ? `<span class="tag${t.wind_sea_let_go ? " let-go" : ""}">wind sea${t.wind_sea_let_go
-          ? '<span class="vh"> (no longer driven)</span>' : ""}</span>` : ""}
+          ? '<span class="vh"> (no longer driven by the offshore wind)</span>' : ""}</span>` : ""}
     </div>`;
   };
   const line = (at) => {
