@@ -845,9 +845,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   on the page (grey is stale on LIVE; a dotted underline says "tap for a
   definition"). On the swell lines (`windSea`, from the Briefing's
   `wind_sea_let_go`) and the train rows' tag alike; the break drawing's
-  label and a screen reader say "no longer driven", and so does the
-  Briefing's record (`docs/briefing_wording.md` WS2), from a visually
-  hidden span. LIVE only: the Forecast tab has no let go. What it means:
+  label and a screen reader say "no longer driven by the offshore wind"
+  (owner's call, 2026-12-02: it sits beside KNZY's local chop from the same
+  direction, and the words name whose wind), and so does the Briefing's
+  record (`docs/briefing_wording.md` WS2), from a visually hidden span. LIVE only: the Forecast tab has no let go. What it means:
   `docs/design/chain.md`, "Wind sea is the wind's call".
 
 ## The Offshore box (LIVE, phone)

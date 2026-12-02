@@ -180,12 +180,12 @@ Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
 ```
 
-### WS2: a wind sea the wind has let go of: 46086's wind drove it lately, not now, traced back as the same swell (forecast.windsea, owner's call 2026-11-30); italic on the page, and "(no longer driven)" for a screen reader and this record
+### WS2: a wind sea the wind has let go of: 46086's wind drove it lately, not now, traced back as the same swell (forecast.windsea, owner's call 2026-11-30); italic on the page, and "(no longer driven by the offshore wind)" for a screen reader and this record
 
 ```text
 [Briefing updated · 7:16 AM]
 
-3–4 ft (0.9–1.2 m). SSW at 14.3 s, holding. WSW wind sea (no longer driven) at 4.3 s, peaking.
+3–4 ft (0.9–1.2 m). SSW at 14.3 s, holding. WSW wind sea (no longer driven by the offshore wind) at 4.3 s, peaking.
 
 AM low 0.7 ft (0.21 m) at 3:15 AM
 AM high 5.3 ft (1.62 m) at 9:32 AM

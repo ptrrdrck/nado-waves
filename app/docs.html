@@ -3159,14 +3159,18 @@ function windowDrawing(c, aged = "") {
       const [px, py] = [Math.cos(th) * half, Math.sin(th) * half];
       const head = `${xy(at(a, tip))} ${xy([bx + px, by + py])} ${xy([bx - px, by - py])}`;
       const text = `${heightText(t.hs_m)} at ${t.period_s.toFixed(1)} s, ${pointsText(t)}`
-        + (t.wind_sea ? (t.wind_sea_let_go ? ", wind sea, no longer driven" : ", wind sea") : "");
+        + (t.wind_sea ? (t.wind_sea_let_go ? ", wind sea, no longer driven by the offshore wind" : ", wind sea") : "");
       const said = text;
       const [ex, ey] = at(a, tip);
       trains.push({key, x0: +x0.toFixed(1), y0: +y0.toFixed(1), x1: +ex.toFixed(1), y1: +ey.toFixed(1)});
       labels.push(`<text class="deg" data-show="${key}" hidden x="${at(a, r + 12)[0].toFixed(1)}"`
         + ` y="${at(a, r + 12)[1].toFixed(1)}" text-anchor="${Math.sin(th) > 0.25 ? "start"
           : Math.sin(th) < -0.25 ? "end" : "middle"}">${Math.round(deg)}°</text>`);
-      captions.push(caption(text, key));
+      // Let go, the caption breaks before "wind sea": split at its first
+      // comma, two headings' line ran 319 of the drawing's 320 in Archivo
+      // and past it in the fallback font once the words named the offshore
+      // wind (2026-12-02).
+      captions.push(caption(t.wind_sea_let_go ? text.replace(", wind sea,", ",\nwind sea,") : text, key));
       return `<g class="swell${lead ? " lead" : ""}" data-pick="${key}" tabindex="0" role="button"`
         + ` aria-label="${svgText(said)}">`
         + `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`
