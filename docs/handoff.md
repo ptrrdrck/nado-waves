@@ -694,7 +694,7 @@ tab", its 2026-12-01 paragraph). On Group 10's card:
     the owner's look on an iPhone, via the working-copy artifact "Charts
     Card Working Copy".
 
-### Group 16: master's Tests red on 2026-12-01's data -- fixed (branch claude/nado-waves-master-tests-red-1wpkpq)
+### Group 16: master's Tests red on 2026-12-01's data -- merged (owner, 2026-12-02; branch claude/nado-waves-master-tests-red-1wpkpq)
 
 Two tests went red on the afternoon's data commits. Neither the data nor the
 test was wrong; the code had fallen behind the sources (owner's calls, same
@@ -714,12 +714,14 @@ day):
     lines, so a wind sea new, dropped, shifted or re-statused is never named:
     17 updates from 17 Nov to 1 Dec carried one under other kinds, unnamed.
     `swell.driven` covers only the same point and period.
-38. **The context buoys' lags look stale** -- seen, not asked. Bracketed
-    against the commit log from 31 Oct, both buoys' on-minute stamps reach
-    the collection at a median H+35 (shipped typical 25: 44% of 46086's and
-    24% of 46047's by H+25), and 46047 past its 85 worst (30 of 1,393 past
-    115, collector gaps not separated). The owner's call whether to
-    re-bracket (buoys.md).
+38. **Re-bracket all three buoys' lags** -- open, owner's go-ahead
+    2026-12-02 (carryover prompt below). Bracketed against the commit log
+    from 31 Oct, collector gaps not separated: 46086's and 46047's
+    on-minute stamps reach the collection at a median H+35 (shipped typical
+    25: 44% and 24% by H+25), 46047 past its 85 worst (30 of 1,393 past
+    115); 46232's at H+15 on 75% (shipped 15) but past its 36 late on 3%
+    (H+45 to H+75), each a LIVE card red unless the collector, not NDBC,
+    was late (buoys.md; now.py `SPECTRA_PUBLISHED_MIN`).
 
 ### Carryover prompts
 
@@ -749,6 +751,29 @@ wait for Tests, don't merge." to each.
   shows it. First ask me about the proposed CSS architecture. Before each change say which layouts it reaches; prove
   the phone untouched with Group 8's layout dumps. Don't merge or open a PR
   until I say."
+- Group 16, item 38 (Opus, medium effort: careful measurement, not
+  design -- the method exists in both docstrings and the one judgement is
+  separating NDBC's lateness from the collector's; the constants change
+  only on the owner's call): "Repo ptrrdrck/nado-waves; attach
+  ptrrdrck/nado-waves-notes and read BRIEFING §39 only. Read CLAUDE.md's
+  'Working with the owner' and Infrastructure; forecast/now.py from
+  `SPECTRA_PUBLISHED_MIN` to `PUBLISH_LAG_LATE_MIN` (46232's 15 / 36 and
+  its 2026-09-25 bracketing); forecast/buoys.py's module docstring (46047's
+  25 / 85, 46086's 25 / 115) and `slot`; docs/design/buoys.md 'A stamp off
+  :20 / :50'; docs/collection_trigger.md; docs/handoff.md item 38. Task:
+  item 38, report first. Re-bracket all three buoys' spectra lags by the
+  docstrings' own method (the first commit holding each stamp, in
+  collection-run time; fetch master with a bounded --depth, never
+  unshallow), with :10 / :40 stamps counted from the mark they fill. For
+  each buoy give the run-lag table, typical and worst, by week, so a drift
+  shows as a drift. Separate the collector from NDBC before any number
+  counts: a stamp is NDBC-late only if every scheduled collection between
+  its stamp and its first commit ran and committed (the trigger's own
+  cadence, `EXTERNAL_TRIGGER_CRON`); report the rest as collector gaps,
+  with their hours. Then say, per buoy, what typical and late you would
+  ship and what share of cycles each would show as due or red against the
+  current figures. Change no constant, test or doc until I pick. PR, wait
+  for Tests, don't merge."
 - Group 16, item 37 (Opus, high effort: open design -- the wording, the
   pairing and which kinds are announced are owner's calls, each to be
   measured on the record before it is proposed): "Repo ptrrdrck/nado-waves;
