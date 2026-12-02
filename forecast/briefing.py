@@ -271,14 +271,15 @@ def announced(got: list[dict]) -> bool:
 #: status that held (`water.lift`), an offshore line's due time (`offshore.changed.due`),
 #: the day's turn times (`tide.turns`), the same trains in a new order
 #: (`swell.order`), an alert still to start that has started
-#: (`alert.started`), a wind sea the wind let go of or took up again under
-#: the same words (`swell.driven`), the same trains in the page's new words
+#: (`alert.started`), a wind sea the wind let go of or took up again
+#: (`swell.driven`, also when it moved: the shift is said, the italic on its
+#: own line shows the rest), the same trains in the page's new words
 #: (`swell.wording`: a let-go wind sea's " (no longer driven)" became
 #: " (no longer driven by the offshore wind)" on 2026-12-02), and a section
 #: whose words changed in a way none of these names (`<section>.other`).
 SHOWN = ("alert.new", "alert.extended", "alert.shortened", "alert.ended", "water.status",
          "swell.dark", "swell.back", "surf.up", "surf.down", "swell.new", "swell.dropped",
-         "swell.shifted", "swell.status", "offshore.new", "offshore.passed", "offshore.changed.band",
+         "swell.shifted", "swell.status", "swell.sea", "offshore.new", "offshore.passed", "offshore.changed.band",
          "offshore.changed.trend", "tide.day", "tide.heights")
 
 #: The compass points the page names a heading by, in order round the circle.
@@ -289,6 +290,14 @@ POINTS = ("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "W
 #: Measured on the record to 1 Nov: of 100 unmatched old/new pairs, 25 kept
 #: the period and moved one point, all a heading across a sector edge.
 SHIFT_STEPS, SHIFT_HZ = 1, 0.0051
+#: 46232's frequency bands (Hz), as its archive's header lists them
+#: (data/spectra/46232/): 0.005 Hz apart below 0.1 Hz, 0.01 Hz above. A wind
+#: sea moves one of THESE (`_moved_one`): `SHIFT_HZ` is one band only below 0.1 Hz,
+#: so under 10 s it admits no move but the same period, and no wind sea could
+#: be "SW wind sea now WSW" unless its period held (item 37, 2026-12-02: 8
+#: updates on the record read as one dropped and one new).
+BANDS_46232_HZ = (tuple(round(0.025 + 0.005 * k, 3) for k in range(15)) + (0.101,)
+                  + tuple(round(0.11 + 0.01 * k, 2) for k in range(48)))
 
 _RANGE = re.compile(r"(\d+)–(\d+) ft")
 _TRAIN = re.compile(r"^(?:([NESW]{1,3}) )?[Aa]t ([\d.]+) s(?:, (\w+))?\.$")
@@ -297,8 +306,9 @@ _OFF = re.compile(r"^([NESW]{1,3}) ([\d–]+) s, (?:(\w+) )?offshore; (due at .*
 #: visually hidden " (no longer driven by the offshore wind)",
 #: docs/briefing_wording.md WS2 -- " (no longer driven)" until 2026-12-02,
 #: and the record is never rewritten, so both are read).
-#: `_TRAIN` does not read these: a wind sea's own new / dropped / shifted
-#: kinds are not decided yet (docs/handoff.md).
+#: Read with `_TRAIN`'s lines into one list of trains (`_trains`), each
+#: wind sea tagged with its `sea`, "driven" or "let go" (item 37, owner's
+#: calls, 2026-12-02).
 _WIND_SEA = re.compile(r"^([NESW]{1,3}) wind sea( \(no longer driven(?: by the offshore wind)?\))? "
                        r"at ([\d.]+) s(?:, (\w+))?\.$")
 
@@ -398,11 +408,10 @@ def _swell_changes(old: list[str], new: list[str]) -> list[dict]:
     if (lo, hi) != (lo2, hi2):
         kind = "surf.up" if lo2 >= lo and hi2 >= hi else "surf.down" if lo2 <= lo and hi2 <= hi else "surf.range"
         out.append({"kind": kind, "from": [lo, hi], "to": [lo2, hi2]})
-    trains = [[m.groups() for m in map(_TRAIN.match, lines[1:]) if m] for lines in (old, new)]
+    trains = [_trains(lines[1:]) for lines in (old, new)]
     out += _train_changes(*trains)
     out += _offshore_changes([m.groups() for m in map(_OFF.match, old[1:]) if m],
                              [m.groups() for m in map(_OFF.match, new[1:]) if m])
-    out += _driven_changes(old[1:], new[1:])
     if not out and trains[0] != trains[1] and sorted(trains[0]) == sorted(trains[1]):
         out.append({"kind": "swell.order"})     # the same trains, the biggest first in a new order
     if not out and _said(old[1:]) == _said(new[1:]):
@@ -410,19 +419,26 @@ def _swell_changes(old: list[str], new: list[str]) -> list[dict]:
     return out
 
 
-def _said(lines: list[str]) -> list[tuple]:
-    """What a swell block's train lines say, its words aside: each train
-    and wind sea's point, period, status and whether it is let go."""
+def _train(line: str) -> tuple | None:
+    """A train line as (point, period, status, sea): `sea` "" for a swell,
+    "driven" or "let go" for a wind sea; None for any other line."""
 
-    out = []
-    for s in lines:
-        if m := _TRAIN.match(s):
-            out.append((m[1], m[2], m[3], None))
-        elif m := _WIND_SEA.match(s):
-            out.append((m[1], m[3], m[4], "let go" if m[2] else "driven"))
-        else:
-            out.append(s)
-    return out
+    if m := _TRAIN.match(line):
+        return (m[1], m[2], m[3], "")
+    if m := _WIND_SEA.match(line):
+        return (m[1], m[3], m[4], "let go" if m[2] else "driven")
+    return None
+
+
+def _trains(lines: list[str]) -> list[tuple]:
+    return [t for t in map(_train, lines) if t]
+
+
+def _said(lines: list[str]) -> list:
+    """What a swell block's lines say, its words aside: each train as
+    `_train` reads it, any other line as it stands."""
+
+    return [_train(s) or s for s in lines]
 
 
 def _steps(p: str | None, q: str | None) -> int:
@@ -432,66 +448,91 @@ def _steps(p: str | None, q: str | None) -> int:
     return min(d, len(POINTS) - d)
 
 
-def _train_changes(old: list[tuple], new: list[tuple]) -> list[dict]:
-    """Old and new train lines paired: on the same point (the nearest
-    period), then across one point and one bin (`SHIFT_STEPS`, `SHIFT_HZ`);
-    nothing follows a train between spectra, so anything further apart is
-    one dropped and one new."""
+def _band(period: str) -> int:
+    """The 46232 band a period the page printed stands for."""
 
-    left, pairs, fresh = list(old), [], []
-    for n in new:
-        same = [o for o in left if o[0] == n[0]]
+    f = 1 / float(period)
+    return min(range(len(BANDS_46232_HZ)), key=lambda i: abs(BANDS_46232_HZ[i] - f))
+
+
+def _moved_one(o: tuple, n: tuple) -> bool:
+    """One point and one band apart: a swell's band by `SHIFT_HZ`, as
+    measured on the record to 1 Nov; a wind sea's by 46232's own bands."""
+
+    if _steps(o[0], n[0]) > SHIFT_STEPS:
+        return False
+    if o[3] or n[3]:
+        return abs(_band(o[1]) - _band(n[1])) <= 1
+    return abs(1 / float(o[1]) - 1 / float(n[1])) <= SHIFT_HZ
+
+
+def _train_changes(old: list[tuple], new: list[tuple]) -> list[dict]:
+    """Old and new train lines paired: a swell with a swell and a wind sea
+    with a wind sea on the same point (the nearest period), then across one
+    point and one band (`_moved_one`); then a swell and a wind sea on the same
+    point and the same period, one train whose tag came or went
+    (`swell.sea`). Nothing follows a train between spectra, so anything
+    further apart is one dropped and one new (item 37, owner's calls,
+    2026-12-02)."""
+
+    left, pairs, fresh = list(old), [], list(new)
+    like = lambda o, n: bool(o[3]) == bool(n[3])     # noqa: E731
+    for n in list(fresh):
+        same = [o for o in left if o[0] == n[0] and like(o, n)]
         if same:
             o = min(same, key=lambda o: abs(float(o[1]) - float(n[1])))
             left.remove(o)
+            fresh.remove(n)
             pairs.append((o, n))
-        else:
-            fresh.append(n)
     for n in list(fresh):
-        near = [o for o in left if _steps(o[0], n[0]) <= SHIFT_STEPS
-                and abs(1 / float(o[1]) - 1 / float(n[1])) <= SHIFT_HZ]
+        near = [o for o in left if like(o, n) and _moved_one(o, n)]
         if near:
             o = min(near, key=lambda o: abs(1 / float(o[1]) - 1 / float(n[1])))
             left.remove(o)
             fresh.remove(n)
             pairs.append((o, n))
-    out = [{"kind": "swell.new", "point": n[0], "period_s": float(n[1])} for n in fresh]
-    out += [{"kind": "swell.dropped", "point": o[0], "period_s": float(o[1])} for o in left]
+    for n in list(fresh):
+        tagged = [o for o in left if (o[0], o[1]) == (n[0], n[1])]
+        if tagged:
+            left.remove(tagged[0])
+            fresh.remove(n)
+            pairs.append((tagged[0], n))
+
+    def sea(t: tuple) -> dict:
+        return {"sea": t[3]} if t[3] else {}
+
+    out = [{"kind": "swell.new", "point": n[0], "period_s": float(n[1]), **sea(n)} for n in fresh]
+    out += [{"kind": "swell.dropped", "point": o[0], "period_s": float(o[1]), **sea(o)} for o in left]
     # A train's shift and its status are tagged with the pair they came
     # from (`train`, its place in the new lines), so the page says them as
     # one, "SSW now SW holding" (owner's request, 2026-11-02): the status is
     # read on the train's own band, which moves when the train does, so the
-    # two come together often (70 of 159 shifts, 25 Oct to 2 Nov).
+    # two come together often (70 of 159 shifts, 25 Oct to 2 Nov). A wind
+    # sea's are said by the name it had, "SW wind sea now WSW".
     for o, n in pairs:
         train = new.index(n)
         if (o[0], o[1]) != (n[0], n[1]):
-            c = {"kind": "swell.shifted", "point": o[0], "period_s": float(o[1]), "train": train}
+            c = {"kind": "swell.shifted", "point": o[0], "period_s": float(o[1]), "train": train, **sea(o)}
             if n[0] != o[0]:
                 c["to_point"] = n[0]
             if n[1] != o[1]:
                 c["to_period_s"] = float(n[1])
             out.append(c)
+        if bool(o[3]) != bool(n[3]):
+            out.append({"kind": "swell.sea", "point": n[0], "period_s": float(n[1]),
+                        "from": o[3] or "swell", "to": n[3] or "swell", "train": train})
+        elif o[3] != n[3]:
+            # Driven or let go: kept, never announced. 46086's wind can sit
+            # on the wave-age line for hours -- 1 Dec 2026, 11-14 m/s from
+            # 140-170° against a 6.7 s SW sea, the label flipping at 18:38Z,
+            # 18:49Z and 19:09Z -- so announcing it would set the dot each
+            # collection. With a shift, the shift is said.
+            out.append({"kind": "swell.driven", "point": n[0], "period_s": float(n[1]),
+                        "from": o[3], "to": n[3], "train": train})
         if o[2] != n[2]:
             out.append({"kind": "swell.status", "point": n[0], "period_s": float(n[1]), "from": o[2], "to": n[2],
-                        "train": train})
+                        "train": train, **sea(n)})
     return out
-
-
-def _driven_changes(old: list[str], new: list[str]) -> list[dict]:
-    """A wind sea on the same point and period that 46086's wind let go of,
-    or drives again (`swell.driven`; kept, never announced). Its wind can sit
-    on the wave-age line for hours -- 1 Dec 2026, 11-14 m/s from 140-170°
-    against a 6.7 s SW sea, the label flipping at 18:38Z, 18:49Z and 19:09Z
-    -- so announcing it would set the dot each collection."""
-
-    def state(m: re.Match) -> str:
-        return "let go" if m[2] else "driven"
-
-    was = {(m[1], m[3]): state(m) for m in map(_WIND_SEA.match, old) if m}
-    return [{"kind": "swell.driven", "point": m[1], "period_s": float(m[3]),
-             "from": was[(m[1], m[3])], "to": state(m)}
-            for m in map(_WIND_SEA.match, new)
-            if m and (m[1], m[3]) in was and was[(m[1], m[3])] != state(m)]
 
 
 def _offshore_changes(old: list[tuple], new: list[tuple]) -> list[dict]:

@@ -494,4 +494,10 @@ L36  Briefing new… · 7:16 AM                                  one change whos
               …alert                                          (the open fold's first line)
 L37  Briefing updated · 7:16 AM                               the first update of this design, or one built without its words
 L38  Briefing updated · 7:16 AM                               an update kept before the line named its changes
+L39  Briefing new WSW & S wind sea · 7:16 AM                  new wind seas: alike, they share their words
+L40  Briefing SW wind sea dropped, SW dropped · 7:16 AM       a wind sea dropped beside a swell dropped: not alike, said apart
+L41  Briefing SW wind sea now WSW at 5.0 s · 7:16 AM          a wind sea moved, let go as it did: the move said, the italic on its own line the rest
+L42  Briefing SSW wind sea now 7.7 s peaking · 7:16 AM        a wind sea's period moved and its status with it
+L43  Briefing SW & W now wind sea · 7:16 AM                   two swells the wind now drives, on the same point and period
+L44  Briefing W wind sea now swell fading · 7:16 AM           a wind sea now a swell, its status with it
 ```

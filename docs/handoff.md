@@ -709,11 +709,24 @@ day):
   now counts from the mark a stamp fills (`buoys.slot`; buoys.md, "A stamp
   off :20 / :50").
 
-37. **A wind sea's own update kinds** -- open, owner's go-ahead 2026-12-01
-    (carryover prompt below). `briefing._TRAIN` does not read wind-sea
-    lines, so a wind sea new, dropped, shifted or re-statused is never named:
-    17 updates from 17 Nov to 1 Dec carried one under other kinds, unnamed.
-    `swell.driven` covers only the same point and period.
+37. **A wind sea's own update kinds** -- built, PR open (owner's calls,
+    2026-12-02; branch claude/admiring-cray-pcn57n). A wind sea is a train
+    like a swell: the same kinds tagged `sea`, "new SW wind sea", "S wind
+    sea now SW"; a swell and a wind sea on one point and period are one
+    train, `swell.sea` (announced, "SW now wind sea", "W wind sea now
+    swell"); a let-go flip with a shift is kept quiet beside it. Replayed:
+    26 of 1,483 announced lines reworded, none moved between announced and
+    quiet, 1 Dec's dots unchanged (briefing.md, "A wind sea's own"). Its
+    first commit read the 2 Dec let-go wording ("(no longer driven by the
+    offshore wind)"), which the next kept line would have read as
+    `swell.other`; the same trains reworded are now `swell.wording`, quiet.
+37a. **A swell under 10 s cannot shift a point** -- open, not raised with
+    the owner yet. `SHIFT_HZ` (0.0051) is one of 46232's bands only below
+    0.1 Hz; above, its bands are 0.01 Hz apart, so a swell under 10 s that
+    moves a point and a band ("WSW 8.3 s" to "SW 9.1 s") reads as one
+    dropped and one new. Item 37 gave wind seas 46232's own bands
+    (`BANDS_46232_HZ`) and left swells as measured on 1 Nov; giving swells
+    the same would change other announced lines, so replay first.
 38. **Re-bracket all three buoys' lags** -- open, owner's go-ahead
     2026-12-02 (carryover prompt below). Bracketed against the commit log
     from 31 Oct, collector gaps not separated: 46086's and 46047's
@@ -774,29 +787,6 @@ wait for Tests, don't merge." to each.
   ship and what share of cycles each would show as due or red against the
   current figures. Change no constant, test or doc until I pick. PR, wait
   for Tests, don't merge."
-- Group 16, item 37 (Opus, high effort: open design -- the wording, the
-  pairing and which kinds are announced are owner's calls, each to be
-  measured on the record before it is proposed): "Repo ptrrdrck/nado-waves;
-  attach ptrrdrck/nado-waves-notes and read BRIEFING §51 only. Read
-  CLAUDE.md's 'Working with the owner'; docs/design/briefing.md from 'ONE
-  PHRASE PER THING THAT CHANGED' to 'as it shows the conditions' (the
-  quiet kinds, `swell.driven` among them); chain.md 'Wind sea is the
-  wind's call'; app_surface.md 'Wind sea, driven and let go'; and
-  docs/handoff.md Group 16, item 37. Task: item 37. `forecast/briefing.py`'s
-  `_TRAIN` does not read wind-sea lines ('SW wind sea at 6.7 s,
-  building.', '… (no longer driven) …'), so a wind sea new, dropped,
-  shifted or re-statused is never named, and alone falls to swell.other.
-  Before building, propose: whether wind-sea lines pair only with each
-  other or with swell lines too (a wind sea and a swell on one point); the
-  kinds, and which are announced (in SHOWN); the line's words for each in
-  the page's `briefChanges` (e.g. 'new SW wind sea', 'S wind sea now SW');
-  and how a let-go flip combines with a shift (`swell.driven` is the same
-  point and period only, and stays quiet). Replay the record before and
-  after each proposal: how many announced lines change, and how often the
-  dot would have been set on 1 Dec, when 46086's wind sat on the wave-age
-  line all afternoon. Keep `test_every_kept_update_names_its_changes_…`
-  passing without changing its expected list. Confirm each item before
-  building. PR, wait for Tests, don't merge."
 - Group 2: "Repo ptrrdrck/nado-waves; attach ptrrdrck/nado-waves-notes.
   Group 2 of docs/handoff.md (items 4 and 3), geometry and ray diagnosis.
   Read the design docs and BRIEFING sections it names first. Report the

@@ -77,7 +77,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    extended / shortened / ended, quality status (any break's, said once),
    buoy dark / back, surf up / down, new SW, SW dropped, SW now 14.3 s /
    now WSW / now WSW at 14.3 s, SW building, new W offshore, NW offshore
-   passed / now 12–14 s / peaking, today's tides, tide height. **ONE
+   passed / now 12–14 s / peaking, today's tides, tide height; a wind sea's
+   the same with "wind sea" after its point, new SW wind sea, SW wind sea
+   dropped / now WSW at 5.0 s / building, and SW now wind sea, W wind sea
+   now swell (`swell.sea`). **ONE
    PHRASE PER THING THAT CHANGED** (owner's requests and choices,
    2026-11-02; `briefChanges`): the changes grouped by what each is about,
    then each thing's pair said as one — a train's shift and new status,
@@ -95,7 +98,25 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    phrase: "surf up, SW building" stays two (nothing measures that one
    drove the other), and "SW dropped, new SSW" stays two however close
    (`SHIFT_STEPS` decides a shift). Replayed over the record, 16 of 376
-   announced lines changed. **Only those
+   announced lines changed. **A wind sea's own** (owner's calls, 2026-12-02,
+   item 37; `_TRAIN` read no wind-sea line until then, so one new, dropped
+   or moved was never named, and "SW & W dropped" was said at 13:39 PST on
+   1 Dec of two swells the wind had taken up): a wind sea is a train like a
+   swell, its changes the same kinds tagged `sea` ("driven" / "let go"),
+   said with "wind sea" after its point, driven or let go alike (the
+   italic on its own line says which). It pairs with a wind sea on its
+   point, else one point and one of 46232's own bands away
+   (`BANDS_46232_HZ`: 0.01 Hz apart above 0.1 Hz, where `SHIFT_HZ` admits no
+   move but the same period); a swell and a wind sea pair only on the same
+   point and period, one train whose tag came or went (`swell.sea`,
+   announced: "SW & W now wind sea", "W wind sea now swell", with its status
+   "W wind sea now swell fading"). A let-go flip that comes with a shift is
+   kept as `swell.driven` beside it, the shift said and the flip not, as a
+   flip alone is quiet. Never a wind sea and a swell in one phrase: "new SW
+   wind sea, new SW". Replayed over the record to 2 Dec 06:18Z, 26 of 1,483
+   announced lines changed and none moved between announced and quiet (each
+   was announced for something else); 1 Dec PST 61 dots of 69 kept, as
+   before. **Only those
    are an update** (owner's call, same day): any other change to the words
    — an offshore line's due time, a new sample, the county's lift time
    set, moved or cleared under a status that held (`water.lift`, added

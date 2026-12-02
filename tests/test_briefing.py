@@ -166,14 +166,68 @@ def test_a_wind_sea_let_go_or_driven_again_is_kept_and_never_announced():
     as 46086's wind sat on the wave-age line, and fell to `swell.other`."""
     driven, let_go = "SW wind sea at 6.7 s, building.", "SW wind sea (no longer driven) at 6.7 s, building."
     got = bf.changes(_built("t", swell=_sw(driven)), _built("t", swell=_sw(let_go)))
-    assert got == [{"kind": "swell.driven", "point": "SW", "period_s": 6.7, "from": "driven", "to": "let go"}]
+    assert got == [{"kind": "swell.driven", "point": "SW", "period_s": 6.7, "from": "driven", "to": "let go",
+                    "train": 0}]
     assert not bf.announced(got) and "swell.driven" not in bf.SHOWN
     back = bf.changes(_built("t", swell=_sw(let_go)), _built("t", swell=_sw(driven)))
     assert [(c["from"], c["to"]) for c in back] == [("let go", "driven")]
-    # Another point or period is not this kind (a wind sea's own new / dropped /
-    # shifted kinds are not decided yet).
-    assert _kinds(_built("t", swell=_sw(driven)),
-                  _built("t", swell=_sw("WSW wind sea (no longer driven) at 6.7 s, building."))) == ["swell.other"]
+
+
+def test_a_wind_sea_is_new_dropped_shifted_and_its_status_said_as_a_swells_are_tagged_sea():
+    """Item 37 (owner's calls, 2026-12-02): `_TRAIN` read no wind-sea line,
+    so one new, dropped or moved was never named (17 updates, 17 Nov to
+    1 Dec). The same kinds as a swell's, each with its `sea`."""
+    sw = "W at 13.3 s, holding."
+    ws = "SW wind sea at 5.3 s, building."
+    assert bf.changes(_built("t", swell=_sw(sw)), _built("t", swell=_sw(sw, ws))) == [
+        {"kind": "swell.new", "point": "SW", "period_s": 5.3, "sea": "driven"}]
+    assert bf.changes(_built("t", swell=_sw(sw, ws)), _built("t", swell=_sw(sw))) == [
+        {"kind": "swell.dropped", "point": "SW", "period_s": 5.3, "sea": "driven"}]
+    got = bf.changes(_built("t", swell=_sw(ws)), _built("t", swell=_sw("SW wind sea at 5.9 s, peaking.")))
+    assert got == [{"kind": "swell.shifted", "point": "SW", "period_s": 5.3, "train": 0, "sea": "driven",
+                    "to_period_s": 5.9},
+                   {"kind": "swell.status", "point": "SW", "period_s": 5.9, "from": "building", "to": "peaking",
+                    "train": 0, "sea": "driven"}]
+    assert all(c["kind"] in bf.SHOWN for c in got)
+
+
+def test_a_wind_sea_moves_one_of_46232s_own_bands_and_a_let_go_flip_with_it_is_kept_beside_the_shift():
+    """1 Dec 2026, 06:30 PST: SW 5.3 s driven, then WSW 5.0 s let go. Above
+    0.1 Hz 46232's bands are 0.01 Hz apart, and `SHIFT_HZ` (0.0051) admits
+    no move there but the same period: it read one dropped, one new."""
+    old = _built("t", swell=_sw("SW wind sea at 5.3 s, building."))
+    new = _built("t", swell=_sw("WSW wind sea (no longer driven by the offshore wind) at 5.0 s, building."))
+    assert bf.changes(old, new) == [
+        {"kind": "swell.shifted", "point": "SW", "period_s": 5.3, "train": 0, "sea": "driven", "to_point": "WSW",
+         "to_period_s": 5.0},
+        {"kind": "swell.driven", "point": "WSW", "period_s": 5.0, "from": "driven", "to": "let go", "train": 0}]
+    # Two bands apart is another sea; a swell keeps its own rule.
+    assert _kinds(old, _built("t", swell=_sw("WSW wind sea at 4.8 s, building."))) == ["swell.new", "swell.dropped"]
+    assert _kinds(_built("t", swell=_sw("SW at 9.1 s, building.")),
+                  _built("t", swell=_sw("WSW at 8.3 s, building."))) == ["swell.new", "swell.dropped"]
+
+
+def test_46232s_bands_are_its_archives():
+    head = (bf.DEFAULT_DATA_DIR / "spectra" / "46232" / "r2.csv").open(encoding="utf-8").readline()
+    assert tuple(float(x) for x in head.strip().split(",")[1:]) == bf.BANDS_46232_HZ
+
+
+def test_a_swell_the_wind_takes_up_or_a_wind_sea_whose_tag_ends_is_one_train_on_its_point_and_period():
+    """1 Dec 2026, 13:39 PST: SW 7.1 s and W 13.3 s became wind seas, and
+    the line said "SW & W dropped"; at 14:18 the W one lost its tag, "new W"."""
+    swells = _built("t", swell=_sw("SW at 7.1 s, peaking.", "W at 13.3 s, peaking."))
+    seas = _built("t", swell=_sw("SW wind sea at 7.1 s, peaking.", "W wind sea at 13.3 s, peaking."))
+    assert bf.changes(swells, seas) == [
+        {"kind": "swell.sea", "point": "SW", "period_s": 7.1, "from": "swell", "to": "driven", "train": 0},
+        {"kind": "swell.sea", "point": "W", "period_s": 13.3, "from": "swell", "to": "driven", "train": 1}]
+    assert "swell.sea" in bf.SHOWN
+    got = bf.changes(_built("t", swell=_sw("W wind sea (no longer driven) at 13.3 s, peaking.")),
+                     _built("t", swell=_sw("W at 13.3 s, fading.")))
+    assert [(c["kind"], c.get("from"), c.get("to")) for c in got] == [
+        ("swell.status", "peaking", "fading"), ("swell.sea", "let go", "swell")]
+    # Not on the same period: one dropped, one new.
+    assert _kinds(_built("t", swell=_sw("SW at 9.1 s, peaking.")),
+                  _built("t", swell=_sw("SW wind sea at 8.3 s, peaking."))) == ["swell.new", "swell.dropped"]
 
 
 def test_a_let_go_wind_sea_in_the_pages_new_words_is_the_same_train_said_quietly():

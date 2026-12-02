@@ -3522,9 +3522,13 @@ function briefingParts(B, nowMs = Date.now()) {
 function briefChanges(B) {
   const s = (p) => `${p.toFixed(1)} s`;
   // Each change as its words, split where another change like it can share
-  // them: [head, name, tail], "new " + "SW" + "", "" + "SW" + " dropped".
+  // them: [head, name, tail], "new " + "SW" + "", "" + "SW" + " dropped". A
+  // wind sea's are a swell's with "wind sea" after its point, driven or let
+  // go alike -- the italic on its own line says which (item 37, owner's
+  // calls, 2026-12-02): "new SW wind sea", "S wind sea now SW".
   const parts = (c) => {
     const name = c.point || (c.period_s != null ? s(c.period_s) : "");
+    const ws = c.sea ? " wind sea" : "";
     switch (c.kind) {
       case "alert.new": return ["", "", "new alert"];
       case "alert.extended": return ["", "", "alert extended"];
@@ -3535,11 +3539,12 @@ function briefChanges(B) {
       case "swell.back": return ["", "", "buoy back"];
       case "surf.up": return ["", "", "surf up"];
       case "surf.down": return ["", "", "surf down"];
-      case "swell.new": return ["new ", name, ""];
-      case "swell.dropped": return ["", name, " dropped"];
-      case "swell.shifted": return ["", "", `${name} now ${[c.to_point, c.to_period_s != null ? s(c.to_period_s) : ""]
+      case "swell.new": return ["new ", name, ws];
+      case "swell.dropped": return ["", name, `${ws} dropped`];
+      case "swell.shifted": return ["", "", `${name}${ws} now ${[c.to_point, c.to_period_s != null ? s(c.to_period_s) : ""]
         .filter(Boolean).join(" at ")}`];
-      case "swell.status": return c.to ? ["", name, ` ${c.to}`] : null;
+      case "swell.status": return c.to ? ["", name, `${ws} ${c.to}`] : null;
+      case "swell.sea": return ["", name, c.to === "swell" ? " wind sea now swell" : " now wind sea"];
       case "offshore.new": return ["new ", c.point, " offshore"];
       case "offshore.passed": return ["", c.point, " offshore passed"];
       case "offshore.changed.band": return ["", c.point, ` offshore now ${c.to} s`];
@@ -3553,7 +3558,8 @@ function briefChanges(B) {
   // ONE PHRASE PER THING THAT CHANGED (owner's request, 2026-11-02): the
   // changes grouped by what they are about, each thing said once, and
   // never two things in one phrase as though they were one.
-  //   A train: its shift and its new status, "SSW now SW holding" -- the
+  //   A train: its shift and its new status, "SSW now SW holding", or its
+  //   wind sea tag come or gone and its status, "SW now wind sea building" -- the
   //   pair's `train` tag, or on an update kept before the tag the status
   //   at the shift's new point and period, which is the same train.
   //   An offshore swell (its point): its next band and its trend, "W
@@ -3565,7 +3571,7 @@ function briefChanges(B) {
   const subject = (c) => {
     const k = c.kind || "";
     if (k === "swell.shifted") return `train ${c.train ?? `${c.to_point || c.point} ${c.to_period_s ?? c.period_s}`}`;
-    if (k === "swell.status") return `train ${c.train ?? `${c.point} ${c.period_s}`}`;
+    if (k === "swell.status" || k === "swell.sea") return `train ${c.train ?? `${c.point} ${c.period_s}`}`;
     if (k.startsWith("offshore.")) return `offshore ${c.point}`;
     if (k === "alert.new" || k === "alert.ended") return `alert ${briefHazard(c.event)}`;
     return null;
@@ -3580,6 +3586,7 @@ function briefChanges(B) {
   // changes it takes, and the rest of that thing's changes said as they are.
   const PAIRS = [
     ["swell.shifted", "swell.status", (a, b) => `${said(a)} ${b.to}`],
+    ["swell.sea", "swell.status", (a, b) => `${said(a)} ${b.to}`],
     ["offshore.changed.band", "offshore.changed.trend", (a, b) => `${said(a)} ${b.to}`],
     ["alert.ended", "alert.new", (a, b) => briefHandover(a.event, b.event)],
   ];
