@@ -80,26 +80,32 @@ from .transform import Spectrum, at_buoy, load_spectra, lobes_payload, through
 #: leaves room for one missed run without lying about what it is.
 STALE_HOURS = 3.0
 
-#: When 46232's hourly spectrum actually becomes FETCHABLE, past its own hour.
+#: When 46232's hourly spectrum actually becomes FETCHABLE, past its own hour:
+#: (typical, late), in minutes from the stamp. The countdown runs to the
+#: first; the card turns red only past the second.
 #:
-#: Measured 2026-09-25 by bracketing: for each spectrum hour, the latest
-#: collection that did not yet have it and the earliest that did. Three usable
-#: brackets, and they do not agree on a minute:
+#: **Re-measured by `python -m forecast.spectralag --write`**
+#: (docs/spectra_lag.md), which brackets every stamp against the collection
+#: log and says what the two rules give. The rules (owner's call, 2026-12-02,
+#: handoff item 38): typical is the MEDIAN collection run over the last 28
+#: days; late is the run by which 99% of NDBC-clean stamps have landed over
+#: the whole record. "The worst seen", the rule before, had reached H+155 --
+#: past the point where the card greys (`STALE_HOURS` on the reading shown,
+#: slot + 120 min), so it could never have turned red.
 #:
-#:     hour        not there at   there at
-#:     09-25 01Z      H+0.5         H+15.0
-#:     09-24 23Z      H+16.7        H+27.0
-#:     09-24 22Z      H+7.0         H+76.7
+#: 2026-12-02, 1,569 NDBC-clean stamps from 09-26 (every collection between
+#: stamp and first commit ran and committed): 68.6% in the H+15 run (62-76%
+#: in each of ten weeks, no drift), 89.3% by H+25, 98.5% by H+45, **99.3% by
+#: H+55**. 36 rounded to the H+45 run and went red on 1.5% of clean hours;
+#: 55 on 0.7%.
 #:
-#: 23Z was still absent at H+16.7 while 01Z had already landed by H+15.0, so
-#: publication is not on a schedule -- it jitters across roughly H+7 to H+27.
-#:
-#: **This is why the trigger is not phase-locked to the swell.** A cadence
-#: aligned to one minute would be early on some hours and twenty minutes late
-#: on others. Against a jittering source the only thing that bounds staleness
-#: is the INTERVAL, so the phase is spent on the one source that is pinned:
-#: KNZY's :52 METAR.
-SPECTRA_PUBLISHED_MIN = (15, 36)
+#: First bracketed 2026-09-25 on six hours, which is why it jitters -- 23Z
+#: still absent at H+16.7 while 01Z had landed by H+15.0 -- and **why the
+#: trigger is not phase-locked to the swell.** A cadence aligned to one minute
+#: would be early on some hours and twenty minutes late on others. Against a
+#: jittering source the only thing that bounds staleness is the INTERVAL, so
+#: the phase is spent on the one source that is pinned: KNZY's :52 METAR.
+SPECTRA_PUBLISHED_MIN = (15, 55)
 
 #: The schedule the external trigger actually keeps, and the cadence the
 #: countdown promises. These two must agree; the rest is arithmetic.
@@ -158,22 +164,11 @@ PUBLISH_MINUTES = {
 #: PUBLISH_LAG_LATE_MIN. Between the two it says the update is due without
 #: claiming anything is wrong, which is the truth in that window.
 #:
-#: **swell, 15 expected / 36 late.** 46232's spectra, bracketed 2026-09-25
-#: against the collection log (git history is the first-seen record, since the
-#: spectra files carry no first_seen_utc column):
-#:
-#:     spectrum   absent at   present by
-#:     09-24 23Z    H+16.4      H+27.0
-#:     09-25 01Z    H+ 0.2      H+15.0
-#:     09-25 02Z    H+25.1      H+35.3
-#:     09-25 03Z    H+ 5.1      H+15.3
-#:     09-25 04Z    H+10.9      H+15.3
-#:     09-25 05Z    H+ 5.1      H+15.3
-#:
-#: Four of six land by H+15 -- three consecutive hours on exactly the same
-#: collection -- and 02Z did not appear until H+35.3. The old 27 was neither:
-#: twelve minutes pessimistic on the common hour AND still red on 02Z. n = 6,
-#: which is thin; revisit as the archive fills.
+#: **swell, 15 expected / 55 late.** 46232's spectra: `SPECTRA_PUBLISHED_MIN`,
+#: re-measured by `forecast.spectralag`. The first bracketing (2026-09-25, six
+#: hours) is why there are two numbers at all: four of six landed by H+15 and
+#: 02Z not until H+35.3, so the single 27 before was twelve minutes
+#: pessimistic on the common hour AND still red on 02Z.
 #:
 #: **tide, 5 expected / 10 late.** 9410170 was modelled at 0 on the claim that a
 #: :24 sample was in hand by the :25 collection, and the archive falsifies it:
