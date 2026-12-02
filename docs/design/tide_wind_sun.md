@@ -216,6 +216,32 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   at 7:18 AM", tagged predicted — and never says rising or falling, so the
   card's one direction is the measured one (`turnLine`'s `named`). The
   Forecast tab keeps "falling to": nothing measured sits beside it.
+- **The threshold is judged on ordinary days; storm hours are shown as
+  measured, not judged** (owner's yes, 2026-12-02; BRIEFING §64;
+  `tiderate.STORM_KT` / `STORM_HOURS`). Master's Tests went red when 1 Dec's
+  front took the readings against the next turn to 19 of 17,844 (0.106%,
+  bound 0.1%). Ten were 1 Dec's surge: 9410170 ran +0.12 to +0.33 m over
+  its prediction for 18 h (La Jolla, open coast, +0.48 to +0.60), with a
+  ±5–9 cm oscillation riding on it, so the card's measured direction was
+  right. Four were 13 Nov's thunderstorm squall, three of whose samples
+  (+27, +52, +52 cm) CO-OPS has since replaced; on its corrected values two
+  of the four remain, a real 7 cm dip. The criterion was measured on the
+  bay's own motion (the gauge less its prediction), never on the
+  readings it removes: below 25 kt it moved 5 cm on its own on
+  1.4–1.9% of readings, as on calm days; 25–30 kt was mixed (fronts
+  29–46%, dry gusts 0–2%); at 30 kt and over 23%, on every such day; and
+  after such a gust 35% (0–3 h), 21% (3–6 h), 9.7% (6–12 h), baseline by
+  12–24 h. So a storm is **a KNZY gust or wind ≥ 30 kt in the 12 h before
+  the reading**, marked only on a report (a KNZY gap leaves the reading
+  judged). On the other 97.8% §50 reproduces: 2.12 cm rms, slack 29.1%
+  against 30.0% predicted, **5 against in 17,453 (0.029%)**, every variant
+  from ≥ 25 to ≥ 30 kt over 6–24 h leaving 4–7. The bounds are unchanged;
+  the test also fails if storm hours pass 5% of readings (2.2%) or stop
+  moving on their own 3× as often as ordinary days (24.3% against 2.0%).
+  The card did not change: measured rate, turn rule and 5 cm all stand.
+  Not chosen: counting events instead of readings (each ordinary-day
+  reading is already one event), and correcting 13 Nov's data alone
+  (17 / 17,844 = 0.095%, green by one reading until the next storm).
 - **22 px between the height and the rate** (owner's pick, 2026-11-17,
   handoff group 4 item 7, from 10 px; mocked at 10 / 14 / 18 / 22). A flex
   column gap on the tide's `.val` (`.tide-val`), not the rate's margin, so
