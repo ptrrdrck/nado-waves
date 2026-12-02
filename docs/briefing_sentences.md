@@ -58,6 +58,12 @@ By what the update changed: as many as fit, and the rest carried on in the open 
 - Briefing new… · 7:16 AM / …alert  (L36: one change whose only break is after a joining word: broken there rather than leaving the line empty)
 - Briefing updated · 7:16 AM  (L37: the first update of this design, or one built without its words)
 - Briefing updated · 7:16 AM  (L38: an update kept before the line named its changes)
+- Briefing new WSW & S wind sea · 7:16 AM  (L39: new wind seas: alike, they share their words)
+- Briefing SW wind sea dropped, SW dropped · 7:16 AM  (L40: a wind sea dropped beside a swell dropped: not alike, said apart)
+- Briefing SW wind sea now WSW at 5.0 s · 7:16 AM  (L41: a wind sea moved, let go as it did: the move said, the italic on its own line the rest)
+- Briefing SSW wind sea now 7.7 s peaking · 7:16 AM  (L42: a wind sea's period moved and its status with it)
+- Briefing SW & W now wind sea · 7:16 AM  (L43: two swells the wind now drives, on the same point and period)
+- Briefing W wind sea now swell fading · 7:16 AM  (L44: a wind sea now a swell, its status with it)
 
 ## Alerts
 

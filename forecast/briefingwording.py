@@ -299,6 +299,28 @@ LINE_CASES = [
      [{"kind": "alert.new", "event": "Rip Current Statement"}], 6),
     ("L37", "the first update of this design, or one built without its words", [{"kind": "first"}]),
     ("L38", "an update kept before the line named its changes", None),
+    # A wind sea's (item 37, owner's calls, 2026-12-02): a swell's words with
+    # "wind sea" after its point, driven or let go alike.
+    ("L39", "new wind seas: alike, they share their words",
+     [{"kind": "swell.new", "point": "WSW", "period_s": 5.0, "sea": "let go"},
+      {"kind": "swell.new", "point": "S", "period_s": 4.3, "sea": "driven"}]),
+    ("L40", "a wind sea dropped beside a swell dropped: not alike, said apart",
+     [{"kind": "swell.dropped", "point": "SW", "period_s": 5.3, "sea": "driven"},
+      {"kind": "swell.dropped", "point": "SW", "period_s": 13.3}]),
+    ("L41", "a wind sea moved, let go as it did: the move said, the italic on its own line the rest",
+     [{"kind": "swell.shifted", "point": "SW", "period_s": 5.3, "to_point": "WSW", "to_period_s": 5.0,
+       "train": 1, "sea": "driven"},
+      {"kind": "swell.driven", "point": "WSW", "period_s": 5.0, "from": "driven", "to": "let go", "train": 1}]),
+    ("L42", "a wind sea's period moved and its status with it",
+     [{"kind": "swell.shifted", "point": "SSW", "period_s": 8.3, "to_period_s": 7.7, "train": 1, "sea": "let go"},
+      {"kind": "swell.status", "point": "SSW", "period_s": 7.7, "from": "building", "to": "peaking", "train": 1,
+       "sea": "let go"}]),
+    ("L43", "two swells the wind now drives, on the same point and period",
+     [{"kind": "swell.sea", "point": "SW", "period_s": 7.1, "from": "swell", "to": "driven", "train": 0},
+      {"kind": "swell.sea", "point": "W", "period_s": 13.3, "from": "swell", "to": "driven", "train": 1}]),
+    ("L44", "a wind sea now a swell, its status with it",
+     [{"kind": "swell.sea", "point": "W", "period_s": 13.3, "from": "driven", "to": "swell", "train": 1},
+      {"kind": "swell.status", "point": "W", "period_s": 13.3, "from": "peaking", "to": "fading", "train": 1}]),
 ]
 
 
@@ -382,7 +404,9 @@ def _node(script: str) -> dict:
     if node is None:
         raise RuntimeError("node is not installed")
     env = dict(os.environ, TZ="America/Los_Angeles", LANG="en_US.UTF-8", LC_ALL="en_US.UTF-8")
-    got = subprocess.run([node, "-e", script], capture_output=True, text=True, env=env, check=True)
+    # On stdin, not `-e`: one argument is capped at 128 KiB (MAX_ARG_STRLEN),
+    # and the page's code with every case passed it on 2026-12-02.
+    got = subprocess.run([node, "-"], input=script, capture_output=True, text=True, env=env, check=True)
     return json.loads(got.stdout)
 
 
