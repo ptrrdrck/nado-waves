@@ -216,7 +216,27 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    lines sat by `slideFolds` (the Briefing's 240 ms). Its left edge is on
    the lines' triangles and the weekday on their words, so the row takes
    24 px more and the short weekday comes in at 372 px, not 348. The
-   tablet and the console keep the lines. The archive is
+   tablet and the console keep the lines. **The triangles hand over**
+   (owner's request, 2026-12-02): opening, the hour's triangle fades out
+   moving down to the first line's triangle while its width (and its gap)
+   eases to nothing, so the weekday slides left to where it sits with no
+   alert, and each line's triangle fades in moving down from the hour
+   line's height, all in the fold's 240 ms and `FOLD_SLIDE` easing
+   (`swapAlertTri`). On a phone and the stack the line's triangle is a
+   button ("Hide NWS alerts", `aria-controls`, `aria-expanded`); a tap on
+   any line's triangle shuts the fold and plays it back, the hour's
+   triangle returning and the weekday easing right; a tap on the rest of
+   the line, or the NWS tag, still shows or hides NWS's headline. `.alerting`
+   (the short weekday at 372 px) is dropped when the collapse ends and
+   added before the expansion starts, so the label switch is at a moment
+   the triangle takes no width: the weekday's x never jumps, and the
+   finished row equals the no-alert row (x 29 px at 360 and 393 px,
+   measured). Only the label's length changes there, at 349-372 px. A tap
+   mid-move reverses it, as the fold does; reduced motion, or no
+   `Element.animate`, swaps at once; focus goes to the triangle that
+   appears; a redraw while open (the hour changes) leaves the hour's
+   triangle gone. The fold's clip (`#fc-alerts.fold-moving`) is open at the
+   top for the triangles' travel. The archive is
    every alert the active listing returns for CAZ043 and PZZ750, and every
    one NWS's recent listing (`/alerts?zone=…`, its last seven days, page by
    page to `MAX_PAGES`) returns, each its

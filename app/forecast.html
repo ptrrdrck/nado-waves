@@ -355,6 +355,18 @@ svg.sun.gone{stroke:var(--faint)}
        font-size:15px;color:var(--ink);cursor:pointer}
 .alert-tri{display:block;width:16px;height:16px;margin-top:2px;color:var(--ink)}
 .alert-line a{font-weight:600}
+/* In the folded layout (a phone, the stack) the line's triangle is the
+   control that shuts the fold again (owner's request, 2026-12-02): the
+   same 16 px triangle in the same column, a button with its tap target
+   reaching past it, never past the words. */
+.alert .alert-fold-tri{position:relative;display:block;width:16px;height:20px;margin:0;padding:0;border:0;
+                       background:none;color:var(--ink);cursor:pointer}
+.alert .alert-fold-tri::after{content:"";position:absolute;inset:-6px -4px -6px -6px}
+.alert .alert-fold-tri:focus-visible{outline:2px solid var(--surf);outline-offset:1px;border-radius:3px}
+/* While the alerts fold in or out, the triangles travel to and from the
+   hour's line above: the fold's clip lets them past its top edge, and
+   keeps the bottom edge the slide moves. */
+#fc-alerts.fold-moving{overflow:visible;clip-path:inset(-200px -13px 0 -13px)}
 .alert-when{white-space:nowrap}
 .alert .tag{font:inherit;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;
             margin-left:3px;padding:0;border:0;background:none;cursor:pointer;white-space:nowrap}
@@ -2873,9 +2885,11 @@ const alertWhen = (a, fromIso) => [
 const alertText = (a, fromIso) => `${a.event} ${alertWhen(a, fromIso)}`;
 // Which alerts' headlines are open, by NWS id, on both tabs.
 const ALERT_OPEN = new Set();
-const alertRow = (a, fromIso) => {
+// `tri` is what stands in the triangle's place: the plain mark, or on the
+// Forecast tab's folded layout the button that shuts the fold (`fcAlertTri`).
+const alertRow = (a, fromIso, tri = ALERT_TRI) => {
   const open = ALERT_OPEN.has(a.id);
-  return `<div class="alert" data-alert="${esc(a.id)}">${ALERT_TRI}<span class="alert-line">`
+  return `<div class="alert" data-alert="${esc(a.id)}">${tri}<span class="alert-line">`
     + `<a href="${esc(a.url)}" rel="noopener">${esc(a.event)}</a> <span class="alert-when">${alertWhen(a, fromIso)}`
     + ` <button type="button" class="tag" data-alert-toggle aria-expanded="${open}"`
     + ` aria-label="NWS headline">NWS</button></span></span></div>`
@@ -10030,9 +10044,9 @@ function drawPage() {
   const alertsHere = forecasting ? fcAlerts(STEPS[CURSOR]) : "";
   const alertFold = $("fc-alerts"), alertRun = FOLD_MOVES.get(alertFold);
   const folded = Boolean(alertsHere) && fcAlertsFolded();
-  $("fc-alert-toggle").hidden = !folded;
+  if (SEEK_ALERT_RUN && !folded) endSeekAlert(false);
+  if (!SEEK_ALERT_RUN) setSeekAlert(folded, FC_ALERTS_OPEN);
   $("fc-alert-toggle").setAttribute("aria-expanded", String(FC_ALERTS_OPEN));
-  $("seek").classList.toggle("alerting", folded);
   if (alertRun && !folded) {
     alertRun.anims.forEach((a) => a.cancel());
     FOLD_MOVES.delete(alertFold);
@@ -10104,7 +10118,8 @@ function fcAlerts(step) {
          start_utc: start < Date.parse(have.start_utc) ? a.start_utc : have.start_utc});
   }
   const rows = [...byEvent.values()].sort((x, y) => Date.parse(x.start_utc) - Date.parse(y.start_utc));
-  return rows.map((a) => alertRow(a, step.valid_utc)).join("");
+  const tri = fcAlertsFolded() ? fcAlertTri() : ALERT_TRI;
+  return rows.map((a) => alertRow(a, step.valid_utc, tri)).join("");
 }
 // On a phone and the stack the hour's alerts fold under a triangle before
 // the weekday: tapped, they slide out where they sit, as the Briefing does;
@@ -10116,10 +10131,85 @@ function toggleFcAlerts() {
   FC_ALERTS_OPEN = !FC_ALERTS_OPEN;
   $("fc-alert-toggle").setAttribute("aria-expanded", String(FC_ALERTS_OPEN));
   slideFolds([$("fc-alerts")], FC_ALERTS_OPEN);
+  swapAlertTri(FC_ALERTS_OPEN);
+}
+// The triangle that shuts the fold, on each line (owner's request,
+// 2026-12-02): a button with its own label, replacing the plain mark in the
+// folded layout alone.
+const fcAlertTri = () => `<button type="button" class="alert-fold-tri" aria-controls="fc-alerts"`
+  + ` aria-expanded="${FC_ALERTS_OPEN}" aria-label="Hide NWS alerts">${ALERT_TRI}</button>`;
+// The hour's triangle and the lines' hand the alerts over (owner's request,
+// 2026-12-02), in the fold's own 240 ms and easing: opening, the hour's
+// fades out moving down and its width eases to nothing -- the weekday
+// slides left to where it sits with no alert -- while the lines' fade in
+// moving down from the hour line's height; closing, all of it reversed. The
+// row's `.alerting` makes the short weekday come in 24 px sooner, so it goes
+// when the collapse ends and returns before the expansion starts: the label
+// is the same length as the row it belongs to, never one that no longer fits.
+// A tap in the middle reverses what is moving, as `slideFolds` does the fold.
+let SEEK_ALERT_RUN = null;
+// The resting state: the hour's triangle and `.alerting` with the alerts
+// shut under it, neither with them open (or none in force).
+function setSeekAlert(folded, open) {
+  $("fc-alert-toggle").hidden = !folded || open;
+  $("seek").classList.toggle("alerting", folded && !open);
+}
+function endSeekAlert(settle = true) {
+  const run = SEEK_ALERT_RUN;
+  if (!run) return;
+  SEEK_ALERT_RUN = null;
+  run.anims.forEach((a) => { a.onfinish = null; a.cancel(); });
+  if (settle) setSeekAlert(true, run.open);
+  else setSeekAlert(false, false);
+}
+function swapAlertTri(open) {
+  const run = SEEK_ALERT_RUN, hourTri = $("fc-alert-toggle"), seek = $("seek"), fold = $("fc-alerts");
+  const lines = [...fold.querySelectorAll(".alert-fold-tri")];
+  lines.forEach((b) => b.setAttribute("aria-expanded", String(open)));
+  // Focus goes to whichever triangle appears.
+  const focusTo = () => {
+    const to = open ? lines[0] : hourTri;
+    if (to && to.getClientRects().length) to.focus({preventScroll: true});
+  };
+  if (run) {
+    if (run.open !== open) { run.open = open; run.anims.forEach((a) => a.reverse()); }
+    focusTo();
+    return;
+  }
+  const still = typeof Element.prototype.animate !== "function"
+    || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (!seek.classList.contains("alerting") && !open) seek.classList.add("alerting");
+  hourTri.hidden = false;
+  if (still || !hourTri.getClientRects().length || !lines.some((b) => b.getClientRects().length)) {
+    setSeekAlert(true, open);
+    focusTo();
+    return;
+  }
+  const mid = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+  const at = mid(hourTri);
+  // Each line's triangle, from the hourTri line's height: its own distance.
+  const gaps = lines.map((b) => at - mid(b));
+  const opt = {duration: FOLD_SLIDE.ms, easing: FOLD_SLIDE.ease, fill: "both"};
+  const away = {opacity: 0, transform: `translateY(${-gaps[0]}px)`, width: "0px",
+    marginLeft: "-4px", paddingLeft: "0px", paddingRight: "0px"};
+  const rest = {opacity: 1, transform: "translateY(0px)", width: "26px",
+    marginLeft: "-6px", paddingLeft: "6px", paddingRight: "4px"};
+  const next = {open, anims: []};
+  next.anims.push(hourTri.animate(open ? [rest, away] : [away, rest], opt));
+  lines.forEach((b, i) => next.anims.push(b.animate(
+    open ? [{opacity: 0, transform: `translateY(${gaps[i]}px)`}, {opacity: 1, transform: "translateY(0px)"}]
+         : [{opacity: 1, transform: "translateY(0px)"}, {opacity: 0, transform: `translateY(${gaps[i]}px)`}],
+    opt)));
+  SEEK_ALERT_RUN = next;
+  next.anims[0].onfinish = () => endSeekAlert();
+  focusTo();
 }
 // A tapped alert shows NWS's headline under it, or hides it; its link goes
 // to NWS's page.
 function toggleAlert(e) {
+  // The line's triangle, in the folded layout, shuts the fold and leaves the
+  // headline as it is.
+  if (e.target.closest(".alert-fold-tri")) { toggleFcAlerts(); return; }
   const row = e.target.closest("[data-alert]");
   if (!row || e.target.closest("a")) return;
   const id = row.dataset.alert, open = !ALERT_OPEN.has(id);
