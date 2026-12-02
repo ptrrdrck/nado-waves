@@ -1,20 +1,20 @@
 {
   "current": {
     "EH-050": {
-      "priority": "2",
-      "status": "Advisory"
+      "priority": "4",
+      "status": "Closed"
     },
     "EH-060": {
-      "priority": "2",
-      "status": "Advisory"
+      "priority": "4",
+      "status": "Closed"
     },
     "IB-079": {
-      "priority": "2",
-      "status": "Advisory"
+      "priority": "4",
+      "status": "Closed"
     }
   },
-  "last_fetch_utc": "2026-12-02T16:42:23Z",
-  "last_ok_utc": "2026-12-02T16:42:23Z",
+  "last_fetch_utc": "2026-12-02T17:03:00Z",
+  "last_ok_utc": "2026-12-02T17:03:00Z",
   "legend": {
     "1": "Warning",
     "2": "Open",
