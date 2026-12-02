@@ -271,8 +271,9 @@ def announced(got: list[dict]) -> bool:
 #: status that held (`water.lift`), an offshore line's due time (`offshore.changed.due`),
 #: the day's turn times (`tide.turns`), the same trains in a new order
 #: (`swell.order`), an alert still to start that has started
-#: (`alert.started`), and a section whose words changed in a way none of
-#: these names (`<section>.other`).
+#: (`alert.started`), a wind sea the wind let go of or took up again under
+#: the same words (`swell.driven`), and a section whose words changed in a
+#: way none of these names (`<section>.other`).
 SHOWN = ("alert.new", "alert.extended", "alert.shortened", "alert.ended", "water.status",
          "swell.dark", "swell.back", "surf.up", "surf.down", "swell.new", "swell.dropped",
          "swell.shifted", "swell.status", "offshore.new", "offshore.passed", "offshore.changed.band",
@@ -290,6 +291,11 @@ SHIFT_STEPS, SHIFT_HZ = 1, 0.0051
 _RANGE = re.compile(r"(\d+)–(\d+) ft")
 _TRAIN = re.compile(r"^(?:([NESW]{1,3}) )?[Aa]t ([\d.]+) s(?:, (\w+))?\.$")
 _OFF = re.compile(r"^([NESW]{1,3}) ([\d–]+) s, (?:(\w+) )?offshore; (due at .*)$")
+#: A wind sea's line, driven or let go (`forecast.windsea`; the page's
+#: visually hidden " (no longer driven)", docs/briefing_wording.md WS2).
+#: `_TRAIN` does not read these: a wind sea's own new / dropped / shifted
+#: kinds are not decided yet (docs/handoff.md).
+_WIND_SEA = re.compile(r"^([NESW]{1,3}) wind sea( \(no longer driven\))? at ([\d.]+) s(?:, (\w+))?\.$")
 
 
 def changes(kept: dict | None, built: dict) -> list[dict]:
@@ -391,6 +397,7 @@ def _swell_changes(old: list[str], new: list[str]) -> list[dict]:
     out += _train_changes(*trains)
     out += _offshore_changes([m.groups() for m in map(_OFF.match, old[1:]) if m],
                              [m.groups() for m in map(_OFF.match, new[1:]) if m])
+    out += _driven_changes(old[1:], new[1:])
     if not out and trains[0] != trains[1] and sorted(trains[0]) == sorted(trains[1]):
         out.append({"kind": "swell.order"})     # the same trains, the biggest first in a new order
     return out
@@ -446,6 +453,23 @@ def _train_changes(old: list[tuple], new: list[tuple]) -> list[dict]:
             out.append({"kind": "swell.status", "point": n[0], "period_s": float(n[1]), "from": o[2], "to": n[2],
                         "train": train})
     return out
+
+
+def _driven_changes(old: list[str], new: list[str]) -> list[dict]:
+    """A wind sea on the same point and period that 46086's wind let go of,
+    or drives again (`swell.driven`; kept, never announced). Its wind can sit
+    on the wave-age line for hours -- 1 Dec 2026, 11-14 m/s from 140-170°
+    against a 6.7 s SW sea, the label flipping at 18:38Z, 18:49Z and 19:09Z
+    -- so announcing it would set the dot each collection."""
+
+    def state(m: re.Match) -> str:
+        return "let go" if m[2] else "driven"
+
+    was = {(m[1], m[3]): state(m) for m in map(_WIND_SEA.match, old) if m}
+    return [{"kind": "swell.driven", "point": m[1], "period_s": float(m[3]),
+             "from": was[(m[1], m[3])], "to": state(m)}
+            for m in map(_WIND_SEA.match, new)
+            if m and (m[1], m[3]) in was and was[(m[1], m[3])] != state(m)]
 
 
 def _offshore_changes(old: list[tuple], new: list[tuple]) -> list[dict]:

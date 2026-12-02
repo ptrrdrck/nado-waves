@@ -161,6 +161,21 @@ def test_the_same_trains_in_a_new_order_are_said_as_nothing():
     assert _kinds(old, _built("t", swell=_sw("W at 8.3 s, holding.", "SW at 13.3 s, building."))) == ["swell.order"]
 
 
+def test_a_wind_sea_let_go_or_driven_again_is_kept_and_never_announced():
+    """1 Dec 2026, 18:38Z: "SW wind sea at 6.7 s" read "(no longer driven)"
+    as 46086's wind sat on the wave-age line, and fell to `swell.other`."""
+    driven, let_go = "SW wind sea at 6.7 s, building.", "SW wind sea (no longer driven) at 6.7 s, building."
+    got = bf.changes(_built("t", swell=_sw(driven)), _built("t", swell=_sw(let_go)))
+    assert got == [{"kind": "swell.driven", "point": "SW", "period_s": 6.7, "from": "driven", "to": "let go"}]
+    assert not bf.announced(got) and "swell.driven" not in bf.SHOWN
+    back = bf.changes(_built("t", swell=_sw(let_go)), _built("t", swell=_sw(driven)))
+    assert [(c["from"], c["to"]) for c in back] == [("let go", "driven")]
+    # Another point or period is not this kind (a wind sea's own new / dropped /
+    # shifted kinds are not decided yet).
+    assert _kinds(_built("t", swell=_sw(driven)),
+                  _built("t", swell=_sw("WSW wind sea (no longer driven) at 6.7 s, building."))) == ["swell.other"]
+
+
 def test_the_tides_are_a_new_day_or_heights_alone():
     old = {**_built("t", tides=("AM low 0.7 ft (0.21 m) at 3:15 AM",)), "tide": {"day": "2026-10-22"}}
     new = {**_built("t", tides=("AM low 0.8 ft (0.24 m) at 3:15 AM",)), "tide": {"day": "2026-10-22"}}
