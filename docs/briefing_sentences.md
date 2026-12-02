@@ -94,7 +94,7 @@ SW11. NW wind sea at 4.5 s, building.  (WS1)
 
 SW12. W at 6.7 s, holding.  (WS1)
 
-SW13. WSW wind sea (no longer driven) at 4.3 s, peaking.  (WS2)
+SW13. WSW wind sea (no longer driven by the offshore wind) at 4.3 s, peaking.  (WS2)
 
 SW14. At 13.3 s.  (H1)
 
@@ -168,7 +168,7 @@ WQ12. South Status not read since 2:35 AM; <195 copies/100 mL on Oct 22, down  (
 - **C1**: two sectors offshore, each still to reach the breaks; rain earlier in the day only
 - **M1**: a mix: every swell train at the breaks at half the biggest's height or more, a line each, one a train at the buoy
 - **WS1**: a wind sea at half the biggest's height or more: the wind still driving it, said after its point (forecast.windsea, owner's call 2026-11-08); a short train the wind is not driving is a train like any other
-- **WS2**: a wind sea the wind has let go of: 46086's wind drove it lately, not now, traced back as the same swell (forecast.windsea, owner's call 2026-11-30); italic on the page, and "(no longer driven)" for a screen reader and this record
+- **WS2**: a wind sea the wind has let go of: 46086's wind drove it lately, not now, traced back as the same swell (forecast.windsea, owner's call 2026-11-30); italic on the page, and "(no longer driven by the offshore wind)" for a screen reader and this record
 - **H1**: the lead train has no heading, and no status yet: their slots drop with their words
 - **D1**: 46232 dark: the swell says so and nothing else
 - **W1**: the water from Center's hub, yesterday's (the lab loads it each night); 46232 only when no hub has a reading

@@ -1520,6 +1520,10 @@ Hs = 1.000 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 
         were not being driven, but had been raised by wind further off and had travelled in. A
         short train with no wind behind it, now or lately, has no tag: its period already says it
         is short. Nothing here watches the sea being driven; this is a test of the wind.</p>
+      <p>A sea in italic can sit beside local chop from the same direction. The italic is
+        46086&rsquo;s wind on the sea offshore; the chop is KNZY&rsquo;s wind on the water near the
+        beach, and only the growth the buoy could not have seen. Two winds, not a
+        contradiction.</p>
       <p>The split happens in two steps. First by period: the energy is followed from long
         periods to short, and cut wherever it dips between two peaks. A dip counts only if it is
         deeper than the buoy's own sampling noise could make it, so a single swell is not cut in
@@ -3155,14 +3159,18 @@ function windowDrawing(c, aged = "") {
       const [px, py] = [Math.cos(th) * half, Math.sin(th) * half];
       const head = `${xy(at(a, tip))} ${xy([bx + px, by + py])} ${xy([bx - px, by - py])}`;
       const text = `${heightText(t.hs_m)} at ${t.period_s.toFixed(1)} s, ${pointsText(t)}`
-        + (t.wind_sea ? (t.wind_sea_let_go ? ", wind sea, no longer driven" : ", wind sea") : "");
+        + (t.wind_sea ? (t.wind_sea_let_go ? ", wind sea, no longer driven by the offshore wind" : ", wind sea") : "");
       const said = text;
       const [ex, ey] = at(a, tip);
       trains.push({key, x0: +x0.toFixed(1), y0: +y0.toFixed(1), x1: +ex.toFixed(1), y1: +ey.toFixed(1)});
       labels.push(`<text class="deg" data-show="${key}" hidden x="${at(a, r + 12)[0].toFixed(1)}"`
         + ` y="${at(a, r + 12)[1].toFixed(1)}" text-anchor="${Math.sin(th) > 0.25 ? "start"
           : Math.sin(th) < -0.25 ? "end" : "middle"}">${Math.round(deg)}°</text>`);
-      captions.push(caption(text, key));
+      // Let go, the caption breaks before "wind sea": split at its first
+      // comma, two headings' line ran 319 of the drawing's 320 in Archivo
+      // and past it in the fallback font once the words named the offshore
+      // wind (2026-12-02).
+      captions.push(caption(t.wind_sea_let_go ? text.replace(", wind sea,", ",\nwind sea,") : text, key));
       return `<g class="swell${lead ? " lead" : ""}" data-pick="${key}" tabindex="0" role="button"`
         + ` aria-label="${svgText(said)}">`
         + `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`

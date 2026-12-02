@@ -546,6 +546,44 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   from the start point in come back as committed); the tables, the Madsen
   tables and `H_REF` do not move.
 
+## Local chop is added at 5 m, not carried through the tables
+
+- **Local chop goes in at the start depth, in energy, with no refraction,
+  diffraction, friction or shoaling** (`nearshore.summarise`), while the
+  swell beside it has lost most of its energy on the way in. Asked on
+  2026-12-01, on a pre-frontal southerly (KNZY 19 kt G32 from 180°, 46232
+  3.5 m), whether it duplicated the buoy's S wind sea: no, by construction.
+  Open-fetch chop is only the growth over the buoy-to-break reach along the
+  wind, 17.6–18.8 km that hour, which 46232 never saw; energy is linear in
+  fetch below full development, so the sea already there neither adds to it
+  nor takes from it; the carried short sea (1.28–1.33 m) was far under the
+  19 kt ceiling (~3 m). It added 0.10–0.13 m to the breaking height (North
+  1.55 → 1.69, Center 1.72 → 1.84, South 1.76 → 1.86 m), at or past §36's
+  largest measured +0.11 m.
+- **Carrying it through the tables was considered and dropped** (owner's
+  call, 2026-12-02), for this reason: **the tables carry a sea from deep
+  water, and the chop is not a deep-water sea.** For a 5 s wave the tables'
+  path starts where the water is deeper than L0, ~39 m, a few km off the
+  break: roughly the same water the chop grows over. The chop is made along
+  that path, not delivered from its seaward end, so carrying it through the
+  whole table charges it with losses over water it is still growing on and
+  understates it. Added at 5 m, it overstates it. The truth lies between, and
+  neither end is right; doing it properly is growth along each ray's path, a
+  precompute change, not a runtime one.
+- **What carrying would have done, one hour only** (2026-12-01T21Z, not a
+  measurement): each break's chop put through its own table from deep water
+  (an assumed Pierson–Moskowitz shape and `spread_for` spread, Madsen at the
+  chop alone, which understates friction) kept ~60% of its height — North
+  0.67 → 0.40 m, Center 0.66 → 0.39, South 0.65 → 0.38 — and added about a
+  third as much to the 5 m sea (North 1.62 → 1.53 m, Center 1.78 → 1.70,
+  South 1.84 → 1.76; with no chop 1.475, 1.656, 1.720).
+- **Two more obstacles, not the reason but in the way of any retry**: a
+  closed fetch's chop (the common case, §36) is grown in the lee of the very
+  land the tables' blocker test would remove it behind, so it would need a
+  gain without that test; and the chop's spectral shape and spread would be
+  assumed, the input BRIEFING §11 calls least defensible. Changing this
+  belongs to both chains (`now.py` and `live.py` share `local_sea`).
+
 ## The breaking height is a significant height
 
 - **The breaking height is a significant height, not a face height**, and the
