@@ -4527,7 +4527,7 @@ class TestTheBriefing:
         the day too when not today's, and no condition; since 2026-11-01
         (owner's copy) what the update changed, as many as fit and then +N."""
         head = self.BLOCK[self.BLOCK.index("function briefingFold"):]
-        head = head[head.index("data-brief-head><span"):]
+        head = head[head.index("data-brief-head>"):]
         head = head[:head.index("</div>")]
         assert "<span data-brief-line>${briefLine(B, Date.now(), null, dot)}</span>" in head
         line = self.BLOCK[self.BLOCK.index("function briefLine"):]

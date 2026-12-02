@@ -236,7 +236,27 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    `Element.animate`, swaps at once; focus goes to the triangle that
    appears; a redraw while open (the hour changes) leaves the hour's
    triangle gone. The fold's clip (`#fc-alerts.fold-moving`) is open at the
-   top for the triangles' travel. The archive is
+   top for the triangles' travel. **LIVE's Briefing does the same** (owner's request
+   and calls, 2026-12-02), with one difference: the whole Briefing line
+   still opens and shuts the fold wherever it is tapped, so its triangle
+   is a mark, not a control, and the alert lines' triangles stay marks
+   too. While an alert is in force and the fold is shut, on a phone and a
+   tablet (the wide layouts are always open, with no caret), NWS's
+   triangle stands before "Briefing", its left edge on the alert lines'
+   triangles and "Briefing" on their words (18 px and the line's 6 px
+   gap; owner's call A). Opening, it fades out moving down while its width
+   eases away and "Briefing" slides left (owner's call B), and a copy of
+   it fades in moving down onto each alert line; shutting, reversed
+   (`swapBriefTri`, `BRIEF_SLIDE`). The copy is drawn over the page
+   (`.brief-tri-fly`): the fold clips anything above its first line's ink
+   (2026-10-31) and that rule stands. The line is fitted
+   (`fitBriefLine`) once, as it will end, before anything moves, never on
+   a frame of the move, so the changes it holds and the line carried on
+   never change mid-slide; shut with the triangle it holds fewer ("new
+   alert,…" at 360 px where "new alert, surf up,…" open). Measured at 360
+   and 393 px: "Briefing" at x 53 shut, 29 open, the no-alert row's;
+   nothing overflows; a reversal, a redraw and reduced motion end in the
+   right state. The archive is
    every alert the active listing returns for CAZ043 and PZZ750, and every
    one NWS's recent listing (`/alerts?zone=…`, its last seven days, page by
    page to `MAX_PAGES`) returns, each its

@@ -391,6 +391,43 @@ class TestThePage:
         # the fold's clip lets the triangles past its top edge while it moves
         assert "#fc-alerts.fold-moving{overflow:visible;clip-path:inset(-200px -13px 0 -13px)}" in PAGE
 
+    def test_the_briefing_line_hands_its_triangle_to_the_alert_lines(self):
+        """Owner's request, 2026-12-02: LIVE's Briefing does what the Forecast
+        tab's hour line does, but the whole line still opens and shuts the
+        fold. While an alert is in force and the fold is shut, NWS's triangle
+        stands before "Briefing" on a phone and a tablet (never on the wide
+        layouts, always open); it is a mark, not a control. Opening, it fades
+        out moving down and its width eases away, "Briefing" sliding left,
+        while a copy of it fades in moving down onto each alert line (the
+        fold clips anything above its first line's ink); shutting, reversed.
+        The line is fitted once before it moves, never on each frame."""
+        fold = PAGE[PAGE.index("function briefingFold(B)"):]
+        fold = fold[:fold.index("\n// End of the briefing.")]
+        assert "const tri = wide || !parts.alerts.length ? \"\"" in fold
+        assert '<span class="brief-tri" aria-hidden="true"${BRIEF_OPEN ? " hidden" : ""}>${ALERT_TRI}</span>' in fold
+        assert fold.index("${tri}<span data-brief-line>") > 0
+        # the line opens and shuts the fold, wherever it is tapped, as before
+        assert ('if (!WIDE() && e.target.closest("[data-brief-head], [data-brief-cont]")'
+                ' && !e.target.closest("a")) setBriefOpen(!BRIEF_OPEN);') in PAGE
+        opener = PAGE[PAGE.index("function setBriefOpen(open)"):]
+        opener = opener[:opener.index("\n}\n")]
+        assert opener.index("fitBriefTri(open)") < opener.index("slideBrief(body, open)") < opener.index("swapBriefTri(open)")
+        swap = PAGE[PAGE.index("function swapBriefTri(open)"):]
+        swap = swap[:swap.index("\n}\n")]
+        assert "duration: BRIEF_SLIDE.ms, easing: BRIEF_SLIDE.ease" in swap
+        assert 'width: "0px", marginRight: "-6px"' in swap
+        assert "run.anims.forEach((a) => a.reverse())" in swap
+        assert "prefers-reduced-motion: reduce" in swap and 'typeof Element.prototype.animate !== "function"' in swap
+        assert 'fly.className = "brief-tri-fly"' in swap and "document.body.appendChild(fly)" in swap
+        # fitted once, never on a frame of the move; a redraw ends a move
+        fit = PAGE[PAGE.index("function fitBriefLine()"):]
+        assert "if (!el || !BRIEFING || BRIEF_TRI_RUN) return;" in fit[:fit.index("\n}\n")]
+        draw = PAGE[PAGE.index("  endBriefTri();\n  const brief = forecasting"):]
+        assert draw.index("endBriefTri()") < draw.index('$("briefing").innerHTML = brief')
+        # its left edge on the lines' triangles, "Briefing" on their words
+        assert ".chart-head[data-brief-head] .brief-tri{flex:none;display:grid;place-items:center start;width:18px;" in PAGE
+        assert ".brief-tri-fly{position:fixed;" in PAGE
+
     def test_nws_words_are_escaped(self):
         row = PAGE[PAGE.index("const alertRow = "):]
         row = row[:row.index("\n};\n")]

@@ -1205,6 +1205,18 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 .briefing, .seek{--caret-gap:6px;--when-gap:12px}
 .chart-head[data-brief-head]{gap:var(--caret-gap)}
 .chart-head [data-brief-line] .brief-name{flex:none}
+/* NWS's triangle before "Briefing" while an alert is in force and the fold
+   is shut, on a phone and a tablet (owner's request, 2026-12-02): the alert
+   lines' triangle in ink, its left edge on theirs and "Briefing" on their
+   words (18 px and the line's 6 px gap). Not a control: a tap on it is the
+   line's, which opens the fold. Open, it is gone (`swapBriefTri`). */
+.chart-head[data-brief-head] .brief-tri{flex:none;display:grid;place-items:center start;width:18px;height:24px;
+                                        color:var(--ink)}
+.chart-head[data-brief-head] .brief-tri .alert-tri{margin-top:0}
+/* Its copy travelling between the line and the alert lines: drawn over the
+   page, so the fold's clip under the line (--brief-ink) never cuts it. */
+.brief-tri-fly{position:fixed;z-index:30;pointer-events:none;width:16px;height:16px;color:var(--ink)}
+.brief-tri-fly .alert-tri{margin-top:0}
 .chart-head [data-brief-line] .brief-what{flex:0 1 auto;min-width:0;overflow:hidden}
 .chart-head [data-brief-line] .brief-at{flex:none;margin-left:auto;padding-left:var(--when-gap)}
 /* The line carried on (owner's design, 2026-11-02): set as the line's own
@@ -3722,7 +3734,7 @@ let BRIEF_FIT = null;
 // width changes.
 function fitBriefLine() {
   const el = document.querySelector("[data-brief-line]");
-  if (!el || !BRIEFING) return;
+  if (!el || !BRIEFING || BRIEF_TRI_RUN) return;
   const dot = el.querySelector(".status") ? briefDot : "";
   const fits = (fit) => {
     el.innerHTML = briefLine(BRIEFING, Date.now(), fit, dot);
@@ -3797,10 +3809,84 @@ function setBriefOpen(open) {
   remember(KEEP.briefOpen, open ? "open" : "closed");
   const btn = document.querySelector("[data-brief-toggle]");
   if (btn) btn.setAttribute("aria-expanded", String(open));
+  const tri = fitBriefTri(open);
   const body = $("brief-body");
   if (body) slideBrief(body, open);
   slideBriefCont(open);
+  if (tri) swapBriefTri(open);
   if (open) briefSeen();
+}
+// The line's triangle and the alert lines' hand over (owner's request,
+// 2026-12-02), as the Forecast tab's hour line does (`swapAlertTri`), in
+// the fold's 240 ms and easing: opening, the line's fades out moving down
+// and its width eases to nothing -- "Briefing" slides left to where it
+// sits with no alert -- while each alert line's fades in moving down from
+// the line's height; shutting, all of it reversed. The line opens and
+// shuts the fold as before, wherever it is tapped. The fold clips anything
+// above its first line's ink (--brief-ink), so what travels is a copy over
+// the page while the lines' own wait unseen. The line is fitted
+// (`fitBriefLine`) once, as it will end, before anything moves, never on
+// each frame; a tap in the middle reverses it and fits it at its end.
+let BRIEF_TRI_RUN = null;
+const briefTri = () => document.querySelector("[data-brief-head] .brief-tri");
+function endBriefTri() {
+  const run = BRIEF_TRI_RUN;
+  if (!run) return;
+  BRIEF_TRI_RUN = null;
+  run.anims.forEach((a) => { a.onfinish = null; a.cancel(); });
+  run.flies.forEach((f) => f.remove());
+  if (run.tri.isConnected) { run.tri.hidden = run.open; fitBriefLine(); }
+}
+function fitBriefTri(open) {
+  const tri = briefTri();
+  if (!tri || WIDE()) return false;
+  if (BRIEF_TRI_RUN) return true;
+  tri.hidden = open;
+  fitBriefLine();
+  return true;
+}
+function swapBriefTri(open) {
+  const run = BRIEF_TRI_RUN, tri = briefTri(), body = $("brief-body");
+  if (run) {
+    if (run.open !== open) { run.open = open; run.anims.forEach((a) => a.reverse()); }
+    return;
+  }
+  const still = typeof Element.prototype.animate !== "function"
+    || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  tri.hidden = false;
+  const mark = tri.querySelector(".alert-tri");
+  if (still || !body || !mark.getClientRects().length) { tri.hidden = open; return; }
+  const box = body.getBoundingClientRect(), cs = getComputedStyle(body);
+  const ink = parseFloat(getComputedStyle($("briefing")).getPropertyValue("--brief-ink")) || 0;
+  const edge = box.top + (parseFloat(cs.paddingTop) || 0) + ink - 4;
+  // The alert lines' triangles where they rest, those scrolled above the
+  // fold's edge left alone.
+  const lines = [...body.querySelectorAll(".brief-alerts .alert-tri")]
+    .filter((t) => t.getClientRects().length && t.getBoundingClientRect().top >= edge);
+  const mid = (r) => r.top + r.height / 2;
+  const at = mid(mark.getBoundingClientRect());
+  const first = lines.length ? mid(lines[0].getBoundingClientRect()) - at : 0;
+  const opt = {duration: BRIEF_SLIDE.ms, easing: BRIEF_SLIDE.ease, fill: "both"};
+  const rest = {opacity: 1, transform: "translateY(0px)", width: "18px", marginRight: "0px"};
+  const away = {opacity: 0, transform: `translateY(${first}px)`, width: "0px", marginRight: "-6px"};
+  const next = {open, tri, anims: [], flies: []};
+  next.anims.push(tri.animate(open ? [rest, away] : [away, rest], opt));
+  for (const line of lines) {
+    const r = line.getBoundingClientRect();
+    const fly = document.createElement("span");
+    fly.className = "brief-tri-fly";
+    fly.setAttribute("aria-hidden", "true");
+    fly.innerHTML = ALERT_TRI;
+    fly.style.left = `${r.left}px`;
+    fly.style.top = `${r.top}px`;
+    document.body.appendChild(fly);
+    next.flies.push(fly);
+    const up = {opacity: 0, transform: `translateY(${at - mid(r)}px)`}, down = {opacity: 1, transform: "translateY(0px)"};
+    next.anims.push(fly.animate(open ? [up, down] : [down, up], opt));
+    next.anims.push(line.animate([{opacity: 0}, {opacity: 0}], opt));
+  }
+  BRIEF_TRI_RUN = next;
+  next.anims[0].onfinish = () => endBriefTri();
 }
 // The slide (owner's settings, 2026-10-31, from the mock): 240 ms, a quick
 // start and a soft stop, the contents fading in place -- they rose a third
@@ -3986,7 +4072,9 @@ function briefingFold(B) {
   const wide = WIDE();
   const open = wide || BRIEF_OPEN;
   const dot = (BRIEF_OPEN && !wide) || !briefUnseen(B) ? "" : briefDot;
-  return `<div class="chart-head" data-brief-head><span data-brief-line>${briefLine(B, Date.now(), null, dot)}</span>${wide ? "" : `<button
+  const tri = wide || !parts.alerts.length ? ""
+    : `<span class="brief-tri" aria-hidden="true"${BRIEF_OPEN ? " hidden" : ""}>${ALERT_TRI}</span>`;
+  return `<div class="chart-head" data-brief-head>${tri}<span data-brief-line>${briefLine(B, Date.now(), null, dot)}</span>${wide ? "" : `<button
       type="button" class="calc-toggle" data-brief-toggle aria-controls="brief-body"
       aria-expanded="${BRIEF_OPEN}" aria-label="Briefing"><svg viewBox="0 0 16 16"
       aria-hidden="true"><path d="M3.5 10 8 5.5 12.5 10"/></svg></button>`}</div>
@@ -10021,6 +10109,7 @@ function drawPage() {
   const forecasting = MODE === "forecast";
   note();
   $("seek").hidden = !forecasting;
+  endBriefTri();
   const brief = forecasting ? "" : briefingFold(BRIEFING);
   $("briefing").hidden = !brief;
   $("briefing").innerHTML = brief;
