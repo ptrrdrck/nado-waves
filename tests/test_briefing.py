@@ -176,6 +176,19 @@ def test_a_wind_sea_let_go_or_driven_again_is_kept_and_never_announced():
                   _built("t", swell=_sw("WSW wind sea (no longer driven) at 6.7 s, building."))) == ["swell.other"]
 
 
+def test_a_let_go_wind_sea_in_the_pages_new_words_is_the_same_train_said_quietly():
+    """2 Dec 2026: " (no longer driven)" became " (no longer driven by the
+    offshore wind)" (owner's call). The record is never rewritten, so both
+    are read, and the same trains in the new words are `swell.wording`, kept
+    and not announced (it read `swell.other` on the newest kept line)."""
+    was = "SSW wind sea (no longer driven) at 9.1 s, fading."
+    now = "SSW wind sea (no longer driven by the offshore wind) at 9.1 s, fading."
+    got = bf.changes(_built("t", swell=_sw(was)), _built("t", swell=_sw(now)))
+    assert got == [{"kind": "swell.wording"}] and not bf.announced(got) and "swell.wording" not in bf.SHOWN
+    driven = "SSW wind sea at 9.1 s, fading."
+    assert _kinds(_built("t", swell=_sw(driven)), _built("t", swell=_sw(now))) == ["swell.driven"]
+
+
 def test_the_tides_are_a_new_day_or_heights_alone():
     old = {**_built("t", tides=("AM low 0.7 ft (0.21 m) at 3:15 AM",)), "tide": {"day": "2026-10-22"}}
     new = {**_built("t", tides=("AM low 0.8 ft (0.24 m) at 3:15 AM",)), "tide": {"day": "2026-10-22"}}

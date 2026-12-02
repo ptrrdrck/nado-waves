@@ -272,8 +272,10 @@ def announced(got: list[dict]) -> bool:
 #: the day's turn times (`tide.turns`), the same trains in a new order
 #: (`swell.order`), an alert still to start that has started
 #: (`alert.started`), a wind sea the wind let go of or took up again under
-#: the same words (`swell.driven`), and a section whose words changed in a
-#: way none of these names (`<section>.other`).
+#: the same words (`swell.driven`), the same trains in the page's new words
+#: (`swell.wording`: a let-go wind sea's " (no longer driven)" became
+#: " (no longer driven by the offshore wind)" on 2026-12-02), and a section
+#: whose words changed in a way none of these names (`<section>.other`).
 SHOWN = ("alert.new", "alert.extended", "alert.shortened", "alert.ended", "water.status",
          "swell.dark", "swell.back", "surf.up", "surf.down", "swell.new", "swell.dropped",
          "swell.shifted", "swell.status", "offshore.new", "offshore.passed", "offshore.changed.band",
@@ -292,10 +294,13 @@ _RANGE = re.compile(r"(\d+)–(\d+) ft")
 _TRAIN = re.compile(r"^(?:([NESW]{1,3}) )?[Aa]t ([\d.]+) s(?:, (\w+))?\.$")
 _OFF = re.compile(r"^([NESW]{1,3}) ([\d–]+) s, (?:(\w+) )?offshore; (due at .*)$")
 #: A wind sea's line, driven or let go (`forecast.windsea`; the page's
-#: visually hidden " (no longer driven)", docs/briefing_wording.md WS2).
+#: visually hidden " (no longer driven by the offshore wind)",
+#: docs/briefing_wording.md WS2 -- " (no longer driven)" until 2026-12-02,
+#: and the record is never rewritten, so both are read).
 #: `_TRAIN` does not read these: a wind sea's own new / dropped / shifted
 #: kinds are not decided yet (docs/handoff.md).
-_WIND_SEA = re.compile(r"^([NESW]{1,3}) wind sea( \(no longer driven\))? at ([\d.]+) s(?:, (\w+))?\.$")
+_WIND_SEA = re.compile(r"^([NESW]{1,3}) wind sea( \(no longer driven(?: by the offshore wind)?\))? "
+                       r"at ([\d.]+) s(?:, (\w+))?\.$")
 
 
 def changes(kept: dict | None, built: dict) -> list[dict]:
@@ -400,6 +405,23 @@ def _swell_changes(old: list[str], new: list[str]) -> list[dict]:
     out += _driven_changes(old[1:], new[1:])
     if not out and trains[0] != trains[1] and sorted(trains[0]) == sorted(trains[1]):
         out.append({"kind": "swell.order"})     # the same trains, the biggest first in a new order
+    if not out and _said(old[1:]) == _said(new[1:]):
+        out.append({"kind": "swell.wording"})   # the same trains, said in the page's new words
+    return out
+
+
+def _said(lines: list[str]) -> list[tuple]:
+    """What a swell block's train lines say, its words aside: each train
+    and wind sea's point, period, status and whether it is let go."""
+
+    out = []
+    for s in lines:
+        if m := _TRAIN.match(s):
+            out.append((m[1], m[2], m[3], None))
+        elif m := _WIND_SEA.match(s):
+            out.append((m[1], m[3], m[4], "let go" if m[2] else "driven"))
+        else:
+            out.append(s)
     return out
 
 

@@ -106,7 +106,11 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    added 2026-12-01 when 46086's 11–14 m/s sat on the wave-age line for a
    6.7 s SW sea and the label flipped at 18:38Z, 18:49Z and 19:09Z, read as
    `swell.other`; quiet, the owner's call: announced, it would set the dot
-   each collection) — is kept in the record with
+   each collection), the same trains in the page's new words
+   (`swell.wording`, added 2026-12-02 when a let-go sea's "(no longer
+   driven)" became "(no longer driven by the offshore wind)": the next kept
+   line would have read `swell.other`; both wordings are read, the record
+   never rewritten) — is kept in the record with
    `announced` false under the last announced update's key, time and words
    (`said`, what the page's line reads), and the fold shows the new words
    as it shows the conditions. Over the record from 25 Oct to 1 Nov, 10 of
