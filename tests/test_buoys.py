@@ -188,8 +188,8 @@ class TestItFeedsNoBreak:
 
 class TestItsOwnCountdown:
     """46047 and 46086 stamp at :20 and :50 and land on their own lags,
-    bracketed 2026-10-06 and 2026-10-12 against the collection log (module
-    docstring)."""
+    re-bracketed 2026-12-02 against the collection log by
+    `forecast.spectralag` (module docstring)."""
 
     def test_every_buoy_shown_has_measured_lags(self):
         for station in buoys.STATIONS:
@@ -213,10 +213,10 @@ class TestItsOwnCountdown:
         assert len(filled) / len(stamps) >= 0.98
 
     @pytest.mark.parametrize("observed, expected, late", [
-        # :50 -> next stamp :20, +25 = :45, the :45 collection; +85 = 01:45.
-        ("2026-10-05T23:50:00Z", "2026-10-06T00:45:00Z", "2026-10-06T01:45:00Z"),
-        # :20 -> next stamp :50, +25 = 01:15, the :15 collection; +85 = 02:15.
-        ("2026-10-06T00:20:00Z", "2026-10-06T01:15:00Z", "2026-10-06T02:15:00Z"),
+        # :50 -> next stamp :20, +35 = :55, the :55 collection; +115 = 02:15.
+        ("2026-10-05T23:50:00Z", "2026-10-06T00:55:00Z", "2026-10-06T02:15:00Z"),
+        # :20 -> next stamp :50, +35 = 01:25, the :25 collection; +115 = 02:45.
+        ("2026-10-06T00:20:00Z", "2026-10-06T01:25:00Z", "2026-10-06T02:45:00Z"),
     ])
     def test_it_lands_on_the_collection_that_typically_has_it(self, tmp_path, observed,
                                                                expected, late):
@@ -225,24 +225,25 @@ class TestItsOwnCountdown:
         got = block(buoys.build(data_dir=tmp_path, now=at + timedelta(minutes=30)), "46047")
         assert (got["next_expected"], got["overdue_after"]) == (expected, late)
 
-    def test_46086_lands_on_its_own_worst(self, tmp_path):
-        """Bracketed on its own 188 stamps: 25 typical, as 46047's, but 115
-        worst, not 46047's 85 -- measured, not borrowed."""
+    def test_46086_lands_on_its_own_figures(self, tmp_path):
+        """Bracketed on its own 790 stamps (2026-12-02): 35 typical, the median
+        run of its last four weeks, and 115, the run by which 99% landed --
+        the same as 46047's by measurement, not borrowed."""
 
-        assert (buoys.PUBLISH_LAG_MIN["46086"], buoys.PUBLISH_LAG_LATE_MIN["46086"]) == (25, 115)
+        assert (buoys.PUBLISH_LAG_MIN["46086"], buoys.PUBLISH_LAG_LATE_MIN["46086"]) == (35, 115)
         at = datetime(2026, 10, 6, 0, 20, tzinfo=timezone.utc)
         write_spectrum(tmp_path, "46086", spectrum(at))
         got = block(buoys.build(data_dir=tmp_path, now=at + timedelta(minutes=30)), "46086")
-        # :20 -> next stamp :50, +25 = 01:15; +115 = 02:45, the :45 collection.
+        # :20 -> next stamp :50, +35 = 01:25; +115 = 02:45, the :45 collection.
         assert got["station"] == "46086"
         assert (got["next_expected"], got["overdue_after"]) == (
-            "2026-10-06T01:15:00Z", "2026-10-06T02:45:00Z")
+            "2026-10-06T01:25:00Z", "2026-10-06T02:45:00Z")
 
     @pytest.mark.parametrize("stamp, expected, late", [
-        # :40 fills :50 -> next stamp 01:20, +25 = 01:45; +115 = 03:15.
-        ("2026-12-01T00:40:00Z", "2026-12-01T01:45:00Z", "2026-12-01T03:15:00Z"),
-        # :10 fills :20 -> next stamp :50, +25 = 01:15; +115 = 02:45.
-        ("2026-12-01T00:10:00Z", "2026-12-01T01:15:00Z", "2026-12-01T02:45:00Z"),
+        # :40 fills :50 -> next stamp 01:20, +35 = 01:55; +115 = 03:15.
+        ("2026-12-01T00:40:00Z", "2026-12-01T01:55:00Z", "2026-12-01T03:15:00Z"),
+        # :10 fills :20 -> next stamp :50, +35 = 01:25; +115 = 02:45.
+        ("2026-12-01T00:10:00Z", "2026-12-01T01:25:00Z", "2026-12-01T02:45:00Z"),
     ])
     def test_a_stamp_off_the_minutes_counts_from_the_mark_it_fills(self, tmp_path, stamp,
                                                                   expected, late):

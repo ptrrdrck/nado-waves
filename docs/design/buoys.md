@@ -82,8 +82,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    (the buoy not named again, owner's wording). Only a buoy with nothing
    archived at all still says "No spectrum from … in the last six hours."
    under its reading, at that size and grey. Its countdown is its
-   own: :20 and :50, 25 typical and **115** worst on 188 stamps since its
-   sensor returned 2026-10-08. The three past H+85 were NDBC's, shared with
+   own: :20 and :50, first bracketed 25 typical and **115** worst on 188
+   stamps since its sensor returned 2026-10-08 (35 / 115 since 2026-12-02,
+   below). The three past H+85 were NDBC's, shared with
    46047 (10-10 07:50 reached H+125 there, past 46047's shipped 85; not
    changed, the owner's call). **A stamp off :20 / :50 counts from the
    mark it fills** (`buoys.slot`, `STAND_IN_MIN` 10; owner's call,
@@ -100,10 +101,21 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    counted from the mark. The card keeps NDBC's own stamp. The test now
    pins what the countdown runs on, ≥ 98% of stamps filling a mark (on it,
    or standing in for an absent one), not the minutes alone. Seen in the
-   same bracketing and NOT changed (owner's call): both buoys' on-minute
-   stamps now reach the collection later than the shipped typical 25 —
-   median 35 at each, 44% (46086) and 24% (46047) by H+25 — and 46047's
-   past its 85 worst (30 of 1,393 past 115, collector gaps not separated).
+   same bracketing and left for its own item: both buoys' on-minute
+   stamps reached the collection later than the shipped typical 25.
+   **Re-bracketed 2026-12-02 (handoff item 38; owner's call the same day):
+   both buoys 35 typical, 115 late**, measured by
+   `python -m forecast.spectralag --write` (docs/spectra_lag.md), which
+   counts a stamp as NDBC's only if every scheduled collection before its
+   first commit ran and committed. The late figure is now the run by which
+   99% of NDBC-clean stamps have landed, not the worst seen (305 min at
+   46047, an outage on 11-17; 345 at 46086, the release after an
+   eleven-day dark spell — both past the point where the card greys, so
+   never red), and the typical the median run of the last 28 days. 46047's
+   lag stepped later on 2 Nov (by H+25: 40–56% a week before, 14–23%
+   after), with its own dark spell that day, not the clock change the day
+   before; 46086 shows the same step on fewer stamps. Re-run the module
+   rather than bracketing by hand.
    On the Height chart 46086 is the second
    lighter line, dashed, as a break tab's second other break is — whatever
    the tab's order: the page reads `heights` by key, and JavaScript orders

@@ -189,7 +189,8 @@ All in `docs/design/infrastructure.md` unless noted.
   (`docs/collection_trigger.md`).
 - A countdown is three real events (publish, fetchable, next collection),
   never intervals added to the reading (`forecast/now.py`).
-- A source's lag takes two numbers: typical (countdown) and worst (red).
+- A source's lag takes two numbers: typical (countdown) and late (red);
+  the spectra's are re-measured by `forecast/spectralag.py`, late at 99%.
 - Past `STALE_HOURS` a LIVE card's numbers go grey, each card by its own source.
 - The cadence on screen must match the trigger: `EXTERNAL_TRIGGER_CRON` is
   pinned by test; changing cron-job.org without it is uncaught.
