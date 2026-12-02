@@ -15,7 +15,6 @@ import math
 import re
 import shutil
 import subprocess
-from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -199,14 +198,19 @@ class TestItsOwnCountdown:
 
     @pytest.mark.parametrize("station", buoys.STATIONS)
     def test_the_archive_stamps_where_it_is_modelled_to(self, station):
-        """At least 98% of archived stamps on the modelled minutes: 46047's
-        newest 200 had 3 on :40, 46086's 4 on :40 and 2 on :10, and a
-        countdown on the wrong minutes would run to a stamp that never
-        comes."""
+        """At least 98% of archived stamps fill a modelled mark: on it, or
+        standing in for the one `STAND_IN_MIN` later, which never came
+        (`buoys.slot`). A countdown on the wrong minutes would run to a
+        stamp that never comes: on the minutes alone 46086 fell to 97.9% on
+        2026-12-01, its :10 / :40 stamps 13.5% of that week, each in place of
+        the mark after it."""
 
-        stamps = [s.time.minute for s in load_spectra(ROOT / "data" / "spectra" / station)]
-        on = sum(Counter(stamps)[m] for m in buoys.PUBLISH_MINUTES[station])
-        assert on / len(stamps) >= 0.98
+        marks = buoys.PUBLISH_MINUTES[station]
+        stamps = [s.time for s in load_spectra(ROOT / "data" / "spectra" / station)]
+        seen = set(stamps)
+        filled = [t for t in stamps if buoys.slot(t, marks).minute in marks
+                  and (buoys.slot(t, marks) == t or buoys.slot(t, marks) not in seen)]
+        assert len(filled) / len(stamps) >= 0.98
 
     @pytest.mark.parametrize("observed, expected, late", [
         # :50 -> next stamp :20, +25 = :45, the :45 collection; +85 = 01:45.
@@ -233,6 +237,24 @@ class TestItsOwnCountdown:
         assert got["station"] == "46086"
         assert (got["next_expected"], got["overdue_after"]) == (
             "2026-10-06T01:15:00Z", "2026-10-06T02:45:00Z")
+
+    @pytest.mark.parametrize("stamp, expected, late", [
+        # :40 fills :50 -> next stamp 01:20, +25 = 01:45; +115 = 03:15.
+        ("2026-12-01T00:40:00Z", "2026-12-01T01:45:00Z", "2026-12-01T03:15:00Z"),
+        # :10 fills :20 -> next stamp :50, +25 = 01:15; +115 = 02:45.
+        ("2026-12-01T00:10:00Z", "2026-12-01T01:15:00Z", "2026-12-01T02:45:00Z"),
+    ])
+    def test_a_stamp_off_the_minutes_counts_from_the_mark_it_fills(self, tmp_path, stamp,
+                                                                  expected, late):
+        """2026-12-01 16:40Z came in place of 16:50; counted from the :40 the
+        countdown ran to 16:50, a stamp that never came. The card keeps
+        NDBC's stamp."""
+
+        at = datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        write_spectrum(tmp_path, "46086", spectrum(at))
+        got = block(buoys.build(data_dir=tmp_path, now=at + timedelta(minutes=30)), "46086")
+        assert got["observed_utc"] == stamp
+        assert (got["next_expected"], got["overdue_after"]) == (expected, late)
 
     def test_it_is_not_46232s_countdown(self):
         from forecast import now as now_mod
