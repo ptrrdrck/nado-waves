@@ -353,13 +353,17 @@ svg.sun.gone{stroke:var(--faint)}
 .alerts{display:flex;flex-direction:column;gap:6px;padding:0 13px}
 .alert{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start;
        font-size:15px;color:var(--ink);cursor:pointer}
-.alert-tri{display:block;width:16px;height:16px;margin-top:2px;color:var(--ink)}
+/* The triangle 3 px under its line's top, its ink centred on the capitals
+   beside it, measured in painted pixels (owner's report, 2026-12-03: 2 px
+   sat it 0.9 px high on LIVE and the Forecast tablet and console; the
+   folded Forecast's button centred it 1 px lower, which looked right). */
+.alert-tri{display:block;width:16px;height:16px;margin-top:3px;color:var(--ink)}
 .alert-line a{font-weight:600}
 /* In the folded layout (a phone, the stack) the line's triangle is the
    control that shuts the fold again (owner's request, 2026-12-02): the
    same 16 px triangle in the same column, a button with its tap target
    reaching past it, never past the words. */
-.alert .alert-fold-tri{position:relative;display:block;width:16px;height:20px;margin:0;padding:0;border:0;
+.alert .alert-fold-tri{position:relative;display:flex;align-items:flex-start;width:16px;height:20px;margin:0;padding:0;border:0;
                        background:none;color:var(--ink);cursor:pointer}
 .alert .alert-fold-tri::after{content:"";position:absolute;inset:-6px -4px -6px -6px}
 .alert .alert-fold-tri:focus-visible{outline:2px solid var(--surf);outline-offset:1px;border-radius:3px}
@@ -1086,6 +1090,11 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
    8 px gap), so the row takes 24 px more and the short weekday comes in
    24 px sooner. Its tap target reaches 6 px left into the row's padding. */
 .seek .seek-alert{width:26px;margin-left:-6px;padding:0 4px 0 6px;color:var(--ink);place-items:center start}
+/* Its box centred on the row read 0.9 px low: a triangle's ink sits low in
+   its box, 2.75 px under the weekday's baseline and 1 px over its capitals.
+   1 px up centres the ink on them (owner's report, 2026-12-03). The
+   Briefing's line does the same. */
+.seek .seek-alert svg{position:relative;top:-1px}
 @media (max-width:372px){.seek.alerting .wd-long{display:none}.seek.alerting .wd-short{display:inline}}
 .seek-when svg{flex:none;width:13px;height:13px;color:var(--soft)}
 /* The real control, invisible but on top, so a tap opens the native list. */
@@ -1212,7 +1221,7 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
    line's, which opens the fold. Open, it is gone (`swapBriefTri`). */
 .chart-head[data-brief-head] .brief-tri{flex:none;display:grid;place-items:center start;width:18px;height:24px;
                                         color:var(--ink)}
-.chart-head[data-brief-head] .brief-tri .alert-tri{margin-top:0}
+.chart-head[data-brief-head] .brief-tri .alert-tri{margin-top:0;position:relative;top:-1px}
 /* Its copy travelling between the line and the alert lines: drawn over the
    page, so the fold's clip under the line (--brief-ink) never cuts it. */
 .brief-tri-fly{position:fixed;z-index:30;pointer-events:none;width:16px;height:16px;color:var(--ink)}
@@ -10275,9 +10284,11 @@ function swapAlertTri(open) {
     return;
   }
   const mid = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
-  const at = mid(hourTri);
+  // The triangles themselves, not their buttons, so each travels exactly
+  // from one's ink to the other's.
+  const at = mid(hourTri.querySelector("svg"));
   // Each line's triangle, from the hourTri line's height: its own distance.
-  const gaps = lines.map((b) => at - mid(b));
+  const gaps = lines.map((b) => at - mid(b.querySelector("svg")));
   const opt = {duration: FOLD_SLIDE.ms, easing: FOLD_SLIDE.ease, fill: "both"};
   const away = {opacity: 0, transform: `translateY(${-gaps[0]}px)`, width: "0px",
     marginLeft: "-4px", paddingLeft: "0px", paddingRight: "0px"};

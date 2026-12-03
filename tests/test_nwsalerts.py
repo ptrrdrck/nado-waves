@@ -428,6 +428,24 @@ class TestThePage:
         assert ".chart-head[data-brief-head] .brief-tri{flex:none;display:grid;place-items:center start;width:18px;" in PAGE
         assert ".brief-tri-fly{position:fixed;" in PAGE
 
+    def test_every_triangle_sits_centred_on_its_capitals(self):
+        """Owner's report, 2026-12-03, measured in painted pixels: the plain
+        triangle sat 0.9 px high on its line (LIVE, the Forecast tablet and
+        console), the folded Forecast's 1 px lower in its centring button
+        and right; the hour's and the Briefing's line's 0.9 px low, a
+        triangle's ink sitting low in its box. Now every one is within
+        0.12 px of the capitals beside it, and the hand-over is measured
+        triangle to triangle."""
+        assert ".alert-tri{display:block;width:16px;height:16px;margin-top:3px;color:var(--ink)}" in PAGE
+        # the button no longer centres the triangle: its 3 px is its 3 px
+        assert ".alert .alert-fold-tri{position:relative;display:flex;align-items:flex-start;" in PAGE
+        assert ".seek .seek-alert svg{position:relative;top:-1px}" in PAGE
+        assert ".chart-head[data-brief-head] .brief-tri .alert-tri{margin-top:0;position:relative;top:-1px}" in PAGE
+        swap = PAGE[PAGE.index("function swapAlertTri(open)"):]
+        swap = swap[:swap.index("\n}\n")]
+        assert 'const at = mid(hourTri.querySelector("svg"));' in swap
+        assert 'at - mid(b.querySelector("svg"))' in swap
+
     def test_nws_words_are_escaped(self):
         row = PAGE[PAGE.index("const alertRow = "):]
         row = row[:row.index("\n};\n")]

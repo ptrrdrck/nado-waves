@@ -256,7 +256,17 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    alert,…" at 360 px where "new alert, surf up,…" open). Measured at 360
    and 393 px: "Briefing" at x 53 shut, 29 open, the no-alert row's;
    nothing overflows; a reversal, a redraw and reduced motion end in the
-   right state. The archive is
+   right state. **Every triangle on its capitals** (owner's report,
+   2026-12-03), measured in painted pixels at 4x, ink centre against the
+   capital beside it: the plain triangle's 2 px top margin sat it 0.9 px
+   high (LIVE's alert lines, the Forecast tablet and console), while the
+   folded Forecast's close button centred it 1 px lower, which looked
+   right; the hour's and the Briefing line's, centred in their box, read
+   0.9 px low, a triangle's ink reaching 2.75 px under the baseline and 1
+   px over the capitals. Now `.alert-tri` is 3 px down, the close button
+   no longer centres it, and the two line triangles sit 1 px up: all seven
+   lines within 0.12 px. The hand-over measures triangle to triangle, not
+   button to button. The archive is
    every alert the active listing returns for CAZ043 and PZZ750, and every
    one NWS's recent listing (`/alerts?zone=…`, its last seven days, page by
    page to `MAX_PAGES`) returns, each its
