@@ -115,8 +115,7 @@ class TestTheTideCardSaysWhereItIs:
         assert "feedPills(`NOAA ${NOW.tide_station}`, tide.observed_utc, due.tide, late.tide)" in SOURCE
         # Forecast's is the same gauge pill, with no dot (2026-10-15), in the
         # card's title row since 2026-11-08.
-        assert ('modelPills("fc-tide",\n        `NOAA ${DATA.tide_station}`, "Harmonic", departurePill(tide))'
-                in SOURCE)
+        assert 'modelPills("fc-tide", `NOAA ${DATA.tide_station}`, harmonicPill(tide.departure_m),' in SOURCE
         assert "tideSource" not in SOURCE
         assert "carried from NOAA 9410170" in INFO_TEXT
 
@@ -629,21 +628,27 @@ class TestWindAndTideAreHoisted:
         assert 'class="src"' in SOURCE
 
     def test_the_tide_says_it_is_a_model(self):
-        # The gauge, "Harmonic", then the correction the hour carries.
-        assert ('<div class="chead"><span class="lbl">Tide</span>${modelPills("fc-tide",\n'
-                '        `NOAA ${DATA.tide_station}`, "Harmonic", departurePill(tide))}</div>') in SOURCE
+        # The gauge, then "Harmonic" with the correction the hour carries,
+        # tapped when the build worked it out (owner's request, 2026-12-03).
+        card = SOURCE[SOURCE.index('<div class="chead"><span class="lbl">Tide</span>${tide.height_m != null\n        // "Harmonic'):]
+        card = card[:card.index("</div>")]
+        assert ('? modelPills("fc-tide", `NOAA ${DATA.tide_station}`, harmonicPill(tide.departure_m),\n'
+                '          `Updated ${pillWhen(past ? step.entry.generated_utc : DATA.generated_utc)}`)') in card
+        # An hour with no tide: the model's name and the gauge, no tap.
+        assert ': modelPills("fc-tide", `NOAA ${DATA.tide_station}`, "Harmonic")' in card
 
     def test_the_forecast_tide_says_when_it_carries_the_measured_departure(self):
         """The card's height is the prediction plus the gauge's measured
-        departure, the level the breaking used. An hour without one says so
-        (owner's request, 2026-10-15), so the card never claims an offset its
-        number does not carry; an hour with no tide says neither."""
+        departure, the level the breaking used: "Harmonic +1.5 ft" (owner's
+        request, 2026-12-03, for the tapped "Departure"). One without a
+        departure reads "Harmonic" alone (2026-10-15's rule), so the card
+        never claims an offset its number does not carry."""
 
-        line = SOURCE[SOURCE.index("function departurePill"):]
+        line = SOURCE[SOURCE.index("function harmonicPill"):]
         line = line[:line.index("\n}\n")]
-        assert 'if (!tide || tide.height_m == null) return "";' in line
-        assert 'if (d == null) return "No departure";' in line
-        assert '`Departure ${d < 0 ? "\\u2212" : "+"}${heightText(Math.abs(d))}`' in line
+        assert ('return d == null ? "Harmonic" : `Harmonic ${d < 0 ? "\\u2212" : "+"}'
+                '${heightText(Math.abs(d))}`;') in line
+        assert "departurePill" not in SOURCE and "No departure" not in SOURCE
 
     def test_the_provenance_separates_a_forecast_hour_from_an_observation(self):
         """The model's wind moves with the picker; the KNZY fallback is an
@@ -784,7 +789,7 @@ class TestTheTwoChains:
 
         assert SOURCE.count('"GFS-Wave", run)') == 1
         assert 'modelPills("fc-local-wind", "NWS", grid, issued)' in SOURCE
-        assert '"Harmonic", departurePill(tide)' in SOURCE
+        assert "harmonicPill(tide.departure_m)" in SOURCE
 
     def test_a_stale_observation_is_not_rendered_as_current(self):
         """NDBC has served 306-hour-old content behind an HTTP 200.
@@ -1967,52 +1972,40 @@ class TestTheAgeFormatter:
 
 class TestTheTideSaysWhichWayItIsGoing:
     """A water level alone does not tell anyone whether to go now or in three
-    hours. The turn does — and it is a prediction sitting on a tab that is
-    otherwise measurements only, so the card has to say so."""
+    hours. The day's curve does -- and on LIVE it is a prediction sitting on
+    a tab that is otherwise measurements only, so the card has to say so.
+    The turn line ("next low 2.5 ft at 7:53 PM", "rising to") went on
+    2026-12-03 (owner's request, B of two mocked): the curve's first turn in
+    ink is the next turn, and its box's pills say it is predicted."""
 
-    def test_the_direction_word_is_the_bright_one(self):
-        assert "<b>${turn.direction}</b> to ${height(turn.height_m)}" in SOURCE
-        assert ".cond .turn b{color:var(--ink)" in SOURCE
+    def test_no_turn_line_is_left(self):
+        for gone in ("turnLine", "nextTurn", "turnClock", "{tagged: true, named: true}"):
+            assert gone not in SOURCE, gone
 
-    def test_the_direction_is_read_off_the_turn_not_differenced(self):
+    def test_the_page_never_differences_the_level(self):
         """Measured, differencing the water level reads backwards on 19.5% of
         6-minute samples. The page has the measured series available and must
         not be tempted by it."""
 
-        assert "turn.direction" in SOURCE
-        assert "nextTurn(turns, afterIso)" in SOURCE
         for tempting in ("tide.height_m -", "- prevTide", "slope("):
             assert tempting not in SOURCE, tempting
 
-    def test_the_observed_tab_marks_the_turn_as_a_prediction(self):
-        """The level beside it is measured. An unlabelled turn would make the
-        whole card read as an observation."""
+    def test_the_observed_tab_marks_the_curve_as_a_prediction(self):
+        """The level above it is measured. An unlabelled curve would make the
+        whole card read as an observation: its box says "Predicted" and the
+        harmonic prediction with the departure it carries."""
 
-        assert "{tagged: true}" in SOURCE
-        assert '<span class="tag">predicted</span>' in SOURCE
+        day = SOURCE[SOURCE.index("function tideDay(B) {"):]
+        day = day[:day.index("\n}\n")]
+        assert ('tideBox("Today", headPills(harmonicPill((B.tide || {}).departure_m), "Predicted"),'
+                in day)
 
-    def test_the_forecast_tab_does_not_repeat_the_tag(self):
-        """Everything on that tab is a model and its provenance says so."""
+    def test_the_forecast_box_says_its_span_and_repeats_no_pill(self):
+        """Everything on that tab is a model, and the card's own pills say so."""
 
-        assert "turnLine(DATA.tide_turns || [], step.valid_utc)" in SOURCE
-
-    def test_the_observed_turn_is_asked_for_against_the_readers_clock(self):
-        """BRIEFING §18: a 'next turn' baked in at build time stops being the
-        next turn the moment it passes, on a page that sits open for hours."""
-
-        assert "new Date().toISOString(), {tagged: true, named: true}" in SOURCE
-
-    def test_live_names_the_turn_and_never_says_which_way(self):
-        """Owner's choice, 2026-11-04: on "LIVE" the only direction on the
-        card is the gauge's measured rate beside the height, so the predicted
-        turn is named ("next low"), never "rising" or "falling" -- a predicted
-        word cannot sit against a measured mark. The Forecast tab keeps
-        "falling to": nothing measured is beside it."""
-
-        body = SOURCE[SOURCE.index("function turnLine("):]
-        body = body[:body.index("\n}\n")]
-        assert "named ? `next <b>${turn.event}</b> ${height(turn.height_m)}`" in body
-        assert "turnLine(DATA.tide_turns || [], step.valid_utc)" in SOURCE   # not named
+        fc = SOURCE[SOURCE.index("function fcTideDay(step, tide) {"):]
+        fc = fc[:fc.index("\n}\n")]
+        assert 'return tideBox("24 hr", "", briefTideBlock(rows, B,' in fc
 
     def test_the_measured_rate_sits_beside_the_height_and_is_only_shown(self):
         """forecast.tiderate works it out; the page reads `motion` and
@@ -2062,43 +2055,6 @@ class TestTheTideSaysWhichWayItIsGoing:
         assert ".cond .val .rate .unit{" not in css
         assert ".rate-arr{display:block;flex:none;align-self:center;" in css
 
-    def test_a_far_off_turn_carries_its_weekday(self):
-        """'at 11:42 AM' is not an answer six days out. Run in node against a
-        fixed timezone, because same-local-day is the whole question and a
-        grep cannot tell a correct comparison from a wrong one."""
-
-        node = shutil.which("node")
-        if node is None:
-            pytest.skip("node is not available")
-
-        start = SOURCE.index("const clock = (iso) =>")
-        body = SOURCE[start:SOURCE.index("\n}\n", SOURCE.index("function turnClock")) + 2]
-
-        cases = [
-            # (turn, asked-about, expects a weekday)
-            ("2026-09-19T18:42:00Z", "2026-09-19T13:00:00Z", False),  # later today
-            ("2026-09-20T14:00:00Z", "2026-09-19T13:00:00Z", True),   # tomorrow
-            ("2026-09-25T14:00:00Z", "2026-09-19T13:00:00Z", True),   # next week
-            # Crosses UTC midnight but not the LOCAL one: still today.
-            ("2026-09-20T03:00:00Z", "2026-09-19T22:00:00Z", False),
-        ]
-        script = body + "\n" + "\n".join(
-            f'console.log(JSON.stringify(turnClock({t!r}, {f!r})));' for t, f, _ in cases
-        )
-        out = subprocess.run(
-            [node, "-e", script], capture_output=True, text=True, check=True,
-            env={**os.environ, "TZ": "America/Los_Angeles"},
-        ).stdout.splitlines()
-        got = [json.loads(line) for line in out if line.strip()]
-        assert len(got) == len(cases)
-        for text, (turn, _asked, wants_day) in zip(got, cases):
-            has_day = any(d in text for d in
-                          ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
-            assert has_day == wants_day, f"{turn} -> {text!r}"
-
-    def test_an_uncollected_turn_renders_nothing_rather_than_a_guess(self):
-        assert "if (!turn || !turn.direction || turn.height_m == null) return \"\"" in SOURCE
-
 
 class TestEveryMeasurementSaysHowOldItIs:
     """A reading's timestamp answers "when", not "is this current". 4:52 AM is
@@ -2132,7 +2088,8 @@ class TestEveryMeasurementSaysHowOldItIs:
 
         for predicted in ('modelPills("fc-swell", anchor, "GFS-Wave", run)',
                           'modelPills("fc-local-wind", "NWS", grid, issued)',
-                          '`NOAA ${DATA.tide_station}`, "Harmonic", departurePill(tide)'):
+                          'modelPills("fc-tide", `NOAA ${DATA.tide_station}`, harmonicPill(tide.departure_m),',
+                          'tideBox("Today", headPills(harmonicPill((B.tide || {}).departure_m), "Predicted"),'):
             assert predicted in SOURCE, predicted
             line = SOURCE[SOURCE.index(predicted):]
             assert "ageSpan" not in line[:line.index("\n")], predicted
@@ -2887,7 +2844,7 @@ class TestTheWindAndTideCharts:
         assert got[3] == "5 5"                         # ends at the newest hour
         assert got[4] == "false"
         assert "NOW_TIDE_RANGES" not in SOURCE and "Predicted, next 24 h" not in SOURCE
-        assert "turnLine((NOW && NOW.tide_turns) || [], new Date().toISOString(), {tagged: true, named: true})" in SOURCE
+        assert "${tideDay(BRIEFING)}" in SOURCE
 
     def test_the_forecast_draws_the_run_with_the_measured_beside_it(self):
         got = self._run(
@@ -4762,8 +4719,12 @@ class TestTheBriefing:
         assert 'x="${cx.toFixed(1)}" y="${timeBase}"' in chart
         assert "p[0] - curve[i - 1][0] > 3600" in chart                  # a missing stamp is a gap
         assert "briefTideBlock(parts.tides" not in self.BLOCK
-        assert 'data-brief-row="${key}" data-brief-tide${src ? `="${src}"` : ""}' in self.BLOCK
-        assert '{key = "tide", src = "", title = "Today\'s tide"} = {}' in self.BLOCK   # LIVE's defaults
+        # A picture, not a button, since 2026-12-03 (owner's request): no
+        # tapped line; what it stands on is its box's pills.
+        assert ('`<div class="brief-tide" data-brief-tide${src ? `="${src}"` : ""}`\n'
+                '    + ` role="img" aria-label="${title}, predicted: ${said}"></div>`') in self.BLOCK
+        assert '{src = "", title = "Today\'s tide"} = {}' in self.BLOCK   # LIVE's defaults
+        assert "brief-when-tide" not in SOURCE and "rows[0].when" not in SOURCE
         assert ".brief-tide .night{fill:var(--ink);opacity:.04}" in SOURCE
         assert "replate();\n  fitBriefTide();" in SOURCE
         assert "const briefTideText = (r) => `${r.label} ${r.value} at ${briefNum(r.time)}`;" in self.BLOCK
@@ -4772,24 +4733,31 @@ class TestTheBriefing:
 
     def test_the_tide_is_the_tide_cards_and_the_sun_a_strip_of_its_own(self):
         """Owner's request and picks, 2026-11-29: the day's curve moves from
-        the Briefing to the LIVE Tide card, under its reading and next turn
-        and above the place line and the Charts fold, its tap still saying
-        "Predicted"; the sunrise and sunset stay in the Briefing where the
-        tide was, as a strip (of one row, two rows and a strip mocked), and
-        at Stack they run across the band under the alerts (of three shapes),
-        the water and the conditions side by side; the curve's nights stay
-        shaded. The record and its words are unchanged."""
+        the Briefing to the LIVE Tide card, under its reading and above the
+        place line and the Charts fold; the sunrise and sunset stay in the
+        Briefing where the tide was, as a strip (of one row, two rows and a
+        strip mocked), and at Stack they run across the band under the alerts
+        (of three shapes), the water and the conditions side by side; the
+        curve's nights stay shaded. The record and its words are unchanged.
+        Since 2026-12-03 (owner's design, B of two mocked) the curve is in a
+        box of the Offshore box's design, "Today", "Predicted | Harmonic
+        +1.6 ft", in place of its tapped line and the turn line above it."""
         live = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide">'):]
         live = live[:live.index("</div>`);")]
-        turn, day = live.index("${turnLine("), live.index("${tideDay(BRIEFING)}")
-        assert turn < day < live.index("srcLines(") and "chart" not in live.lower()
+        assert live.index("${tideDay(BRIEFING)}") < live.index("srcLines(") and "chart" not in live.lower()
         assert SOURCE.count("${tideDay(BRIEFING)}") == 1          # LIVE's card only
-        assert '<div class="tide-day">${briefTideBlock(rows, B)}</div>' in self.BLOCK
-        assert ".cond > .tide-day{margin-top:14px}" in SOURCE
-        # Its tap opens what it stands on, as it did in the Briefing.
-        wire = SOURCE[SOURCE.index('$("conditions").addEventListener("click", (e) => {'):]
-        wire = wire[:wire.index("});")]
-        assert 'e.target.closest("[data-brief-tide]")' in wire and "row.nextElementSibling.hidden = !open;" in wire
+        box = SOURCE[SOURCE.index("function tideBox(title, pills, block) {"):]
+        box = box[:box.index("\n}\n")]
+        assert ('`<div class="offbox tide-box"><div class="chead"><div class="offbox-title">${tabLetters(title)}</div>`\n'
+                '    + `${pills}</div><div class="tide-day">${block}</div></div>`') in box
+        # The curve to the box's side edges, its labels 5 px in (2026-12-04).
+        assert ".tide-box > .tide-day{margin:0 -11px}" in SOURCE
+        assert "const BRIEF_TIDE_INSET = 5;" in SOURCE
+        # Its gap under the reading the Swell card's under its headline,
+        # painted, on each tab.
+        assert ".offbox.tide-box{margin-top:9px}\n.tide-val + .tide-box{margin-top:13px}" in SOURCE
+        # No tap is left to wire.
+        assert '$("conditions").addEventListener("click"' not in SOURCE
         # The sun: a strip, drawn at its own width, tapped for what it stands on.
         sun = self.BLOCK[self.BLOCK.index("function briefSunBlock(B, "):]
         sun = sun[:sun.index("\n}\n")]
@@ -4828,11 +4796,12 @@ class TestTheBriefing:
         assert "const t0 = at - FC_TIDE_BEFORE_H * HOUR_MS, t1 = at + FC_TIDE_AFTER_H * HOUR_MS;" in fc
         assert "DATA.hourly" in fc and "if (v != null && ms >= t0 && ms <= t1)" in fc   # a gap stays a gap
         assert 'TIDE_CURVES.set("fc", {B, rows, at, ring: false});' in fc
-        assert '{key: "fc-tide", src: "fc"' in fc and "briefTideBlock(rows, B," in fc
-        # On the Forecast card under its turn line, never under a past hour.
-        card = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide">\n      <div class="chead"><span class="lbl">Tide</span>${modelPills('):]
+        assert '{src: "fc", title: `The tide around ${clock(step.valid_utc)}`}' in fc and "briefTideBlock(rows, B," in fc
+        # On the Forecast card under its reading (no turn line since
+        # 2026-12-03), never under a past hour.
+        card = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide">\n      <div class="chead"><span class="lbl">Tide</span>${tide.height_m != null\n        // "Harmonic'):]
         card = card[:card.index("</div>`);")]
-        assert card.index("turnLine(") < card.index('${past ? "" : fcTideDay(step, tide)}') < card.index("phaseFold(")
+        assert card.index('<span class="val">') < card.index('${past ? "" : fcTideDay(step, tide)}') < card.index("phaseFold(")
         assert "nowline" not in fc and "cross" not in fc
 
     def test_the_tide_curves_labels_are_measured_and_led_to_their_turns(self):
@@ -5093,11 +5062,11 @@ class TestAStaleReadingGreys:
 
     def test_what_keeps_its_colours(self):
         """The calculation table, Origin, the provenance and the tide's
-        predicted turn are never aged; on the drawing only the leading arrow
+        predicted curve's box are never aged; on the drawing only the leading arrow
         greys; on the rose never the rings or the compass points. An
         origin's line sits in the train list since 2026-11-28, so it takes
         its colours back there; its row and mark grey with the reading."""
-        for fn in ("calculationTable", "originEntry", "rowOrigins", "feedPills", "turnLine"):
+        for fn in ("calculationTable", "originEntry", "rowOrigins", "feedPills", "tideBox"):
             body = SOURCE[SOURCE.index(f"function {fn}("):]
             assert "aged" not in body[:body.index("\n}\n")], fn
         assert ("#conditions [data-aged-at].aged .train-origin .turn,\n"
@@ -5534,7 +5503,8 @@ class TestTheTitleRowPills:
         assert '<div class="chead"><span class="lbl">Wind</span>${windHeard(wind)' in render
         assert '<div class="chead"><span class="lbl">Tide</span>${tide.height_m != null' in render
         assert '<div class="chead"><span class="lbl">Wind</span>${localWindPills(hour, updated)}</div>' in render
-        assert '<div class="chead"><span class="lbl">Tide</span>${modelPills("fc-tide",' in render
+        assert ('<div class="chead"><span class="lbl">Tide</span>${tide.height_m != null\n'
+                '        // "Harmonic') in render
         # No provenance pills are left under any card.
         assert "srcLines([], pills(" not in SOURCE
         assert re.search(r"srcLines\([^;]*?feedPills\(", render) is None

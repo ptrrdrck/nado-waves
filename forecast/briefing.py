@@ -1288,7 +1288,7 @@ def tide_story(now: dict, data_dir: Path, at: datetime) -> dict:
     the gauge's measured departure as the card's do."""
 
     from .daylight import nights
-    from .tidesite import anomaly, coast_predicted, coast_turn, predicted_series
+    from .tidesite import RATIO, anomaly, coast_predicted, coast_turn, predicted_series
     from .tideturns import read_turns
 
     departure, _ = anomaly(data_dir, at)
@@ -1309,7 +1309,11 @@ def tide_story(now: dict, data_dir: Path, at: datetime) -> dict:
             curve.append([int(t.timestamp()), round(h, 3)])
         t += timedelta(minutes=TIDE_CURVE_MIN)
     return {"day": day.isoformat(), "station": now.get("tide_station") or "9410170",
-            "departure_m": round(departure, 3) if departure is not None else None,
+            # What the curve carries at the open coast: the bay's departure
+            # through the transfer, as the Forecast's hours report theirs
+            # (`live.py`). The bay's own figure ran ~6% over what the curve
+            # added (2026-12-03: +1.6 ft beside Forecast's +1.5 ft).
+            "departure_m": round(RATIO * departure, 3) if departure is not None else None,
             "turns": [{k: t[k] for k in ("valid_utc", "height_m", "event")} for t in turns
                       if start <= _utc(t["valid_utc"]) < end],
             "start_utc": _iso(start), "end_utc": _iso(end), "curve": curve,

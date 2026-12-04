@@ -922,6 +922,26 @@ def test_the_tide_curve_is_strictly_today_and_meets_its_turns():
     assert got["nights"][0][0] == "2026-10-23T07:00:00Z" and got["nights"][-1][1] == "2026-10-24T07:00:00Z"
 
 
+
+def test_the_tide_curves_departure_is_what_the_curve_carries_at_the_coast():
+    """2026-12-03: the LIVE Tide box's pill read the bay's departure (+1.6
+    ft) beside a curve that carries it through the coast's transfer, and
+    beside Forecast's +1.5 ft, which already did. The curve and its label
+    now say the same amount: the departure times `tidesite.RATIO`."""
+
+    from forecast.tidesite import RATIO, anomaly, coast_predicted, predicted_series
+
+    at = datetime(2026, 10, 23, 21, 50, tzinfo=timezone.utc)
+    got = bf.tide_story({"tide_station": "9410170"}, Path("data"), at)
+    departure, _ = anomaly(Path("data"), at)
+    assert departure is not None
+    assert got["departure_m"] == round(RATIO * departure, 3)
+    # And it is what the curve added: with and without it, one stamp apart.
+    t = _at(got["start_utc"])
+    predicted = predicted_series(Path("data"))
+    added = coast_predicted(predicted, t, departure) - coast_predicted(predicted, t)
+    assert abs(added - got["departure_m"]) < 0.001
+
 def test_a_bin_mem_cannot_read_is_read_as_the_chain_reads_it():
     """2026-10-27: 25 Oct 00Z holds a bin at 0.11 Hz whose moments MEM
     cannot represent. The chain reads it by NDBC's Fourier form
