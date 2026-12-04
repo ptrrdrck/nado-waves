@@ -338,10 +338,10 @@ svg.sun.gone{stroke:var(--faint)}
 .brief-tide circle.turn.gone{fill:var(--faint)}
 .brief-tide text{font-family:inherit;text-anchor:middle}
 .brief-tide .level{font-size:15px}
-.brief-tide .level .ft{font-weight:600;fill:var(--ink)}
+.brief-tide .level .ft{font-weight:400;fill:var(--ink)}
 .brief-tide .level.gone .ft{fill:var(--faint)}
 .brief-tide .level .m{fill:var(--faint)}
-.brief-tide .time{font-size:14px;font-weight:600;fill:var(--ink)}
+.brief-tide .time{font-size:14px;font-weight:400;fill:var(--ink)}
 .brief-tide .time.gone{font-weight:400;fill:var(--faint)}
 .brief-tide .tick{stroke:var(--ink);stroke-width:1.2}
 .brief-tide .tick.gone{stroke:var(--faint)}
@@ -567,8 +567,9 @@ svg.sun.gone{stroke:var(--faint)}
    `turnCountdown`): the Offshore box's line under its title, 12 px painted
    under the title's ink as Offshore's is, and the curve's top 12 px under
    the line's ink as it was under the title's (measured at 320 and 390 px). */
-.tide-box > .tide-turn{margin-top:-1px}
+.tide-box > .tide-turn{margin-top:-.5px}
 .tide-box > .tide-turn + .tide-day{margin-top:-.5px}
+.turn-signal path{stroke-linejoin:round}
 /* The buoys' station blocks the tray's width too, their words on the
    tray's own 11 px. */
 .tab-tray .buoy-info{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px;
@@ -3226,6 +3227,12 @@ const BRIEF_TICK = 4;
 // times held this far inside them (owner's request, 2026-12-04: no padding
 // on the chart, the labels on the thinned 5 px of the mock).
 const BRIEF_TIDE_INSET = 5;
+// The times further in, as far as the box's title row (owner's request,
+// 2026-12-04, "to match the other title elements"; the heights keep 5):
+// 10 px paints a time's ink ~11 px inside the box's border, the title's and
+// the pills' 11-11.5. Where a 320 px phone's four times cannot keep it,
+// `briefRow` lets them into it, never past the chart.
+const BRIEF_TIME_INSET = 10;
 // The heights at 15 px and the times at 14 px (owner's picks, 2026-11-29,
 // from 12 and 11.5 px), the drawing taller to keep them: the room above the
 // highest high's dot and under the lowest low's grown with the heights from
@@ -3249,19 +3256,30 @@ function briefSmooth(pts) {
   return d;
 }
 // Labels on one row: each {x, w} centred as near its x as it can be, in
-// order, BRIEF_ROW_GAP apart and inside [inset, W - inset]; sets each one's cx.
+// order, `gap` apart (BRIEF_ROW_GAP unless given) and inside [inset, W - inset];
+// sets each one's cx.
 const BRIEF_ROW_GAP = 8;
-function briefRow(labels, W, inset = 0) {
+function briefRow(labels, W, inset = 0, gap = BRIEF_ROW_GAP) {
   const ls = [...labels].sort((a, b) => a.x - b.x);
   ls.forEach((l, i) => {
-    l.cx = Math.max(l.x, inset + l.w / 2, i ? ls[i - 1].cx + ls[i - 1].w / 2 + BRIEF_ROW_GAP + l.w / 2 : -Infinity);
+    l.cx = Math.max(l.x, inset + l.w / 2, i ? ls[i - 1].cx + ls[i - 1].w / 2 + gap + l.w / 2 : -Infinity);
   });
   for (let i = ls.length - 1; i >= 0; i--) {
     const l = ls[i];
-    l.cx = Math.min(l.cx, W - inset - l.w / 2, i < ls.length - 1 ? ls[i + 1].cx - ls[i + 1].w / 2 - BRIEF_ROW_GAP - l.w / 2 : Infinity);
+    l.cx = Math.min(l.cx, W - inset - l.w / 2, i < ls.length - 1 ? ls[i + 1].cx - ls[i + 1].w / 2 - gap - l.w / 2 : Infinity);
   }
   return ls;
 }
+// The tide curve's times BRIEF_TIMES_APART apart on a screen 390 px wide or
+// more, both tabs (owner's request and pick, 2026-12-04, from a mock of 8,
+// 12, 16 and 20 px), BRIEF_ROW_GAP below it. By the screen, not the chart:
+// a 700 px tablet and a 1366 px desktop draw the 298 px chart of a 360 px
+// phone. Measured on the archive's 84 whole days, 10 px keeps every time
+// inside the chart's inset at every chart from 298 px up; a 320 px phone's
+// four times fill its 258 px chart at 8. The sun strip keeps 8.
+const BRIEF_TIMES_APART = 10;
+const BRIEF_TIMES_WIDE = typeof matchMedia === "function" ? matchMedia("(min-width: 390px)") : null;
+const briefTimesGap = () => (BRIEF_TIMES_WIDE && BRIEF_TIMES_WIDE.matches ? BRIEF_TIMES_APART : BRIEF_ROW_GAP);
 // The day's sunrise and sunset, oldest first: the edges of the curve's
 // nights that fall inside the day (a night clipped at midnight has none).
 function briefSuns(T) {
@@ -3351,14 +3369,19 @@ function briefTideChart(B, rows, W, nowMs = Date.now(), ring = true) {
   // its own turn: up into the drawing under the turn's dot, along the
   // shading's foot to the middle of its time, and down to it, one line
   // (owner's request, 2026-11-29, for a tick under the turn alone).
-  const timeX = new Map(briefRow(rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000),
-    w: briefTextW(r.time, BRIEF_TIME_PX, 600)})), W, I).map((l) => [l.r, l.cx]));
+  // Where the times cannot keep BRIEF_TIME_INSET (a 320 px phone's four), the
+  // room they leave is shared by the two sides, never taken from one.
+  const timeLs = rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000), w: briefTextW(r.time, BRIEF_TIME_PX, 400)}));
+  const timeGap = briefTimesGap();
+  const timeRoom = W - timeLs.reduce((a, l) => a + l.w, 0) - timeGap * Math.max(0, timeLs.length - 1);
+  const timeX = new Map(briefRow(timeLs, W, Math.max(0, Math.min(BRIEF_TIME_INSET, timeRoom / 2)), timeGap)
+    .map((l) => [l.r, l.cx]));
   for (const r of rows) {
     const t = Date.parse(r.at) / 1000, x = X(t), y = Y(r.m), gone = t < now, high = r.event === "high";
     // The leading value in ink, a bracketed metric after it only on "both".
     const ftv = briefMinus(`${(r.m * FT_PER_M).toFixed(1)} ft`), mv = briefMinus(`${r.m.toFixed(2)} m`);
     const ft = UNITS === "metric" ? mv : ftv, m = UNITS === "both" ? `(${mv})` : "";
-    const w = briefTextW(ft, BRIEF_LEVEL_PX, 600) + (m ? briefTextW(` ${m}`, BRIEF_LEVEL_PX, 400) : 0), cx = timeX.get(r);
+    const w = briefTextW(ft, BRIEF_LEVEL_PX, 400) + (m ? briefTextW(` ${m}`, BRIEF_LEVEL_PX, 400) : 0), cx = timeX.get(r);
     s += `<circle class="turn${gone ? " gone" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"/>`
       + `<text class="level${gone ? " gone" : ""}" x="${inside(x, w).toFixed(1)}"`
       + ` y="${(high ? y - 9 * k : y + 17 * k).toFixed(1)}"><tspan class="ft">${ft}</tspan>${m ? ` <tspan class="m">${m}</tspan>` : ""}</text>`
@@ -3425,7 +3448,7 @@ function tideDay(B) {
 // THE NEXT TURN, COUNTED DOWN (owner's request and picks, 2026-12-04, from
 // a mock of three places and two in the box): a line of its own at the top
 // of LIVE's Today box, set as the Offshore box's "No W or NW swell rising.":
-// "Low turn in ~47 min.", "High turn in ~2 h 7 min.", and "Low turn now."
+// "Low turn in ~47 min", "High turn in ~2 h 7 min", and "Low turn now"
 // from TURN_NOW_MIN before the turn to TURN_NOW_MIN after it, then the next.
 // In the box that says Predicted, never beside the measured rate (the rate
 // is the gauge's; this is CO-OPS's). The turns are CO-OPS's (`hilo`, the
@@ -3438,6 +3461,13 @@ function tideDay(B) {
 // 8.5 min, the flat small turns up to 39; TURN_NOW_MIN covers 3 in 4
 // (`forecast.turntiming`, tide_wind_sun.md). No turn ahead, no line.
 const TURN_NOW_MIN = 5;
+// Its symbol at the line's start, as the Offshore lines' signal (owner's
+// request and pick, 2026-12-04, A of four mocked): a swoop down into up for
+// a low, up into down for a high, an arrowhead at its end, in the signal's
+// grey and stroke (`.brief-signal`). No full stop (owner's request).
+const TURN_SIGNAL = {
+  low: '<path d="M2 3.5C3.8 14 10.4 14.2 13.6 4.2"/><path d="M15.04 8.23L13.6 4.2L10.09 6.65"/>',
+  high: '<path d="M2 12.5C3.8 2 10.4 1.8 13.6 11.8"/><path d="M10.09 9.35L13.6 11.8L15.04 7.77"/>'};
 function turnCountdown(turns, nowMs) {
   const win = TURN_NOW_MIN * 60000;
   const ahead = (turns || [])
@@ -3446,14 +3476,16 @@ function turnCountdown(turns, nowMs) {
     .sort((a, b) => a.at - b.at)[0];
   if (!ahead) return "";
   const word = briefNum(ahead.event === "high" ? "High" : "Low");
-  if (ahead.at - nowMs <= win) return `${word} turn ${briefNum("now")}.`;
   const mins = Math.ceil((ahead.at - nowMs) / 60000);
   const h = Math.floor(mins / 60), m = mins % 60;
-  return `${word} turn in ${briefNum(`~${h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`}`)}.`;
+  const said = ahead.at - nowMs <= win ? `${word} turn ${briefNum("now")}`
+    : `${word} turn in ${briefNum(`~${h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`}`)}`;
+  return `<svg class="brief-signal turn-signal" viewBox="0 0 16 16" aria-hidden="true">${TURN_SIGNAL[ahead.event]}</svg>`
+    + `<div>${said}</div>`;
 }
 function turnCountdownLine() {
   const said = turnCountdown(NOW && NOW.tide_turns, Date.now());
-  return said ? `<div class="off-none tide-turn" data-tide-turn>${said}</div>` : "";
+  return said ? `<div class="off-swell tide-turn" data-tide-turn>${said}</div>` : "";
 }
 function tickTurn() {
   document.querySelectorAll("[data-tide-turn]").forEach((el) => {

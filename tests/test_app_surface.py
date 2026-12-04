@@ -2062,7 +2062,7 @@ class TestTheTideSaysWhichWayItIsGoing:
 class TestTheNextTurnCountedDown:
     """Owner's request and picks, 2026-12-04 (a mock of three places, then
     two in the box): LIVE's Today box opens with a line of its own, set as
-    the Offshore box's "No W or NW swell rising.": "Low turn in ~47 min.",
+    the Offshore box's "No W or NW swell rising.": "Low turn in ~47 min",
     to the minute with its "~", "now" from 5 min before the turn to 5 after
     (forecast.turntiming measures what that covers), then the next turn.
     CO-OPS's turns, counted against the reader's clock (BRIEFING §18)."""
@@ -2078,23 +2078,39 @@ class TestTheNextTurnCountedDown:
                   "const turns = [{valid_utc: new Date(T0).toISOString(), event: '%s'},"
                   " {valid_utc: new Date(T0 + 6.5 * 3600e3).toISOString(), event: '%s'}];\n"
                   "for (const m of %s) console.log(turnCountdown(turns, T0 + m * 60e3)"
-                  ".replace(/<\\/?b>/g, '*') || '-');\n" % (events[0], events[1], list(at_min_list)))
+                  ".replace(/<svg[^>]*>(.*?)<\\/svg>/, (_, x) => x === TURN_SIGNAL.low ? '[low] '"
+                  " : x === TURN_SIGNAL.high ? '[high] ' : '[?] ')"
+                  ".replace(/<\\/?div>/g, '').replace(/<\\/?b>/g, '*') || '-');\n"
+                  % (events[0], events[1], list(at_min_list)))
         out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout
         return out.splitlines()
 
     def test_the_words(self):
         assert self._say([-47, -127, -180, -5.5]) == [
-            "*Low* turn in *~47 min*.", "*Low* turn in *~2 h 7 min*.",
-            "*Low* turn in *~3 h*.", "*Low* turn in *~6 min*."]
+            "[low] *Low* turn in *~47 min*", "[low] *Low* turn in *~2 h 7 min*",
+            "[low] *Low* turn in *~3 h*", "[low] *Low* turn in *~6 min*"]
 
     def test_now_from_five_minutes_before_to_five_after(self):
-        assert self._say([-5, 0, 5]) == ["*Low* turn *now*."] * 3
+        assert self._say([-5, 0, 5]) == ["[low] *Low* turn *now*"] * 3
 
     def test_then_the_next_turn(self):
-        assert self._say([5.1, 60]) == ["*High* turn in *~6 h 25 min*.", "*High* turn in *~5 h 30 min*."]
+        assert self._say([5.1, 60]) == ["[high] *High* turn in *~6 h 25 min*", "[high] *High* turn in *~5 h 30 min*"]
 
     def test_a_high_is_high(self):
-        assert self._say([-30], ("high", "low")) == ["*High* turn in *~30 min*."]
+        assert self._say([-30], ("high", "low")) == ["[high] *High* turn in *~30 min*"]
+
+    def test_it_opens_with_the_offshore_lines_signal_and_has_no_full_stop(self):
+        """Owner's request and pick, 2026-12-04 (A of four mocked): a swoop
+        down into up for a low, up into down for a high, an arrowhead at its
+        end, set as the Offshore lines' signal: the same class, size, grey
+        and stroke, in the same grid. No full stop at the line's end."""
+        body = SOURCE[SOURCE.index("const TURN_SIGNAL = {"):]
+        body = body[:body.index("\n}\n")]
+        assert '`<svg class="brief-signal turn-signal" viewBox="0 0 16 16" aria-hidden="true">${TURN_SIGNAL[ahead.event]}</svg>`' in body
+        assert "low: '<path d=\"M2 3.5C3.8 14 10.4 14.2 13.6 4.2\"/>" in body
+        assert "high: '<path d=\"M2 12.5C3.8 2 10.4 1.8 13.6 11.8\"/>" in body
+        assert ".turn-signal path{stroke-linejoin:round}" in SOURCE
+        assert all(not line.endswith(".") for line in self._say([-47, 0], ("low", "high")))
 
     def test_no_turn_ahead_is_no_line(self):
         assert self._say([6.5 * 60 + 6]) == ["-"]
@@ -2113,10 +2129,10 @@ class TestTheNextTurnCountedDown:
         assert "turnCountdown" not in live and "tide_turns" not in live
         line = SOURCE[SOURCE.index("function turnCountdownLine() {"):]
         line = line[:line.index("\n}\n")]
-        assert '`<div class="off-none tide-turn" data-tide-turn>${said}</div>`' in line
+        assert '`<div class="off-swell tide-turn" data-tide-turn>${said}</div>`' in line
         # 12 px painted under the title's ink as Offshore's line, and the
         # curve 12 px under the line's (measured 320-1920 px).
-        assert ".tide-box > .tide-turn{margin-top:-1px}" in SOURCE
+        assert ".tide-box > .tide-turn{margin-top:-.5px}" in SOURCE
         assert ".tide-box > .tide-turn + .tide-day{margin-top:-.5px}" in SOURCE
 
     def test_it_counts_on_the_readers_clock_and_ticks(self):
@@ -4784,7 +4800,7 @@ class TestTheBriefing:
         assert "@keyframes brief-now-ring" not in SOURCE
         assert 'y="${shadeTop}"' in chart and 'height="${shadeBot - shadeTop}"' in chart
         assert "briefSuns" not in chart and '<svg class="sun' not in chart
-        assert "briefRow(rows.map(" in chart and '<text class="time${gone ? " gone" : ""}"' in chart
+        assert "briefRow(timeLs, W," in chart and '<text class="time${gone ? " gone" : ""}"' in chart
         assert '<path class="gone" d="${line}"/><path class="ahead" d="${line}" clip-path=' in chart
         assert "(T.nights || []).map(" in chart
         assert "y=\"${(high ? y - 9 * k : y + 17 * k).toFixed(1)}\"" in chart
@@ -4792,7 +4808,7 @@ class TestTheBriefing:
         # The turns' times packed as the sun's are, never each centred alone
         # (2026-11-01: close turns printed over each other), each led to its
         # turn (`test_the_tide_curves_labels_are_measured_and_led_to_their_turns`).
-        assert "briefRow(rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000)," in chart
+        assert "const timeLs = rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000)," in chart
         assert 'x="${cx.toFixed(1)}" y="${timeBase}"' in chart
         assert "p[0] - curve[i - 1][0] > 3600" in chart                  # a missing stamp is a gap
         assert "briefTideBlock(parts.tides" not in self.BLOCK
@@ -4898,7 +4914,8 @@ class TestTheBriefing:
         no leader under a height."""
         chart = self.BLOCK[self.BLOCK.index("function briefTideChart("):self.BLOCK.index("function briefTideBlock(")]
         assert ".brief-tide .level{font-size:15px}" in SOURCE
-        assert ".brief-tide .time{font-size:14px;font-weight:600;fill:var(--ink)}" in SOURCE
+        assert ".brief-tide .time{font-size:14px;font-weight:400;fill:var(--ink)}" in SOURCE
+        assert ".brief-tide .level .ft{font-weight:400;fill:var(--ink)}" in SOURCE    # both regular (2026-12-04)
         assert "const BRIEF_LEVEL_PX = 15, BRIEF_TIME_PX = 14, BRIEF_LEVEL_K = BRIEF_LEVEL_PX / 12;" in SOURCE
         assert "const BRIEF_TIME_CAP = 10, BRIEF_TIME_GAP = 7;" in SOURCE and "const BRIEF_TICK = 4;" in SOURCE
         # The drawing's height in JS is the button's in CSS, so nothing jumps
@@ -4912,14 +4929,47 @@ class TestTheBriefing:
         assert "top = BRIEF_TIDE_ROOM, bot = BRIEF_TIDE_ROOM + BRIEF_TICK + BRIEF_TIDE_FOOT;" in chart
         # Widths measured, never estimated.
         assert "6.6" not in chart
-        assert "w: briefTextW(r.time, BRIEF_TIME_PX, 600)" in chart
-        assert "briefTextW(ft, BRIEF_LEVEL_PX, 600) + (m ? briefTextW(` ${m}`, BRIEF_LEVEL_PX, 400) : 0)" in chart
+        assert "w: briefTextW(r.time, BRIEF_TIME_PX, 400)" in chart
+        assert "briefTextW(ft, BRIEF_LEVEL_PX, 400) + (m ? briefTextW(` ${m}`, BRIEF_LEVEL_PX, 400) : 0)" in chart
         assert "measureText(text).width" in SOURCE and "getComputedStyle(document.body).fontFamily" in SOURCE
         assert "document.fonts.ready.then(() => fitBriefTide())" in SOURCE
         # The leader, one path from under the dot to the middle of its time.
         assert ('<path class="tick${gone ? " gone" : ""}" d="M${x.toFixed(1)},${shadeBot - BRIEF_TICK}V${shadeBot}`\n'
                 '      + `H${cx.toFixed(1)}v${BRIEF_TICK}"/>`') in chart
         assert "cx = timeX.get(r)" in chart
+
+    def test_the_tide_times_are_10px_apart_from_a_390px_screen(self):
+        """Owner's request and pick, 2026-12-04 (8, 12, 16 and 20 px mocked):
+        the curve's times 10 px apart on a screen 390 px wide or more, on
+        both tabs, by the screen and not the chart (a 700 px tablet and a
+        1366 px desktop draw a 360 px phone's 298 px chart); 8 px under it,
+        where a 320 px phone's four times fill its chart. Measured on the
+        archive's 84 whole days: at 10 px no time leaves the chart's inset at
+        any chart from 298 px up. The sun strip keeps 8."""
+        chart = self.BLOCK[self.BLOCK.index("function briefTideChart("):self.BLOCK.index("function briefTideBlock(")]
+        assert "const timeGap = briefTimesGap();" in chart
+        assert "briefRow(timeLs, W, Math.max(0, Math.min(BRIEF_TIME_INSET, timeRoom / 2)), timeGap)" in chart
+        assert "const BRIEF_ROW_GAP = 8;" in SOURCE and "const BRIEF_TIMES_APART = 10;" in SOURCE
+        assert 'matchMedia("(min-width: 390px)")' in SOURCE
+        assert ("const briefTimesGap = () => (BRIEF_TIMES_WIDE && BRIEF_TIMES_WIDE.matches"
+                " ? BRIEF_TIMES_APART : BRIEF_ROW_GAP);") in SOURCE
+        assert "function briefRow(labels, W, inset = 0, gap = BRIEF_ROW_GAP) {" in SOURCE
+        assert "for (const l of briefRow(labels, W)) {" in SOURCE          # the sun strip: 8
+
+    def test_the_tide_labels_are_regular_and_the_times_as_far_in_as_the_title_row(self):
+        """Owner's picks, 2026-12-04, from a mock of all four: the heights and
+        the times both in the regular weight, measured in it. The times 10 px
+        inside the chart, painted 11 px from the box's border as the title
+        row's ink (11-11.5); the heights keep 5. Where a 320 px phone's four
+        times cannot keep 10 (38 of the archive's 84 days), the room left is
+        shared by both sides, never under 5.1 px: the packer alone pushed
+        them to 0.2 px from the left."""
+        chart = self.BLOCK[self.BLOCK.index("function briefTideChart("):self.BLOCK.index("function briefTideBlock(")]
+        assert "const BRIEF_TIDE_INSET = 5;" in SOURCE and "const BRIEF_TIME_INSET = 10;" in SOURCE
+        assert "const I = BRIEF_TIDE_INSET, inside = (x, w) =>" in chart      # the heights keep 5
+        assert ("const timeRoom = W - timeLs.reduce((a, l) => a + l.w, 0)"
+                " - timeGap * Math.max(0, timeLs.length - 1);") in chart
+        assert ", 600)" not in chart                                          # no bold measured
 
     def test_the_swell_is_a_headline_a_line_a_train_over_hung_offshore_lines(self):
         """Owner's choices, 2026-10-23: the range a headline with its 24 h
