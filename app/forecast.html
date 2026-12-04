@@ -294,15 +294,12 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
    the hours gone grey, nights shaded as the Tide card's charts are. On the
    Tide card since 2026-11-29, without the sun's row (owner's request: the
    sunrise and sunset stay in the Briefing). */
-.brief-tide{display:block;width:100%;height:149px;padding:0;margin:0;border:0;background:none;font:inherit;
-            color:inherit;cursor:pointer}
+.brief-tide{display:block;width:100%;height:149px;margin:0}
 .brief-tide svg{display:block;overflow:visible}
 .brief-tide path{fill:none;stroke-linejoin:round}
 .brief-tide path.gone{stroke:var(--faint);stroke-width:1.4}
 .brief-tide path.ahead{stroke:var(--ink);stroke-width:1.8}
 .brief-tide .night{fill:var(--ink);opacity:.04}
-.cond > .tide-day{margin-top:14px}
-.cond > .tide-day .brief-when{font-size:12px;color:var(--faint)}
 /* The day's sunrise and sunset, the Briefing's since the tide went to its
    card, as a strip (owner's pick, 2026-11-29): the day a bar, its nights
    shaded, the curve's old icons (`BRIEF_SUN`) beside their times above
@@ -345,7 +342,6 @@ svg.sun.gone{stroke:var(--faint)}
 .brief-tide .time.gone{font-weight:400;fill:var(--faint)}
 .brief-tide .tick{stroke:var(--ink);stroke-width:1.2}
 .brief-tide .tick.gone{stroke:var(--faint)}
-.brief-when.brief-when-tide{padding-left:0;margin-top:2px}
 /* NWS's coast and ocean alerts (owner's calls, 2026-10-24): a line each,
    the triangle in ink, the event a link, an NWS tag; tapped, NWS's own
    headline in grey under it. The Briefing's top block, and on the Forecast
@@ -549,6 +545,16 @@ svg.sun.gone{stroke:var(--faint)}
    16.1 px line, so the title's ink and the first line sit where they did. */
 .offbox > .chead{margin:-1px 0 -2.5px;column-gap:10px}
 .offbox > .chead > .offbox-title{flex:none;margin:0}
+/* The Tide card's curve in the box (owner's design, 2026-12-03,
+   `tideBox`): the Offshore box, painted as far under the reading as the
+   Swell card's tabs box is under its headline on the same tab (owner's
+   request), the curve to its side edges (2026-12-04), its labels
+   BRIEF_TIDE_INSET in. Measured at 390 px in Chromium, ink without
+   descenders to the box's border: Forecast 17 px as its Swell card, LIVE
+   20 as its own (LIVE's swell headline sits 3 px higher over its box). */
+.offbox.tide-box{margin-top:9px}
+.tide-val + .tide-box{margin-top:13px}
+.tide-box > .tide-day{margin:0 -11px}
 /* The buoys' station blocks the tray's width too, their words on the
    tray's own 11 px. */
 .tab-tray .buoy-info{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px;
@@ -2365,17 +2371,6 @@ const clock = (iso) => new Date(iso).toLocaleString(undefined, {
   hour: "numeric", minute: "2-digit",
 });
 
-// A turn six days out is not "at 11:42 AM". The weekday appears only when the
-// turn falls on a different local day from the moment being asked about, so
-// the common case -- the next turn today -- stays short.
-function turnClock(iso, fromIso) {
-  const at = new Date(iso);
-  const from = new Date(fromIso);
-  const sameDay = at.toDateString() === from.toDateString();
-  return sameDay ? clock(iso)
-    : at.toLocaleString(undefined, {weekday: "short"}) + " " + clock(iso);
-}
-
 // When a measurement was taken, and how long ago that is. The age is derived
 // here rather than read from the file for BRIEFING §18's reason, and it is the
 // same reason for all three: now.json carries `age_hours` and `tide.age_minutes`
@@ -2592,22 +2587,18 @@ function tickDue() {
   });
 }
 
-// The forecast's tide is the harmonic prediction plus the gauge's measured
-// departure from it over the last three days, carried forward -- the level
-// the breaking was computed at. The prediction alone ran ~9 in under the
-// water in Sept 2026 (BRIEFING §32). An hour that carries no departure (none
-// was measured, or it was logged before the card added one) is the bare
-// prediction and says so (owner's request, 2026-10-15), so the card never
-// claims an offset it lacks; an hour with no tide at all says neither.
-function departurePill(tide) {
-  if (!tide || tide.height_m == null) return "";
-  const d = tide.departure_m;
-  if (d == null) return "No departure";
-  // "Departure", not "Gauge departure": measured, the three pills need 321 px
-  // against 358, and the card has 330 at a 390 px phone. Plain text: a pill
-  // lays its content out as flex items, which would drop the space before
-  // `height`'s metric span.
-  return `Departure ${d < 0 ? "\u2212" : "+"}${heightText(Math.abs(d))}`;
+// The tide is the harmonic prediction plus the gauge's measured departure
+// from it over the last three days, carried forward -- the level the
+// breaking was computed at. The prediction alone ran ~9 in under the water
+// in Sept 2026 (BRIEFING §32). Its pill reads "Harmonic +1.5 ft" (owner's
+// request, 2026-12-03, for the tapped "Departure" pill and the curve's tapped
+// line): the prediction and the departure it carries. One that carries no
+// departure (none was measured, or an hour logged before the card added
+// one) reads "Harmonic" alone, so the card never claims an offset it lacks.
+// Plain text: a pill lays its content out as flex items, which would drop
+// the space before `height`'s metric span.
+function harmonicPill(d) {
+  return d == null ? "Harmonic" : `Harmonic ${d < 0 ? "\u2212" : "+"}${heightText(Math.abs(d))}`;
 }
 
 // The tide's MEASURED rate on "LIVE" (owner's choice, 2026-11-04): how fast
@@ -2627,39 +2618,6 @@ function tideRate(tide) {
   return `<span class="rate"${title}><svg class="rate-arr" viewBox="0 0 9 9" role="img" `
     + `aria-label="${tide.motion}">${BRIEF_ARROW[tide.motion]}</svg>`
     + `${dual(`${(r * FT_PER_M).toFixed(1)} ft/h`, `${r.toFixed(2)} m/h`)}</span>`;
-}
-
-// The tide's next turning point, and which way it is running into it.
-//
-// The direction is read off the TURN, never differenced from the water level.
-// Measured on the 6-minute measured series: differencing the two newest
-// samples reads the direction backwards on 19.5% of readings, and a 45-minute
-// regression is still wrong 3.3% of the time. Both fail near slack water --
-// exactly when a reader looks -- and a measured "falling" beside a predicted
-// high water would be a card contradicting itself.
-function nextTurn(turns, afterIso) {
-  if (!turns || !turns.length || !afterIso) return null;
-  return turns.find((t) => t.valid_utc > afterIso) || null;
-}
-
-// `tagged` marks the line as a prediction, which is needed on the observed tab
-// and not on the forecast tab, where the whole card is already a model and its
-// provenance says so.
-//
-// `named` (LIVE, owner's choice 2026-11-04) names the turn -- "next low 0.7 ft
-// at 3:15 AM" -- and never says rising or falling: there the only direction
-// on the card is the gauge's own measured rate beside the height (`tideRate`),
-// so a predicted word cannot sit against a measured mark. The Forecast tab
-// keeps "falling to": nothing measured is beside it.
-function turnLine(turns, afterIso, {tagged = false, named = false} = {}) {
-  const turn = nextTurn(turns, afterIso);
-  if (!turn || !turn.direction || turn.height_m == null) return "";
-  const lead = named ? `next <b>${turn.event}</b> ${height(turn.height_m)}`
-    : `<b>${turn.direction}</b> to ${height(turn.height_m)}`;
-  return `<span class="turn">${lead}`
-    + ` at ${turnClock(turn.valid_utc, afterIso)}`
-    + (tagged ? ` <span class="tag">predicted</span>` : "")
-    + `</span>`;
 }
 
 // THE TIDE PHASE (owner's request, 2026-10-11; forecast.tidephase, BRIEFING
@@ -3207,20 +3165,19 @@ const briefWaterText = (r) => `${r.label} ${r.status}; ${r.sample}${r.dir ? `, $
 // and no word: owner's calls, 2026-10-24) with a ring rippling out of it
 // (2026-10-25), nights shaded as the Tide card's charts
 // are, from the top to just above the turns' times, so every height sits on
-// the shading (owner's requests, 2026-10-24). Tapped, what it stands on. Its
-// words are the ledger's (`briefTideText`), so the curve was no update.
+// the shading (owner's requests, 2026-10-24). Not tapped since 2026-12-03:
+// what it stands on is its box's pills (`tideBox`). Its words are the
+// ledger's (`briefTideText`), so the curve was no update.
 // Drawn on the Tide card since 2026-11-29, from the same rows (owner's
 // request): only where it is drawn moved, as the swell's did; the sunrise
 // and sunset that topped it stay in the Briefing (`briefSunBlock`).
 const briefHalf = (iso) => (Number(new Date(iso).toLocaleString("en-US",
   {hour: "numeric", hour12: false, timeZone: COAST_TZ})) % 24 < 12 ? "AM" : "PM");
 function briefTides(B) {
-  const T = B.tide || {}, dep = T.departure_m;
-  const when = ["Predicted", `NOAA ${T.station || "9410170"}`, dep == null ? "no departure"
-    : `departure ${dep < 0 ? "\u2212" : "+"}${height(Math.abs(dep))}`].join(" · ");
+  const T = B.tide || {};
   return (T.turns || []).map((x, i) => ({key: `tide${i}`, label: `${briefHalf(x.valid_utc)} ${x.event}`,
     value: briefLevel(x.height_m), dir: null, window: "", time: clock(x.valid_utc),
-    at: x.valid_utc, m: x.height_m, event: x.event, when}));
+    at: x.valid_utc, m: x.height_m, event: x.event}));
 }
 const briefTideText = (r) => `${r.label} ${r.value} at ${briefNum(r.time)}`;
 // The now ring's cycle: 2.6 s growing to 3× while it fades, then 2 s of
@@ -3251,6 +3208,10 @@ const BRIEF_TIME_CAP = 10, BRIEF_TIME_GAP = 7;
 // Each turn's leader at the shading's foot (`briefTideChart`): BRIEF_TICK up
 // into the drawing under the turn, and BRIEF_TICK down to the middle of its time.
 const BRIEF_TICK = 4;
+// The curve and its nights run to the box's side edges, its heights and
+// times held this far inside them (owner's request, 2026-12-04: no padding
+// on the chart, the labels on the thinned 5 px of the mock).
+const BRIEF_TIDE_INSET = 5;
 // The heights at 15 px and the times at 14 px (owner's picks, 2026-11-29,
 // from 12 and 11.5 px), the drawing taller to keep them: the room above the
 // highest high's dot and under the lowest low's grown with the heights from
@@ -3274,16 +3235,16 @@ function briefSmooth(pts) {
   return d;
 }
 // Labels on one row: each {x, w} centred as near its x as it can be, in
-// order, BRIEF_ROW_GAP apart and inside [0, W]; sets each one's cx.
+// order, BRIEF_ROW_GAP apart and inside [inset, W - inset]; sets each one's cx.
 const BRIEF_ROW_GAP = 8;
-function briefRow(labels, W) {
+function briefRow(labels, W, inset = 0) {
   const ls = [...labels].sort((a, b) => a.x - b.x);
   ls.forEach((l, i) => {
-    l.cx = Math.max(l.x, l.w / 2, i ? ls[i - 1].cx + ls[i - 1].w / 2 + BRIEF_ROW_GAP + l.w / 2 : -Infinity);
+    l.cx = Math.max(l.x, inset + l.w / 2, i ? ls[i - 1].cx + ls[i - 1].w / 2 + BRIEF_ROW_GAP + l.w / 2 : -Infinity);
   });
   for (let i = ls.length - 1; i >= 0; i--) {
     const l = ls[i];
-    l.cx = Math.min(l.cx, W - l.w / 2, i < ls.length - 1 ? ls[i + 1].cx - ls[i + 1].w / 2 - BRIEF_ROW_GAP - l.w / 2 : Infinity);
+    l.cx = Math.min(l.cx, W - inset - l.w / 2, i < ls.length - 1 ? ls[i + 1].cx - ls[i + 1].w / 2 - BRIEF_ROW_GAP - l.w / 2 : Infinity);
   }
   return ls;
 }
@@ -3345,8 +3306,8 @@ function briefTideChart(B, rows, W, nowMs = Date.now(), ring = true) {
     return x1 > x0 ? `<rect class="night" x="${x0.toFixed(1)}" y="${shadeTop}" width="${(x1 - x0).toFixed(1)}"`
       + ` height="${shadeBot - shadeTop}"/>` : "";
   }).join("");
-  // Each label kept inside the drawing: centred on its turn where it fits.
-  const inside = (x, w) => Math.max(w / 2, Math.min(W - w / 2, x));
+  // Each label kept BRIEF_TIDE_INSET inside the drawing: centred on its turn where it fits.
+  const I = BRIEF_TIDE_INSET, inside = (x, w) => Math.max(I + w / 2, Math.min(W - I - w / 2, x));
   let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${shade}`
     + `<clipPath id="brief-tide-ahead"><rect x="${today ? xn.toFixed(1) : now < t0 ? 0 : W}" y="0" width="${W}" height="${H}"/></clipPath>`
     + `<path class="gone" d="${line}"/><path class="ahead" d="${line}" clip-path="url(#brief-tide-ahead)"/>`;
@@ -3374,7 +3335,7 @@ function briefTideChart(B, rows, W, nowMs = Date.now(), ring = true) {
   // shading's foot to the middle of its time, and down to it, one line
   // (owner's request, 2026-11-29, for a tick under the turn alone).
   const timeX = new Map(briefRow(rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000),
-    w: briefTextW(r.time, BRIEF_TIME_PX, 600)})), W).map((l) => [l.r, l.cx]));
+    w: briefTextW(r.time, BRIEF_TIME_PX, 600)})), W, I).map((l) => [l.r, l.cx]));
   for (const r of rows) {
     const t = Date.parse(r.at) / 1000, x = X(t), y = Y(r.m), gone = t < now, high = r.event === "high";
     // The leading value in ink, a bracketed metric after it only on "both".
@@ -3391,15 +3352,22 @@ function briefTideChart(B, rows, W, nowMs = Date.now(), ring = true) {
   return s + "</svg>";
 }
 // The tides block: the curve, drawn at its own width (`drawBriefTide`), a
-// button whose tap says what it stands on, as a ledger row's does. Forecast's
-// (`fcTideDay`) keeps its own open tap (`key`) and names its curve (`src`).
-function briefTideBlock(rows, B, {key = "tide", src = "", title = "Today's tide"} = {}) {
-  const open = BRIEF_ROWS.has(key);
+// picture, not a button (owner's request, 2026-12-03: no tapped line).
+// Forecast's (`fcTideDay`) names its curve (`src`).
+function briefTideBlock(rows, B, {src = "", title = "Today's tide"} = {}) {
   const said = rows.map((r) => `${r.label} ${UNITS === "metric" ? `${r.m.toFixed(2)} metres`
     : `${(r.m * FT_PER_M).toFixed(1)} feet`} at ${r.time}`).join(", ");
-  return `<button type="button" class="brief-tide" data-brief-row="${key}" data-brief-tide${src ? `="${src}"` : ""}`
-    + ` aria-expanded="${open}" aria-label="${title}, predicted: ${said}"></button>`
-    + `<div class="brief-when brief-when-tide"${open ? "" : " hidden"}>${rows[0].when}</div>`;
+  return `<div class="brief-tide" data-brief-tide${src ? `="${src}"` : ""}`
+    + ` role="img" aria-label="${title}, predicted: ${said}"></div>`;
+}
+// The curve's box on the Tide card (owner's design, 2026-12-03, B of two
+// mocked): the Swell card's Offshore box, its title and pills over the
+// curve, which runs to the box's side edges. LIVE's "Today", "Predicted |
+// Harmonic +1.6 ft"; Forecast's "24 hr" alone, its card's own pills saying
+// the rest. No turn line on either: the curve's first turn in ink is it.
+function tideBox(title, pills, block) {
+  return `<div class="offbox tide-box"><div class="chead"><div class="offbox-title">${tabLetters(title)}</div>`
+    + `${pills}</div><div class="tide-day">${block}</div></div>`;
 }
 const TIDE_WIDTH = new WeakMap();
 // A curve drawn from other than the Briefing, by its button's
@@ -3430,10 +3398,11 @@ if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => fitBriefTide());
 }
 // The day's curve on the Tide card (owner's request, 2026-11-29): the
-// Briefing's tide block, drawn under the card's reading and its next turn.
+// Briefing's tide block, drawn under the card's reading in its box.
 function tideDay(B) {
   const rows = B && B.available ? briefTides(B) : [];
-  return rows.length ? `<div class="tide-day">${briefTideBlock(rows, B)}</div>` : "";
+  return rows.length ? tideBox("Today", headPills(harmonicPill((B.tide || {}).departure_m), "Predicted"),
+    briefTideBlock(rows, B)) : "";
 }
 
 // The day's sunrise and sunset, which stay in the Briefing when the tide
@@ -4125,8 +4094,8 @@ function fcTideDay(step, tide) {
   const rows = briefTides(B);
   if (curve.length < 2 || !rows.length) return "";
   TIDE_CURVES.set("fc", {B, rows, at, ring: false});
-  return `<div class="tide-day">${briefTideBlock(rows, B,
-    {key: "fc-tide", src: "fc", title: `The tide around ${clock(step.valid_utc)}`})}</div>`;
+  return tideBox("24 hr", "", briefTideBlock(rows, B,
+    {src: "fc", title: `The tide around ${clock(step.valid_utc)}`}));
 }
 
 // The log-first gate (owner's call, 2026-10-16). "Wave observer" is this
@@ -9910,7 +9879,6 @@ function renderConditions(step, cards) {
         // 22 px apart and flush left if the rate wraps (.tide-val).
         ? `<span>${height(tide.height_m)}</span>` + tideRate(tide)
         : '<span class="unit">not collected</span>'}</span>
-      ${turnLine((NOW && NOW.tide_turns) || [], new Date().toISOString(), {tagged: true, named: true})}
       ${tideDay(BRIEFING)}
       ${tide.height_m != null
         // The place the numbers are carried to, while the place line is shown.
@@ -10002,14 +9970,15 @@ function renderConditions(step, cards) {
       ${local}
     </div>`);
     rows.push(`<div class="cond" data-card="tide">
-      <div class="chead"><span class="lbl">Tide</span>${modelPills("fc-tide",
-        `NOAA ${DATA.tide_station}`, "Harmonic", departurePill(tide))}</div>
+      <div class="chead"><span class="lbl">Tide</span>${tide.height_m != null
+        // "Harmonic +1.5 ft", tapped when the build last measured the
+        // departure and worked the hours out (owner's request, 2026-12-03).
+        ? modelPills("fc-tide", `NOAA ${DATA.tide_station}`, harmonicPill(tide.departure_m),
+          `Updated ${pillWhen(past ? step.entry.generated_utc : DATA.generated_utc)}`)
+        : modelPills("fc-tide", `NOAA ${DATA.tide_station}`, "Harmonic")}</div>
       <span class="val">${tide.height_m != null
         ? height(tide.height_m)
         : '<span class="unit">not collected for this hour</span>'}</span>
-      ${stamp && stamp.valid_utc
-        ? turnLine(DATA.tide_turns || [], step.valid_utc)
-        : ""}
       ${past ? "" : fcTideDay(step, tide)}
       ${seenTide}
       ${past ? "" : phaseFold(DATA, coastDay(Date.parse(step.valid_utc)))}
@@ -10730,14 +10699,6 @@ function boot(data, observed, measured, series, windtide) {
   window.addEventListener("resize", () => briefEdges(true), {passive: true});
   $("fc-alerts").addEventListener("click", toggleAlert);
   $("fc-alert-toggle").addEventListener("click", toggleFcAlerts);
-  $("conditions").addEventListener("click", (e) => {
-    const row = e.target.closest("[data-brief-tide]");
-    if (!row) return;
-    const open = row.getAttribute("aria-expanded") !== "true";
-    row.setAttribute("aria-expanded", String(open));
-    row.nextElementSibling.hidden = !open;
-    if (open) BRIEF_ROWS.add(row.dataset.briefRow); else BRIEF_ROWS.delete(row.dataset.briefRow);
-  });
   $("briefing").addEventListener("click", (e) => {
     // The line carried on is the line's, so it opens and shuts the fold
     // as the line does (owner's request, 2026-11-02).

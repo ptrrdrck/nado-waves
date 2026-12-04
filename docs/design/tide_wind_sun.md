@@ -192,6 +192,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   departure IS measured minus predicted. The Now/Forecast split is about the reader always knowing
   which chain they are looking at, not about a tab being chemically pure; an
   unlabelled turn would have broken it, a labelled one demonstrates it.
+- **Since 2026-12-03 the modelled thing is the day's curve, not a line**: the
+  turn line went (below, "The Tide card's curve in a box"), and the curve's
+  box says `Predicted` in its title row. The rule stands with a new object:
+  the one predicted thing on LIVE is labelled where it appears.
 
 ## The LIVE tide's measured rate
 
@@ -465,5 +469,61 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   A judgement call the owner can reverse.
 - The Briefing's code never reads the model (pinned): `fcTideDay` lives
   outside it and hands the curve to `drawBriefTide` through `TIDE_CURVES`,
-  keyed by the button's `data-brief-tide="fc"`. Its tap is kept open apart
-  from LIVE's (`fc-tide`).
+  keyed by the element's `data-brief-tide="fc"`. (Its tap, kept open apart
+  from LIVE's, went on 2026-12-03: below.)
+
+## The Tide card's curve in a box, no tap, no turn line (2026-12-03)
+
+- **The curve's tapped line is gone on both tabs** (owner's request,
+  2026-12-03): "Predicted · NOAA 9410170 · departure +1.6 ft" under the
+  curve, and its tap with it. The curve is a picture (`role="img"`, its
+  screen-reader label unchanged), not a button; `briefTides` builds no
+  `when`, and the `#conditions` click wiring it alone used went.
+- **The departure is the one thing kept, now in a pill.** Forecast's title
+  row reads **"Harmonic +1.5 ft | NOAA 9410170"** (`harmonicPill`), where it
+  read "Harmonic", tapped "Departure +1.5 ft"; its tap now shows **"Updated
+  Dec 3 at 5:48 AM"**, the build's `generated_utc` (an earlier run's hour:
+  that entry's), as the Swell and Wind cards' do: the build measures the
+  departure over the 72 h before it runs and works every hour out then. No
+  departure reads "Harmonic" alone (2026-10-15's rule); an hour with no tide
+  "Harmonic" with no tap.
+- **The curve in a box of the Swell card's Offshore design** (`tideBox`;
+  owner's design, B of two mocked, over A, which kept the turn line inside
+  the box). LIVE: **"Today"**, pills **"Predicted | Harmonic +1.6 ft"**.
+  Forecast: **"24 hr"** (owner's title; the curve is the 24 h around the
+  picked hour), no pills: the card's own title row says the rest.
+- **No turn line on either tab** (owner's pick, with its two caveats): the
+  curve's first turn in ink is the next one, and a line said it again. Late
+  in the evening, once the day's last turn has passed, LIVE's next turn is
+  tomorrow's and nowhere on the card; the owner accepted that. `turnLine`,
+  `nextTurn` and `turnClock` went with it; the build still reads the
+  direction off the next turn (`now.py`), and `NOW.tide_turns` stays in the
+  payload unread.
+- **The curve runs to the box's side edges, its labels 5 px inside them**
+  (owner's request, 2026-12-04, from a mock of the box's 11 px, 5 px and
+  none): `.tide-box > .tide-day{margin:0 -11px}`, and `BRIEF_TIDE_INSET` holds
+  each height and time 5 px in (`briefRow` takes the inset; the sun strip
+  passes none and is unchanged). The chart is 2 px narrower than it was (the
+  box's border): 258 px on a 320 px phone, 328 at 390.
+- **Measured on the 75 days of 19 Sep-6 Dec with three or more turns**, with
+  the page's own `briefTideChart` at every layout's width (258, 298, 328,
+  330, 333 px): no label off the chart, no two times within 4 px, no height
+  on a time, every label at least 4.7 px (painted box) from the edge from
+  298 px up. **On a 320 px phone (258 px) four times do not fit inside the
+  inset on 18 days**: `briefRow` lets them spread into it, the nearest 0.5 px
+  from the box's border, never past it. "Both" heights overlap on 9 days at
+  258 px (7 at 260 before; the known "Both" crowding).
+- **The box sits as far under the reading as the Swell card's tabs box under
+  its headline, on the same tab** (owner's request), measured painted at
+  390 px in Chromium from descender-free ink to the box's border: Forecast 17
+  px as its Swell card, LIVE 20 as its own (LIVE's Swell headline sits 3 px
+  higher over its box): `.offbox.tide-box{margin-top:9px}`,
+  `.tide-val + .tide-box{margin-top:13px}`. A first measurement read the
+  Swell card's "holding" and gave LIVE 18: a descender, not the gap.
+- **LIVE's departure is now the coast's** (`briefing.tide_story`), as the
+  Forecast hours' always were (`live.py`): both curves add the bay's
+  departure and scale the sum by `tidesite.RATIO` (0.944), but the Briefing
+  reported the bay's own figure, ~6% over what its curve added. Seen as
+  "+1.6 ft" on LIVE beside Forecast's "+1.5 ft" on 3 Dec; the rest of a
+  difference between the tabs is the two builds' own 72 h windows.
+
