@@ -299,6 +299,7 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-tide path{fill:none;stroke-linejoin:round}
 .brief-tide path.gone{stroke:var(--faint);stroke-width:1.4}
 .brief-tide path.ahead{stroke:var(--ink);stroke-width:1.8}
+.brief-tide .day{fill:var(--card)}
 .brief-tide .night{fill:var(--ink);opacity:.04}
 /* The day's sunrise and sunset, the Briefing's since the tide went to its
    card, as a strip (owner's pick, 2026-11-29): the day a bar, its nights
@@ -554,7 +555,12 @@ svg.sun.gone{stroke:var(--faint)}
    20 as its own (LIVE's swell headline sits 3 px higher over its box). */
 .offbox.tide-box{margin-top:9px}
 .tide-val + .tide-box{margin-top:13px}
-.tide-box > .tide-day{margin:0 -11px}
+.tide-box > .tide-day{margin:4px -11px 0}
+/* The curve's top (its day's edge) as far under the title's ink as the
+   Offshore box's first line, 12 px painted (owner's request, 2026-12-04):
+   4 px on the box's 6 px gap under LIVE's row of pills, 5 under Forecast's
+   title alone, a line 1.9 px shorter. */
+.tide-box > .chead:not(:has(.chead-pills)) + .tide-day{margin-top:5px}
 /* The buoys' station blocks the tray's width too, their words on the
    tray's own 11 px. */
 .tab-tray .buoy-info{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px;
@@ -3308,7 +3314,10 @@ function briefTideChart(B, rows, W, nowMs = Date.now(), ring = true) {
   }).join("");
   // Each label kept BRIEF_TIDE_INSET inside the drawing: centred on its turn where it fits.
   const I = BRIEF_TIDE_INSET, inside = (x, w) => Math.max(I + w / 2, Math.min(W - I - w / 2, x));
-  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${shade}`
+  // The day under the nights in the card's own colour, lighter than its box
+  // (owner's request, 2026-12-04), from the top to the shading's foot.
+  const day = `<rect class="day" x="0" y="${shadeTop}" width="${W}" height="${shadeBot - shadeTop}"/>`;
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${day}${shade}`
     + `<clipPath id="brief-tide-ahead"><rect x="${today ? xn.toFixed(1) : now < t0 ? 0 : W}" y="0" width="${W}" height="${H}"/></clipPath>`
     + `<path class="gone" d="${line}"/><path class="ahead" d="${line}" clip-path="url(#brief-tide-ahead)"/>`;
   if (today) {

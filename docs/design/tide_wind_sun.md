@@ -526,4 +526,15 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   reported the bay's own figure, ~6% over what its curve added. Seen as
   "+1.6 ft" on LIVE beside Forecast's "+1.5 ft" on 3 Dec; the rest of a
   difference between the tabs is the two builds' own 72 h windows.
+- **The day lighter than its box, and the curve further under the title**
+  (owner's requests, 2026-12-04, after the merge). The curve's band, from its
+  top to the shading's foot, is drawn in the card's own colour (`--card`,
+  `<rect class="day">` under the nights), so the box's `--paper` frames it
+  and the nights, still ink at 4%, sit near the box's tone; `--card` is the
+  lighter of the two in the dark theme too, where white would not be. The
+  band's top edge is 12 px painted under the title's ink, the Offshore box's
+  title-to-first-line (measured there 12, in the title's own columns): 4 px
+  more under LIVE's row of pills (was 8), 5 under Forecast's title alone
+  (was 7; a row with no pills is 1.9 px shorter). The reading-to-box gaps
+  are unchanged (re-measured, 20 and 17).
 
