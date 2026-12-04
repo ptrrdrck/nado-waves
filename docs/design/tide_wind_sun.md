@@ -639,3 +639,20 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   in Chromium, today's tightest pair is 7.9 px apart at 389 px and 9.9 at
   390, LIVE and Forecast alike. The sun strip shares `briefRow` and keeps
   `BRIEF_ROW_GAP` (8).
+- **The heights and times regular, the times as far in as the title row**
+  (owner's picks, same day, from a mock of all four weights: both bold as
+  they were, heights only, times only, neither; "neither" picked). Both in
+  Archivo's 400, measured in it (`briefTextW`); passed turns stay grey and
+  metric in "Both" stays grey. **The times 10 px inside the chart**
+  (`BRIEF_TIME_INSET`; owner's request "to match the other title
+  elements", the heights keeping their 5): painted in Chromium, a time's
+  ink 11.0 px from the box's border, the title row's 11.0-11.5, at 320,
+  390, 768 and 1366 px on both tabs; the heights 5.3-5.5. **On a 320 px
+  phone the four times cannot keep 10 on 38 of the archive's 84 days**;
+  the room they leave is shared by both sides (`timeRoom`), so they sit
+  5.1 px from the edges at worst, 5.6 at the 10th percentile. `briefRow`
+  alone pushed them to 0.2 px on the left while the right kept its 10. On
+  every chart from 298 px up the 10 px holds on all 84 days, and on every
+  chart and in both unit settings no time is off the chart, on a height or
+  on another time (the days' curves rebuilt from the hourly prediction and
+  drawn with the page's `briefTideChart`).

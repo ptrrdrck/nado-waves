@@ -338,10 +338,10 @@ svg.sun.gone{stroke:var(--faint)}
 .brief-tide circle.turn.gone{fill:var(--faint)}
 .brief-tide text{font-family:inherit;text-anchor:middle}
 .brief-tide .level{font-size:15px}
-.brief-tide .level .ft{font-weight:600;fill:var(--ink)}
+.brief-tide .level .ft{font-weight:400;fill:var(--ink)}
 .brief-tide .level.gone .ft{fill:var(--faint)}
 .brief-tide .level .m{fill:var(--faint)}
-.brief-tide .time{font-size:14px;font-weight:600;fill:var(--ink)}
+.brief-tide .time{font-size:14px;font-weight:400;fill:var(--ink)}
 .brief-tide .time.gone{font-weight:400;fill:var(--faint)}
 .brief-tide .tick{stroke:var(--ink);stroke-width:1.2}
 .brief-tide .tick.gone{stroke:var(--faint)}
@@ -3227,6 +3227,12 @@ const BRIEF_TICK = 4;
 // times held this far inside them (owner's request, 2026-12-04: no padding
 // on the chart, the labels on the thinned 5 px of the mock).
 const BRIEF_TIDE_INSET = 5;
+// The times further in, as far as the box's title row (owner's request,
+// 2026-12-04, "to match the other title elements"; the heights keep 5):
+// 10 px paints a time's ink ~11 px inside the box's border, the title's and
+// the pills' 11-11.5. Where a 320 px phone's four times cannot keep it,
+// `briefRow` lets them into it, never past the chart.
+const BRIEF_TIME_INSET = 10;
 // The heights at 15 px and the times at 14 px (owner's picks, 2026-11-29,
 // from 12 and 11.5 px), the drawing taller to keep them: the room above the
 // highest high's dot and under the lowest low's grown with the heights from
@@ -3363,14 +3369,19 @@ function briefTideChart(B, rows, W, nowMs = Date.now(), ring = true) {
   // its own turn: up into the drawing under the turn's dot, along the
   // shading's foot to the middle of its time, and down to it, one line
   // (owner's request, 2026-11-29, for a tick under the turn alone).
-  const timeX = new Map(briefRow(rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000),
-    w: briefTextW(r.time, BRIEF_TIME_PX, 600)})), W, I, briefTimesGap()).map((l) => [l.r, l.cx]));
+  // Where the times cannot keep BRIEF_TIME_INSET (a 320 px phone's four), the
+  // room they leave is shared by the two sides, never taken from one.
+  const timeLs = rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000), w: briefTextW(r.time, BRIEF_TIME_PX, 400)}));
+  const timeGap = briefTimesGap();
+  const timeRoom = W - timeLs.reduce((a, l) => a + l.w, 0) - timeGap * Math.max(0, timeLs.length - 1);
+  const timeX = new Map(briefRow(timeLs, W, Math.max(0, Math.min(BRIEF_TIME_INSET, timeRoom / 2)), timeGap)
+    .map((l) => [l.r, l.cx]));
   for (const r of rows) {
     const t = Date.parse(r.at) / 1000, x = X(t), y = Y(r.m), gone = t < now, high = r.event === "high";
     // The leading value in ink, a bracketed metric after it only on "both".
     const ftv = briefMinus(`${(r.m * FT_PER_M).toFixed(1)} ft`), mv = briefMinus(`${r.m.toFixed(2)} m`);
     const ft = UNITS === "metric" ? mv : ftv, m = UNITS === "both" ? `(${mv})` : "";
-    const w = briefTextW(ft, BRIEF_LEVEL_PX, 600) + (m ? briefTextW(` ${m}`, BRIEF_LEVEL_PX, 400) : 0), cx = timeX.get(r);
+    const w = briefTextW(ft, BRIEF_LEVEL_PX, 400) + (m ? briefTextW(` ${m}`, BRIEF_LEVEL_PX, 400) : 0), cx = timeX.get(r);
     s += `<circle class="turn${gone ? " gone" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"/>`
       + `<text class="level${gone ? " gone" : ""}" x="${inside(x, w).toFixed(1)}"`
       + ` y="${(high ? y - 9 * k : y + 17 * k).toFixed(1)}"><tspan class="ft">${ft}</tspan>${m ? ` <tspan class="m">${m}</tspan>` : ""}</text>`

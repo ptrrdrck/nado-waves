@@ -789,7 +789,9 @@ tide_wind_sun.md's "The next turn counted down"; docs.html's "The day's
 tide". Then (same branch, second PR) the line's signal, a swoop with an
 arrowhead (A of four mocked), no full stop, and the curve's turn times 10 px
 apart from a 390 px screen on both tabs (8 below it, where a 320 px phone's
-four times fill the chart): tide_wind_sun.md's last section. Open: none.
+four times fill the chart); the curve's heights and times regular, and the
+times 10 px in, as far as the title row (shared by both sides where a
+320 px phone cannot keep it): tide_wind_sun.md's last section. Open: none.
 
 ### Carryover prompts
 
