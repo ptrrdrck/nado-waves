@@ -609,3 +609,33 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   turn is the next one. On the rare readings that run against the next turn
   (bay seiches, 0.03%; more in storms) the card shows "▲ … Low turn in ~2 h":
   the measured direction, and the predicted turn in its labelled box.
+
+## The turn line's signal, and the curve's times 10 px apart (2026-12-04)
+
+- **A signal at the line's start, no full stop** (owner's request, "like the
+  signal icon for the offshore lines", a downward-into-upward swooping arrow
+  for a low and the opposite for a high; A of four mocked: a plain swoop
+  with an arrowhead, over B the swoop with the turn's dot, C over or under a
+  level line, D an angular V). `TURN_SIGNAL`: a 16 px swoop, its arrowhead at
+  its end, in the Offshore signal's class, grey and 1.3 px stroke
+  (`.brief-signal`, round joins for the arrowhead) and its grid
+  (`.off-swell`: 16 px, 8 px gap). "Low turn in ~47 min", "Low turn now".
+  The words' spacing re-measured with the grid: 12 px painted under the
+  title's ink and the curve 12 px under the words' (`.tide-turn` up 0.5 px;
+  12.0 at 320, 390, 768, 1366 and 1920 px, the curve 11.6-12.2).
+- **The curve's turn times 10 px apart on a screen 390 px wide or more, 8
+  under it, both tabs** (owner's request, "a wider minimum distance between
+  them for readability"; 8, 12, 16 and 20 px mocked; owner's pick, 10 at
+  390+). `briefTimesGap`, a `(min-width: 390px)` query, because the chart's
+  width does not follow the screen's: a 700 px tablet draws a 299 px chart
+  and a 1366 px desktop 298, a 360 px phone's, while a 390 px phone draws
+  328. Measured with the page's `briefRow` and `briefTextW` on the archive's
+  84 whole days (19 Sep-11 Dec, CO-OPS's turns at the coast's times): at 10
+  px no time leaves the chart's 5 px inset at any chart width a 390+ screen
+  draws (298, 299, 328-333, 345, 368, 424, 461, 530); 12 and 16 px would
+  have too, 20 would not at 298 (20 days into the inset). A 320 px phone
+  cannot widen it: on the 70 days with four turns the times fill its 258 px
+  chart at 8 px (12 px runs past the chart on 51 days, 16 on 70). Painted
+  in Chromium, today's tightest pair is 7.9 px apart at 389 px and 9.9 at
+  390, LIVE and Forecast alike. The sun strip shares `briefRow` and keeps
+  `BRIEF_ROW_GAP` (8).
