@@ -537,4 +537,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   more under LIVE's row of pills (was 8), 5 under Forecast's title alone
   (was 7; a row with no pills is 1.9 px shorter). The reading-to-box gaps
   are unchanged (re-measured, 20 and 17).
+- **Nights in the box's own colour** (owner's pick from a mock, 2026-12-04):
+  `.brief-tide .night{fill:var(--paper)}`, for 4% ink over the day. In the
+  light theme the two were within a shade; in the dark theme ink is light,
+  so the shaded nights came out lighter than the day, backwards. Now the
+  day is the one lighter band in both themes and the nights are the box.
 

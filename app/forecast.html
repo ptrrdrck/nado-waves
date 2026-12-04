@@ -300,7 +300,9 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-tide path.gone{stroke:var(--faint);stroke-width:1.4}
 .brief-tide path.ahead{stroke:var(--ink);stroke-width:1.8}
 .brief-tide .day{fill:var(--card)}
-.brief-tide .night{fill:var(--ink);opacity:.04}
+/* Nights in the box's own colour, the day lighter (owner's pick, 2026-12-04,
+   over a 4% ink shade that came out lighter than the day in the dark theme). */
+.brief-tide .night{fill:var(--paper)}
 /* The day's sunrise and sunset, the Briefing's since the tide went to its
    card, as a strip (owner's pick, 2026-11-29): the day a bar, its nights
    shaded, the curve's old icons (`BRIEF_SUN`) beside their times above

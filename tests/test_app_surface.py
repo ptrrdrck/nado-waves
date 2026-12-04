@@ -4725,7 +4725,7 @@ class TestTheBriefing:
                 '    + ` role="img" aria-label="${title}, predicted: ${said}"></div>`') in self.BLOCK
         assert '{src = "", title = "Today\'s tide"} = {}' in self.BLOCK   # LIVE's defaults
         assert "brief-when-tide" not in SOURCE and "rows[0].when" not in SOURCE
-        assert ".brief-tide .night{fill:var(--ink);opacity:.04}" in SOURCE
+        assert ".brief-tide .night{fill:var(--paper)}" in SOURCE     # the box's colour (2026-12-04)
         assert "replate();\n  fitBriefTide();" in SOURCE
         assert "const briefTideText = (r) => `${r.label} ${r.value} at ${briefNum(r.time)}`;" in self.BLOCK
         assert "tides: p.tides.map((r) => text(briefTideText(r)))" in \
