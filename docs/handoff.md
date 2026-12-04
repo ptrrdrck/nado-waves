@@ -765,7 +765,7 @@ hours' share and on their own motion. The card is unchanged.
     NOAA-verified and none differ. CO-OPS answered from a session on
     2026-12-02 (BRIEFING §8 and the collector's docstring say it is denied).
 
-### Group 18: the Tide card's curve in a box -- built, not merged (branch claude/tide-chart-tappable-lines-p5771v)
+### Group 18: the Tide card's curve in a box -- merged (PR #274, branch claude/tide-chart-tappable-lines-p5771v)
 
 The curve's tapped line and the turn line gone on both tabs; the curve in an
 Offshore-style box ("Today" with "Predicted | Harmonic +x ft" on LIVE, "24 hr"
@@ -774,7 +774,7 @@ on Forecast), to the box's edges with its labels 5 px in; Forecast's pill
 coast's (`RATIO`), as Forecast's. tide_wind_sun.md's last section. Open: on a
 320 px phone four times spread into the 5 px inset on 18 of 75 days (never
 off the box); the owner has not decided whether that wants smaller times
-there. No PR asked for.
+there.
 
 ### Carryover prompts
 

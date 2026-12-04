@@ -4751,7 +4751,13 @@ class TestTheBriefing:
         assert ('`<div class="offbox tide-box"><div class="chead"><div class="offbox-title">${tabLetters(title)}</div>`\n'
                 '    + `${pills}</div><div class="tide-day">${block}</div></div>`') in box
         # The curve to the box's side edges, its labels 5 px in (2026-12-04).
-        assert ".tide-box > .tide-day{margin:0 -11px}" in SOURCE
+        assert ".tide-box > .tide-day{margin:4px -11px 0}" in SOURCE
+        # Its top 12 px painted under the title's ink, as the Offshore box's
+        # first line (2026-12-04), Forecast's title alone a shorter row.
+        assert ".tide-box > .chead:not(:has(.chead-pills)) + .tide-day{margin-top:5px}" in SOURCE
+        # The day lighter than its box: the card's own colour under the nights.
+        assert '<rect class="day" x="0" y="${shadeTop}" width="${W}" height="${shadeBot - shadeTop}"/>' in SOURCE
+        assert "${day}${shade}" in SOURCE and ".brief-tide .day{fill:var(--card)}" in SOURCE
         assert "const BRIEF_TIDE_INSET = 5;" in SOURCE
         # Its gap under the reading the Swell card's under its headline,
         # painted, on each tab.
