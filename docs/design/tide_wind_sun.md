@@ -196,6 +196,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   turn line went (below, "The Tide card's curve in a box"), and the curve's
   box says `Predicted` in its title row. The rule stands with a new object:
   the one predicted thing on LIVE is labelled where it appears.
+  Since 2026-12-04 the box also opens with the next turn, counted down
+  ("Low turn in ~47 min."; below, "The next turn counted down"): in the
+  same labelled box, never beside the measured rate.
 
 ## The LIVE tide's measured rate
 
@@ -495,7 +498,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
 - **No turn line on either tab** (owner's pick, with its two caveats): the
   curve's first turn in ink is the next one, and a line said it again. Late
   in the evening, once the day's last turn has passed, LIVE's next turn is
-  tomorrow's and nowhere on the card; the owner accepted that. `turnLine`,
+  tomorrow's and nowhere on the card; the owner accepted that. (Since
+  2026-12-04 the countdown line names it: below.) `turnLine`,
   `nextTurn` and `turnClock` went with it; the build still reads the
   direction off the next turn (`now.py`), and `NOW.tide_turns` stays in the
   payload unread.
@@ -543,3 +547,65 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   so the shaded nights came out lighter than the day, backwards. Now the
   day is the one lighter band in both themes and the nights are the box.
 
+## The next turn counted down, in LIVE's Today box (2026-12-04)
+
+- **"Low turn in ~47 min."** (owner's request, "Low turn ~ 40 m" after the
+  measured rate; then owner's picks from two mocks). A line of its own at the
+  top of LIVE's Today box, set as the Offshore box's "No W or NW swell
+  rising.": 15 px grey, the turn and the time in ink (`briefNum`). Hours as
+  the page's ages say them, "High turn in ~2 h 7 min.", "~3 h"; "min" and
+  "h", never "m", which is metres on this page. LIVE only: Forecast's box
+  would count from the picked hour, not from now. No turn ahead, no line.
+- **Where, and why there** (first mock: A in the headline after the rate, B
+  a line under the reading, C a pill in the box's title row; then the
+  owner's own placement, mocked at the box's top and foot; top picked).
+  Measured in Chromium, Archivo loaded: after the height and the rate the
+  headline has 107 px left at 320 px imperial, 159 at 390, 124 in metric
+  and 25 in "Both" at 390, against 125-157 px for the countdown, so in the
+  headline it wrapped almost everywhere and at 390 imperial moved between one
+  line and two through the day. In the box it is one line everywhere (121 to
+  148 px in 236 px or more), and it keeps both LIVE rules as they stood:
+  the one predicted thing sits in the box that says `Predicted`, and no
+  predicted word sits against the measured rate. The line sits 12 px painted
+  under the title's ink, as Offshore's does, and the curve's top 12 px under
+  the line's ink, as it was under the title's (`.tide-box > .tide-turn`,
+  measured 11.5-12.5 px, pixel rounding, at 320, 360, 375, 390, 430, 768,
+  1366 and 1920 px). The box is one line taller.
+- **CO-OPS's turns, on the reader's clock.** `NOW.tide_turns` (the open
+  coast's times, 3 min before the gauge's), never found in the curve
+  (§"Fetch the turns"). `turnCountdown` takes the reader's `Date.now()`,
+  never the build's (BRIEFING §18), and `tickTurn` redraws it each second
+  with the countdowns, so it moves on as turns pass under an open page and,
+  late in the evening, names tomorrow's first turn, which the curve does not
+  show. The build now keeps a turn in the list `now.TURN_PAST_MIN` (10 min)
+  after it passed, so a build that had just watched one pass can still say
+  "now" for it. A prediction is never aged or greyed.
+- **To the minute, with its "~"** (owner's picks): counted up to the next
+  whole minute, "~7 min" at 6 min 30 s. **"now" from 5 min before the turn
+  to 5 after** (owner's pick of 5 over 10), then the next turn.
+- **What the "~" and the 5 min stand on** (`forecast.turntiming`, measured
+  2026-12-04 on 280 ordinary turns, 18 Sep-4 Dec; storm hours apart, as
+  BRIEFING §64). For each predicted turn with every 6-minute sample in the
+  2 h either side, a parabola through the gauge's readings and one through
+  the harmonic prediction at the same instants; the miss is the difference
+  of their vertices, so what the fit does to an asymmetric turn cancels.
+  The water turns a median **+1.1 min** after CO-OPS's time, **2.8 min**
+  from it typically, **9 in 10 within 8.5 min**, worst 39. **Within 5 min:
+  75%; within 10: 92%; within 15: 97%.** By how sharp the turn is (how far
+  the prediction moves in the 2 h either side): over 30 cm, 115 turns,
+  typical 1.6 min, worst 7.6; 20-30 cm, 93, 3.1, worst 10; 10-20 cm, 55,
+  4.9, worst 25; under 10 cm, the flat small turns of the mixed tide, 17,
+  typical 12, worst 39, where the water hardly moves for an hour and there
+  is no one moment of turning. The method's own uncertainty (the same turn
+  fitted over 60 and 120 min) is 1.6 min typically, 6.3 at the 90th
+  percentile, so the real miss is if anything smaller. **Nothing is
+  calibrated**: a constant offset would remove about a minute and change
+  nothing on screen; the rest is scatter. `tests/test_turntiming.py`
+  re-measures it (~1 s) and fails if the 5 min window stops covering 7
+  turns in 10 or the median drifts 3 min.
+- Not changed: the rate's slack rule. For 30 min after a predicted turn the
+  rate says "slack" while the line has moved on to the next turn, which is
+  what both say: the gauge's last 30 minutes span the turn, and the next
+  turn is the next one. On the rare readings that run against the next turn
+  (bay seiches, 0.03%; more in storms) the card shows "▲ … Low turn in ~2 h":
+  the measured direction, and the predicted turn in its labelled box.

@@ -328,6 +328,11 @@ def deadline(observed_utc: str | None, marks: tuple[int, ...] | None,
 #: page can keep answering "the next turn" as turns pass beneath it, without
 #: carrying a week of them into a file that describes one moment.
 TURN_WINDOW_HOURS = 36
+#: And how far back: a turn stays in the list this long after it passed, so
+#: the Tide card's countdown can say "Low turn now." for its 5 minutes after
+#: a turn the build had just watched pass (app: `TURN_NOW_MIN`; owner's pick,
+#: 2026-12-04). Longer than the page's window, never shorter.
+TURN_PAST_MIN = 10
 
 #: A past reading's wind must be this recent at the hour it is rebuilt for.
 #: KNZY reports at :52, so the reading in force at 09:00 is 08:52; two hours
@@ -706,7 +711,8 @@ def build(
     # A window rather than just the next one, for BRIEFING §18's reason: "the
     # next turn" is relative to NOW, and a single turn baked in at build time
     # would go stale the moment it passed, on a page that may sit open for
-    # hours. The surface picks from the list against the reader's own clock.
+    # hours. The surface picks from the list against the reader's own clock,
+    # and counts down to it (the Tide card's "Low turn in ~47 min.").
     #
     # Their HEIGHTS carry the gauge's measured departure from its own
     # prediction over the last three days, as the Forecast tab's do (owner's
@@ -722,7 +728,7 @@ def build(
     reading.tide_departure_m = round(departure, 3) if departure is not None else None
     turns = turns_between(
         [coast_turn(t, departure) for t in read_turns(data_dir, TIDE_STATION)],
-        moment, moment + timedelta(hours=TURN_WINDOW_HOURS),
+        moment - timedelta(minutes=TURN_PAST_MIN), moment + timedelta(hours=TURN_WINDOW_HOURS),
     )
     reading.tide_turns = [t.as_dict() for t in turns]
     # How fast it moved over the gauge's last 30 minutes -- MEASURED. A
