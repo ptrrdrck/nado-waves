@@ -563,6 +563,12 @@ svg.sun.gone{stroke:var(--faint)}
    4 px on the box's 6 px gap under LIVE's row of pills, 5 under Forecast's
    title alone, a line 1.9 px shorter. */
 .tide-box > .chead:not(:has(.chead-pills)) + .tide-day{margin-top:5px}
+/* LIVE's next turn, counted down (owner's design, 2026-12-04,
+   `turnCountdown`): the Offshore box's line under its title, 12 px painted
+   under the title's ink as Offshore's is, and the curve's top 12 px under
+   the line's ink as it was under the title's (measured at 320 and 390 px). */
+.tide-box > .tide-turn{margin-top:-1px}
+.tide-box > .tide-turn + .tide-day{margin-top:-.5px}
 /* The buoys' station blocks the tray's width too, their words on the
    tray's own 11 px. */
 .tab-tray .buoy-info{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px;
@@ -3376,9 +3382,9 @@ function briefTideBlock(rows, B, {src = "", title = "Today's tide"} = {}) {
 // curve, which runs to the box's side edges. LIVE's "Today", "Predicted |
 // Harmonic +1.6 ft"; Forecast's "24 hr" alone, its card's own pills saying
 // the rest. No turn line on either: the curve's first turn in ink is it.
-function tideBox(title, pills, block) {
+function tideBox(title, pills, block, line = "") {
   return `<div class="offbox tide-box"><div class="chead"><div class="offbox-title">${tabLetters(title)}</div>`
-    + `${pills}</div><div class="tide-day">${block}</div></div>`;
+    + `${pills}</div>${line}<div class="tide-day">${block}</div></div>`;
 }
 const TIDE_WIDTH = new WeakMap();
 // A curve drawn from other than the Briefing, by its button's
@@ -3413,7 +3419,48 @@ if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
 function tideDay(B) {
   const rows = B && B.available ? briefTides(B) : [];
   return rows.length ? tideBox("Today", headPills(harmonicPill((B.tide || {}).departure_m), "Predicted"),
-    briefTideBlock(rows, B)) : "";
+    briefTideBlock(rows, B), turnCountdownLine()) : "";
+}
+
+// THE NEXT TURN, COUNTED DOWN (owner's request and picks, 2026-12-04, from
+// a mock of three places and two in the box): a line of its own at the top
+// of LIVE's Today box, set as the Offshore box's "No W or NW swell rising.":
+// "Low turn in ~47 min.", "High turn in ~2 h 7 min.", and "Low turn now."
+// from TURN_NOW_MIN before the turn to TURN_NOW_MIN after it, then the next.
+// In the box that says Predicted, never beside the measured rate (the rate
+// is the gauge's; this is CO-OPS's). The turns are CO-OPS's (`hilo`, the
+// open coast's times, `NOW.tide_turns`), never found in the curve. Counted
+// against the READER's clock, never the build's (BRIEFING §18), and ticked
+// with the countdowns (`tickTurn`), so it moves on as turns pass under an
+// open page; late in the evening it names tomorrow's first turn. To the
+// minute with its "~" (owner's picks): measured on 280 turns at the gauge,
+// the water turns 2.8 min from CO-OPS's time typically, 9 in 10 within
+// 8.5 min, the flat small turns up to 39; TURN_NOW_MIN covers 3 in 4
+// (`forecast.turntiming`, tide_wind_sun.md). No turn ahead, no line.
+const TURN_NOW_MIN = 5;
+function turnCountdown(turns, nowMs) {
+  const win = TURN_NOW_MIN * 60000;
+  const ahead = (turns || [])
+    .map((t) => ({event: t.event, at: Date.parse(t.valid_utc)}))
+    .filter((t) => (t.event === "high" || t.event === "low") && Number.isFinite(t.at) && t.at + win >= nowMs)
+    .sort((a, b) => a.at - b.at)[0];
+  if (!ahead) return "";
+  const word = briefNum(ahead.event === "high" ? "High" : "Low");
+  if (ahead.at - nowMs <= win) return `${word} turn ${briefNum("now")}.`;
+  const mins = Math.ceil((ahead.at - nowMs) / 60000);
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return `${word} turn in ${briefNum(`~${h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`}`)}.`;
+}
+function turnCountdownLine() {
+  const said = turnCountdown(NOW && NOW.tide_turns, Date.now());
+  return said ? `<div class="off-none tide-turn" data-tide-turn>${said}</div>` : "";
+}
+function tickTurn() {
+  document.querySelectorAll("[data-tide-turn]").forEach((el) => {
+    const said = turnCountdown(NOW && NOW.tide_turns, Date.now());
+    if (el.innerHTML !== said) el.innerHTML = said;
+    el.hidden = !said;
+  });
 }
 
 // The day's sunrise and sunset, which stay in the Briefing when the tide
@@ -10779,6 +10826,8 @@ function boot(data, observed, measured, series, windtide) {
   // the whole page, which is the right cadence for "2 h ago" and far too heavy
   // for a clock that has to move every second.
   setInterval(tickDue, 1000);
+  // The Tide card's next turn, on the same second (`turnCountdown`).
+  setInterval(tickTurn, 1000);
   // The roses' one clock (both buoys on it), ten times a second.
   setInterval(roseTick, 100);
 

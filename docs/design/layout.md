@@ -183,6 +183,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
       tiderate.py       the LIVE tide's measured rate: the gauge's last
                         30 min, slack under 0.10 m/h or across a predicted
                         turn; and its measurements (BRIEFING §50)  [built]
+      turntiming.py     how far the water's turns land from CO-OPS's
+                        times, what the Tide card's countdown and its
+                        "now" stand on; reports, never edits      [built]
       trainsplit.py     how a spectrum is split into trains: a synthetic
                         control with a known answer (buoy noise, maximum
                         entropy, as the chain reads it) and the archive,

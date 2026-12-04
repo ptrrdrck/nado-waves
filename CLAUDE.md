@@ -257,8 +257,9 @@ Wind, tide and sun (`docs/design/tide_wind_sun.md`):
   break; on Forecast it comes from the local NWS wind, never the model's.
 - The tide's direction is read off the next turn, never differenced.
 - Fetch CO-OPS's turns (`hilo`); never find them in the hourly file, no fallback.
-- The LIVE tab's one modelled thing, the day's tide curve, sits in a box
-  labelled `Predicted`.
+- The LIVE tab's one modelled thing, the day's tide (its curve and the
+  next-turn countdown), sits in a box labelled `Predicted`, never beside the
+  measured rate.
 - The LIVE tide rate is the last 30 minutes, never "now".
 - 9410170 is inside the bay: the card shows the open coast; breaking uses
   the gauge's raw reading.

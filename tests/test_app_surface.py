@@ -989,6 +989,8 @@ class TestItMatchesTheLiveOutput:
         known |= {"age_hours", "observed_utc", "trains", "height_m", "kind"}
         known |= {"detail"}  # `past` entries: forecastlog.past_hours
         known |= {"period_lo_s", "period_hi_s", "from_lo_deg", "from_hi_deg"}  # a rose's train ranges: forecast.rose.payload
+        from forecast.tideturns import Turn
+        known |= set(Turn("2026-12-04T07:09:00Z", 0.5, "low").as_dict())  # tide_turns entries
 
         for accessor in re.findall(r"\b(?:hour|entry|data|t|spread)\.([a-z_]{3,})\b", SOURCE):
             if accessor in {"map", "filter", "find", "join", "length", "split",
@@ -2055,6 +2057,81 @@ class TestTheTideSaysWhichWayItIsGoing:
         assert ".cond .val .rate .unit{" not in css
         assert ".rate-arr{display:block;flex:none;align-self:center;" in css
 
+
+
+class TestTheNextTurnCountedDown:
+    """Owner's request and picks, 2026-12-04 (a mock of three places, then
+    two in the box): LIVE's Today box opens with a line of its own, set as
+    the Offshore box's "No W or NW swell rising.": "Low turn in ~47 min.",
+    to the minute with its "~", "now" from 5 min before the turn to 5 after
+    (forecast.turntiming measures what that covers), then the next turn.
+    CO-OPS's turns, counted against the reader's clock (BRIEFING §18)."""
+
+    def _say(self, at_min_list, events=("low", "high")):
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("node is not available")
+        fn = SOURCE[SOURCE.index("const TURN_NOW_MIN = "):]
+        fn = fn[:fn.index("\nfunction turnCountdownLine()")]
+        script = "const briefNum = (s) => `<b>${s}</b>`;\n" + fn + "\n" + (
+                  "const T0 = Date.UTC(2026, 11, 4, 7, 9);\n"
+                  "const turns = [{valid_utc: new Date(T0).toISOString(), event: '%s'},"
+                  " {valid_utc: new Date(T0 + 6.5 * 3600e3).toISOString(), event: '%s'}];\n"
+                  "for (const m of %s) console.log(turnCountdown(turns, T0 + m * 60e3)"
+                  ".replace(/<\\/?b>/g, '*') || '-');\n" % (events[0], events[1], list(at_min_list)))
+        out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout
+        return out.splitlines()
+
+    def test_the_words(self):
+        assert self._say([-47, -127, -180, -5.5]) == [
+            "*Low* turn in *~47 min*.", "*Low* turn in *~2 h 7 min*.",
+            "*Low* turn in *~3 h*.", "*Low* turn in *~6 min*."]
+
+    def test_now_from_five_minutes_before_to_five_after(self):
+        assert self._say([-5, 0, 5]) == ["*Low* turn *now*."] * 3
+
+    def test_then_the_next_turn(self):
+        assert self._say([5.1, 60]) == ["*High* turn in *~6 h 25 min*.", "*High* turn in *~5 h 30 min*."]
+
+    def test_a_high_is_high(self):
+        assert self._say([-30], ("high", "low")) == ["*High* turn in *~30 min*."]
+
+    def test_no_turn_ahead_is_no_line(self):
+        assert self._say([6.5 * 60 + 6]) == ["-"]
+
+    def test_it_sits_in_lives_predicted_box_under_its_title(self):
+        """In the box that says Predicted, never beside the measured rate,
+        and on LIVE only: the Forecast box would count from the picked hour."""
+        day = SOURCE[SOURCE.index("function tideDay(B) {"):]
+        day = day[:day.index("\n}\n")]
+        assert "briefTideBlock(rows, B), turnCountdownLine())" in day
+        assert SOURCE.count("turnCountdownLine()") == 2           # the call and its definition
+        fc = SOURCE[SOURCE.index("function fcTideDay(step, tide) {"):]
+        assert "turnCountdown" not in fc[:fc.index("\n}\n")]
+        live = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide">'):]
+        live = live[:live.index("${tideDay(BRIEFING)}")]
+        assert "turnCountdown" not in live and "tide_turns" not in live
+        line = SOURCE[SOURCE.index("function turnCountdownLine() {"):]
+        line = line[:line.index("\n}\n")]
+        assert '`<div class="off-none tide-turn" data-tide-turn>${said}</div>`' in line
+        # 12 px painted under the title's ink as Offshore's line, and the
+        # curve 12 px under the line's (measured 320-1920 px).
+        assert ".tide-box > .tide-turn{margin-top:-1px}" in SOURCE
+        assert ".tide-box > .tide-turn + .tide-day{margin-top:-.5px}" in SOURCE
+
+    def test_it_counts_on_the_readers_clock_and_ticks(self):
+        """BRIEFING §18: relative to now, so computed when read, and moved on
+        each second with the countdowns, never frozen at the build."""
+        for fn in ("function turnCountdownLine() {", "function tickTurn() {"):
+            body = SOURCE[SOURCE.index(fn):]
+            body = body[:body.index("\n}\n")]
+            assert "turnCountdown(NOW && NOW.tide_turns, Date.now())" in body
+            assert "generated_utc" not in body
+        assert "setInterval(tickTurn, 1000);" in SOURCE
+        body = SOURCE[SOURCE.index("function turnCountdown(turns, nowMs) {"):]
+        body = body[:body.index("\n}\n")]
+        assert "Date.now" not in body and "ageSpan" not in body       # a prediction is never aged
+        assert "height_m" not in body                                  # a time, no units to convert
 
 class TestEveryMeasurementSaysHowOldItIs:
     """A reading's timestamp answers "when", not "is this current". 4:52 AM is
@@ -4746,10 +4823,10 @@ class TestTheBriefing:
         live = live[:live.index("</div>`);")]
         assert live.index("${tideDay(BRIEFING)}") < live.index("srcLines(") and "chart" not in live.lower()
         assert SOURCE.count("${tideDay(BRIEFING)}") == 1          # LIVE's card only
-        box = SOURCE[SOURCE.index("function tideBox(title, pills, block) {"):]
+        box = SOURCE[SOURCE.index("function tideBox(title, pills, block, line = \"\") {"):]
         box = box[:box.index("\n}\n")]
         assert ('`<div class="offbox tide-box"><div class="chead"><div class="offbox-title">${tabLetters(title)}</div>`\n'
-                '    + `${pills}</div><div class="tide-day">${block}</div></div>`') in box
+                '    + `${pills}</div>${line}<div class="tide-day">${block}</div></div>`') in box
         # The curve to the box's side edges, its labels 5 px in (2026-12-04).
         assert ".tide-box > .tide-day{margin:4px -11px 0}" in SOURCE
         # Its top 12 px painted under the title's ink, as the Offshore box's

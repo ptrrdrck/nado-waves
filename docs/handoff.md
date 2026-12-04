@@ -776,6 +776,17 @@ coast's (`RATIO`), as Forecast's. tide_wind_sun.md's last section. Open: on a
 off the box); the owner has not decided whether that wants smaller times
 there.
 
+### Group 19: the next turn counted down in LIVE's Today box -- PR open (branch claude/tide-turn-countdown-52cwti)
+
+"Low turn in ~47 min." at the top of LIVE's Today box, in the Offshore
+line's style; to the minute with its "~", "now" 5 min either side of the
+turn, LIVE only (owner's picks, 2026-12-04, from two mocks). CO-OPS's turns
+on the reader's clock, ticked each second; the build keeps a turn 10 min
+after it passed (`now.TURN_PAST_MIN`). `forecast.turntiming` measures what
+the words stand on: the water turns 2.8 min from CO-OPS's time typically,
+9 in 10 within 8.5 min, and 5 min either side covers 75% of turns.
+tide_wind_sun.md's last section; docs.html's "The day's tide". Open: none.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
