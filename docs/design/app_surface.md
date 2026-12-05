@@ -765,6 +765,26 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      its way in 10 ms. Sampled frame by frame, the 1 px between them holds
      opening and shutting. Picking another tab with the tray open swaps
      them the same way.
+   - **The tray's headline number hands over with the tab's height**
+     (owner's request, 2026-12-05, "as the alert triangle at the start of
+     the Briefing", `swapBriefTri`; `slideTrayHead`): opening, as the tab's
+     height fades out sliding down, the picked pane's headline number fades
+     in sliding down from the tab height's resting line to its own;
+     shutting, it fades out sliding up to that line as the tab's comes back.
+     The number alone (`.val-h`; its bracket in "Both", as the tab shows
+     it), never its "breaking height" / "combined" label (owner's call, same
+     day: only the numbers are in the tabs), and on the Buoys tab 46232's
+     alone, the context buoys fading in place. The fold's 240 ms ease; a tap
+     mid-run reverses it. The tray's slide clips above its top, so a copy
+     travels over the box while the number waits at opacity 0. Going up the
+     copy is clipped at the tray's top, under the hairline, and passes under
+     the tabs (owner's call, same day: fading out across the tabs, most of
+     all from a tab right of the first, read as confusing); coming down it
+     is unclipped. Measured at 390 px, imperial, Both and metric, a break
+     and Buoys, both tabs: the copy starts on the tab height's line and
+     lands on the number to 0.4 px; shutting, 0 px of it above the tray's
+     edge in any frame; no copy left after open-shut-open taps 80 ms apart.
+     Not yet seen on an iPhone.
    - **No grey tap flash anywhere on the page** (owner's call, same day):
      WebKit's default highlight spilled past the tray's caret onto the tabs.
      One `html` rule replaces the sixteen per-element opt-outs; every

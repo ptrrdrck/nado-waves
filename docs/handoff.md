@@ -793,6 +793,30 @@ four times fill the chart); the curve's heights and times regular, and the
 times 10 px in, as far as the title row (shared by both sides where a
 320 px phone cannot keep it): tide_wind_sun.md's last section. Open: none.
 
+### Group 20: the Swell tray's number hands over with the tab's height -- merged (PR #277, then the shutting fix to master without a PR, owner, 2026-12-05; branch claude/nifty-mccarthy-jj5cye)
+
+The picked pane's headline number slides down from the tab's height as the
+tray opens and up under the tabs as it shuts, as the Briefing's alert
+triangle does; app_surface.md "The tray's headline number hands over with
+the tab's height". Open: the owner to see it on an iPhone.
+
+### Group 21: LIVE and Forecast as a horizontal page slide, and a gutter swipe -- open, design (nothing built)
+
+41. **The tab switch slides the whole page sideways, and a swipe in the
+    gutters does it too** (owner's idea, 2026-12-05): on the phone and
+    stack layouts (to confirm: "stack" as `LAYOUTS` names it, or the
+    tablet), changing between LIVE and Forecast slides the page left and
+    right, a horizontal version of the page's vertical slides; and grabbing
+    the page by its outermost left or right background gutter and dragging
+    it sideways switches tabs, so the tabs at the top are not the only way.
+    Design first, with the owner's questions settled and a usable artifact
+    mock to try on the iPhone, then build. Known risks: `setMode` -> `show()`
+    re-renders `#panel`, so only one page exists in the DOM; both chains
+    are on screen mid-slide (the vocabulary test); a phone's gutters may
+    be a few pixels wide; iPhone Safari's own edge swipe (back/forward) may
+    take the screen's edges before the page sees them. Carryover prompt
+    below.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
@@ -850,6 +874,76 @@ wait for Tests, don't merge." to each.
   the LIVE card's history). Never infer or fill a sample; a value CO-OPS
   blanks is a gap. Change nothing until I pick. PR, wait for Tests, don't
   merge."
+- Group 21, item 41 (Opus 5.5, high effort: open design across page-wide
+  rendering and touch handling, with WebKit-only behaviour to check on the
+  device; its own rules replace the line above -- ask before a PR):
+  "Repo ptrrdrck/nado-waves. Task: design, then build after my yes, a
+  horizontal slide between the LIVE and Forecast tabs on the phone and
+  stack layouts -- 'the whole page' slides left and right, a horizontal
+  version of the vertical slides the page already uses -- and a swipe that
+  does the same: grabbing the page by its outermost left or right
+  background gutter and dragging it sideways switches tabs, so tapping a
+  tab at the top is not the only way. The design work includes a usable
+  artifact mock I can test on my iPhone before anything is built for real.
+  Read CLAUDE.md, then docs/design/app_surface.md and docs/design/layout.md
+  (and BRIEFING if you can see it), and docs/handoff.md item 41. Follow
+  'Confirm before building': restate each item below with how you'll
+  approach it, raise the open questions, and wait for my yes before
+  writing code in the repo.
+  Where things are (app/forecast.html): the tab switch -- the LIVE/Forecast
+  tab buttons (#tab-forecast; its onclick calls setMode) -> setMode(mode)
+  -> show(), which re-renders #panel for the new MODE, so there is only
+  ever one page in the DOM; a slide needs the old page and the new one
+  side by side (a copy of the old one leaving while the new one arrives,
+  or a pre-render of the new one), and a swipe needs the incoming page
+  drawn and following the finger BEFORE the switch is committed, and to
+  go back if the swipe is abandoned. Layouts: readLayout() sets
+  :root[data-layout] from LAYOUTS -- phone (<700 px), tablet (700-949),
+  stack (950-1279), console (>=1280); WIDE() is stack or console. I said
+  'phone and stack': confirm whether that means those two exactly, or
+  phone and tablet (the layouts that keep the tabs), before scoping. The
+  motion vocabulary to match: FOLD_SLIDE / BRIEF_SLIDE = 240 ms,
+  cubic-bezier(.05,.7,.1,1), never under prefers-reduced-motion, a tap
+  mid-run reverses it (slideFolds, slideFold, swapBriefTri,
+  slideTrayHead); slideTrayHead and swapBriefTri show the 'copy travels
+  over the page while the real thing waits unseen' pattern.
+  Questions to settle with me first: (1) What slides: everything under
+  the LIVE/Forecast tab bar, or the bar too? Which way (Forecast enters
+  from the right)? (2) Vertical scroll: does each tab keep its own
+  position, or both start at the top? What does the outgoing page show if
+  I'd scrolled down? (3) Mid-slide (and mid-swipe, held still) both
+  chains are on screen at once. LIVE is measurements only, Forecast a
+  model only (tests/test_app_surface.py enforces the vocabulary). Confirm
+  nothing mixes, e.g. no shared element moving between them. (4) The
+  gutters: measure how wide the background gutters actually are on each
+  layout (on a phone they may be only a few pixels; a grab zone that small
+  may need to be wider than what's painted -- propose, don't decide). Only
+  a grab that starts in a gutter swipes; a drag on a card, the map, a
+  chart, the swell tabs or any other control keeps doing what it does
+  now. (5) iPhone Safari's own edge swipe (back/forward) owns the screen's
+  left and right edges. Find out first, with a cheap diagnostic page on my
+  iPhone, whether the page can receive a swipe that starts in the gutter
+  at all -- in Safari and as a Home Screen app -- before designing around
+  it. (6) The gesture: telling a sideways drag from a vertical scroll,
+  following the finger, the distance or flick speed that commits the
+  switch, a swipe past the last tab, and the settle when let go (the
+  240 ms ease, or from the finger's speed). Propose numbers and say how
+  you'd test them. (7) What happens to an in-flight fold or tray slide, a
+  payload refresh, the MapLibre map and the charts when a slide or swipe
+  starts or reverses.
+  The mock: once the design is agreed, build a usable artifact of the real
+  page with live data, with the slide and the gutter swipe working, so I
+  can try it on my iPhone -- the recipe is in docs/handoff.md ('Mocking
+  with live data': the public nado-waves-forecast bundle, MapLibre from
+  jsDelivr, its CSS inlined, kept() bypassed, Date pinned). Mock only,
+  never committed. Iterate on it with me before porting to the repo.
+  Rules: ask before the scope changes (another layout, a page-wide
+  helper); measure rendering with Playwright (positions per frame, no
+  leftover copies after reversals or abandoned swipes), one screenshot at
+  the end; if something can only show on my iPhone (WebKit), build a
+  cheap diagnostic page first. Wait for the Tests workflow before
+  merging. Develop on a claude/ branch; ask me before opening a PR.
+  Update docs/handoff.md before stopping."
 - Group 2: "Repo ptrrdrck/nado-waves; attach ptrrdrck/nado-waves-notes.
   Group 2 of docs/handoff.md (items 4 and 3), geometry and ray diagnosis.
   Read the design docs and BRIEFING sections it names first. Report the
