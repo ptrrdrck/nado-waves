@@ -465,6 +465,11 @@ svg.sun.gone{stroke:var(--faint)}
 .cond[data-tray-open] .tabbox .subtabs button[aria-selected="true"] .tab-h{opacity:0;
   transition:opacity .12s linear,transform .24s cubic-bezier(.05,.7,.1,1)}
 @media (prefers-reduced-motion: reduce){ .tabbox .tab-name,.tabbox .tab-h{transition:none} }
+/* The tray's headline travelling to and from the picked tab's height
+   (`slideTrayHead`): a copy over the box, placed from its left and top 0,
+   so the tray's clip under the tabs never cuts it. */
+.cond .val.tray-head-fly{position:absolute;left:0;top:0;z-index:2;margin:0;pointer-events:none;
+                          white-space:nowrap;animation:none}
 /* The caret its own strip, the box's foot (owner's calls, 2026-11-28):
    under the open panes, and under the tabs with the tray shut, a hairline
    across its top either way (the tray's top edge, kept when it is shut),
@@ -9106,6 +9111,7 @@ function setTrayOpen(open, caret) {
   // pills move between the title row and Point Loma South's line, and the
   // picked tab's height fades as its name slides to the tab's middle.
   const box = document.querySelector("[data-tabbox]"), card = box && box.closest(".cond");
+  const at = trayHeadAt(box);
   if (card) card.toggleAttribute("data-tray-open", open);
   // Shut from its caret with the tabs scrolled out of sight, the page scrolls
   // with the shutting tray, so the caret stays under the finger and the shut
@@ -9117,6 +9123,7 @@ function setTrayOpen(open, caret) {
   const keep = caret && !open && strip && strip.getBoundingClientRect().top < 0;
   const y0 = keep ? caret.getBoundingClientRect().top : 0;
   slideFolds([tray], open, () => { if (SWELL_TAB === BUOY_TAB) roseShown(); });
+  slideTrayHead(tray, at, open);
   if (!keep) return;
   const hold = () => {
     if (pin !== TRAY_PIN) return;
@@ -9125,6 +9132,57 @@ function setTrayOpen(open, caret) {
     if (FOLD_MOVES.has(tray)) requestAnimationFrame(hold);
   };
   hold();
+}
+// The picked tab's height and the tray's headline hand over (owner's
+// request, 2026-12-05), as the Briefing's triangle does (`swapBriefTri`), in
+// the fold's 240 ms and easing: opening, the height fades out moving down
+// out of the tab (`.tab-h`, CSS) while the headline -- a break's breaking
+// height, the Buoys tab's 46232 -- fades in moving down from the height's
+// line to its own; shutting, it fades out moving up to that line as the
+// height comes back. The tray's slide clips anything above its top, so what
+// travels is a copy over the box while the headline itself waits unseen. The
+// line is the height's resting one, read before the tray's attribute moves
+// it, and a tap in the middle reverses the run.
+let TRAY_HEAD_RUN = null;
+function trayHeadAt(box) {
+  const h = box && box.querySelector('.subtabs button[aria-selected="true"] .tab-h');
+  if (!h || !h.getClientRects().length) return null;
+  const r = h.getBoundingClientRect(), t = getComputedStyle(h).transform;
+  return r.top + r.height / 2 - (t && t !== "none" ? new DOMMatrix(t).m42 : 0);
+}
+function endTrayHead() {
+  const run = TRAY_HEAD_RUN;
+  if (!run) return;
+  TRAY_HEAD_RUN = null;
+  run.anims.forEach((a) => { a.onfinish = null; a.cancel(); });
+  run.fly.remove();
+}
+function slideTrayHead(tray, at, open) {
+  const run = TRAY_HEAD_RUN;
+  if (run && run.tray === tray && run.fly.isConnected) {
+    if (run.open !== open) { run.open = open; run.anims.forEach((a) => a.reverse()); }
+    return;
+  }
+  endTrayHead();
+  if (at == null || !FOLD_MOVES.has(tray)) return;
+  const pane = $(`swell-pane-${SWELL_TAB}`), val = pane && pane.querySelector(".val");
+  if (!val || !val.getClientRects().length) return;
+  const r = val.getBoundingClientRect();
+  const fly = val.cloneNode(true);
+  fly.classList.add("tray-head-fly");
+  fly.setAttribute("aria-hidden", "true");
+  tray.after(fly);
+  const origin = fly.getBoundingClientRect();
+  fly.style.left = `${r.left - origin.left}px`;
+  fly.style.top = `${r.top - origin.top}px`;
+  const opt = {duration: FOLD_SLIDE.ms, easing: FOLD_SLIDE.ease, fill: "both"};
+  const up = {opacity: 0, transform: `translateY(${at - (r.top + r.height / 2)}px)`};
+  const down = {opacity: 1, transform: "translateY(0px)"};
+  const next = {open, tray, fly, anims: []};
+  next.anims.push(fly.animate(open ? [up, down] : [down, up], opt));
+  next.anims.push(val.animate([{opacity: 0}, {opacity: 0}], opt));
+  TRAY_HEAD_RUN = next;
+  next.anims[0].onfinish = () => endTrayHead();
 }
 // The Briefing's swell block as the Swell card's headline (owner's design,
 // 2026-11-27), its words and numbers the Briefing's own.
