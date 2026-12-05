@@ -816,6 +816,18 @@ the tab's height". Open: the owner to see it on an iPhone.
     be a few pixels wide; iPhone Safari's own edge swipe (back/forward) may
     take the screen's edges before the page sees them. Carryover prompt
     below.
+    **2026-12-05 session (branch claude/horizontal-tab-slide-vd5a75):**
+    design proposed to the owner, awaiting answers; nothing built.
+    Measured (Chromium, the bundle of that morning): the painted gutter is
+    the body's 16 px padding on every phone width 320-591 (20-69.5 px at
+    600-699), 16 px on the stack at 950-1176 px (49.5 at 1279), 16-94.5
+    on the tablet; no ink strays into it on either tab. Inside the card
+    edge the first control sits 4 px in (the tab bar), 7-8 px (calc
+    carets, Forecast's seek buttons) and 13 px elsewhere. Edge-swipe
+    diagnostic for the owner's iPhone (Safari, Home Screen, the Claude
+    app): artifact "Edge swipe diagnostic"
+    (https://claude.ai/artifact/AC4G36GhVAr2QM4Z1N8FtL), its log copied
+    back. Not yet run on the device.
 
 ### Carryover prompts
 
