@@ -467,9 +467,12 @@ svg.sun.gone{stroke:var(--faint)}
 @media (prefers-reduced-motion: reduce){ .tabbox .tab-name,.tabbox .tab-h{transition:none} }
 /* The tray's headline height travelling to and from the picked tab's
    (`slideTrayHead`): a copy over the box, placed from its left and top 0,
-   so the tray's clip under the tabs never cuts it. */
-.cond .val.tray-head-fly{position:absolute;left:0;top:0;z-index:2;margin:0;pointer-events:none;
-                          white-space:nowrap;animation:none}
+   so the tray's slide never cuts it coming down; going up, its holder
+   (from the tray's top, under the hairline) clips it, so it passes under
+   the tabs rather than over them. */
+.tray-head-clip{position:absolute;left:0;top:0;z-index:2;pointer-events:none}
+.tray-head-clip.clip{overflow:hidden}
+.cond .val.tray-head-fly{position:absolute;left:0;top:0;margin:0;white-space:nowrap;animation:none}
 /* The caret its own strip, the box's foot (owner's calls, 2026-11-28):
    under the open panes, and under the tabs with the tray shut, a hairline
    across its top either way (the tray's top edge, kept when it is shut),
@@ -9140,8 +9143,11 @@ function setTrayOpen(open, caret) {
 // breaking height, the Buoys tab's 46232, the number alone as the tab shows
 // it, never its label (owner's call, same day) -- fades in moving down from
 // the tab height's line to its own; shutting, it fades out moving up to that
-// line as the tab's comes back. The tray's slide clips anything above its
-// top, so what travels is a copy over the box while the number waits unseen. The
+// line as the tab's comes back, passing under the tray's top edge rather
+// than over the tabs (owner's call, same day: fading out across the tabs,
+// most of all a tab right of the first, read as confusing). The tray's slide
+// clips anything above its top, so what travels is a copy over the box,
+// clipped at that edge only on the way up, while the number waits unseen. The
 // line is the tab height's resting one, read before the tray's attribute moves
 // it, and a tap in the middle reverses the run.
 let TRAY_HEAD_RUN = null;
@@ -9156,12 +9162,16 @@ function endTrayHead() {
   if (!run) return;
   TRAY_HEAD_RUN = null;
   run.anims.forEach((a) => { a.onfinish = null; a.cancel(); });
-  run.fly.remove();
+  run.wrap.remove();
 }
 function slideTrayHead(tray, at, open) {
   const run = TRAY_HEAD_RUN;
-  if (run && run.tray === tray && run.fly.isConnected) {
-    if (run.open !== open) { run.open = open; run.anims.forEach((a) => a.reverse()); }
+  if (run && run.tray === tray && run.wrap.isConnected) {
+    if (run.open !== open) {
+      run.open = open;
+      run.wrap.classList.toggle("clip", !open);
+      run.anims.forEach((a) => a.reverse());
+    }
     return;
   }
   endTrayHead();
@@ -9174,14 +9184,25 @@ function slideTrayHead(tray, at, open) {
   fly.classList.add("tray-head-fly");
   fly.setAttribute("aria-hidden", "true");
   fly.appendChild(copy);
-  tray.after(fly);
+  const wrap = document.createElement("div");
+  wrap.className = "tray-head-clip";
+  wrap.setAttribute("aria-hidden", "true");
+  wrap.classList.toggle("clip", !open);
+  tray.after(wrap);
+  const box = wrap.getBoundingClientRect(), t = tray.getBoundingClientRect();
+  const edge = t.top + tray.clientTop;
+  wrap.style.left = `${t.left - box.left}px`;
+  wrap.style.top = `${edge - box.top}px`;
+  wrap.style.width = `${t.width}px`;
+  wrap.style.height = `${r.bottom - edge + r.height}px`;
+  wrap.appendChild(fly);
   const origin = copy.getBoundingClientRect();
   fly.style.left = `${r.left - origin.left}px`;
   fly.style.top = `${r.top - origin.top}px`;
   const opt = {duration: FOLD_SLIDE.ms, easing: FOLD_SLIDE.ease, fill: "both"};
   const up = {opacity: 0, transform: `translateY(${at - (r.top + r.height / 2)}px)`};
   const down = {opacity: 1, transform: "translateY(0px)"};
-  const next = {open, tray, fly, anims: []};
+  const next = {open, tray, wrap, anims: []};
   next.anims.push(fly.animate(open ? [up, down] : [down, up], opt));
   next.anims.push(num.animate([{opacity: 0}, {opacity: 0}], opt));
   TRAY_HEAD_RUN = next;
