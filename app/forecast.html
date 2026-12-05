@@ -465,7 +465,7 @@ svg.sun.gone{stroke:var(--faint)}
 .cond[data-tray-open] .tabbox .subtabs button[aria-selected="true"] .tab-h{opacity:0;
   transition:opacity .12s linear,transform .24s cubic-bezier(.05,.7,.1,1)}
 @media (prefers-reduced-motion: reduce){ .tabbox .tab-name,.tabbox .tab-h{transition:none} }
-/* The tray's headline travelling to and from the picked tab's height
+/* The tray's headline height travelling to and from the picked tab's
    (`slideTrayHead`): a copy over the box, placed from its left and top 0,
    so the tray's clip under the tabs never cuts it. */
 .cond .val.tray-head-fly{position:absolute;left:0;top:0;z-index:2;margin:0;pointer-events:none;
@@ -4701,7 +4701,7 @@ function breakPanel(c) {
   // provenance is on docs.html's aperture section, vertex by vertex, one tap away.
   const aged = c.aged || "";
   const value = `<span class="val"${aged}>${c.hsWindow != null
-      ? `${height(c.hsWindow)} <span class="unit">${depthLabel(c)}</span>`
+      ? `<span class="val-h">${height(c.hsWindow)}</span> <span class="unit">${depthLabel(c)}</span>`
       : '<span class="unit">no spectrum</span>'}</span>`;
   const measured = measuredLine(c.measured, (m) => (m.breaks || {})[c.id]);
 
@@ -5727,7 +5727,7 @@ function buoyReading(buoy, id, {roseFor = null, rose = "", note = "", aged = "",
     origins: rowOrigins(origin, buoy.trains), site: BUOY_TAB})
     : buoy.period_s ? `<div class="quiet"${aged}>peak <b>${buoy.period_s.toFixed(1)} s</b>`
       + ` from <b>${compass(buoy.from_deg)}</b></div>` : "";
-  const value = `<span class="val"${aged}>${height(buoy.hs_m)} <span class="unit">combined</span></span>`;
+  const value = `<span class="val"${aged}><span class="val-h">${height(buoy.hs_m)}</span> <span class="unit">combined</span></span>`;
   const body = trains + rose + note;
   if (!id || !body) return valLine(value) + body;
   const open = !!BUOY_OPEN[id];
@@ -9136,12 +9136,13 @@ function setTrayOpen(open, caret) {
 // The picked tab's height and the tray's headline hand over (owner's
 // request, 2026-12-05), as the Briefing's triangle does (`swapBriefTri`), in
 // the fold's 240 ms and easing: opening, the height fades out moving down
-// out of the tab (`.tab-h`, CSS) while the headline -- a break's breaking
-// height, the Buoys tab's 46232 -- fades in moving down from the height's
-// line to its own; shutting, it fades out moving up to that line as the
-// height comes back. The tray's slide clips anything above its top, so what
-// travels is a copy over the box while the headline itself waits unseen. The
-// line is the height's resting one, read before the tray's attribute moves
+// out of the tab (`.tab-h`, CSS) while the headline's height -- a break's
+// breaking height, the Buoys tab's 46232, the number alone as the tab shows
+// it, never its label (owner's call, same day) -- fades in moving down from
+// the tab height's line to its own; shutting, it fades out moving up to that
+// line as the tab's comes back. The tray's slide clips anything above its
+// top, so what travels is a copy over the box while the number waits unseen. The
+// line is the tab height's resting one, read before the tray's attribute moves
 // it, and a tap in the middle reverses the run.
 let TRAY_HEAD_RUN = null;
 function trayHeadAt(box) {
@@ -9166,13 +9167,15 @@ function slideTrayHead(tray, at, open) {
   endTrayHead();
   if (at == null || !FOLD_MOVES.has(tray)) return;
   const pane = $(`swell-pane-${SWELL_TAB}`), val = pane && pane.querySelector(".val");
-  if (!val || !val.getClientRects().length) return;
-  const r = val.getBoundingClientRect();
-  const fly = val.cloneNode(true);
+  const num = val && val.querySelector(".val-h");
+  if (!num || !num.getClientRects().length) return;
+  const r = num.getBoundingClientRect();
+  const fly = val.cloneNode(false), copy = num.cloneNode(true);
   fly.classList.add("tray-head-fly");
   fly.setAttribute("aria-hidden", "true");
+  fly.appendChild(copy);
   tray.after(fly);
-  const origin = fly.getBoundingClientRect();
+  const origin = copy.getBoundingClientRect();
   fly.style.left = `${r.left - origin.left}px`;
   fly.style.top = `${r.top - origin.top}px`;
   const opt = {duration: FOLD_SLIDE.ms, easing: FOLD_SLIDE.ease, fill: "both"};
@@ -9180,7 +9183,7 @@ function slideTrayHead(tray, at, open) {
   const down = {opacity: 1, transform: "translateY(0px)"};
   const next = {open, tray, fly, anims: []};
   next.anims.push(fly.animate(open ? [up, down] : [down, up], opt));
-  next.anims.push(val.animate([{opacity: 0}, {opacity: 0}], opt));
+  next.anims.push(num.animate([{opacity: 0}, {opacity: 0}], opt));
   TRAY_HEAD_RUN = next;
   next.anims[0].onfinish = () => endTrayHead();
 }
