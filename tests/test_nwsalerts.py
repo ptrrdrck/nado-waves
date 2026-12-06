@@ -321,7 +321,7 @@ class TestThePage:
         assert PAGE.count("fetch(fresh(ALERTS_SOURCE)") == 1
 
     def test_the_forecast_line_sits_above_the_swell_card(self):
-        assert PAGE.index('id="fc-alerts"') < PAGE.index('<section id="panel"')
+        assert PAGE.index('id="fc-alerts"') < PAGE.index('<section id="fc-panel"')
 
     def test_a_phone_and_the_stack_fold_them_under_a_triangle_before_the_weekday(self):
         """Owner's request, 2026-11-23: on a phone and the stack the Forecast
@@ -363,7 +363,7 @@ class TestThePage:
         toggle = PAGE[PAGE.index("function toggleFcAlerts()"):]
         assert "swapAlertTri(FC_ALERTS_OPEN)" in toggle[:toggle.index("\n}\n")]
         # a redraw while open never brings the hour's triangle back
-        draw = PAGE[PAGE.index("const alertsHere = forecasting"):]
+        draw = PAGE[PAGE.index("const alertsHere = fcAlerts(STEPS[CURSOR]);"):]
         draw = draw[:draw.index("alertFold.innerHTML = alertsHere")]
         assert "if (!SEEK_ALERT_RUN) setSeekAlert(folded, FC_ALERTS_OPEN);" in draw
         assert 'classList.toggle("alerting", folded && !open)' in PAGE
@@ -422,7 +422,7 @@ class TestThePage:
         # fitted once, never on a frame of the move; a redraw ends a move
         fit = PAGE[PAGE.index("function fitBriefLine()"):]
         assert "if (!el || !BRIEFING || BRIEF_TRI_RUN) return;" in fit[:fit.index("\n}\n")]
-        draw = PAGE[PAGE.index("  endBriefTri();\n  const brief = forecasting"):]
+        draw = PAGE[PAGE.index("  endBriefTri();\n  const brief = briefingFold(BRIEFING);"):]
         assert draw.index("endBriefTri()") < draw.index('$("briefing").innerHTML = brief')
         # its left edge on the lines' triangles, "Briefing" on their words
         assert ".chart-head[data-brief-head] .brief-tri{flex:none;display:grid;place-items:center start;width:18px;" in PAGE

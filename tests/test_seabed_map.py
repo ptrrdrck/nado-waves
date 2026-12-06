@@ -277,7 +277,7 @@ def test_the_fill_is_live_only_and_reads_its_own_files():
 
     assert 'const FILL_SOURCE = PARAM.get("fill") || "../data/live/fill.json";' in PAGE
     assert 'const NEARSHORE_PATHS = "../data/nearshore/";' in PAGE
-    assert 'const live = MODE === "now" && view === "map"' in PAGE
+    assert 'const live = VIEW === "now" && view === "map"' in PAGE
     # fill.json and now.json must name the same spectrum, or no fill.
     assert "d.observed_utc === NOW.observed_utc" in PAGE
 
@@ -332,9 +332,9 @@ def test_the_plates_go_back_before_anything_reads_the_layout():
     scroll anchoring, clamped a reader near the foot up by that much. So every
     rewrite of the cards puts them back first."""
 
-    writes = PAGE.count('$("conditions").innerHTML = rows.join("");')
-    assert writes == PAGE.count('$("conditions").innerHTML = rows.join("");\n      replate();') + PAGE.count(
-        '$("conditions").innerHTML = rows.join("");\n  replate();')
+    writes = PAGE.count('pg(CHAIN, "conditions").innerHTML = rows.join("");')
+    assert writes == PAGE.count('pg(CHAIN, "conditions").innerHTML = rows.join("");\n      replate();') + PAGE.count(
+        'pg(CHAIN, "conditions").innerHTML = rows.join("");\n  replate();')
     assert writes == 2
     assert "window.swellMapAttach = attach;" in PAGE
 

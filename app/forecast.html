@@ -84,6 +84,12 @@ body{
   -webkit-text-size-adjust:100%; padding:0 16px 48px; margin:0;
 }
 .wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding-block:18px 0}
+/* Each chain's page (handoff item 41, step 1): a box the layout sees through,
+   so its children are `.wrap`'s flex items, and the console's grid items, as
+   they were when the page had one panel; the tab not in view is hidden. An
+   author `display` would otherwise beat `hidden`. */
+.page{display:contents}
+.page[hidden]{display:none}
 h1{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:700;font-size:34px;
    line-height:1.02;letter-spacing:.01em;margin:0;text-wrap:balance}
 h2{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:700;font-size:21px;
@@ -611,10 +617,10 @@ svg.sun.gone{stroke:var(--faint)}
    the rule. Measured at 390: 31 and 21 px of card above the rule before.
    On LIVE 46232's plate on the after-pane's first rule (its 11 px of
    padding, 11 of the pane's own when open, the rule's 1 px)... */
-.tab-tray :is(#swell-pane-buoy, .pane.after) > .buoy-fold > .buoy-info:last-child{margin-bottom:0}
-.tab-tray > #swell-pane-buoy:has(+ .pane.after){padding-bottom:1.5px}
-.tab-tray > #swell-pane-buoy:has(+ .pane.after) > .buoy-fold:last-child{margin-bottom:9.5px}
-.tab-tray > #swell-pane-buoy:has(+ .pane.after) > .buoy-fold:last-child:has(> .buoy-info:last-child){margin-bottom:-13.5px}
+.tab-tray :is(#now-swell-pane-buoy, #fc-swell-pane-buoy, .pane.after) > .buoy-fold > .buoy-info:last-child{margin-bottom:0}
+.tab-tray > :is(#now-swell-pane-buoy,#fc-swell-pane-buoy):has(+ .pane.after){padding-bottom:1.5px}
+.tab-tray > :is(#now-swell-pane-buoy,#fc-swell-pane-buoy):has(+ .pane.after) > .buoy-fold:last-child{margin-bottom:9.5px}
+.tab-tray > :is(#now-swell-pane-buoy,#fc-swell-pane-buoy):has(+ .pane.after) > .buoy-fold:last-child:has(> .buoy-info:last-child){margin-bottom:-13.5px}
 /* ...a context buoy's on the next buoy's rule (the pane's 11 px gap)... */
 .tab-tray .pane.after > .buoy-fold + hr{margin-top:1px}
 .tab-tray .pane.after > .buoy-fold:not(:last-child){margin-bottom:-1px}
@@ -624,9 +630,9 @@ svg.sun.gone{stroke:var(--faint)}
    height line to the caret's hairline (owner's report, 2026-11-28: 46232 on
    Forecast had LIVE's 1.5 px, a rule below it in mind, and its open plate
    ran 12 px under the caret). */
-.tab-tray > :is(.pane.after, #swell-pane-buoy:last-child){padding-bottom:12px}
-.tab-tray > :is(.pane.after, #swell-pane-buoy:last-child) > .buoy-fold:last-child:has(> .buoy-info:last-child){margin-bottom:-12px}
-.tab-tray > :is(.pane.after, #swell-pane-buoy:last-child) > .buoy-fold:last-child > .buoy-info:last-child{border-bottom:0}
+.tab-tray > :is(.pane.after, #now-swell-pane-buoy:last-child, #fc-swell-pane-buoy:last-child){padding-bottom:12px}
+.tab-tray > :is(.pane.after, #now-swell-pane-buoy:last-child, #fc-swell-pane-buoy:last-child) > .buoy-fold:last-child:has(> .buoy-info:last-child){margin-bottom:-12px}
+.tab-tray > :is(.pane.after, #now-swell-pane-buoy:last-child, #fc-swell-pane-buoy:last-child) > .buoy-fold:last-child > .buoy-info:last-child{border-bottom:0}
 /* Where the tide is going next. Dim like any other supporting line, with the
    direction itself at full ink because that is the word being read. */
 /* Inline, not flex: the height carries its own metric span and flex would
@@ -655,7 +661,7 @@ svg.sun.gone{stroke:var(--faint)}
 .cond .val.tide-val{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:22px}
 .cond .val .rate{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
 .rate-arr{display:block;flex:none;align-self:center;width:9px;height:9px;fill:var(--ink)}
-#conditions [data-aged-at].aged .rate-arr{fill:var(--faint)}
+:is(#now-conditions,#fc-conditions) [data-aged-at].aged .rate-arr{fill:var(--faint)}
 /* The Wind and Tide cards' headlines grow with the room the Wind card's
    reading has, from 18 px to 24 px (owner's request, 2026-11-30, after a
    fixed 18 px that fitted the narrowest screens; 24 the owner's cap), both
@@ -714,8 +720,8 @@ svg.sun.gone{stroke:var(--faint)}
 .wrose .arrow{fill:var(--ink);stroke:var(--ink)}
 .wrose.light .arrow{fill:var(--faint);stroke:var(--faint)}
 .wrose .calm{fill:none;stroke:var(--ink);stroke-width:1.4}
-#conditions [data-aged-at].aged .wrose .arrow{fill:var(--faint);stroke:var(--faint)}
-#conditions [data-aged-at].aged .wrose .calm{stroke:var(--faint)}
+:is(#now-conditions,#fc-conditions) [data-aged-at].aged .wrose .arrow{fill:var(--faint);stroke:var(--faint)}
+:is(#now-conditions,#fc-conditions) [data-aged-at].aged .wrose .calm{stroke:var(--faint)}
 /* THE TIDE PHASE folds out like Origin, from its own line under a rule of
    its own, right above "Charts" (owner's request, 2026-10-11): the line is
    a fixed title, the fold paragraphs set as Origin's entries are, never
@@ -1008,7 +1014,7 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
    the fold's 11 px gap above; below, what follows it differs by where the
    buoy sits, so each says its own. */
 .buoy-fold .rose-none + .buoy-info{margin-top:6px}
-#swell-pane-buoy .buoy-info{margin-bottom:9px}
+:is(#now-swell-pane-buoy,#fc-swell-pane-buoy) .buoy-info{margin-bottom:9px}
 .pane.after .buoy-info{margin-bottom:10px}
 .pane.after > .buoy-fold:last-child .buoy-info{margin-bottom:11px}
 .bi-reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
@@ -1516,16 +1522,16 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
    secondary train's heading within a few steps on both themes, so the
    secondary rows lose their fade. Weights are kept. On the drawing only the
    leading train's arrow greys. The id outranks every card rule it replaces. */
-#conditions [data-aged-at].aged,#conditions [data-aged-at].aged *{color:var(--faint)}
-#conditions .trains.aged .train{opacity:1}
+:is(#now-conditions,#fc-conditions) [data-aged-at].aged,:is(#now-conditions,#fc-conditions) [data-aged-at].aged *{color:var(--faint)}
+:is(#now-conditions,#fc-conditions) .trains.aged .train{opacity:1}
 /* An origin's line under a stale list keeps its colours, as the Origin fold
    did: it was right for the reading it was made from (`agedAttr`). The row
    above it, and its mark, grey with the reading. */
-#conditions [data-aged-at].aged .train-origin .turn,
-#conditions [data-aged-at].aged .train-origin .turn *{color:var(--soft)}
-#conditions [data-aged-at].aged .train-origin .turn a{color:var(--surf)}
-#conditions .aperture.aged .swell.lead line{stroke:var(--faint)}
-#conditions .aperture.aged .swell.lead polygon{fill:var(--faint)}
+:is(#now-conditions,#fc-conditions) [data-aged-at].aged .train-origin .turn,
+:is(#now-conditions,#fc-conditions) [data-aged-at].aged .train-origin .turn *{color:var(--soft)}
+:is(#now-conditions,#fc-conditions) [data-aged-at].aged .train-origin .turn a{color:var(--surf)}
+:is(#now-conditions,#fc-conditions) .aperture.aged .swell.lead line{stroke:var(--faint)}
+:is(#now-conditions,#fc-conditions) .aperture.aged .swell.lead polygon{fill:var(--faint)}
 /* A rose frame that went past it unreplaced (`roseAged`): its petals and
    the line under them, never the rings or the points. Period's five bands keep their order, from
    the faintest rule up to --faint where they ran up to ink. */
@@ -1608,8 +1614,8 @@ th{color:var(--soft);font-weight:600;font-size:12px}
    past the card on a phone (2026-10-22). */
 .warn{font-size:13px;color:var(--soft);border:1px solid var(--line-strong);
       border-radius:var(--r);padding:9px 11px;margin:0;overflow-wrap:anywhere}
-#warnings:not([hidden]){display:flex;align-items:flex-start;gap:8px}
-#warnings svg{flex:none;width:16px;height:16px;margin-top:.5px;color:var(--faint)}
+:is(#now-warnings,#fc-warnings):not([hidden]){display:flex;align-items:flex-start;gap:8px}
+:is(#now-warnings,#fc-warnings) svg{flex:none;width:16px;height:16px;margin-top:.5px;color:var(--faint)}
 a{color:var(--surf)}
 /* The foot of the page (owner's design, 2026-10-28): ONE line, Docs |
    Observer | Units | the theme glyph at its right end, short bars between,
@@ -1752,8 +1758,9 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
    one rendered strip, its delegated handlers where they were. */
 :root[data-layout="console"] .wrap{display:grid;grid-template-columns:clamp(300px,24vw,360px) minmax(0,1fr);
   grid-template-rows:repeat(14,auto) 1fr;column-gap:24px;row-gap:0;align-items:start}
-:root[data-layout="console"] #panel,:root[data-layout="console"] .conditions{display:contents}
-:root[data-layout="console"] .wrap > *,:root[data-layout="console"] .conditions > *{grid-column:1;margin-bottom:14px}
+:root[data-layout="console"] :is(#now-panel,#fc-panel),:root[data-layout="console"] .conditions{display:contents}
+:root[data-layout="console"] .wrap > *,:root[data-layout="console"] .wrap > :where(.page) > *,
+  :root[data-layout="console"] .conditions > *{grid-column:1;margin-bottom:14px}
 :root[data-layout="console"] .wrap > .links{margin-bottom:0}
 :root[data-layout="console"] .main-col{grid-column:2;grid-row:1/-1;margin-bottom:0}
 /* The foot of the page at a phone's width on a wide screen (owner's call,
@@ -1979,47 +1986,11 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
        "standing on" block on docs.html. -->
   <nav class="tabs" role="tablist" aria-label="Live or forecast">
     <button type="button" id="tab-now" role="tab" aria-selected="true"
-            aria-controls="panel">&ldquo;LIVE&rdquo;</button>
+            aria-controls="now-page">&ldquo;LIVE&rdquo;</button>
     <button type="button" id="tab-forecast" role="tab" aria-selected="false"
-            aria-controls="panel">Forecast</button>
+            aria-controls="fc-page">Forecast</button>
   </nav>
 
-  <!-- Forecast tab only: these are the model build's notes, and LIVE is
-       built from measurements alone. The one exception is a page that could
-       not load at all (`NOTE.live`). -->
-  <p class="warn" id="warnings" role="status" hidden><svg viewBox="0 0 24 24" fill="none"
-     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-     aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path
-     d="M12 9v4"/><path d="M12 17h.01"/></svg><span id="warnings-text"></span></p>
-  <p class="stale" id="stale" hidden></p>
-
-  <!-- The hour, then earlier / later. The full list is still a real
-       <select>, laid transparently over the label, so the native picker
-       opens on tap and the control stays keyboard-reachable. -->
-  <nav class="seek" id="seek" aria-label="Forecast hour" hidden>
-    <!-- On a phone and the stack, the hour's NWS alerts fold under this
-         triangle (`fcAlertsFolded`); shown only while one is in force. -->
-    <button type="button" class="seek-alert" id="fc-alert-toggle" aria-controls="fc-alerts"
-      aria-expanded="false" aria-label="NWS alerts" hidden><svg viewBox="0 0 24 24"
-      aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path
-      d="M12 9v4"/><path d="M12 17h.01"/></svg></button>
-    <span class="seek-when">
-      <span id="when-label">&hellip;</span><svg viewBox="0 0 16 16"
-        aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg><span class="count when-time"
-        id="when-time"></span>
-      <select id="when" aria-label="Choose forecast hour"></select>
-    </span>
-    <button type="button" id="earlier" aria-label="Earlier"><svg viewBox="0 0 16 16"
-      aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button>
-    <button type="button" id="later" aria-label="Later"><svg viewBox="0 0 16 16"
-      aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
-  </nav>
-
-  <!-- One Swell card with a tab per break and the buoy last, then wind and
-       tide. Wind and tide are cards of their own, never repeated inside a
-       break's tab, because one station feeds all three. Only the
-       offshore/onshore reading is per-break, and that stays in each break's
-       tab: the three shore normals span 27 degrees. -->
   <!-- The log-first gate: shown only on a device set to "Wave observer"
        (the setting beside Docs), until today's log is done or declined. The
        one place this page links to the observation log: nothing on screen
@@ -2035,17 +2006,70 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
     </div>
   </section>
 
-  <!-- The Briefing: LIVE only, above the cards, a fold on the backdrop. -->
-  <section class="briefing" id="briefing" aria-label="Briefing" hidden></section>
+  <!-- Each chain draws into its own page (handoff item 41, step 1): both
+       are drawn, the tab in view shown and the other hidden. A page is
+       a box the layout sees through (`display: contents`), so its
+       children sit in `.wrap` as they did when there was one page. -->
+  <div class="page" id="now-page" data-chain="now" role="tabpanel" aria-labelledby="tab-now">
+    <!-- The banner, each page its own: the model build's notes on the
+         Forecast tab only, and LIVE is built from measurements alone. The
+         one exception is a page that could not load at all (`NOTE.live`). -->
+    <p class="warn" id="now-warnings" role="status" hidden><svg viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+       aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path
+       d="M12 9v4"/><path d="M12 17h.01"/></svg><span id="now-warnings-text"></span></p>
+    <p class="stale" id="now-stale" hidden></p>
 
-  <!-- NWS's coast and ocean alerts over the hour shown: Forecast tab only,
-       above the Swell card (owner's call, 2026-10-24). LIVE has them in the
-       Briefing. -->
-  <section class="alerts" id="fc-alerts" aria-label="NWS alerts" hidden></section>
+    <!-- The Briefing: LIVE only, above the cards, a fold on the backdrop. -->
+    <section class="briefing" id="briefing" aria-label="Briefing" hidden></section>
 
-  <section id="panel" role="tabpanel">
-    <div class="conditions" id="conditions"></div>
-  </section>
+    <!-- One Swell card with a tab per break and the buoy last, then wind and
+         tide. Wind and tide are cards of their own, never repeated inside a
+         break's tab, because one station feeds all three. Only the
+         offshore/onshore reading is per-break, and that stays in each break's
+         tab: the three shore normals span 27 degrees. -->
+    <section id="now-panel">
+      <div class="conditions" id="now-conditions"></div>
+    </section>
+  </div>
+  <div class="page" id="fc-page" data-chain="fc" role="tabpanel" aria-labelledby="tab-forecast" hidden>
+    <p class="warn" id="fc-warnings" role="status" hidden><svg viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+       aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path
+       d="M12 9v4"/><path d="M12 17h.01"/></svg><span id="fc-warnings-text"></span></p>
+    <p class="stale" id="fc-stale" hidden></p>
+
+    <!-- The hour, then earlier / later. The full list is still a real
+         <select>, laid transparently over the label, so the native picker
+         opens on tap and the control stays keyboard-reachable. -->
+    <nav class="seek" id="seek" aria-label="Forecast hour" hidden>
+      <!-- On a phone and the stack, the hour's NWS alerts fold under this
+           triangle (`fcAlertsFolded`); shown only while one is in force. -->
+      <button type="button" class="seek-alert" id="fc-alert-toggle" aria-controls="fc-alerts"
+        aria-expanded="false" aria-label="NWS alerts" hidden><svg viewBox="0 0 24 24"
+        aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path
+        d="M12 9v4"/><path d="M12 17h.01"/></svg></button>
+      <span class="seek-when">
+        <span id="when-label">&hellip;</span><svg viewBox="0 0 16 16"
+          aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg><span class="count when-time"
+          id="when-time"></span>
+        <select id="when" aria-label="Choose forecast hour"></select>
+      </span>
+      <button type="button" id="earlier" aria-label="Earlier"><svg viewBox="0 0 16 16"
+        aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button>
+      <button type="button" id="later" aria-label="Later"><svg viewBox="0 0 16 16"
+        aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+    </nav>
+
+    <!-- NWS's coast and ocean alerts over the hour shown: Forecast tab only,
+         above the Swell card (owner's call, 2026-10-24). LIVE has them in the
+         Briefing. -->
+    <section class="alerts" id="fc-alerts" aria-label="NWS alerts" hidden></section>
+
+    <section id="fc-panel">
+      <div class="conditions" id="fc-conditions"></div>
+    </section>
+  </div>
 
   <!-- The caveat, the cycle line, each chain's standing-on block, the
        model's geometry vertex by vertex, and every card, chart and
@@ -2164,6 +2188,26 @@ const bareName = (name) => name.replace(/, [A-Z]{2}$/, "");
 const AWAY = "pointed away from this beach";
 
 const $ = (id) => document.getElementById(id);
+// EACH CHAIN'S PAGE (handoff item 41, step 1): both chains are drawn, each
+// into its own page, and the tab in view is shown. An element both pages
+// carry has the page's chain before its id ("now-conditions",
+// "fc-swell-tray"); `pg` reads one off a chain's page and `pid` writes one
+// for the chain being drawn. An element only one chain has (the Briefing, the
+// hour picker) keeps its plain id.
+const PAGE_CHAINS = ["now", "fc"];
+const viewChain = () => (VIEW === "forecast" ? "fc" : "now");
+const pg = (chain, id) => document.getElementById(`${chain}-${id}`);
+const pid = (id) => `${CHAIN}-${id}`;
+// The chain whose page an element is on; the tab in view's when it is on
+// neither (the tab bar, the foot).
+function chainOf(el) {
+  const page = el && el.closest ? el.closest(".page[data-chain]") : null;
+  return page ? page.getAttribute("data-chain") : viewChain();
+}
+// A handler on a page runs in that page's chain (`inChain`), never the tab in
+// view's: it reads its chain from the element it was attached to.
+const onPage = (fn) => function (e) { return inChain(chainOf(e.currentTarget), () => fn.call(this, e)); };
+const listen = (el, type, fn, opt) => el.addEventListener(type, onPage(fn), opt);
 // Imperial leads, metric in parentheses. Everything upstream of the page --
 // the JSON, the transform, the collectors -- stays SI, because that is what
 // NDBC and WAVEWATCH III publish and converting in the data model would put a
@@ -2776,10 +2820,10 @@ function phaseFold(payload, key, {tagged = false} = {}) {
   const id = tagged ? "now" : "fc";
   return `<div class="phase-fold">
     <div class="chart-head" data-phase-head><span>${title}${tagged ? ' <span class="tag">predicted</span>' : ""}</span><button
-      type="button" class="calc-toggle" data-phase-toggle aria-controls="phase-fold-${id}"
+      type="button" class="calc-toggle" data-phase-toggle aria-controls="${pid(`phase-fold-${id}`)}"
       aria-expanded="${PHASE_OPEN}" aria-label="The tide's phase: ${PHASE_TITLE[s.phase]}"><svg viewBox="0 0 16 16"
       aria-hidden="true"><path d="M3.5 10 8 5.5 12.5 10"/></svg></button></div>
-    <div class="fold-body" id="phase-fold-${id}"${PHASE_OPEN ? "" : " hidden"}>
+    <div class="fold-body" id="${pid(`phase-fold-${id}`)}"${PHASE_OPEN ? "" : " hidden"}>
       ${tidePhaseText(block, s, isToday).map(([head, body]) =>
         `<p class="phase-entry"><span class="val">${head}</span><span class="turn">${body}</span></p>`).join("")}
     </div>
@@ -3352,8 +3396,8 @@ function briefTideChart(B, rows, W, nowMs = Date.now(), ring = true) {
   // (owner's request, 2026-12-04), from the top to the shading's foot.
   const day = `<rect class="day" x="0" y="${shadeTop}" width="${W}" height="${shadeBot - shadeTop}"/>`;
   let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${day}${shade}`
-    + `<clipPath id="brief-tide-ahead"><rect x="${today ? xn.toFixed(1) : now < t0 ? 0 : W}" y="0" width="${W}" height="${H}"/></clipPath>`
-    + `<path class="gone" d="${line}"/><path class="ahead" d="${line}" clip-path="url(#brief-tide-ahead)"/>`;
+    + `<clipPath id="${pid("brief-tide-ahead")}"><rect x="${today ? xn.toFixed(1) : now < t0 ? 0 : W}" y="0" width="${W}" height="${H}"/></clipPath>`
+    + `<path class="gone" d="${line}"/><path class="ahead" d="${line}" clip-path="url(#${pid("brief-tide-ahead")})"/>`;
   if (today) {
     const i = curve.findIndex((p) => p[0] >= now);
     // On a stamp (Forecast's picked hour always is) its own height, even the first.
@@ -3426,8 +3470,9 @@ function drawBriefTide(el) {
   const c = el.dataset.briefTide ? TIDE_CURVES.get(el.dataset.briefTide) : null;
   if (!width || !(c || (!el.dataset.briefTide && BRIEFING))) return;
   TIDE_WIDTH.set(el, width);
-  el.innerHTML = c ? briefTideChart(c.B, c.rows, width, c.at, c.ring)
-    : briefTideChart(BRIEFING, briefTides(BRIEFING), width);
+  // Its clip's id is its own page's (`pid`).
+  el.innerHTML = inChain(chainOf(el), () => (c ? briefTideChart(c.B, c.rows, width, c.at, c.ring)
+    : briefTideChart(BRIEFING, briefTides(BRIEFING), width)));
   ringNow(el);
 }
 const tideResize = typeof ResizeObserver === "undefined" ? null
@@ -3436,10 +3481,11 @@ const tideResize = typeof ResizeObserver === "undefined" ? null
     if (width && TIDE_WIDTH.get(target) !== width) drawBriefTide(target);
   }));
 function fitBriefTide() {
-  const el = document.querySelector("[data-brief-tide]");
-  if (!el) return;
-  if (tideResize) tideResize.observe(el);
-  drawBriefTide(el);
+  // Each page's Tide card has its own curve.
+  document.querySelectorAll("[data-brief-tide]").forEach((el) => {
+    if (tideResize) tideResize.observe(el);
+    drawBriefTide(el);
+  });
 }
 // Drawn again once the page's fonts are in, its labels measured in them.
 if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
@@ -4108,7 +4154,7 @@ function briefEdges(still) {
   if (still) { body.offsetHeight; body.style.transition = ""; }
 }
 function briefTouched() {
-  if (WIDE() && MODE === "now" && document.visibilityState === "visible"
+  if (WIDE() && VIEW === "now" && document.visibilityState === "visible"
       && document.querySelector("[data-brief-head] .status")) briefSeen();
 }
 function briefSeen() {
@@ -4273,7 +4319,7 @@ let BRIEFING = null;  // briefing.json — the LIVE tab's Briefing
 let ALERTS = null;    // alerts.json   — NWS's coast and ocean alerts, for the Forecast tab
 let DATA = null;      // forecast.json — the modelled chain
 let NOW = null;       // now.json     — the observed chain
-let MODE = "now";     // which chain is on screen
+let VIEW = "now";     // which tab is in view: "now" or "forecast" (`viewChain`)
 let NOTE = null;      // the banner's {text, live}: live, shown on LIVE too
 let TIDE_BY_TIME = {};
 let MEASURED = null;  // measured.json — the observed chain, past hours only
@@ -4473,7 +4519,7 @@ function trainList(trains, {limit = 4, drawn = () => false, rose = null, aged = 
     g.rows.forEach((i) => blocks[blockOf(i)].forEach((r) => line.rows.add(r.i)));
     lines.set(at, line);
   }
-  const lineId = (at) => `origin-${site}-${at}`;
+  const lineId = (at) => pid(`origin-${site}-${at}`);
   const lineOf = (i) => [...lines.entries()].find(([, l]) => l.rows.has(i));
   const row = ({t, i}, group) => {
     const tag = t.local ? "chop" : t.wind_sea ? "ws" : "";
@@ -4609,15 +4655,18 @@ function fitPills(root = document) {
 }
 // Every render rewrites the cards, and every second's tick rewrites the
 // countdowns; fit the new rows and pills before they are painted.
-if (typeof MutationObserver !== "undefined" && document.getElementById("conditions")) {
-  new MutationObserver(() => fitTrains($("conditions")))
-    .observe(document.getElementById("conditions"), {childList: true, subtree: true});
-  new MutationObserver(() => fitPills($("conditions")))
-    .observe(document.getElementById("conditions"), {childList: true, subtree: true});
-  new MutationObserver(() => fitHeads($("conditions")))
-    .observe(document.getElementById("conditions"), {childList: true, subtree: true});
-  new MutationObserver(() => fitSwellSpark())
-    .observe(document.getElementById("conditions"), {childList: true, subtree: true});
+// Each page's cards, as each is drawn.
+if (typeof MutationObserver !== "undefined" && document.getElementById("now-conditions")) {
+  for (const strip of PAGE_CHAINS.map((chain) => pg(chain, "conditions"))) {
+    new MutationObserver(() => fitTrains(strip))
+      .observe(strip, {childList: true, subtree: true});
+    new MutationObserver(() => fitPills(strip))
+      .observe(strip, {childList: true, subtree: true});
+    new MutationObserver(() => fitHeads(strip))
+      .observe(strip, {childList: true, subtree: true});
+    new MutationObserver(() => fitSwellSpark(strip))
+      .observe(strip, {childList: true, subtree: true});
+  }
 }
 
 // Breaks, most window energy first. That ordering IS the claim the page makes
@@ -4733,7 +4782,7 @@ function breakPanel(c) {
   const table = calculationTable(c);
   const head = table
     ? `<div class="val-row">${value}${calcToggle(c.id)}</div>
-    <div class="calc-fold" id="calc-${c.id}"${CALC_OPEN ? "" : " hidden"}>${table}</div>`
+    <div class="calc-fold" id="${pid(`calc-${c.id}`)}"${CALC_OPEN ? "" : " hidden"}>${table}</div>`
     : value;
   const offshore = !table && c.hsOffshore != null
     ? `<div class="src">${period(`of ${height(c.hsOffshore)} at the buoy`)}</div>` : "";
@@ -5151,7 +5200,7 @@ function calculationTable(c) {
 let CALC_OPEN = false;
 function calcToggle(id) {
   return `<button type="button" class="calc-toggle" data-calc-toggle
-    aria-controls="calc-${id}" aria-expanded="${CALC_OPEN}"
+    aria-controls="${pid(`calc-${id}`)}" aria-expanded="${CALC_OPEN}"
     aria-label="How this height was calculated"><svg viewBox="0 0 16 16" aria-hidden="true">`
     + `<path d="M3.5 10 8 5.5 12.5 10"/></svg></button>`;
 }
@@ -5478,8 +5527,7 @@ function restorePicks() {
 }
 
 // Delegated once, like the tabs, because the cards are rebuilt on every render.
-function wireDrawings() {
-  const strip = $("conditions");
+function wireDrawings(strip) {
   // A train in the list and the drawing in the same tab: the row picks its
   // arrows as a tap on them does, and a mouse over it previews them.
   const rowOf = (e) => {
@@ -5491,26 +5539,26 @@ function wireDrawings() {
     return svg && pickDrawn(svg, key) ? {row, svg, key} : null;
   };
   const settle = (svg) => showPick(svg, PICKED[svg.getAttribute("data-break")] || null);
-  strip.addEventListener("click", (e) => {
+  listen(strip, "click", (e) => {
     const got = rowOf(e);
     if (got) { togglePick(got.svg, got.key); originTap(got.row); }
   });
-  strip.addEventListener("pointerover", (e) => {
+  listen(strip, "pointerover", (e) => {
     const got = e.pointerType === "mouse" && rowOf(e);
     if (got) showPick(got.svg, got.key);
   });
-  strip.addEventListener("pointerout", (e) => {
+  listen(strip, "pointerout", (e) => {
     const got = e.pointerType === "mouse" && rowOf(e);
     if (got && !got.row.contains(e.relatedTarget)) settle(got.svg);
   });
-  strip.addEventListener("keydown", (e) => {
+  listen(strip, "keydown", (e) => {
     const got = (e.key === "Enter" || e.key === " ") && rowOf(e);
     if (!got) return;
     e.preventDefault();
     togglePick(got.svg, got.key);
     originTap(got.row);
   });
-  strip.addEventListener("click", (e) => {
+  listen(strip, "click", (e) => {
     const svg = e.target.closest("svg.aperture");
     if (!svg) return;
     // A click with no pointer behind it (a screen reader activating a
@@ -5521,17 +5569,17 @@ function wireDrawings() {
     if (key !== null) togglePick(svg, key);
   });
   // A mouse previews what a tap would pick, and leaving puts the pick back.
-  strip.addEventListener("pointermove", (e) => {
+  listen(strip, "pointermove", (e) => {
     const svg = e.target.closest("svg.aperture");
     if (!svg || e.pointerType !== "mouse") return;
     const key = pickAt(svg, e.clientX, e.clientY);
     showPick(svg, key || PICKED[svg.getAttribute("data-break")] || null);
   });
-  strip.addEventListener("pointerout", (e) => {
+  listen(strip, "pointerout", (e) => {
     const svg = e.target.closest("svg.aperture");
     if (svg && !svg.contains(e.relatedTarget)) showPick(svg, PICKED[svg.getAttribute("data-break")] || null);
   });
-  strip.addEventListener("keydown", (e) => {
+  listen(strip, "keydown", (e) => {
     const el = e.target.closest("svg.aperture [data-pick]");
     if (!el || (e.key !== "Enter" && e.key !== " ")) return;
     e.preventDefault();
@@ -5574,7 +5622,7 @@ function buoyPanel(buoy, measured = null, station = null, rose = "", aged = "",
   // The station block under the rose, on both chains since 2026-11-23 (owner's
   // request): on Forecast its readings are the picked hour's model run
   // (`fcAbout`), never the buoy's.
-  const note = rose ? buoyAbout(id, MODE === "forecast" ? fcAbout(buoy) : null) : "";
+  const note = rose ? buoyAbout(id, CHAIN === "fc" ? fcAbout(buoy) : null) : "";
   if (!buoy || buoy.hs_m == null) {
     return head + valLine('<span class="val"><span class="unit">no spectrum</span></span>') + rose + note + line;
   }
@@ -5735,7 +5783,7 @@ function buoyReading(buoy, id, {roseFor = null, rose = "", note = "", aged = "",
   if (!id || !body) return valLine(value) + body;
   const open = !!BUOY_OPEN[id];
   return `<div class="val-line fold-row" data-buoy-head="${id}">${value}${buoyToggle(id, open)}</div>`
-    + `<div class="buoy-fold" id="buoy-fold-${id}"${open ? "" : " hidden"}>${body}</div>`;
+    + `<div class="buoy-fold" id="${pid(`buoy-fold-${id}`)}"${open ? "" : " hidden"}>${body}</div>`;
 }
 
 // Which buoys' headlines are open, by station. Both are on screen at once,
@@ -5743,7 +5791,7 @@ function buoyReading(buoy, id, {roseFor = null, rose = "", note = "", aged = "",
 let BUOY_OPEN = {};
 function buoyToggle(id, open) {
   return `<button type="button" class="calc-toggle" data-buoy-toggle="${id}"
-    aria-controls="buoy-fold-${id}" aria-expanded="${open}"
+    aria-controls="${pid(`buoy-fold-${id}`)}" aria-expanded="${open}"
     aria-label="This buoy's trains and rose"><svg viewBox="0 0 16 16" aria-hidden="true">`
     + `<path d="M3.5 10 8 5.5 12.5 10"/></svg></button>`;
 }
@@ -5990,7 +6038,7 @@ const roseOnSea = () => !!(window.roseSea && window.roseSea.ok());
 // swell, since nothing follows a train from one spectrum to the next.
 let ROSE_TRAIN = {};
 
-const roseOf = (station) => (MODE === "forecast" ? fcRose(station)
+const roseOf = (station) => (CHAIN === "fc" ? fcRose(station)
   : (BUOYS && BUOYS.roses && BUOYS.roses[station]) || null);
 
 // THE FORECAST TAB'S ROSE (owner's request and calls, 2026-11-23): GFS-Wave's
@@ -6066,7 +6114,7 @@ const roseTime = (f) => new Date(f.time_utc).getTime();
 // one, just outside the six hours (owner's report, 2026-10-07). The earlier
 // buoy loses nothing: its first frame is the one in force at the start.
 function roseSpan() {
-  if (MODE === "forecast") {
+  if (CHAIN === "fc") {
     const r = DATA && roseOf(DATA.station);
     return r ? {t0: r.t0, t1: r.t1} : null;
   }
@@ -6089,7 +6137,7 @@ function roseSpan() {
 // On Forecast the rest is the picked hour, the loop's start, and the hold
 // after a play returns there.
 function roseMoment(span) {
-  if (MODE === "forecast") {
+  if (CHAIN === "fc") {
     return ROSE_PHASE >= ROSE_PLAY_MS ? span.t0 : span.t0 + (span.t1 - span.t0) * ROSE_PHASE / ROSE_PLAY_MS;
   }
   return ROSE_PHASE >= ROSE_PLAY_MS ? span.t1
@@ -6384,6 +6432,7 @@ function roseBlock(station) {
 // view changed, the moment's place every tick.
 function roseUpdate(el) {
   if (el.offsetParent === null) return;
+  if (chainOf(el) !== CHAIN) { inChain(chainOf(el), () => roseUpdate(el)); return; }
   const v = roseView(el.getAttribute("data-rose"));
   if (!v) return;
   if (el.getAttribute("data-k") !== v.key) {
@@ -6420,9 +6469,14 @@ function rosePlayButton() {
   return `<button type="button" class="rose-play" data-rose-play aria-label="${ROSE_PLAYING ? "Pause" : "Play"}">`
     + `${ROSE_PLAYING ? ROSE_ICON.pause : ROSE_ICON.play}</button>`;
 }
+// The roses on the chain's own page: the other chain's rose is its own.
+const chainRoses = (sel) => {
+  const page = $(`${CHAIN}-page`);
+  return (page || document).querySelectorAll(sel);
+};
 function setRosePlaying(on) {
   ROSE_PLAYING = on;
-  document.querySelectorAll("[data-rose-play]").forEach((b) => {
+  chainRoses("[data-rose-play]").forEach((b) => {
     b.setAttribute("aria-label", on ? "Pause" : "Play");
     b.innerHTML = on ? ROSE_ICON.pause : ROSE_ICON.play;
   });
@@ -6432,16 +6486,16 @@ function setRosePlaying(on) {
 function roseShown() {
   ROSE_PHASE = ROSE_PLAY_MS;
   setRosePlaying(false);
-  document.querySelectorAll("[data-rose]").forEach(roseUpdate);
+  chainRoses("[data-rose]").forEach(roseUpdate);
   // A rose hidden when it was made has its seabed drawn once it shows.
   if (window.roseSea) window.roseSea.paint();
 }
 
 // A tap or an arrow key on the six hours goes to that moment and pauses.
 function roseSeek(phase) {
-  ROSE_PHASE = Math.max(0, Math.min(MODE === "forecast" ? ROSE_PLAY_MS - 1 : ROSE_PLAY_MS, phase));
+  ROSE_PHASE = Math.max(0, Math.min(CHAIN === "fc" ? ROSE_PLAY_MS - 1 : ROSE_PLAY_MS, phase));
   setRosePlaying(false);
-  document.querySelectorAll("[data-rose]").forEach(roseUpdate);
+  chainRoses("[data-rose]").forEach(roseUpdate);
 }
 
 // Tap a row again, or another, to clear or move the light.
@@ -6449,19 +6503,18 @@ function toggleRoseTrain(row) {
   const station = row.getAttribute("data-rose-for");
   const i = Number(row.getAttribute("data-rose-train"));
   ROSE_TRAIN[station] = ROSE_TRAIN[station] === i ? null : i;
-  document.querySelectorAll(`[data-rose-for="${station}"]`).forEach((r) =>
+  chainRoses(`[data-rose-for="${station}"]`).forEach((r) =>
     r.setAttribute("aria-pressed", String(Number(r.getAttribute("data-rose-train")) === ROSE_TRAIN[station])));
-  document.querySelectorAll(`[data-rose="${station}"]`).forEach(roseUpdate);
+  chainRoses(`[data-rose="${station}"]`).forEach(roseUpdate);
 }
 
 // A train that picks nothing, but has an origin: its row opens its line.
-function wireOriginRows() {
-  const strip = $("conditions");
-  strip.addEventListener("click", (e) => {
+function wireOriginRows(strip) {
+  listen(strip, "click", (e) => {
     const row = e.target.closest("[data-origin-row]");
     if (row) originTap(row);
   });
-  strip.addEventListener("keydown", (e) => {
+  listen(strip, "keydown", (e) => {
     const row = (e.key === "Enter" || e.key === " ") && e.target.closest("[data-origin-row]");
     if (!row) return;
     e.preventDefault();
@@ -6469,16 +6522,15 @@ function wireOriginRows() {
   });
 }
 
-function wireRoses() {
-  const strip = $("conditions");
-  strip.addEventListener("keydown", (e) => {
+function wireRoses(strip) {
+  listen(strip, "keydown", (e) => {
     const row = (e.key === "Enter" || e.key === " ") && e.target.closest("[data-rose-train]");
     if (!row) return;
     e.preventDefault();
     toggleRoseTrain(row);
     originTap(row);
   });
-  strip.addEventListener("click", (e) => {
+  listen(strip, "click", (e) => {
     const row = e.target.closest("[data-rose-train]");
     if (row) { toggleRoseTrain(row); originTap(row); return; }
     const mode = e.target.closest("[data-rose-mode]");
@@ -6506,14 +6558,14 @@ function wireRoses() {
     const box = track.querySelector(".rose-rail").getBoundingClientRect();
     if (box.width > 0) roseSeek((x - box.left) / box.width * ROSE_PLAY_MS);
   };
-  strip.addEventListener("pointerdown", (e) => {
+  listen(strip, "pointerdown", (e) => {
     const track = e.target.closest("[data-rose-scrub]");
     if (!track || (e.pointerType === "mouse" && e.button !== 0)) return;
     e.preventDefault();
     track.focus({preventScroll: true});
     seekAt(track, e.clientX);
     try { track.setPointerCapture(e.pointerId); } catch (err) { /* an older WebKit: the tap still seeks */ }
-    const move = (m) => seekAt(track, m.clientX);
+    const chain = CHAIN, move = (m) => inChain(chain, () => seekAt(track, m.clientX));
     const done = () => {
       track.removeEventListener("pointermove", move);
       track.removeEventListener("pointerup", done);
@@ -6523,13 +6575,13 @@ function wireRoses() {
     track.addEventListener("pointerup", done);
     track.addEventListener("pointercancel", done);
   });
-  strip.addEventListener("keydown", (e) => {
+  listen(strip, "keydown", (e) => {
     if (!e.target.closest("[data-rose-scrub]")) return;
     const span = roseSpan();
     if (!span || span.t1 <= span.t0) return;
     // Half an hour a key: the context buoys' stamp spacing, the finest; on
     // Forecast the picker's step.
-    const fc = MODE === "forecast";
+    const fc = CHAIN === "fc";
     const half = ROSE_PLAY_MS * (fc ? FC_ROSE_STEP_H * 3600000 : 1800000) / (span.t1 - span.t0);
     const step = e.key === "ArrowRight" ? half : e.key === "ArrowLeft" ? -half : null;
     if (step == null) return;
@@ -6688,7 +6740,7 @@ function recallCharts(chain) {
 let CHART_OPEN = false;
 function chartToggle() {
   return `<button type="button" class="calc-toggle" data-chart-toggle
-    aria-controls="charts-fold" aria-expanded="${CHART_OPEN}"
+    aria-controls="${pid("charts-fold")}" aria-expanded="${CHART_OPEN}"
     aria-label="Charts"><svg viewBox="0 0 16 16" aria-hidden="true">`
     + `<path d="M3.5 10 8 5.5 12.5 10"/></svg></button>`;
 }
@@ -6728,18 +6780,34 @@ function setWin(key, win) { const c = chartSlot(key); if (c) c.win = win; }
 let ALL_STATE = "idle";  // series_all.json: idle | loading | loaded | failed
 
 // Two chains draw charts: Now's hourly observed series and the Forecast
-// tab's 3-hourly model hours. Only one is on screen at a time, so the picked
-// hour is kept per chain and swapped in when the tab changes, never shared
-// between them: an hour picked on one is not an hour on the other. Each
-// tab's list of charts, and with it each chart's window, is its own (`CHARTS`).
+// tab's 3-hourly model hours. Each is drawn into its own page, so the picked
+// hour is kept per chain and swapped in for the chain being drawn or handled,
+// never shared between them: an hour picked on one is not an hour on the
+// other. Each tab's list of charts, and with it each chart's window, is its
+// own (`CHARTS`). So is each chain's rose: the train lit on it, its moment
+// and whether it plays -- both chains read 46232, and a lit row is one
+// chain's train, not the other's.
+//
+// CHAIN is the chain being drawn or handled (`inChain`); outside one, the
+// tab in view's (`setMode`).
 let CHAIN = "now";
 const CHAIN_KEPT = {now: null, fc: null};
+const chainState = () => ({at: CHART_AT, roseTrain: ROSE_TRAIN, rosePhase: ROSE_PHASE, rosePlaying: ROSE_PLAYING});
 function useChain(chain) {
   if (chain === CHAIN) return;
-  CHAIN_KEPT[CHAIN] = {at: CHART_AT};
-  const got = CHAIN_KEPT[chain] || {at: null};
+  CHAIN_KEPT[CHAIN] = chainState();
+  const got = CHAIN_KEPT[chain] || {at: null, roseTrain: {}, rosePhase: ROSE_PLAY_MS, rosePlaying: false};
   CHART_AT = got.at;
+  ROSE_TRAIN = got.roseTrain;
+  ROSE_PHASE = got.rosePhase;
+  ROSE_PLAYING = got.rosePlaying;
   CHAIN = chain;
+}
+// Run `fn` as the chain given, its state swapped in, then back.
+function inChain(chain, fn) {
+  const was = CHAIN;
+  useChain(chain);
+  try { return fn(); } finally { useChain(was); }
 }
 // Whether the chain on screen has anything to draw from.
 const chartLive = (key) => (isWT(paneOf(key)) ? !!WT || (CHAIN === "fc" && !!DATA)
@@ -8030,14 +8098,14 @@ function chartsCard() {
   return `<div class="cond charts-card" data-card="charts">
     <div class="chart">
       <div class="chart-head"><span>Charts</span>${chartToggle()}</div>
-      <div class="chart-fold" id="charts-fold"${CHART_OPEN ? "" : " hidden"}>${chartsFoldBody()}</div>
+      <div class="chart-fold" id="${pid("charts-fold")}"${CHART_OPEN ? "" : " hidden"}>${chartsFoldBody()}</div>
     </div>
   </div>`;
 }
 // The card's charts again, in place, when the Swell card's tab moves them:
 // the tab keeps its focus and nothing else is rebuilt.
 function chartsRefresh() {
-  const fold = $("charts-fold");
+  const fold = pg(CHAIN, "charts-fold");
   if (!fold) return;
   fold.innerHTML = chartsFoldBody();
   if (LAYOUT !== "phone" && chartResize) fold.querySelectorAll(".chart-body").forEach((el) => chartResize.observe(el));
@@ -8082,7 +8150,7 @@ const CHART_SIZE = {};
 let CHART_MAX = null;
 function chartDims(id) {
   if (LAYOUT === "phone") return CHART;
-  const plot = document.querySelector(`#conditions .chart-body[data-chart="${id}"] .plot`);
+  const plot = document.querySelector(`.conditions .chart-body[data-chart="${id}"] .plot`);
   const px = plot && plot.getClientRects().length ? plot.clientWidth : 0;
   if (!px) return CHART_SIZE[id] || CHART;
   const w = Math.max(CHART.w, Math.round(px));
@@ -8093,7 +8161,7 @@ function chartDims(id) {
 }
 function refitCharts() {
   if (LAYOUT === "phone") return;
-  document.querySelectorAll("#conditions .chart-body[data-chart]").forEach((body) => {
+  document.querySelectorAll(".conditions .chart-body[data-chart]").forEach((body) => {
     const id = body.getAttribute("data-chart");
     const svg = body.querySelector(".plot > svg[data-series]");
     if (!svg || !body.getClientRects().length) return;
@@ -8112,8 +8180,10 @@ const chartResize = typeof ResizeObserver === "undefined" ? null
 function alignCols() {
   // Not while a calculation slides: it would read a height mid-slide and
   // keep it. Its slide lines the columns up again as it lands.
-  if (document.querySelector("#conditions .break-cols .fold-moving")) return;
-  document.querySelectorAll("#conditions .break-cols[data-align]").forEach((grid) => {
+  if (document.querySelector(".conditions .break-cols .fold-moving")) return;
+  // Each page's columns; a page out of view has none to line up.
+  document.querySelectorAll(".conditions .break-cols[data-align]").forEach((grid) => {
+    if (!grid.getClientRects().length) return;
     const slots = new Map();
     const add = (key, el) => (slots.get(key) || slots.set(key, []).get(key)).push(el);
     for (const pane of grid.children) {
@@ -8157,7 +8227,7 @@ function setChartMax(id, {redraw = true} = {}) {
 // Re-render, then put focus back where it was: the strip is rebuilt whole.
 function chartRedraw(selector, {scroll = true} = {}) {
   show();
-  const el = selector && $("conditions").querySelector(selector);
+  const el = selector && pg(CHAIN, "conditions").querySelector(selector);
   if (el) el.focus({preventScroll: !scroll});
 }
 
@@ -8177,14 +8247,13 @@ let WHEEL_SETTLE = null;
 // pans, a click picks; a trackpad pinch or ctrl + wheel zooms and a sideways
 // swipe pans, while an ordinary wheel still scrolls the page. Keyboard: the
 // arrows step an hour, plus and minus zoom, shift and an arrow pans.
-function wireCharts() {
-  const strip = $("conditions");
+function wireCharts(strip) {
   // The plot's own width less its margins, in its own units (`plotUnits`).
   const widthOf = (plot) => plotUnits(plot) - CHART.l - CHART.r;
   // Which chart an element belongs to: a break, the buoy, the wind or the tide.
   const idOf = (el) => el.closest("[data-chart]").getAttribute("data-chart");
 
-  strip.addEventListener("click", (e) => {
+  listen(strip, "click", (e) => {
     const max = e.target.closest("[data-chart-max]");
     if (max) {
       const id = max.getAttribute("data-chart-max");
@@ -8217,7 +8286,7 @@ function wireCharts() {
       chartList().push(c);
       keepCharts();
       chartRedraw("[data-chart-add]", {scroll: false});
-      const el = $("conditions").querySelector(`[data-chart="${chartKey(c)}"]`);
+      const el = strip.querySelector(`[data-chart="${chartKey(c)}"]`);
       if (el) el.scrollIntoView({block: "nearest", behavior: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
       return;
     }
@@ -8252,7 +8321,7 @@ function wireCharts() {
     }
   });
 
-  strip.addEventListener("change", (e) => {
+  listen(strip, "change", (e) => {
     const pick = e.target.closest("select[data-chart-mode]");
     if (!pick) return;
     const key = idOf(pick);
@@ -8267,7 +8336,7 @@ function wireCharts() {
     chartRedraw(coarse ? null : `[data-chart="${key}"] select[data-chart-mode]`);
   });
 
-  strip.addEventListener("pointerdown", (e) => {
+  listen(strip, "pointerdown", (e) => {
     const plot = e.target.closest(".chart-body .plot");
     if (plot && plot.classList.contains("profile")) { staticHover(plot, e.clientX, e.clientY); return; }
     if (!plot || !chartLive(idOf(plot)) || (e.pointerType === "mouse" && e.button !== 0)) return;
@@ -8293,7 +8362,7 @@ function wireCharts() {
     if (e.pointerType === "mouse") e.preventDefault();
   });
 
-  strip.addEventListener("pointermove", (e) => {
+  listen(strip, "pointermove", (e) => {
     const plot = e.target.closest(".chart-body .plot");
     if (plot && plot.classList.contains("profile")) { staticHover(plot, e.clientX, e.clientY); return; }
     if (!plot || !chartLive(idOf(plot))) return;
@@ -8363,11 +8432,11 @@ function wireCharts() {
     if (g.kind === "pinch" || g.kind === "done" || g.kind === "pan") keepCharts();
     show();
   };
-  strip.addEventListener("pointerup", end);
-  strip.addEventListener("pointercancel", end);
+  listen(strip, "pointerup", end);
+  listen(strip, "pointercancel", end);
 
   // Leaving the plot with no button down puts the picked hour back.
-  strip.addEventListener("pointerout", (e) => {
+  listen(strip, "pointerout", (e) => {
     const plot = e.target.closest(".chart-body .plot");
     if (plot && plot.classList.contains("profile")) {
       if (e.pointerType === "mouse" && !(e.relatedTarget && plot.contains(e.relatedTarget))) staticHover(plot, null, null);
@@ -8379,7 +8448,7 @@ function wireCharts() {
     if (chartLive(id) && steps.length > 1) chartUpdate(plot.closest("[data-chart]"), chartIndex(steps));
   });
 
-  strip.addEventListener("wheel", (e) => {
+  listen(strip, "wheel", (e) => {
     const plot = e.target.closest(".chart-body .plot");
     if (!plot || plot.classList.contains("profile") || !chartLive(idOf(plot)) || GESTURE) return;
     const zoom = e.ctrlKey || e.metaKey;
@@ -8404,7 +8473,7 @@ function wireCharts() {
     WHEEL_SETTLE = setTimeout(() => { keepCharts(); show(); }, 300);
   }, {passive: false});
 
-  strip.addEventListener("keydown", (e) => {
+  listen(strip, "keydown", (e) => {
     const svg = e.target.closest("svg.series");
     if (!svg || svg.closest(".profile") || !chartLive(svg.getAttribute("data-series"))) return;
     const key = svg.getAttribute("data-series");
@@ -9106,14 +9175,17 @@ let TRAY_PIN = 0;
 function setTrayOpen(open, caret) {
   TRAY_OPEN = open;
   const pin = ++TRAY_PIN;
-  const btn = document.querySelector("[data-tray-toggle]");
+  // The tray on the page it was opened on; the other page draws it open or
+  // shut as it comes into view.
+  const page = $(`${CHAIN}-page`) || document;
+  const btn = page.querySelector("[data-tray-toggle]");
   if (btn) btn.setAttribute("aria-expanded", String(open));
-  const tray = $("swell-tray");
+  const tray = pg(CHAIN, "swell-tray");
   if (!tray) return;
   // As the tray starts to open or shut (owner's call, 2026-11-27): 46232's
   // pills move between the title row and Point Loma South's line, and the
   // picked tab's height fades as its name slides to the tab's middle.
-  const box = document.querySelector("[data-tabbox]"), card = box && box.closest(".cond");
+  const box = page.querySelector("[data-tabbox]"), card = box && box.closest(".cond");
   const at = trayHeadAt(box);
   if (card) card.toggleAttribute("data-tray-open", open);
   // Shut from its caret with the tabs scrolled out of sight, the page scrolls
@@ -9176,7 +9248,7 @@ function slideTrayHead(tray, at, open) {
   }
   endTrayHead();
   if (at == null || !FOLD_MOVES.has(tray)) return;
-  const pane = $(`swell-pane-${SWELL_TAB}`), val = pane && pane.querySelector(".val");
+  const pane = pg(CHAIN, `swell-pane-${SWELL_TAB}`), val = pane && pane.querySelector(".val");
   const num = val && val.querySelector(".val-h");
   if (!num || !num.getClientRects().length) return;
   const r = num.getBoundingClientRect();
@@ -9350,15 +9422,17 @@ const sparkResize = typeof ResizeObserver === "undefined" ? null
     const width = Math.round(contentRect.width);
     if (width && SPARK_WIDTH.get(target) !== width) { SPARK_WIDTH.set(target, width); fitSwellSpark(); }
   }));
-function fitSwellSpark() {
-  const head = document.querySelector(".swell-brief .brief-head");
-  if (!head || !head.querySelector(".brief-spark.big")) return;
-  head.classList.remove("tight");
-  const big = head.querySelector(".brief-big");
-  const narrow = !!(window.matchMedia && window.matchMedia("(max-width: 360px)").matches);
-  const wraps = !!big && big.offsetHeight > 1.5 * parseFloat(getComputedStyle(big).lineHeight);
-  if (narrow || wraps) head.classList.add("tight");
-  if (sparkResize && !SPARK_WIDTH.has(head)) { SPARK_WIDTH.set(head, Math.round(head.clientWidth)); sparkResize.observe(head); }
+function fitSwellSpark(root = document) {
+  // Each page's Swell card has its own headline.
+  root.querySelectorAll(".swell-brief .brief-head").forEach((head) => {
+    if (!head.querySelector(".brief-spark.big")) return;
+    head.classList.remove("tight");
+    const big = head.querySelector(".brief-big");
+    const narrow = !!(window.matchMedia && window.matchMedia("(max-width: 360px)").matches);
+    const wraps = !!big && big.offsetHeight > 1.5 * parseFloat(getComputedStyle(big).lineHeight);
+    if (narrow || wraps) head.classList.add("tight");
+    if (sparkResize && !SPARK_WIDTH.has(head)) { SPARK_WIDTH.set(head, Math.round(head.clientWidth)); sparkResize.observe(head); }
+  });
 }
 
 function swellCard({label, buoy, station, stationName = null, others = [], cards, source,
@@ -9391,13 +9465,13 @@ function swellCard({label, buoy, station, stationName = null, others = [], cards
   else if (!LAST_BREAK) LAST_BREAK = (tabs.find((tab) => ORDER.includes(tab.id)) || {}).id || null;
 
   const strip = `<div class="subtabs" role="tablist" aria-label="${label} at each break, then at the buoys">
-      ${tabs.map((tab) => `<button type="button" role="tab" id="swell-tab-${tab.id}"
-        data-swell-tab="${tab.id}" aria-controls="swell-pane-${tab.id}"
+      ${tabs.map((tab) => `<button type="button" role="tab" id="${pid(`swell-tab-${tab.id}`)}"
+        data-swell-tab="${tab.id}" aria-controls="${pid(`swell-pane-${tab.id}`)}"
         aria-selected="${tab.id === chosen}" tabindex="${tab.id === chosen ? 0 : -1}"
         >${tray ? `<span class="tab-name">${tabLetters(tab.title)}</span>${tab.h}` : tab.title}</button>`).join("")}
     </div>`;
-  const panes = tabs.map((tab) => `<div class="pane" role="tabpanel" id="swell-pane-${tab.id}"
-      aria-labelledby="swell-tab-${tab.id}"${tab.id === chosen ? "" : " hidden"}>${tab.body}</div>`).join("");
+  const panes = tabs.map((tab) => `<div class="pane" role="tabpanel" id="${pid(`swell-pane-${tab.id}`)}"
+      aria-labelledby="${pid(`swell-tab-${tab.id}`)}"${tab.id === chosen ? "" : " hidden"}>${tab.body}</div>`).join("");
   const after = tabs.filter((tab) => tab.after).map((tab) => `<div class="pane after" data-after-tab="${tab.id}"`
       + `${tab.id === chosen ? "" : " hidden"}>${tab.after}</div>`).join("");
   // The tabs box and its tray (owner's design, 2026-11-27): the tabs, the
@@ -9407,8 +9481,8 @@ function swellCard({label, buoy, station, stationName = null, others = [], cards
   const box = !tray ? `${strip}${panes}${srcLines(source)}${after}`
     : `<div class="tabbox" data-tabbox>
       ${strip}
-      <div class="tab-tray" id="swell-tray"${TRAY_OPEN ? "" : " hidden"}>${panes}${after}</div>
-      <button type="button" class="tray-toggle" data-tray-toggle aria-controls="swell-tray"
+      <div class="tab-tray" id="${pid("swell-tray")}"${TRAY_OPEN ? "" : " hidden"}>${panes}${after}</div>
+      <button type="button" class="tray-toggle" data-tray-toggle aria-controls="${pid("swell-tray")}"
         aria-expanded="${TRAY_OPEN}" aria-label="${label} at the picked tab"><svg viewBox="0 0 16 16"
         aria-hidden="true"><path d="M3.5 10 8 5.5 12.5 10"/></svg></button>
     </div>${srcLines(source)}`;
@@ -9622,7 +9696,7 @@ function weekFade(sc) {
 // from the button, slid there from where the strip was.
 let WEEK_FROM = null, WEEK_SLIDING = false, WEEK_SLIDE_END = null;
 function weekPlace() {
-  const card = document.querySelector("#conditions .cond.week");
+  const card = pg("fc", "conditions").querySelector(".cond.week");
   const sc = card && card.querySelector("[data-week-scroll]");
   if (sc) {
     const on = sc.querySelector(".week-day.on");
@@ -9645,13 +9719,13 @@ function weekPlace() {
 // Back to the hour the tab opens on: no longer the reader's pick, so it
 // moves on as hours pass, as an untouched page does.
 function weekBack() {
-  const sc = document.querySelector("#conditions [data-week-scroll]");
+  const sc = pg("fc", "conditions").querySelector("[data-week-scroll]");
   WEEK_PENDING = null;
   WEEK_FROM = sc ? sc.scrollLeft : null;
   CHOSEN = null;
   CURSOR = firstUpcoming();
-  show();
-  const day = document.querySelector("#conditions .week-day.on .week-date");
+  show("fc");
+  const day = pg("fc", "conditions").querySelector(".week-day.on .week-date");
   if (day) day.focus({preventScroll: true});
 }
 function weekSettle(sc) {
@@ -9674,9 +9748,8 @@ function weekSettle(sc) {
   const i = day && weekBest(day);
   if (i != null) choose(i);
 }
-function wireWeek() {
-  const strip = $("conditions");
-  strip.addEventListener("click", (e) => {
+function wireWeek(strip) {
+  listen(strip, "click", (e) => {
     if (e.target.closest("[data-week-today]")) { weekBack(); return; }
     const btn = e.target.closest("[data-week-pick]");
     if (!btn) return;
@@ -9691,14 +9764,14 @@ function wireWeek() {
     sc.scrollTo({left: weekCenterOf(col) - sc.clientWidth / 2, behavior: still ? "auto" : "smooth"});
   });
   // Scroll does not bubble, so these capture.
-  strip.addEventListener("scroll", (e) => {
+  listen(strip, "scroll", (e) => {
     const sc = e.target;
     if (!sc.matches || !sc.matches("[data-week-scroll]")) return;
     weekFade(sc);
     clearTimeout(WEEK_SETTLE);
     WEEK_SETTLE = setTimeout(() => weekSettle(sc), 160);
   }, {capture: true, passive: true});
-  strip.addEventListener("scrollend", (e) => {
+  listen(strip, "scrollend", (e) => {
     if (e.target.matches && e.target.matches("[data-week-scroll]")) weekSettle(e.target);
   }, {capture: true, passive: true});
   // Never pick under a finger still on the strip.
@@ -9712,9 +9785,9 @@ function wireWeek() {
       WEEK_SETTLE = setTimeout(() => weekSettle(sc), 160);
     }
   };
-  strip.addEventListener("touchstart", hold(true), {capture: true, passive: true});
-  strip.addEventListener("touchend", hold(false), {capture: true, passive: true});
-  strip.addEventListener("touchcancel", hold(false), {capture: true, passive: true});
+  listen(strip, "touchstart", hold(true), {capture: true, passive: true});
+  listen(strip, "touchend", hold(false), {capture: true, passive: true});
+  listen(strip, "touchcancel", hold(false), {capture: true, passive: true});
 }
 
 // What the measured wind means at each break, on the Wind card, one line per
@@ -9895,9 +9968,8 @@ function selectSwellTab(id, {focus = false} = {}) {
 
 // Delegated once, on the strip, because the card is rebuilt on every render.
 // Arrow keys move along the row the way a tablist is expected to.
-function wireSwellTabs() {
-  const strip = $("conditions");
-  strip.addEventListener("click", (e) => {
+function wireSwellTabs(strip) {
+  listen(strip, "click", (e) => {
     const btn = e.target.closest("[data-swell-tab]");
     // The picked tab tapped again opens or shuts the tray under the tabs,
     // as its caret does (owner's design, 2026-11-27).
@@ -9921,7 +9993,7 @@ function wireSwellTabs() {
     // The tide phase's caret, or anywhere else on its line.
     if (e.target.closest("[data-phase-head]")) setPhaseOpen(!PHASE_OPEN);
   });
-  strip.addEventListener("keydown", (e) => {
+  listen(strip, "keydown", (e) => {
     const btn = e.target.closest("[data-swell-tab]");
     if (!btn) return;
     const all = [...strip.querySelectorAll("[data-swell-tab]")];
@@ -9977,11 +10049,11 @@ function localWindPills(hour, updated = null) {
   return modelPills("fc-local-wind", "NWS", grid, issued);
 }
 
+// Draws the chain being drawn (`CHAIN`, set by `drawPage`) into its own page.
 function renderConditions(step, cards) {
   const rows = [];
-  useChain(MODE === "now" ? "now" : "fc");
 
-  if (MODE === "now") {
+  if (CHAIN === "now") {
     const wind = (NOW && NOW.wind) || {};
     const tide = (NOW && NOW.tide) || {};
     const buoy = (NOW && NOW.buoy) || {};
@@ -10122,7 +10194,7 @@ function renderConditions(step, cards) {
         ${seenTide}
       </div>`);
       if (!WIDE()) rows.push(chartsCard());
-      $("conditions").innerHTML = rows.join("");
+      pg(CHAIN, "conditions").innerHTML = rows.join("");
       replate();
       restorePicks();
       tickDue();
@@ -10160,14 +10232,15 @@ function renderConditions(step, cards) {
   // a tablet it closes the main column instead (`swellWide`).
   if (!WIDE()) rows.push(chartsCard());
 
-  $("conditions").innerHTML = rows.join("");
+  pg(CHAIN, "conditions").innerHTML = rows.join("");
   replate();
   fitBriefTide();
   restorePicks();
   // Fill the countdowns now rather than leaving them blank until the first
   // second's tick lands.
   tickDue();
-  weekPlace();
+  // The week strip is the Forecast page's: LIVE's drawing leaves it be.
+  if (CHAIN === "fc") weekPlace();
   laidOut();
 }
 
@@ -10179,7 +10252,7 @@ function laidOut() {
   refitCharts();
   if (chartResize) {
     chartResize.disconnect();
-    document.querySelectorAll("#conditions .break-cols, #conditions .chart-body").forEach((el) => chartResize.observe(el));
+    document.querySelectorAll(".conditions .break-cols, .conditions .chart-body").forEach((el) => chartResize.observe(el));
   }
 }
 
@@ -10195,7 +10268,7 @@ function replate() {
 }
 
 function renderBreaks(step) {
-  const cards = MODE === "now" ? cardsForNow() : cardsForForecast(step);
+  const cards = CHAIN === "now" ? cardsForNow() : cardsForForecast(step);
   renderConditions(step, cards);
 }
 
@@ -10215,9 +10288,21 @@ function placeAnchor() {
   const pick = below || inView[inView.length - 1];
   if (!pick) return null;
   const el = pick[0];
-  const key = el.id ? `#${CSS.escape(el.id)}` : `[data-card=${JSON.stringify(el.getAttribute("data-card"))}]`;
-  const twins = [...document.querySelectorAll(key)].filter((e) => e.getClientRects().length);
-  return {key, nth: twins.indexOf(el), top: pick[1]};
+  // An id a page wrote for its own chain (`pid`) is found again by what
+  // follows the chain, on the page in view after the redraw: across a tab
+  // switch, the other page's twin, as one page's own id was.
+  const page = el.closest(".page[data-chain]"), chain = page && page.getAttribute("data-chain");
+  const paged = el.id && chain && el.id.startsWith(`${chain}-`) ? el.id.slice(chain.length + 1) : null;
+  const key = paged != null ? null
+    : el.id ? `#${CSS.escape(el.id)}` : `[data-card=${JSON.stringify(el.getAttribute("data-card"))}]`;
+  const a = {key, paged, top: pick[1]};
+  a.nth = anchorTwins(a, chain).indexOf(el);
+  return a;
+}
+// The anchor's twins on screen, its paged id read on the chain given.
+function anchorTwins(a, chain = viewChain()) {
+  const key = a.paged != null ? `#${CSS.escape(`${chain}-${a.paged}`)}` : a.key;
+  return [...document.querySelectorAll(key)].filter((e) => e.getClientRects().length);
 }
 function holdPlace() {
   const a = scrollY > 0 ? placeAnchor() : null;
@@ -10225,7 +10310,7 @@ function holdPlace() {
   let expect = null;
   const settle = () => {
     if (expect != null && Math.abs(scrollY - expect) > 1) return false;   // the reader scrolled
-    const el = [...document.querySelectorAll(a.key)].filter((e) => e.getClientRects().length)[a.nth];
+    const el = anchorTwins(a)[a.nth];
     if (!el) return false;
     const d = el.getBoundingClientRect().top - a.top;
     if (Math.abs(d) >= 1) scrollBy(0, d);
@@ -10238,29 +10323,81 @@ function holdPlace() {
   };
 }
 
-function show() {
-  const back = holdPlace();
-  drawPage();
+// Draws both chains, or only the one given; the reader's place is held when
+// the page in view is drawn.
+function show(only = null) {
+  const back = only == null || only === viewChain() ? holdPlace() : () => {};
+  drawPage(only);
   back();
 }
 
-function drawPage() {
+// Both chains are drawn, each into its own page (handoff item 41, step 1):
+// the one out of view first, so the tab in view's drawing has the last word
+// on anything page-wide. One task, so nothing is painted between them.
+function drawPage(only = null) {
   // Never rebuild the cards under a finger: a chart gesture redraws its own
   // chart, and the card is rebuilt once when it ends.
   if (GESTURE) return;
   const shut = gated();
   $("gate").hidden = !shut;
-  $("panel").hidden = shut;
+  // The gate hides both pages; otherwise the tab in view's page is shown.
+  for (const chain of PAGE_CHAINS) $(`${chain}-page`).hidden = shut || chain !== viewChain();
   document.querySelector("nav.tabs").hidden = shut;
-  if (shut) {
-    for (const id of ["seek", "briefing", "fc-alerts", "stale", "warnings"]) $(id).hidden = true;
-    return;
+  if (shut) return;
+  const forecasting = VIEW === "forecast";
+  $("tab-now").setAttribute("aria-selected", String(!forecasting));
+  $("tab-forecast").setAttribute("aria-selected", String(forecasting));
+  const order = PAGE_CHAINS.filter((chain) => chain !== viewChain()).concat(viewChain());
+  for (const chain of order) {
+    if (only == null || only === chain) inChain(chain, chain === "fc" ? drawForecast : drawLive);
   }
-  const forecasting = MODE === "forecast";
+}
+
+// The Forecast page: the hour picker, the hour's NWS alerts, the cards.
+function drawForecast() {
   note();
-  $("seek").hidden = !forecasting;
+  // No hours (the file had none): the page says so (`adoptForecast`).
+  if (!STEPS.length) return;
+  $("seek").hidden = false;
+
+  const alertsHere = fcAlerts(STEPS[CURSOR]);
+  const alertFold = $("fc-alerts"), alertRun = FOLD_MOVES.get(alertFold);
+  const folded = Boolean(alertsHere) && fcAlertsFolded();
+  if (SEEK_ALERT_RUN && !folded) endSeekAlert(false);
+  if (!SEEK_ALERT_RUN) setSeekAlert(folded, FC_ALERTS_OPEN);
+  $("fc-alert-toggle").setAttribute("aria-expanded", String(FC_ALERTS_OPEN));
+  if (alertRun && !folded) {
+    alertRun.anims.forEach((a) => a.cancel());
+    FOLD_MOVES.delete(alertFold);
+    alertFold.classList.remove("fold-moving");
+  }
+  if (!FOLD_MOVES.has(alertFold)) alertFold.hidden = !alertsHere || (folded && !FC_ALERTS_OPEN);
+  alertFold.innerHTML = alertsHere;
+
+  const step = STEPS[CURSOR];
+  $("when-label").innerHTML = whenLine(step.valid_utc);
+  $("when-time").textContent = whenTime(step.valid_utc);
+  $("when").value = String(CURSOR);
+  $("earlier").disabled = CURSOR === 0;
+  $("later").disabled = CURSOR === STEPS.length - 1;
+  renderBreaks(step);
+  // Only reachable by default when every hour in the file has gone by —
+  // the forecast chain has stopped — and that must not read as upcoming.
+  const last = STEPS[STEPS.length - 1];
+  const spent = new Date(last.valid_utc).getTime() < Date.now();
+  const stale = pg("fc", "stale");
+  stale.hidden = !spent;
+  if (spent) {
+    stale.innerHTML = `<b>Every hour in this forecast has passed.</b> `
+      + `The newest cycle has not arrived; nothing here is upcoming.`;
+  }
+}
+
+// The LIVE page: the Briefing, then the cards.
+function drawLive() {
+  note();
   endBriefTri();
-  const brief = forecasting ? "" : briefingFold(BRIEFING);
+  const brief = briefingFold(BRIEFING);
   $("briefing").hidden = !brief;
   $("briefing").innerHTML = brief;
   fitBriefSun();
@@ -10275,51 +10412,17 @@ function drawPage() {
   if (briefBody && BRIEF_SCROLL > 0) briefBody.scrollTop = BRIEF_SCROLL;
   briefEdges(true);
   // An update drawn into an open fold has been read; on a wide screen, where
-  // it is always open, not until the reader is back at the page.
-  if (brief && BRIEF_OPEN && !WIDE()) briefSeen();
-  $("tab-now").setAttribute("aria-selected", String(!forecasting));
-  $("tab-forecast").setAttribute("aria-selected", String(forecasting));
+  // it is always open, not until the reader is back at the page. Drawn out of
+  // view, it has not been read.
+  if (brief && BRIEF_OPEN && !WIDE() && VIEW === "now") briefSeen();
 
-  const alertsHere = forecasting ? fcAlerts(STEPS[CURSOR]) : "";
-  const alertFold = $("fc-alerts"), alertRun = FOLD_MOVES.get(alertFold);
-  const folded = Boolean(alertsHere) && fcAlertsFolded();
-  if (SEEK_ALERT_RUN && !folded) endSeekAlert(false);
-  if (!SEEK_ALERT_RUN) setSeekAlert(folded, FC_ALERTS_OPEN);
-  $("fc-alert-toggle").setAttribute("aria-expanded", String(FC_ALERTS_OPEN));
-  if (alertRun && !folded) {
-    alertRun.anims.forEach((a) => a.cancel());
-    FOLD_MOVES.delete(alertFold);
-    alertFold.classList.remove("fold-moving");
-  }
-  if (!FOLD_MOVES.has(alertFold)) alertFold.hidden = !alertsHere || (folded && !FC_ALERTS_OPEN);
-  alertFold.innerHTML = alertsHere;
-
-  if (forecasting) {
-    const step = STEPS[CURSOR];
-    $("when-label").innerHTML = whenLine(step.valid_utc);
-    $("when-time").textContent = whenTime(step.valid_utc);
-    $("when").value = String(CURSOR);
-    $("earlier").disabled = CURSOR === 0;
-    $("later").disabled = CURSOR === STEPS.length - 1;
-    renderBreaks(step);
-    // Only reachable by default when every hour in the file has gone by —
-    // the forecast chain has stopped — and that must not read as upcoming.
-    const last = STEPS[STEPS.length - 1];
-    const spent = new Date(last.valid_utc).getTime() < Date.now();
-    $("stale").hidden = !spent;
-    if (spent) {
-      $("stale").innerHTML = `<b>Every hour in this forecast has passed.</b> `
-        + `The newest cycle has not arrived; nothing here is upcoming.`;
-    }
-    return;
-  }
-
-  // Now. If there is nothing usable, say why and point at the other chain
+  // If there is nothing usable, say why and point at the other chain
   // rather than rendering something that looks current and is not.
+  const stale = pg("now", "stale");
   if (!NOW || !NOW.breaks || !NOW.breaks.length) {
-    $("conditions").innerHTML = "";
-    $("stale").hidden = false;
-    $("stale").innerHTML = `<b>No current observation.</b> `
+    pg("now", "conditions").innerHTML = "";
+    stale.hidden = false;
+    stale.innerHTML = `<b>No current observation.</b> `
       + ((NOW && NOW.warnings && NOW.warnings.join(" ")) ||
          "now.json could not be loaded.")
       + ` Switch to <b>Forecast</b> for the modelled view.`;
@@ -10335,9 +10438,9 @@ function drawPage() {
   // qualifies -- see `dueSpan` and `nowIsStale`, which is where the floor the
   // build set is still applied.
   //
-  // The banner element stays for the case below, where there is no reading to
+  // The banner element stays for the case above, where there is no reading to
   // put a card under at all.
-  $("stale").hidden = true;
+  stale.hidden = true;
 }
 
 // NWS's coast and ocean alerts over the hour shown (owner's call,
@@ -10463,19 +10566,31 @@ function toggleAlert(e) {
 
 // The banner: forecast.json's notes on the Forecast tab alone -- on LIVE a
 // model build's note sat over a chain built from measurements (2026-10-22).
+// Each page its own banner.
 function note() {
-  const shown = Boolean(NOTE) && (MODE === "forecast" || NOTE.live);
-  $("warnings").hidden = !shown;
-  if (shown) $("warnings-text").textContent = NOTE.text;
+  for (const chain of PAGE_CHAINS) {
+    const shown = Boolean(NOTE) && (chain === "fc" || NOTE.live);
+    pg(chain, "warnings").hidden = !shown;
+    if (shown) pg(chain, "warnings-text").textContent = NOTE.text;
+  }
 }
 
 function setMode(mode) {
-  // Each chain's rose comes into view paused on its own rest, no row lit.
-  if (mode !== MODE) {
+  // Each chain's rose comes into view paused on its own rest, no row lit:
+  // the one leaving is put back on its rest as it goes, as it always was.
+  if (mode !== VIEW) {
     ROSE_TRAIN = {};
     roseShown();
   }
-  MODE = mode;
+  VIEW = mode;
+  // Outside a drawing, CHAIN is the tab in view's, its state swapped in.
+  const arriving = viewChain() !== CHAIN;
+  useChain(viewChain());
+  if (arriving) {
+    ROSE_TRAIN = {};
+    ROSE_PHASE = ROSE_PLAY_MS;
+    ROSE_PLAYING = false;
+  }
   if (mode === "forecast") advancePastDefault();
   remember(KEEP.mode, mode);
   show();
@@ -10496,9 +10611,11 @@ function setMode(mode) {
 // stripped by pattern, so the rule stays true as the wording changes.
 const VOLATILE = "[data-due], .age, [data-rose-live]";
 
+// The page in view's cards: the other page has cards of the same names.
+const viewCards = () => $(`${viewChain()}-page`).querySelectorAll("[data-card]");
 function cardText() {
   const out = new Map();
-  document.querySelectorAll("[data-card]").forEach((el) => {
+  viewCards().forEach((el) => {
     const copy = el.cloneNode(true);
     copy.querySelectorAll(VOLATILE).forEach((v) => v.remove());
     out.set(el.getAttribute("data-card"),
@@ -10519,7 +10636,7 @@ function cardText() {
 // re-renders without a refresh, and nothing here runs.
 function flashChanged(before) {
   const after = cardText();
-  document.querySelectorAll("[data-card]").forEach((el) => {
+  viewCards().forEach((el) => {
     const key = el.getAttribute("data-card");
     const was = before.get(key), now = after.get(key);
     if (was === undefined || was === now) return;
@@ -10529,10 +10646,12 @@ function flashChanged(before) {
   });
 }
 
-// Re-render and flash whatever that changed, as one move.
-function showAndFlash() {
+// Re-render and flash whatever that changed, as one move: on the page in
+// view, so a chain drawn out of view is drawn without one.
+function showAndFlash(only = null) {
+  if (only != null && only !== viewChain()) { show(only); return; }
   const before = cardText();
-  show();
+  show(only);
   flashChanged(before);
 }
 
@@ -10600,7 +10719,7 @@ function refreshNow() {
       if (!observed || !observed.generated_utc) return;
       if (NOW && observed.generated_utc === NOW.generated_utc) return;
       NOW = observed;
-      if (MODE === "now") showAndFlash();
+      showAndFlash("now");
     })
     .catch(() => {});
 }
@@ -10614,7 +10733,7 @@ function refreshMeasured() {
       if (!got || !got.generated_utc || !got.steps) return;
       if (MEASURED && got.generated_utc === MEASURED.generated_utc) return;
       MEASURED = got;
-      if (MODE === "forecast") showAndFlash();
+      showAndFlash("fc");
     })
     .catch(() => {});
 }
@@ -10628,7 +10747,7 @@ function refreshSeries() {
       if (!got || !got.generated_utc || !got.steps) return;
       if (SERIES && got.generated_utc === SERIES.generated_utc) return;
       SERIES = got;
-      if (MODE === "now") show();
+      show("now");
     })
     .catch(() => {});
 }
@@ -10657,7 +10776,7 @@ function refreshBriefing() {
       if (!got || !got.key) return;
       if (BRIEFING && got.built_utc === BRIEFING.built_utc && got.key === BRIEFING.key) return;
       BRIEFING = got;
-      if (MODE === "now") show();
+      show("now");
     })
     .catch(() => {});
 }
@@ -10671,7 +10790,7 @@ function refreshAlerts() {
       if (!got || !got.generated_utc || !got.alerts) return;
       if (ALERTS && got.generated_utc === ALERTS.generated_utc) return;
       ALERTS = got;
-      if (MODE === "forecast") show();
+      show("fc");
     })
     .catch(() => {});
 }
@@ -10685,7 +10804,7 @@ function refreshOrigins() {
       if (!got || !got.generated_utc || !got.arrivals) return;
       if (ORIGINS && got.generated_utc === ORIGINS.generated_utc) return;
       ORIGINS = got;
-      if (MODE === "now") show();
+      show("now");
     })
     .catch(() => {});
 }
@@ -10701,13 +10820,14 @@ function refreshBuoys() {
       if (BUOYS && got.generated_utc === BUOYS.generated_utc) return;
       const first = !BUOYS;
       // New spectra mean new trains: a remembered row would light another.
+      // The roses read from buoys.json are LIVE's.
       const was = BUOYS && BUOYS.roses;
-      Object.keys(ROSE_TRAIN).forEach((st) => {
+      inChain("now", () => Object.keys(ROSE_TRAIN).forEach((st) => {
         if (!was || !was[st] || !got.roses || !got.roses[st]
             || was[st].trains_from_utc !== got.roses[st].trains_from_utc) ROSE_TRAIN[st] = null;
-      });
+      }));
       BUOYS = got;
-      if (MODE === "now") (first ? show() : showAndFlash());
+      if (first) show("now"); else showAndFlash("now");
     })
     .catch(() => {});
 }
@@ -10723,7 +10843,7 @@ function refreshSeriesAll() {
       if (SERIES_ALL && got.available === SERIES_ALL.available && got.hours === SERIES_ALL.hours
           && got.start_utc === SERIES_ALL.start_utc) return;
       SERIES_ALL = got;
-      if (MODE === "now") show();
+      show("now");
     })
     .catch(() => {});
 }
@@ -10735,7 +10855,7 @@ function refreshForecast() {
       if (!data || !data.breaks || !data.generated_utc) return;
       if (DATA && data.generated_utc === DATA.generated_utc) return;
       if (!adoptForecast(data, currentHour())) return;
-      if (MODE === "forecast") showAndFlash();
+      showAndFlash("fc");
     })
     .catch(() => {});
 }
@@ -10767,7 +10887,7 @@ function adoptForecast(data, keep) {
   const first = (data.breaks[0] || {}).hours || [];
   if (!first.length) {
     STEPS = [];
-    $("conditions").innerHTML = '<p class="warn">No forecast hours in this file.</p>';
+    pg("fc", "conditions").innerHTML = '<p class="warn">No forecast hours in this file.</p>';
     return false;
   }
   // Keyed on lead_h and carrying the real array index, so the same page works
@@ -10840,12 +10960,14 @@ function advancePastDefault() {
 function choose(cursor) {
   CURSOR = cursor;
   // A new hour: its rose paused on it, its own trains unlit.
-  if (MODE === "forecast" && DATA) {
-    ROSE_TRAIN[DATA.station] = null;
-    roseShown();
+  if (DATA) {
+    inChain("fc", () => {
+      ROSE_TRAIN[DATA.station] = null;
+      roseShown();
+    });
   }
   CHOSEN = currentHour();
-  show();
+  show("fc");
 }
 
 function boot(data, observed, measured, series, windtide) {
@@ -10855,12 +10977,16 @@ function boot(data, observed, measured, series, windtide) {
   WT = windtide && windtide.hours ? windtide : null;
   $("tab-now").onclick = () => setMode("now");
   $("tab-forecast").onclick = () => setMode("forecast");
-  wireSwellTabs();
-  wireWeek();
-  wireRoses();
-  wireOriginRows();
-  wireDrawings();
-  wireCharts();
+  // Each page's cards, delegated once: the cards are rebuilt on every render.
+  for (const chain of PAGE_CHAINS) {
+    const strip = pg(chain, "conditions");
+    wireSwellTabs(strip);
+    wireWeek(strip);
+    wireRoses(strip);
+    wireOriginRows(strip);
+    wireDrawings(strip);
+    wireCharts(strip);
+  }
 
   wireGate();
   // The place a redraw returns the open Briefing to (`BRIEF_SCROLL`).
@@ -10930,11 +11056,12 @@ function boot(data, observed, measured, series, windtide) {
   setMode(recall(KEEP.mode) === "forecast" ? "forecast" : "now");
 
   // The observed age moves whether or not anything else does, so the observed
-  // tab is redrawn on the minute rather than only on load or a tab change.
-  setInterval(() => { if (MODE === "now") show(); }, 60000);
+  // tab is redrawn on the minute rather than only on load or a tab change --
+  // in view or not, so it is current whenever it is shown.
+  setInterval(() => show("now"), 60000);
 
   // The forecast tab is redrawn only when its default hour has just passed.
-  setInterval(() => { if (MODE === "forecast" && advancePastDefault()) show(); }, 60000);
+  setInterval(() => { if (advancePastDefault()) show("fc"); }, 60000);
 
   // A second's tick for the countdowns alone. The minute tick above re-renders
   // the whole page, which is the right cadence for "2 h ago" and far too heavy
@@ -11858,7 +11985,7 @@ Promise.all([
     fillSync() {
       const key = PICKED[this.id] || null;
       const rows = fillRowsOf(key);
-      const live = MODE === "now" && view === "map" && !this.el.hidden && this.map;
+      const live = VIEW === "now" && view === "map" && !this.el.hidden && this.map;
       if (this.fill && (!live || this.fill.key !== key)) this.fillEnd();
       if (!live || !rows.length) { if (this.bar) this.bar.hidden = true; return; }
       fillData().then((d) => {
@@ -12496,7 +12623,7 @@ Promise.all([
     faces.forEach((f) => {
       const S = f.fill;
       if (!S || !S.playing || !S.m) return;
-      if (MODE !== "now") { f.fillEnd(); return; }
+      if (VIEW !== "now") { f.fillEnd(); return; }
       S.t = Math.min(S.m.t1, S.t + dt * (S.m.t1 - S.m.t0) / FILL_PLAY_MS);
       if (S.t >= S.m.t1) S.playing = false;
       f.fillRender();
@@ -12507,9 +12634,15 @@ Promise.all([
 
   // The page redraws its cards on every refresh and every hour picked: each
   // break's new drawing is handed to its face, which keeps its map.
+  //
+  // One map a break, carried to the page in view (owner's call, 2026-12-06,
+  // over one per break per tab: measured, a second set of three cost ~250 MB
+  // at 3x on a phone): the other page's drawings stay drawings, and the map
+  // moves to them when their tab is shown.
   function attach() {
     seaSoon();
-    document.querySelectorAll("svg.aperture[data-break]").forEach((svg) => {
+    const page = document.getElementById(`${viewChain()}-page`) || document;
+    page.querySelectorAll("svg.aperture[data-break]").forEach((svg) => {
       if (svg.parentElement && svg.parentElement.classList.contains("sm-plate")) return;
       const key = `${svg.closest(".break-cols") ? "wide" : "tab"}:${svg.getAttribute("data-break")}`;
       const f = faces.get(key);

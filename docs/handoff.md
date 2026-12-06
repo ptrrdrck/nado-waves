@@ -927,6 +927,42 @@ the tab's height". Open: the owner to see it on an iPhone.
     the one in view first; never under a finger mid-swipe); the Forecast
     hour picker under the bar (it scrolls with its tab); the log-first
     gate (no pager while it shows).
+    **Step 1 done (2026-12-06, this branch; no visible change):**
+    `drawPage` draws both chains, each into its own page (`#now-page`,
+    `#fc-page`, `display: contents`, the one out of view `hidden`); ids a
+    page's own (`now-x` / `fc-x`, `pid` / `pg`), CSS `:is(#now-x,#fc-x)`;
+    `VIEW` the tab in view, `CHAIN` the chain drawn or handled (`inChain`),
+    each chain's chart hour and rose kept apart (`useChain`); handlers
+    wired per page (`listen`), reading the page the event came from; each
+    refresh redraws its own chain (`show("now")`, `show("fc")`),
+    `holdPlace` only for the chain in view; zero reads of `MODE` left.
+    **Maps: the owner chose B**, one map per break carried to the tab in
+    view (measured: six maps instead of three cost a phone at 390 @3x
+    +143 MB of GPU process and +110 MB of renderer; app_surface.md "Build
+    order 6"). Moved test pins listed in the commit message, none deleted.
+    Proof (Playwright, clock fixed, `Math.random` seeded; a dump of
+    every element's box, visibility and opacity, 16 widths 320-1366, both
+    tabs, folds open and shut, each Swell tab on the phone, and the scroll
+    across a redraw, a tab switch and an hour step): all 132 dumps equal to
+    a master run's; the 12 that differ from one master run are exactly the
+    12 that differ between two master runs (text widths by 0.02 px, the
+    pills' swap). Screenshots at 320-414: equal to master's pixel for
+    pixel, but for one first run whose map had not painted (equal on
+    re-runs) and a 3-pixel speck, at most 6/255, on the Tide card curve's
+    clip edge at 390 in two of three branch runs, its SVG markup identical
+    to master's.
+    **Left for step 2:** (a) the draw order is the page out of view
+    first, the one in view last, in one task (proposed the other way; the
+    one in view must have the last word, since it adopts the maps) --
+    with a finger mid-swipe, neither is drawn; (b) a shared fold (tray,
+    calculation, Phase, Charts, a buoy's) toggled on one page reaches the
+    other only when that one is redrawn, which coming into view does
+    today; with both on screen it must be mirrored, or the waiting page
+    redrawn, on the toggle; (c) the waiting page is `hidden`: the pager
+    gives it a box on phone, tablet and stack, and the console keeps
+    hiding it; (d) the waiting page's still picture of its map; (e) the
+    Briefing's own lookups stay document-wide (it is LIVE's alone), and so
+    do the seek bar's and `#fc-alerts`'.
     **The mock is the branch's own page, on the site's `lab/`** (not an
     artifact: an artifact cannot show Safari's toolbar or a Home Screen
     app): `lab/index.html` = `publish.wrap(repoint(app/forecast.html))`
@@ -992,7 +1028,8 @@ wait for Tests, don't merge." to each.
   the LIVE card's history). Never infer or fill a sample; a value CO-OPS
   blanks is a gap. Change nothing until I pick. PR, wait for Tests, don't
   merge."
-- Group 21, item 41, in order. First, step 1 (Opus 5.5, high effort:
+- Group 21, item 41, in order. First, step 1 (DONE 2026-12-06; kept for
+  the record) (Opus 5.5, high effort:
   careful, a page-wide refactor whose design is settled and whose proof
   is mechanical): "Repo ptrrdrck/nado-waves; work on branch
   claude/horizontal-tab-slide-vd5a75 (fetch it). Attach

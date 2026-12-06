@@ -22,6 +22,29 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    the cycle line; it is the live page's one link (it replaced info.html and
    geometry.html, 2026-10-02).
 
+   **Both chains are drawn at once, each into its own page** (handoff item
+   41, step 1, 2026-12-06; no visible change): `#now-page` and `#fc-page`
+   (`data-chain`), each `display: contents` so the layouts place their
+   children as before, the one out of view `hidden`. An element both pages
+   carry has a page's id, `now-x` / `fc-x` (`pid()` writes one for the chain
+   being drawn, `pg(chain, x)` reads one); its CSS is `:is(#now-x,#fc-x)`,
+   which keeps an id's specificity. Elements only one chain has keep their
+   plain ids (`#briefing`, `#seek`, `#fc-alerts`). **`VIEW` is the tab in
+   view; `CHAIN` the chain being drawn or handled** (`inChain(chain, fn)`;
+   outside one, the chain in view). Each chain keeps its own chart hour and
+   rose (`useChain` swaps `CHART_AT`, `ROSE_TRAIN`, `ROSE_PHASE`,
+   `ROSE_PLAYING`); everything that carried across a tab switch is shared
+   still (units, theme, the picked break tab, the tray and the folds,
+   `ROSE_MODE`, the picks). Each page's handlers are wired on its own strip
+   with `listen`, which runs them in the chain of the page the event came
+   from, never the tab in view. **The maps stay one per break, carried to
+   the tab in view** (owner's call, 2026-12-06, B of two): measured in
+   headless Chromium (SwiftShader), a phone at 390 px @3x held 294 MB of
+   GPU process and 370 MB of renderer with three maps, 437 and 480 with
+   six (+143 / +110 MB); the stack at 1100 @1x 145 / 387 against
+   169 / 470; a new map takes 0.4-0.8 s to idle. The waiting tab's picture
+   of its map is step 2's.
+
 ## Title rows and provenance pills
 
    **Since 2026-11-08 every card's provenance sits in its TITLE ROW**
@@ -636,6 +659,18 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    on the next two frames as charts settle, unless the reader scrolls
    meanwhile. iPhone has no scroll anchoring; measured with it off and on,
    120 px added above the reader moved nothing, with no double correction.
+
+   **Each refresh redraws its own chain** (handoff item 41, step 1):
+   `show(only)` / `drawPage(only)` draw one chain or, with none named, both,
+   the one out of view first and the one in view last, in one task, so the
+   tab in view has the last word on what they share (the map is adopted by
+   the page in view). `now.json`, the series, the Briefing, the buoys and
+   origins and LIVE's minute timer draw LIVE's; `forecast.json`,
+   `measured.json`, the alerts, the hour picker and Forecast's minute timer
+   draw Forecast's; the wind and tide, which both use, draw both.
+   `holdPlace` runs only when the chain in view is drawn; an anchor with a
+   page's id is found again on the page in view. The flash compares the
+   cards of the page in view only.
 
 ## The page's carets
 
