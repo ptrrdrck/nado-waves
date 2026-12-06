@@ -843,6 +843,23 @@ the tab's height". Open: the owner to see it on an iPhone.
     timing). The diagnostic now carries a slide test (WebKit support for
     all of it) and a fourth hold, a `touch-action: pan-y` strip over the
     gutter. Awaiting the owner's log and answers.
+    **Then the native pager, weighed (owner, 2026-12-06: the Claude app's
+    swipe, grabbed from mid-screen, even over a control):** both tabs live
+    side by side in a sideways scroll-snap container, each page its own
+    vertical scroller -- iOS's own paging, a grab anywhere, the browser
+    arbitrating with every sideways gesture the page has (charts are
+    `pan-y`, the week strip `contain`s, the play bars `none`; the map's one
+    finger passes through, an owner's call). Its cost is the render:
+    `drawPage` draws one tab into fixed ids (26 ids read 71 times, 57
+    document-wide queries, 29 ids in the rendered HTML, 29 reads of
+    `MODE`), a map per break, nine window-scroll calls and `holdPlace` move
+    to the pages, and Safari's tap-the-clock-to-top is lost. A feel test
+    on claude.ai ("Native pager feel test",
+    https://claude.ai/artifact/3nYwU257SL8zTDMpUMQs3b), checked in
+    Chromium: a swipe over a button pages and keeps the other page's
+    scroll, the chart reads, the strip scrolls alone. Lesson: each page
+    must be `overflow-x: hidden`, or its own sideways overflow takes the
+    swipe. The diagnostic's slide test can now start anywhere too.
 
 ### Carryover prompts
 
