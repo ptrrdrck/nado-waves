@@ -5145,8 +5145,10 @@ class TestTheLogFirstGate:
         body = SOURCE[SOURCE.index("function drawPage(only = null) {"):]
         body = body[:body.index("const forecasting")]
         # Both pages hidden whole, and everything but the gate is on one.
-        assert "for (const chain of PAGE_CHAINS) $(`${chain}-page`).hidden = shut || chain !== viewChain();" in body
-        assert "if (shut) return;" in body
+        # (With the pager, on every layout but the console, the page out of
+        # view is shown beside the one in view; the gate still hides both.)
+        assert "for (const chain of PAGE_CHAINS) $(`${chain}-page`).hidden = shut || (!paged() && chain !== viewChain());" in body
+        assert "if (shut) { pagerSync(); return; }" in body
         assert 'document.querySelector("nav.tabs").hidden = shut;' in body
         pages = SOURCE[SOURCE.index('<div class="page" id="now-page"'):SOURCE.index('<nav class="links"')]
         for hidden in ('id="seek"', 'id="briefing"', 'id="now-stale"', 'id="fc-stale"', 'id="now-warnings"',
@@ -5869,7 +5871,7 @@ class TestTheReaderKeepsTheirPlace:
         body = body[:body.index("\n}\n")]
         # A redraw of the chain in view (or of both) holds the place; one of
         # the chain out of view moves nothing the reader sees.
-        assert body.split("\n")[1:4] == [
+        assert body.split("\n")[-3:] == [
             "  const back = only == null || only === viewChain() ? holdPlace() : () => {};",
             "  drawPage(only);", "  back();"]
         assert "function drawPage(only = null) {" in SOURCE

@@ -1760,6 +1760,7 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
   grid-template-rows:repeat(14,auto) 1fr;column-gap:24px;row-gap:0;align-items:start}
 :root[data-layout="console"] :is(#now-panel,#fc-panel),:root[data-layout="console"] .conditions{display:contents}
 :root[data-layout="console"] .wrap > *,:root[data-layout="console"] .wrap > :where(.page) > *,
+  :root[data-layout="console"] .wrap > :where(.pager) > :where(.page) > *,
   :root[data-layout="console"] .conditions > *{grid-column:1;margin-bottom:14px}
 :root[data-layout="console"] .wrap > .links{margin-bottom:0}
 :root[data-layout="console"] .main-col{grid-column:2;grid-row:1/-1;margin-bottom:0}
@@ -1783,6 +1784,58 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
   letter-spacing:.08em;font-size:13px;color:var(--soft)}
 .quote .qw{color:var(--faint)}
 :root[data-layout="tablet"] .quote,:root[data-layout="stack"] .quote{max-width:560px}
+
+/* THE PAGER (handoff item 41, step 2; owner's calls, 2026-12-06): on the
+   phone, the tablet and the stack, LIVE and Forecast are two pages side by
+   side in the browser's own sideways scroll, a page at a time
+   (`scroll-snap-stop: always`): iOS's paging, flick and bounce. A swipe
+   starts anywhere; what keeps its own sideways drag says so (the charts
+   `pan-y`, the week strip `contain`, the play bars `none`). The document
+   still scrolls up and down, so Safari's toolbar shrinks and a tap on the
+   clock goes to the top: the pager is as tall as the tab in view
+   (`pagerFit`), and the tab waiting beside it is held at its own place by a
+   transform (`pagerPlace`). The pager runs the screen's full width, so a
+   swipe can start in the gutters and the whole page moves; each child keeps
+   the column it had (`--col`, the width `.wrap` had). Each page is closed
+   sideways (`overflow-x: clip`), or its own overflow would take the swipe.
+   The console is untouched: the pager and its pages are boxes its grid
+   sees through, the tab out of view hidden. */
+.pager{display:contents}
+:root{--col:560px}
+:root[data-layout="tablet"]{--col:760px}
+:root[data-layout="stack"]{--col:1180px}
+:root:not([data-layout="console"]) .wrap{max-width:none;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+:root:not([data-layout="console"]) .wrap > :not(.pager),
+:root:not([data-layout="console"]) .page > *{width:100%;max-width:var(--col);margin-inline:auto}
+:root:is([data-layout="tablet"],[data-layout="stack"]) .wrap > :is(.links,.quote){max-width:560px;
+  margin-left:max(0px,(100% - var(--col)) / 2);margin-right:auto}
+:root:not([data-layout="console"]) .pager{display:flex;align-items:flex-start;margin-inline:-16px;
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
+  scrollbar-width:none}
+:root:not([data-layout="console"]) .pager::-webkit-scrollbar{display:none}
+:root:not([data-layout="console"]) .page{display:flex;flex-direction:column;gap:18px;flex:0 0 100%;
+  min-width:0;padding-inline:16px;overflow-x:clip;scroll-snap-align:start;scroll-snap-stop:always}
+/* The tab bar stays on top (owner's call): sticky at the place it has at the
+   top of the page, so the first screen is as it was, with the paper carried
+   out to the screen's sides, up to its top and 8 px under the bar, so
+   nothing shows round it as the pages scroll and slide under it. Its
+   highlight is one thumb that follows the pages as they move (`pagerThumb`);
+   a label takes the pick's ink once the thumb is more than half under it. */
+:root:not([data-layout="console"]) nav.tabs{position:sticky;top:calc(18px + env(safe-area-inset-top,0px));
+  z-index:20;box-shadow:0 0 0 100vmax var(--paper);
+  clip-path:inset(calc(-18px - env(safe-area-inset-top,0px)) -100vmax -8px)}
+nav.tabs{position:relative}
+.tab-thumb{display:none}
+:root:not([data-layout="console"]) .tab-thumb{display:block;position:absolute;top:3px;bottom:3px;left:3px;
+  width:calc(50% - 3px);border-radius:calc(var(--r) - 3px);background:var(--card);box-shadow:var(--shadow);
+  pointer-events:none}
+:root:not([data-layout="console"]) .tabs button{position:relative;z-index:1}
+:root:not([data-layout="console"]) .tabs button[aria-selected]{background:transparent;box-shadow:none;
+  color:var(--soft);font-weight:600}
+:root:not([data-layout="console"]) .tabs button.on{color:var(--surf);font-weight:700}
+/* MapLibre's "two fingers" screen never shows while the pages move: a
+   one-finger swipe over the map is the pager's. */
+:root.paging .maplibregl-cooperative-gesture-screen{visibility:hidden}
 
 /* THE WEEK STRIP (owner's request, 2026-10-30, version C of the mock), on
    the Forecast tab only: a cell a day and a break, the range of breaking
@@ -1985,6 +2038,7 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
        geometry and nothing else, which is why each carries its own
        "standing on" block on docs.html. -->
   <nav class="tabs" role="tablist" aria-label="Live or forecast">
+    <span class="tab-thumb" id="tab-thumb" aria-hidden="true"></span>
     <button type="button" id="tab-now" role="tab" aria-selected="true"
             aria-controls="now-page">&ldquo;LIVE&rdquo;</button>
     <button type="button" id="tab-forecast" role="tab" aria-selected="false"
@@ -2010,6 +2064,10 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
        are drawn, the tab in view shown and the other hidden. A page is
        a box the layout sees through (`display: contents`), so its
        children sit in `.wrap` as they did when there was one page. -->
+  <!-- The pager (handoff item 41, step 2): the two pages side by side in the
+       browser's own sideways scroll on the phone, the tablet and the stack;
+       on the console a box its grid sees through. -->
+  <div class="pager" id="pager">
   <div class="page" id="now-page" data-chain="now" role="tabpanel" aria-labelledby="tab-now">
     <!-- The banner, each page its own: the model build's notes on the
          Forecast tab only, and LIVE is built from measurements alone. The
@@ -2069,6 +2127,7 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
     <section id="fc-panel">
       <div class="conditions" id="fc-conditions"></div>
     </section>
+  </div>
   </div>
 
   <!-- The caveat, the cycle line, each chain's standing-on block, the
@@ -10281,6 +10340,9 @@ function renderBreaks(step) {
 function placeAnchor() {
   const inView = [];
   document.querySelectorAll(".wrap [id], .wrap [data-card]").forEach((el) => {
+    // The page waiting beside the pager's is on screen too, off to one side:
+    // the reader's place is the page in view's.
+    if (PG.on && el.closest(`#${PAGE_CHAINS[1 - PG.at]}-page`)) return;
     const r = el.getBoundingClientRect();
     if (r.height > 0 && r.bottom > 0 && r.top < innerHeight) inView.push([el, r.top]);
   });
@@ -10326,6 +10388,12 @@ function holdPlace() {
 // Draws both chains, or only the one given; the reader's place is held when
 // the page in view is drawn.
 function show(only = null) {
+  // The pages moving (a finger, a fling or a tab tap's run): the draw waits
+  // for the landing, which draws what was asked for (`pagerSettled`).
+  if (pagerBusy()) {
+    PG.queue = PG.queue == null ? (only || "both") : PG.queue === only ? only : "both";
+    return;
+  }
   const back = only == null || only === viewChain() ? holdPlace() : () => {};
   drawPage(only);
   back();
@@ -10340,10 +10408,11 @@ function drawPage(only = null) {
   if (GESTURE) return;
   const shut = gated();
   $("gate").hidden = !shut;
-  // The gate hides both pages; otherwise the tab in view's page is shown.
-  for (const chain of PAGE_CHAINS) $(`${chain}-page`).hidden = shut || chain !== viewChain();
+  // The gate hides both pages; otherwise the tab in view's page is shown,
+  // and with the pager (every layout but the console) the other beside it.
+  for (const chain of PAGE_CHAINS) $(`${chain}-page`).hidden = shut || (!paged() && chain !== viewChain());
   document.querySelector("nav.tabs").hidden = shut;
-  if (shut) return;
+  if (shut) { pagerSync(); return; }
   const forecasting = VIEW === "forecast";
   $("tab-now").setAttribute("aria-selected", String(!forecasting));
   $("tab-forecast").setAttribute("aria-selected", String(forecasting));
@@ -10351,6 +10420,7 @@ function drawPage(only = null) {
   for (const chain of order) {
     if (only == null || only === chain) inChain(chain, chain === "fc" ? drawForecast : drawLive);
   }
+  pagerSync();
 }
 
 // The Forecast page: the hour picker, the hour's NWS alerts, the cards.
@@ -10575,7 +10645,13 @@ function note() {
   }
 }
 
+// A tab tap. With the pager, the pages move and the tab is entered on
+// landing (`pagerSettled`); on the console, at once.
 function setMode(mode) {
+  if (PG.on) { pagerGo(PAGE_CHAINS.indexOf(mode === "forecast" ? "fc" : "now")); return; }
+  enterMode(mode);
+}
+function enterMode(mode) {
   // Each chain's rose comes into view paused on its own rest, no row lit:
   // the one leaving is put back on its rest as it goes, as it always was.
   if (mode !== VIEW) {
@@ -10594,6 +10670,249 @@ function setMode(mode) {
   if (mode === "forecast") advancePastDefault();
   remember(KEEP.mode, mode);
   show();
+}
+
+// THE PAGER (handoff item 41, step 2; owner's calls, 2026-12-06). On the
+// phone, the tablet and the stack the two pages sit side by side in the
+// browser's own sideways scroll (`#pager`, CSS "THE PAGER"); a swipe is the
+// browser's, a tab tap steps the pages on the page's own ease. The document
+// stays the vertical scroller: the pager is as tall as the tab in view, the
+// tab waiting beside it is held at its own place by a transform, and on
+// landing that transform becomes the document's scroll in one task, so
+// nothing moves (`pagerSwap`). Each tab keeps its own place. The console has
+// no pager: its tabs switch at once, as they always did.
+const PAGER_EASE = [.05, .7, .1, 1];          // FOLD_SLIDE's cubic-bezier, stepped by hand
+const PG = {
+  on: false,          // the pager is in use (not the console, not the log-first gate)
+  at: 0,              // the page in view, as PAGE_CHAINS orders them: 0 LIVE, 1 Forecast
+  mem: [0, 0],        // each page's own place in the document's scroll
+  run: null,          // a tab tap's run: {raf}
+  settle: 0,          // the quiet timer that lands a swipe where scrollend is missing
+  queue: null,        // a draw asked for while the pages moved: a chain, or "both"
+  wait: 0,            // the waiting page's redraw after a tap on the page in view
+  waitDue: false,
+  x0: null,           // a touch's start, to tell a sideways swipe from the first move
+};
+const paged = () => LAYOUT !== "console";
+const pageAt = (i) => $(`${PAGE_CHAINS[i]}-page`);
+const pagerW = () => $("pager").clientWidth || 1;
+const pagerOff = () => Math.abs($("pager").scrollLeft - PG.at * pagerW());
+// The pages are moving: a tab tap's run, or off the page in view (a finger
+// or a fling).
+const pagerBusy = () => PG.on && (PG.run != null || pagerOff() > 1);
+const stillMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+// cubic-bezier(.05,.7,.1,1): x(s) = t solved by halving, y(s) returned.
+function pagerEase(t) {
+  const [x1, y1, x2, y2] = PAGER_EASE, c = (a, b, s) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
+  let lo = 0, hi = 1;
+  for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (c(x1, x2, m) < t) lo = m; else hi = m; }
+  return c(y1, y2, (lo + hi) / 2);
+}
+// The waiting page at its own place: as if the document were scrolled to it.
+function pagerPlace(i) {
+  pageAt(i).style.transform = i === PG.at ? "" : `translateY(${scrollY - PG.mem[i]}px)`;
+}
+function pagerFit() {
+  $("pager").style.height = `${pageAt(PG.at).getBoundingClientRect().height}px`;
+  pagerPlace(0);
+  pagerPlace(1);
+}
+// The bar's highlight follows the pages; a label takes the pick's ink once
+// the thumb is more than half under it.
+function pagerThumb() {
+  const f = PG.on ? Math.max(0, Math.min(1, $("pager").scrollLeft / pagerW())) : PAGE_CHAINS.indexOf(viewChain());
+  $("tab-thumb").style.transform = f ? `translateX(${f * 100}%)` : "";
+  $("tab-now").classList.toggle("on", Math.round(f) === 0);
+  $("tab-forecast").classList.toggle("on", Math.round(f) === 1);
+}
+function pagerJump(i) {
+  const pager = $("pager");
+  pager.style.scrollSnapType = "none";
+  pager.scrollLeft = i * pagerW();
+  pager.style.scrollSnapType = "";
+}
+// The pager as the layout and the gate have it, after every draw.
+function pagerSync() {
+  const on = paged() && !gated();
+  if (!on) {
+    if (PG.on) {
+      PG.on = false;
+      if (PG.run) { cancelAnimationFrame(PG.run.raf); PG.run = null; }
+      $("pager").style.height = "";
+      $("pager").style.scrollSnapType = "";
+      PAGE_CHAINS.forEach((c, i) => { pageAt(i).style.transform = ""; pageAt(i).inert = false; });
+      document.documentElement.classList.remove("paging");
+    }
+    pagerThumb();
+    return;
+  }
+  const v = PAGE_CHAINS.indexOf(viewChain());
+  if (!PG.on) {
+    PG.on = true;
+    PG.at = v;
+    PG.mem = [0, 0];
+    PG.mem[v] = scrollY;
+  }
+  if (!pagerBusy()) {
+    if (PG.at !== v) { PG.mem[PG.at] = scrollY; PG.at = v; }
+    if (pagerOff() > 0.5) pagerJump(PG.at);
+  }
+  PAGE_CHAINS.forEach((c, i) => { pageAt(i).inert = i !== PG.at; });
+  pagerFit();
+  pagerThumb();
+  if (window.swellMapStills) window.swellMapStills();
+}
+// Landed on page p: the transform it arrived with becomes the document's
+// scroll, and the page left is held at the place it had, in one task.
+function pagerSwap(p) {
+  const q = PG.at;
+  PG.mem[q] = scrollY;
+  PG.at = p;
+  $("pager").style.height = `${pageAt(p).getBoundingClientRect().height}px`;
+  const y = Math.max(0, Math.min(PG.mem[p], document.documentElement.scrollHeight - innerHeight));
+  pageAt(p).style.transform = "";
+  pageAt(q).style.transform = `translateY(${y - PG.mem[q]}px)`;
+  pageAt(p).inert = false;
+  pageAt(q).inert = true;
+  scrollTo(0, y);
+  PG.mem[p] = y;
+}
+// The pages have stopped on a page: a new one is entered; what was asked to
+// be drawn meanwhile is drawn.
+function pagerSettled() {
+  if (!PG.on || PG.run) return;
+  const pager = $("pager"), W = pagerW(), p = Math.round(pager.scrollLeft / W);
+  if (Math.abs(pager.scrollLeft - p * W) > 1) return;
+  clearTimeout(PG.settle);
+  if (pager.scrollTop) pager.scrollTop = 0;
+  pagerCalm();
+  const queued = PG.queue;
+  PG.queue = null;
+  if (p !== PG.at) {
+    pagerSwap(p);
+    enterMode(PAGE_CHAINS[p] === "fc" ? "forecast" : "now");   // draws both
+  } else if (queued) show(queued === "both" ? null : queued);
+}
+// MapLibre's "two fingers" screen is kept down while the pages move (CSS
+// `:root.paging`); on landing it is let go already shut, so it never fades in.
+function pagerCalm() {
+  document.querySelectorAll(".maplibregl-cooperative-gesture-screen.maplibregl-show")
+    .forEach((el) => el.classList.remove("maplibregl-show"));
+  document.documentElement.classList.remove("paging");
+}
+// A tab tap: the pages stepped a frame at a time on the page's 240 ms ease,
+// the snap off meanwhile; a tap mid-run turns it back from where it is.
+// Reduced motion: it lands at once.
+function pagerGo(i) {
+  const pager = $("pager"), target = i * pagerW();
+  const turning = PG.run != null;
+  if (PG.run) { cancelAnimationFrame(PG.run.raf); PG.run = null; }
+  if (stillMotion() || Math.abs(target - pager.scrollLeft) < 1) {
+    pagerJump(i);
+    pagerSettled();
+    return;
+  }
+  const from = pager.scrollLeft, dist = Math.abs(target - from);
+  const ms = turning ? Math.max(140, FOLD_SLIDE.ms * dist / pagerW()) : FOLD_SLIDE.ms;
+  pager.style.scrollSnapType = "none";
+  document.documentElement.classList.add("paging");
+  const t0 = performance.now(), run = PG.run = {raf: 0};
+  const step = (now) => {
+    if (PG.run !== run) return;
+    const t = Math.max(0, Math.min(1, (now - t0) / ms));
+    pager.scrollLeft = from + (target - from) * pagerEase(t);
+    if (t < 1) { run.raf = requestAnimationFrame(step); return; }
+    pager.style.scrollSnapType = "";
+    PG.run = null;
+    pagerSettled();
+  };
+  run.raf = requestAnimationFrame(step);
+}
+// A tap on the page in view may change what both pages share (a fold, the
+// break, a pick): the waiting page is drawn again once the tap's own slide
+// has ended, out of sight; a touch that comes first draws it at its start,
+// before anything has moved.
+function pagerWaitSoon() {
+  if (!PG.on) return;
+  clearTimeout(PG.wait);
+  PG.waitDue = true;
+  PG.wait = setTimeout(pagerWaitNow, FOLD_SLIDE.ms + 40);
+}
+function pagerWaitNow() {
+  clearTimeout(PG.wait);
+  if (!PG.waitDue) return;
+  PG.waitDue = false;
+  if (PG.on) show(PAGE_CHAINS[1 - PG.at]);
+}
+function wirePager() {
+  const pager = $("pager");
+  pager.addEventListener("scroll", () => {
+    // The pager is a scroll container both ways (`overflow-y: hidden` is
+    // still scrolled by script: scrollIntoView, focus, find in page): a
+    // vertical scroll it is given is handed to the document, the same frame.
+    const dy = pager.scrollTop;
+    if (dy) { pager.scrollTop = 0; scrollBy(0, dy); }
+    pagerThumb();
+    if (pagerOff() > 0.5) document.documentElement.classList.add("paging");
+    clearTimeout(PG.settle);
+    PG.settle = setTimeout(pagerSettled, 160);
+  }, {passive: true});
+  pager.addEventListener("scrollend", () => pagerSettled());
+  // Any scroll of the document, or touch, lands a page that has stopped
+  // first, so nothing waits on a timer; the waiting page follows the scroll.
+  addEventListener("scroll", () => {
+    if (!PG.on) return;
+    pagerSettled();
+    if (pagerBusy()) return;
+    PG.mem[PG.at] = scrollY;
+    pagerPlace(1 - PG.at);
+  }, {passive: true});
+  addEventListener("touchstart", (e) => {
+    if (!PG.on) return;
+    if (PG.run) {                            // a finger takes the pages from a tap's run
+      cancelAnimationFrame(PG.run.raf);
+      PG.run = null;
+      pager.style.scrollSnapType = "";
+    }
+    pagerSettled();
+    pagerWaitNow();
+    pagerPlace(1 - PG.at);
+    const t = e.touches[0];
+    PG.x0 = e.touches.length === 1 ? [t.clientX, t.clientY] : null;
+  }, {passive: true, capture: true});
+  // A one-finger move that goes sideways is the pager's: the map's "two
+  // fingers" screen is held down before the map sees the move.
+  addEventListener("touchmove", (e) => {
+    if (!PG.on || !PG.x0 || e.touches.length !== 1) return;
+    const t = e.touches[0], dx = Math.abs(t.clientX - PG.x0[0]), dy = Math.abs(t.clientY - PG.x0[1]);
+    if (dx > dy && dx > 2) document.documentElement.classList.add("paging");
+  }, {passive: true, capture: true});
+  addEventListener("touchend", (e) => {
+    if (!PG.on || e.touches.length) return;
+    PG.x0 = null;
+    if (!pagerBusy()) pagerCalm();
+  }, {passive: true, capture: true});
+  document.addEventListener("click", (e) => {
+    if (PG.on && e.target.closest && e.target.closest(`#${PAGE_CHAINS[PG.at]}-page`)) pagerWaitSoon();
+  });
+  document.addEventListener("change", (e) => {
+    if (PG.on && e.target.closest && e.target.closest(`#${PAGE_CHAINS[PG.at]}-page`)) pagerWaitSoon();
+  });
+  // Each page's height can change on its own (a fold, a chart, a font):
+  // the pager keeps the height of the one in view.
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => { if (PG.on) pagerFit(); });
+    PAGE_CHAINS.forEach((c, i) => ro.observe(pageAt(i)));
+  }
+  addEventListener("resize", () => {
+    if (!PG.on) return;
+    if (!pagerBusy() || PG.run) {
+      if (PG.run) { cancelAnimationFrame(PG.run.raf); PG.run = null; pager.style.scrollSnapType = ""; }
+      pagerJump(PG.at);
+    }
+    pagerFit();
+    pagerThumb();
+  });
 }
 
 // What each card currently reads, keyed by `data-card`.
@@ -10977,6 +11296,7 @@ function boot(data, observed, measured, series, windtide) {
   WT = windtide && windtide.hours ? windtide : null;
   $("tab-now").onclick = () => setMode("now");
   $("tab-forecast").onclick = () => setMode("forecast");
+  wirePager();
   // Each page's cards, delegated once: the cards are rebuilt on every render.
   for (const chain of PAGE_CHAINS) {
     const strip = pg(chain, "conditions");
@@ -11533,6 +11853,20 @@ Promise.all([
       this.adopt(svg);
     }
 
+    // The map as it last came to rest, for the waiting page's picture.
+    grab() {
+      const gl = this.map && this.map.getCanvas();
+      if (!gl || !gl.width) return;
+      const pic = this.pic || (this.pic = document.createElement("canvas"));
+      if (pic.width !== gl.width || pic.height !== gl.height) { pic.width = gl.width; pic.height = gl.height; }
+      const ctx = pic.getContext("2d");
+      ctx.clearRect(0, 0, pic.width, pic.height);
+      ctx.drawImage(gl, 0, 0);
+      document.querySelectorAll(".sm-face.sm-still").forEach((box) => {
+        if (box.dataset.face === this.key) paintStill(this, box);
+      });
+    }
+
     // The layer list open or shut; the button says which.
     lyrOpen(open) {
       this.lyrs.hidden = !open;
@@ -11674,7 +12008,20 @@ Promise.all([
       });
       // Unseen until its seabed is drawn: a new WebGL canvas paints black first.
       map.once("idle", () => this.el.classList.add("sm-ready"));
-      map.on("render", () => { this.drawMarks(); this.paintFill(); });
+      map.on("render", () => {
+        this.drawMarks();
+        this.paintFill();
+        // The picture the waiting page shows (`stills`): taken on a frame
+        // the map has just drawn, the only time WebGL's canvas can be read,
+        // once the map has come to rest.
+        if (this.wantPic) { this.wantPic = false; this.grab(); } else this.picStale = true;
+      });
+      map.on("idle", () => {
+        if (!this.picStale) return;
+        this.picStale = false;
+        this.wantPic = true;
+        map.triggerRepaint();
+      });
       map.on("moveend", () => {
         if (this.framed) VIEWS[this.id] = {center: map.getCenter(), zoom: map.getZoom()};
         this.pull();
@@ -11870,10 +12217,10 @@ Promise.all([
     // Arrows in screen pixels from the break, as the drawing draws them: in
     // from the rim to 0.62 of it, the lead heavier. Redrawn every frame, so
     // they keep their size and place through any zoom or pan.
-    geometryOnScreen() {
-      const d = readSvg(this.svg);
+    geometryOnScreen(svg = this.svg) {
+      const d = readSvg(svg);
       if (!d || !this.map) return null;
-      const s = this.el.clientWidth / this.svg.viewBox.baseVal.width, r = d.rimPx * s;
+      const s = this.el.clientWidth / svg.viewBox.baseVal.width, r = d.rimPx * s;
       const o = this.map.project(ll(this.b.position));
       const turn = this.b.normal - this.map.getBearing();
       const at = (a, rr) => [o.x + rr * Math.sin(rad(a + turn)), o.y - rr * Math.cos(rad(a + turn))];
@@ -11890,8 +12237,10 @@ Promise.all([
       }
       return null;
     }
-    drawMarks() {
-      const c = this.marks, g = this.geometryOnScreen();
+    // Drawn on the map's own canvas, or (`c`, `svg`) on the picture of it the
+    // waiting page shows, from that page's own drawing (`stills`).
+    drawMarks(c = this.marks, svg = this.svg) {
+      const own = c === this.marks, g = this.geometryOnScreen(svg);
       const dpr = window.devicePixelRatio || 1, W = this.el.clientWidth, H = this.el.clientHeight;
       if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
         c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
@@ -11899,7 +12248,7 @@ Promise.all([
       const ctx = c.getContext("2d");
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, c.width, c.height);
-      if (!g || this.box.classList.contains("sf-filling")) return;
+      if (!g || (own && this.box.classList.contains("sf-filling"))) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.lineCap = "round";
       const th = theme(), ink = rgba(th.ink, th.inkOpacity), halo = (a) => rgba(th.halo, a * th.haloOpacity / 0.35);
@@ -11957,6 +12306,9 @@ Promise.all([
           geometry: {type: "Polygon", coordinates: [fan(p, b.normal + sec.a0, b.normal + sec.a1, far)]}}))});
       }
       this.map.triggerRepaint();
+      // The arrows now, not on the next frame: a map carried to the page a
+      // swipe has landed on never shows a frame of the other page's arrows.
+      this.drawMarks();
       this.say(d.caption);
       this.fillSync();
     }
@@ -12642,13 +12994,84 @@ Promise.all([
   function attach() {
     seaSoon();
     const page = document.getElementById(`${viewChain()}-page`) || document;
+    if (page !== document) unstill(page);
     page.querySelectorAll("svg.aperture[data-break]").forEach((svg) => {
       if (svg.parentElement && svg.parentElement.classList.contains("sm-plate")) return;
       const key = `${svg.closest(".break-cols") ? "wide" : "tab"}:${svg.getAttribute("data-break")}`;
       const f = faces.get(key);
       if (f) f.adopt(svg); else faces.set(key, new Face(svg));
+      faces.get(key).key = key;
     });
   }
+
+  // THE WAITING PAGE'S MAPS (handoff item 41, step 2). One map a break is
+  // carried to the page in view; the page waiting beside it in the pager
+  // shows a picture of it in its place: the live face copied (so its box is
+  // the same size, and the landing swap moves nothing), the map as it last
+  // came to rest (`grab`), that page's own arrows drawn over it from its own
+  // drawing, and its own caption. On landing the live map takes the picture's
+  // place in the same task (`attach`, `unstill`).
+  const faceKey = (svg) => `${svg.closest(".break-cols") ? "wide" : "tab"}:${svg.getAttribute("data-break")}`;
+  function unstill(page) {
+    page.querySelectorAll(".sm-face.sm-still").forEach((box) => {
+      const svg = box.querySelector(".sm-plate > svg.aperture");
+      if (svg) {
+        if (box.dataset.style) svg.setAttribute("style", box.dataset.style); else svg.removeAttribute("style");
+        box.replaceWith(svg);
+      } else box.remove();
+    });
+  }
+  function paintStill(f, box) {
+    const svg = box.querySelector(".sm-plate > svg.aperture");
+    const gl = box.querySelector("canvas.maplibregl-canvas");
+    // Copied before the map had drawn, the copy would keep it unready (its
+    // canvas hidden) and at its first size: both follow the live map.
+    const el = box.querySelector(".sm-map");
+    if (el) el.classList.toggle("sm-ready", f.el.classList.contains("sm-ready"));
+    const live = f.map && f.map.getCanvas();
+    if (gl && live) gl.style.cssText = live.style.cssText;
+    if (gl) {
+      const ctx = gl.getContext("2d");
+      if (f.pic && f.pic.width) {
+        if (gl.width !== f.pic.width || gl.height !== f.pic.height) { gl.width = f.pic.width; gl.height = f.pic.height; }
+        ctx.drawImage(f.pic, 0, 0);
+      }
+    }
+    const marks = box.querySelector("canvas.sm-marks");
+    if (marks && svg && f.map) f.drawMarks(marks, svg);
+  }
+  function stills() {
+    const on = typeof PG !== "undefined" && PG.on;
+    document.querySelectorAll(".page[data-chain]").forEach((page) => {
+      const waiting = on && page.inert;
+      if (!waiting) { unstill(page); return; }
+      unstill(page);
+      page.querySelectorAll("svg.aperture[data-break]").forEach((svg) => {
+        const key = faceKey(svg), f = faces.get(key);
+        if (!f || !f.box.isConnected || page.contains(f.box) || !f.box.classList.contains("on-map")) return;
+        const box = f.box.cloneNode(true);
+        box.classList.add("sm-still");
+        box.classList.remove("sf-filling");
+        box.dataset.face = key;
+        box.dataset.style = svg.getAttribute("style") || "";
+        box.setAttribute("aria-hidden", "true");
+        box.querySelectorAll(".sf-bar, .sf-canvas, .sm-lyrs, .maplibregl-cooperative-gesture-screen")
+          .forEach((el) => el.remove());
+        svg.setAttribute("style", f.svg.getAttribute("style") || "");
+        svg.before(box);
+        box.querySelector(".sm-plate > svg.aperture").replaceWith(svg);
+        const cap = box.querySelector(".sm-cap");
+        if (cap) {
+          const was = f.cap;
+          f.cap = cap;
+          f.say(readSvg(svg).caption);
+          f.cap = was;
+        }
+        paintStill(f, box);
+      });
+    });
+  }
+  window.swellMapStills = stills;
   // A tab or chain switch reveals a drawing hidden when it was made.
   // A map a tab switch has just shown is set to the last break's bearing in
   // the click itself, so it is never painted at its own before it turns.
@@ -12666,7 +13089,7 @@ Promise.all([
   new MutationObserver((records) => {
     if (records.some((r) => !(r.target.closest && r.target.closest(".sm-map")))) attach();
   }).observe(document.body, {childList: true, subtree: true});
-  addEventListener("resize", () => faces.forEach((f) => f.space()));
+  addEventListener("resize", () => { faces.forEach((f) => f.space()); stills(); });
   window.swellMapAttach = attach;           // called as the cards are rewritten
   attach();
 })();
