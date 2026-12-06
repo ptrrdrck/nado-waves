@@ -828,6 +828,21 @@ the tab's height". Open: the owner to see it on an iPhone.
     app): artifact "Edge swipe diagnostic"
     (https://claude.ai/artifact/AC4G36GhVAr2QM4Z1N8FtL), its log copied
     back. Not yet run on the device.
+    **Reassessed 2026-12-06 (owner: the construction need not copy the
+    vertical slides):** proposed instead the browser's View Transitions
+    API -- its picture of the leaving page replaces a DOM copy, so the
+    map, canvases and scrolled strips need no fix-ups -- one held
+    transition placed by the finger or by a 240 ms animation, reversed
+    from where it is, and dropped with `skipTransition()` after the page
+    it lands on is drawn. Checked in Chromium on the real bundle: driven,
+    abandoned, reversed, no leftover (the settle needs `fill: "both"`, or
+    a reversed run shows the incoming page for a frame). `setMode` costs
+    19 ms to Forecast and 34 ms to LIVE at 1x CPU (139 / 218 at 4x).
+    Native scroll-snap was weighed and not proposed (both pages in the DOM
+    before a swipe, one shared vertical scroll, iOS's own smooth-scroll
+    timing). The diagnostic now carries a slide test (WebKit support for
+    all of it) and a fourth hold, a `touch-action: pan-y` strip over the
+    gutter. Awaiting the owner's log and answers.
 
 ### Carryover prompts
 
