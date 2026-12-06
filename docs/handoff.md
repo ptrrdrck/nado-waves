@@ -800,7 +800,7 @@ tray opens and up under the tabs as it shuts, as the Briefing's alert
 triangle does; app_surface.md "The tray's headline number hands over with
 the tab's height". Open: the owner to see it on an iPhone.
 
-### Group 21: LIVE and Forecast as a horizontal page slide, and a gutter swipe -- open, design (nothing built)
+### Group 21: LIVE and Forecast as two pages side by side, swiped natively -- designed (owner's calls 2026-12-06), build next (nothing built)
 
 41. **The tab switch slides the whole page sideways, and a swipe in the
     gutters does it too** (owner's idea, 2026-12-05): on the phone and
@@ -882,7 +882,58 @@ the tab's height". Open: the owner to see it on an iPhone.
     document scrolls") and `lab/plain.html` (the control), commit f65827e,
     owner's yes 2026-12-06. publish-pages.sh copies the bundle over and
     removes only RETIRED names, so they survive publishes. **Delete
-    `lab/` from that repo once the owner has tested.**
+    `lab/` from that repo once the owner has tested.** (plain.html
+    removed 2026-12-06; pager.html stays as the build's reference for the
+    document-scrolling mechanics until the real page's mock replaces it.
+    A forecast publish, 555639b, ran over `lab/` and left it.)
+    **Decided (owner's calls, 2026-12-06), the build:**
+    - **The pager.** Both chains drawn at once, two pages side by side in
+      the browser's own sideways scroll-snap pager (`scroll-snap-stop:
+      always`); iOS's paging, flick and bounce, nothing tuned by us.
+    - **The whole document scrolls** (Safari's toolbar shrinks, the clock
+      tap goes to the top): the pager as tall as the tab in view, the
+      waiting tab held at ITS OWN place by a transform and swapped for the
+      document's scroll in one task on landing (`lab/pager.html` on the
+      site: `docFit`, `docSwap`, landing on the next touch or scroll too,
+      so nothing waits on `scrollend`). Each tab keeps its own place.
+    - **A tab tap moves the pages on the page's 240 ms ease**
+      (cubic-bezier(.05,.7,.1,1), scrollLeft stepped a frame at a time
+      with the snap off); a tap mid-run turns it back from where it is.
+    - **The tab bar stays on top**: one bar, fixed, its highlight
+      following the pages as they move (the feel test's "Stays on top").
+      A layout change on every layout it covers: the page's top moves
+      under it, safe-area inset included for a Home Screen app.
+    - **A swipe starts anywhere**, over text and controls; the browser
+      arbitrates. What keeps its own sideways drag: the charts (`pan-y`),
+      the week strip (`contain`), the play bars (`none`). **A one-finger
+      drag on the map swipes the page** (it passes through today, under
+      cooperative gestures; check its "two fingers" screen does not flash
+      on a swipe).
+    - **Layouts: phone, tablet, stack.** The console is untouched (its
+      tabs in the rail).
+    - **Reduced motion:** the page still follows the finger; a tab tap
+      lands at once.
+    - **Desktop: yes**: a trackpad's sideways scroll on the stack layout
+      switches tabs (native); untested here (headless wheel did not page).
+    - Lessons from the feel tests: each tab must be closed sideways
+      (`overflow-x: clip`) or its own overflow takes the swipe; the pager
+      `overflow-y: hidden`; `align-items: flex-start` so each tab is its
+      own height.
+    **The build's open questions, to measure and put to the owner, not
+    decide:** the maps (one MapLibre map per break PER TAB, up to six
+    WebGL contexts, or one carried to the tab in view with the waiting
+    tab showing its drawing, which changes on landing: measure memory and
+    contexts first); what the waiting tab does on a refresh (drawn too,
+    the one in view first; never under a finger mid-swipe); the Forecast
+    hour picker under the bar (it scrolls with its tab); the log-first
+    gate (no pager while it shows).
+    **The mock is the branch's own page, on the site's `lab/`** (not an
+    artifact: an artifact cannot show Safari's toolbar or a Home Screen
+    app): `lab/index.html` = `publish.wrap(repoint(app/forecast.html))`
+    with `<base href="../">`, so the data, vendor/ and docs.html resolve to
+    the live bundle beside it. The owner said yes to `lab/` test pages
+    on 2026-12-06; confirm the mock goes there too before pushing it.
+    Nothing merges, and no PR, until the owner has iterated on it.
 
 ### Carryover prompts
 
@@ -941,76 +992,47 @@ wait for Tests, don't merge." to each.
   the LIVE card's history). Never infer or fill a sample; a value CO-OPS
   blanks is a gap. Change nothing until I pick. PR, wait for Tests, don't
   merge."
-- Group 21, item 41 (Opus 5.5, high effort: open design across page-wide
-  rendering and touch handling, with WebKit-only behaviour to check on the
-  device; its own rules replace the line above -- ask before a PR):
-  "Repo ptrrdrck/nado-waves. Task: design, then build after my yes, a
-  horizontal slide between the LIVE and Forecast tabs on the phone and
-  stack layouts -- 'the whole page' slides left and right, a horizontal
-  version of the vertical slides the page already uses -- and a swipe that
-  does the same: grabbing the page by its outermost left or right
-  background gutter and dragging it sideways switches tabs, so tapping a
-  tab at the top is not the only way. The design work includes a usable
-  artifact mock I can test on my iPhone before anything is built for real.
-  Read CLAUDE.md, then docs/design/app_surface.md and docs/design/layout.md
-  (and BRIEFING if you can see it), and docs/handoff.md item 41. Follow
-  'Confirm before building': restate each item below with how you'll
-  approach it, raise the open questions, and wait for my yes before
-  writing code in the repo.
-  Where things are (app/forecast.html): the tab switch -- the LIVE/Forecast
-  tab buttons (#tab-forecast; its onclick calls setMode) -> setMode(mode)
-  -> show(), which re-renders #panel for the new MODE, so there is only
-  ever one page in the DOM; a slide needs the old page and the new one
-  side by side (a copy of the old one leaving while the new one arrives,
-  or a pre-render of the new one), and a swipe needs the incoming page
-  drawn and following the finger BEFORE the switch is committed, and to
-  go back if the swipe is abandoned. Layouts: readLayout() sets
-  :root[data-layout] from LAYOUTS -- phone (<700 px), tablet (700-949),
-  stack (950-1279), console (>=1280); WIDE() is stack or console. I said
-  'phone and stack': confirm whether that means those two exactly, or
-  phone and tablet (the layouts that keep the tabs), before scoping. The
-  motion vocabulary to match: FOLD_SLIDE / BRIEF_SLIDE = 240 ms,
-  cubic-bezier(.05,.7,.1,1), never under prefers-reduced-motion, a tap
-  mid-run reverses it (slideFolds, slideFold, swapBriefTri,
-  slideTrayHead); slideTrayHead and swapBriefTri show the 'copy travels
-  over the page while the real thing waits unseen' pattern.
-  Questions to settle with me first: (1) What slides: everything under
-  the LIVE/Forecast tab bar, or the bar too? Which way (Forecast enters
-  from the right)? (2) Vertical scroll: does each tab keep its own
-  position, or both start at the top? What does the outgoing page show if
-  I'd scrolled down? (3) Mid-slide (and mid-swipe, held still) both
-  chains are on screen at once. LIVE is measurements only, Forecast a
-  model only (tests/test_app_surface.py enforces the vocabulary). Confirm
-  nothing mixes, e.g. no shared element moving between them. (4) The
-  gutters: measure how wide the background gutters actually are on each
-  layout (on a phone they may be only a few pixels; a grab zone that small
-  may need to be wider than what's painted -- propose, don't decide). Only
-  a grab that starts in a gutter swipes; a drag on a card, the map, a
-  chart, the swell tabs or any other control keeps doing what it does
-  now. (5) iPhone Safari's own edge swipe (back/forward) owns the screen's
-  left and right edges. Find out first, with a cheap diagnostic page on my
-  iPhone, whether the page can receive a swipe that starts in the gutter
-  at all -- in Safari and as a Home Screen app -- before designing around
-  it. (6) The gesture: telling a sideways drag from a vertical scroll,
-  following the finger, the distance or flick speed that commits the
-  switch, a swipe past the last tab, and the settle when let go (the
-  240 ms ease, or from the finger's speed). Propose numbers and say how
-  you'd test them. (7) What happens to an in-flight fold or tray slide, a
-  payload refresh, the MapLibre map and the charts when a slide or swipe
-  starts or reverses.
-  The mock: once the design is agreed, build a usable artifact of the real
-  page with live data, with the slide and the gutter swipe working, so I
-  can try it on my iPhone -- the recipe is in docs/handoff.md ('Mocking
-  with live data': the public nado-waves-forecast bundle, MapLibre from
-  jsDelivr, its CSS inlined, kept() bypassed, Date pinned). Mock only,
-  never committed. Iterate on it with me before porting to the repo.
-  Rules: ask before the scope changes (another layout, a page-wide
-  helper); measure rendering with Playwright (positions per frame, no
-  leftover copies after reversals or abandoned swipes), one screenshot at
-  the end; if something can only show on my iPhone (WebKit), build a
-  cheap diagnostic page first. Wait for the Tests workflow before
-  merging. Develop on a claude/ branch; ask me before opening a PR.
-  Update docs/handoff.md before stopping."
+- Group 21, item 41, in order. First, step 1 (Opus 5.5, high effort:
+  careful, a page-wide refactor whose design is settled and whose proof
+  is mechanical): "Repo ptrrdrck/nado-waves; work on branch
+  claude/horizontal-tab-slide-vd5a75 (fetch it). Attach
+  ptrrdrck/nado-waves-notes. Read CLAUDE.md, app_surface.md ('Build
+  order 6', 'Every fold slides', 'Refresh and redraw') and
+  docs/handoff.md item 41 in full. Task: step 1 of 2, NO visible change:
+  make drawPage draw both chains at once, each into its own page (ids
+  per page or queries scoped to the page; handlers reading their chain
+  from the page the event came from, never MODE; each chain's state
+  kept apart), the tab in view shown exactly as today. Measured start:
+  26 ids read 71 times, 57 document-wide queries, 29 ids in rendered
+  HTML, 29 reads of MODE, nine window-scroll calls and holdPlace, one
+  MapLibre map per break carried to its new drawing. Before code: list
+  every one-page assumption with its fix, and measure the maps (one per
+  break per tab vs one carried: memory, WebGL contexts) and put that
+  choice to me. Prove no change: a layout dump of every element at
+  320-1366 px, both tabs, folds open and shut, equal to master's, and
+  pixels equal at 320-414. tests/test_app_surface.py pins source
+  strings (`$("conditions")...`, `$("panel").hidden`): move each pin to
+  the new form keeping its intent, never delete one to get green. Push
+  to the branch; no PR."
+- Then step 2 (Opus 5.5, high effort: careful, with WebKit-only
+  behaviour judged on the owner's iPhone): "Repo ptrrdrck/nado-waves,
+  branch claude/horizontal-tab-slide-vd5a75 (step 1 done). Attach
+  ptrrdrck/nado-waves-notes and ptrrdrck/nado-waves-forecast (push to
+  its lab/ only). Read docs/handoff.md item 41 in full, app_surface.md
+  as step 1 did, and the forecast repo's lab/pager.html (the reference:
+  docFit, docSwap, the eased tab tap). Task: step 2, the pager, by item
+  41's decisions: the native pager on phone, tablet and stack; the
+  document scrolls, each tab at its own place; the tab bar fixed on top
+  with its highlight following the pages; a tap on the 240 ms ease,
+  turned back mid-run; a swipe from anywhere, the map's one finger
+  included; reduced motion lands a tap at once; the trackpad on the
+  stack. Measure in Playwright: positions per frame across taps,
+  reversals and swipes, 0 px at the landing swap, no leftovers; one
+  screenshot at the end. Then the mock on the site's lab/ (wrap(repoint)
+  with <base href='../'>; confirm with me before pushing it) and iterate
+  with me on my iPhone. Then app_surface.md's section (decisions and
+  measurements), docs.html if it describes the tabs, tests, the Tests
+  workflow; ask me before a PR; delete lab/ when done."
 - Group 2: "Repo ptrrdrck/nado-waves; attach ptrrdrck/nado-waves-notes.
   Group 2 of docs/handoff.md (items 4 and 3), geometry and ray diagnosis.
   Read the design docs and BRIEFING sections it names first. Report the
