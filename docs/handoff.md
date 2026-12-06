@@ -875,6 +875,14 @@ the tab's height". Open: the owner to see it on an iPhone.
     app and wants it to look and behave the same; native-app options were
     put to the owner (web kept; Home Screen polish, a native shell, a
     native companion for widgets, a rewrite).
+    The artifact test cannot show the toolbar (claude.ai frames it, and
+    its own page does not scroll: the owner saw a full, opaque bar). So
+    two unlinked, `noindex` lab pages went up on the public site,
+    `nado-waves-forecast` master, `lab/pager.html` (opens on "The whole
+    document scrolls") and `lab/plain.html` (the control), commit f65827e,
+    owner's yes 2026-12-06. publish-pages.sh copies the bundle over and
+    removes only RETIRED names, so they survive publishes. **Delete
+    `lab/` from that repo once the owner has tested.**
 
 ### Carryover prompts
 
