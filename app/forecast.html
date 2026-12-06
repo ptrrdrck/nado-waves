@@ -1798,6 +1798,11 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
    swipe can start in the gutters and the whole page moves; each child keeps
    the column it had (`--col`, the width `.wrap` had). Each page is closed
    sideways (`overflow-x: clip`), or its own overflow would take the swipe.
+   The pager clips up and down too, so each page has 20 px of room above
+   and below, taken back by the pager's margins: a card's shadow (18 px
+   under the Charts card) is never cut at the page's edge. The foot of the
+   page goes with the page in view, and the waiting page shows a copy of it
+   (`pagerFoot`), so it slides with its page.
    The console is untouched: the pager and its pages are boxes its grid
    sees through, the tab out of view hidden. */
 .pager{display:contents}
@@ -1807,23 +1812,22 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 :root:not([data-layout="console"]) .wrap{max-width:none;padding-top:calc(18px + env(safe-area-inset-top,0px))}
 :root:not([data-layout="console"]) .wrap > :not(.pager),
 :root:not([data-layout="console"]) .page > *{width:100%;max-width:var(--col);margin-inline:auto}
-:root:is([data-layout="tablet"],[data-layout="stack"]) .wrap > :is(.links,.quote){max-width:560px;
+:root:is([data-layout="tablet"],[data-layout="stack"]) :is(.wrap,.page) > :is(.links,.quote){max-width:560px;
   margin-left:max(0px,(100% - var(--col)) / 2);margin-right:auto}
-:root:not([data-layout="console"]) .pager{display:flex;align-items:flex-start;margin-inline:-16px;
+:root:not([data-layout="console"]) .pager{display:flex;align-items:flex-start;margin:-20px -16px;
   overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
   scrollbar-width:none}
 :root:not([data-layout="console"]) .pager::-webkit-scrollbar{display:none}
 :root:not([data-layout="console"]) .page{display:flex;flex-direction:column;gap:18px;flex:0 0 100%;
-  min-width:0;padding-inline:16px;overflow-x:clip;scroll-snap-align:start;scroll-snap-stop:always}
+  min-width:0;padding:20px 16px;overflow-x:clip;scroll-snap-align:start;scroll-snap-stop:always}
 /* The tab bar stays on top (owner's call): sticky at the place it has at the
-   top of the page, so the first screen is as it was, with the paper carried
-   out to the screen's sides, up to its top and 8 px under the bar, so
-   nothing shows round it as the pages scroll and slide under it. Its
-   highlight is one thumb that follows the pages as they move (`pagerThumb`);
-   a label takes the pick's ink once the thumb is more than half under it. */
+   top of the page, so the first screen is as it was; nothing round it, so
+   the pages show about it as they scroll and slide (owner's call, 2026-12-06,
+   over a band of paper to the screen's sides). Its highlight is one thumb
+   that follows the pages as they move (`pagerThumb`); a label takes the
+   pick's ink once the thumb is more than half under it. */
 :root:not([data-layout="console"]) nav.tabs{position:sticky;top:calc(18px + env(safe-area-inset-top,0px));
-  z-index:20;box-shadow:0 0 0 100vmax var(--paper);
-  clip-path:inset(calc(-18px - env(safe-area-inset-top,0px)) -100vmax -8px)}
+  z-index:20}
 nav.tabs{position:relative}
 .tab-thumb{display:none}
 :root:not([data-layout="console"]) .tab-thumb{display:block;position:absolute;top:3px;bottom:3px;left:3px;
@@ -10651,7 +10655,7 @@ function setMode(mode) {
   if (PG.on) { pagerGo(PAGE_CHAINS.indexOf(mode === "forecast" ? "fc" : "now")); return; }
   enterMode(mode);
 }
-function enterMode(mode) {
+function enterMode(mode, draw = true) {
   // Each chain's rose comes into view paused on its own rest, no row lit:
   // the one leaving is put back on its rest as it goes, as it always was.
   if (mode !== VIEW) {
@@ -10667,9 +10671,10 @@ function enterMode(mode) {
     ROSE_PHASE = ROSE_PLAY_MS;
     ROSE_PLAYING = false;
   }
-  if (mode === "forecast") advancePastDefault();
+  const moved = mode === "forecast" && advancePastDefault();
   remember(KEEP.mode, mode);
-  show();
+  if (draw) show();
+  return moved;
 }
 
 // THE PAGER (handoff item 41, step 2; owner's calls, 2026-12-06). On the
@@ -10742,6 +10747,7 @@ function pagerSync() {
       $("pager").style.scrollSnapType = "";
       PAGE_CHAINS.forEach((c, i) => { pageAt(i).style.transform = ""; pageAt(i).inert = false; });
       document.documentElement.classList.remove("paging");
+      pagerFoot();
     }
     pagerThumb();
     return;
@@ -10758,6 +10764,7 @@ function pagerSync() {
     if (pagerOff() > 0.5) pagerJump(PG.at);
   }
   PAGE_CHAINS.forEach((c, i) => { pageAt(i).inert = i !== PG.at; });
+  pagerFoot();
   pagerFit();
   pagerThumb();
   if (window.swellMapStills) window.swellMapStills();
@@ -10790,8 +10797,58 @@ function pagerSettled() {
   PG.queue = null;
   if (p !== PG.at) {
     pagerSwap(p);
-    enterMode(PAGE_CHAINS[p] === "fc" ? "forecast" : "now");   // draws both
+    pagerLand(p, queued);
   } else if (queued) show(queued === "both" ? null : queued);
+}
+// Entered on landing, with nothing redrawn: the page arriving was drawn while
+// it waited, as it would be drawn now (measured, 2026-12-06: the same markup
+// on every layout, both tabs), so only what changes changes. Its roses come
+// to rest where they are, the maps and the foot are carried over to it, and
+// the page left keeps a picture of each map. A draw asked for during the
+// swipe, or Forecast's opening hour passing, is drawn then.
+function pagerLand(p, queued) {
+  const mode = PAGE_CHAINS[p] === "fc" ? "forecast" : "now";
+  const moved = enterMode(mode, false);
+  $("tab-now").setAttribute("aria-selected", String(mode !== "forecast"));
+  $("tab-forecast").setAttribute("aria-selected", String(mode === "forecast"));
+  roseShown();
+  if (window.swellMapCarry) window.swellMapCarry(pageAt(p));
+  pagerFoot();
+  if (mode === "now" && BRIEF_OPEN && !WIDE() && !$("briefing").hidden) briefSeen();
+  pagerFit();
+  pagerThumb();
+  const need = queued === "both" || (queued && moved && queued !== "fc") ? "both" : queued || (moved ? "fc" : null);
+  if (need) show(need === "both" ? null : need);
+}
+// The foot of the page (Docs to the quote) goes with the page in view; the
+// waiting page shows a copy of it, without ids, so the foot slides with its
+// page and the landing swaps them where they stand. On the console it is
+// back in its place in the rail.
+function pagerFoot() {
+  const foot = PG.foot;
+  if (!foot) return;
+  if (!PG.on) {
+    if (foot[0].parentElement !== $("pager").parentElement) $("pager").after(...foot);
+    document.querySelectorAll(".foot-copy").forEach((el) => el.remove());
+    return;
+  }
+  const page = pageAt(PG.at);
+  page.querySelectorAll(".foot-copy").forEach((el) => el.remove());
+  if (foot[0].parentElement !== page) page.append(...foot);
+  pagerFootCopy();
+}
+function pagerFootCopy() {
+  if (!PG.on || !PG.foot) return;
+  const other = pageAt(1 - PG.at);
+  other.querySelectorAll(".foot-copy").forEach((el) => el.remove());
+  for (const el of PG.foot) {
+    const copy = el.cloneNode(true);
+    copy.classList.add("foot-copy");
+    copy.removeAttribute("id");
+    copy.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
+    copy.setAttribute("aria-hidden", "true");
+    other.append(copy);
+  }
 }
 // MapLibre's "two fingers" screen is kept down while the pages move (CSS
 // `:root.paging`); on landing it is let go already shut, so it never fades in.
@@ -10846,6 +10903,16 @@ function pagerWaitNow() {
 }
 function wirePager() {
   const pager = $("pager");
+  PG.foot = [document.querySelector("nav.links"), $("quote")];
+  // The copy follows the foot: the units, the theme, a quote arriving.
+  let footDue = false;
+  new MutationObserver(() => {
+    if (footDue) return;
+    footDue = true;
+    queueMicrotask(() => { footDue = false; pagerFootCopy(); });
+  }).observe(document.querySelector("nav.links"), {subtree: true, childList: true, attributes: true, characterData: true});
+  new MutationObserver(() => pagerFootCopy())
+    .observe($("quote"), {subtree: true, childList: true, attributes: true, characterData: true});
   pager.addEventListener("scroll", () => {
     // The pager is a scroll container both ways (`overflow-y: hidden` is
     // still scrolled by script: scrollIntoView, focus, find in page): a
@@ -11893,6 +11960,10 @@ Promise.all([
         svg.before(this.box);
         this.svg.replaceWith(svg);
       }
+      this.take(svg);
+    }
+    // The face's drawing is this svg, already in its plate.
+    take(svg) {
       this.svg = svg;
       this.id = svg.getAttribute("data-break");
       this.observer.disconnect();
@@ -13072,6 +13143,32 @@ Promise.all([
     });
   }
   window.swellMapStills = stills;
+  // Landed on `page` (`pagerLand`): each live map takes its picture's place
+  // there, its new drawing put in its plate, and leaves a picture of itself
+  // with the old drawing in the page left. Nothing is redrawn.
+  function carry(page) {
+    faces.forEach((f, key) => {
+      if (!f.box.isConnected || page.contains(f.box)) return;
+      const still = [...page.querySelectorAll(".sm-face.sm-still")].find((b) => b.dataset.face === key);
+      const arriving = still && still.querySelector(".sm-plate > svg.aperture");
+      if (!arriving) return;
+      const old = f.svg, left = f.box.cloneNode(true);
+      left.classList.add("sm-still");
+      left.classList.remove("sf-filling");
+      left.dataset.face = key;
+      left.dataset.style = "";
+      left.setAttribute("aria-hidden", "true");
+      left.querySelectorAll(".sf-bar, .sf-canvas, .sm-lyrs, .maplibregl-cooperative-gesture-screen")
+        .forEach((el) => el.remove());
+      left.querySelector(".sm-plate > svg.aperture").replaceWith(old);
+      f.box.replaceWith(left);
+      still.replaceWith(f.box);
+      f.plate.prepend(arriving);
+      f.take(arriving);
+      paintStill(f, left);
+    });
+  }
+  window.swellMapCarry = carry;
   // A tab or chain switch reveals a drawing hidden when it was made.
   // A map a tab switch has just shown is set to the last break's bearing in
   // the click itself, so it is never painted at its own before it turns.
