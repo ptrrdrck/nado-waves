@@ -860,6 +860,21 @@ the tab's height". Open: the owner to see it on an iPhone.
     scroll, the chart reads, the strip scrolls alone. Lesson: each page
     must be `overflow-x: hidden`, or its own sideways overflow takes the
     swipe. The diagnostic's slide test can now start anywhere too.
+    **The owner's verdict (2026-12-06): the pager feels clearly better,
+    but Safari's toolbar must keep shrinking as the page scrolls.** Safari
+    shrinks it on the DOCUMENT's scroll, not an element's (not yet seen on
+    the device: no artifact can show it, they run in a frame). So the
+    pager to build keeps the document as the vertical scroller: the
+    pager is a page-wide week strip, as tall as the tab in view
+    (`overflow-y: hidden`, each tab `overflow-x: clip`); the tab waiting
+    beside it is held at its own place by `translateY(scrollY - its
+    place)`, and on landing that transform becomes the document's scroll
+    in one task. In the feel test ("The whole document scrolls"),
+    Chromium: each tab lands at its own place (749 / 231 px), the arriving
+    title moves 0 px across the swap. The owner may move to a Home Screen
+    app and wants it to look and behave the same; native-app options were
+    put to the owner (web kept; Home Screen polish, a native shell, a
+    native companion for widgets, a rewrite).
 
 ### Carryover prompts
 
