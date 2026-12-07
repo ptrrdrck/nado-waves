@@ -468,7 +468,7 @@ class TestTheStationBlock:
         # 21 px of card above and below it, box to box (owner's request).
         assert (".buoy-info{background:var(--paper);border:1px solid var(--line);border-radius:8px;"
                 "padding:12px;display:flex;flex-direction:column;") in PAGE
-        assert "#swell-pane-buoy .buoy-info{margin-bottom:9px}" in PAGE
+        assert ":is(#now-swell-pane-buoy,#fc-swell-pane-buoy) .buoy-info{margin-bottom:9px}" in PAGE
 
     def test_measured_from_center_and_never_typed(self):
         from forecast import siting
@@ -482,7 +482,7 @@ class TestTheStationBlock:
     def test_under_the_rose_on_both_chains(self):
         """On Forecast since 2026-11-23 (owner's request): the picked hour's
         model readings, never the buoy's (`fcAbout`)."""
-        assert ('const note = rose ? buoyAbout(id, MODE === "forecast" ? fcAbout(buoy) : null) : "";'
+        assert ('const note = rose ? buoyAbout(id, CHAIN === "fc" ? fcAbout(buoy) : null) : "";'
                 in _fn("buoyPanel"))
 
 
@@ -681,7 +681,8 @@ class TestThePills:
         assert ".pill-tail.wrapped{margin-left:0;padding:0 8px;border-radius:4px;-webkit-mask:none;mask:none}" in css
         fit = _fn("fitPill")
         assert fit.index('classList.remove("wrapped")') < fit.index("offsetTop") < fit.index('classList.toggle("wrapped"')
-        assert "fitPills($(\"conditions\"))" in PAGE
+        assert "fitPills(strip)" in PAGE
+        assert 'for (const strip of PAGE_CHAINS.map((chain) => pg(chain, "conditions"))) {' in PAGE
 
 
 class TestTheProvenancePills:
@@ -753,7 +754,7 @@ class TestTheBuoyHeadlineFolds:
         read = _fn("buoyReading")
         assert "const body = trains + rose + note;" in read
         assert 'data-buoy-head="${id}">${value}${buoyToggle(id, open)}</div>' in read
-        assert '<div class="buoy-fold" id="buoy-fold-${id}"${open ? "" : " hidden"}>${body}</div>' in read
+        assert '<div class="buoy-fold" id="${pid(`buoy-fold-${id}`)}"${open ? "" : " hidden"}>${body}</div>' in read
         # Nothing to fold, no caret.
         assert "if (!id || !body) return valLine(value) + body;" in read
         # The rose is in the fold on both buoys, and the provenance is not.
@@ -781,7 +782,7 @@ class TestTheBuoyHeadlineFolds:
     def test_the_caret_is_a_breaks(self):
         toggle = _fn("buoyToggle")
         assert 'class="calc-toggle" data-buoy-toggle="${id}"' in toggle
-        assert 'aria-controls="buoy-fold-${id}" aria-expanded="${open}"' in toggle
+        assert 'aria-controls="${pid(`buoy-fold-${id}`)}" aria-expanded="${open}"' in toggle
         assert '<path d="M3.5 10 8 5.5 12.5 10"/>' in toggle
         # Its row never folds a break's calculation.
         assert 'class="val-row"' not in _fn("buoyReading")

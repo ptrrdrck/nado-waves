@@ -66,7 +66,7 @@ class TestItIsReachable:
         links = PAGE[PAGE.index('<nav class="links"'):]
         links = links[:links.index("</nav>")]
         assert '<a href="docs.html">Docs</a>' in links
-        assert PAGE.index('id="conditions"') < PAGE.index('<nav class="links"')
+        assert PAGE.index('id="now-conditions"') < PAGE.index('id="fc-conditions"') < PAGE.index('<nav class="links"')
 
     def test_it_links_back(self):
         assert 'href="./"' in DOCS

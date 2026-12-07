@@ -22,6 +22,87 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    the cycle line; it is the live page's one link (it replaced info.html and
    geometry.html, 2026-10-02).
 
+   **Both chains are drawn at once, each into its own page** (handoff item
+   41, step 1, 2026-12-06; no visible change): `#now-page` and `#fc-page`
+   (`data-chain`), each `display: contents` so the layouts place their
+   children as before, the one out of view `hidden`. An element both pages
+   carry has a page's id, `now-x` / `fc-x` (`pid()` writes one for the chain
+   being drawn, `pg(chain, x)` reads one); its CSS is `:is(#now-x,#fc-x)`,
+   which keeps an id's specificity. Elements only one chain has keep their
+   plain ids (`#briefing`, `#seek`, `#fc-alerts`). **`VIEW` is the tab in
+   view; `CHAIN` the chain being drawn or handled** (`inChain(chain, fn)`;
+   outside one, the chain in view). Each chain keeps its own chart hour and
+   rose (`useChain` swaps `CHART_AT`, `ROSE_TRAIN`, `ROSE_PHASE`,
+   `ROSE_PLAYING`); everything that carried across a tab switch is shared
+   still (units, theme, the picked break tab, the tray and the folds,
+   `ROSE_MODE`, the picks). Each page's handlers are wired on its own strip
+   with `listen`, which runs them in the chain of the page the event came
+   from, never the tab in view. **The maps stay one per break, carried to
+   the tab in view** (owner's call, 2026-12-06, B of two): measured in
+   headless Chromium (SwiftShader), a phone at 390 px @3x held 294 MB of
+   GPU process and 370 MB of renderer with three maps, 437 and 480 with
+   six (+143 / +110 MB); the stack at 1100 @1x 145 / 387 against
+   169 / 470; a new map takes 0.4-0.8 s to idle. The waiting tab's picture
+   of its map is step 2's.
+
+   **The two pages sit side by side in a native pager** (handoff item 41,
+   step 2, owner's calls 2026-12-06 and -07, built over four rounds on the
+   owner's iPhone; the commit messages carry each round's measurements).
+   On the phone, tablet and stack, `#pager` is the browser's own sideways
+   scroll-snap (`scroll-snap-stop: always`): iOS's paging, flick and
+   bounce, nothing tuned by us. A swipe starts anywhere, over text and
+   controls; what keeps its own sideways drag is the charts (`pan-y`), the
+   week strip (`contain`) and the play bars (`none`); a one-finger drag on
+   the map pages (the map's "two fingers" screen is held clear while the
+   pages move). **The console has no pager**: its tabs switch at once.
+   - **The document stays the vertical scroller**, so Safari's toolbar
+     shrinks and the clock tap goes to the top (owner's verdict on the feel
+     test: a pager whose pages scroll themselves loses both). The pager is
+     as tall as the tab in view (`pagerFit`); the tab waiting beside it is
+     held at its own place by `top` (`pagerHold`; a transform made it a
+     layer of its own and drew the week strip 1.7 px low), and on landing
+     that offset becomes the document's scroll in one task (`pagerSwap`),
+     measured 0 px across the swap. Each tab keeps its own place
+     (`PG.mem`). A landing comes on `scrollend`, the next touch or scroll,
+     or a quiet timer, whichever is first, and redraws nothing: the page
+     arriving was drawn while it waited (`pagerLand` carries the maps and
+     the foot over and brings its roses to rest).
+   - **A tab tap moves the pages on the page's 240 ms ease**
+     (`PAGER_EASE`, scrollLeft stepped a frame at a time with the snap
+     off); a tap mid-run turns it back from where it is. Reduced motion: a
+     swipe still follows the finger, a tap lands at once.
+   - **The tab bar is fixed** at the place it has at the top of the page,
+     its room in the column kept by `.wrap`'s padding (`--tabs-h`, worked
+     out from its CSS; the log-first gate hides it and takes its place).
+     Sticky, iOS lost it for two frames when the landing scrolled the
+     document. Nothing is round it: the pages show about it. Its highlight
+     is one thumb following the pages (`pagerThumb`).
+   - **Each page is closed sideways** (`overflow-x: clip`) or its own
+     overflow takes the swipe; the pager is `overflow-y: hidden` with
+     `align-items: flex-start`, so each page is its own height. The pager
+     reaches past the document's top (`--pg-lift`) and, while the pages
+     move, a screen past its end (`pagerMoving`), so the page sliding in
+     is drawn whole; the foot goes with the page in view and the waiting
+     page shows a copy (`pagerFoot`).
+   - **Draws never land under a finger**: a refresh asked for while the
+     pages move is queued (`PG.queue`) and drawn on landing, the page out
+     of view first and the one in view last (it adopts the maps). A shared
+     fold toggled on one page reaches the waiting page by redrawing it
+     soon after (`pagerWaitSoon`).
+   - **A full-screen chart is let go only by its own chain's drawing**:
+     both pages are drawn on every refresh, and `CHART_MAX`'s key carries
+     its chain, so the other chain's list never holds it (2026-12-07: full
+     screen did nothing on the tablet and stack until this).
+   - **Under Safari's status bar** (measured on the owner's iPhone,
+     `lab/edge.html`, 2026-12-07): Safari shows the document's own rows
+     there, blurred, only from the document's top down; above it Safari
+     fills the strip itself (WebKit's scroll pocket over the page
+     background, or a solid fill when a qualifying fixed element sits at
+     the top centre). So when the tab left was near its top, the arriving
+     tab's cards appear under the clock only when the landing scrolls the
+     document. Kept as is (owner's call, 2026-12-07: the cards painting in
+     on landing, not a solid fill).
+
 ## Title rows and provenance pills
 
    **Since 2026-11-08 every card's provenance sits in its TITLE ROW**
@@ -636,6 +717,18 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    on the next two frames as charts settle, unless the reader scrolls
    meanwhile. iPhone has no scroll anchoring; measured with it off and on,
    120 px added above the reader moved nothing, with no double correction.
+
+   **Each refresh redraws its own chain** (handoff item 41, step 1):
+   `show(only)` / `drawPage(only)` draw one chain or, with none named, both,
+   the one out of view first and the one in view last, in one task, so the
+   tab in view has the last word on what they share (the map is adopted by
+   the page in view). `now.json`, the series, the Briefing, the buoys and
+   origins and LIVE's minute timer draw LIVE's; `forecast.json`,
+   `measured.json`, the alerts, the hour picker and Forecast's minute timer
+   draw Forecast's; the wind and tide, which both use, draw both.
+   `holdPlace` runs only when the chain in view is drawn; an anchor with a
+   page's id is found again on the page in view. The flash compares the
+   cards of the page in view only.
 
 ## The page's carets
 
