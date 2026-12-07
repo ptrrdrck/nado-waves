@@ -994,12 +994,32 @@ the tab's height". Open: the owner to see it on an iPhone.
     in the URL: `tabs=fixed`, `wk=hidden` (the strip's vertical axis),
     `place=top` (the waiting page held by `top`, not a transform), and per
     landing the strip's vertical overflow and the pager's reach.
-    **Open:** the owner's iPhone runs of round 3 with each switch, then the
-    fixes for 1 and 4 they point to (fixed tabs change the owner's sticky
-    call: ask); elements not drawn on first load until a touch
-    (unrecorded; a screenshot before the first touch was asked for); then
-    app_surface.md's section, docs.html if it describes the tabs, pins,
-    Tests; ask before a PR; delete `lab/` (index.html, pager.html).
+    **Round 4 (2026-12-07), from the owner's iPhone runs of round 3:** 2
+    and 5 fixed; 4 fixed by `tabs=fixed`, 1 by `place=top`, `wk=hidden`
+    not needed. Built both (owner's yes): the tab bar `position: fixed`
+    where sticky held it, its room kept by `.wrap`'s padding while it shows
+    (`--tabs-h`, worked out from its CSS; the gate hides it and takes its
+    place); the waiting page held by `top` (`pagerHold`), not a transform.
+    The diag's switches are gone from the lab. 3 is only partly fixed: the
+    18 px over the tabs now comes in with the page, the strip under the
+    status bar still only at landing, with `place=top` too, though the
+    pager reaches 96 px past the document's top. Lab test page
+    `lab/edge.html` (striped, numbered pages in a pager built as the
+    app's; switches: the document at its top or 300 px down, B held or
+    not, the bar, a repaint or a 1 px scroll on settle) to find whether
+    Safari blanks that strip at the document's top or leaves it unpainted
+    until the document scrolls.
+    **Regression found (not fixed, outside the pager; ask):** chart full
+    screen does nothing on the tablet and stack on this branch (master
+    maximises): `chartsCard()` drawing the other chain's page finds
+    `CHART_MAX` (a key carrying its chain) missing from that chain's list
+    and clears it, and step 1 draws the waiting page first.
+    **Open:** the owner's runs of `lab/edge.html`, then 3's fix; the chart
+    full-screen regression; elements not drawn on first load until a
+    touch (a screenshot before the first touch, next time it happens);
+    then app_surface.md's section, docs.html if it describes the tabs,
+    pins, Tests; ask before a PR. Keep `lab/` (index.html, pager.html,
+    edge.html) until the owner says (owner's call, 2026-12-07).
 
 ### Carryover prompts
 

@@ -1793,8 +1793,10 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
    `pan-y`, the week strip `contain`, the play bars `none`). The document
    still scrolls up and down, so Safari's toolbar shrinks and a tap on the
    clock goes to the top: the pager is as tall as the tab in view
-   (`pagerFit`), and the tab waiting beside it is held at its own place by a
-   transform (`pagerPlace`). The pager runs the screen's full width, so a
+   (`pagerFit`), and the tab waiting beside it is held at its own place by
+   `top` (`pagerPlace`; not a transform, owner's recording, 2026-12-06: as
+   a layer of its own the Week strip's days were drawn 1.7 px low until
+   landing). The pager runs the screen's full width, so a
    swipe can start in the gutters and the whole page moves; each child keeps
    the column it had (`--col`, the width `.wrap` had). Each page is closed
    sideways (`overflow-x: clip`), or its own overflow would take the swipe.
@@ -1831,14 +1833,23 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 :root:not([data-layout="console"]) .page{display:flex;flex-direction:column;gap:18px;flex:0 0 100%;
   min-width:0;padding:20px 16px;padding-top:calc(20px + var(--pg-lift));overflow-x:clip;
   scroll-snap-align:start;scroll-snap-stop:always}
-/* The tab bar stays on top (owner's call): sticky at the place it has at the
+/* The tab bar stays on top (owner's call): fixed at the place it has at the
    top of the page, so the first screen is as it was; nothing round it, so
    the pages show about it as they scroll and slide (owner's call, 2026-12-06,
-   over a band of paper to the screen's sides). Its highlight is one thumb
+   over a band of paper to the screen's sides). Fixed, not sticky (owner's
+   call, 2026-12-07): sticky, iOS lost it for two frames when the landing
+   scrolled the document; fixed, it stays put while the page bounces at the
+   top. Its room in the column is kept by `.wrap`'s padding while it shows
+   (the log-first gate hides it and takes its place), at its own height,
+   worked out rather than measured (`--tabs-h`: border, padding, the
+   label's padding and line). Its highlight is one thumb
    that follows the pages as they move (`pagerThumb`); a label takes the
    pick's ink once the thumb is more than half under it. */
-:root:not([data-layout="console"]) nav.tabs{position:sticky;top:calc(18px + env(safe-area-inset-top,0px));
-  z-index:20}
+:root{--tabs-h:calc(2px + 6px + 18px + 15px * 1.5)}
+:root:not([data-layout="console"]) .wrap > nav.tabs{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));
+  left:0;right:0;width:calc(100% - 32px);height:var(--tabs-h);z-index:20}
+:root:not([data-layout="console"]) .wrap:has(> nav.tabs:not([hidden])){
+  padding-top:calc(18px + env(safe-area-inset-top,0px) + var(--tabs-h) + 18px)}
 nav.tabs{position:relative}
 .tab-thumb{display:none}
 :root:not([data-layout="console"]) .tab-thumb{display:block;position:absolute;top:3px;bottom:3px;left:3px;
@@ -10696,9 +10707,9 @@ function enterMode(mode, draw = true) {
 // browser's own sideways scroll (`#pager`, CSS "THE PAGER"); a swipe is the
 // browser's, a tab tap steps the pages on the page's own ease. The document
 // stays the vertical scroller: the pager is as tall as the tab in view, the
-// tab waiting beside it is held at its own place by a transform, and on
-// landing that transform becomes the document's scroll in one task, so
-// nothing moves (`pagerSwap`). Each tab keeps its own place. The console has
+// tab waiting beside it is held at its own place by `top`, and on landing
+// that offset becomes the document's scroll in one task, so nothing moves
+// (`pagerSwap`). Each tab keeps its own place. The console has
 // no pager: its tabs switch at once, as they always did.
 const PAGER_EASE = [.05, .7, .1, 1];          // FOLD_SLIDE's cubic-bezier, stepped by hand
 const PG = {
@@ -10727,9 +10738,17 @@ function pagerEase(t) {
   for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (c(x1, x2, m) < t) lo = m; else hi = m; }
   return c(y1, y2, (lo + hi) / 2);
 }
+// A page held `dy` from where it sits (`null`: let go). By `top`, not a
+// transform: a transform made the waiting page a layer of its own, which iOS
+// drew 1.7 px off in the Week strip until landing (owner's recordings,
+// 2026-12-06; `top` measured on the iPhone, 2026-12-07).
+function pagerHold(el, dy) {
+  el.style.position = dy == null ? "" : "relative";
+  el.style.top = dy == null ? "" : `${dy}px`;
+}
 // The waiting page at its own place: as if the document were scrolled to it.
 function pagerPlace(i) {
-  pageAt(i).style.transform = i === PG.at ? "" : `translateY(${scrollY - PG.mem[i]}px)`;
+  pagerHold(pageAt(i), i === PG.at ? null : scrollY - PG.mem[i]);
 }
 // The pager is as tall as the page in view; while the pages move, a screen
 // taller (`pagerMoving`).
@@ -10763,7 +10782,7 @@ function pagerSync() {
       if (PG.run) { cancelAnimationFrame(PG.run.raf); PG.run = null; }
       $("pager").style.height = "";
       $("pager").style.scrollSnapType = "";
-      PAGE_CHAINS.forEach((c, i) => { pageAt(i).style.transform = ""; pageAt(i).inert = false; });
+      PAGE_CHAINS.forEach((c, i) => { pagerHold(pageAt(i), null); pageAt(i).inert = false; });
       document.documentElement.classList.remove("paging");
       pagerFoot();
     }
@@ -10787,7 +10806,7 @@ function pagerSync() {
   pagerThumb();
   if (window.swellMapStills) window.swellMapStills();
 }
-// Landed on page p: the transform it arrived with becomes the document's
+// Landed on page p: the offset it arrived with becomes the document's
 // scroll, and the page left is held at the place it had, in one task.
 function pagerSwap(p) {
   const q = PG.at;
@@ -10795,8 +10814,8 @@ function pagerSwap(p) {
   PG.at = p;
   $("pager").style.height = `${pageAt(p).getBoundingClientRect().height}px`;
   const y = Math.max(0, Math.min(PG.mem[p], document.documentElement.scrollHeight - innerHeight));
-  pageAt(p).style.transform = "";
-  pageAt(q).style.transform = `translateY(${y - PG.mem[q]}px)`;
+  pagerHold(pageAt(p), null);
+  pagerHold(pageAt(q), y - PG.mem[q]);
   pageAt(p).inert = false;
   pageAt(q).inert = true;
   scrollTo(0, y);
