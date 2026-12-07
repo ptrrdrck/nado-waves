@@ -53,7 +53,7 @@ From the top of the forecast page down. The figures are a real hour, noon on Mon
 - **Charts** ▴
 - **Wind** 9 mph (8 kt) from the west, cross-shore at North · **Tide** 6.2 ft (1.89 m)
 
-1. **Two tabs.** “LIVE” is built only from measurements, Forecast only from a model. [Two tabs, two chains](#chains).
+1. **Two tabs.** “LIVE” is built only from measurements, Forecast only from a model. Tap one to change; up to 1279 px wide you can also swipe the page sideways, anywhere on it, and the other tab slides in beside it, each keeping its own place on the page. [Two tabs, two chains](#chains).
 2. **One tab per break**, ranked by how much swell each one's windows let in, with the buoy itself always last. [Break tabs](#swell-tabs).
 3. **The headline**: the height where the waves break, and the depth they break in. The caret at its end folds out the calculation behind it. [Reading the table](#calc-table).
 4. **The wave trains** that make up the number, and **the map**: the break's windows over the seabed, turned the way the break faces. [The map](#swell-map).
