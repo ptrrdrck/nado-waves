@@ -5396,8 +5396,11 @@ class TestTheWideLayouts:
     def test_full_screen_is_one_chart_and_escape_closes_it(self):
         assert 'if (e.key === "Escape" && CHART_MAX) setChartMax(null);' in SOURCE
         assert '<div class="chart-body${CHART_MAX === key ? " maxed" : ""}" data-chart="${key}">' in SOURCE
-        # A chart taken off the card, or the other tab's, is never left maxed.
-        assert ('if (CHART_MAX && !chartList().some((c) => chartKey(c) === CHART_MAX)) '
+        # A chart taken off the card is never left maxed; only its own chain's
+        # drawing lets it go, since both pages are drawn on every refresh
+        # (handoff item 41: the other chain's list never holds its key).
+        assert ('if (CHART_MAX && CHART_MAX.startsWith(`${CHAIN}-`)\n'
+                '      && !chartList().some((c) => chartKey(c) === CHART_MAX)) '
                 'setChartMax(null, {redraw: false});') in SOURCE
         assert ".chart-body.maxed{position:fixed;" in self.WIDE_CSS
 

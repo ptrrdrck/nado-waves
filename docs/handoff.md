@@ -800,7 +800,7 @@ tray opens and up under the tabs as it shuts, as the Briefing's alert
 triangle does; app_surface.md "The tray's headline number hands over with
 the tab's height". Open: the owner to see it on an iPhone.
 
-### Group 21: LIVE and Forecast as two pages side by side, swiped natively -- designed (owner's calls 2026-12-06), build next (nothing built)
+### Group 21: LIVE and Forecast as two pages side by side, swiped natively -- merged (owner, 2026-12-07; branch claude/horizontal-tab-slide-vd5a75); one follow-up open
 
 41. **The tab switch slides the whole page sideways, and a swipe in the
     gutters does it too** (owner's idea, 2026-12-05): on the phone and
@@ -1014,12 +1014,30 @@ the tab's height". Open: the owner to see it on an iPhone.
     maximises): `chartsCard()` drawing the other chain's page finds
     `CHART_MAX` (a key carrying its chain) missing from that chain's list
     and clears it, and step 1 draws the waiting page first.
-    **Open:** the owner's runs of `lab/edge.html`, then 3's fix; the chart
-    full-screen regression; elements not drawn on first load until a
-    touch (a screenshot before the first touch, next time it happens);
-    then app_surface.md's section, docs.html if it describes the tabs,
-    pins, Tests; ask before a PR. Keep `lab/` (index.html, pager.html,
-    edge.html) until the owner says (owner's call, 2026-12-07).
+    **Round 5 (2026-12-07), and merged.** The owner's runs of
+    `lab/edge.html`: under the status bar Safari shows the document's own
+    rows only from the document's top down, never what the page draws
+    above it (both sheets reached 298 px past the top; at the top neither
+    showed, during or after a swipe; 300 px down, both did). WebKit's
+    source agrees: above the top the strip is Safari's own fill (its
+    scroll pocket over the page background, or a solid colour when a
+    fixed element >= 90% wide and > 10 px tall sits at the top centre,
+    4 px down; re-sampled only on a load, a fixed or sticky element added
+    or removed, or the covered inset changing). So 3's strip comes in on
+    landing whenever the tab left was near its top. A solid fill (an
+    invisible fixed 11 px strip declaring `--paper`) was proposed and
+    declined: **the owner keeps the cards painting in on landing**.
+    Recorded in app_surface.md. The chart full-screen regression fixed:
+    `chartsCard` lets `CHART_MAX` go only when drawing its own chain
+    (WebKit and Chromium, tablet, stack and console, both tabs: opens,
+    survives `show("now"); show("fc")`, shuts by Escape and by its
+    button). app_surface.md "Build order 6" carries the pager's section;
+    docs.html's "Two tabs" says a swipe changes tab below 1280 px.
+    **Open (follow-up, not built):** elements not drawn on first load
+    until a touch: wait for the owner's screenshot taken before the first
+    touch, then a diagnostic before code. Keep `lab/` (index.html,
+    pager.html, edge.html) on the forecast repo until the owner says
+    (owner's call, 2026-12-07).
 
 ### Carryover prompts
 
@@ -1101,7 +1119,7 @@ wait for Tests, don't merge." to each.
   strings (`$("conditions")...`, `$("panel").hidden`): move each pin to
   the new form keeping its intent, never delete one to get green. Push
   to the branch; no PR."
-- Then step 2 (Opus 5.5, high effort: careful, with WebKit-only
+- Then step 2 (DONE and merged 2026-12-07; kept for the record) (Opus 5.5, high effort: careful, with WebKit-only
   behaviour judged on the owner's iPhone): "Repo ptrrdrck/nado-waves,
   branch claude/horizontal-tab-slide-vd5a75 (step 1 done). Attach
   ptrrdrck/nado-waves-notes and ptrrdrck/nado-waves-forecast (push to
@@ -1120,6 +1138,16 @@ wait for Tests, don't merge." to each.
   with me on my iPhone. Then app_surface.md's section (decisions and
   measurements), docs.html if it describes the tabs, tests, the Tests
   workflow; ask me before a PR; delete lab/ when done."
+- Item 41's follow-up, once the owner has a screenshot (Opus 5.5, high
+  effort: an iPhone-only bug to diagnose before any fix): "Repo
+  ptrrdrck/nado-waves from master. Attach ptrrdrck/nado-waves-forecast
+  (push to its lab/ only). Read docs/handoff.md item 41 ('Round 5') and
+  app_surface.md's pager section. Task: elements not drawn on the first
+  load until a touch, on my iPhone; my screenshot taken before the first
+  touch: [attach]. Build a lab diagnostic first and confirm the cause
+  with me before changing code; measure in Playwright (WebKit at
+  /opt/pw-webkit and Chromium); one screenshot at the end. Ask before a
+  PR."
 - Group 2: "Repo ptrrdrck/nado-waves; attach ptrrdrck/nado-waves-notes.
   Group 2 of docs/handoff.md (items 4 and 3), geometry and ray diagnosis.
   Read the design docs and BRIEFING sections it names first. Report the

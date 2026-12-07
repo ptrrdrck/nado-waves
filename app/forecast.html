@@ -8181,8 +8181,11 @@ function chartsFoldBody() {
 }
 // The Charts card, last on the tab on every layout (owner's design,
 // 2026-11-30): its title line and caret, and the charts folded under it.
+// A full-screen chart is let go only by its own chain's drawing: both pages
+// are drawn on every refresh, and the other chain's list never holds its key.
 function chartsCard() {
-  if (CHART_MAX && !chartList().some((c) => chartKey(c) === CHART_MAX)) setChartMax(null, {redraw: false});
+  if (CHART_MAX && CHART_MAX.startsWith(`${CHAIN}-`)
+      && !chartList().some((c) => chartKey(c) === CHART_MAX)) setChartMax(null, {redraw: false});
   return `<div class="cond charts-card" data-card="charts">
     <div class="chart">
       <div class="chart-head"><span>Charts</span>${chartToggle()}</div>
