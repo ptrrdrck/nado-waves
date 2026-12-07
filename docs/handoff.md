@@ -970,6 +970,36 @@ the tab's height". Open: the owner to see it on an iPhone.
     the live bundle beside it. The owner said yes to `lab/` test pages
     on 2026-12-06; confirm the mock goes there too before pushing it.
     Nothing merges, and no PR, until the owner has iterated on it.
+    **Step 2, in progress (rounds 1-3 on the mock; commit messages carry
+    each round's measurements).** Round 1 the pager, round 2 the landing
+    without a redraw. The lab build adds, to wrap(repoint), `noindex`, the
+    map's two URLs against `document.baseURI`, and a lab-only `?diag`
+    script before `</body>` (its source is the last `<script>` of the
+    forecast repo's `lab/index.html`). The owner's five iPhone recordings
+    (2026-12-06), read frame by frame: every landing comes 85-100 ms after
+    the last pixel moves, but iOS's snap creeps the last pixels for ~0.5 s,
+    so whatever a landing changes reads as "after the swipe".
+    (1) Week cells jump: paint only, layout never moves (the diag's 0.0 is
+    right): on the waiting page the strip's days are drawn ~1.7 CSS px low
+    and come up at landing; the outline and row labels stay. Cause open.
+    (2, 3) parts of the arriving page drawn late: the pager clipped it at
+    its own edges (above its top: the area over the tabs; below the
+    document's end: the body's 48 px and the strip under Safari's toolbar).
+    Fixed in round 3: `--pg-lift` and `pagerMoving`'s reach.
+    (4) the tab bar gone for two frames at landing, nothing else moving:
+    probably iOS's sticky lagging the landing's programmatic scroll.
+    (5) the "two fingers" screen after an abandoned swipe: MapLibre's
+    fade out holds a second at full strength; fixed in round 3 (held clear
+    while paging). Round 3's `?diag` has three switches for 1 and 4, kept
+    in the URL: `tabs=fixed`, `wk=hidden` (the strip's vertical axis),
+    `place=top` (the waiting page held by `top`, not a transform), and per
+    landing the strip's vertical overflow and the pager's reach.
+    **Open:** the owner's iPhone runs of round 3 with each switch, then the
+    fixes for 1 and 4 they point to (fixed tabs change the owner's sticky
+    call: ask); elements not drawn on first load until a touch
+    (unrecorded; a screenshot before the first touch was asked for); then
+    app_surface.md's section, docs.html if it describes the tabs, pins,
+    Tests; ask before a PR; delete `lab/` (index.html, pager.html).
 
 ### Carryover prompts
 

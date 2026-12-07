@@ -1800,7 +1800,15 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
    sideways (`overflow-x: clip`), or its own overflow would take the swipe.
    The pager clips up and down too, so each page has 20 px of room above
    and below, taken back by the pager's margins: a card's shadow (18 px
-   under the Charts card) is never cut at the page's edge. The foot of the
+   under the Charts card) is never cut at the page's edge. The clip must not
+   cut the page sliding in either, which is drawn where it will stand
+   (owner's recordings, 2026-12-06: the Wind card above the tabs and the
+   Tide card under Safari's toolbar came in only on landing). So the pager
+   reaches up past the top of the document (`--pg-lift`, more than the tab
+   bar and its gutter on any layout; the margin and the padding cancel, so
+   nothing moves, and nothing scrolls above the document's top), and while
+   the pages move it reaches a screen past the document's end
+   (`pagerMoving`). The foot of the
    page goes with the page in view, and the waiting page shows a copy of it
    (`pagerFoot`), so it slides with its page.
    The console is untouched: the pager and its pages are boxes its grid
@@ -1814,12 +1822,15 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 :root:not([data-layout="console"]) .page > *{width:100%;max-width:var(--col);margin-inline:auto}
 :root:is([data-layout="tablet"],[data-layout="stack"]) :is(.wrap,.page) > :is(.links,.quote){max-width:560px;
   margin-left:max(0px,(100% - var(--col)) / 2);margin-right:auto}
+:root{--pg-lift:calc(160px + env(safe-area-inset-top,0px))}
 :root:not([data-layout="console"]) .pager{display:flex;align-items:flex-start;margin:-20px -16px;
+  margin-top:calc(-20px - var(--pg-lift));
   overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
   scrollbar-width:none}
 :root:not([data-layout="console"]) .pager::-webkit-scrollbar{display:none}
 :root:not([data-layout="console"]) .page{display:flex;flex-direction:column;gap:18px;flex:0 0 100%;
-  min-width:0;padding:20px 16px;overflow-x:clip;scroll-snap-align:start;scroll-snap-stop:always}
+  min-width:0;padding:20px 16px;padding-top:calc(20px + var(--pg-lift));overflow-x:clip;
+  scroll-snap-align:start;scroll-snap-stop:always}
 /* The tab bar stays on top (owner's call): sticky at the place it has at the
    top of the page, so the first screen is as it was; nothing round it, so
    the pages show about it as they scroll and slide (owner's call, 2026-12-06,
@@ -1838,8 +1849,11 @@ nav.tabs{position:relative}
   color:var(--soft);font-weight:600}
 :root:not([data-layout="console"]) .tabs button.on{color:var(--surf);font-weight:700}
 /* MapLibre's "two fingers" screen never shows while the pages move: a
-   one-finger swipe over the map is the pager's. */
-:root.paging .maplibregl-cooperative-gesture-screen{visibility:hidden}
+   one-finger swipe over the map is the pager's. Held clear, not only hidden:
+   its own fade out waits a second at full strength, and a swipe let go
+   inside that second showed it whole and faded it (owner's recording,
+   2026-12-06). Clear already, it has nothing to fade. */
+:root.paging .maplibregl-cooperative-gesture-screen{visibility:hidden;opacity:0;transition:none}
 
 /* THE WEEK STRIP (owner's request, 2026-10-30, version C of the mock), on
    the Forecast tab only: a cell a day and a break, the range of breaking
@@ -10717,8 +10731,12 @@ function pagerEase(t) {
 function pagerPlace(i) {
   pageAt(i).style.transform = i === PG.at ? "" : `translateY(${scrollY - PG.mem[i]}px)`;
 }
+// The pager is as tall as the page in view; while the pages move, a screen
+// taller (`pagerMoving`).
+const pagerReach = () => document.documentElement.classList.contains("paging")
+  ? Math.max(innerHeight, screen.width, screen.height) : 0;
 function pagerFit() {
-  $("pager").style.height = `${pageAt(PG.at).getBoundingClientRect().height}px`;
+  $("pager").style.height = `${pageAt(PG.at).getBoundingClientRect().height + pagerReach()}px`;
   pagerPlace(0);
   pagerPlace(1);
 }
@@ -10850,12 +10868,25 @@ function pagerFootCopy() {
     other.append(copy);
   }
 }
+// The pages start to move (a sideways finger, the pager scrolled, a tab tap):
+// the pager reaches a screen past the document's end, so the page coming in is
+// drawn whole even where the page in view has ended (scrolled to its foot,
+// under Safari's toolbar). The document grows below the screen, so nothing
+// in view moves; `pagerCalm` takes it back.
+function pagerMoving() {
+  if (document.documentElement.classList.contains("paging")) return;
+  document.documentElement.classList.add("paging");
+  if (PG.on) pagerFit();
+}
 // MapLibre's "two fingers" screen is kept down while the pages move (CSS
 // `:root.paging`); on landing it is let go already shut, so it never fades in.
+// The pager is as tall as its page again.
 function pagerCalm() {
   document.querySelectorAll(".maplibregl-cooperative-gesture-screen.maplibregl-show")
     .forEach((el) => el.classList.remove("maplibregl-show"));
+  if (!document.documentElement.classList.contains("paging")) return;
   document.documentElement.classList.remove("paging");
+  if (PG.on) pagerFit();
 }
 // A tab tap: the pages stepped a frame at a time on the page's 240 ms ease,
 // the snap off meanwhile; a tap mid-run turns it back from where it is.
@@ -10872,7 +10903,7 @@ function pagerGo(i) {
   const from = pager.scrollLeft, dist = Math.abs(target - from);
   const ms = turning ? Math.max(140, FOLD_SLIDE.ms * dist / pagerW()) : FOLD_SLIDE.ms;
   pager.style.scrollSnapType = "none";
-  document.documentElement.classList.add("paging");
+  pagerMoving();
   const t0 = performance.now(), run = PG.run = {raf: 0};
   const step = (now) => {
     if (PG.run !== run) return;
@@ -10920,7 +10951,7 @@ function wirePager() {
     const dy = pager.scrollTop;
     if (dy) { pager.scrollTop = 0; scrollBy(0, dy); }
     pagerThumb();
-    if (pagerOff() > 0.5) document.documentElement.classList.add("paging");
+    if (pagerOff() > 0.5) pagerMoving();
     clearTimeout(PG.settle);
     PG.settle = setTimeout(pagerSettled, 160);
   }, {passive: true});
@@ -10952,7 +10983,7 @@ function wirePager() {
   addEventListener("touchmove", (e) => {
     if (!PG.on || !PG.x0 || e.touches.length !== 1) return;
     const t = e.touches[0], dx = Math.abs(t.clientX - PG.x0[0]), dy = Math.abs(t.clientY - PG.x0[1]);
-    if (dx > dy && dx > 2) document.documentElement.classList.add("paging");
+    if (dx > dy && dx > 2) pagerMoving();
   }, {passive: true, capture: true});
   addEventListener("touchend", (e) => {
     if (!PG.on || e.touches.length) return;
