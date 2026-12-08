@@ -2,13 +2,23 @@ name: Tests
 
 on:
   # Every branch, but not the collector's own data commits - re-running the
-  # suite four times a day on unchanged code just burns Actions minutes.
+  # suite four times a day on unchanged code just burns Actions minutes. The
+  # daily run below covers what those commits can still break.
+  #
+  # Markdown is NOT ignored: tests pin generated .md files (app/docs_wording.md,
+  # docs/*_wording.md, docs/briefing_sentences.md) to the page and modules that
+  # make them, so a push of one alone must be tested like any other
+  # (docs/design/infrastructure.md, "The suite's time").
   push:
     branches: ["**"]
     paths-ignore:
       - "data/**"
       - ".github/keepalive.txt"
-      - "**/*.md"
+  # Daily on master: the suite reads data/, and data-only commits skip it
+  # above, so a new row or the archive's growth could turn a test red, or run
+  # the suite past its limit, unseen until the next code push.
+  schedule:
+    - cron: "23 11 * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,9 +32,18 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
-  pytest:
+  # The suite split three ways by a stable hash of each test id (`--shard`,
+  # tests/conftest.py), every shard on every core of its own runner. Every
+  # test still runs on every push; each shard has its own time limit.
+  # Measured 2026-12-08: 415 s serial; 122 s on four workers in one job.
+  shard:
+    name: shard ${{ matrix.shard }} of 3
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -32,8 +51,36 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       # The collector itself has no third-party dependencies, and the suite
-      # makes no network calls - NDBC responses come from fixtures.
-      # One worker per core (four on a public repository's runner), each
-      # taking the next test as it frees: 347 s serial, 49 s on four, measured
-      # 2026-10-12. The suite writes only into tmp_path, so tests share nothing.
-      - run: python -m pytest tests -q -n auto --dist worksteal
+      # makes no network calls - NDBC responses come from fixtures. The suite
+      # writes only into tmp_path, so tests share nothing.
+      - run: >-
+          python -m pytest tests -q -n auto --dist worksteal
+          --shard ${{ matrix.shard }}/3 --junitxml=shard-${{ matrix.shard }}.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.xml
+          retention-days: 7
+
+  # The one result to wait for: green only if every shard passed AND the
+  # shards together ran exactly the full collection, each test once.
+  pytest:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard passed
+        run: test "${{ needs.shard.result }}" = success
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest tests --co -q > collected.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          merge-multiple: true
+      - run: python tests/shardcheck.py collected.txt shard-1.xml shard-2.xml shard-3.xml
