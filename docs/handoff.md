@@ -1054,7 +1054,11 @@ the tab's height". Open: the owner to see it on an iPhone.
     the app's, logging in memory (nothing on screen changes before the
     first touch) every fetch, `show()`/`drawPage()` with the pager's
     state, `pagerSettled`, scrolls, rAF frames and snapshots to 8 s; a
-    "Load log" button after the first touch. Awaiting the owner's log.
+    "Load log" button after the first touch. The owner's first lab load:
+    no cards missing. The logger's rAF frame counter (a frame asked for
+    every frame until the first touch) may itself keep iOS repainting, so
+    `?noraf` leaves it out (12c545c). Awaiting several loads of each:
+    `load.html?noraf`, `load.html`, the main page.
 
 ### Carryover prompts
 
