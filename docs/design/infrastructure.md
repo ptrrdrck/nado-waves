@@ -264,6 +264,56 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   archive once a session rather than once per `live.build`, and `tests.yml`
   runs on every core (`-n auto`): 49 s on four. Check `--durations` before
   adding a test that reads `data/`.
+- **The suite's time: measured 2026-12-08, re-read per call, and split three
+  ways.** master's pytest step had grown to 192–373 s against the job's
+  10-minute limit, on two speeds of runner: the same suite took 192 s and
+  368 s eighteen minutes apart on 5 Dec. In a 4-core session: 415 s serial,
+  108–122 s on four workers, 2279 tests. By what they read (serial s):
+  the observed chain rebuilt for past hours (`now.build` through
+  `measured.Rebuilder`; test_series, test_measured, test_now) 163 calls,
+  124 s; `live.build` 33 calls, 115 s; fixed compute on static inputs
+  (test_reefbound 34, test_trainmerge 40, test_raytrace 27) ~100 s, which
+  does not grow; the page source (test_app_surface, 483 tests) 10 s.
+  Nothing is quadratic. What grew was a re-read: each rebuilt hour parsed
+  the whole tide archive four times (`tidesite._read` twice,
+  `tiderate._read`, `now.read_measured_tide`), ~61k `strptime` an hour, 3.0
+  million in one test, linear in an archive that gains 240 rows a day; and
+  every `live.build` parsed every forecast-log row's stamp twice (217k) to
+  keep 48 hours. conftest's ensemble cache was still hit: one read of
+  `data/` per worker for 33 builds.
+  **Fixed, same results:** `forecast.filememo` parses a file once per
+  content, keyed on a digest of its bytes (a same-size rewrite in the same
+  instant, which a modification-time key would miss, is read anew), parses
+  return tuples and the readers hand back fresh lists and dicts;
+  `forecastlog._parse` is memoised. Every touched reader's output on the
+  real `data/`, a 48-hour `measured.build` and two `past_hours`, was
+  byte-identical before and after; `tests/test_filememo.py` holds the
+  readers to the file read afresh. The worst test's `strptime` went from
+  2.99 M to 0.14 M calls (34 s → 16 s), the suite to 348 s serial and 98.5 s
+  on four. The fixed-compute tests were left alone: they do not grow, and
+  speeding them means changing `raytrace` and `nearshore.carry`.
+  **Split, every test still run:** tests.yml deals the collection three
+  ways (`--shard I/N` in `tests/conftest.py`, every third test to each),
+  each shard on its own 4-core runner and 10-minute limit. The `pytest` job
+  is the one result to wait for: green only if every shard passed and
+  `tests/shardcheck.py` finds the shards' JUnit results equal to one full
+  collection, each test once, so a test no shard ran fails the run. Dealt,
+  not hashed: a crc32 of the id put nine of the eleven heaviest tests in one
+  shard (198 s of work against 94 and 69; 131 s against 45 and 75 on CI);
+  dealing gives 118, 137 and 106, and 40, 49 and 40 s wall locally; 109,
+  98 and 114 s on CI's first dealt run (each ~2.5× its local time: the
+  slower runner class), against 192–373 s for the whole suite in one job.
+  **Rejected:** selecting tests by changed path, or a fast lane as the gate.
+  Tests read `data/`, the page source and the generated wording across
+  module lines, so a path map would one day skip the test that mattered,
+  and a skipped test must never be how a regression is merged. **Markdown
+  is no longer ignored:** five generated `.md` files are pinned by tests
+  (`app/docs_wording.md`, `docs/briefing_wording.md`,
+  `docs/briefing_sentences.md`, `docs/origin_wording.md`,
+  `docs/tide_phase_wording.md`), and a push of one alone used to skip
+  Tests. **A daily run on master** covers the data-only commits that still
+  skip it: a new row or the archive's growth can turn a test red, or push
+  the suite toward its limit, with no code push to show it.
 - Before writing an "archive it now, history is unrecoverable" job, **check
   whether the history is actually unrecoverable.** It was for Open-Meteo. It was
   not for GFS-Wave, whose every cycle since 2021-03 sits in the NOAA Open Data
