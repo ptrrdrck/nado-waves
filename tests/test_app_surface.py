@@ -6402,3 +6402,50 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert ".swell-brief{margin-bottom:6px}" in SOURCE
         assert ".tabbox{margin-bottom:7.5px}" in SOURCE
         assert ".cond.swell{gap:8px}" in SOURCE
+
+
+class TestThePagerTurnsOn:
+    """The pager turned on puts the pages on the tab in view. A reload from
+    Forecast (the tab is remembered) once left them on LIVE under PG.at 1:
+    pagerBusy() read the 393 px as a swipe and queued every later draw (the
+    Briefing, the Swell headline, the Offshore and Today boxes) until a touch
+    landed it (owner's iPhone, 2026-12-08, lab/load.html's log)."""
+
+    def _run(self, script):
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("node is not available")
+        consts = SOURCE[SOURCE.index("const PG = {"):SOURCE.index("const stillMotion = ")]
+        fns = ""
+        for name in ("pagerHold", "pagerPlace", "pagerJump", "pagerSync"):
+            start = SOURCE.index(f"function {name}(")
+            fns += SOURCE[start:SOURCE.index("\n}\n", start) + 2]
+        prelude = (
+            "const PAGE_CHAINS = ['now', 'fc']; let VIEW = 'now', LAYOUT = 'phone', scrollY = 0;\n"
+            "const viewChain = () => (VIEW === 'forecast' ? 'fc' : 'now');\n"
+            "const gated = () => false; const window = {};\n"
+            "const pagerFoot = () => {}, pagerFit = () => {}, pagerThumb = () => {};\n"
+            "const els = {pager: {clientWidth: 393, scrollLeft: 0, style: {}},\n"
+            "  'now-page': {style: {}, inert: false}, 'fc-page': {style: {}, inert: false}};\n"
+            "const $ = (id) => els[id];\n"
+        )
+        out = subprocess.run([node, "-e", prelude + consts + fns + script],
+                             capture_output=True, text=True, check=True).stdout
+        return json.loads(out)
+
+    REPORT = ("console.log(JSON.stringify({at: PG.at, left: els.pager.scrollLeft, busy: pagerBusy(),"
+              " inert: [els['now-page'].inert, els['fc-page'].inert]}));")
+
+    def test_a_reload_from_forecast_opens_on_forecast_with_nothing_queued(self):
+        got = self._run("VIEW = 'forecast'; pagerSync();" + self.REPORT)
+        assert got == {"at": 1, "left": 393, "busy": False, "inert": [True, False]}
+
+    def test_a_fresh_visit_opens_on_live(self):
+        got = self._run("pagerSync();" + self.REPORT)
+        assert got == {"at": 0, "left": 0, "busy": False, "inert": [False, True]}
+
+    def test_a_pager_already_on_is_never_moved_under_a_swipe(self):
+        # The control: mid-swipe (200 px off LIVE), a draw's pagerSync leaves
+        # the pages where the finger has them.
+        got = self._run("pagerSync(); els.pager.scrollLeft = 200; pagerSync();" + self.REPORT)
+        assert got == {"at": 0, "left": 200, "busy": True, "inert": [False, True]}

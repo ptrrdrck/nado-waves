@@ -1033,11 +1033,47 @@ the tab's height". Open: the owner to see it on an iPhone.
     survives `show("now"); show("fc")`, shuts by Escape and by its
     button). app_surface.md "Build order 6" carries the pager's section;
     docs.html's "Two tabs" says a swipe changes tab below 1280 px.
-    **Open (follow-up, not built):** elements not drawn on first load
+    **Follow-up, fixed 2026-12-08:** elements not drawn on first load
     until a touch: wait for the owner's screenshot taken before the first
     touch, then a diagnostic before code. Keep `lab/` (index.html,
-    pager.html, edge.html) on the forecast repo until the owner says
-    (owner's call, 2026-12-07).
+    pager.html, edge.html, load.html) on the forecast repo until the owner
+    says (owner's call, 2026-12-07).
+    **2026-12-08 (branch claude/fervent-mendel-vneyjv), diagnosis, no code
+    changed:** the owner's recording's first frame is the page's FIRST
+    draw exactly (Swell tabs, Wind, Tide, Charts; no Briefing, Swell
+    headline, Offshore box or Today box), equal to a WebKit run with
+    origins/buoys/briefing/alerts held back; the touch brings in what those
+    fetches' `show("now")` draw. Not reproduced in Playwright WebKit or
+    Chromium (iPhone 15): every later `show()` lands at once, `pagerBusy()`
+    false, `PG.queue` empty, also with buoys/briefing delayed 2.5 s.
+    Three candidates: A, the draws held in `PG.queue` (the pager seen as
+    moving at load) and landed by the touch's `pagerSettled`; B, drawn
+    but not repainted by iOS until the touch; C, the data not arriving
+    until the touch. Diagnostic `lab/load.html` on the forecast repo
+    (39647ea): the published page as it stands plus one script ahead of
+    the app's, logging in memory (nothing on screen changes before the
+    first touch) every fetch, `show()`/`drawPage()` with the pager's
+    state, `pagerSettled`, scrolls, rAF frames and snapshots to 8 s; a
+    "Load log" button after the first touch. The owner's first lab load:
+    no cards missing. The logger's rAF frame counter (a frame asked for
+    every frame until the first touch) may itself keep iOS repainting, so
+    `?noraf` leaves it out (12c545c). **The owner's `?noraf` log: cause
+    A, fixed and merged (owner, 2026-12-08, no PR).** After the first draw
+    `at=1 sl=0.0 busy=true q=both` until the touch's `pagerSettled`: the
+    page remembers its tab (`KEEP.mode`), boot's `setMode("forecast")`
+    ran before the pager was on, and `pagerSync` turning it on set
+    `PG.at` 1 but skipped `pagerJump` because `pagerBusy()` already read
+    the 393 px as a swipe. So it struck on every reload from Forecast (a
+    fresh visit opens on LIVE, hence the clean first lab load), and showed
+    LIVE under a Forecast state. Fix: `pagerJump(v)` when the pager turns
+    on. Test `TestThePagerTurnsOn` (fails on the old code; its control,
+    a pager already on is never moved under a swipe, passes on both).
+    Playwright WebKit and Chromium, the published page against the fixed
+    build, reloaded from each tab at 393 / 820 / 1100 / 1400 px: before,
+    phone, tablet and stack `q=both`, Briefing undrawn, LIVE shown; after,
+    the remembered tab, nothing queued, tab taps both ways land; console
+    unchanged. `lab/load.html` stays on the forecast repo until the owner
+    says.
 42. **The suite's time** -- PR #279 open, Tests green, awaiting the
     owner's merge (2026-12-08, branch claude/serene-turing-gh51vs).
     infrastructure.md "The suite's time" has the measurements and calls:
