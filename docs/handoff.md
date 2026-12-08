@@ -1036,8 +1036,25 @@ the tab's height". Open: the owner to see it on an iPhone.
     **Open (follow-up, not built):** elements not drawn on first load
     until a touch: wait for the owner's screenshot taken before the first
     touch, then a diagnostic before code. Keep `lab/` (index.html,
-    pager.html, edge.html) on the forecast repo until the owner says
-    (owner's call, 2026-12-07).
+    pager.html, edge.html, load.html) on the forecast repo until the owner
+    says (owner's call, 2026-12-07).
+    **2026-12-08 (branch claude/fervent-mendel-vneyjv), diagnosis, no code
+    changed:** the owner's recording's first frame is the page's FIRST
+    draw exactly (Swell tabs, Wind, Tide, Charts; no Briefing, Swell
+    headline, Offshore box or Today box), equal to a WebKit run with
+    origins/buoys/briefing/alerts held back; the touch brings in what those
+    fetches' `show("now")` draw. Not reproduced in Playwright WebKit or
+    Chromium (iPhone 15): every later `show()` lands at once, `pagerBusy()`
+    false, `PG.queue` empty, also with buoys/briefing delayed 2.5 s.
+    Three candidates: A, the draws held in `PG.queue` (the pager seen as
+    moving at load) and landed by the touch's `pagerSettled`; B, drawn
+    but not repainted by iOS until the touch; C, the data not arriving
+    until the touch. Diagnostic `lab/load.html` on the forecast repo
+    (39647ea): the published page as it stands plus one script ahead of
+    the app's, logging in memory (nothing on screen changes before the
+    first touch) every fetch, `show()`/`drawPage()` with the pager's
+    state, `pagerSettled`, scrolls, rAF frames and snapshots to 8 s; a
+    "Load log" button after the first touch. Awaiting the owner's log.
 
 ### Carryover prompts
 
