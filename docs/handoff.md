@@ -1033,7 +1033,7 @@ the tab's height". Open: the owner to see it on an iPhone.
     survives `show("now"); show("fc")`, shuts by Escape and by its
     button). app_surface.md "Build order 6" carries the pager's section;
     docs.html's "Two tabs" says a swipe changes tab below 1280 px.
-    **Open (follow-up, not built):** elements not drawn on first load
+    **Follow-up, fixed 2026-12-08:** elements not drawn on first load
     until a touch: wait for the owner's screenshot taken before the first
     touch, then a diagnostic before code. Keep `lab/` (index.html,
     pager.html, edge.html, load.html) on the forecast repo until the owner
@@ -1074,6 +1074,16 @@ the tab's height". Open: the owner to see it on an iPhone.
     the remembered tab, nothing queued, tab taps both ways land; console
     unchanged. `lab/load.html` stays on the forecast repo until the owner
     says.
+42. **The suite's time** -- PR #279 open, Tests green, awaiting the
+    owner's merge (2026-12-08, branch claude/serene-turing-gh51vs).
+    infrastructure.md "The suite's time" has the measurements and calls:
+    the tide archive parsed once per content (`forecast.filememo`), three
+    dealt shards held to one collection by `tests/shardcheck.py`, `.md`
+    pushes tested, a daily run on master. **Open, owner only:** branch
+    protection could not be read from a session (403). If a required
+    check is configured, the aggregate job is still named `pytest`; the
+    three `shard N of 3` jobs are new. Watch the first daily runs (11:23
+    UTC) for a red that a data commit caused.
 
 ### Carryover prompts
 

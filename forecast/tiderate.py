@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import statistics
 import sys
 from bisect import bisect_left, bisect_right
@@ -59,6 +60,7 @@ from pathlib import Path
 
 from collector.common import ISO
 
+from . import filememo
 from .tidesite import LEAD_MIN, RATIO
 
 #: The window, and the gauge's own spacing inside it.
@@ -154,15 +156,21 @@ def from_archive(data_dir: Path, observed_utc: str | None, turns) -> dict:
 # The measurements behind it. Reports, never edits.
 
 def _read(path: Path) -> dict[datetime, float]:
+    return dict(filememo.parsed(path, _parse))
+
+
+def _parse(text: str) -> tuple[tuple[datetime, float], ...]:
+    """`_read`'s readings, a later row for a stamp replacing an earlier one,
+    once per file content (`forecast.filememo`)."""
+
     out = {}
-    with path.open(newline="", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            try:
-                when = datetime.strptime(row["time_utc"], ISO).replace(tzinfo=timezone.utc)
-                out[when] = float(row["height_m"])
-            except (KeyError, ValueError):
-                continue
-    return out
+    for row in csv.DictReader(io.StringIO(text, newline="")):
+        try:
+            when = datetime.strptime(row["time_utc"], ISO).replace(tzinfo=timezone.utc)
+            out[when] = float(row["height_m"])
+        except (KeyError, ValueError):
+            continue
+    return tuple(out.items())
 
 
 def storm_reports(data_dir: Path) -> list[datetime]:

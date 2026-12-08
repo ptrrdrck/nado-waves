@@ -35,6 +35,7 @@ import json
 import os
 import sys
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -164,7 +165,13 @@ def append(forecast: dict, directory: Path, *, build_sha: str = "") -> int:
     return len(new)
 
 
+@lru_cache(maxsize=1 << 16)
 def _parse(stamp: str) -> datetime:
+    """Once per stamp: `past_hours` reads every logged row's hour, and the
+    log repeats each hour across every build that covered it. A datetime is
+    immutable, so a kept one is the same answer (docs/design/infrastructure.md,
+    "The suite's time")."""
+
     return datetime.strptime(stamp, ISO).replace(tzinfo=timezone.utc)
 
 

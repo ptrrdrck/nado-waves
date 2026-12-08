@@ -136,6 +136,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
       tidesite.py       the bay gauge's level carried to the open coast
                         (x0.944, measured against La Jolla), and the
                         measured departure from the epoch prediction [built]
+      filememo.py       a file parsed once per content (digest-keyed),
+                        so a rebuilt day of past hours reads the tide
+                        archive once, not four times an hour       [built]
       live.py           the live forecast, Coronado only          [built]
       now.py            the OBSERVED reading, measurements only    [built]
       forecastlog.py    the permanent record of what each build said,
