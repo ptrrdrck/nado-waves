@@ -32,9 +32,16 @@ def test_a_node_id_is_named_as_junit_names_it():
 
 def test_every_id_falls_in_exactly_one_shard_of_three():
     full = {shardcheck.junit_key(i) for i in IDS}
-    shards = [{shardcheck.junit_key(i) for i in IDS if conftest.shard_of(i, 3) == k}
-              for k in (1, 2, 3)]
+    shards = [{shardcheck.junit_key(i) for i in conftest.shard(IDS, k, 3)} for k in (1, 2, 3)]
     assert shardcheck.check(full, shards) == []
+
+
+def test_neighbours_are_dealt_to_different_shards():
+    """A file's heavy tests sit together; dealing parts them."""
+
+    ids = [f"t{k}" for k in range(10)]
+    assert [conftest.shard(ids, k, 3) for k in (1, 2, 3)] == [
+        ["t0", "t3", "t6", "t9"], ["t1", "t4", "t7"], ["t2", "t5", "t8"]]
 
 
 def test_the_check_fails_on_a_test_no_shard_ran():
@@ -53,10 +60,3 @@ def test_the_check_fails_on_a_test_outside_the_collection():
     full = {shardcheck.junit_key(i) for i in IDS[:3]}
     shards = [{shardcheck.junit_key(i) for i in IDS}]
     assert shardcheck.check(full, shards) == ["not in the collection: tests.sub.test_c::test_four"]
-
-
-def test_the_shard_is_stable_across_processes():
-    """crc32, not `hash`, which Python salts per process: a value pinned
-    here is the value every runner computes."""
-
-    assert [conftest.shard_of(i, 3) for i in IDS] == [1, 3, 3, 2]

@@ -32,10 +32,10 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
-  # The suite split three ways by a stable hash of each test id (`--shard`,
-  # tests/conftest.py), every shard on every core of its own runner. Every
-  # test still runs on every push; each shard has its own time limit.
-  # Measured 2026-12-08: 415 s serial; 122 s on four workers in one job.
+  # The suite dealt three ways, every third test of the collection to each
+  # (`--shard`, tests/conftest.py), every shard on every core of its own
+  # runner. Every test still runs on every push; each shard has its own time
+  # limit (docs/design/infrastructure.md, "The suite's time").
   shard:
     name: shard ${{ matrix.shard }} of 3
     runs-on: ubuntu-latest

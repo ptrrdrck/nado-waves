@@ -14,6 +14,7 @@ from __future__ import annotations
 import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
+from pathlib import Path
 
 
 def junit_key(nodeid: str) -> tuple[str, str]:
@@ -44,6 +45,10 @@ def check(full: set, shards: list[set]) -> list[str]:
 
 def main(argv: list[str]) -> int:
     full = collected(argv[0])
+    missing = [p for p in argv[1:] if not Path(p).is_file()]
+    if missing:
+        print(f"no results from: {', '.join(missing)}", file=sys.stderr)
+        return 1
     shards = [ran(p) for p in argv[1:]]
     problems = check(full, shards) if full and shards else ["nothing collected or no shard results"]
     sizes = ", ".join(str(len(s)) for s in shards)
