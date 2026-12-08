@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import math
 import sys
@@ -62,7 +63,7 @@ from .live import (
     wind_measurement,
 )
 from .tideturns import read_turns, turns_between
-from . import origin
+from . import filememo, origin
 from . import sunset, tidephase, tiderate
 from .windsea import TRACE_H, hour_of, label_live, offshore_wind
 from .nearshore import (buoy_offset, buoy_split, carry, density_grids, load_tables, local_sea,
@@ -482,6 +483,22 @@ RATIO_TEXT = f"{RATIO:.3f}"
 LEAD_TEXT = f"{LEAD_MIN} min"
 
 
+def _tide_rows(text: str) -> tuple[tuple[datetime, float], ...]:
+    """The measured file's usable rows in file order, once per file content
+    (`forecast.filememo`): a rebuilt day of past hours reads one file."""
+
+    out = []
+    for row in csv.DictReader(io.StringIO(text, newline="")):
+        stamp, height = row.get("time_utc"), row.get("height_m")
+        if not stamp or not height:
+            continue
+        try:
+            out.append((datetime.strptime(stamp, ISO).replace(tzinfo=timezone.utc), float(height)))
+        except ValueError:
+            continue
+    return tuple(out)
+
+
 def read_measured_tide(data_dir: Path, *, now: datetime,
                        until: datetime | None = None) -> NowTide:
     """The most recent MEASURED water level, if it is recent enough to be now.
@@ -499,20 +516,11 @@ def read_measured_tide(data_dir: Path, *, now: datetime,
         return NowTide(note="measured water level not collected yet")
 
     newest: tuple[datetime, float] | None = None
-    with path.open(newline="", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            stamp, height = row.get("time_utc"), row.get("height_m")
-            if not stamp or not height:
-                continue
-            try:
-                when = datetime.strptime(stamp, ISO).replace(tzinfo=timezone.utc)
-                value = float(height)
-            except ValueError:
-                continue
-            if until is not None and when > until:
-                continue
-            if newest is None or when > newest[0]:
-                newest = (when, value)
+    for when, value in filememo.parsed(path, _tide_rows):
+        if until is not None and when > until:
+            continue
+        if newest is None or when > newest[0]:
+            newest = (when, value)
 
     if newest is None:
         return NowTide(note="measured water level file has no usable rows")

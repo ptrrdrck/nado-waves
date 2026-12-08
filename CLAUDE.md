@@ -137,8 +137,9 @@ forecaster actually verifies against, Surfline included.
   session can't run (the owner's iPhone / WebKit), build a cheap diagnostic
   first (e.g. a test page that paints the suspected cause red) and confirm
   the cause before changing code.
-- **Wait for CI** (the Tests workflow) on a PR before merging it. Tests skips
-  pushes that change only `*.md`; dispatch it by hand for those.
+- **Wait for CI** (the Tests workflow's `pytest` job) on a PR before merging
+  it. Tests skips pushes that change only `data/`; a daily run on master
+  covers those.
 
 ## Build order
 
