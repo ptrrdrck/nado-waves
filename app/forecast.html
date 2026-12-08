@@ -10798,6 +10798,12 @@ function pagerSync() {
     PG.at = v;
     PG.mem = [0, 0];
     PG.mem[v] = scrollY;
+    // Turned on (the load, the console left, the gate shut), the pages are
+    // put on the tab in view before anything asks whether they are moving:
+    // nothing can be mid-swipe yet. Left where they were, a reload from
+    // Forecast showed LIVE under PG.at 1, read as a swipe 393 px off, and
+    // queued every draw until a touch landed it (owner's iPhone, 2026-12-08).
+    pagerJump(v);
   }
   if (!pagerBusy()) {
     if (PG.at !== v) { PG.mem[PG.at] = scrollY; PG.at = v; }

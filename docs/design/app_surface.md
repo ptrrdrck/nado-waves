@@ -89,6 +89,14 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      of view first and the one in view last (it adopts the maps). A shared
      fold toggled on one page reaches the waiting page by redrawing it
      soon after (`pagerWaitSoon`).
+   - **Turned on, the pager is put on the tab in view at once**
+     (`pagerSync`'s `pagerJump`, before anything asks `pagerBusy()`):
+     nothing can be mid-swipe then. 2026-12-08 (owner's iPhone, its log
+     from `lab/load.html`): a reload from Forecast (the tab is remembered)
+     left the pages on LIVE under `PG.at` 1, read as a swipe 393 px off,
+     and every draw after the first (the Briefing, the Swell headline, the
+     Offshore and Today boxes) was queued until a touch landed it on LIVE.
+     A reload now opens on the tab it left, as before the pager.
    - **A full-screen chart is let go only by its own chain's drawing**:
      both pages are drawn on every refresh, and `CHART_MAX`'s key carries
      its chain, so the other chain's list never holds it (2026-12-07: full

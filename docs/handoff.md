@@ -1057,8 +1057,23 @@ the tab's height". Open: the owner to see it on an iPhone.
     "Load log" button after the first touch. The owner's first lab load:
     no cards missing. The logger's rAF frame counter (a frame asked for
     every frame until the first touch) may itself keep iOS repainting, so
-    `?noraf` leaves it out (12c545c). Awaiting several loads of each:
-    `load.html?noraf`, `load.html`, the main page.
+    `?noraf` leaves it out (12c545c). **The owner's `?noraf` log: cause
+    A, fixed and merged (owner, 2026-12-08, no PR).** After the first draw
+    `at=1 sl=0.0 busy=true q=both` until the touch's `pagerSettled`: the
+    page remembers its tab (`KEEP.mode`), boot's `setMode("forecast")`
+    ran before the pager was on, and `pagerSync` turning it on set
+    `PG.at` 1 but skipped `pagerJump` because `pagerBusy()` already read
+    the 393 px as a swipe. So it struck on every reload from Forecast (a
+    fresh visit opens on LIVE, hence the clean first lab load), and showed
+    LIVE under a Forecast state. Fix: `pagerJump(v)` when the pager turns
+    on. Test `TestThePagerTurnsOn` (fails on the old code; its control,
+    a pager already on is never moved under a swipe, passes on both).
+    Playwright WebKit and Chromium, the published page against the fixed
+    build, reloaded from each tab at 393 / 820 / 1100 / 1400 px: before,
+    phone, tablet and stack `q=both`, Briefing undrawn, LIVE shown; after,
+    the remembered tab, nothing queued, tab taps both ways land; console
+    unchanged. `lab/load.html` stays on the forecast repo until the owner
+    says.
 
 ### Carryover prompts
 
