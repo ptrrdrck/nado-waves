@@ -753,7 +753,7 @@ in the 12 h before them (5 / 17,453 = 0.029%), with guards on the storm
 hours' share and on their own motion. The card is unchanged.
 
 40. **Apply CO-OPS's corrections to the tide archive** -- built, in review
-    (branch claude/coops-9410170-corrections-40951n). Every run re-reads
+    (PR #280, branch claude/coops-9410170-corrections-40951n). Every run re-reads
     24 h, the day's first collection 93 days; a changed sample is applied
     and logged in `data/revisions/9410170_observed.csv`, a withdrawn one
     becomes a gap. The 22 of 13 Nov are corrected by the first deep re-read
