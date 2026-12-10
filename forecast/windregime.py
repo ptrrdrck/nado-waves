@@ -1,0 +1,732 @@
+"""Which wind regime is blowing at Coronado: classified from measurements, scored against NWS.
+
+Run: ``python -m forecast.windregime --out docs/wind_regime.md``.
+
+Reports, never edits: nothing on the page reads this module (BRIEFING §65,
+docs/design/tide_wind_sun.md "Wind regimes"). It answers the owner's question
+of 2026-12-02 -- can the wind be classified as Santa Ana, pre-frontal
+southerly, Catalina eddy, sea breeze, ... -- by writing the rules down,
+running them over six years of METARs, and scoring them against labels a
+forecaster wrote: NWS San Diego's wind and fire-weather warnings (what they
+say the wind is doing, ``collector.vtecwind``) and its forecast discussions
+(the regimes they name, ``collector.afd``). Neither label is an observation
+of the regime, and both are scored as what they are.
+
+Inputs, one row per hour (`hourly`), each station's report nearest the hour
+within `NEAREST_MIN`, never filled across a gap:
+
+* KNZY: wind, gust, temperature, dewpoint, sea-level pressure, ceiling, rain.
+* SAN - TPH and SAN - DAG sea-level pressure (hPa): the Santa Ana gradients
+  NWS San Diego's discussions cite; negative is offshore.
+* SAN - LAX: the pressure difference along the Bight's coast.
+* KCRQ, KSNA, KLAX: wind direction along the coast to the north (the eddy).
+
+Trade winds are not a class: Coronado is north of the trade-wind belt, and
+the report counts how often six years of discussions name them.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import math
+import re
+import sys
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from collector.common import DEFAULT_DATA_DIR
+from .briefing import humidity, parse_metar
+
+LOCAL = ZoneInfo("America/Los_Angeles")
+ISO = "%Y-%m-%dT%H:%M:%SZ"
+
+STATIONS = ("KNZY", "KSAN", "KTPH", "KDAG", "KLAX", "KSNA", "KCRQ")
+COAST_NORTH = ("KCRQ", "KSNA", "KLAX")
+
+#: A report stands for the hour it is nearest, within this many minutes.
+NEAREST_MIN = 30
+
+SLP = re.compile(r"\bSLP(\d{3})\b")
+CLOUD = re.compile(r"\b(BKN|OVC|VV)(\d{3})\b")
+
+
+def slp_hpa(raw: str) -> float | None:
+    """Sea-level pressure from the remarks' SLP group (tenths of hPa, the
+    leading 9 or 10 dropped): 000-499 is 1000.0-1049.9, 500-999 is
+    950.0-999.9. ``SLPNO`` and a missing group are None."""
+
+    rmk = raw.partition(" RMK ")[2]
+    m = SLP.search(rmk)
+    if not m:
+        return None
+    n = int(m.group(1))
+    return (1000.0 if n < 500 else 900.0) + n / 10
+
+
+def ceiling_ft(raw: str) -> int | None:
+    """The lowest broken, overcast or vertical-visibility layer, feet; None
+    when the report has none (clear or scattered skies, or no sky group)."""
+
+    body = raw.partition(" RMK ")[0]
+    heights = [int(h) * 100 for _, h in CLOUD.findall(body)]
+    return min(heights) if heights else None
+
+
+@dataclass
+class Report:
+    at: datetime
+    wind_from: int | None
+    wind_kt: int | None
+    gust_kt: int | None
+    variable: bool
+    air_c: float | None
+    dew_c: float | None
+    slp: float | None
+    ceiling: int | None
+    rain: bool
+
+
+def _int(value: str) -> int | None:
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return None
+
+
+def station_reports(data_dir: Path, station: str) -> list[Report]:
+    """Every stored report of one station: the IEM history and the live
+    archive merged by time, the live row kept where both hold one
+    (BRIEFING §65: the two archives disagree on 3% of shared reports, the
+    corrected and uncorrected versions of the same observation)."""
+
+    rows: dict[str, dict] = {}
+    for path in (Path(data_dir) / "wind" / "history" / f"{station}.csv",
+                 Path(data_dir) / "wind" / f"{station}.csv"):
+        if path.exists():
+            with path.open(newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    if row.get("observed_utc") and row.get("raw"):
+                        rows[row["observed_utc"]] = row
+    out = []
+    for stamp in sorted(rows):
+        row = rows[stamp]
+        raw = row["raw"]
+        met = parse_metar(raw)
+        out.append(Report(
+            at=datetime.strptime(stamp, ISO).replace(tzinfo=timezone.utc),
+            wind_from=_int(row.get("wind_from_deg")),
+            wind_kt=_int(row.get("wind_kt")),
+            gust_kt=_int(row.get("gust_kt")),
+            variable=row.get("variable") == "1",
+            air_c=met["air_c"], dew_c=met["dew_c"], slp=slp_hpa(raw),
+            ceiling=ceiling_ft(raw), rain=bool(met["kinds"])))
+    return out
+
+
+def by_hour(reports: list[Report]) -> dict[datetime, Report]:
+    """Each hour's report: the one nearest the top of the hour within
+    `NEAREST_MIN`, a report carrying sea-level pressure (a routine one)
+    preferred over a special at the same distance."""
+
+    best: dict[datetime, tuple[float, int, Report]] = {}
+    for r in reports:
+        hour = (r.at + timedelta(minutes=30)).replace(minute=0, second=0, microsecond=0)
+        dist = abs((r.at - hour).total_seconds()) / 60
+        if dist > NEAREST_MIN:
+            continue
+        key = (dist, 0 if r.slp is not None else 1)
+        if hour not in best or key < best[hour][:2]:
+            best[hour] = (*key, r)
+    return {h: v[2] for h, v in best.items()}
+
+
+@dataclass
+class Hour:
+    at: datetime
+    knzy: Report | None
+    grad_tph: float | None = None
+    grad_dag: float | None = None
+    along: float | None = None
+    tendency12: float | None = None
+    coast: dict[str, Report | None] = field(default_factory=dict)
+
+    @property
+    def local(self) -> datetime:
+        return self.at.astimezone(LOCAL)
+
+    @property
+    def rh(self) -> float | None:
+        k = self.knzy
+        if k is None or k.air_c is None or k.dew_c is None:
+            return None
+        return humidity(k.air_c, k.dew_c)
+
+
+def _diff(a: Report | None, b: Report | None) -> float | None:
+    if a is None or b is None or a.slp is None or b.slp is None:
+        return None
+    return round(a.slp - b.slp, 1)
+
+
+def hourly(data_dir: Path = DEFAULT_DATA_DIR) -> list[Hour]:
+    """One row per hour KNZY reported, with the regional differences where
+    both stations reported that hour too."""
+
+    st = {s: by_hour(station_reports(data_dir, s)) for s in STATIONS}
+    knzy = st["KNZY"]
+    out = []
+    for at in sorted(knzy):
+        san = st["KSAN"].get(at)
+        k = knzy[at]
+        before = knzy.get(at - timedelta(hours=12))
+        out.append(Hour(
+            at=at, knzy=k,
+            grad_tph=_diff(san, st["KTPH"].get(at)),
+            grad_dag=_diff(san, st["KDAG"].get(at)),
+            along=_diff(san, st["KLAX"].get(at)),
+            tendency12=_diff(k, before),
+            coast={s: st[s].get(at) for s in COAST_NORTH}))
+    return out
+
+
+# ------------------------------------------------------------------ labels
+
+#: NWS zones for San Diego County's coast and valleys, the nearest the
+#: warnings come to Coronado.
+SAN_DIEGO_ZONES = {"CAZ043", "CAZ050"}
+
+#: Warnings and advisories only: a watch says a wind may come.
+LABEL_EVENTS = {("WI", "Y"), ("HW", "W"), ("EW", "W"), ("FW", "W")}
+
+COMPASS = re.compile(r"\b(north|northeast|east|southeast|south|southwest|west|northwest)"
+                     r"(?:erly)?\b", re.I)
+OFFSHORE_WORDS = {"north", "northeast", "east"}
+SANTA_ANA = re.compile(r"\bsanta[\s-]+anas?\b", re.I)
+
+#: A discussion sentence about now, not the days ahead.
+PRESENT = re.compile(r"\b(?:currently|this\s+(?:morning|afternoon|evening)|today|tonight|ongoing"
+                     r"|continu\w*|remains?|remaining|persist\w*|are\s+(?:now\s+)?(?:occurring|blowing))\b",
+                     re.I)
+
+
+def _t(stamp: str) -> datetime | None:
+    try:
+        return datetime.strptime(stamp, ISO).replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def _local_days(start: datetime, end: datetime) -> list[date]:
+    days, d = [], start.astimezone(LOCAL).date()
+    last = end.astimezone(LOCAL).date()
+    while d <= last:
+        days.append(d)
+        d += timedelta(days=1)
+    return days
+
+
+@dataclass
+class WarningEvent:
+    key: str
+    kind: str
+    start: datetime
+    end: datetime
+    zones: set[str]
+    text: str
+
+    @property
+    def directions(self) -> list[str]:
+        return [w.lower() for w in COMPASS.findall(self.text)]
+
+    @property
+    def santa_ana(self) -> bool:
+        """Named Santa Ana, or its first stated direction is N, NE or E."""
+
+        dirs = self.directions
+        return bool(SANTA_ANA.search(self.text)) or bool(dirs and dirs[0] in OFFSHORE_WORDS)
+
+    @property
+    def onshore(self) -> bool:
+        dirs = self.directions
+        return bool(dirs) and dirs[0] in {"south", "southwest", "west", "northwest"} \
+            and not SANTA_ANA.search(self.text)
+
+
+def warning_events(data_dir: Path = DEFAULT_DATA_DIR) -> list[WarningEvent]:
+    out = []
+    for path in sorted((Path(data_dir) / "regime" / "vtec").glob("*.csv")):
+        with path.open(newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if (r["phenomena"], r["significance"]) not in LABEL_EVENTS:
+                    continue
+                a, b = _t(r["issue_utc"]), _t(r["expire_utc"])
+                if a is None or b is None or b < a:
+                    continue
+                out.append(WarningEvent(
+                    key=f"{r['year']}.{r['phenomena']}.{r['significance']}.{r['eventid']}",
+                    kind=r["phenomena"], start=a, end=b, zones=set(r["zones"].split(";")),
+                    text=f"{r['headline']} {r['what']}"))
+    return out
+
+
+@dataclass
+class Discussions:
+    """Which local days have a discussion at all, and on which a class was
+    named in a sentence about now."""
+
+    covered: set[date] = field(default_factory=set)
+    named: dict[str, set[date]] = field(default_factory=lambda: defaultdict(set))
+    named_any: dict[str, set[date]] = field(default_factory=lambda: defaultdict(set))
+    mentions: dict[str, int] = field(default_factory=lambda: defaultdict(int))
+    quotes: list[tuple[datetime, str]] = field(default_factory=list)
+
+
+def discussions(data_dir: Path = DEFAULT_DATA_DIR) -> Discussions:
+    out = Discussions()
+    base = Path(data_dir) / "regime" / "afd"
+    for path in sorted(base.glob("*_products.csv")):
+        with path.open(newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                t = _t(r["issued_utc"])
+                if t:
+                    out.covered.add(t.astimezone(LOCAL).date())
+    for path in sorted(base.glob("*_sentences.csv")):
+        with path.open(newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                t = _t(r["issued_utc"])
+                if t is None:
+                    continue
+                day = t.astimezone(LOCAL).date()
+                classes = r["classes"].split(";")
+                for c in classes:
+                    out.mentions[c] += 1
+                    out.named_any[c].add(day)
+                    if PRESENT.search(r["sentence"]):
+                        out.named[c].add(day)
+                if "gradient" in classes:
+                    out.quotes.append((t, r["sentence"]))
+    return out
+
+
+# ------------------------------------------------------------------ rules
+
+#: Thresholds, each chosen on TRAIN_YEARS alone and scored on TEST_YEARS
+#: (docs/wind_regime.md shows both). hPa, knots, degrees FROM.
+TRAIN_YEARS = (2021, 2022, 2023)
+TEST_YEARS = (2024, 2025, 2026)
+
+SA_TPH = -8.0          # SAN - TPH at or below: an offshore (Santa Ana) gradient
+SA_DAG = -4.0          # SAN - DAG at or below: likewise
+FALLING_12H = -2.0     # KNZY's pressure fell this much in 12 h: a system approaching
+RISING_12H = 2.0       # ... rose this much: one has passed
+PREFRONTAL_KT = 10     # KNZY's southerly at least this, wind or gust
+POSTFRONTAL_KT = 12
+EDDY_COAST_MIN = 2     # of KCRQ, KSNA, KLAX reporting a southerly
+EDDY_KT = 3
+NW_KT = 12
+TROPICAL_DEW_C = 18.0
+
+SOUTHERLY = (120, 240)     # SE through WSW
+COAST_SOUTHERLY = (120, 220)
+ONSHORE_DAY = (220, 330)   # the sea breeze's sector at KNZY (BRIEFING §20: WNW)
+NORTHWEST = (280, 350)
+OFFSHORE = (330, 130)      # NNW through SE, across north
+
+
+def _in(sector: tuple[int, int], deg: int | None) -> bool:
+    if deg is None:
+        return False
+    a, b = sector
+    return a <= deg <= b if a <= b else (deg >= a or deg <= b)
+
+
+def _speed(r: Report | None) -> int:
+    if r is None:
+        return 0
+    return max(r.wind_kt or 0, r.gust_kt or 0)
+
+
+REGIMES = ("santa_ana", "prefrontal", "postfrontal", "tropical", "eddy",
+           "sea_breeze", "nw_gradient", "land_breeze", "calm", "other", "no data")
+
+
+def offshore_gradient(h: Hour) -> bool | None:
+    """Whether either Santa Ana gradient is offshore past its threshold; None
+    when neither could be computed that hour."""
+
+    known = [g for g in (h.grad_tph, h.grad_dag) if g is not None]
+    if not known:
+        return None
+    return (h.grad_tph is not None and h.grad_tph <= SA_TPH) or \
+        (h.grad_dag is not None and h.grad_dag <= SA_DAG)
+
+
+def classify(h: Hour) -> str:
+    """One hour's regime, first rule that holds, in `REGIMES` order. A rule
+    that needs a quantity the hour lacks does not hold; "no data" is an hour
+    whose KNZY report has no wind."""
+
+    k = h.knzy
+    if k is None or k.wind_kt is None:
+        return "no data"
+    d, kt, local = k.wind_from, _speed(k), h.local.hour
+    if offshore_gradient(h):
+        return "santa_ana"
+    if h.tendency12 is not None and h.tendency12 <= FALLING_12H and _in(SOUTHERLY, d) \
+            and kt >= PREFRONTAL_KT:
+        return "prefrontal"
+    if h.tendency12 is not None and h.tendency12 >= RISING_12H and _in(NORTHWEST, d) \
+            and kt >= POSTFRONTAL_KT:
+        return "postfrontal"
+    if k.dew_c is not None and k.dew_c >= TROPICAL_DEW_C and _in((90, 220), d):
+        return "tropical"
+    south = sum(1 for r in h.coast.values()
+                if r is not None and _in(COAST_SOUTHERLY, r.wind_from) and (r.wind_kt or 0) >= EDDY_KT)
+    falling = h.tendency12 is not None and h.tendency12 <= FALLING_12H
+    if south >= EDDY_COAST_MIN and not (10 <= local < 18) and not k.rain and not falling:
+        # Night and morning only: the afternoon sea breeze turns the coast's
+        # wind too. Not while a system approaches: its southerly is
+        # pre-frontal however light it is at KNZY.
+        return "eddy"
+    if kt <= 2 or k.variable:
+        return "calm"
+    if 10 <= local < 19 and _in(ONSHORE_DAY, d):
+        return "sea_breeze"
+    if _in(NORTHWEST, d) and kt >= NW_KT:
+        return "nw_gradient"
+    if (local >= 20 or local < 10) and _in(OFFSHORE, d) and kt <= 10:
+        return "land_breeze"
+    return "other"
+
+
+# ------------------------------------------------------------------ scoring
+
+@dataclass
+class Score:
+    days: int            # days both sides cover
+    predicted: int       # days the rules call it (>= MIN_HOURS hours)
+    labelled: int        # days the label names it
+    both: int
+
+    @property
+    def precision(self) -> float | None:
+        return self.both / self.predicted if self.predicted else None
+
+    @property
+    def recall(self) -> float | None:
+        return self.both / self.labelled if self.labelled else None
+
+
+#: Hours of a regime on a local day for the day to count as having it.
+MIN_HOURS = 3
+#: Hours KNZY must have reported in a local day for the day to be scored.
+MIN_DAY_HOURS = 18
+
+
+def day_regimes(hours: list[Hour]) -> tuple[dict[date, dict[str, int]], set[date]]:
+    """Hours of each regime per local day, and the days with enough data."""
+
+    counts: dict[date, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    for h in hours:
+        counts[h.local.date()][classify(h)] += 1
+    covered = {d for d, c in counts.items() if sum(v for k, v in c.items() if k != "no data") >= MIN_DAY_HOURS}
+    return counts, covered
+
+
+def score(predicted: set[date], labelled: set[date], covered: set[date],
+          years: tuple[int, ...]) -> Score:
+    days = {d for d in covered if d.year in years}
+    p, l = predicted & days, labelled & days
+    return Score(len(days), len(p), len(l), len(p & l))
+
+
+# ------------------------------------------------------------------ report
+
+QUOTE = re.compile(r"(-?\d+(?:\.\d+)?)\s*mb\s+SAN\s*-\s*(TPH|DAG)\b", re.I)
+
+
+def quote_check(hours: list[Hour], quotes: list[tuple[datetime, str]]) -> list[tuple[str, float, float]]:
+    """Each value a discussion quotes as current ("currently -12 mb SAN-TPH")
+    beside the same difference computed here from the hour before it was
+    issued: (pair, quoted, computed)."""
+
+    at = {h.at: h for h in hours}
+    out = []
+    for issued, sentence in quotes:
+        if not re.search(r"\b(?:currently|now|this morning|at this hour|as of)\b", sentence, re.I):
+            continue
+        hour = issued.replace(minute=0, second=0, microsecond=0)
+        h = at.get(hour)
+        if h is None:
+            continue
+        for value, pair in QUOTE.findall(sentence):
+            computed = h.grad_tph if pair.upper() == "TPH" else h.grad_dag
+            if computed is not None:
+                out.append((f"SAN-{pair.upper()}", float(value), computed))
+    return out
+
+
+@dataclass
+class Labels:
+    sa_warn: set[date]
+    sa_warn_sd: set[date]
+    onshore_warn_sd: set[date]
+    disc: Discussions
+
+
+def labels(data_dir: Path) -> Labels:
+    sa, sa_sd, on_sd = set(), set(), set()
+    for e in warning_events(data_dir):
+        days = _local_days(e.start, e.end)
+        if e.santa_ana:
+            sa.update(days)
+            if e.zones & SAN_DIEGO_ZONES:
+                sa_sd.update(days)
+        elif e.onshore and e.zones & SAN_DIEGO_ZONES:
+            on_sd.update(days)
+    return Labels(sa, sa_sd, on_sd, discussions(data_dir))
+
+
+def _pct(x: float | None) -> str:
+    return "--" if x is None else f"{100 * x:.0f}%"
+
+
+def _f1(s: Score) -> float:
+    p, r = s.precision, s.recall
+    return 0.0 if not p or not r else 2 * p * r / (p + r)
+
+
+def predicted_days(counts: dict[date, dict[str, int]], regime: str) -> set[date]:
+    return {d for d, c in counts.items() if c.get(regime, 0) >= MIN_HOURS}
+
+
+def sweep(hours: list[Hour], regime: str, names: tuple[str, ...], grid: list[tuple],
+          label: set[date], covered_label: set[date]) -> list[tuple[tuple, Score]]:
+    """The regime's train-year score at each setting of `names`."""
+
+    module = sys.modules[__name__]
+    saved = tuple(getattr(module, n) for n in names)
+    out = []
+    try:
+        for values in grid:
+            for n, v in zip(names, values):
+                setattr(module, n, v)
+            counts, covered = day_regimes(hours)
+            s = score(predicted_days(counts, regime), label, covered & covered_label, TRAIN_YEARS)
+            out.append((values, s))
+    finally:
+        for n, v in zip(names, saved):
+            setattr(module, n, v)
+    return out
+
+
+def score_table(rows: list[tuple[str, Score, Score]]) -> list[str]:
+    lines = ["| label | train days | rules call it | label names it | both | of the rules' days, labelled "
+             "| of the label's days, called | test days | rules | label | both | of the rules' | of the label's |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for name, a, b in rows:
+        lines.append(f"| {name} | {a.days} | {a.predicted} | {a.labelled} | {a.both} | {_pct(a.precision)} "
+                     f"| {_pct(a.recall)} | {b.days} | {b.predicted} | {b.labelled} | {b.both} "
+                     f"| {_pct(b.precision)} | {_pct(b.recall)} |")
+    return lines
+
+
+SEASONS = {12: "Dec-Feb", 1: "Dec-Feb", 2: "Dec-Feb", 3: "Mar-May", 4: "Mar-May", 5: "Mar-May",
+           6: "Jun-Aug", 7: "Jun-Aug", 8: "Jun-Aug", 9: "Sep-Nov", 10: "Sep-Nov", 11: "Sep-Nov"}
+
+SWEEPS = {
+    "santa_ana": (("SA_TPH", "SA_DAG"),
+                  [(t, g) for t in (-4.0, -5.0, -6.0, -7.0, -8.0, -10.0) for g in (-2.0, -3.0, -4.0, -5.0, -99.0)]),
+    "prefrontal": (("FALLING_12H", "PREFRONTAL_KT"),
+                   [(f, k) for f in (-1.0, -2.0, -3.0, -4.0) for k in (8, 10, 12, 15)]),
+    "eddy": (("EDDY_COAST_MIN", "EDDY_KT"),
+             [(n, k) for n in (1, 2, 3) for k in (1, 3, 5, 7)]),
+}
+
+#: The discussion class each regime is fitted against.
+FIT_LABEL = {"santa_ana": "santa_ana", "prefrontal": "front", "eddy": "eddy"}
+
+
+def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> str:
+    today = today or datetime.now(timezone.utc).date()
+    hours = hourly(data_dir)
+    lab = labels(data_dir)
+    disc = lab.disc
+    lines = [
+        "# Wind regimes at Coronado -- classified from measurements, scored against NWS",
+        "",
+        f"Generated by `python -m forecast.windregime` on {today}. Reports, never edits: nothing on",
+        "the page reads it. A regime is an interpretation of measurements, and the labels it is",
+        "scored against are a forecaster's words, not observations of the regime: every",
+        "figure below is agreement with NWS San Diego, not accuracy. BRIEFING §65,",
+        "docs/design/tide_wind_sun.md \"Wind regimes\".",
+        "",
+        "## What it stands on",
+        "",
+        "| station | why | reports | first | last |",
+        "|---|---|---|---|---|",
+    ]
+    why = {"KNZY": "the beaches' wind", "KSAN": "gradients' coastal end", "KTPH": "SAN-TPH",
+           "KDAG": "SAN-DAG", "KLAX": "eddy; SAN-LAX", "KSNA": "eddy", "KCRQ": "eddy"}
+    for s in STATIONS:
+        reps = station_reports(data_dir, s)
+        if reps:
+            lines.append(f"| {s} | {why[s]} | {len(reps)} | {reps[0].at:%Y-%m-%d} | {reps[-1].at:%Y-%m-%d} |")
+        else:
+            lines.append(f"| {s} | {why[s]} | 0 | -- | -- |")
+    events = warning_events(data_dir)
+    lines += [
+        "",
+        f"Labels: {len(disc.covered)} local days with at least one forecast discussion; "
+        f"{len(events)} wind or Red Flag warnings and advisories ({sum(e.santa_ana for e in events)} "
+        "naming Santa Ana or a north-to-east wind).",
+        "",
+        "## The gradients, checked against the forecasters' own numbers",
+        "",
+    ]
+    q = quote_check(hours, disc.quotes)
+    if q:
+        lines += ["Each value a discussion quotes as current beside the same difference computed here",
+                  "for the hour it was issued in:", "",
+                  "| pair | quotes | median, computed - quoted | within 1 hPa | within 2 hPa |",
+                  "|---|---|---|---|---|"]
+        for pair in ("SAN-TPH", "SAN-DAG"):
+            diffs = sorted(c - v for p, v, c in q if p == pair)
+            if diffs:
+                med = diffs[len(diffs) // 2]
+                lines.append(f"| {pair} | {len(diffs)} | {med:+.1f} | {_pct(sum(abs(x) <= 1 for x in diffs) / len(diffs))} "
+                             f"| {_pct(sum(abs(x) <= 2 for x in diffs) / len(diffs))} |")
+    else:
+        lines.append("No quoted value overlaps a computed hour.")
+
+    counts, covered = day_regimes(hours)
+    lines += ["", f"## Thresholds, chosen on {TRAIN_YEARS[0]}-{TRAIN_YEARS[-1]} alone", "",
+              "Each regime's settings swept against the discussions' class named in a sentence about",
+              "now, train years only; the best F1 is marked. The module's constants are what",
+              "the scores below use.", ""]
+    for regime, (names, grid) in SWEEPS.items():
+        res = sweep(hours, regime, names, grid, disc.named[FIT_LABEL[regime]], disc.covered)
+        best = max(res, key=lambda r: _f1(r[1]))
+        lines += [f"**{regime}** against \"{FIT_LABEL[regime]}\" ({', '.join(names)}; in use: "
+                  f"{', '.join(str(getattr(sys.modules[__name__], n)) for n in names)}):", "",
+                  "| " + " | ".join(names) + " | rules' days | of them labelled | of the label's, called | F1 |",
+                  "|" + "---|" * (len(names) + 4)]
+        for values, s in res:
+            mark = " **best**" if values == best[0] else ""
+            lines.append("| " + " | ".join(str(v) for v in values) +
+                         f" | {s.predicted} | {_pct(s.precision)} | {_pct(s.recall)} | {_f1(s):.2f}{mark} |")
+        lines.append("")
+
+    sa = predicted_days(counts, "santa_ana")
+    pre = predicted_days(counts, "prefrontal")
+    rows = [
+        ("Santa Ana / discussions, named now", score(sa, disc.named["santa_ana"], covered & disc.covered, TRAIN_YEARS),
+         score(sa, disc.named["santa_ana"], covered & disc.covered, TEST_YEARS)),
+        ("Santa Ana / warnings, any zone", score(sa, lab.sa_warn, covered, TRAIN_YEARS),
+         score(sa, lab.sa_warn, covered, TEST_YEARS)),
+        ("Santa Ana / warnings, San Diego coast or valleys", score(sa, lab.sa_warn_sd, covered, TRAIN_YEARS),
+         score(sa, lab.sa_warn_sd, covered, TEST_YEARS)),
+        ("pre-frontal / discussions, front named now", score(pre, disc.named["front"], covered & disc.covered, TRAIN_YEARS),
+         score(pre, disc.named["front"], covered & disc.covered, TEST_YEARS)),
+        ("pre-frontal / onshore warnings, San Diego", score(pre, lab.onshore_warn_sd, covered, TRAIN_YEARS),
+         score(pre, lab.onshore_warn_sd, covered, TEST_YEARS)),
+    ]
+    for regime, cls in (("eddy", "eddy"), ("tropical", "tropical"), ("sea_breeze", "sea_breeze")):
+        p = predicted_days(counts, regime)
+        rows.append((f"{regime} / discussions, {cls} named now",
+                     score(p, disc.named[cls], covered & disc.covered, TRAIN_YEARS),
+                     score(p, disc.named[cls], covered & disc.covered, TEST_YEARS)))
+    lines += [f"## Agreement with NWS, {TRAIN_YEARS[0]}-{TRAIN_YEARS[-1]} (fitted) and "
+              f"{TEST_YEARS[0]}-{TEST_YEARS[-1]} (not seen)", "",
+              f"A day counts for the rules when the regime holds for at least {MIN_HOURS} hours of it, "
+              f"and is scored only when KNZY reported at least {MIN_DAY_HOURS} hours of it (and, for a "
+              "discussion label, a discussion was issued that day).", ""]
+    lines += score_table(rows)
+
+    lines += ["", "## What a Santa Ana is at KNZY", "",
+              "Hours by the Santa Ana gradient, and what KNZY itself measured in them:", "",
+              "| hours | count | KNZY offshore >= 5 kt | median wind, kt | median RH | RH under 30% "
+              "| afternoon (12-17) onshore |", "|---|---|---|---|---|---|---|"]
+    groups = {"offshore gradient (rules: santa_ana)": [h for h in hours if offshore_gradient(h)],
+              "gradient known, not offshore": [h for h in hours if offshore_gradient(h) is False]}
+    for name, g in groups.items():
+        g = [h for h in g if h.knzy and h.knzy.wind_kt is not None]
+        if not g:
+            continue
+        off = sum(_in(OFFSHORE, h.knzy.wind_from) and h.knzy.wind_kt >= 5 for h in g) / len(g)
+        rh = sorted(h.rh for h in g if h.rh is not None)
+        kt = sorted(h.knzy.wind_kt for h in g)
+        aft = [h for h in g if 12 <= h.local.hour < 18]
+        on = sum(_in(ONSHORE_DAY, h.knzy.wind_from) and h.knzy.wind_kt >= 5 for h in aft) / len(aft) if aft else None
+        lines.append(f"| {name} | {len(g)} | {_pct(off)} | {kt[len(kt) // 2]} | {rh[len(rh) // 2]:.0f}% "
+                     f"| {_pct(sum(r < 30 for r in rh) / len(rh))} | {_pct(on)} |")
+
+    night = [h for h in hours if not (10 <= h.local.hour < 18) and h.knzy and h.knzy.wind_kt is not None]
+    eddy_groups = {"eddy (rules)": [h for h in night if classify(h) == "eddy"],
+                   "other night and morning hours": [h for h in night if classify(h) != "eddy"]}
+    lines += ["", "## What an eddy is at KNZY", "",
+              "Night and morning hours (outside 10-18 local), by the rules' eddy call. Neither column",
+              "is in the rule: the along-coast pressure difference and KNZY's cloud are what the",
+              "literature describes the eddy by, so they are evidence for or against the call.", "",
+              "| hours | count | median SAN-LAX, hPa | KNZY ceiling under 2,000 ft | KNZY wind from 120-240° |",
+              "|---|---|---|---|---|"]
+    for name, g in eddy_groups.items():
+        if not g:
+            continue
+        along = sorted(h.along for h in g if h.along is not None)
+        low = sum(h.knzy.ceiling is not None and h.knzy.ceiling < 2000 for h in g) / len(g)
+        south = sum(_in(SOUTHERLY, h.knzy.wind_from) for h in g) / len(g)
+        lines.append(f"| {name} | {len(g)} | {along[len(along) // 2]:+.1f} | {_pct(low)} | {_pct(south)} |"
+                     if along else f"| {name} | {len(g)} | -- | {_pct(low)} | {_pct(south)} |")
+
+    lines += ["", "## How often each regime blows at KNZY", "", "Share of KNZY's hours, by season:", "",
+              "| regime | " + " | ".join(dict.fromkeys(SEASONS.values())) + " | all |",
+              "|---|" + "---|" * 5]
+    by_season: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    for h in hours:
+        by_season[SEASONS[h.local.month]][classify(h)] += 1
+    totals = {s: sum(c.values()) for s, c in by_season.items()}
+    allt = sum(totals.values())
+    for regime in REGIMES:
+        cells = [_pct(by_season[s][regime] / totals[s]) if totals.get(s) else "--" for s in dict.fromkeys(SEASONS.values())]
+        lines.append(f"| {regime} | " + " | ".join(cells) +
+                     f" | {_pct(sum(by_season[s][regime] for s in by_season) / allt)} |")
+
+    case = [h for h in hours if h.local.date() in (date(2026, 12, 1), date(2026, 12, 2))]
+    if case:
+        lines += ["", "## The case that started this: 1-2 December 2026", "",
+                  "| local | KNZY wind | RH | SAN-TPH | SAN-DAG | 12 h tendency | regime |",
+                  "|---|---|---|---|---|---|---|"]
+        fmt = lambda v: "--" if v is None else f"{v:+.1f}"
+        for h in case:
+            k = h.knzy
+            wind = "--" if k.wind_kt is None else f"{k.wind_from if k.wind_from is not None else 'VRB'}° {k.wind_kt} kt"
+            lines.append(f"| {h.local:%d %b %H:%M} | {wind} | {'--' if h.rh is None else f'{h.rh:.0f}%'} "
+                         f"| {fmt(h.grad_tph)} | {fmt(h.grad_dag)} | {fmt(h.tendency12)} | {classify(h)} |")
+
+    lines += ["", "## Trade winds", "",
+              f"Not a class. The discussions name trade winds {disc.mentions.get('trade_winds', 0)} times "
+              f"in {len(disc.covered)} days; Coronado is north of the trade-wind belt."]
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
+    parser.add_argument("--out", type=Path, default=None, help="write the report here")
+    args = parser.parse_args(argv)
+    text = report(args.data_dir)
+    if args.out:
+        args.out.write_text(text, encoding="utf-8")
+        print(f"Wrote {args.out}")
+    else:
+        print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

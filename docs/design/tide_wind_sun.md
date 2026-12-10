@@ -656,3 +656,73 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   chart and in both unit settings no time is off the chart, on a height or
   on another time (the days' curves rebuilt from the hourly prediction and
   drawn with the page's `briefTideChart`).
+
+## Wind regimes: a report, not a card (2026-12-10)
+
+The owner asked on 2026-12-02 whether the wind could be classified by the
+pattern driving it -- Santa Ana, pre-frontal southerly, Catalina eddy, sea
+breeze, "trade winds" -- and on 2026-12-10 said to do it with the collectors
+it needs, the eddy's included, measuring first: rules over years of
+measurements, scored against labels a forecaster wrote, and nothing on the
+page until they hold up. BRIEFING §65 has the numbers; `docs/wind_regime.md`
+is the report (`python -m forecast.windregime --out docs/wind_regime.md`),
+which reports and never edits.
+
+- **Trade winds are not a class.** Coronado (32.7° N) is north of the
+  trade-wind belt; the steady wind here is the north-westerly on the Pacific
+  High's eastern side. The report counts how often NWS San Diego's
+  discussions name trade winds.
+- **The Santa Ana gradients are the ones NWS San Diego quotes.** Its 2025
+  discussions cite SAN-TPH (San Diego minus Tonopah) 19 times and SAN-DAG
+  (minus Daggett) 15, sea-level pressure, negative offshore; so those are
+  the stations, not a gradient picked from the literature. The report checks
+  its own differences against every value a discussion quotes as current.
+- **The eddy's stations are the Bight's coast to the north**: KCRQ, KSNA,
+  KLAX, whose wind turns southerly at night and in the morning under the
+  eddy, and SAN-LAX along the coast. The literature's other signs (a
+  deepening marine layer, low cloud) are reported beside the call, not used
+  in it.
+- **Sources.** History from the Iowa Environmental Mesonet (IEM), which
+  keeps every station's METARs and every NWS product back decades, so none
+  of it was "archive it now": `collector.metarhistory` ->
+  `data/wind/history/{STATION}.csv` (KNZY.csv's columns, 2021 onward, never
+  touching the live files); live, the six regional stations through
+  `collector.wind --station` on Actions, as KNZY; labels through
+  `collector.afd` -> `data/regime/afd/` (each discussion's id and time, and
+  its sentences naming a regime, verbatim; the full text stays at IEM) and
+  `collector.vtecwind` -> `data/regime/vtec/` (each wind or Red Flag warning
+  and advisory, its zones and span, and its own headline and WHAT/WIND
+  bullet). IEM answered from a session on 2026-12-10; no allowlist change
+  was needed (the owner had approved one).
+- **IEM's listing is not all the station's reports.** It mixes in rows it
+  built itself in METAR form: `MADISHF` (MADIS's five-minute data, eleven or
+  twelve an hour) and `IEM_GHCNH` (an hour filled from NCEI's GHCN-hourly,
+  written `METAR SAN ...`). Both are dropped and counted by a tag in the
+  report's own text, and a report must name the station's ICAO id first.
+  IEM also rate-limits ("Too many requests from your IP address") after about
+  a dozen quick requests: every collector pauses and retries.
+- **Two archives of the same station disagree, a little.** Where IEM's KNZY
+  and `collector.wind`'s overlap (18 Sep - 9 Dec 2026), 96.6% of 2,034
+  shared reports are identical and 99.85% carry the same wind; the rest are
+  a report and its correction (on 11 Oct 04:52Z, 310° 14 kt in ours, 210° 5
+  kt in IEM's). The live row wins where both hold one; each archive has hours
+  the other lacks (5 and 17), and a merged hour is a report, not a fill.
+- **The rules** (`forecast.windregime.classify`), one regime an hour, first
+  that holds: Santa Ana (either gradient offshore past its threshold);
+  pre-frontal (KNZY's pressure fell over 12 h and its wind is SE-WSW and
+  fresh); post-frontal (pressure rose, NW and fresh); tropical (dewpoint
+  18 °C and up, wind E-SSW); eddy (at least two of the three coast stations
+  southerly at night or in the morning, no rain, pressure not falling);
+  calm; sea breeze (10-19 local, WSW-NW); NW gradient (fresh NW otherwise);
+  land breeze (night, light, NNW-SE); other. A rule needing a quantity the
+  hour lacks does not hold; nothing is filled.
+- **Fitted on 2021-2023, scored on 2024-2026.** Every threshold the report
+  sweeps is chosen on the train years alone against the discussions' label;
+  the test years are scored once, as is.
+- **The labels are words, not observations.** A discussion speaks for the
+  whole office's area and for the days ahead, can say "no Santa Ana winds",
+  and the eddy in it is mostly a cloud forecast; a warning's direction is
+  the forecaster's for its zones, mostly mountains, valleys and deserts. A
+  label day is counted only where the label's own source covers the day (a
+  day with no discussion is a gap, not "no mention"). The scores are
+  agreement with NWS, never accuracy.
