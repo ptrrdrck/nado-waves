@@ -25,7 +25,10 @@ Two legs, measured apart:
    - the whole series: the band-and-sector log energy, smoothed and with its
      72 h mean removed, cross-correlated over lags, with 90% intervals by
      resampling 3-day blocks, and the south sector as the direction control
-     (the geometry puts its lag 2–3 h shorter than the north-west's).
+     (the geometry puts its lag 2–3 h shorter than the north-west's);
+   - the same, west and north-west fitted together: 46232 reads both through
+     one westerly half and at 46047 they rise together, so its series is
+     fitted as west at one lag plus north-west at another (`joint_lags`).
 
 2. **46232 → each break**, computed along the refracted rays
    (`forecast.raytrace.leg_table` → `data/nearshore/<break>_leg.csv`):
@@ -531,11 +534,139 @@ def series_section(lags: list[SeriesLag]) -> list[str]:
               f"{len(timed)} west and north-west bands, and the lag exceeds the south control's on "
               f"{apart} of {len(timed)} (interval above zero): the direction dependence the geometry "
               f"predicts is in the archive. On {later} of {len(timed)} the whole interval lies above "
-              "the prediction: there the swell reaches 46232 later than deep-water speed says. The "
-              "fall with period it also predicts (1/T) is not resolved, and the south swell's lag "
-              "runs shorter than predicted.", ""]
+              "the prediction; §3b asks whether that is one sector's swell counted in the other's. "
+              "The fall with period it also predicts (1/T) is not resolved, and the south swell's "
+              "lag runs shorter than predicted.", ""]
     return lines
 
+
+
+
+#: §3b's lag grid, hours, wider than any deep-water lag on either side so the
+#: fit can land somewhere physics forbids.
+JOINT_LAGS_H = [k / 2.0 for k in range(-6, 25)]
+
+#: The ten sums a two-regressor least squares needs, per 3-day block.
+_SUMS = ("n", "a", "b", "y", "aa", "bb", "ab", "ay", "by", "yy")
+
+
+def _lagged(anchor, ser, lag_h):
+    """`ser`'s value at each anchor stamp minus `lag_h`, NaN where none lies
+    within PAIR_MIN: never interpolated."""
+
+    import numpy as np
+
+    by_time = dict(ser)
+    times = sorted(by_time)
+    return np.array([v if (v := nearest(by_time, times, t - timedelta(hours=lag_h))) is not None
+                     else np.nan for t, _ in anchor])
+
+
+def joint_sums(anchor, a_ser, b_ser, lags=JOINT_LAGS_H):
+    """Per (lag_a, lag_b) and block, the sums for y ~ c + α·a(t − lag_a) +
+    β·b(t − lag_b), y the anchor: shape (len(lags)², blocks, 10)."""
+
+    import numpy as np
+
+    y = np.array([v for _, v in anchor])
+    start = anchor[0][0]
+    block = np.array([(t - start).days // BLOCK_DAYS for t, _ in anchor])
+    n_blocks = int(block.max()) + 1
+    la = {lag: _lagged(anchor, a_ser, lag) for lag in lags}
+    lb = {lag: _lagged(anchor, b_ser, lag) for lag in lags}
+    out = np.zeros((len(lags) ** 2, n_blocks, len(_SUMS)))
+    k = 0
+    for lag_a in lags:
+        for lag_b in lags:
+            a, b = la[lag_a], lb[lag_b]
+            ok = np.isfinite(a) & np.isfinite(b) & np.isfinite(y)
+            aa, bb, yy, bl = a[ok], b[ok], y[ok], block[ok]
+            for j, col in enumerate((np.ones_like(aa), aa, bb, yy, aa * aa, bb * bb, aa * bb,
+                                     aa * yy, bb * yy, yy * yy)):
+                out[k, :, j] = np.bincount(bl, weights=col, minlength=n_blocks)
+            k += 1
+    return out
+
+
+def joint_best(sums, weights=None, lags=JOINT_LAGS_H):
+    """(lag_a, lag_b, R²) of the best joint fit, blocks weighted."""
+
+    import numpy as np
+
+    w = np.ones(sums.shape[1]) if weights is None else weights
+    s = np.einsum("pbk,b->pk", sums, w)              # (pairs, 10)
+    n, a, b, y, aa, bb, ab, ay, by, yy = s.T
+    with np.errstate(divide="ignore", invalid="ignore"):
+        saa, sbb, sab = aa - a * a / n, bb - b * b / n, ab - a * b / n
+        say, sby, syy = ay - a * y / n, by - b * y / n, yy - y * y / n
+        det = saa * sbb - sab * sab
+        alpha = (say * sbb - sby * sab) / det
+        beta = (sby * saa - say * sab) / det
+        r2 = (alpha * say + beta * sby) / syy
+    r2 = np.where((n >= 50) & np.isfinite(r2), r2, -np.inf)
+    k = int(np.argmax(r2))
+    return lags[k // len(lags)], lags[k % len(lags)], float(r2[k])
+
+
+@dataclass(frozen=True)
+class JointLag:
+    band_s: tuple[float, float]
+    predicted_h: tuple[float, float]          # west, north-west
+    lag_h: tuple[float, float]
+    ci_h: tuple[tuple[float, float], tuple[float, float]]
+    r2: float
+
+
+def joint_lags(s47, s232, seed: int = 1) -> list[JointLag]:
+    """§3 with west and north-west fitted together: 46232 reads both through
+    one westerly half (ANCHOR_SECTORS) and at 46047 they rise together, so
+    one sector's lag measured alone can be the other's swell. 46232's series
+    is fitted as west at one lag plus north-west at another, both searched."""
+
+    import numpy as np
+
+    rng = np.random.default_rng(seed)
+    out = []
+    for band in BANDS_S:
+        anchor = highpass(smooth_log(series(s232, band, ANCHOR_SECTORS["west"]), SMOOTH_SERIES_H))
+        w, nw = (highpass(smooth_log(series(s47, band, SECTORS[name]), SMOOTH_SERIES_H))
+                 for name in ("west", "north-west"))
+        sums = joint_sums(anchor, w, nw)
+        n_blocks = sums.shape[1]
+        boots = [joint_best(sums, np.bincount(rng.integers(0, n_blocks, n_blocks),
+                                              minlength=n_blocks).astype(float))
+                 for _ in range(BOOTSTRAP)]
+        lag_w, lag_nw, r2 = joint_best(sums)
+        ci = tuple((_pct([b[i] for b in boots], .05), _pct([b[i] for b in boots], .95)) for i in (0, 1))
+        pred = tuple(deep_water_lag_h(sum(band) / 2.0, sum(SECTORS[name]) / 2.0)
+                     for name in ("west", "north-west"))
+        out.append(JointLag(band, pred, (lag_w, lag_nw), ci, r2))
+    return out
+
+
+def joint_section(lags: list[JointLag]) -> list[str]:
+    lines = ["## 3b. West and north-west fitted together", "",
+             "46232 reads both timed sectors through one westerly half, and at 46047 they rise "
+             "together, so §3's lag for one can be the other's swell. Here 46232's series is fitted "
+             "as 46047's west at one lag plus its north-west at another, both searched over "
+             f"{JOINT_LAGS_H[0]:+g} to {JOINT_LAGS_H[-1]:+g} h; 90% intervals as in §3.", "",
+             "| band | west: predicted | west: measured | 90% | north-west: predicted | north-west: measured | 90% | R² |",
+             "|---|---|---|---|---|---|---|---|"]
+    inside = above = 0
+    for s in lags:
+        cells = []
+        for i in (0, 1):
+            cells += [f"{s.predicted_h[i]:+.1f} h", f"{s.lag_h[i]:+.1f} h",
+                      f"{s.ci_h[i][0]:+.1f} to {s.ci_h[i][1]:+.1f}"]
+            inside += s.ci_h[i][0] <= s.predicted_h[i] <= s.ci_h[i][1]
+            above += s.ci_h[i][0] > s.predicted_h[i]
+        lines.append(f"| {s.band_s[0]:g}–{s.band_s[1]:g} s | " + " | ".join(cells) + f" | {s.r2:.2f} |")
+    n = 2 * len(lags)
+    lines += ["", f"Fitted together, the deep-water prediction sits inside the 90% interval on "
+              f"{inside} of {n} and the whole interval lies above it on {above}. The two sectors' "
+              "series move together at 46047, so the fit cannot pull their lags far apart and its "
+              "intervals are wider than §3's.", ""]
+    return lines
 
 def leg_section() -> list[str]:
     from .nearshore import BREAKS  # the same three; raytrace loads numpy, nearshore does not
@@ -571,12 +702,13 @@ def report() -> str:
     lines += ridge_section(s47, s232)
     lines += onset_section(s47, s232)
     lines += series_section(series_lags(s47, s232))
+    lines += joint_section(joint_lags(s47, s232))
     lines += leg_section()
     lines += ["## What the briefing may say", "",
               "- **A time, from physics, labelled as such**: when 46047's west or north-west sector "
               "has risen, the deep-water travel time to 46232 for its period and heading, then the rays' "
-              "leg to each break. The archive bears out its direction dependence, and on some bands the "
-              "measured lag runs longer (§3); nothing here can time one "
+              "leg to each break. The archive bears out its direction dependence (§3; §3b fits the "
+              "two sectors together); nothing here can time one "
               "swell (§1–2), so it is \"due\", never \"arrives at\", and never confirmed at 46232 by "
               "this method.",
               "- **Never a height**: nothing here measures how much of 46047's swell survives the "

@@ -38,7 +38,19 @@ Log energy, a running median over ±3 h, its ±36 h mean removed; 46047's value 
 | 14–17 s | north-west | +3.6 h | +4.0 h | +4.0 to +5.0 | 0.82 | +3.0 to +7.0 |
 | 14–17 s | south | +1.8 h | +0.5 h | -2.5 to +1.5 | 0.60 | control |
 
-The deep-water prediction sits inside the measured 90% interval on 3 of 6 west and north-west bands, and the lag exceeds the south control's on 4 of 6 (interval above zero): the direction dependence the geometry predicts is in the archive. On 3 of 6 the whole interval lies above the prediction: there the swell reaches 46232 later than deep-water speed says. The fall with period it also predicts (1/T) is not resolved, and the south swell's lag runs shorter than predicted.
+The deep-water prediction sits inside the measured 90% interval on 3 of 6 west and north-west bands, and the lag exceeds the south control's on 4 of 6 (interval above zero): the direction dependence the geometry predicts is in the archive. On 3 of 6 the whole interval lies above the prediction; §3b asks whether that is one sector's swell counted in the other's. The fall with period it also predicts (1/T) is not resolved, and the south swell's lag runs shorter than predicted.
+
+## 3b. West and north-west fitted together
+
+46232 reads both timed sectors through one westerly half, and at 46047 they rise together, so §3's lag for one can be the other's swell. Here 46232's series is fitted as 46047's west at one lag plus its north-west at another, both searched over -3 to +12 h; 90% intervals as in §3.
+
+| band | west: predicted | west: measured | 90% | north-west: predicted | north-west: measured | 90% | R² |
+|---|---|---|---|---|---|---|---|
+| 10–12 s | +6.4 h | +8.0 h | +2.0 to +10.0 | +5.0 h | +4.0 h | +2.5 to +8.0 | 0.59 |
+| 12–14 s | +5.4 h | +5.0 h | +4.0 to +7.0 | +4.3 h | +7.0 h | +4.5 to +10.5 | 0.64 |
+| 14–17 s | +4.6 h | +1.5 h | -0.5 to +9.0 | +3.6 h | +6.0 h | +2.5 to +7.0 | 0.71 |
+
+Fitted together, the deep-water prediction sits inside the 90% interval on 5 of 6 and the whole interval lies above it on 1. The two sectors' series move together at 46047, so the fit cannot pull their lags far apart and its intervals are wider than §3's.
 
 ## 4. 46232 to the breaks: computed along the rays
 
@@ -63,7 +75,7 @@ Straight-line plane-wave check: 46232 is 29 km from the center break; at 230° a
 
 ## What the briefing may say
 
-- **A time, from physics, labelled as such**: when 46047's west or north-west sector has risen, the deep-water travel time to 46232 for its period and heading, then the rays' leg to each break. The archive bears out its direction dependence, and on some bands the measured lag runs longer (§3); nothing here can time one swell (§1–2), so it is "due", never "arrives at", and never confirmed at 46232 by this method.
+- **A time, from physics, labelled as such**: when 46047's west or north-west sector has risen, the deep-water travel time to 46232 for its period and heading, then the rays' leg to each break. The archive bears out its direction dependence (§3; §3b fits the two sectors together); nothing here can time one swell (§1–2), so it is "due", never "arrives at", and never confirmed at 46232 by this method.
 - **Never a height**: nothing here measures how much of 46047's swell survives the Channel Islands to 46232; the breaks' heights come from 46232's own spectrum once it is there.
 - **Not past 17 s, not south**: unmeasured and wrong-signed respectively.
 
