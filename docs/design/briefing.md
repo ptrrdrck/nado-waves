@@ -617,3 +617,67 @@ picks.
   `briefTideText`), "today's tides" and "tide height" still announce an
   update, and briefing_wording.md's sentences stand. The update now points
   at the Tide card; docs.html says so (`#tide-day`).
+
+## The sun: one line of differences, its seasons on tap (2026-12-10)
+
+Owner's request, 2026-12-10: the sun block took too much height (216–300 px
+at 390 with a row a break); the symbols and times bigger, and layout options
+that fold the three sunsets together when they overlap and still say sea or
+Point Loma, and until when. Mocked on the "Briefing Sun Options" design
+canvas (the page as it was; A a table, B columns, C season bars, D
+sentences, E differences over bars, F), from a year of `sunset.block`
+(2026-12-10 to 2027-12-09) on six days. The owner's design is F, after
+three rounds:
+
+- **The strip stays the sea horizon at Center** (owner: "the day strip
+  should show the sea horizon like it currently does and the differences
+  all based off that", over a mock that made it Center's own sunset).
+  Icons 20 px (`BRIEF_SUN_ICON`, from 16), times 16 px (from 11.5), their
+  widths by `briefTextW` (the 6.6 px a character estimate ran wide), 33 px
+  tall.
+- **Its printed times are LIVE's** (`briefSunTimes`: `NOW.sun.days[key]`,
+  forecast.sunset). The night edges' (`forecast.daylight`) are used only
+  without LIVE's day, or more than 10 min from it. Measured over the year:
+  the two computations of the same horizon differ by the clock on 209 of
+  365 days (a minute earlier on 167, two on 28, a minute later on 14).
+  Against the briefing's time, North's December sunset read "0 min" on 8
+  days and Center "1 min later" once; against LIVE's own, every break
+  behind the point is at least a minute earlier, every day. The shading's
+  edges stay daylight's (2 min at most, half a pixel). docs.html's sources
+  table already credited the Briefing's sunrise and sunset to Meeus; now
+  it is so.
+- **One line under it** (`briefSunDiff`, `.brief-sundiff`, right-aligned
+  under the strip's end): only the breaks behind Point Loma, by the two
+  clocks' minutes from the strip's sunset, those with the same minutes
+  named together, North, Center, South (owner: "North 7, Center and South
+  6 min earlier", "North, Center, and South 5 min earlier"). A break that
+  sets in the sea is left out (owner's call): its own sea horizon is
+  seconds from Center's, and on four days of the year (2 Feb, 21 Feb,
+  17 Oct, 5 Dec 2027) South's rounds a minute earlier, which would read
+  "earlier" beside "in the sea". North never sets in the sea, so the line
+  is there every day. The year's forms: three numbers on 156 days, North
+  alone 85, "North n, Center and South n" 60, North and Center apart 33,
+  "North and Center n, South n" 15, "North and Center n" 13, all three
+  together 2, North and South apart 1.
+- **Two taps** (owner's call): the strip's says "Computed · the sea
+  horizon at Center" (`BRIEF_SUN_WHEN`, unchanged); the line's
+  (`data-brief-row="sunset"`) says where each break's sun goes down and
+  until when (`briefSunSeasons`): "North behind Point Loma all year.
+  Center in the sea until Feb 1. South in the sea until Feb 25." That is
+  the season the strip's day is in, from LIVE's `sun.seasons` runs, the
+  date flipping with it. North's closest day ("closest 19 Dec, 1 min
+  early") is dropped (owner's call). A season the payload's year ends in
+  gives no date.
+- **Dates month first**, "Feb 25" (owner's call, 2026-12-10): first for
+  the sun's lines alone, then, the same day, every date on both tabs
+  (`dayText`; app_surface.md, "Dates month first"). docs.html's sun
+  sections follow.
+- **The strip's day, not the reader's clock**: after sunset the line and
+  its seasons stay on the sunset the strip shows (the rows had moved to
+  tomorrow's).
+- **Gone**: `briefSeaLines`, `sunSeason`, `SUN_TABS`, `.brief-seas`,
+  `.brief-sea`, `.brief-sea-next`, and the card's words ("in the sea, left
+  of the point, until 25 Feb", "Never clears the point here").
+- **Height at 390**, measured on the published bundle's 9 Dec: 66 px shut,
+  92 with the strip tapped, 110 with the line tapped, 136 with both (from
+  216–300). The same at 320.

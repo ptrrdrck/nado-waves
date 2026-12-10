@@ -1190,3 +1190,18 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      it is the next item in the rail, under the foot line.
    - `forecast/publish.py` ships `app/quotes.json` as `quotes.json` in both
      builds.
+
+## Dates month first (2026-12-10)
+
+Owner's call, 2026-12-10: "dates should be month/day like Feb 25 not
+25 Feb", first for the Briefing's sun lines, then, asked whether every date
+on both tabs should follow, "Yes". `dayText` writes "Oct 15" (it wrote
+"15 Oct", as the owner first wrote it, from 2026-10-11) and `daySpan`
+"Oct 16–17" and "Oct 31–Nov 1". Everything built on them follows: the Tide
+card's phase fold ("Around Oct 17", "New moon is Oct 10"), the Briefing's
+dates, the wind rose's last reading, the sun's seasons ("until Feb 25").
+docs/tide_phase_wording.md is regenerated; docs.html's one quoted heading
+and its sun table follow. The formatters that take the reader's own locale
+(`when`, `whenLine`, `pillWhen`, `onDay`, `dayClock`, `dayOnly`, the charts'
+axis) are unchanged: in US English they already read month first.
+Comments and the design history keep the dates they were written with.

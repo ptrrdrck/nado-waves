@@ -4384,106 +4384,134 @@ class TestTheSunSeason:
     """Owner's request, 2026-10-16 (forecast.sunset, BRIEFING §42): where
     each break sees the sun set -- behind Point Loma or in the sea, left of
     the point. The Sun card that carried it came off the Forecast tab on
-    2026-11-30 (owner's request); its text for each break moved to the LIVE
-    Briefing under the day's strip: the next sunset, where it goes down, and
-    when that switches, every break at once and all year."""
+    2026-11-30 (owner's request) and its text moved under the Briefing's
+    strip, a row a break. Since 2026-12-10 (owner's design, F of six mocked)
+    one line takes the rows' place: only the breaks whose sunset differs
+    from the strip's sea horizon, by how much; tapped, where each break's
+    sun goes down and until when."""
 
-    SUN = SOURCE[SOURCE.index("const SUN_TABS = "):SOURCE.index("// THE BRIEFING (owner's requests")]
-    SEA = SOURCE[SOURCE.index("function briefSeaLines("):]
-    SEA = SEA[:SEA.index("\n}\n") + 3]
+    FNS = SOURCE[SOURCE.index("function briefSunDay("):SOURCE.index("// The strip: the day midnight to midnight")]
+    SUNS = SOURCE[SOURCE.index("function briefSuns("):]
+    SUNS = SUNS[:SUNS.index("\n}\n") + 3]
     DAYS = SOURCE[SOURCE.index("const COAST_TZ = "):SOURCE.index("const listJoin = ")]
+    nb = " "
 
-    def run(self, script: str) -> list[str]:
+    @staticmethod
+    def day(sea, north, center, south, ck="point_loma", sk="point_loma"):
+        """A day of LIVE's `sun` block: the sea horizon at Center and each
+        break's own sunset, all at 00:MM Z."""
+        at = lambda m: f"2026-12-11T00:{m:02d}:00Z"
+        return {"sunrise_utc": "2026-12-10T14:40:00Z", "sunset_utc": at(sea), "breaks": {
+            "coronado_north": {"seen_utc": at(north), "kind": "point_loma"},
+            "coronado_center": {"seen_utc": at(center), "kind": ck},
+            "coronado_south": {"seen_utc": at(south), "kind": sk}}}
+
+    SEASONS = {
+        "coronado_north": {"runs": [{"kind": "point_loma", "from": "2026-12-10", "to": "2027-12-10"}],
+                           "closest": {"day": "2026-12-19", "early_min": 1.0}},
+        "coronado_center": {"runs": [
+            {"kind": "sea", "from": "2026-12-10", "to": "2027-02-01"},
+            {"kind": "point_loma", "from": "2027-02-02", "to": "2027-11-08"},
+            {"kind": "sea", "from": "2027-11-09", "to": "2027-12-10"}]},
+        "coronado_south": {"runs": [
+            {"kind": "sea", "from": "2026-12-10", "to": "2027-02-25"},
+            {"kind": "point_loma", "from": "2027-02-26", "to": "2027-10-14"},
+            {"kind": "sea", "from": "2027-10-15", "to": "2027-12-10"}]}}
+
+    def run(self, script: str, sun: dict) -> list[str]:
         node = shutil.which("node")
         if node is None:
             pytest.skip("node is not available")
-        prelude = ('const clock = (iso) => iso.slice(11, 16) + " PM";\n'
-                   'const briefNum = (s) => `<b class="brief-num">${s}</b>`;\n'
+        prelude = ('const briefNum = (s) => `<b class="brief-num">${s}</b>`;\n'
                    'const SHORT = {coronado_north: "North", coronado_center: "Center",'
                    ' coronado_south: "South"};\n')
-        day = lambda rise, sea, north, center, south, ck, sk: {
-            "sunrise_utc": rise, "sunset_utc": sea, "breaks": {
-                "coronado_north": {"seen_utc": north, "kind": "point_loma"},
-                "coronado_center": {"seen_utc": center, "kind": ck},
-                "coronado_south": {"seen_utc": south, "kind": sk}}}
-        payload = json.dumps({"sun": {
-            "days": {
-                "2026-10-16": day("2026-10-16T13:54:00Z", "2026-10-17T01:14:00Z", "2026-10-17T01:07:00Z",
-                                  "2026-10-17T01:07:00Z", "2026-10-17T01:14:00Z", "point_loma", "sea"),
-                "2026-10-17": day("2026-10-17T13:55:00Z", "2026-10-18T01:13:00Z", "2026-10-18T01:06:00Z",
-                                  "2026-10-18T01:06:00Z", "2026-10-18T01:13:00Z", "point_loma", "sea"),
-                "2026-11-30": day("2026-11-30T14:35:00Z", "2026-12-01T00:44:00Z", "2026-12-01T00:43:00Z",
-                                  "2026-12-01T00:44:00Z", "2026-12-01T00:44:00Z", "sea", "sea")},
-            "seasons": {
-                "coronado_north": {"runs": [{"kind": "point_loma", "from": "2026-10-16", "to": "2027-10-16"}],
-                                   "closest": {"day": "2026-12-19", "early_min": 1.0}},
-                "coronado_center": {"runs": [
-                    {"kind": "point_loma", "from": "2026-10-16", "to": "2026-11-08"},
-                    {"kind": "sea", "from": "2026-11-09", "to": "2027-02-01"},
-                    {"kind": "point_loma", "from": "2027-02-02", "to": "2027-10-16"}]},
-                "coronado_south": {"runs": [
-                    {"kind": "sea", "from": "2026-10-16", "to": "2027-02-25"},
-                    {"kind": "point_loma", "from": "2027-02-26", "to": "2027-10-16"}]}}}})
-        out = subprocess.run([node, "-e", prelude + self.DAYS + self.SUN + self.SEA
-                              + f"const P = {payload};\n" + script],
+        out = subprocess.run([node, "-e", prelude + self.DAYS + self.SUNS + self.FNS
+                              + f"const SUN = {json.dumps(sun)};\n" + script],
                              capture_output=True, text=True, check=True)
         return out.stdout.strip().split("\n")
 
-    nb = "\u00a0"  # a time or a date never splits over a line's end ("until 1 / Feb" at 390 px)
+    def diff(self, day: dict) -> str:
+        return self.run("console.log(JSON.stringify(briefSunDiff(SUN)));", day)[0]
 
-    @staticmethod
-    def line(name, text):
-        return (f'<div class="brief-sea"><span class="brief-key">{name}</span>'
-                f'<span class="brief-val">{text}</span></div>')
+    def test_only_the_breaks_behind_the_point_by_their_minutes(self):
+        """Today's: North behind Point Loma 3 min before the sea horizon,
+        Center and South in the sea, so North alone."""
+        n = lambda m: f'<b class=\\"brief-num\\">{m}</b>'
+        assert self.diff(self.day(43, 40, 43, 43, "sea", "sea")) == f'"North {n(3)}{self.nb}min earlier"'
+        # A break that sets in the sea is left out (owner's call): its own sea
+        # horizon is seconds from Center's, and four days a year the clocks
+        # differ by a minute (2 Feb, 21 Feb, 17 Oct, 5 Dec of 2027).
+        assert self.diff(self.day(43, 40, 43, 42, "sea", "sea")) == f'"North {n(3)}{self.nb}min earlier"'
+        # Nothing behind the point, nothing to say.
+        assert self.diff(self.day(43, 43, 43, 43, "sea", "sea")) == '""'
 
-    def test_each_break_says_where_the_sun_goes(self):
-        got = self.run(
-            'for (const b of ["coronado_north", "coronado_center", "coronado_south"]) {\n'
-            '  console.log(b + ": " + (sunSeason(P.sun, b, "2026-10-16") || "-"));\n'
-            '}\n')
-        assert got[0] == "coronado_north: Never clears the point here: closest 19 Dec, 1 min early"
-        assert got[1] == "coronado_center: In the sea, left of the point, 9 Nov–1 Feb"
-        assert got[2] == "coronado_south: until 25 Feb"
+    def test_breaks_with_the_same_minutes_are_named_together(self):
+        """Owner's words, 2026-12-10: "North 7, Center and South 6 min
+        earlier", "North, Center, and South 5 min earlier"."""
+        said = lambda d: json.loads(self.diff(d)).replace('<b class="brief-num">', "").replace("</b>", "")
+        nb = self.nb
+        assert said(self.day(50, 43, 44, 44)) == f"North 7, Center and South 6{nb}min earlier"
+        assert said(self.day(50, 45, 45, 45)) == f"North, Center, and South 5{nb}min earlier"
+        assert said(self.day(50, 43, 43, 44)) == f"North and Center 7, South 6{nb}min earlier"
+        assert said(self.day(50, 43, 44, 45)) == f"North 7, Center 6, South 5{nb}min earlier"
+        assert said(self.day(50, 42, 44, 50, sk="sea")) == f"North 8, Center 6{nb}min earlier"
+        assert said(self.day(50, 43, 43, 50, sk="sea")) == f"North and Center 7{nb}min earlier"
 
-    def test_the_briefing_carries_the_cards_text_for_every_break(self):
-        """Owner's requests, 2026-11-30: under the strip, each break's
-        sunset time, where it goes down, and when that switches -- every
-        break, North to South, all year, in the card's words."""
-        nb, line = self.nb, self.line
-        t = lambda hm: f'<b class="brief-num">{hm}{nb}PM</b>'
-        autumn, winter = self.run('console.log(briefSeaLines(P.sun, Date.parse("2026-10-16T19:00:00Z")));\n'
-                                  'console.log(briefSeaLines(P.sun, Date.parse("2026-11-30T19:00:00Z")));\n')
-        assert autumn == (
-            '<div class="brief-seas">'
-            + line("North", f"{t('01:07')} behind Point Loma, 7{nb}min early<span class=\"brief-sea-next\">"
-                            f"Never clears the point here: closest 19{nb}Dec, 1{nb}min early</span>")
-            + line("Center", f"{t('01:07')} behind Point Loma, 7{nb}min early<span class=\"brief-sea-next\">"
-                             f"In the sea, left of the point, 9{nb}Nov–1{nb}Feb</span>")
-            + line("South", f"{t('01:14')} in the sea, left of the point, until 25{nb}Feb")
-            + "</div>")
-        assert line("Center", f"{t('00:44')} in the sea, left of the point, until 1{nb}Feb") in winter
-        assert line("South", f"{t('00:44')} in the sea, left of the point, until 25{nb}Feb") in winter
-        assert f"behind Point Loma, 1{nb}min early" in winter
+    def seasons(self, key: str) -> str:
+        return self.run(f'console.log(briefSunSeasons(SUN, "{key}"));', {"seasons": self.SEASONS})[0]
 
-    def test_a_passed_sunset_gives_tomorrows(self):
-        """The card's LIVE rule (owner's question, 2026-10-16): each time is
-        the next one, saying "tomorrow" when it is. 6:10 PM: Point Loma's
-        sunset at North and Center has gone, South's in the sea has not."""
-        got = self.run('console.log(briefSeaLines(P.sun, Date.parse("2026-10-17T01:10:00Z")));')[0]
-        t = lambda hm: f'<b class="brief-num">{hm}{self.nb}PM</b>'
-        assert f"{t('01:06')} tomorrow behind Point Loma, 7{self.nb}min early" in got
-        assert f"{t('01:14')} in the sea" in got and got.count("tomorrow") == 2
+    def test_tapped_where_each_breaks_sun_goes_down_and_until_when(self):
+        """Owner's words, 2026-12-10: "North behind Point Loma until <date>.
+        Center behind Point Loma until <date>. South in the sea until
+        <date>.", the dates flipping when the season does, month first
+        ("Feb 25", owner's call). North, which never clears the point,
+        is behind it all year, without its closest day (owner's call)."""
+        nb = self.nb
+        assert self.seasons("2026-12-10") == (f"North behind Point Loma all year. Center in the sea until Feb{nb}1."
+                                              f" South in the sea until Feb{nb}25.")
+        assert f"Center in the sea until Feb{nb}1." in self.seasons("2027-02-01")
+        assert f"Center behind Point Loma until Nov{nb}8." in self.seasons("2027-02-02")
+        assert f"South behind Point Loma until Oct{nb}14." in self.seasons("2027-06-21")
+        assert "closest" not in self.seasons("2026-12-10") and "25 Feb" not in self.seasons("2026-12-10")
+        # The season the payload's year ends in has no date to give.
+        assert self.seasons("2027-12-01").endswith("Center in the sea. South in the sea.")
 
-    def test_none_without_the_payloads_sun(self):
-        got = self.run('console.log(JSON.stringify(briefSeaLines(null, Date.parse("2026-11-30T19:00:00Z"))));\n'
-                       'console.log(JSON.stringify(briefSeaLines(P.sun, Date.parse("2027-03-01T19:00:00Z"))));')
-        assert got == ['""', '""']
+    def test_the_strip_prints_lives_own_sea_horizon(self):
+        """The line is a difference from the time the strip shows, so the
+        strip shows LIVE's own (forecast.sunset), the time every break's is
+        measured from; the briefing's night edges (forecast.daylight) are
+        another computation, a minute or two off by the clock on over half
+        the year. Without LIVE's day, or far from it, the strip keeps its own."""
+        B = {"tide": {"start_utc": "2026-12-10T08:00:00Z", "end_utc": "2026-12-11T08:00:00Z",
+                      "nights": [["2026-12-10T08:00:00Z", "2026-12-10T14:40:27Z"],
+                                 ["2026-12-11T00:43:28Z", "2026-12-11T08:00:00Z"]]}}
+        sun = {"days": {"2026-12-10": self.day(43, 40, 43, 43, "sea", "sea")}}
+        got = self.run(f"const B = {json.dumps(B)};\n"
+                       "console.log(JSON.stringify(briefSunTimes(B, SUN)));\n"
+                       "console.log(JSON.stringify(briefSunTimes(B, null)));\n"
+                       'console.log(JSON.stringify(briefSunDay(B, SUN).key));\n', sun)
+        assert json.loads(got[0]) == [{"rise": True, "at": "2026-12-10T14:40:00Z"},
+                                      {"rise": False, "at": "2026-12-11T00:43:00Z"}]
+        assert json.loads(got[1]) == [{"rise": True, "at": "2026-12-10T14:40:27Z"},
+                                      {"rise": False, "at": "2026-12-11T00:43:28Z"}]
+        assert json.loads(got[2]) == "2026-12-10"
 
-    def test_it_sits_under_the_strip_from_lives_own_sun(self):
-        block = SOURCE[SOURCE.index("function briefSunBlock("):SOURCE.index("function briefSeaLines(")]
-        assert "function briefSunBlock(B, sun = NOW && NOW.sun, nowMs = Date.now()) {" in block
-        assert block.index("BRIEF_SUN_WHEN}</div>`") < block.index("+ briefSeaLines(sun, nowMs);")
-        assert ".brief-sea-next{display:block}" in SOURCE
+    def test_it_sits_under_the_strip_each_line_tapped_for_its_own(self):
+        """Owner's call, 2026-12-10: the strip's tap says what it stands on,
+        the line's where each break's sun goes down."""
+        block = SOURCE[SOURCE.index("function briefSunBlock("):SOURCE.index("function briefSunDay(")]
+        assert "function briefSunBlock(B, sun = NOW && NOW.sun) {" in block
+        order = ['data-brief-row="sun" data-brief-sun', "${BRIEF_SUN_WHEN}</div>",
+                 '<button type="button" class="brief-sundiff" data-brief-row="sunset"', "${seasons}</div>"]
+        assert [block.index(x) for x in order] == sorted(block.index(x) for x in order)
+        assert "const day = briefSunDay(B, sun), diff = day ? briefSunDiff(day.day) : \"\";" in block
+        assert "text-align:right;cursor:pointer}" in SOURCE[SOURCE.index(".brief-sundiff{"):]
+        # Bigger (owner's request): icons 20 px from 16, times 16 px from 11.5.
+        assert "const BRIEF_SUN_ICON = 20;" in SOURCE and ".brief-sunstrip .time{font-size:16px;" in SOURCE
+        # The rows a break are gone, with their words.
+        for gone in ("briefSeaLines", "brief-seas", "brief-sea-next", "sunSeason", "SUN_TABS",
+                     "Never clears the point here", "left of the point, until"):
+            assert gone not in SOURCE, gone
 
     def test_the_card_is_gone(self):
         """Owner's request, 2026-11-30: no Sun card on either tab."""
@@ -4887,7 +4915,7 @@ class TestTheBriefing:
         assert 'const BRIEF_SUN_WHEN = "Computed · the sea horizon at Center";' in self.BLOCK
         assert 'class="brief-row"' not in sun and "sun-at" not in sun  # the forms not picked
         assert '`<div class="brief-block brief-sunblock">${briefSunBlock(B)}</div>`' in self.BLOCK
-        assert "function briefSunStrip(B, W, nowMs = Date.now())" in self.BLOCK
+        assert "function briefSunStrip(B, W, nowMs = Date.now(), sun = NOW && NOW.sun)" in self.BLOCK
         # The band at Stack: alerts, then the sun, across; water | conditions.
         assert (':root[data-layout="stack"] .briefing .fold-body{display:grid;'
                 'grid-template-columns:repeat(2,minmax(0,1fr));') in SOURCE
