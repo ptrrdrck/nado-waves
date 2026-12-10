@@ -1173,3 +1173,31 @@ wait for Tests, don't merge." to each.
 - iPhone-only bugs get a diagnostic page before any code changes.
 - Measure rendering; one screenshot at the end. `app/forecast.html` is
   ~10,500 lines: grep it, never read it whole.
+
+### Group 22: wind regimes, classified and scored -- built, not merged (branch claude/wind-pattern-classification-jlub17; no PR yet)
+
+43. **Classify the wind by the pattern driving it** (owner's question,
+    2026-12-02; go-ahead with collectors, the eddy's included, 2026-12-10):
+    built as a report that never edits, nothing on the page.
+    `forecast/windregime.py` -> `docs/wind_regime.md`; BRIEFING §65;
+    tide_wind_sun.md "Wind regimes". Collectors: `collector.metarhistory`
+    (IEM METAR history, 2021 onward, seven stations -> data/wind/history/),
+    `collector.afd` and `collector.vtecwind` (NWS San Diego's discussions and
+    wind/Red Flag warnings via IEM -> data/regime/), and the six regional
+    stations plus both labels in collect-beach-inputs.yml.
+    **Result:** Santa Ana by the SAN-TPH / SAN-DAG gradient is classifiable
+    (every San Diego coast/valley Santa Ana warning day called, 58/58 train,
+    26/26 test; strength is the confidence); at KNZY it is mostly not an
+    offshore wind (19% of its hours). Pre-frontal and eddy agree weakly; the
+    eddy could not be fitted. Trade winds: not a regime here.
+    **Open, the owner's call:**
+    - whether anything reaches the page, and in what words (a regime is an
+      interpretation; tide_wind_sun.md's "hoist the measurement" rule);
+    - a two-tier offshore class (weak offshore flow vs Santa Ana) by the
+      strength table, which would need its own fit;
+    - a better eddy label (a profiler or sounding) and a better pre-frontal
+      one;
+    - the 48 h staleness alert does not watch the six new stations or the
+      labels;
+    - the forward collection has not run on Actions yet: check its first
+      run's step summary (Wind (regime stations), Regime labels).

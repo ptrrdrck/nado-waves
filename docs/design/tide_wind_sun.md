@@ -727,3 +727,44 @@ which reports and never edits.
   label day is counted only where the label's own source covers the day (a
   day with no discussion is a gap, not "no mention"). The scores are
   agreement with NWS, never accuracy.
+- **The eddy's thresholds were chosen, not fitted.** Against the
+  discussions' "eddy" the train years' F1 is flat (0.34-0.35) from one
+  coast station at any speed to two at 3 kt: the label is mostly a cloud
+  forecast and cannot tell them apart, and the loosest setting calls an
+  eddy on 640 of 1,086 days. Two of three stations at 3 kt is the
+  circulation along the coast rather than one station's local wind.
+
+### Measured, 2026-12-10 (BRIEFING §65, `docs/wind_regime.md`)
+
+- **Santa Ana, by the gradient alone, is classifiable.** Every day NWS
+  San Diego warned of a north-to-east or Santa Ana wind for San Diego's
+  coast or valleys, the rules called it: 58 of 58 on the train years, 26
+  of 26 on the test years (any zone: 98%, 82%). Against the discussions,
+  66% / 59% on the train years and 53% / 54% on the test years (of the
+  rules' days named, of the named days called). On days SAN-TPH reaches
+  -12 hPa the discussions name it every time; at -8 to -10, 60%; above
+  -2, 12%. The F1-best threshold (-5 hPa) is broad -- a third of winter's
+  hours -- so the strength is the confidence, and a weak offshore
+  gradient is not yet a Santa Ana in NWS's words.
+- **At KNZY a Santa Ana is mostly not an offshore wind.** Under an
+  offshore gradient KNZY's wind is offshore at 5 kt or more in 19% of
+  hours (9% otherwise), median 4 kt, median humidity 68% (78%), under 30%
+  in 11% (1%), and the afternoon is still onshore three times in four (91%
+  otherwise). For the breaks that is a weaker sea breeze and light morning
+  offshore, not an offshore gale.
+- **Pre-frontal is called rarely and agrees moderately**: 20 and 25 days
+  in three years; 65% / 56% of them in discussions naming a front now,
+  catching 31% / 20% of those days.
+- **The eddy agrees weakly**: 31% / 20% of the rules' days named, 37% /
+  32% of the named days called. The rules' eddy hours do have more low
+  cloud at KNZY (ceiling under 2,000 ft in 44% against 27%) and a higher
+  SAN-LAX (+1.1 against +0.7 hPa), so the call is not empty, but nothing
+  here verifies it.
+- **1 Dec 2026's evening is the gradient's failure case**: behind the
+  front SAN-TPH went to -5 to -6.6 hPa with a humid (77-87%) E-ESE wind at
+  KNZY, and the rules call 17:00-00:00 Santa Ana. NWS's discussions did
+  not name it; "weak offshore flow" appears on the 3rd, as a forecast.
+  Requiring humidity under 70% or a 12 h tendency of -1 hPa or more would
+  have stopped it, and each lowered the train years' F1.
+- **Nothing reaches the page** without the owner's call, and none of
+  these figures is accuracy: they are agreement with NWS's words.
