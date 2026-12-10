@@ -2791,14 +2791,15 @@ const COAST_TZ = "America/Los_Angeles";
 const coastDay = (ms) => new Intl.DateTimeFormat("en-CA",
   {timeZone: COAST_TZ, year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date(ms));
 const dayParts = (key) => { const [y, m, d] = key.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
-// "15 Oct", as the owner wrote it.
-const dayText = (key) => `${dayParts(key).getUTCDate()} ${dayParts(key).toLocaleString("en-US", {month: "short", timeZone: "UTC"})}`;
+// "Oct 15", month first: every date on both tabs (owner's call, 2026-12-10;
+// "15 Oct", as the owner first wrote it, until then).
+const dayText = (key) => `${dayParts(key).toLocaleString("en-US", {month: "short", timeZone: "UTC"})} ${dayParts(key).getUTCDate()}`;
 const dayOfUtc = (iso) => dayText(coastDay(Date.parse(iso)));
-// "16–17 Oct", or "31 Oct–1 Nov" across a month.
+// "Oct 16–17", or "Oct 31–Nov 1" across a month.
 function daySpan(a, b) {
   if (a === b) return dayText(a);
   const x = dayParts(a), y = dayParts(b);
-  return x.getUTCMonth() === y.getUTCMonth() ? `${x.getUTCDate()}\u2013${dayText(b)}` : `${dayText(a)}\u2013${dayText(b)}`;
+  return x.getUTCMonth() === y.getUTCMonth() ? `${dayText(a)}\u2013${y.getUTCDate()}` : `${dayText(a)}\u2013${dayText(b)}`;
 }
 // "Late October": the After paragraph's when (owner's call, 2026-10-11).
 function monthPart(iso) {
@@ -3673,8 +3674,6 @@ function briefSunDiff(day) {
   const names = (ns) => (ns.length < 3 ? ns.join(" and ") : `${ns.slice(0, -1).join(", ")}, and ${ns[ns.length - 1]}`);
   return [...groups].map(([m, ns]) => `${names(ns)} ${briefNum(m)}`).join(", ") + " min earlier";
 }
-// "Feb 25", month first (owner's call, 2026-12-10, for the sun's lines).
-const sunDate = (key) => dayParts(key).toLocaleString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
 // Tapped, the line says where each break's sun goes down on the strip's day
 // and until when (owner's words): "North behind Point Loma all year. Center
 // in the sea until Feb 1. South in the sea until Feb 25." -- the season the
@@ -3691,7 +3690,7 @@ function briefSunSeasons(sun, key) {
     if (at < 0) continue;
     const where = runs[at].kind === "sea" ? "in the sea" : "behind Point Loma";
     out.push(at === runs.length - 1 ? `${SHORT[b]} ${where}.`
-      : `${SHORT[b]} ${where} until ${sunDate(runs[at].to).replace(" ", " ")}.`);
+      : `${SHORT[b]} ${where} until ${dayText(runs[at].to).replace(" ", " ")}.`);
   }
   return out.join(" ");
 }

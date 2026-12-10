@@ -668,9 +668,10 @@ three rounds:
   date flipping with it. North's closest day ("closest 19 Dec, 1 min
   early") is dropped (owner's call). A season the payload's year ends in
   gives no date.
-- **Dates month first**, "Feb 25" (owner's call, 2026-12-10), by `sunDate`
-  for the sun's lines alone; `dayText` ("15 Oct") stays page-wide until the
-  owner says otherwise. docs.html's sun sections follow.
+- **Dates month first**, "Feb 25" (owner's call, 2026-12-10): first for
+  the sun's lines alone, then, the same day, every date on both tabs
+  (`dayText`; app_surface.md, "Dates month first"). docs.html's sun
+  sections follow.
 - **The strip's day, not the reader's clock**: after sunset the line and
   its seasons stay on the sunset the strip shows (the rows had moved to
   tomorrow's).

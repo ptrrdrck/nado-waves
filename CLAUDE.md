@@ -270,6 +270,7 @@ Wind, tide and sun (`docs/design/tide_wind_sun.md`):
 App (`docs/design/app_surface.md`):
 - Imperial by default, metric in brackets in "Both"; every number through
   `dual` / `dualText`; nothing upstream of a display converts.
+- Dates month first, "Feb 25" (`dayText`, `daySpan`).
 - The line under a past forecast hour says when it was observed, never "what
   happened"; no forecast-minus-observed figure on screen.
 - **Say what the forecast is standing on.** Geometry, model, calibration and
