@@ -1085,6 +1085,25 @@ the tab's height". Open: the owner to see it on an iPhone.
     three `shard N of 3` jobs are new. Watch the first daily runs (11:23
     UTC) for a red that a data commit caused.
 
+### Group 22: south swell in the Offshore box, and the upstream lag re-measured -- branch claude/funny-einstein-7d1mjh (both repos), no PR
+
+43. **South / south-west in the Offshore box** -- answered, not added
+    (2026-12-10). South reaches 46232 within about an hour of 46047;
+    230–250° failed a pre-set test and is the west's swell at 46047.
+    docs/design/briefing.md has the numbers; BRIEFING §43's 2026-12-10
+    update has the rest.
+44. **The box's NW due time** -- open, owner's call. `docs/upstream_lag.md`
+    §3b (the joint fit): deep water inside the interval on 5 of 6, but NW
+    12–14 s late (+7.0 h, 90% +4.5 to +10.5, against +4.3). The box named
+    that band in 56 of 711 line-hours (hourly replay to 12-10). Options put
+    to the owner: leave it; or say NW's time as the earliest ("from"),
+    which changes the box's words and docs.html. Not a measured lag on
+    screen: its interval is too wide to earn one.
+45. **8–10 s has no measured lag** -- open. The box names it most (199 of
+    711 line-hours); §43 never checked it. Measuring it means adding the
+    band to `upstreamlag.BANDS_S`, which a test pins to the briefing's
+    three.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
