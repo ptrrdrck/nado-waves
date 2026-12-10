@@ -5960,7 +5960,8 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert ".offbox > .chead{margin:-1px 0 -2.5px;column-gap:10px}" in SOURCE
 
     OFF_ROW = {"kind": "off", "from": 305, "point": "NW", "band": "14\u201317\u00a0s", "trend": "building",
-               "buoy": "Point Loma South", "due": "9:50\u00a0PM", "legs": "30\u201340", "body": "the Briefing's"}
+               "buoy": "Point Loma South", "when": "from around", "due": "9:50\u00a0PM", "legs": "30\u201340",
+               "body": "the Briefing's"}
 
     def test_tanner_banks_lines_leave_the_headline_for_the_offshore_box(self):
         # Owner's design, 2026-11-28: under the tabs box, above Charts, on
@@ -5974,15 +5975,21 @@ class TestTheSwellCardsTabsBoxAndTray:
         ret = card[card.index('return `<div class="cond swell"'):]
         assert ret.index("${box}") < ret.index("${below}") and "seriesChart(" not in SOURCE
         swell = self.fn("briefSwell")
-        assert "due at ${briefBuoy(B, B.station || \"46232\")} around ${briefAt(c.due_buoy_utc, B)}" in swell
+        assert "due at ${briefBuoy(B, B.station || \"46232\")} ${when} ${briefAt(c.due_buoy_utc, B)}" in swell
+        # North-west's deep-water time is its earliest; west's stands
+        # (owner's call, 2026-12-10; docs/upstream_lag.md §3b).
+        assert 'const when = c.sector === "north-west" ? "from around" : "around";' in swell
         assert "point: BRIEF_SECTOR[c.sector] || c.sector" in swell
         # No swell on its way and no Tanner Banks status (a build before
         # 2026-11-29's), no box.
         assert self._offshore([{"kind": "beach"}]) == ""
 
     def test_the_offshore_box_says_each_swell_in_two_lines_under_one_title(self):
-        html = self._offshore([{"kind": "beach"}, self.OFF_ROW, {**self.OFF_ROW, "point": "W", "trend": ""}])
+        html = self._offshore([{"kind": "beach"}, self.OFF_ROW,
+                               {**self.OFF_ROW, "point": "W", "trend": "", "when": "around"}])
         assert html.count('class="offbox-title"') == 1
+        # North-west's time is its earliest, west's stands (2026-12-10).
+        assert html.count("Point Loma South from around") == 1 and html.count("Point Loma South around") == 1
         assert html.count('class="off-swell"') == 2
         # The Briefing's signal mark beside each, turned by its swell (owner's
         # pick from the mock, 2026-11-28).
@@ -5995,11 +6002,11 @@ class TestTheSwellCardsTabsBoxAndTray:
         # The trendless one drops its dot with its word.
         assert "<b>W</b> at <b>14\u201317\u00a0s</b></div>" in html
         # Then when it is due, each arrow's words wrapping as one.
-        assert ('<span class="off-leg">\u2192 Point Loma South around 9:50\u00a0PM</span> '
+        assert ('<span class="off-leg">\u2192 Point Loma South from around 9:50\u00a0PM</span> '
                 '<span class="off-leg">\u2192 beach 30\u201340 min later.</span>') in html
         # With no rays' legs, the buoy's time ends the line.
         html = self._offshore([{**self.OFF_ROW, "legs": ""}])
-        assert '<span class="off-leg">\u2192 Point Loma South around 9:50\u00a0PM.</span></div>' in html
+        assert '<span class="off-leg">\u2192 Point Loma South from around 9:50\u00a0PM.</span></div>' in html
         assert "beach" not in html
 
     def test_the_offshore_box_is_the_tabs_boxs_kind(self):

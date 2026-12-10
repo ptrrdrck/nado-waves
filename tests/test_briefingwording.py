@@ -103,7 +103,7 @@ def test_each_swell_offshore_is_its_own_line_with_its_due_time(cases):
     """Owner's calls, 2026-10-24: no "first", and no "arriving since": a
     swell offshore is said only while a band of it is still to reach the
     breaks (the build decides, `briefing.next_band`)."""
-    assert cases["C1"]["swell"][2] == ("NW 14–17 s, fading offshore; due at Point Loma South around 9:50 AM, "
+    assert cases["C1"]["swell"][2] == ("NW 14–17 s, fading offshore; due at Point Loma South from around 9:50 AM, "
                                        "and at the breaks 39–53 min later.")
     assert cases["C1"]["swell"][3].endswith("s, building offshore; due at Point Loma South around 1:32 PM, "
                                             "and at the breaks 39–53 min later.")

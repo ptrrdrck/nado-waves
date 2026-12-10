@@ -3090,12 +3090,17 @@ function briefSwell(B) {
     // Its trend is Tanner Bank's own, so it is said as offshore's.
     const off = `${c.trend ? `${c.trend} ` : ""}offshore`;
     const from = (c.sector_deg[0] + c.sector_deg[1]) / 2;
+    // North-west's deep-water time is its EARLIEST (owner's call,
+    // 2026-12-10): the straight path is the shortest, NW swell reaches
+    // 46232 only round the islands, and the archive puts its 12-14 s band
+    // later (docs/upstream_lag.md §3b, BRIEFING §43). West's stands.
+    const when = c.sector === "north-west" ? "from around" : "around";
     out.push({kind: "off", from, body: `${head}, ${off}; `
-      + `due at ${briefBuoy(B, B.station || "46232")} around ${briefAt(c.due_buoy_utc, B)}`
+      + `due at ${briefBuoy(B, B.station || "46232")} ${when} ${briefAt(c.due_buoy_utc, B)}`
       + (legs.length ? `, and at the breaks ${lo}–${hi} min later` : "") + ".",
       // Its parts, for the Swell card's Offshore box (`offshoreBox`).
       point: BRIEF_SECTOR[c.sector] || c.sector, band: `${c.band_s[0]}–${c.band_s[1]}\u00a0s`,
-      trend: c.trend || "", buoy: briefBuoy(B, B.station || "46232"), due: briefAt(c.due_buoy_utc, B),
+      trend: c.trend || "", buoy: briefBuoy(B, B.station || "46232"), when, due: briefAt(c.due_buoy_utc, B),
       legs: legs.length ? `${lo}–${hi}` : ""});
   }
   return out;
@@ -9421,7 +9426,7 @@ function offshoreBox(B) {
     + (rows.length ? rows.map((r) => `<div class="off-swell">${briefSignal(r.from)}`
       + `<div class="off-words"><div class="off-head">${briefNum(r.point)} at ${briefNum(r.band)}`
       + `${r.trend ? `<span class="brief-sep">·</span>${r.trend}` : ""}</div>`
-      + `<div class="off-due"><span class="off-leg">\u2192 ${r.buoy} around ${r.due}${r.legs ? "" : "."}</span>`
+      + `<div class="off-due"><span class="off-leg">\u2192 ${r.buoy} ${r.when || "around"} ${r.due}${r.legs ? "" : "."}</span>`
       + `${r.legs ? ` <span class="off-leg">\u2192 beach ${r.legs} min later.</span>` : ""}</div></div></div>`).join("")
       : `<div class="off-none">${none}</div>`)
     + `</div>`;

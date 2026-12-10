@@ -88,7 +88,7 @@ SW5. W 10–12 s, building offshore; due at Point Loma South around 1:32 PM, and
 
 SW6. SSW at 13.3 s, peaking.  (C1)
 
-SW7. NW 14–17 s, fading offshore; due at Point Loma South around 9:50 AM, and at the breaks 39–53 min later.  (C1)
+SW7. NW 14–17 s, fading offshore; due at Point Loma South from around 9:50 AM, and at the breaks 39–53 min later.  (C1)
 
 SW8. SSW at 15.4 s, fading.  (M1)
 

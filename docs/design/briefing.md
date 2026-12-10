@@ -407,7 +407,13 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    (240–330°), 0/3 with its south (160–240°), 1/3 with 200–280°. And it is
    not its own swell at 46047: its smoothed, trend-removed log energy
    correlates 0.84–0.89 with the west sector's, so where it times at all it
-   is the west line's swell again. Not added. A dark 46232 says so and nothing
+   is the west line's swell again. Not added. **North-west's due time is
+   its earliest, "from around"** (owner's pick of two, 2026-12-10, over
+   leaving it): the straight path is the shortest and NW swell reaches 46232
+   only round the islands; docs/upstream_lag.md §3b's joint fit puts NW
+   12–14 s at +7.0 h (90% +4.5 to +10.5) against deep water's +4.3. West's
+   "around" stands (inside on all three bands). Not a measured lag on
+   screen: the interval is too wide to earn one. A dark 46232 says so and nothing
    else.
    **Conditions**, a LEDGER (owner's calls, 2026-10-23; `briefConditions`,
    `briefCondRow`): a row each, its name in small caps, an ink arrowhead —
