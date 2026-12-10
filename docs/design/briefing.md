@@ -395,7 +395,19 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    (the first band's window alone would have given 10%; with "arriving
    since" it was 91%), a swell caught a median 3.1 h before its first
    band's window. SW at Tanner Bank is never said (owner's call): it is not
-   upstream of the breaks for a south swell. A dark 46232 says so and nothing
+   upstream of the breaks for a south swell. **Measured 2026-12-10, owner's
+   question** (46047 08-13 to 12-10): south (170–230°) reaches 46232 −1.0,
+   +2.5 and +0.5 h after 46047 (10–12 / 12–14 / 14–17 s; 90% from −3.0 to
+   +6.0), against 2.5–1.8 h by deep water, so with the 25–60 min leg a
+   south line would lead the breaks by an hour or two at best, often none,
+   and 46232 already shows it. 230–250° was put to §43's test, criteria set
+   before the run (prediction inside the 90% interval AND lag above the
+   south control's, on 2 of 3 bands, under each of three anchor sectors at
+   46232, since none is given): **failed** — 2/3 with 46232's westerly half
+   (240–330°), 0/3 with its south (160–240°), 1/3 with 200–280°. And it is
+   not its own swell at 46047: its smoothed, trend-removed log energy
+   correlates 0.84–0.89 with the west sector's, so where it times at all it
+   is the west line's swell again. Not added. A dark 46232 says so and nothing
    else.
    **Conditions**, a LEDGER (owner's calls, 2026-10-23; `briefConditions`,
    `briefCondRow`): a row each, its name in small caps, an ink arrowhead —

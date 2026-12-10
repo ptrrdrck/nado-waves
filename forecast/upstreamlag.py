@@ -526,11 +526,14 @@ def series_section(lags: list[SeriesLag]) -> list[str]:
     timed = [s for s in lags if s.sector in TIMED]
     inside = sum(1 for s in timed if s.ci_h[0] <= s.predicted_h <= s.ci_h[1])
     apart = sum(1 for s in timed if s.minus_south_ci_h and s.minus_south_ci_h[0] > 0)
+    later = sum(1 for s in timed if s.ci_h[0] > s.predicted_h)
     lines += ["", f"The deep-water prediction sits inside the measured 90% interval on {inside} of "
               f"{len(timed)} west and north-west bands, and the lag exceeds the south control's on "
               f"{apart} of {len(timed)} (interval above zero): the direction dependence the geometry "
-              "predicts is in the archive. The fall with period it also predicts (1/T) is not resolved, "
-              "and the south swell's lag runs shorter than predicted.", ""]
+              f"predicts is in the archive. On {later} of {len(timed)} the whole interval lies above "
+              "the prediction: there the swell reaches 46232 later than deep-water speed says. The "
+              "fall with period it also predicts (1/T) is not resolved, and the south swell's lag "
+              "runs shorter than predicted.", ""]
     return lines
 
 
@@ -572,15 +575,16 @@ def report() -> str:
     lines += ["## What the briefing may say", "",
               "- **A time, from physics, labelled as such**: when 46047's west or north-west sector "
               "has risen, the deep-water travel time to 46232 for its period and heading, then the rays' "
-              "leg to each break. The archive agrees with it on average (§3); nothing here can time one "
+              "leg to each break. The archive bears out its direction dependence, and on some bands the "
+              "measured lag runs longer (§3); nothing here can time one "
               "swell (§1–2), so it is \"due\", never \"arrives at\", and never confirmed at 46232 by "
               "this method.",
               "- **Never a height**: nothing here measures how much of 46047's swell survives the "
               "Channel Islands to 46232; the breaks' heights come from 46232's own spectrum once it is there.",
               "- **Not past 17 s, not south**: unmeasured and wrong-signed respectively.",
               "", "## Not done", "",
-              "- Two months, one season. Winter's north-west swell is the case this exists for; re-run "
-              "then.", ""]
+              f"- {(s47[-1].time - s47[0].time).days} days of 46047, late summer into early winter. "
+              "Winter's north-west swell is the case this exists for; re-run at its end.", ""]
     return "\n".join(lines)
 
 
