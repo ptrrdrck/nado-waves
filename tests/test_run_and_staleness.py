@@ -258,3 +258,5 @@ def test_46232s_46086s_and_46047s_standard_met_have_one_writer_the_ten_minute_co
     assert "git add data/revisions/46047.csv" in beach
     assert "git add data/revisions/46232.csv" in beach
     assert "git add data/revisions/46086.csv" in beach
+    # CO-OPS's corrections to 9410170's measured water level (collector.tide)
+    assert "git add data/revisions/9410170_observed.csv" in beach

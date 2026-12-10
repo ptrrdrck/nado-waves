@@ -416,6 +416,8 @@ jobs:
           git add data/revisions/46232.csv 2>/dev/null || true
           git add data/revisions/46086.csv 2>/dev/null || true
           git add data/revisions/46047.csv 2>/dev/null || true
+          # Until CO-OPS first corrects a measured tide sample (collector.tide).
+          git add data/revisions/9410170_observed.csv 2>/dev/null || true
           # Likewise: until the first Shark Lab collection.
           git add data/sharklab 2>/dev/null || true
           # Likewise: until the first county water quality collection.
@@ -428,7 +430,7 @@ jobs:
             exit 0
           fi
 
-          rows=$(git diff --cached --numstat -- data/spectra data/wind data/tide data/besttracks data/nhcforecasts data/alerts data/observations/46232.csv data/observations/46086.csv data/observations/46047.csv data/revisions/46232.csv data/revisions/46086.csv data/revisions/46047.csv data/sharklab data/beach_water data/station_depth.json \
+          rows=$(git diff --cached --numstat -- data/spectra data/wind data/tide data/besttracks data/nhcforecasts data/alerts data/observations/46232.csv data/observations/46086.csv data/observations/46047.csv data/revisions/46232.csv data/revisions/46086.csv data/revisions/46047.csv data/revisions/9410170_observed.csv data/sharklab data/beach_water data/station_depth.json \
             | awk '{sum += $1} END {print sum + 0}')
 
           git commit \

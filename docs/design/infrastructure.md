@@ -233,6 +233,49 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   and `seed-shown.yml` now reset to the new tip and re-run their idempotent
   append; `model-bias.yml` aborts loudly. The same `|| true` loop is still in
   the collectors' workflows, where each file has a single writer.
+- **CO-OPS's corrections to the measured tide are applied and logged, as
+  NDBC's are.** Until 2026-12-09 `collector.tide` kept the first value served
+  for every 6-minute sample and dropped every re-read. On 13 Nov CO-OPS
+  replaced 22 of 9410170's samples (11:36–14:36Z: +27 / +52 / +52 cm over a
+  sensor fault in a squall, 19 more 0.2–2.0 cm low from 12:54), and the
+  archive kept the fault. Measured 2026-12-09 against CO-OPS's current
+  products: those 22 are the only differences in 19,761 samples; all 2,164
+  hourly predictions and 337 turns match; CO-OPS had verified through
+  31 Oct (October already verified on 2 Dec), and none of the 10,632 verified
+  samples differs from its first-served value. When the 13 Nov correction was
+  made cannot be recovered, only "by 2 Dec"; the 22 are still preliminary,
+  so whether verification changes a corrected value is still open.
+  Owner's picks, 2026-12-09:
+  - every run re-reads 24 h; the collection starting in 00:00–00:09Z re-reads
+    93 days in three 31-day requests (`DEEP_REREAD_DAYS`, `REQUEST_DAYS`);
+    a missed slot waits a day, and a change made later than 93 days is
+    missed;
+  - a changed value overwrites the stored one, and the old one goes to
+    `data/revisions/9410170_observed.csv` (NDBC's columns plus `quality`,
+    CO-OPS's `p`/`v` on the new value); the observed file keeps its columns
+    and its row order, so a correction rewrites only its own lines;
+  - a sample CO-OPS withdraws (absent from a response that has samples on
+    both sides of it) becomes a gap, logged with an empty `new_value`: the
+    opposite of NDBC's rule. More than 10 in one run is refused whole and the
+    tide step fails, so a truncated response cannot empty the archive; any
+    failed request fails the whole re-read for the same reason;
+  - a re-read adds new samples but never older than the archive's first;
+  - the 22 are corrected by the collector's first deep re-read after merge,
+    on Actions: `collect-beach-inputs.yml` stays the one writer of both
+    files, so its rebase loop stays safe;
+  - `first_seen_utc` is when a timestamp entered the archive, never
+    rewritten, not when the stored value was known: the value known at T is
+    the `old_value` of any revision observed after T;
+  - predictions and turns stay as first served: they record what the
+    forecast used.
+  On CO-OPS's corrected 22, `tiderate.measure`'s ordinary days are unchanged
+  (5 of 19,036 against after the turn rule); storm hours' scatter falls from
+  7.48 to 4.46 cm and their own motion from 24.0% to 22.7% (ordinary 1.9%).
+  `tidesite.anomaly` reads on-the-hour samples only: two of the 22, about
+  0.03 cm on 13 Nov's 72 h mean. The tide chart's history
+  (`windtide.tide_slots`, `departure_slots`) and `data/series` redraw with
+  the corrected values; `tidephasewording.turns_seen` replays the turns as
+  first seen but the departure on current values.
 - **`data/series/` is derived and tracked, and that is not a breach either.**
   The chart's zoomed-out views need every archived hour through today's chain;
   at 0.18 s an hour a year is ~26 minutes, so a collection cannot rebuild it

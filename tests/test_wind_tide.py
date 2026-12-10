@@ -207,5 +207,144 @@ class TestTheTideTurns:
     def test_all_three_products_are_collected(self):
         import inspect
         source = inspect.getsource(tide_mod.collect)
-        for product in ("water_level", "predictions", "turns"):
+        assert "collect_observed(" in source           # the measured water level
+        for product in ("predictions", "turns"):
             assert f'"{product}"' in source
+
+
+class TestTideAppliesCoOpsCorrections:
+    """CO-OPS corrects its measured water level after first serving it: on
+    13 Nov 2026 it replaced 22 samples at 9410170, three of them by +27 / +52
+    / +52 cm (a sensor fault in a squall). The archive applies a change and
+    logs the old value; a withdrawn sample becomes a gap; nothing is filled."""
+
+    SEEN = "2026-11-13T11:45:00Z"
+    LATER = "2026-11-14T00:05:00Z"
+
+    @staticmethod
+    def _rows(pairs, quality="p"):
+        return [{"time_utc": t, "first_seen_utc": "", "height_m": v, "kind": "observed",
+                 "datum": "MLLW", "quality": quality} for t, v in pairs]
+
+    @staticmethod
+    def _span(rows):
+        return [(rows[0]["time_utc"], rows[-1]["time_utc"])]
+
+    def _store(self, tmp_path, pairs):
+        path = tide_mod.tide_path(tmp_path, "9410170", "water_level")
+        tide_mod.append(path, self._rows(pairs), seen_at=self.SEEN)
+        return path, tide_mod.revisions_path(tmp_path, "9410170")
+
+    def _read(self, path):
+        with path.open(newline="") as fh:
+            return list(csv.DictReader(fh))
+
+    FIRST = [("2026-11-13T11:36:00Z", "1.414"), ("2026-11-13T11:42:00Z", "1.705"),
+             ("2026-11-13T11:48:00Z", "1.961"), ("2026-11-13T11:54:00Z", "1.950")]
+
+    def test_a_changed_value_is_applied_and_the_old_one_logged(self, tmp_path):
+        path, rev = self._store(tmp_path, self.FIRST)
+        now = self._rows([("2026-11-13T11:36:00Z", "1.427"), ("2026-11-13T11:42:00Z", "1.431"),
+                          ("2026-11-13T11:48:00Z", "1.438"), ("2026-11-13T11:54:00Z", "1.432")])
+        merged = tide_mod.merge_observed(path, rev, now, spans=self._span(now), seen_at=self.LATER)
+        assert (merged.revised, merged.blanked, merged.added) == (4, 0, 0)
+        stored = self._read(path)
+        assert [r["height_m"] for r in stored] == ["1.427", "1.431", "1.438", "1.432"]
+        # first_seen_utc is when the timestamp entered, never rewritten
+        assert {r["first_seen_utc"] for r in stored} == {self.SEEN}
+        assert list(stored[0]) == tide_mod.FIELDS            # quality is not a column here
+        log = self._read(rev)
+        assert list(log[0]) == tide_mod.REVISION_FIELDS
+        assert log[1] == {"timestamp_utc": "2026-11-13T11:42:00Z", "field": "height_m",
+                          "old_value": "1.705", "new_value": "1.431",
+                          "observed_at_utc": self.LATER, "quality": "p"}
+
+    def test_an_unchanged_reread_writes_nothing(self, tmp_path):
+        path, rev = self._store(tmp_path, self.FIRST)
+        before = path.read_bytes()
+        same = self._rows(self.FIRST)
+        merged = tide_mod.merge_observed(path, rev, same, spans=self._span(same), seen_at=self.LATER)
+        assert (merged.revised, merged.blanked, merged.added) == (0, 0, 0)
+        assert path.read_bytes() == before and not rev.exists()
+
+    def test_a_withdrawn_sample_becomes_a_gap_and_is_logged(self, tmp_path):
+        path, rev = self._store(tmp_path, self.FIRST)
+        now = self._rows([self.FIRST[0], self.FIRST[2], self.FIRST[3]])     # 11:42 withdrawn
+        merged = tide_mod.merge_observed(path, rev, now, spans=self._span(now), seen_at=self.LATER)
+        assert merged.blanked == 1
+        assert "2026-11-13T11:42:00Z" not in {r["time_utc"] for r in self._read(path)}
+        (row,) = self._read(rev)
+        assert (row["old_value"], row["new_value"], row["quality"]) == ("1.705", "", "")
+
+    def test_a_sample_outside_the_response_is_not_withdrawn(self, tmp_path):
+        """Absent from the edge of a response is not asked for, not withdrawn."""
+
+        path, rev = self._store(tmp_path, self.FIRST)
+        now = self._rows(self.FIRST[1:3])                  # 11:36 and 11:54 at the edges
+        merged = tide_mod.merge_observed(path, rev, now, spans=self._span(now), seen_at=self.LATER)
+        assert merged.blanked == 0 and len(self._read(path)) == 4 and not rev.exists()
+
+    def test_too_many_withdrawn_is_refused_whole(self, tmp_path):
+        stamps = [f"2026-11-13T{h:02d}:{m:02d}:00Z" for h in (10, 11) for m in range(0, 60, 6)]
+        path, rev = self._store(tmp_path, [(t, "1.000") for t in stamps])
+        before = path.read_bytes()
+        now = self._rows([(stamps[0], "1.100"), (stamps[-1], "1.000")])   # 18 withdrawn
+        with pytest.raises(tide_mod.TideError, match="refused whole"):
+            tide_mod.merge_observed(path, rev, now, spans=self._span(now), seen_at=self.LATER)
+        assert path.read_bytes() == before and not rev.exists()
+
+    def test_nothing_is_filled_and_history_is_not_extended_backwards(self, tmp_path):
+        path, rev = self._store(tmp_path, self.FIRST[1:])
+        now = self._rows([("2026-11-13T11:30:00Z", "1.428"), *self.FIRST[1:],
+                          ("2026-11-13T12:00:00Z", "1.420")])
+        merged = tide_mod.merge_observed(path, rev, now, spans=self._span(now), seen_at=self.LATER)
+        stamps = [r["time_utc"] for r in self._read(path)]
+        assert merged.added == 1 and stamps[0] == "2026-11-13T11:42:00Z"
+        assert stamps[-1] == "2026-11-13T12:00:00Z" and len(stamps) == 4
+
+    def test_a_correction_keeps_the_file_order(self, tmp_path):
+        """The file is in collection order, not time order; a rewrite keeps it,
+        so a correction changes only its own lines."""
+
+        path, rev = self._store(tmp_path, [self.FIRST[2], self.FIRST[0], self.FIRST[1]])
+        now = self._rows([self.FIRST[0], ("2026-11-13T11:42:00Z", "1.431"), self.FIRST[2]])
+        tide_mod.merge_observed(path, rev, now, spans=self._span(now), seen_at=self.LATER)
+        assert [r["time_utc"][11:16] for r in self._read(path)] == ["11:48", "11:36", "11:42"]
+
+    def test_the_deep_reread_is_three_months_in_requests_co_ops_serves(self):
+        now = datetime(2026, 12, 9, 0, 5, tzinfo=timezone.utc)
+        deep = tide_mod.windows(now, tide_mod.DEEP_REREAD_DAYS * 24)
+        assert len(deep) == 3 and deep[0][1] == now
+        assert all(end - begin <= tide_mod.timedelta(days=31) for begin, end in deep)
+        assert all(a[0] == b[1] for a, b in zip(deep, deep[1:]))
+        assert deep[-1][0] == now - tide_mod.timedelta(days=93)
+        assert len(tide_mod.windows(now, tide_mod.OBSERVED_BACK_HOURS)) == 1
+
+    def test_the_deep_reread_is_the_days_first_collection(self):
+        at = lambda h, m: datetime(2026, 12, 9, h, m, tzinfo=timezone.utc)
+        assert tide_mod.is_deep(at(0, 5)) and tide_mod.is_deep(at(0, 0))
+        assert not tide_mod.is_deep(at(0, 15)) and not tide_mod.is_deep(at(12, 5))
+
+    def test_a_failed_request_changes_nothing(self, tmp_path, monkeypatch):
+        """Half a re-read would read as withdrawn samples."""
+
+        path, rev = self._store(tmp_path, self.FIRST)
+        before = path.read_bytes()
+        good = json.dumps({"data": [{"t": "2026-11-13 11:36", "v": "1.0", "q": "p"}]}).encode()
+        calls = []
+
+        def fetch(url, timeout=30.0):
+            calls.append(url)
+            if len(calls) > 1:
+                raise OSError("Tunnel connection failed: 403 Forbidden")
+            return good
+
+        monkeypatch.setattr(tide_mod, "fetch", fetch)
+        result = tide_mod.collect_observed("9410170", tmp_path, back_hours=93 * 24,
+                                           now=datetime(2026, 12, 9, 0, 5, tzinfo=timezone.utc))
+        assert result.denied and not result.ok
+        assert path.read_bytes() == before and not rev.exists()
+
+    def test_the_quality_flag_is_read_from_co_ops(self):
+        body = json.dumps({"data": [{"t": "2026-11-13 11:42", "v": "1.431", "q": "p"}]}).encode()
+        assert tide_mod.parse(body, "water_level")[0]["quality"] == "p"

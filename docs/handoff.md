@@ -752,18 +752,15 @@ test now judges the threshold on readings with no KNZY gust or wind ≥ 30 kt
 in the 12 h before them (5 / 17,453 = 0.029%), with guards on the storm
 hours' share and on their own motion. The card is unchanged.
 
-40. **Apply CO-OPS's corrections to the tide archive** -- open (carryover
-    prompt below). `collector/tide.py`'s `append` keeps the first value
-    served for every timestamp, observations included, and re-reads 24 h
-    each run, so a correction CO-OPS makes within a day is fetched and
-    dropped. NDBC's revisions are applied and logged (`collector.archive`,
-    `data/revisions/`); the tide's are not. Measured 2026-12-02 against
-    CO-OPS's current product: 22 of 18,132 samples differ, all 13 Nov
-    11:36–14:36Z: 11:42 / 11:48 / 11:54 archived 1.705 / 1.961 / 1.950 m,
-    now 1.431 / 1.438 / 1.432 (the primary sensor's one-minute record stops
-    at 11:32Z), and 19 more 1–2 cm low from 12:54. 10,800 samples are
-    NOAA-verified and none differ. CO-OPS answered from a session on
-    2026-12-02 (BRIEFING §8 and the collector's docstring say it is denied).
+40. **Apply CO-OPS's corrections to the tide archive** -- built, in review
+    (PR #280, branch claude/coops-9410170-corrections-40951n). Every run re-reads
+    24 h, the day's first collection 93 days; a changed sample is applied
+    and logged in `data/revisions/9410170_observed.csv`, a withdrawn one
+    becomes a gap. The 22 of 13 Nov are corrected by the first deep re-read
+    after merge, on Actions. Measurements and the owner's picks:
+    infrastructure.md "CO-OPS's corrections to the measured tide". Open:
+    whether verification changes a corrected value (November not verified
+    on 2026-12-09; read the revisions file's `quality` once it is).
 
 ### Group 18: the Tide card's curve in a box -- merged (PR #274, branch claude/tide-chart-tappable-lines-p5771v)
 
@@ -1113,35 +1110,6 @@ wait for Tests, don't merge." to each.
   shows it. First ask me about the proposed CSS architecture. Before each change say which layouts it reaches; prove
   the phone untouched with Group 8's layout dumps. Don't merge or open a PR
   until I say."
-- Group 17, item 40 (Opus, high effort: careful, not routine -- it turns
-  an append-only archive into one that revises, which touches the
-  single-writer and rebase rules and what "first seen" means; every choice
-  is the owner's before it is built): "Repo ptrrdrck/nado-waves; attach
-  ptrrdrck/nado-waves-notes and read BRIEFING §64 and §8 only. Read
-  CLAUDE.md's 'Working with the owner', Non-negotiables and Infrastructure;
-  docs/design/infrastructure.md on the collectors' rebase loops and NDBC's
-  revisions; collector/tide.py (its docstring, `append`,
-  `collect_product`'s 24 h re-read) and collector/archive.py's revisions
-  handling (`data/revisions/`); docs/handoff.md item 40. Task: item 40,
-  measure and propose first. CO-OPS replaced 22 of 9410170's archived
-  6-minute samples on 13 Nov 11:36–14:36Z (three by +27 / +52 / +52 cm, a
-  sensor fault in a squall); the collector keeps the first value served.
-  Before proposing: (a) re-compare the whole observed archive with
-  CO-OPS's current water_level (month-sized requests, into the scratchpad,
-  never data/), and the turns and predictions files too; (b) find how soon
-  CO-OPS corrects -- whether a 24 h re-read would have seen 13 Nov's
-  correction (its preliminary values can be re-fetched by date) -- and
-  whether verification ever changes a value already preliminary-corrected;
-  (c) check whether api.tidesandcurrents.noaa.gov still answers from a
-  session, and say so. Then propose, with those numbers: how far back each
-  run re-reads; where a replaced value is logged (a revisions file beside
-  NDBC's, its name and columns); whether the 22 are corrected by the
-  collector on Actions or by a one-off, and how either keeps one writer per
-  file; what `first_seen_utc` then means; and what reads the archive and
-  would see the change (`forecast.tiderate.measure`, `tidesite.anomaly`,
-  the LIVE card's history). Never infer or fill a sample; a value CO-OPS
-  blanks is a gap. Change nothing until I pick. PR, wait for Tests, don't
-  merge."
 - Group 21, item 41, in order. First, step 1 (DONE 2026-12-06; kept for
   the record) (Opus 5.5, high effort:
   careful, a page-wide refactor whose design is settled and whose proof
