@@ -1101,8 +1101,8 @@ the tab's height". Open: the owner to see it on an iPhone.
     screen: its interval is too wide to earn one.
 45. **8–10 s has no measured lag** -- open. The box names it most (199 of
     711 line-hours); §43 never checked it. Measuring it means adding the
-    band to `upstreamlag.BANDS_S`, which a test pins to the briefing's
-    three.
+    band to `upstreamlag.BANDS_S`, and `tests/test_briefing.py` pins the
+    briefing's bands as 8–10 s plus that tuple.
 
 ### Carryover prompts
 
