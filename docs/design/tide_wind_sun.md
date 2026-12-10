@@ -713,7 +713,8 @@ which reports and never edits.
   fresh); post-frontal (pressure rose, NW and fresh); tropical (dewpoint
   18 °C and up, wind E-SSW); eddy (at least two of the three coast stations
   southerly at night or in the morning, no rain, pressure not falling);
-  calm; sea breeze (10-19 local, WSW-NW); NW gradient (fresh NW otherwise);
+  calm; sea breeze (10-19 local, S-NW: KNZY's sea is west and south); onshore
+  flow (S-N otherwise: the Pacific High and the marine layer, light at night);
   land breeze (night, light, NNW-SE); other. A rule needing a quantity the
   hour lacks does not hold; nothing is filled.
 - **Fitted on 2021-2023, scored on 2024-2026.** Every threshold the report

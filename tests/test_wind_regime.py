@@ -239,10 +239,10 @@ class TestReportParsing:
         assert wr.ceiling_ft("KNZY 1 10SM FEW008 SCT025 18/17") is None
         assert wr.ceiling_ft("KNZY 1 1/4SM VV002 12/12") == 200
 
-    def test_an_hour_takes_the_nearest_report_a_routine_one_at_equal_distance(self):
+    def test_an_hour_takes_its_routine_report_over_a_nearer_special(self):
         mk = lambda h, m, slp: wr.Report(datetime(2026, 1, 1, h, m, tzinfo=UTC), 270, 5, None,
                                          False, 15, 10, slp, None, False)
-        hours = wr.by_hour([mk(0, 52, 1013.0), mk(1, 8, None), mk(1, 30, None), mk(2, 45, None)])
+        hours = wr.by_hour([mk(0, 52, 1013.0), mk(0, 58, None), mk(1, 30, None), mk(2, 45, None)])
         assert hours[datetime(2026, 1, 1, 1, tzinfo=UTC)].at.minute == 52
         assert datetime(2026, 1, 1, 2, tzinfo=UTC) in hours            # 01:30 is 30 min off
         assert datetime(2026, 1, 1, 3, tzinfo=UTC) in hours
@@ -278,6 +278,7 @@ class TestRules:
     def test_each_rule_on_its_own_case(self):
         assert wr.classify(_hour(tph=-12.0)) == "santa_ana"
         assert wr.classify(_hour(deg=190, kt=15, tend=-4.0)) == "prefrontal"
+        assert wr.classify(_hour(deg=190, kt=9, tend=-4.0)) != "prefrontal"
         assert wr.classify(_hour(deg=190, kt=15, tend=None)) != "prefrontal"
         assert wr.classify(_hour(deg=300, kt=15, tend=3.0)) == "postfrontal"
         assert wr.classify(_hour(deg=150, kt=6, dew=21.0)) == "tropical"
@@ -287,6 +288,8 @@ class TestRules:
         assert wr.classify(_hour(deg=200, kt=4, coast=(180, 170, 250), rain=True)) != "eddy"
         assert wr.classify(_hour(local_hour=14, deg=280, kt=9)) == "sea_breeze"
         assert wr.classify(_hour(local_hour=3, deg=40, kt=5)) == "land_breeze"
+        assert wr.classify(_hour(local_hour=3, deg=290, kt=5)) == "onshore_flow"
+        assert wr.classify(_hour(local_hour=14, deg=200, kt=6)) == "sea_breeze"
         assert wr.classify(_hour(kt=1)) == "calm"
 
     def test_a_report_without_wind_is_no_data_not_calm(self):

@@ -128,9 +128,11 @@ def station_reports(data_dir: Path, station: str) -> list[Report]:
 
 
 def by_hour(reports: list[Report]) -> dict[datetime, Report]:
-    """Each hour's report: the one nearest the top of the hour within
-    `NEAREST_MIN`, a report carrying sea-level pressure (a routine one)
-    preferred over a special at the same distance."""
+    """Each hour's report: the routine one (it carries sea-level pressure)
+    nearest the top of the hour within `NEAREST_MIN`, else the nearest
+    special. Routine first, not nearest first: a special at :58 beside the
+    routine report at :52 took the hour's pressure away (1 Dec 2026, half
+    the storm's hours had no SAN-TPH or 12 h tendency)."""
 
     best: dict[datetime, tuple[float, int, Report]] = {}
     for r in reports:
@@ -138,7 +140,7 @@ def by_hour(reports: list[Report]) -> dict[datetime, Report]:
         dist = abs((r.at - hour).total_seconds()) / 60
         if dist > NEAREST_MIN:
             continue
-        key = (dist, 0 if r.slp is not None else 1)
+        key = (0 if r.slp is not None else 1, dist)
         if hour not in best or key < best[hour][:2]:
             best[hour] = (*key, r)
     return {h: v[2] for h, v in best.items()}
@@ -319,20 +321,23 @@ def discussions(data_dir: Path = DEFAULT_DATA_DIR) -> Discussions:
 TRAIN_YEARS = (2021, 2022, 2023)
 TEST_YEARS = (2024, 2025, 2026)
 
-SA_TPH = -8.0          # SAN - TPH at or below: an offshore (Santa Ana) gradient
-SA_DAG = -4.0          # SAN - DAG at or below: likewise
-FALLING_12H = -2.0     # KNZY's pressure fell this much in 12 h: a system approaching
-RISING_12H = 2.0       # ... rose this much: one has passed
-PREFRONTAL_KT = 10     # KNZY's southerly at least this, wind or gust
+SA_TPH = -5.0          # SAN - TPH at or below: an offshore (Santa Ana) gradient
+SA_DAG = -3.0          # SAN - DAG at or below: likewise
+FALLING_12H = -1.0     # KNZY's pressure fell this much in 12 h: a system approaching
+RISING_12H = 2.0       # ... rose this much: one has passed (not swept)
+PREFRONTAL_KT = 12     # KNZY's southerly at least this, wind or gust
 POSTFRONTAL_KT = 12
 EDDY_COAST_MIN = 2     # of KCRQ, KSNA, KLAX reporting a southerly
 EDDY_KT = 3
-NW_KT = 12
 TROPICAL_DEW_C = 18.0
 
 SOUTHERLY = (120, 240)     # SE through WSW
 COAST_SOUTHERLY = (120, 220)
-ONSHORE_DAY = (220, 330)   # the sea breeze's sector at KNZY (BRIEFING §20: WNW)
+#: Onshore at KNZY, whose sea is west and south: BRIEFING §20 gives the sea
+#: breeze as WNW-NW, but on the train years a light S-SSW wind made 5.5% of
+#: all hours "other" in the daytime, and W-WNW 8.9% at night.
+ONSHORE_DAY = (180, 330)
+ONSHORE = (180, 350)
 NORTHWEST = (280, 350)
 OFFSHORE = (330, 130)      # NNW through SE, across north
 
@@ -351,7 +356,7 @@ def _speed(r: Report | None) -> int:
 
 
 REGIMES = ("santa_ana", "prefrontal", "postfrontal", "tropical", "eddy",
-           "sea_breeze", "nw_gradient", "land_breeze", "calm", "other", "no data")
+           "calm", "sea_breeze", "onshore_flow", "land_breeze", "other", "no data")
 
 
 def offshore_gradient(h: Hour) -> bool | None:
@@ -396,8 +401,10 @@ def classify(h: Hour) -> str:
         return "calm"
     if 10 <= local < 19 and _in(ONSHORE_DAY, d):
         return "sea_breeze"
-    if _in(NORTHWEST, d) and kt >= NW_KT:
-        return "nw_gradient"
+    if _in(ONSHORE, d):
+        # Onshore outside the sea breeze's hours: the Pacific High's flow
+        # and the marine layer, light at night.
+        return "onshore_flow"
     if (local >= 20 or local < 10) and _in(OFFSHORE, d) and kt <= 10:
         return "land_breeze"
     return "other"
@@ -475,11 +482,26 @@ class Labels:
     sa_warn: set[date]
     sa_warn_sd: set[date]
     onshore_warn_sd: set[date]
+    warn_covered: set[date]
     disc: Discussions
+
+
+def warning_years(data_dir: Path) -> set[int]:
+    """Years with a warnings file: a year without one is a gap, not a year
+    of no warnings."""
+
+    return {int(p.stem) for p in (Path(data_dir) / "regime" / "vtec").glob("*.csv") if p.stem.isdigit()}
 
 
 def labels(data_dir: Path) -> Labels:
     sa, sa_sd, on_sd = set(), set(), set()
+    years = warning_years(data_dir)
+    covered = set()
+    for y in years:
+        d = date(y, 1, 1)
+        while d.year == y:
+            covered.add(d)
+            d += timedelta(days=1)
     for e in warning_events(data_dir):
         days = _local_days(e.start, e.end)
         if e.santa_ana:
@@ -488,7 +510,7 @@ def labels(data_dir: Path) -> Labels:
                 sa_sd.update(days)
         elif e.onshore and e.zones & SAN_DIEGO_ZONES:
             on_sd.update(days)
-    return Labels(sa, sa_sd, on_sd, discussions(data_dir))
+    return Labels(sa, sa_sd, on_sd, covered, discussions(data_dir))
 
 
 def _pct(x: float | None) -> str:
@@ -610,7 +632,8 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
               "the scores below use.", ""]
     for regime, (names, grid) in SWEEPS.items():
         res = sweep(hours, regime, names, grid, disc.named[FIT_LABEL[regime]], disc.covered)
-        best = max(res, key=lambda r: _f1(r[1]))
+        in_use = tuple(getattr(sys.modules[__name__], n) for n in names)
+        best = max(res, key=lambda r: (round(_f1(r[1]), 3), r[0] == in_use))
         lines += [f"**{regime}** against \"{FIT_LABEL[regime]}\" ({', '.join(names)}; in use: "
                   f"{', '.join(str(getattr(sys.modules[__name__], n)) for n in names)}):", "",
                   "| " + " | ".join(names) + " | rules' days | of them labelled | of the label's, called | F1 |",
@@ -626,16 +649,18 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
     rows = [
         ("Santa Ana / discussions, named now", score(sa, disc.named["santa_ana"], covered & disc.covered, TRAIN_YEARS),
          score(sa, disc.named["santa_ana"], covered & disc.covered, TEST_YEARS)),
-        ("Santa Ana / warnings, any zone", score(sa, lab.sa_warn, covered, TRAIN_YEARS),
-         score(sa, lab.sa_warn, covered, TEST_YEARS)),
-        ("Santa Ana / warnings, San Diego coast or valleys", score(sa, lab.sa_warn_sd, covered, TRAIN_YEARS),
-         score(sa, lab.sa_warn_sd, covered, TEST_YEARS)),
+        ("Santa Ana / warnings, any zone", score(sa, lab.sa_warn, covered & lab.warn_covered, TRAIN_YEARS),
+         score(sa, lab.sa_warn, covered & lab.warn_covered, TEST_YEARS)),
+        ("Santa Ana / warnings, San Diego coast or valleys", score(sa, lab.sa_warn_sd, covered & lab.warn_covered, TRAIN_YEARS),
+         score(sa, lab.sa_warn_sd, covered & lab.warn_covered, TEST_YEARS)),
         ("pre-frontal / discussions, front named now", score(pre, disc.named["front"], covered & disc.covered, TRAIN_YEARS),
          score(pre, disc.named["front"], covered & disc.covered, TEST_YEARS)),
-        ("pre-frontal / onshore warnings, San Diego", score(pre, lab.onshore_warn_sd, covered, TRAIN_YEARS),
-         score(pre, lab.onshore_warn_sd, covered, TEST_YEARS)),
+        ("pre-frontal / onshore warnings, San Diego", score(pre, lab.onshore_warn_sd, covered & lab.warn_covered, TRAIN_YEARS),
+         score(pre, lab.onshore_warn_sd, covered & lab.warn_covered, TEST_YEARS)),
     ]
-    for regime, cls in (("eddy", "eddy"), ("tropical", "tropical"), ("sea_breeze", "sea_breeze")):
+    # Not the sea breeze: the rules call it on most days and "onshore flow"
+    # is in most discussions, so agreement there would test nothing.
+    for regime, cls in (("eddy", "eddy"), ("tropical", "tropical")):
         p = predicted_days(counts, regime)
         rows.append((f"{regime} / discussions, {cls} named now",
                      score(p, disc.named[cls], covered & disc.covered, TRAIN_YEARS),
@@ -646,6 +671,25 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
               f"and is scored only when KNZY reported at least {MIN_DAY_HOURS} hours of it (and, for a "
               "discussion label, a discussion was issued that day).", ""]
     lines += score_table(rows)
+
+    lowest: dict[date, float] = {}
+    for h in hours:
+        if h.grad_tph is not None:
+            day = h.local.date()
+            lowest[day] = min(lowest.get(day, h.grad_tph), h.grad_tph)
+    bins = [(-99, -12), (-12, -10), (-10, -8), (-8, -6), (-6, -4), (-4, -2), (-2, 99)]
+    lines += ["", "## Santa Ana strength against the labels", "",
+              "All six years, by each day's lowest SAN-TPH (not a fit: the thresholds above were",
+              "chosen on the train years). A day counts for a label only where that label covers it.", "",
+              "| lowest SAN-TPH, hPa | days | discussions name Santa Ana now | a warning names it, any zone |",
+              "|---|---|---|---|"]
+    for lo, hi in bins:
+        days = [d for d, g in lowest.items() if lo < g <= hi and d in covered]
+        dd = [d for d in days if d in disc.covered]
+        dw = [d for d in days if d in lab.warn_covered]
+        name = f"{hi} and below" if lo == -99 else (f"above {lo}" if hi == 99 else f"{lo} to {hi}")
+        lines.append(f"| {name} | {len(days)} | {_pct(sum(d in disc.named['santa_ana'] for d in dd) / len(dd)) if dd else '--'} "
+                     f"| {_pct(sum(d in lab.sa_warn for d in dw) / len(dw)) if dw else '--'} |")
 
     lines += ["", "## What a Santa Ana is at KNZY", "",
               "Hours by the Santa Ana gradient, and what KNZY itself measured in them:", "",
