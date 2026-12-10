@@ -1082,6 +1082,21 @@ the tab's height". Open: the owner to see it on an iPhone.
     three `shard N of 3` jobs are new. Watch the first daily runs (11:23
     UTC) for a red that a data commit caused.
 
+### Group 22: the Briefing's sun, one line of differences -- built, not merged (branch claude/affectionate-brown-42xhng)
+
+Owner's request and design, 2026-12-10 (F on the "Briefing Sun Options"
+canvas): the strip bigger (icons 20 px, times 16), still the sea horizon at
+Center but at LIVE's own times; under it one line, only the breaks behind
+Point Loma and their minutes, same minutes named together ("North 7, Center
+and South 6 min earlier"), a break that sets in the sea left out; its tap
+gives each break's season and until when, month first ("Feb 25"). The rows
+a break are gone. 66 px shut at 390, from 216–300. briefing.md "The sun:
+one line of differences, its seasons on tap", tide_wind_sun.md's last
+section, docs.html `#briefing`, `#sun`, `#sun-season`. Open: the owner's
+look on an iPhone (WebKit); month-first dates are the sun's lines and its
+docs sections only -- `dayText` ("15 Oct") is page-wide, so changing it
+waits for the owner's word.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
