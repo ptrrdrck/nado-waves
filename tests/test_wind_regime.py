@@ -214,6 +214,19 @@ class TestWarnings:
         assert rows[0]["zones"] == "CAZ043;CAZ050"
         assert (rows[0]["issue_utc"], rows[0]["expire_utc"]) == ("2026-01-08T02:00:00Z", "2026-01-09T01:00:00Z")
 
+    def test_last_years_event_with_the_same_number_stays_apart(self):
+        listing = json.dumps({"events": [
+            {"phenomena": "WI", "significance": "Y", "eventid": 24, "ugc": "CAZ043",
+             "issue": "2020-12-31T20:00:00Z", "expire": "2021-01-01T20:00:00Z",
+             "product_id": "202012311000-KSGX-WWUS76-NPWSGX"},
+            {"phenomena": "WI", "significance": "Y", "eventid": 24, "ugc": "CAZ050",
+             "issue": "2021-04-14T20:00:00Z", "expire": "2021-04-15T09:00:00Z",
+             "product_id": "202104141000-KSGX-WWUS76-NPWSGX"}]})
+        rows = vtecwind.events(listing, 2021)
+        assert [(r["issue_utc"], r["expire_utc"]) for r in rows] == [
+            ("2020-12-31T20:00:00Z", "2021-01-01T20:00:00Z"),
+            ("2021-04-14T20:00:00Z", "2021-04-15T09:00:00Z")]
+
     def test_the_label_reads_direction_from_the_forecasters_words(self):
         mk = lambda text: wr.WarningEvent("k", "WI", datetime(2026, 1, 1, tzinfo=UTC),
                                           datetime(2026, 1, 1, 6, tzinfo=UTC), set(), text)

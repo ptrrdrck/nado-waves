@@ -19,7 +19,8 @@ product text: ``json/vtec_events_bywfo.py?wfo=SGX&year=Y`` (one row per event
 per zone) and ``api/1/nwstext/{product_id}`` (the product that opened it).
 
 Storage: ``data/regime/vtec/{YYYY}.csv``, one row per event (VTEC year,
-phenomena, significance, event number), zones joined, the event's earliest
+phenomena, significance, event number, and the issuing product's year:
+a listing holds last year's events still running), zones joined, the event's earliest
 issue and latest expiry over its zones, and from the opening product's segment
 for that event: its headline and its WHAT / WIND bullets, verbatim. An event
 is extended or cancelled after it opens, so a year's file is rewritten from
@@ -88,7 +89,12 @@ def events(listing: str, year: int) -> list[dict[str, str]]:
         key = (e["phenomena"], e["significance"])
         if key not in KEPT:
             continue
-        k = (*key, int(e["eventid"]))
+        # An event number is reused each year, and a year's listing holds
+        # last year's events still running in January: 2021's held 2020's
+        # Wind Advisory 24 beside its own, and folded by number alone the two
+        # made one advisory from 31 Dec 2020 to 15 Apr 2021. The issuing
+        # product's year keeps them apart.
+        k = (*key, int(e["eventid"]), (e.get("product_id") or "")[:4])
         row = folded.setdefault(k, {"year": str(year), "phenomena": key[0], "significance": key[1],
                                     "eventid": str(int(e["eventid"])), "issue_utc": "",
                                     "expire_utc": "", "zones": set(), "product_id": "",
@@ -133,10 +139,14 @@ def segment_text(product: str, phenomena: str, significance: str, eventid: int) 
 
 
 def read_year(path: Path) -> dict[tuple, dict]:
+    """The stored rows by event and opening product: the text is that
+    product's, so it is reused only for the same one."""
+
     if not path.exists():
         return {}
     with path.open(newline="", encoding="utf-8") as fh:
-        return {(r["phenomena"], r["significance"], int(r["eventid"])): r for r in csv.DictReader(fh)}
+        return {(r["phenomena"], r["significance"], int(r["eventid"]), r["product_id"]): r
+                for r in csv.DictReader(fh)}
 
 
 def collect_year(year: int, data_dir: Path = DEFAULT_DATA_DIR, *, pause: float = PAUSE_S,
@@ -153,8 +163,8 @@ def collect_year(year: int, data_dir: Path = DEFAULT_DATA_DIR, *, pause: float =
     rows = events(listing, year)
     for row in rows:
         k = (row["phenomena"], row["significance"], int(row["eventid"]))
-        old = known.get(k)
-        if old and old.get("product_id") == row["product_id"] and (old.get("what") or old.get("headline")):
+        old = known.get((*k, row["product_id"]))
+        if old and (old.get("what") or old.get("headline")):
             row["headline"], row["what"] = old["headline"], old["what"]
             continue
         sleep(pause)
