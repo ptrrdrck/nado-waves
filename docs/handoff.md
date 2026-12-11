@@ -1227,7 +1227,7 @@ wait for Tests, don't merge." to each.
     shown, the eddy not; the box says when the call and NWS's words part;
     the tiers fitted to the discussions' "offshore flow" and "Santa Ana",
     each line where NWS uses the word more often than not (about -5 and
-    -7 hPa SAN-TPH on 2021-23), not F1;
+    -8 hPa SAN-TPH on 2021-23), not F1;
     the staleness alert watches the stations and the discussions (done);
     the collectors and report PR'd now, the tiers and the box after.
     **First run (2026-12-11, a `skip_commit` dispatch on the branch, run
@@ -1235,5 +1235,10 @@ wait for Tests, don't merge." to each.
     discussions 19 fetched / 5 new, the warnings 43 (2025) and 38 (2026)
     events, no errors. The real forward collection starts at the merge:
     repository_dispatch runs master.
-    **Open:** the two-tier fit (report first); the box's design, with the
+    **Label fix (2026-12-11, in PR #283 before merge, owner's call):** the
+    zone "Santa Ana Mountains and Foothills" counted as NWS naming a Santa
+    Ana (30% of the discussions' days; 21 of 23 warnings); struck, report
+    regenerated, §65 corrected. The threshold and 58/58 held.
+    **Open:** the two-tier fit (report first; WIP on
+    claude/hopeful-archimedes-hyv1u2, its lines refitted on the fixed label); the box's design, with the
     owner; a better eddy label (sounding or profiler) and pre-frontal one.
