@@ -1190,14 +1190,17 @@ wait for Tests, don't merge." to each.
     26/26 test; strength is the confidence); at KNZY it is mostly not an
     offshore wind (19% of its hours). Pre-frontal and eddy agree weakly; the
     eddy could not be fitted. Trade winds: not a regime here.
-    **Open, the owner's call:**
-    - whether anything reaches the page, and in what words (a regime is an
-      interpretation; tide_wind_sun.md's "hoist the measurement" rule);
-    - a two-tier offshore class (weak offshore flow vs Santa Ana) by the
-      strength table, which would need its own fit;
-    - a better eddy label (a profiler or sounding) and a better pre-frontal
-      one;
-    - the 48 h staleness alert does not watch the six new stations or the
-      labels;
-    - the forward collection has not run on Actions yet: check its first
-      run's step summary (Wind (regime stations), Regime labels).
+    **The owner's calls, 2026-12-11** (tide_wind_sun.md "Wind regimes"):
+    a box on the LIVE Wind card (the shore line and the rose move into it);
+    Santa Ana in two tiers, pre-frontal, tropical and KNZY's own classes
+    shown, the eddy not; the box says when the call and NWS's words part;
+    the tiers fitted to the discussions' "offshore flow" and "Santa Ana";
+    the staleness alert watches the stations and the discussions (done);
+    the collectors and report PR'd now, the tiers and the box after.
+    **First run (2026-12-11, a `skip_commit` dispatch on the branch, run
+    48752537837):** both steps green; each station 11-12 reports, the
+    discussions 19 fetched / 5 new, the warnings 43 (2025) and 38 (2026)
+    events, no errors. The real forward collection starts at the merge:
+    repository_dispatch runs master.
+    **Open:** the two-tier fit (report first); the box's design, with the
+    owner; a better eddy label (sounding or profiler) and pre-frontal one.

@@ -768,3 +768,34 @@ which reports and never edits.
   have stopped it, and each lowered the train years' F1.
 - **Nothing reaches the page** without the owner's call, and none of
   these figures is accuracy: they are agreement with NWS's words.
+
+### The owner's calls, 2026-12-11 (handoff item 43)
+
+- **It reaches the page, in a box on the LIVE Wind card**, which the
+  per-break shore line and the wind rose move into. The box is designed
+  with the owner before anything is built.
+- **The classes shown**: the Santa Ana in two tiers, the pre-frontal
+  southerly, tropical, and KNZY's own sea breeze, onshore flow, land breeze
+  and calm. The eddy stays in the report until it has a label that is not a
+  cloud forecast (a sounding or a profiler).
+- **The box says where the call and NWS part.** When the measurements show
+  a pattern NWS San Diego is not naming, and when NWS names one they do not
+  show, the reader is told. NWS's words (a discussion's present-tense
+  sentences, a warning in force) are a third kind of source on the LIVE
+  tab, neither a measurement nor this project's, and carry their own label
+  and time. 1 Dec 2026's humid evening is the worked case: "offshore flow"
+  by the gradient, not named by NWS.
+- **The two tiers mean NWS's words.** The measured SAN-TPH / SAN-DAG
+  difference always makes the call and is shown in the box; the fit only
+  places the line between the tiers. "Offshore flow" is fitted to the
+  discussions' offshore-flow sentences, "Santa Ana" to their Santa Ana
+  sentences, on 2021-2023, scored once on 2024-2026, so the box's words and
+  NWS's are compared like with like. Not the warnings (a Santa Ana only at
+  warning strength would disagree with the discussions by construction),
+  not a line read by eye off the strength table (never tested on unseen
+  years).
+- **The 48 h staleness alert watches KNZY, the six regime stations' live
+  files and the discussions** (`collector.staleness`). Not the warnings:
+  they are issued when there is weather, so weeks without one are normal.
+- **The collectors and the report merge first**, so the forward collection
+  starts; the tiers and the box follow in a second PR.
