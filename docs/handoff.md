@@ -1102,6 +1102,17 @@ Point Loma, 7 min earlier at North, 6 min earlier at Center and South"
 (briefing.md, same section). Open: a second look on the iPhone, after a
 reload.
 
+### Group 23: the Forecast tab's date line held under the tabs -- built, PR open (2026-12-11, branch claude/awesome-hypatia-6k57tn)
+
+43. **The date line held under the tab bar** (owner's request and calls,
+    2026-12-11, after two rounds of the claude.ai mock "Nado Waves mock:
+    date line under the tabs"): app_surface.md "The Forecast date line held
+    under the tab bar" has the design, the measurements and the owner's
+    calls (scrolled, the panel grows over the cards; its foot fades at rest
+    and fills in over 6 px of scroll). `TestTheDateLineIsHeldUnderTheTabBar`.
+    docs.html not touched. Open: the owner's look on the iPhone after the
+    publish.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,

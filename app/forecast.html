@@ -1858,6 +1858,42 @@ nav.tabs{position:relative}
 :root:not([data-layout="console"]) .tabs button[aria-selected]{background:transparent;box-shadow:none;
   color:var(--soft);font-weight:600}
 :root:not([data-layout="console"]) .tabs button.on{color:var(--surf);font-weight:700}
+/* THE DATE LINE HELD UNDER THE TAB BAR (owner's request and calls,
+   2026-12-11, from two rounds of a mock on the real page). On the Forecast
+   tab, everything from the bar's bottom edge to the Week card's top edge --
+   the banners, the hour and its NWS alert lines -- is one paper panel held
+   under the fixed bar, so it stays on screen as the page scrolls; at rest
+   every element sits where it sat. Its bottom corners are the bar's. It
+   reaches up one corner radius behind the bar, so the bar's rounded bottom
+   corners stand on paper and nothing shows between the two. No outline: at
+   rest one would touch the Week card's top border. Its room in the column
+   is kept by `#fc-slot`, as tall as what the panel holds (`fcHeadFit`).
+   While the pages move sideways, and while LIVE is in view, it rides in
+   the Forecast page (`data-mode="page"`), placed once where it stood, so the
+   browser slides it with the page; fixed again on landing (`fcHeadSync`).
+   Its foot fades out over `--fc-fade`: at rest the Week card's glow, which
+   reaches 6 px above its top edge (10 px dark), shows through as it does
+   with no panel (measured within 2 levels of the page without it). Scrolled,
+   the foot fills in to opaque over the tab's first `FC_COVER_PX` (owner's
+   call: 6 px, after 12 felt slow), so what slides under is cut clean at the
+   corners. The console has no pager: the three boxes are seen through. */
+:root{--fc-fade:12px}
+:root:not([data-layout="console"]) .fc-slot{position:relative}
+:root:not([data-layout="console"]) .fc-slot.empty{margin-bottom:-18px}
+:root:not([data-layout="console"]) .fc-head{position:fixed;z-index:19;left:0;right:0;
+  top:calc(18px + env(safe-area-inset-top,0px) + var(--tabs-h) - var(--r));
+  width:calc(100% - 32px);max-width:var(--col);margin-inline:auto;
+  padding:calc(18px + var(--r)) 0 18px;border-radius:0 0 var(--r) var(--r);
+  background:linear-gradient(var(--paper) calc(100% - var(--fc-fade)),transparent)}
+:root:not([data-layout="console"]) .fc-head::after{content:"";position:absolute;left:0;right:0;bottom:0;
+  height:var(--fc-fade);z-index:-1;border-radius:0 0 var(--r) var(--r);background:var(--paper);
+  opacity:var(--fc-cover,0);pointer-events:none}
+:root:not([data-layout="console"]) .fc-head[data-mode="page"]{position:absolute;width:auto;max-width:none;margin:0}
+:root:not([data-layout="console"]) .fc-head[data-mode="static"]{position:static;padding:0;background:none;width:auto;margin:0}
+:root:not([data-layout="console"]) .fc-head[data-mode="static"]::after{display:none}
+:root:not([data-layout="console"]) .fc-slot.empty .fc-head{visibility:hidden}
+.fc-head-in{display:flex;flex-direction:column;gap:18px}
+:root[data-layout="console"] :is(.fc-slot,.fc-head,.fc-head-in){display:contents}
 /* MapLibre's "two fingers" screen never shows while the pages move: a
    one-finger swipe over the map is the pager's. Held clear, not only hidden:
    its own fade out waits a second at full strength, and a swipe let go
@@ -2119,6 +2155,11 @@ nav.tabs{position:relative}
     </section>
   </div>
   <div class="page" id="fc-page" data-chain="fc" role="tabpanel" aria-labelledby="tab-forecast" hidden>
+    <!-- The date line held under the tab bar (`fcHeadSync`): everything from
+         the bar's bottom edge to the Week card's top edge, in one panel.
+         `#fc-slot` keeps its room in the column; `#fc-head` is the panel. -->
+    <div class="fc-slot" id="fc-slot"><div class="fc-head" id="fc-head" data-mode="static"><div
+      class="fc-head-in" id="fc-head-in">
     <p class="warn" id="fc-warnings" role="status" hidden><svg viewBox="0 0 24 24" fill="none"
        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
        aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path
@@ -2151,6 +2192,7 @@ nav.tabs{position:relative}
          above the Swell card (owner's call, 2026-10-24). LIVE has them in the
          Briefing. -->
     <section class="alerts" id="fc-alerts" aria-label="NWS alerts" hidden></section>
+    </div></div></div>
 
     <section id="fc-panel">
       <div class="conditions" id="fc-conditions"></div>
@@ -10715,6 +10757,65 @@ function enterMode(mode, draw = true) {
   return moved;
 }
 
+// THE DATE LINE HELD UNDER THE TAB BAR (owner's request, 2026-12-11; CSS of
+// the same name). Fixed while Forecast is the page in view and nothing moves
+// sideways; in its page while the pages move or LIVE is in view; in the
+// column where there is no pager (the console, the log-first gate).
+const FC_COVER_PX = 6;                        // the foot opaque over this much scroll
+const fcAt = () => PAGE_CHAINS.indexOf("fc");
+const pagesMoving = () => document.documentElement.classList.contains("paging") || PG.run != null;
+function fcHeadMode() {
+  if (!PG.on) return "static";
+  return !pagesMoving() && PG.at === fcAt() && pagerOff() <= 1 ? "fixed" : "page";
+}
+// The Forecast tab's own place in the document's scroll.
+const fcY = () => (PG.on && PG.at !== fcAt() ? PG.mem[fcAt()] : scrollY);
+function fcHeadCover() {
+  const head = $("fc-head");
+  if (head.dataset.mode === "page") return;   // kept as it left: its page carries it
+  head.style.setProperty("--fc-cover", String(Math.max(0, Math.min(1, fcY() / FC_COVER_PX))));
+}
+// The panel's room follows what it holds. At the page's top the cards below
+// move with its edge; scrolled at all, they stay where they are and the
+// panel grows over them, shrinking back the same way (owner's report,
+// 2026-12-11: scrolled, an alert opening pushed the Week card down). Held
+// by the first card's place on screen, not by the change, so a browser that
+// anchors the scroll itself is never corrected twice. Run by a
+// ResizeObserver, which runs after layout and before paint: the cards and
+// the panel's edge move in the same frame.
+function fcHeadFit() {
+  const head = $("fc-head"), slot = $("fc-slot"), ref = $("fc-panel");
+  const h = $("fc-head-in").getBoundingClientRect().height;
+  const hold = head.dataset.mode === "fixed" && scrollY > 0;
+  const y0 = hold ? ref.getBoundingClientRect().top : 0;
+  slot.classList.toggle("empty", h < 0.5);
+  slot.style.height = head.dataset.mode === "static" ? "" : `${h}px`;
+  if (hold) {
+    const d = ref.getBoundingClientRect().top - y0;
+    if (Math.abs(d) >= 0.5) scrollBy(0, d);
+  }
+}
+// Placed in its page once, on entering it, where it stands under the bar
+// now: for the page in view, on screen; for the page waiting, where it will
+// land. The waiting page is then held at its own place as the other scrolls
+// (`pagerPlace`), and the panel with it. Placed again on every call, it was
+// placed against a hold not yet moved (the document's scroll lands the
+// pages before it moves the waiting one).
+function fcHeadSync() {
+  const head = $("fc-head"), mode = fcHeadMode();
+  if (mode === "page" && head.dataset.mode !== "page") {
+    const bar = document.querySelector("nav.tabs").getBoundingClientRect();
+    const r = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--r")) || 0;
+    head.dataset.mode = "page";
+    head.style.top = `${bar.bottom - r - $("fc-slot").getBoundingClientRect().top}px`;
+  } else if (mode !== "page") {
+    head.dataset.mode = mode;
+    head.style.top = "";
+  }
+  fcHeadFit();
+  fcHeadCover();
+}
+
 // THE PAGER (handoff item 41, step 2; owner's calls, 2026-12-06). On the
 // phone, the tablet and the stack the two pages sit side by side in the
 // browser's own sideways scroll (`#pager`, CSS "THE PAGER"); a swipe is the
@@ -10800,6 +10901,7 @@ function pagerSync() {
       pagerFoot();
     }
     pagerThumb();
+    fcHeadSync();
     return;
   }
   const v = PAGE_CHAINS.indexOf(viewChain());
@@ -10823,6 +10925,7 @@ function pagerSync() {
   pagerFoot();
   pagerFit();
   pagerThumb();
+  fcHeadSync();
   if (window.swellMapStills) window.swellMapStills();
 }
 // Landed on page p: the offset it arrived with becomes the document's
@@ -10839,6 +10942,7 @@ function pagerSwap(p) {
   pageAt(q).inert = true;
   scrollTo(0, y);
   PG.mem[p] = y;
+  fcHeadSync();
 }
 // The pages have stopped on a page: a new one is entered; what was asked to
 // be drawn meanwhile is drawn.
@@ -10873,6 +10977,7 @@ function pagerLand(p, queued) {
   if (mode === "now" && BRIEF_OPEN && !WIDE() && !$("briefing").hidden) briefSeen();
   pagerFit();
   pagerThumb();
+  fcHeadSync();
   const need = queued === "both" || (queued && moved && queued !== "fc") ? "both" : queued || (moved ? "fc" : null);
   if (need) show(need === "both" ? null : need);
 }
@@ -10912,9 +11017,11 @@ function pagerFootCopy() {
 // under Safari's toolbar). The document grows below the screen, so nothing
 // in view moves; `pagerCalm` takes it back.
 function pagerMoving() {
-  if (document.documentElement.classList.contains("paging")) return;
-  document.documentElement.classList.add("paging");
-  if (PG.on) pagerFit();
+  if (!document.documentElement.classList.contains("paging")) {
+    document.documentElement.classList.add("paging");
+    if (PG.on) pagerFit();
+  }
+  fcHeadSync();
 }
 // MapLibre's "two fingers" screen is kept down while the pages move (CSS
 // `:root.paging`); on landing it is let go already shut, so it never fades in.
@@ -10922,9 +11029,11 @@ function pagerMoving() {
 function pagerCalm() {
   document.querySelectorAll(".maplibregl-cooperative-gesture-screen.maplibregl-show")
     .forEach((el) => el.classList.remove("maplibregl-show"));
-  if (!document.documentElement.classList.contains("paging")) return;
-  document.documentElement.classList.remove("paging");
-  if (PG.on) pagerFit();
+  if (document.documentElement.classList.contains("paging")) {
+    document.documentElement.classList.remove("paging");
+    if (PG.on) pagerFit();
+  }
+  fcHeadSync();
 }
 // A tab tap: the pages stepped a frame at a time on the page's 240 ms ease,
 // the snap off meanwhile; a tap mid-run turns it back from where it is.
@@ -10936,6 +11045,7 @@ function pagerGo(i) {
   if (stillMotion() || Math.abs(target - pager.scrollLeft) < 1) {
     pagerJump(i);
     pagerSettled();
+    fcHeadSync();
     return;
   }
   const from = pager.scrollLeft, dist = Math.abs(target - from);
@@ -10951,8 +11061,10 @@ function pagerGo(i) {
     pager.style.scrollSnapType = "";
     PG.run = null;
     pagerSettled();
+    fcHeadSync();
   };
   run.raf = requestAnimationFrame(step);
+  fcHeadSync();
 }
 // A tap on the page in view may change what both pages share (a fold, the
 // break, a pick): the waiting page is drawn again once the tap's own slide
@@ -11049,6 +11161,16 @@ function wirePager() {
     pagerFit();
     pagerThumb();
   });
+  // The date line held under the tab bar: its room as what it holds
+  // changes, its foot as the page scrolls, its place as the pages settle.
+  if (window.ResizeObserver) new ResizeObserver(fcHeadFit).observe($("fc-head-in"));
+  addEventListener("scroll", () => {
+    if ($("fc-head").dataset.mode !== fcHeadMode()) fcHeadSync();
+    else fcHeadCover();
+  }, {passive: true});
+  addEventListener("touchend", () => requestAnimationFrame(fcHeadSync), {passive: true});
+  addEventListener("resize", fcHeadSync);
+  fcHeadSync();
 }
 
 // What each card currently reads, keyed by `data-card`.
