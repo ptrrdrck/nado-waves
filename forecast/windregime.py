@@ -451,6 +451,195 @@ def score(predicted: set[date], labelled: set[date], covered: set[date],
     return Score(len(days), len(p), len(l), len(p & l))
 
 
+# ------------------------------------------------------------------ two tiers
+
+#: The Santa Ana in two tiers (owner's calls, 2026-12-11, tide_wind_sun.md
+#: "Wind regimes"). The measured gradient makes the call; the fit only places
+#: each line, and places it where NWS San Diego's discussions use the tier's
+#: word MORE OFTEN THAN NOT, on TRAIN_YEARS alone: "Santa Ana" where they name
+#: Santa Ana, "offshore flow" where they name offshore flow or Santa Ana (a
+#: Santa Ana is offshore flow too). Not F1: at an F1 line NWS uses the word
+#: on under half the weakest days, and the box would say "NWS not naming it"
+#: on most of them by construction. hPa, the strongest value the gradient held
+#: for MIN_HOURS hours of a local day; at or below the line is in the tier.
+TIER_SA_TPH = -7.0
+TIER_SA_DAG = -3.0
+TIER_OFF_TPH = -5.0
+TIER_OFF_DAG = -1.0
+#: The tiers' discussion classes: a tier's word, and what counts as NWS
+#: naming it (`collector.afd.CLASSES`).
+TIER_WORDS = {"santa_ana": ("santa_ana",), "offshore_flow": ("santa_ana", "offshore")}
+TIERS = ("santa_ana", "offshore_flow")
+MAJORITY = 0.5
+#: A band with fewer days than this says nothing about its rate, and is
+#: neither a reason to stop nor to go on.
+TIER_MIN_BAND_DAYS = 10
+
+
+def held(hours: list[Hour], attr: str) -> dict[date, float]:
+    """Each local day's strongest value of a gradient held for MIN_HOURS
+    hours (its MIN_HOURS-th lowest hourly value); days with fewer hours
+    known are absent, not weak."""
+
+    by_day: dict[date, list[float]] = defaultdict(list)
+    for h in hours:
+        v = getattr(h, attr)
+        if v is not None:
+            by_day[h.local.date()].append(v)
+    return {d: sorted(v)[MIN_HOURS - 1] for d, v in by_day.items() if len(v) >= MIN_HOURS}
+
+
+def band_rates(strength: dict[date, float], named: set[date], days: set[date],
+               lo: int = -14, hi: int = 2) -> list[tuple[float, float, int, int]]:
+    """(lower, upper, days, named) for each 1 hPa band (lower, upper], from
+    the strongest; the first band takes everything below `lo`, the last
+    everything above `hi`."""
+
+    out = []
+    for a in range(lo, hi + 1):
+        lower = -99.0 if a == lo else float(a - 1)
+        upper = 99.0 if a == hi + 1 else float(a)
+        ds = [d for d in days if d in strength and lower < strength[d] <= upper]
+        out.append((lower, upper, len(ds), sum(d in named for d in ds)))
+    tail = [d for d in days if d in strength and strength[d] > hi]
+    out.append((float(hi), 99.0, len(tail), sum(d in named for d in tail)))
+    return out
+
+
+def majority_line(bands: list[tuple[float, float, int, int]]) -> float | None:
+    """The weakest band edge at and below which every band (of at least
+    TIER_MIN_BAND_DAYS days) has NWS using the word on MAJORITY of its days:
+    walking from the strongest band, the upper edge of the last band before
+    the first one that falls short. None when even the strongest falls short."""
+
+    line = None
+    for lower, upper, n, k in bands:
+        if n < TIER_MIN_BAND_DAYS:
+            continue
+        if k / n < MAJORITY:
+            break
+        line = upper
+    return line
+
+
+def tier(h: Hour, sa: tuple[float, float] | None = None,
+         off: tuple[float, float] | None = None) -> str | None:
+    """The hour's tier: "santa_ana", "offshore_flow", "none", or None when
+    neither gradient is known. Either gradient at or below its line puts the
+    hour in the tier."""
+
+    sa = sa or (TIER_SA_TPH, TIER_SA_DAG)
+    off = off or (TIER_OFF_TPH, TIER_OFF_DAG)
+    if h.grad_tph is None and h.grad_dag is None:
+        return None
+
+    def past(line: tuple[float, float]) -> bool:
+        return (h.grad_tph is not None and h.grad_tph <= line[0]) or \
+            (h.grad_dag is not None and h.grad_dag <= line[1])
+
+    return "santa_ana" if past(sa) else "offshore_flow" if past(off) else "none"
+
+
+def tier_days(hours: list[Hour], **lines) -> dict[str, set[date]]:
+    """Days in each tier, exclusive: Santa Ana with MIN_HOURS hours in it;
+    offshore flow with MIN_HOURS hours at offshore flow or stronger and not a
+    Santa Ana day."""
+
+    sa: dict[date, int] = defaultdict(int)
+    either: dict[date, int] = defaultdict(int)
+    for h in hours:
+        t = tier(h, **lines)
+        if t in TIERS:
+            either[h.local.date()] += 1
+            if t == "santa_ana":
+                sa[h.local.date()] += 1
+    sa_days = {d for d, n in sa.items() if n >= MIN_HOURS}
+    return {"santa_ana": sa_days,
+            "offshore_flow": {d for d, n in either.items() if n >= MIN_HOURS} - sa_days}
+
+
+def tier_report(hours: list[Hour], disc: Discussions, covered: set[date]) -> list[str]:
+    """The report's two-tier section: the band rates the lines come from,
+    the lines fitted against the ones in use, and each tier's agreement with
+    the discussions both ways, train and test."""
+
+    named = {t: set().union(*(disc.named[c] for c in TIER_WORDS[t])) for t in TIERS}
+    train = {d for d in covered & disc.covered if d.year in TRAIN_YEARS}
+    test = {d for d in covered & disc.covered if d.year in TEST_YEARS}
+    yrs = f"{TRAIN_YEARS[0]}-{TRAIN_YEARS[-1]}"
+    tyrs = f"{TEST_YEARS[0]}-{TEST_YEARS[-1]}"
+    lines = ["", "## Two tiers: offshore flow and Santa Ana", "",
+             "The owner's calls (2026-12-11): the measured gradient makes the call, and each tier's",
+             "line sits where NWS's discussions use the tier's word more often than not -- \"Santa Ana\"",
+             "where they name Santa Ana, \"offshore flow\" where they name offshore flow or Santa Ana.",
+             f"Fitted on {yrs} alone; {tyrs} scored once. A day's strength is the strongest value the",
+             f"gradient held for {MIN_HOURS} hours. A band of fewer than {TIER_MIN_BAND_DAYS} days is",
+             "skipped, neither stopping the walk nor extending it.", ""]
+    fitted = {}
+    for attr, gname in (("grad_tph", "SAN-TPH"), ("grad_dag", "SAN-DAG")):
+        strength = held(hours, attr)
+        lines += [f"**{gname}**, share of days NWS uses the word, {yrs} (fitted) / {tyrs} (not seen):", "",
+                  "| band, hPa | days | Santa Ana | offshore flow or Santa Ana |", "|---|---|---|---|"]
+        rates = {(t, part): band_rates(strength, named[t], part_days)
+                 for t in TIERS for part, part_days in (("train", train), ("test", test))}
+        for i, (lower, upper, _, _) in enumerate(rates[("santa_ana", "train")]):
+            if lower == -99.0:
+                name = f"{upper:g} and below"
+            elif upper == 99.0:
+                name = f"above {lower:g}"
+            else:
+                name = f"{lower:g} to {upper:g}"
+            cells = []
+            for t in TIERS:
+                a = rates[(t, "train")][i]
+                b = rates[(t, "test")][i]
+                cells.append(f"{_pct(a[3] / a[2]) if a[2] else '--'} / {_pct(b[3] / b[2]) if b[2] else '--'}")
+            n = f"{rates[('santa_ana', 'train')][i][2]} / {rates[('santa_ana', 'test')][i][2]}"
+            lines.append(f"| {name} | {n} | {cells[0]} | {cells[1]} |")
+        for t in TIERS:
+            fitted[(t, attr)] = majority_line(rates[(t, "train")])
+        lines.append("")
+    in_use = {("santa_ana", "grad_tph"): TIER_SA_TPH, ("santa_ana", "grad_dag"): TIER_SA_DAG,
+              ("offshore_flow", "grad_tph"): TIER_OFF_TPH, ("offshore_flow", "grad_dag"): TIER_OFF_DAG}
+    lines += ["| tier | SAN-TPH fitted | in use | SAN-DAG fitted | in use |", "|---|---|---|---|---|"]
+    for t in TIERS:
+        f = [fitted[(t, a)] for a in ("grad_tph", "grad_dag")]
+        lines.append(f"| {t.replace('_', ' ')} | {'--' if f[0] is None else f'{f[0]:g}'} | "
+                     f"{in_use[(t, 'grad_tph')]:g} | {'--' if f[1] is None else f'{f[1]:g}'} | "
+                     f"{in_use[(t, 'grad_dag')]:g} |")
+
+    days = tier_days(hours)
+    sa_word, off_only = disc.named["santa_ana"], disc.named["offshore"] - disc.named["santa_ana"]
+    lines += ["", "Each tier's days and what NWS's discussions said of them (either gradient, the lines in",
+              f"use; {yrs} / {tyrs}):", "",
+              "| tier | days | NWS: Santa Ana | NWS: offshore flow, not Santa Ana | NWS: nothing offshore |",
+              "|---|---|---|---|---|"]
+    for t in TIERS + ("none",):
+        def row(part: set[date]) -> tuple[int, str, str, str]:
+            ds = (days[t] & part) if t != "none" else (part - days["santa_ana"] - days["offshore_flow"])
+            n = len(ds)
+            if not n:
+                return 0, "--", "--", "--"
+            a = sum(d in sa_word for d in ds)
+            b = sum(d in off_only for d in ds)
+            return n, _pct(a / n), _pct(b / n), _pct((n - a - b) / n)
+        r, q = row(train), row(test)
+        lines.append(f"| {t.replace('_', ' ')} | {r[0]} / {q[0]} | {r[1]} / {q[1]} | {r[2]} / {q[2]} "
+                     f"| {r[3]} / {q[3]} |")
+    lines += ["", f"And the other way: the days NWS named each, and where the tiers put them ({yrs} / {tyrs}):",
+              "", "| NWS named | days | Santa Ana tier | offshore flow tier | neither |", "|---|---|---|---|---|"]
+    for name, word in (("Santa Ana", sa_word), ("offshore flow, not Santa Ana", off_only)):
+        cells = []
+        for part in (train, test):
+            ds = word & part
+            n = len(ds)
+            cells.append((n, *[_pct(len(ds & days[t]) / n) if n else "--" for t in TIERS],
+                          _pct(len(ds - days["santa_ana"] - days["offshore_flow"]) / n) if n else "--"))
+        a, b = cells
+        lines.append(f"| {name} | {a[0]} / {b[0]} | {a[1]} / {b[1]} | {a[2]} / {b[2]} | {a[3]} / {b[3]} |")
+    return lines
+
+
 # ------------------------------------------------------------------ report
 
 QUOTE = re.compile(r"(-?\d+(?:\.\d+)?)\s*mb\s+SAN\s*-\s*(TPH|DAG)\b", re.I)
@@ -690,6 +879,8 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
         name = f"{hi} and below" if lo == -99 else (f"above {lo}" if hi == 99 else f"{lo} to {hi}")
         lines.append(f"| {name} | {len(days)} | {_pct(sum(d in disc.named['santa_ana'] for d in dd) / len(dd)) if dd else '--'} "
                      f"| {_pct(sum(d in lab.sa_warn for d in dw) / len(dw)) if dw else '--'} |")
+
+    lines += tier_report(hours, disc, covered)
 
     lines += ["", "## What a Santa Ana is at KNZY", "",
               "Hours by the Santa Ana gradient, and what KNZY itself measured in them:", "",
