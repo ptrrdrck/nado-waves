@@ -1106,7 +1106,7 @@ Open: the owner's look on an iPhone (WebKit).
     rest, but is held under the fixed tab bar so it stays on screen as the
     page scrolls. Its bottom corners are the bar's (`--r`). Mock only,
     never committed: the claude.ai artifact "Nado Waves mock: date line
-    under the tabs" (round 1, on the bundle of 11 Dec 07:47Z, the clock
+    under the tabs" (round 2, on the bundle of 11 Dec 07:47Z, the clock
     pinned there). Its CSS and script are the blocks marked `MOCK` in that
     artifact's index.html.
     - **How it is built**: `#fc-slot > #fc-head > #fc-head-in` wraps
@@ -1123,11 +1123,22 @@ Open: the owner's look on an iPhone (WebKit).
       an edge bounce, the head is 0 px from the Forecast page on every
       frame, and at 56.5 whenever that page is on screen. Opening an alert
       at rest, the Week top stays on the head's bottom edge on every painted
-      frame. Scrolled, Chromium's scroll anchoring holds the cards and the
-      head grows over them. Safari, which may not anchor, would move them
-      down with the head's edge. Not checked: WebKit.
-    - **Not decided**: no outline (at rest an outline's bottom edge would
-      touch the Week card's top border); the banners held too (literal to
+      frame. Not checked: WebKit.
+    - **Round 2 (owner's reports, 2026-12-11)**: (1) scrolled, the alert
+      pushed the Week card down. Now, whenever the page is scrolled at all,
+      the cards stay put and the head grows over them, shrinking back the
+      same way. `headFit` holds `#fc-panel`'s place on screen with
+      `scrollBy`, measured target to target, so Chromium's own anchoring is
+      not added twice. Within 1 px on every frame, open and shut, with
+      Chromium's anchoring on and off. Not scrolled, the cards still move
+      with the head. (2) The head's opaque foot hid the Week card's glow,
+      which reaches 6 px above its top edge (10 px dark). Now the foot fades
+      to transparent over `--fc-fade` (12 px). When not scrolled the strip
+      matches master within 2 colour levels (gradient dithering). An
+      `::after` fills the foot in by `--fc-cover`, 0 to 1 over the Forecast
+      tab's first 12 px of scroll, so cards are cut clean once scrolled.
+    - **Not decided**: no outline (unscrolled, an outline's bottom edge
+      would touch the Week card's top border); the banners held too (literal to
       the request); LIVE's Briefing line not touched (outside the request).
       A diagonal touch the page reads as sideways (dx > dy at the start)
       puts the head in the page until the document scrolls or the finger
