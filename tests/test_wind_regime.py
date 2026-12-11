@@ -160,6 +160,33 @@ class TestDiscussions:
         assert date(2025, 12, 1) not in d.named["front"]        # "arrives Sunday"
         assert date(2025, 12, 1) in d.named_any["front"]
 
+    def test_santa_ana_as_a_place_or_in_the_products_list_is_not_the_wind(self, tmp_path):
+        """Found 2026-12-11: the discussions' list of products in force names
+        the zone "Santa Ana Mountains and Foothills", so every Flood Watch
+        there named a Santa Ana now -- 30% of the label's days."""
+        base = tmp_path / "regime" / "afd"
+        base.mkdir(parents=True)
+        (base / "2025_products.csv").write_text(
+            "product_id,issued_utc,sections,sentences_kept,first_seen_utc\n"
+            + "".join(f"P{i},2025-12-0{i}T18:00:00Z,DISCUSSION,1,x\n" for i in (1, 2, 3, 4)),
+            encoding="utf-8")
+        rows = [
+            ("P1", "2025-12-01T18:00:00Z", "SGX WATCHES/WARNINGS/ADVISORIES",
+             "Flood Watch from this evening through Wednesday for Santa Ana Mountains and Foothills."),
+            ("P2", "2025-12-02T18:00:00Z", "DISCUSSION",
+             "Gusts today to 50 mph below the passes and in the Santa Ana Mountains."),
+            ("P3", "2025-12-03T18:00:00Z", "DISCUSSION",
+             "Santa Ana winds continue today through the Santa Ana Mountains."),
+            ("P4", "2025-12-04T18:00:00Z", "DISCUSSION", "Santa Ana winds continue today."),
+        ]
+        with (base / "2025_sentences.csv").open("w", newline="", encoding="utf-8") as fh:
+            out = csv.writer(fh)
+            out.writerow(["product_id", "issued_utc", "section", "classes", "sentence"])
+            for pid, t, sec, text in rows:
+                out.writerow([pid, t, sec, "santa_ana", text])
+        d = wr.discussions(tmp_path)
+        assert d.named["santa_ana"] == {date(2025, 12, 3), date(2025, 12, 4)}
+
 
 # ------------------------------------------------------------ warnings
 
@@ -235,6 +262,11 @@ class TestWarnings:
         assert not mk("WHAT...West winds 30 mph").santa_ana
         assert mk("WHAT...West winds 30 mph").onshore
         assert not mk("").santa_ana and not mk("").onshore
+        # The zone, not the wind: 21 of the 23 warnings naming "Santa Ana" did so
+        # only as a place (found 2026-12-11).
+        assert not mk("WHAT...West winds 30 mph in the Santa Ana Mountains").santa_ana
+        assert mk("WHAT...West winds 30 mph in the Santa Ana Mountains").onshore
+        assert mk("WHAT...Northeast winds 40 mph. WHERE...Santa Ana Mountains").santa_ana
 
 
 # ------------------------------------------------------------ the rules

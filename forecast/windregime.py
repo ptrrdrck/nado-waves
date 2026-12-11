@@ -208,6 +208,23 @@ COMPASS = re.compile(r"\b(north|northeast|east|southeast|south|southwest|west|no
                      r"(?:erly)?\b", re.I)
 OFFSHORE_WORDS = {"north", "northeast", "east"}
 SANTA_ANA = re.compile(r"\bsanta[\s-]+anas?\b", re.I)
+#: "Santa Ana" as a place, not a wind: NWS San Diego's zone "Santa Ana
+#: Mountains and Foothills", the river, the city's airport. Struck from a
+#: sentence before it can name the regime (found 2026-12-11: with the
+#: section below, 30% of the days the label had "Santa Ana" named now).
+SANTA_ANA_PLACE = re.compile(r"\bsanta[\s-]+ana\s+(?:mountains?|mtns?|foothills?|range|river|canyon"
+                             r"|valley|college|airport)\b", re.I)
+#: The discussion's list of the products in force, by zone. The warnings are
+#: their own label (`collector.vtecwind`); read here, every Flood Watch for
+#: "...Santa Ana Mountains and Foothills" named a Santa Ana now.
+PRODUCTS_SECTION = "SGX WATCHES/WARNINGS/ADVISORIES"
+
+
+def names_santa_ana(text: str) -> bool:
+    """Whether a text names the Santa Ana WIND: once its place names are
+    struck, "Santa Ana" is still there."""
+
+    return bool(SANTA_ANA.search(SANTA_ANA_PLACE.sub("", text)))
 
 #: A discussion sentence about now, not the days ahead.
 PRESENT = re.compile(r"\b(?:currently|this\s+(?:morning|afternoon|evening)|today|tonight|ongoing"
@@ -249,13 +266,13 @@ class WarningEvent:
         """Named Santa Ana, or its first stated direction is N, NE or E."""
 
         dirs = self.directions
-        return bool(SANTA_ANA.search(self.text)) or bool(dirs and dirs[0] in OFFSHORE_WORDS)
+        return names_santa_ana(self.text) or bool(dirs and dirs[0] in OFFSHORE_WORDS)
 
     @property
     def onshore(self) -> bool:
         dirs = self.directions
         return bool(dirs) and dirs[0] in {"south", "southwest", "west", "northwest"} \
-            and not SANTA_ANA.search(self.text)
+            and not names_santa_ana(self.text)
 
 
 def warning_events(data_dir: Path = DEFAULT_DATA_DIR) -> list[WarningEvent]:
@@ -302,8 +319,11 @@ def discussions(data_dir: Path = DEFAULT_DATA_DIR) -> Discussions:
                 t = _t(r["issued_utc"])
                 if t is None:
                     continue
+                if r["section"].strip().upper() == PRODUCTS_SECTION:
+                    continue
                 day = t.astimezone(LOCAL).date()
-                classes = r["classes"].split(";")
+                classes = [c for c in r["classes"].split(";") if c and not (
+                    c == "santa_ana" and not names_santa_ana(r["sentence"]))]
                 for c in classes:
                     out.mentions[c] += 1
                     out.named_any[c].add(day)
