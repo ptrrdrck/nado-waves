@@ -6457,6 +6457,90 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert ".cond.swell{gap:8px}" in SOURCE
 
 
+class TestTheDateLineIsHeldUnderTheTabBar:
+    """The Forecast tab's date line, from the tab bar's bottom edge to the
+    Week card's top edge, is one paper panel held under the fixed bar
+    (owner's request and calls, 2026-12-11, from two rounds of a mock;
+    app_surface.md). Measured in Chromium at 360-1300 px: at rest every
+    element where it was; scrolled, the date line still; 0 px from the
+    Forecast page on every frame of a tab tap or a swipe."""
+
+    def test_the_panel_holds_everything_between_the_bar_and_the_week_card(self):
+        page = SOURCE[SOURCE.index('id="fc-page"'):SOURCE.index('<section id="fc-panel">')]
+        order = ['id="fc-slot"', 'id="fc-head"', 'id="fc-head-in"', 'id="fc-warnings"',
+                 'id="fc-stale"', 'id="seek"', 'id="fc-alerts"']
+        at = [page.index(x) for x in order]
+        assert at == sorted(at)
+        assert page.rstrip().endswith("</div></div></div>")
+
+    def test_its_bottom_corners_are_the_bars_and_it_stands_behind_the_bar(self):
+        rule = SOURCE[SOURCE.index(':root:not([data-layout="console"]) .fc-head{'):]
+        rule = rule[:rule.index("}") + 1]
+        assert "border-radius:0 0 var(--r) var(--r)" in rule
+        # One radius behind the bar, so its rounded bottom corners stand on paper.
+        assert "top:calc(18px + env(safe-area-inset-top,0px) + var(--tabs-h) - var(--r))" in rule
+        assert "padding:calc(18px + var(--r)) 0 18px" in rule
+        assert "z-index:19" in rule      # under the bar's 20, over every card's own
+        assert ":root[data-layout=\"console\"] :is(.fc-slot,.fc-head,.fc-head-in){display:contents}" in SOURCE
+
+    def test_its_foot_fades_at_rest_and_fills_in_over_six_pixels_of_scroll(self):
+        # The Week card's glow reaches 6 px above it (10 px dark): a 12 px fade
+        # shows it within 2 levels of the page without the panel. Opaque over
+        # 6 px of scroll (owner's call; 12 felt slow).
+        assert ":root{--fc-fade:12px}" in SOURCE
+        assert "background:linear-gradient(var(--paper) calc(100% - var(--fc-fade)),transparent)" in SOURCE
+        assert "const FC_COVER_PX = 6;" in SOURCE
+        got = self._run("const out = [];\n"
+                        "for (const y of [0, 3, 6, 40]) { scrollY = y; fcHeadCover(); out.push(+els['fc-head'].cover); }\n"
+                        "PG.on = true; PG.at = 0; PG.mem = [500, 3]; scrollY = 500; fcHeadCover(); out.push(+els['fc-head'].cover);\n"
+                        "console.log(JSON.stringify(out));")
+        assert got == [0, 0.5, 1, 1, 0.5]   # last: LIVE in view, Forecast's own place
+
+    def test_it_is_fixed_only_while_forecast_is_in_view_and_still(self):
+        got = self._run("const out = [fcHeadMode()]; PG.on = true;\n"
+                        "out.push(fcHeadMode()); paging = true; out.push(fcHeadMode()); paging = false;\n"
+                        "PG.run = {}; out.push(fcHeadMode()); PG.run = null;\n"
+                        "PG.at = 0; out.push(fcHeadMode()); console.log(JSON.stringify(out));")
+        assert got == ["static", "fixed", "page", "page", "page"]
+
+    def test_scrolled_the_cards_stay_and_at_the_top_they_move_with_its_edge(self):
+        # Owner's report, 2026-12-11: scrolled, an alert opening pushed the
+        # Week card down. Held by the first card's place, target to target.
+        script = ("els['fc-head'].dataset.mode = 'fixed'; const out = [];\n"
+                  "for (const y of [0, 150]) { scrollY = y; scrolled = 0; els['fc-slot'].style.height = '24px'; fcHeadFit();"
+                  " out.push([els['fc-slot'].style.height, scrolled]); }\n"
+                  "console.log(JSON.stringify(out));")
+        assert self._run(script) == [["87px", 0], ["87px", 63]]
+
+    def _run(self, script):
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("node is not available")
+        start = SOURCE.index("const FC_COVER_PX = 6;")
+        code = SOURCE[start:SOURCE.index("function fcHeadSync() {", start)]
+        prelude = (
+            "let scrollY = 0, paging = false, scrolled = 0;\n"
+            "const PAGE_CHAINS = ['now', 'fc'];\n"
+            "const PG = {on: false, at: 1, mem: [0, 0], run: null};\n"
+            "const pagerOff = () => 0, scrollBy = (x, y) => { scrolled += y; };\n"
+            "const document = {documentElement: {classList: {contains: () => paging}}};\n"
+            "const els = {\n"
+            "  'fc-head': {dataset: {}, style: {setProperty(k, v) { els['fc-head'].cover = v; }}},\n"
+            "  'fc-slot': {style: {}, classList: {toggle() {}}},\n"
+            "  // The alert line opened: the panel holds 87 px where its slot keeps 24.\n"
+            "  'fc-head-in': {getBoundingClientRect: () => ({height: 87})},\n"
+            "  // The first card sits under the slot: it moves down with the slot's\n"
+            "  // height and up with the document's scroll.\n"
+            "  'fc-panel': {getBoundingClientRect: () => ({top: 100 + parseFloat(els['fc-slot'].style.height)"
+            " - scrolled})},\n"
+            "};\n"
+            "const $ = (id) => els[id];\n"
+        )
+        out = subprocess.run([node, "-e", prelude + code + script],
+                             capture_output=True, text=True, check=True).stdout
+        return json.loads(out)
+
+
 class TestThePagerTurnsOn:
     """The pager turned on puts the pages on the tab in view. A reload from
     Forecast (the tab is remembered) once left them on LIVE under PG.at 1:
@@ -6477,7 +6561,7 @@ class TestThePagerTurnsOn:
             "const PAGE_CHAINS = ['now', 'fc']; let VIEW = 'now', LAYOUT = 'phone', scrollY = 0;\n"
             "const viewChain = () => (VIEW === 'forecast' ? 'fc' : 'now');\n"
             "const gated = () => false; const window = {};\n"
-            "const pagerFoot = () => {}, pagerFit = () => {}, pagerThumb = () => {};\n"
+            "const pagerFoot = () => {}, pagerFit = () => {}, pagerThumb = () => {}, fcHeadSync = () => {};\n"
             "const els = {pager: {clientWidth: 393, scrollLeft: 0, style: {}},\n"
             "  'now-page': {style: {}, inert: false}, 'fc-page': {style: {}, inert: false}};\n"
             "const $ = (id) => els[id];\n"

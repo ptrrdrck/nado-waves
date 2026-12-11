@@ -1102,52 +1102,16 @@ Point Loma, 7 min earlier at North, 6 min earlier at Center and South"
 (briefing.md, same section). Open: a second look on the iPhone, after a
 reload.
 
-### Group 23: the Forecast tab's date line held under the tabs -- mocked, awaiting the owner's test (2026-12-11, branch claude/awesome-hypatia-6k57tn)
+### Group 23: the Forecast tab's date line held under the tabs -- built, PR open (2026-12-11, branch claude/awesome-hypatia-6k57tn)
 
-43. **The date line held under the tab bar** (owner's request, 2026-12-11):
-    on the Forecast tab, everything from the tab bar's bottom edge to the
-    Week card's top edge (the hour picker, its alert triangle and the NWS
-    alert lines; the banners too, if they show) stays where it sits at
-    rest, but is held under the fixed tab bar so it stays on screen as the
-    page scrolls. Its bottom corners are the bar's (`--r`). Mock only,
-    never committed: the claude.ai artifact "Nado Waves mock: date line
-    under the tabs" (round 2, on the bundle of 11 Dec 07:47Z, the clock
-    pinned there). Its CSS and script are the blocks marked `MOCK` in that
-    artifact's index.html.
-    - **How it is built**: `#fc-slot > #fc-head > #fc-head-in` wraps
-      `#fc-warnings` to `#fc-alerts`. The head is fixed, paper, no outline,
-      and reaches up `--r` behind the bar so the bar's rounded bottom corners
-      stand on paper. The slot keeps its room in the column, sized by a
-      ResizeObserver, which runs before paint. While the pages move sideways
-      (`pagerMoving`, or LIVE in view) the head is `position: absolute` in
-      the Forecast page, placed once where it stands, so the browser slides
-      it with the page. On landing on Forecast it is fixed again.
-    - **Measured** (Chromium, 393 px): at rest every element is where
-      master has it (date line 84.5-108.5, Week top 126.5). Scrolled, the
-      date line stays at 84.5. Across tab taps, touch swipes both ways and
-      an edge bounce, the head is 0 px from the Forecast page on every
-      frame, and at 56.5 whenever that page is on screen. Opening an alert
-      at rest, the Week top stays on the head's bottom edge on every painted
-      frame. Not checked: WebKit.
-    - **Round 2 (owner's reports, 2026-12-11)**: (1) scrolled, the alert
-      pushed the Week card down. Now, whenever the page is scrolled at all,
-      the cards stay put and the head grows over them, shrinking back the
-      same way. `headFit` holds `#fc-panel`'s place on screen with
-      `scrollBy`, measured target to target, so Chromium's own anchoring is
-      not added twice. Within 1 px on every frame, open and shut, with
-      Chromium's anchoring on and off. Not scrolled, the cards still move
-      with the head. (2) The head's opaque foot hid the Week card's glow,
-      which reaches 6 px above its top edge (10 px dark). Now the foot fades
-      to transparent over `--fc-fade` (12 px). When not scrolled the strip
-      matches master within 2 colour levels (gradient dithering). An
-      `::after` fills the foot in by `--fc-cover`, 0 to 1 over the Forecast
-      tab's first 12 px of scroll, so cards are cut clean once scrolled.
-    - **Not decided**: no outline (unscrolled, an outline's bottom edge
-      would touch the Week card's top border); the banners held too (literal to
-      the request); LIVE's Briefing line not touched (outside the request).
-      A diagonal touch the page reads as sideways (dx > dy at the start)
-      puts the head in the page until the document scrolls or the finger
-      lifts; any slip there is iPhone-only.
+43. **The date line held under the tab bar** (owner's request and calls,
+    2026-12-11, after two rounds of the claude.ai mock "Nado Waves mock:
+    date line under the tabs"): app_surface.md "The Forecast date line held
+    under the tab bar" has the design, the measurements and the owner's
+    calls (scrolled, the panel grows over the cards; its foot fades at rest
+    and fills in over 6 px of scroll). `TestTheDateLineIsHeldUnderTheTabBar`.
+    docs.html not touched. Open: the owner's look on the iPhone after the
+    publish.
 
 ### Carryover prompts
 
