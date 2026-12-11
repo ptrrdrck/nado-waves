@@ -138,6 +138,82 @@ chosen on the train years). A day counts for a label only where that label cover
 | -4 to -2 | 291 | 10% | 1% |
 | above -2 | 1076 | 4% | 0% |
 
+## Two tiers: offshore flow and Santa Ana
+
+The owner's calls (2026-12-11): the measured gradient makes the call, and each tier's
+line sits where NWS's discussions use the tier's word more often than not -- "Santa Ana"
+where they name Santa Ana, "offshore flow" where they name offshore flow or Santa Ana.
+Fitted on 2021-2023 alone; 2024-2026 scored once. A day's strength is the strongest value the
+gradient held for 3 hours. A band of fewer than 10 days is
+skipped, neither stopping the walk nor extending it.
+
+**SAN-TPH**, share of days NWS uses the word, 2021-2023 (fitted) / 2024-2026 (not seen):
+
+| band, hPa | days | Santa Ana | offshore flow or Santa Ana |
+|---|---|---|---|
+| -14 and below | 4 / 6 | 100% / 100% | 100% / 100% |
+| -14 to -13 | 4 / 3 | 75% / 100% | 75% / 100% |
+| -13 to -12 | 15 / 7 | 100% / 100% | 100% / 100% |
+| -12 to -11 | 14 / 14 | 93% / 93% | 100% / 100% |
+| -11 to -10 | 25 / 24 | 96% / 79% | 96% / 96% |
+| -10 to -9 | 26 / 20 | 81% / 65% | 100% / 85% |
+| -9 to -8 | 28 / 30 | 64% / 43% | 86% / 80% |
+| -8 to -7 | 43 / 26 | 49% / 35% | 77% / 69% |
+| -7 to -6 | 45 / 42 | 42% / 19% | 76% / 57% |
+| -6 to -5 | 65 / 61 | 38% / 25% | 60% / 43% |
+| -5 to -4 | 62 / 46 | 16% / 15% | 42% / 46% |
+| -4 to -3 | 58 / 65 | 21% / 8% | 40% / 29% |
+| -3 to -2 | 75 / 85 | 13% / 8% | 21% / 22% |
+| -2 to -1 | 78 / 89 | 8% / 7% | 14% / 24% |
+| -1 to 0 | 82 / 80 | 10% / 1% | 18% / 1% |
+| 0 to 1 | 77 / 86 | 4% / 3% | 5% / 9% |
+| 1 to 2 | 87 / 89 | 5% / 3% | 6% / 7% |
+| above 2 | 224 / 254 | 4% / 2% | 9% / 5% |
+
+**SAN-DAG**, share of days NWS uses the word, 2021-2023 (fitted) / 2024-2026 (not seen):
+
+| band, hPa | days | Santa Ana | offshore flow or Santa Ana |
+|---|---|---|---|
+| -14 and below | 0 / 0 | -- / -- | -- / -- |
+| -14 to -13 | 0 / 0 | -- / -- | -- / -- |
+| -13 to -12 | 0 / 0 | -- / -- | -- / -- |
+| -12 to -11 | 0 / 0 | -- / -- | -- / -- |
+| -11 to -10 | 0 / 0 | -- / -- | -- / -- |
+| -10 to -9 | 0 / 1 | -- / 100% | -- / 100% |
+| -9 to -8 | 3 / 5 | 100% / 100% | 100% / 100% |
+| -8 to -7 | 12 / 5 | 92% / 100% | 92% / 100% |
+| -7 to -6 | 15 / 10 | 100% / 80% | 100% / 100% |
+| -6 to -5 | 26 / 30 | 85% / 97% | 92% / 100% |
+| -5 to -4 | 43 / 28 | 79% / 64% | 91% / 89% |
+| -4 to -3 | 45 / 34 | 60% / 41% | 89% / 88% |
+| -3 to -2 | 72 / 40 | 42% / 40% | 81% / 65% |
+| -2 to -1 | 66 / 74 | 32% / 19% | 53% / 58% |
+| -1 to 0 | 63 / 77 | 24% / 19% | 33% / 47% |
+| 0 to 1 | 87 / 111 | 16% / 7% | 33% / 24% |
+| 1 to 2 | 113 / 126 | 14% / 2% | 22% / 10% |
+| above 2 | 530 / 504 | 4% / 2% | 8% / 6% |
+
+| tier | SAN-TPH fitted | in use | SAN-DAG fitted | in use |
+|---|---|---|---|---|
+| santa ana | -8 | -8 | -3 | -3 |
+| offshore flow | -5 | -5 | -1 | -1 |
+
+Each tier's days and what NWS's discussions said of them (either gradient, the lines in
+use; 2021-2023 / 2024-2026):
+
+| tier | days | NWS: Santa Ana | NWS: offshore flow, not Santa Ana | NWS: nothing offshore |
+|---|---|---|---|---|
+| santa ana | 158 / 131 | 79% / 66% | 13% / 24% | 8% / 10% |
+| offshore flow | 161 / 146 | 32% / 22% | 28% / 27% | 40% / 51% |
+| none | 767 / 788 | 7% / 4% | 6% / 8% | 86% / 89% |
+
+And the other way: the days NWS named each, and where the tiers put them (2021-2023 / 2024-2026):
+
+| NWS named | days | Santa Ana tier | offshore flow tier | neither |
+|---|---|---|---|---|
+| Santa Ana | 234 / 148 | 53% / 58% | 22% / 22% | 24% / 20% |
+| offshore flow, not Santa Ana | 113 / 132 | 19% / 24% | 40% / 30% | 42% / 45% |
+
 ## What a Santa Ana is at KNZY
 
 Hours by the Santa Ana gradient, and what KNZY itself measured in them:

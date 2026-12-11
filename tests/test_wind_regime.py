@@ -348,3 +348,45 @@ class TestRules:
                      {date(2024, 1, 1), date(2024, 1, 2)}, wr.TEST_YEARS)
         assert (s.days, s.predicted, s.labelled, s.both) == (2, 2, 1, 1)
         assert s.precision == 0.5 and s.recall == 1.0
+
+
+# ------------------------------------------------------------ the two tiers
+
+class TestTiers:
+    """The Santa Ana in two tiers (owner's calls, 2026-12-11): the measured
+    gradient makes the call; each line sits where NWS uses the tier's word
+    more often than not, fitted on the train years."""
+
+    def test_either_gradient_past_its_line_puts_the_hour_in_the_tier(self):
+        sa, off = (-8.0, -3.0), (-5.0, -1.0)
+        assert wr.tier(_hour(tph=-8.0), sa, off) == "santa_ana"
+        assert wr.tier(_hour(tph=-2.0, dag=-3.5), sa, off) == "santa_ana"
+        assert wr.tier(_hour(tph=-6.0), sa, off) == "offshore_flow"
+        assert wr.tier(_hour(dag=-1.0), sa, off) == "offshore_flow"
+        assert wr.tier(_hour(tph=-4.9, dag=-0.9), sa, off) == "none"
+        assert wr.tier(_hour(), sa, off) is None        # neither known: a gap, not "none"
+
+    def test_a_day_holds_the_strength_it_kept_for_three_hours(self):
+        hours = [_hour(local_hour=h, tph=v) for h, v in zip(range(5), (-12.0, -9.0, -6.0, -1.0, None))]
+        assert wr.held(hours, "grad_tph") == {date(2026, 7, 1): -6.0}
+        assert wr.held(hours[:2], "grad_tph") == {}     # two hours known: absent, not weak
+
+    def test_the_line_stops_at_the_first_band_short_of_a_majority(self):
+        bands = [(-99.0, -10.0, 20, 20), (-10.0, -9.0, 12, 9), (-9.0, -8.0, 30, 16),
+                 (-8.0, -7.0, 30, 14), (-7.0, -6.0, 30, 20)]
+        assert wr.majority_line(bands) == -8.0          # -8 to -7 at 47% stops it; -6 is not reached
+
+    def test_a_thin_band_neither_stops_nor_extends_the_line(self):
+        bands = [(-99.0, -10.0, 20, 20), (-10.0, -9.0, 4, 0), (-9.0, -8.0, 30, 20), (-8.0, -7.0, 6, 6),
+                 (-7.0, -6.0, 30, 10)]
+        assert wr.majority_line(bands) == -8.0
+        assert wr.majority_line([(-99.0, -10.0, 20, 5)]) is None
+
+    def test_tier_days_are_exclusive_and_need_three_hours(self):
+        sa, off = (-8.0, -3.0), (-5.0, -1.0)
+        day = [_hour(local_hour=h, tph=v) for h, v in zip(range(4), (-9.0, -9.0, -6.0, -6.0))]
+        days = wr.tier_days(day, sa=sa, off=off)
+        assert days == {"santa_ana": set(), "offshore_flow": {date(2026, 7, 1)}}
+        day.append(_hour(local_hour=5, tph=-8.5))
+        days = wr.tier_days(day, sa=sa, off=off)
+        assert days == {"santa_ana": {date(2026, 7, 1)}, "offshore_flow": set()}

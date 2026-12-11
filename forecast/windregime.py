@@ -482,7 +482,7 @@ def score(predicted: set[date], labelled: set[date], covered: set[date],
 #: on under half the weakest days, and the box would say "NWS not naming it"
 #: on most of them by construction. hPa, the strongest value the gradient held
 #: for MIN_HOURS hours of a local day; at or below the line is in the tier.
-TIER_SA_TPH = -7.0
+TIER_SA_TPH = -8.0
 TIER_SA_DAG = -3.0
 TIER_OFF_TPH = -5.0
 TIER_OFF_DAG = -1.0

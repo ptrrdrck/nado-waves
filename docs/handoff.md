@@ -1239,6 +1239,11 @@ wait for Tests, don't merge." to each.
     zone "Santa Ana Mountains and Foothills" counted as NWS naming a Santa
     Ana (30% of the discussions' days; 21 of 23 warnings); struck, report
     regenerated, §65 corrected. The threshold and 58/58 held.
-    **Open:** the two-tier fit (report first; WIP on
-    claude/hopeful-archimedes-hyv1u2, its lines refitted on the fixed label); the box's design, with the
+    **Two tiers, measured (branch claude/hopeful-archimedes-hyv1u2, report
+    only):** Santa Ana at SAN-TPH -8 / SAN-DAG -3, NWS names it on 79% / 66%
+    of its days; offshore flow at -5 / -1, NWS names something offshore on
+    60% / 49% (short of a majority on the test years). tide_wind_sun.md
+    "The two tiers, measured".
+    **Open:** the box's design, with the owner (and whether the lower tier's
+    49% on the test years stands); the box's design, with the
     owner; a better eddy label (sounding or profiler) and pre-frontal one.

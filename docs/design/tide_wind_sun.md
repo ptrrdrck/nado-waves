@@ -827,3 +827,26 @@ which reports and never edits.
   they are issued when there is weather, so weeks without one are normal.
 - **The collectors and the report merge first**, so the forward collection
   starts; the tiers and the box follow in a second PR.
+
+### The two tiers, measured (2026-12-11, `docs/wind_regime.md` "Two tiers")
+
+`windregime.tier` / `tier_days`, report only; `classify` still has one
+Santa Ana class until the box is built. A day's strength is the strongest
+value the gradient held for three hours; a 1 hPa band of fewer than 10 days
+neither stops the line nor extends it (`majority_line`).
+
+- **The lines, fitted on 2021-2023**: "Santa Ana" at SAN-TPH -8 hPa or
+  SAN-DAG -3; "offshore flow" at -5 or -1. SAN-DAG reaches a Santa Ana at a
+  smaller difference: at -3 to -4 NWS names Santa Ana on 60% of days.
+- **Each tier's days, 2021-2023 / 2024-2026**: Santa Ana, 158 / 131 days,
+  NWS says Santa Ana on 79% / 66% and nothing offshore on 8% / 10%.
+  Offshore flow, 161 / 146 days, NWS names something offshore on 60% /
+  49%: the lower tier's majority does not hold on the test years (its
+  margin band, -5 to -6, 60% / 43%). Neither tier, NWS names Santa Ana on
+  7% / 4%.
+- **The other way**: of the days NWS names Santa Ana, 53% / 58% fall in the
+  Santa Ana tier, 22% / 22% in offshore flow, 24% / 20% in neither; of
+  the days it names offshore flow alone, 42% / 45% in neither. That is how
+  often the box would say NWS is naming what the measurements do not show.
+  Some of it is a forecast sentence that says "today" about something
+  else; that is not separated yet.
