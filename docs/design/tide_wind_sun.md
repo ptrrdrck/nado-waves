@@ -747,13 +747,24 @@ which reports and never edits.
 - **Santa Ana, by the gradient alone, is classifiable.** Every day NWS
   San Diego warned of a north-to-east or Santa Ana wind for San Diego's
   coast or valleys, the rules called it: 58 of 58 on the train years, 26
-  of 26 on the test years (any zone: 98%, 82%). Against the discussions,
-  66% / 59% on the train years and 53% / 54% on the test years (of the
+  of 26 on the test years (any zone: 98%, 80%). Against the discussions,
+  61% / 72% on the train years and 45% / 73% on the test years (of the
   rules' days named, of the named days called). On days SAN-TPH reaches
-  -12 hPa the discussions name it every time; at -8 to -10, 60%; above
-  -2, 12%. The F1-best threshold (-5 hPa) is broad -- a third of winter's
+  -12 hPa the discussions name it 98% of the time; at -8 to -10, 52%;
+  above -2, 4%. (Corrected 2026-12-11, below: first published as 66% / 59%,
+  53% / 54%, 82%, and 100% / 60% / 12%.) The F1-best threshold (-5 hPa) is broad -- a third of winter's
   hours -- so the strength is the confidence, and a weak offshore
   gradient is not yet a Santa Ana in NWS's words.
+- **"Santa Ana" as a place is not the wind** (found 2026-12-11, while
+  fitting the tiers). The discussions' list of products in force names the
+  zone "Santa Ana Mountains and Foothills", so every Flood Watch there
+  counted as NWS naming a Santa Ana now: 160 of the 542 days the label held
+  (30%), and a 16% base rate on days with no offshore gradient. 21 of the
+  23 warnings naming "Santa Ana" did so only as a place. Place names are
+  struck before the test (`windregime.names_santa_ana`) and the products
+  section is not read, the warnings being their own label. The fitted
+  threshold, the warnings' 58/58 and 26/26 and every other class's scores
+  held; the discussions' Santa Ana figures above are the corrected ones.
 - **At KNZY a Santa Ana is mostly not an offshore wind.** Under an
   offshore gradient KNZY's wind is offshore at 5 kt or more in 19% of
   hours (9% otherwise), median 4 kt, median humidity 68% (78%), under 30%
@@ -800,15 +811,14 @@ which reports and never edits.
   sentences, on 2021-2023, scored once on 2024-2026, so the box's words and
   NWS's are compared like with like. **Where the lines go: "more often than
   not"** (owner's call, the same day, over F1): a tier's word is the
-  one NWS uses on most days at that strength. By the classifier's own
-  three-hour rule, 2021-2023: NWS names Santa Ana on 63% of days at SAN-TPH
-  -7 to -8 and 49% at -6 to -7; it names something offshore on 63% at -5 to
-  -6 and 45% at -4 to -5. So roughly "Santa Ana" from -7 and "offshore flow"
-  from -5, SAN-DAG's lines fitted the same way. F1 would have put them at -5
-  and -3, where NWS names Santa Ana on under half of the weakest days, and
-  the box would say "NWS not naming it" on most of them by construction.
-  On 2024-2026 the upper margin is weaker (38% at -7 to -8, 57% at -8 to
-  -9); scored once, reported, not refitted. Not the warnings (a Santa Ana only at
+  one NWS uses on most days at that strength, read band by 1 hPa band on
+  the strongest value the gradient held for three hours. A first look, on
+  the label before its place names were struck, put "Santa Ana" near
+  SAN-TPH -7 and "offshore flow" near -5; on the corrected label about -8
+  and -5 (SAN-DAG -3 and -1). F1 would have put them at -5 and -3, where
+  NWS names Santa Ana on under half of the weakest days, and the box would
+  say "NWS not naming it" on most of them by construction. The fit and its
+  test-year score are the tiers' PR's. Not the warnings (a Santa Ana only at
   warning strength would disagree with the discussions by construction),
   not a line read by eye off the strength table (never tested on unseen
   years).
