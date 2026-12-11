@@ -798,7 +798,17 @@ which reports and never edits.
   places the line between the tiers. "Offshore flow" is fitted to the
   discussions' offshore-flow sentences, "Santa Ana" to their Santa Ana
   sentences, on 2021-2023, scored once on 2024-2026, so the box's words and
-  NWS's are compared like with like. Not the warnings (a Santa Ana only at
+  NWS's are compared like with like. **Where the lines go: "more often than
+  not"** (owner's call, the same day, over F1): a tier's word is the
+  one NWS uses on most days at that strength. By the classifier's own
+  three-hour rule, 2021-2023: NWS names Santa Ana on 63% of days at SAN-TPH
+  -7 to -8 and 49% at -6 to -7; it names something offshore on 63% at -5 to
+  -6 and 45% at -4 to -5. So roughly "Santa Ana" from -7 and "offshore flow"
+  from -5, SAN-DAG's lines fitted the same way. F1 would have put them at -5
+  and -3, where NWS names Santa Ana on under half of the weakest days, and
+  the box would say "NWS not naming it" on most of them by construction.
+  On 2024-2026 the upper margin is weaker (38% at -7 to -8, 57% at -8 to
+  -9); scored once, reported, not refitted. Not the warnings (a Santa Ana only at
   warning strength would disagree with the discussions by construction),
   not a line read by eye off the strength table (never tested on unseen
   years).

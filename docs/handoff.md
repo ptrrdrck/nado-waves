@@ -1225,7 +1225,9 @@ wait for Tests, don't merge." to each.
     a box on the LIVE Wind card (the shore line and the rose move into it);
     Santa Ana in two tiers, pre-frontal, tropical and KNZY's own classes
     shown, the eddy not; the box says when the call and NWS's words part;
-    the tiers fitted to the discussions' "offshore flow" and "Santa Ana";
+    the tiers fitted to the discussions' "offshore flow" and "Santa Ana",
+    each line where NWS uses the word more often than not (about -5 and
+    -7 hPa SAN-TPH on 2021-23), not F1;
     the staleness alert watches the stations and the discussions (done);
     the collectors and report PR'd now, the tiers and the box after.
     **First run (2026-12-11, a `skip_commit` dispatch on the branch, run
