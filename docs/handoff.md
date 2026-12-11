@@ -1082,6 +1082,37 @@ the tab's height". Open: the owner to see it on an iPhone.
     three `shard N of 3` jobs are new. Watch the first daily runs (11:23
     UTC) for a red that a data commit caused.
 
+### Group 22: the Briefing's sun, one line of differences; dates month first -- merged without a PR (owner, 2026-12-10; branch claude/affectionate-brown-42xhng)
+
+Owner's request and design, 2026-12-10 (F on the "Briefing Sun Options"
+canvas): the strip bigger (icons 20 px, times 16), still the sea horizon at
+Center but at LIVE's own times; under it one line, only the breaks behind
+Point Loma and their minutes, same minutes named together ("North 7, Center
+and South 6 min earlier"), a break that sets in the sea left out; its tap
+gives each break's season and until when, month first ("Feb 25"). The rows
+a break are gone. 66 px shut at 390, from 216–300. briefing.md "The sun:
+one line of differences, its seasons on tap", tide_wind_sun.md's last
+section, docs.html `#briefing`, `#sun`, `#sun-season`. Then, the same day,
+every date on both tabs month first (`dayText`, `daySpan`; app_surface.md
+"Dates month first"). Merged to master without a PR (owner, 2026-12-10).
+The owner's look on an iPhone, 2026-12-11: the icons' tops were cut by the
+fold's first-line clip (reproduced in Chromium; the strip moved 4 px down,
+the clip kept), and the line left-aligned and reworded, "Setting behind
+Point Loma, 7 min earlier at North, 6 min earlier at Center and South"
+(briefing.md, same section). Open: a second look on the iPhone, after a
+reload.
+
+### Group 23: the Forecast tab's date line held under the tabs -- built, PR open (2026-12-11, branch claude/awesome-hypatia-6k57tn)
+
+43. **The date line held under the tab bar** (owner's request and calls,
+    2026-12-11, after two rounds of the claude.ai mock "Nado Waves mock:
+    date line under the tabs"): app_surface.md "The Forecast date line held
+    under the tab bar" has the design, the measurements and the owner's
+    calls (scrolled, the panel grows over the cards; its foot fades at rest
+    and fills in over 6 px of scroll). `TestTheDateLineIsHeldUnderTheTabBar`.
+    docs.html not touched. Open: the owner's look on the iPhone after the
+    publish.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,

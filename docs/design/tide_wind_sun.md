@@ -657,6 +657,14 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   on another time (the days' curves rebuilt from the hourly prediction and
   drawn with the page's `briefTideChart`).
 
+## The Briefing's rows a break become one line (2026-12-10)
+
+The rows `briefSeaLines` drew (above) are gone. One line under the strip
+names only the breaks behind Point Loma and their minutes; its tap gives
+each break's season and until when, month first ("Feb 25"). The strip now
+prints LIVE's sea-horizon times. Full record: briefing.md, "The sun: one
+line of differences, its seasons on tap (2026-12-10)".
+
 ## Wind regimes: a report, not a card (2026-12-10)
 
 The owner asked on 2026-12-02 whether the wind could be classified by the

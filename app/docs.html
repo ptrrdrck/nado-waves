@@ -644,13 +644,14 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           passed; an open dot on the strip marks now. Those are the times the sun crosses
           the sea horizon at the center break: through most of the year it drops behind Point Loma
           from the beach a few minutes earlier (<a href="#sun">the sun</a>). Tap it to see that
-          they are computed, and where. Under it, a line for each break, North to South: the
-          sunset that break sees, where it goes down, and when that changes. While it sets in the
-          sea, &ldquo;4:44 PM in the sea, left of the point, until 25 Feb&rdquo;; otherwise
-          &ldquo;behind Point Loma&rdquo; and how many minutes before the sea-horizon time, with
-          the break's next run of sea sunsets under it, or, at North, that it never clears the
-          point (<a href="#sun-season">In the sea, left of the point</a>). Once a break's sunset
-          has passed, its line gives tomorrow's and says so.</li>
+          they are computed, and where. Under it, one line names the breaks
+          that see the sun go behind Point Loma and how many minutes before the strip's sunset,
+          breaks with the same minutes together: &ldquo;Setting behind Point Loma, 7 min earlier
+          at North, 6 min earlier at Center and South&rdquo;. A break whose sun sets in the sea is not named. Tap that line for where
+          each break's sun goes down and until when: &ldquo;North behind Point Loma all year.
+          Center in the sea until Feb 1. South in the sea until Feb 25.&rdquo; (<a
+          href="#sun-season">In the sea, left of the point</a>). Both lines are the strip's day:
+          after sunset they stay on the sunset it shows.</li>
         <li><b>Water</b>: first its temperature off Coronado, from the receiver on one of the
           city's shark-monitoring buoys, which the lifeguards keep and the Shark Lab at California
           State University, Long Beach runs, about 3–7 ft (1–2 m) down: Center's buoy, else South's.
@@ -1993,7 +1994,7 @@ slack = |rate| under 0.10 m/h (0.33 ft/h), or a predicted high or low inside tho
       <h3>The tide's phase</h3>
       <p>At the foot of the Tide card, a line reads <em>Phase</em>. On &ldquo;LIVE&rdquo; it is
         tagged <em>predicted</em>. Opened, it gives three paragraphs, each under a heading: the day
-        (<em>Today</em>), the next spring or neap (<em>Around 17 Oct</em>) and the one after
+        (<em>Today</em>), the next spring or neap (<em>Around Oct 17</em>) and the one after
         (<em>Late October</em>), set apart by a dot as Origin's entries are. The first says where
         the tide is in its cycles: spring tides, neap tides, building toward springs or easing
         toward neaps. On &ldquo;LIVE&rdquo; the day is the reader's day at Coronado. On Forecast it
@@ -2046,10 +2047,10 @@ declination  (K1 − O1 Greenwich phase) / (K1 − O1 speed) = +14.4 h</pre>
         most of the year: its ridge is 4.5&ndash;8 km away and 90&ndash;130 m high, about 1&deg;
         above the horizon. The sun goes behind it some 5&ndash;8 minutes before the published
         time. The <a href="#briefing">Briefing</a>'s strip gives the published, sea-horizon
-        times at the center break. The line for each break under it gives the sunset that break
-        sees: <em>behind Point Loma</em> and how many minutes before the sea-horizon time, or
-        <em>in the sea</em> (<a href="#sun-season">below</a>). Each time is the next one: once a
-        break's sunset has passed, its line gives tomorrow's and says so.</p>
+        times at the center break. The line under it names each break that sees the sun go
+        <em>behind Point Loma</em> and how many minutes before the strip's sunset, by the two
+        clocks. A break whose sun sets <em>in the sea</em> (<a href="#sun-season">below</a>)
+        sets on its own sea horizon, seconds from the center break's, and is not named.</p>
       <p>Each break has its own skyline, traced from the break over the same USGS CoNED survey the
         seabed comes from: it is a topographic and bathymetric survey, so Point Loma's land is in
         it beside the seabed. Along each bearing, the highest angle any land stands above the
@@ -2060,7 +2061,7 @@ declination  (K1 − O1 Greenwich phase) / (K1 − O1 speed) = +14.4 h</pre>
 <pre class="math">skyline angle = atan((land − eye) / distance) − distance × (1 − 0.13) / 2R
 sunset        = last moment any of the disc is above max(skyline, sea horizon)
 
-<span class="c">16 Oct 2026, center break: sea horizon 6:14 PM, behind Point Loma 6:07 PM</span></pre>
+<span class="c">Oct 16, 2026, center break: sea horizon 6:14 PM, behind Point Loma 6:07 PM</span></pre>
       <p>The sun is computed, not fetched, from Meeus's solar theory. It agrees with an
         independent ephemeris to within 0.03&deg;, about seven seconds of sunset. Refraction is
         Bennett's standard formula. Sunrise is the sea-level time only, the same at every break:
@@ -2073,14 +2074,14 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
       <p>Through the winter the sun sets far enough south to go down in the sea, left of Point
         Loma's tip as you look out from the beach. How much of the winter that lasts depends on
         the break, because the bearing to the tip sweeps 18&deg; along 2.8 km of sand, as the
-        swell window's west edge does. Each break's line in the Briefing says when its next run of
-        sea sunsets is, or, while the sun is setting in the sea, until when:</p>
+        swell window's west edge does. Tapped, the line under the Briefing's strip says where each
+        break's sun goes down and until when, the date moving on when the season changes:</p>
       <div class="tablebox"><table>
         <thead><tr><th>Break</th><th>The tip, from the break</th><th>Sun sets in the sea</th></tr></thead>
         <tbody>
-          <tr><th scope="row">North</th><td>242.0&deg;</td><td>Never. Closest around 19&ndash;23 Dec, still 1 min early</td></tr>
-          <tr><th scope="row">Center</th><td>250.3&deg;</td><td>About 9 Nov to 1 Feb</td></tr>
-          <tr><th scope="row">South</th><td>260.1&deg;</td><td>About 15 Oct to 25 Feb</td></tr>
+          <tr><th scope="row">North</th><td>242.0&deg;</td><td>Never. Closest around Dec 19&ndash;23, still 1 min early</td></tr>
+          <tr><th scope="row">Center</th><td>250.3&deg;</td><td>About Nov 9 to Feb 1</td></tr>
+          <tr><th scope="row">South</th><td>260.1&deg;</td><td>About Oct 15 to Feb 25</td></tr>
         </tbody></table></div>
       <p>Computed for each winter from 2025&ndash;26 to 2029&ndash;30, the dates move by a day at
         most. The tip's

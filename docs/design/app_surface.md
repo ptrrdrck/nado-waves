@@ -1190,3 +1190,69 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      it is the next item in the rail, under the foot line.
    - `forecast/publish.py` ships `app/quotes.json` as `quotes.json` in both
      builds.
+
+## Dates month first (2026-12-10)
+
+Owner's call, 2026-12-10: "dates should be month/day like Feb 25 not
+25 Feb", first for the Briefing's sun lines, then, asked whether every date
+on both tabs should follow, "Yes". `dayText` writes "Oct 15" (it wrote
+"15 Oct", as the owner first wrote it, from 2026-10-11) and `daySpan`
+"Oct 16–17" and "Oct 31–Nov 1". Everything built on them follows: the Tide
+card's phase fold ("Around Oct 17", "New moon is Oct 10"), the Briefing's
+dates, the wind rose's last reading, the sun's seasons ("until Feb 25").
+docs/tide_phase_wording.md is regenerated; docs.html's one quoted heading
+and its sun table follow. The formatters that take the reader's own locale
+(`when`, `whenLine`, `pillWhen`, `onDay`, `dayClock`, `dayOnly`, the charts'
+axis) are unchanged: in US English they already read month first.
+Comments and the design history keep the dates they were written with.
+
+## The Forecast date line held under the tab bar (2026-12-11)
+
+Owner's request: on the Forecast tab, everything from the tab bar's bottom
+edge to the Week card's top edge (the banners if they show, the hour, its
+NWS triangle and alert lines) stays where it sits at rest, but is "attached"
+to the tab bar, so it stays on screen as the page scrolls; its bottom corners
+are the bar's (`--r`). Built after two rounds of a mock on the real page and
+its data (the claude.ai artifact "Nado Waves mock: date line under the
+tabs"); CSS "THE DATE LINE HELD UNDER THE TAB BAR", `fcHeadSync`.
+
+- **One paper panel, no outline** (`#fc-head`, inside `#fc-slot`, which
+  keeps its room in the column at the height of what it holds, by a
+  ResizeObserver: after layout, before paint, so the cards and its edge move
+  in one frame). It reaches one radius up behind the bar, so the bar's
+  rounded bottom corners stand on paper and nothing shows between the two.
+  An outline was not drawn: at rest its bottom edge would touch the Week
+  card's top border.
+- **Fixed, or in its page.** Fixed while Forecast is the page in view and
+  nothing moves sideways. From the first sideways move (`pagerMoving`), and
+  while LIVE is in view, it is `position: absolute` in the Forecast page,
+  placed once where it stands, so the browser slides it with the page and
+  the waiting page's hold (`pagerPlace`) keeps it where it will land; fixed
+  again on landing. Placed again on every call, it was placed against a hold
+  not yet moved: the document's scroll lands the pages (`pagerSettled`)
+  before it moves the waiting one. Measured in Chromium (393 px): 0 px from
+  the Forecast page on every frame of tab taps, swipes both ways and an
+  edge bounce, and at 56.5 px whenever the page is on screen. At rest every
+  element is where it was at 360, 393, 800 and 1000 px; the console has no
+  pager and sees through the three boxes.
+- **Scrolled, it grows over the cards** (owner's report on round 1: an
+  alert opening pushed the Week card down while scrolled). With the page
+  scrolled at all, the cards stay put and the panel grows over them,
+  shrinking back the same way; at the page's top they move with its edge.
+  `fcHeadFit` holds `#fc-panel`'s place on screen with `scrollBy`, target to
+  target, so a browser that anchors the scroll itself (Chromium) is never
+  corrected twice: within 1 px on every frame, opening and shutting, with
+  Chromium's anchoring on and off. Opened at the top and shut after a short
+  scroll, the cards move up by what the scroll cannot give back.
+- **Its foot fades** (owner's report on round 1: the panel hid the Week
+  card's glow, which reaches 6 px above its top edge, 10 px dark). It fades
+  to transparent over `--fc-fade` (12 px): at rest the strip above the Week
+  card is within 2 colour levels of the page without the panel (the
+  gradient's dithering), dark within 1. Scrolled, an `::after` fills it in
+  over the tab's first `FC_COVER_PX` of scroll (owner's call: 6 px, after
+  12 felt slow), so what slides under is cut clean at the corners. LIVE in
+  view, it keeps Forecast's own place's value.
+- **Not checked in WebKit by a session.** The owner tried both mock rounds
+  on the iPhone. A diagonal touch the page reads as sideways (`dx > dy` at
+  its start) puts the panel in its page until the document scrolls or the
+  finger lifts; any slip there would show only on the iPhone.
