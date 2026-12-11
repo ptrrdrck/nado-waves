@@ -647,7 +647,7 @@ three rounds:
   table already credited the Briefing's sunrise and sunset to Meeus; now
   it is so.
 - **One line under it** (`briefSunDiff`, `.brief-sundiff`, right-aligned
-  under the strip's end): only the breaks behind Point Loma, by the two
+  under the strip's end; left-aligned and reworded 2026-12-11, below): only the breaks behind Point Loma, by the two
   clocks' minutes from the strip's sunset, those with the same minutes
   named together, North, Center, South (owner: "North 7, Center and South
   6 min earlier", "North, Center, and South 5 min earlier"). A break that
@@ -681,3 +681,28 @@ three rounds:
 - **Height at 390**, measured on the published bundle's 9 Dec: 66 px shut,
   92 with the strip tapped, 110 with the line tapped, 136 with both (from
   216–300). The same at 320.
+- **The owner's look on an iPhone, 2026-12-11** (two changes):
+  - **The icons lost their tops.** With no alert the strip is the fold's
+    first block, and the fold clips anything above its first line's ink
+    (`--brief-top` + `--brief-ink`, 15.5 px into the body; 2026-10-31, the
+    rule that keeps the space under the Briefing's line while its contents
+    scroll or slide under it). The 20 px icons' ink began 0.7 px into the
+    strip, 2.3 px above that edge (measured in painted pixels, Chromium,
+    390 px; the clip is an inset, so no engine differs). The clip stands:
+    everything in the strip moved 4 px down (`sunBase` 17 to 21, the strip
+    33 to 37 px), so its ink clears the edge by 1.0–1.7 px at 320, 360, 390
+    and 430 px, the page painted the same with the clip on and off. 3 px
+    left 0.04 px at 320, too close for a phone's fractional pixels.
+    `test_the_strip_clears_the_folds_clip` computes the icon's ink top from
+    the source and fails at 17 (0.71 px). The block is 4 px taller; after
+    an alert the icons sit 4 px further under the block's rule, where other
+    blocks' text ink sits.
+  - **The line reads left and leads with the setting** (owner's words):
+    "Setting behind Point Loma, 7 min earlier at North, 6 min earlier at
+    Center and South"; "…, 7 min earlier at North and Center, 6 min earlier
+    at South"; "…, 5 min earlier at North, Center, and South"; "…, 7 min
+    earlier at North, 6 min earlier at Center, and 5 min earlier at South".
+    Two groups a comma apart, three with "and" before the last; North alone
+    "Setting behind Point Loma, 3 min earlier at North". Left-aligned
+    (`.brief-sundiff`), no longer under the strip's end. docs.html
+    `#briefing` follows.

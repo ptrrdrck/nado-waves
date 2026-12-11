@@ -1095,7 +1095,12 @@ one line of differences, its seasons on tap", tide_wind_sun.md's last
 section, docs.html `#briefing`, `#sun`, `#sun-season`. Then, the same day,
 every date on both tabs month first (`dayText`, `daySpan`; app_surface.md
 "Dates month first"). Merged to master without a PR (owner, 2026-12-10).
-Open: the owner's look on an iPhone (WebKit).
+The owner's look on an iPhone, 2026-12-11: the icons' tops were cut by the
+fold's first-line clip (reproduced in Chromium; the strip moved 4 px down,
+the clip kept), and the line left-aligned and reworded, "Setting behind
+Point Loma, 7 min earlier at North, 6 min earlier at Center and South"
+(briefing.md, same section). Open: a second look on the iPhone, after a
+reload.
 
 ### Group 23: the Forecast tab's date line held under the tabs -- mocked, awaiting the owner's test (2026-12-11, branch claude/awesome-hypatia-6k57tn)
 

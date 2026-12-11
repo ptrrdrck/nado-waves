@@ -316,7 +316,7 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;
         stroke-linejoin:round}
 svg.sun.gone{stroke:var(--faint)}
-.brief-sunstrip{display:block;width:100%;height:33px;padding:0;margin:0;border:0;background:none;
+.brief-sunstrip{display:block;width:100%;height:37px;padding:0;margin:0;border:0;background:none;
                 font:inherit;color:inherit;cursor:pointer}
 .brief-sunstrip svg{display:block;overflow:visible}
 .brief-sunstrip .night{fill:var(--ink);opacity:.07}
@@ -326,10 +326,11 @@ svg.sun.gone{stroke:var(--faint)}
 .brief-sunstrip .time{font-size:16px;font-weight:600;fill:var(--ink)}
 .brief-sunstrip .time.gone{font-weight:400;fill:var(--faint)}
 .brief-when.brief-when-sun{padding-left:0;margin-top:2px}
-/* Under the strip, the breaks whose sunset differs from it, at its right
-   end, under the sunset; tapped, as the strip is. */
+/* Under the strip, the breaks whose sunset differs from it, left-aligned
+   (owner's call, 2026-12-11; it sat at the strip's right end, under the
+   sunset); tapped, as the strip is. */
 .brief-sundiff{display:block;width:100%;padding:0;margin:4px 0 0;border:0;background:none;
-               font:inherit;color:inherit;text-align:right;cursor:pointer}
+               font:inherit;color:inherit;text-align:left;cursor:pointer}
 .brief-tide .now-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
 /* The now ring (owner's choices, 2026-10-25): from the dot's own size to
    3x while it fades, easing out like a ripple, then a rest (`ringNow`);
@@ -3654,14 +3655,17 @@ function briefSunTimes(B, sun = NOW && NOW.sun) {
     return own && Math.abs(Date.parse(own) - Date.parse(u.at)) < 10 * 60000 ? {...u, at: own} : u;
   });
 }
-// "North 7, Center and South 6 min earlier" (owner's words): a break behind
-// Point Loma by its minutes, those with the same minutes named together, in
-// North, Center, South order. A break that sets in the sea is left out (owner's
-// call): its own sea horizon is seconds from Center's, and the clocks' one
-// minute on four days a year would read "earlier" beside "in the sea". The
-// minutes are the two clocks' own difference, so they never disagree with
-// the time on the strip. North never sets in the sea (BRIEFING §42), so the
-// line is there every day.
+// "Setting behind Point Loma, 7 min earlier at North, 6 min earlier at
+// Center and South" (owner's words, 2026-12-11, over "North 7, Center and
+// South 6 min earlier"): a break behind Point Loma by its minutes, those
+// with the same minutes named together, in North, Center, South order; two
+// groups a comma apart, three with "and" before the last (owner's four
+// examples). A break that sets in the sea is left out (owner's call, 2026-12-10): its own sea
+// horizon is seconds from Center's, and the clocks' one minute on four days
+// a year would read "earlier" beside "in the sea". The minutes are the two
+// clocks' own difference, so they never disagree with the time on the
+// strip. North never sets in the sea (BRIEFING §42), so the line is there
+// every day.
 function briefSunDiff(day) {
   const groups = new Map();
   for (const b of Object.keys(SHORT)) {
@@ -3672,7 +3676,9 @@ function briefSunDiff(day) {
   }
   if (!groups.size) return "";
   const names = (ns) => (ns.length < 3 ? ns.join(" and ") : `${ns.slice(0, -1).join(", ")}, and ${ns[ns.length - 1]}`);
-  return [...groups].map(([m, ns]) => `${names(ns)} ${briefNum(m)}`).join(", ") + " min earlier";
+  const said = [...groups].map(([m, ns]) => `${briefNum(m)} min earlier at ${names(ns)}`);
+  return "Setting behind Point Loma, "
+    + (said.length < 3 ? said.join(", ") : `${said.slice(0, -1).join(", ")}, and ${said[said.length - 1]}`);
 }
 // Tapped, the line says where each break's sun goes down on the strip's day
 // and until when (owner's words): "North behind Point Loma all year. Center
@@ -3698,14 +3704,18 @@ function briefSunSeasons(sun, key) {
 // the curve's were, the sun's icons and times above at their edges as the
 // curve's top row set them (`briefRow`), and now an open dot on the bar.
 // Icons 20 px and times 16 px since 2026-12-10 (owner's request: bigger),
-// from 16 and 11.5.
-const BRIEF_SUNSTRIP_H = 33;
+// from 16 and 11.5. Everything 4 px down in a 37 px strip since 2026-12-11
+// (owner's report on an iPhone): first in the fold, the bigger icons' ink
+// began 2.3 px above the fold's clip, its first line's ink (`--brief-ink`),
+// and lost its top; that rule stands, so the strip clears it, by 1.0-1.7 px
+// at 320-430 px wide, measured in painted pixels.
+const BRIEF_SUNSTRIP_H = 37;
 function briefSunStrip(B, W, nowMs = Date.now(), sun = NOW && NOW.sun) {
   const T = B.tide || {};
   if (!T.start_utc || !T.end_utc || W <= 0) return "";
   const t0 = Date.parse(T.start_utc), t1 = Date.parse(T.end_utc);
   const X = (ms) => (ms - t0) / (t1 - t0) * W;
-  const sunBase = 17, barTop = sunBase + BRIEF_TIME_GAP, barH = 8;
+  const sunBase = 21, barTop = sunBase + BRIEF_TIME_GAP, barH = 8;
   let s = `<svg width="${W}" height="${BRIEF_SUNSTRIP_H}" viewBox="0 0 ${W} ${BRIEF_SUNSTRIP_H}" aria-hidden="true">`
     + `<rect class="day" x=".5" y="${barTop + 0.5}" width="${W - 1}" height="${barH - 1}"/>`;
   for (const [a, b] of T.nights || []) {
