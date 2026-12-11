@@ -1097,6 +1097,42 @@ every date on both tabs month first (`dayText`, `daySpan`; app_surface.md
 "Dates month first"). Merged to master without a PR (owner, 2026-12-10).
 Open: the owner's look on an iPhone (WebKit).
 
+### Group 23: the Forecast tab's date line held under the tabs -- mocked, awaiting the owner's test (2026-12-11, branch claude/awesome-hypatia-6k57tn)
+
+43. **The date line held under the tab bar** (owner's request, 2026-12-11):
+    on the Forecast tab, everything from the tab bar's bottom edge to the
+    Week card's top edge (the hour picker, its alert triangle and the NWS
+    alert lines; the banners too, if they show) stays where it sits at
+    rest, but is held under the fixed tab bar so it stays on screen as the
+    page scrolls. Its bottom corners are the bar's (`--r`). Mock only,
+    never committed: the claude.ai artifact "Nado Waves mock: date line
+    under the tabs" (round 1, on the bundle of 11 Dec 07:47Z, the clock
+    pinned there). Its CSS and script are the blocks marked `MOCK` in that
+    artifact's index.html.
+    - **How it is built**: `#fc-slot > #fc-head > #fc-head-in` wraps
+      `#fc-warnings` to `#fc-alerts`. The head is fixed, paper, no outline,
+      and reaches up `--r` behind the bar so the bar's rounded bottom corners
+      stand on paper. The slot keeps its room in the column, sized by a
+      ResizeObserver, which runs before paint. While the pages move sideways
+      (`pagerMoving`, or LIVE in view) the head is `position: absolute` in
+      the Forecast page, placed once where it stands, so the browser slides
+      it with the page. On landing on Forecast it is fixed again.
+    - **Measured** (Chromium, 393 px): at rest every element is where
+      master has it (date line 84.5-108.5, Week top 126.5). Scrolled, the
+      date line stays at 84.5. Across tab taps, touch swipes both ways and
+      an edge bounce, the head is 0 px from the Forecast page on every
+      frame, and at 56.5 whenever that page is on screen. Opening an alert
+      at rest, the Week top stays on the head's bottom edge on every painted
+      frame. Scrolled, Chromium's scroll anchoring holds the cards and the
+      head grows over them. Safari, which may not anchor, would move them
+      down with the head's edge. Not checked: WebKit.
+    - **Not decided**: no outline (at rest an outline's bottom edge would
+      touch the Week card's top border); the banners held too (literal to
+      the request); LIVE's Briefing line not touched (outside the request).
+      A diagonal touch the page reads as sideways (dx > dy at the start)
+      puts the head in the page until the document scrolls or the finger
+      lifts; any slip there is iPhone-only.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
