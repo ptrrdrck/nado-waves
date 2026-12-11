@@ -4437,25 +4437,49 @@ class TestTheSunSeason:
         """Today's: North behind Point Loma 3 min before the sea horizon,
         Center and South in the sea, so North alone."""
         n = lambda m: f'<b class=\\"brief-num\\">{m}</b>'
-        assert self.diff(self.day(43, 40, 43, 43, "sea", "sea")) == f'"North {n(3)}{self.nb}min earlier"'
+        north = f'"Setting behind Point Loma, {n(3)}{self.nb}min earlier at North"'
+        assert self.diff(self.day(43, 40, 43, 43, "sea", "sea")) == north
         # A break that sets in the sea is left out (owner's call): its own sea
         # horizon is seconds from Center's, and four days a year the clocks
         # differ by a minute (2 Feb, 21 Feb, 17 Oct, 5 Dec of 2027).
-        assert self.diff(self.day(43, 40, 43, 42, "sea", "sea")) == f'"North {n(3)}{self.nb}min earlier"'
+        assert self.diff(self.day(43, 40, 43, 42, "sea", "sea")) == north
         # Nothing behind the point, nothing to say.
         assert self.diff(self.day(43, 43, 43, 43, "sea", "sea")) == '""'
 
     def test_breaks_with_the_same_minutes_are_named_together(self):
-        """Owner's words, 2026-12-10: "North 7, Center and South 6 min
-        earlier", "North, Center, and South 5 min earlier"."""
+        """Owner's words, 2026-12-11 (over 2026-12-10's "North 7, Center and
+        South 6 min earlier"): "Setting behind Point Loma, 7 min earlier at
+        North, 6 min earlier at Center and South", and three more, the
+        first four below. Two groups a comma apart, three with "and"."""
         said = lambda d: json.loads(self.diff(d)).replace('<b class="brief-num">', "").replace("</b>", "")
-        nb = self.nb
-        assert said(self.day(50, 43, 44, 44)) == f"North 7, Center and South 6{nb}min earlier"
-        assert said(self.day(50, 45, 45, 45)) == f"North, Center, and South 5{nb}min earlier"
-        assert said(self.day(50, 43, 43, 44)) == f"North and Center 7, South 6{nb}min earlier"
-        assert said(self.day(50, 43, 44, 45)) == f"North 7, Center 6, South 5{nb}min earlier"
-        assert said(self.day(50, 42, 44, 50, sk="sea")) == f"North 8, Center 6{nb}min earlier"
-        assert said(self.day(50, 43, 43, 50, sk="sea")) == f"North and Center 7{nb}min earlier"
+        nb, lead = self.nb, "Setting behind Point Loma, "
+        assert said(self.day(50, 43, 44, 44)) == f"{lead}7{nb}min earlier at North, 6{nb}min earlier at Center and South"
+        assert said(self.day(50, 43, 43, 44)) == f"{lead}7{nb}min earlier at North and Center, 6{nb}min earlier at South"
+        assert said(self.day(50, 45, 45, 45)) == f"{lead}5{nb}min earlier at North, Center, and South"
+        assert said(self.day(50, 43, 44, 45)) == (f"{lead}7{nb}min earlier at North, 6{nb}min earlier at Center,"
+                                                  f" and 5{nb}min earlier at South")
+        assert said(self.day(50, 42, 44, 50, sk="sea")) == f"{lead}8{nb}min earlier at North, 6{nb}min earlier at Center"
+        assert said(self.day(50, 43, 43, 50, sk="sea")) == f"{lead}7{nb}min earlier at North and Center"
+
+    def test_the_strip_clears_the_folds_clip(self):
+        """Owner's report on an iPhone, 2026-12-11: first in the fold (no
+        alert), the 20 px icons' ink began 2.3 px above the fold's clip, its
+        first line's ink (`--brief-ink`, 2026-10-31), and lost its top. That
+        clip stands; the strip's ink starts at or under it. The icon's
+        highest ink is its arrow's round end at y 3 of 24, less half the
+        stroke."""
+        import re
+        ink = float(re.search(r"--brief-ink:([\d.]+)px", SOURCE).group(1))
+        base = int(re.search(r"const sunBase = (\d+), barTop", SOURCE).group(1))
+        size = int(re.search(r"const BRIEF_SUN_ICON = (\d+);", SOURCE).group(1))
+        stroke = float(re.search(r"svg\.sun\{[^}]*stroke-width:([\d.]+)", SOURCE).group(1))
+        assert 'y="${sunBase - 18}"' in SOURCE
+        assert re.search(r'M12 3v7', SOURCE) and min(map(float, re.findall(r"M\d+\.?\d* (\d+\.?\d*)",
+                                                     SOURCE[SOURCE.index("const BRIEF_SUN = "):][:300]))) == 3
+        top = (base - 18) + size * (3 - stroke / 2) / 24
+        assert top >= ink + 0.5, top
+        h = int(re.search(r"const BRIEF_SUNSTRIP_H = (\d+);", SOURCE).group(1))
+        assert f".brief-sunstrip{{display:block;width:100%;height:{h}px;" in SOURCE and base + 7 + 8 + 1 <= h
 
     def seasons(self, key: str) -> str:
         return self.run(f'console.log(briefSunSeasons(SUN, "{key}"));', {"seasons": self.SEASONS})[0]
@@ -4505,7 +4529,8 @@ class TestTheSunSeason:
                  '<button type="button" class="brief-sundiff" data-brief-row="sunset"', "${seasons}</div>"]
         assert [block.index(x) for x in order] == sorted(block.index(x) for x in order)
         assert "const day = briefSunDay(B, sun), diff = day ? briefSunDiff(day.day) : \"\";" in block
-        assert "text-align:right;cursor:pointer}" in SOURCE[SOURCE.index(".brief-sundiff{"):]
+        # Left-aligned (owner's call, 2026-12-11; it sat at the strip's right end).
+        assert "text-align:left;cursor:pointer}" in SOURCE[SOURCE.index(".brief-sundiff{"):]
         # Bigger (owner's request): icons 20 px from 16, times 16 px from 11.5.
         assert "const BRIEF_SUN_ICON = 20;" in SOURCE and ".brief-sunstrip .time{font-size:16px;" in SOURCE
         # The rows a break are gone, with their words.
