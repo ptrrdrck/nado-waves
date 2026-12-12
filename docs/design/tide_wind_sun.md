@@ -664,3 +664,166 @@ names only the breaks behind Point Loma and their minutes; its tap gives
 each break's season and until when, month first ("Feb 25"). The strip now
 prints LIVE's sea-horizon times. Full record: briefing.md, "The sun: one
 line of differences, its seasons on tap (2026-12-10)".
+
+## Wind regimes: a report, not a card (2026-12-10)
+
+The owner asked on 2026-12-02 whether the wind could be classified by the
+pattern driving it -- Santa Ana, pre-frontal southerly, Catalina eddy, sea
+breeze, "trade winds" -- and on 2026-12-10 said to do it with the collectors
+it needs, the eddy's included, measuring first: rules over years of
+measurements, scored against labels a forecaster wrote, and nothing on the
+page until they hold up. BRIEFING §65 has the numbers; `docs/wind_regime.md`
+is the report (`python -m forecast.windregime --out docs/wind_regime.md`),
+which reports and never edits.
+
+- **Trade winds are not a class.** Coronado (32.7° N) is north of the
+  trade-wind belt; the steady wind here is the north-westerly on the Pacific
+  High's eastern side. The report counts how often NWS San Diego's
+  discussions name trade winds.
+- **The Santa Ana gradients are the ones NWS San Diego quotes.** Its 2025
+  discussions cite SAN-TPH (San Diego minus Tonopah) 19 times and SAN-DAG
+  (minus Daggett) 15, sea-level pressure, negative offshore; so those are
+  the stations, not a gradient picked from the literature. The report checks
+  its own differences against every value a discussion quotes as current.
+- **The eddy's stations are the Bight's coast to the north**: KCRQ, KSNA,
+  KLAX, whose wind turns southerly at night and in the morning under the
+  eddy, and SAN-LAX along the coast. The literature's other signs (a
+  deepening marine layer, low cloud) are reported beside the call, not used
+  in it.
+- **Sources.** History from the Iowa Environmental Mesonet (IEM), which
+  keeps every station's METARs and every NWS product back decades, so none
+  of it was "archive it now": `collector.metarhistory` ->
+  `data/wind/history/{STATION}.csv` (KNZY.csv's columns, 2021 onward, never
+  touching the live files); live, the six regional stations through
+  `collector.wind --station` on Actions, as KNZY; labels through
+  `collector.afd` -> `data/regime/afd/` (each discussion's id and time, and
+  its sentences naming a regime, verbatim; the full text stays at IEM) and
+  `collector.vtecwind` -> `data/regime/vtec/` (each wind or Red Flag warning
+  and advisory, its zones and span, and its own headline and WHAT/WIND
+  bullet). IEM answered from a session on 2026-12-10; no allowlist change
+  was needed (the owner had approved one).
+- **IEM's listing is not all the station's reports.** It mixes in rows it
+  built itself in METAR form: `MADISHF` (MADIS's five-minute data, eleven or
+  twelve an hour) and `IEM_GHCNH` (an hour filled from NCEI's GHCN-hourly,
+  written `METAR SAN ...`). Both are dropped and counted by a tag in the
+  report's own text, and a report must name the station's ICAO id first.
+  IEM also rate-limits ("Too many requests from your IP address") after about
+  a dozen quick requests: every collector pauses and retries.
+- **Two archives of the same station disagree, a little.** Where IEM's KNZY
+  and `collector.wind`'s overlap (18 Sep - 9 Dec 2026), 96.6% of 2,034
+  shared reports are identical and 99.85% carry the same wind; the rest are
+  a report and its correction (on 11 Oct 04:52Z, 310° 14 kt in ours, 210° 5
+  kt in IEM's). The live row wins where both hold one; each archive has hours
+  the other lacks (5 and 17), and a merged hour is a report, not a fill.
+- **The rules** (`forecast.windregime.classify`), one regime an hour, first
+  that holds: Santa Ana (either gradient offshore past its threshold);
+  pre-frontal (KNZY's pressure fell over 12 h and its wind is SE-WSW and
+  fresh); post-frontal (pressure rose, NW and fresh); tropical (dewpoint
+  18 °C and up, wind E-SSW); eddy (at least two of the three coast stations
+  southerly at night or in the morning, no rain, pressure not falling);
+  calm; sea breeze (10-19 local, S-NW: KNZY's sea is west and south); onshore
+  flow (S-N otherwise: the Pacific High and the marine layer, light at night);
+  land breeze (night, light, NNW-SE); other. A rule needing a quantity the
+  hour lacks does not hold; nothing is filled.
+- **Fitted on 2021-2023, scored on 2024-2026.** Every threshold the report
+  sweeps is chosen on the train years alone against the discussions' label;
+  the test years are scored once, as is.
+- **The labels are words, not observations.** A discussion speaks for the
+  whole office's area and for the days ahead, can say "no Santa Ana winds",
+  and the eddy in it is mostly a cloud forecast; a warning's direction is
+  the forecaster's for its zones, mostly mountains, valleys and deserts. A
+  label day is counted only where the label's own source covers the day (a
+  day with no discussion is a gap, not "no mention"). The scores are
+  agreement with NWS, never accuracy.
+- **The eddy's thresholds were chosen, not fitted.** Against the
+  discussions' "eddy" the train years' F1 is flat (0.34-0.35) from one
+  coast station at any speed to two at 3 kt: the label is mostly a cloud
+  forecast and cannot tell them apart, and the loosest setting calls an
+  eddy on 640 of 1,086 days. Two of three stations at 3 kt is the
+  circulation along the coast rather than one station's local wind.
+
+### Measured, 2026-12-10 (BRIEFING §65, `docs/wind_regime.md`)
+
+- **Santa Ana, by the gradient alone, is classifiable.** Every day NWS
+  San Diego warned of a north-to-east or Santa Ana wind for San Diego's
+  coast or valleys, the rules called it: 58 of 58 on the train years, 26
+  of 26 on the test years (any zone: 98%, 80%). Against the discussions,
+  61% / 72% on the train years and 45% / 73% on the test years (of the
+  rules' days named, of the named days called). On days SAN-TPH reaches
+  -12 hPa the discussions name it 98% of the time; at -8 to -10, 52%;
+  above -2, 4%. (Corrected 2026-12-11, below: first published as 66% / 59%,
+  53% / 54%, 82%, and 100% / 60% / 12%.) The F1-best threshold (-5 hPa) is broad -- a third of winter's
+  hours -- so the strength is the confidence, and a weak offshore
+  gradient is not yet a Santa Ana in NWS's words.
+- **"Santa Ana" as a place is not the wind** (found 2026-12-11, while
+  fitting the tiers). The discussions' list of products in force names the
+  zone "Santa Ana Mountains and Foothills", so every Flood Watch there
+  counted as NWS naming a Santa Ana now: 160 of the 542 days the label held
+  (30%), and a 16% base rate on days with no offshore gradient. 21 of the
+  23 warnings naming "Santa Ana" did so only as a place. Place names are
+  struck before the test (`windregime.names_santa_ana`) and the products
+  section is not read, the warnings being their own label. The fitted
+  threshold, the warnings' 58/58 and 26/26 and every other class's scores
+  held; the discussions' Santa Ana figures above are the corrected ones.
+- **At KNZY a Santa Ana is mostly not an offshore wind.** Under an
+  offshore gradient KNZY's wind is offshore at 5 kt or more in 19% of
+  hours (9% otherwise), median 4 kt, median humidity 68% (78%), under 30%
+  in 11% (1%), and the afternoon is still onshore three times in four (91%
+  otherwise). For the breaks that is a weaker sea breeze and light morning
+  offshore, not an offshore gale.
+- **Pre-frontal is called rarely and agrees moderately**: 20 and 25 days
+  in three years; 65% / 56% of them in discussions naming a front now,
+  catching 31% / 20% of those days.
+- **The eddy agrees weakly**: 31% / 20% of the rules' days named, 37% /
+  32% of the named days called. The rules' eddy hours do have more low
+  cloud at KNZY (ceiling under 2,000 ft in 44% against 27%) and a higher
+  SAN-LAX (+1.1 against +0.7 hPa), so the call is not empty, but nothing
+  here verifies it.
+- **1 Dec 2026's evening is the gradient's failure case**: behind the
+  front SAN-TPH went to -5 to -6.6 hPa with a humid (77-87%) E-ESE wind at
+  KNZY, and the rules call 17:00-00:00 Santa Ana. NWS's discussions did
+  not name it; "weak offshore flow" appears on the 3rd, as a forecast.
+  Requiring humidity under 70% or a 12 h tendency of -1 hPa or more would
+  have stopped it, and each lowered the train years' F1.
+- **Nothing reaches the page** without the owner's call, and none of
+  these figures is accuracy: they are agreement with NWS's words.
+
+### The owner's calls, 2026-12-11 (handoff item 43)
+
+- **It reaches the page, in a box on the LIVE Wind card**, which the
+  per-break shore line and the wind rose move into. The box is designed
+  with the owner before anything is built.
+- **The classes shown**: the Santa Ana in two tiers, the pre-frontal
+  southerly, tropical, and KNZY's own sea breeze, onshore flow, land breeze
+  and calm. The eddy stays in the report until it has a label that is not a
+  cloud forecast (a sounding or a profiler).
+- **The box says where the call and NWS part.** When the measurements show
+  a pattern NWS San Diego is not naming, and when NWS names one they do not
+  show, the reader is told. NWS's words (a discussion's present-tense
+  sentences, a warning in force) are a third kind of source on the LIVE
+  tab, neither a measurement nor this project's, and carry their own label
+  and time. 1 Dec 2026's humid evening is the worked case: "offshore flow"
+  by the gradient, not named by NWS.
+- **The two tiers mean NWS's words.** The measured SAN-TPH / SAN-DAG
+  difference always makes the call and is shown in the box; the fit only
+  places the line between the tiers. "Offshore flow" is fitted to the
+  discussions' offshore-flow sentences, "Santa Ana" to their Santa Ana
+  sentences, on 2021-2023, scored once on 2024-2026, so the box's words and
+  NWS's are compared like with like. **Where the lines go: "more often than
+  not"** (owner's call, the same day, over F1): a tier's word is the
+  one NWS uses on most days at that strength, read band by 1 hPa band on
+  the strongest value the gradient held for three hours. A first look, on
+  the label before its place names were struck, put "Santa Ana" near
+  SAN-TPH -7 and "offshore flow" near -5; on the corrected label about -8
+  and -5 (SAN-DAG -3 and -1). F1 would have put them at -5 and -3, where
+  NWS names Santa Ana on under half of the weakest days, and the box would
+  say "NWS not naming it" on most of them by construction. The fit and its
+  test-year score are the tiers' PR's. Not the warnings (a Santa Ana only at
+  warning strength would disagree with the discussions by construction),
+  not a line read by eye off the strength table (never tested on unseen
+  years).
+- **The 48 h staleness alert watches KNZY, the six regime stations' live
+  files and the discussions** (`collector.staleness`). Not the warnings:
+  they are issued when there is weather, so weeks without one are normal.
+- **The collectors and the report merge first**, so the forward collection
+  starts; the tiers and the box follow in a second PR.

@@ -121,7 +121,11 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   2026-10-05): the standard met keeps a station "live" on any column, and
   46086 reported wind for ten days after its wave sensor stopped on
   2026-09-25 with nothing noticing. A spectrum newly past 48 h alerts once; all
-  of them stale is a dead spectra collector.
+  of them stale is a dead spectra collector. **So are the wind stations' live
+  files and NWS San Diego's discussions** (`staleness.wind_report`,
+  `discussions_report`, owner's call 2026-12-11): KNZY had never been
+  watched, and the wind-regime box will stand on all seven stations. Not the
+  IEM history backfill, and not the warnings, which are event-driven.
 - **GitHub Pages caches for ten minutes and you cannot change it.** Measured on
   the live bundle 2026-09-25T15:48:58Z: Pages serves through Fastly with
   `Cache-Control: max-age=600`, and Pages exposes no header configuration, so

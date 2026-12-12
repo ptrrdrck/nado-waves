@@ -22,7 +22,18 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         gate's readers, so dropping a reader never drops a
                         collection) —
                         and 46258 from collect.yml; context for checks, read
-                        by no height), wind.py (KNZY),
+                        by no height), wind.py (KNZY; and, with
+                        --station, the wind-regime stations KSAN, KTPH,
+                        KDAG, KLAX, KSNA, KCRQ),
+                        metarhistory.py (those seven stations' METARs from
+                        IEM, 2021 onward -> data/wind/history/; IEM's own
+                        MADISHF and IEM_GHCNH rows dropped),
+                        afd.py (NWS San Diego's forecast discussions, via
+                        IEM: each product's id and time, and its sentences
+                        naming a regime -> data/regime/afd/),
+                        vtecwind.py (NWS San Diego's wind and Red Flag
+                        warnings and advisories, via IEM, with each one's
+                        headline and WHAT/WIND words -> data/regime/vtec/),
                         wavespec.py (WW3's own spectrum + wind, not archived),
                         tide.py (9410170 — measured, hourly predicted, and
                         CO-OPS's own hilo TURNS in a third file),
@@ -246,6 +257,11 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         AND 46086's measured wind on LIVE, GFS-Wave's own
                         wind (or its bulletin's flags) on Forecast; and the
                         measurement behind it; never a period (§51) [built]
+      windregime.py     which wind regime is blowing at KNZY (Santa Ana,
+                        pre-frontal, eddy, sea breeze, ...): rules over six
+                        years of METARs, fitted on 2021-23 and scored on
+                        2024-26 against NWS San Diego's words; reports,
+                        read by no page (§65)                       [built]
       trainmerge.py     a break's row that is two buoy trains: how often,
                         and what dividing it at 20% / a third does, on the
                         archive and a known-answer control (BRIEFING §49);
@@ -284,6 +300,13 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         buoys.json, briefing.json, alerts.json, fill.json
                         and map.json, what the app surface
                         reads (derived, gitignored)
+    data/wind/history/  <STATION>.csv: IEM's METAR history for the wind-
+                        regime stations, KNZY.csv's columns (collector.
+                        metarhistory, its one writer; the live files beside
+                        it are collector.wind's)
+    data/regime/        afd/YYYY_products.csv and YYYY_sentences.csv, vtec/
+                        YYYY.csv: the labels forecast.windregime is scored
+                        against (collector.afd, collector.vtecwind)
     data/alerts/        YYYY/<oid>.json: every NWS alert the active listing
                         returned for CAZ043 and PZZ750, as NWS served it,
                         written once (collector.nwsalerts, its one writer)

@@ -1204,3 +1204,41 @@ wait for Tests, don't merge." to each.
 - iPhone-only bugs get a diagnostic page before any code changes.
 - Measure rendering; one screenshot at the end. `app/forecast.html` is
   ~10,500 lines: grep it, never read it whole.
+
+### Group 22: wind regimes, classified and scored -- built, not merged (branch claude/wind-pattern-classification-jlub17; no PR yet)
+
+43. **Classify the wind by the pattern driving it** (owner's question,
+    2026-12-02; go-ahead with collectors, the eddy's included, 2026-12-10):
+    built as a report that never edits, nothing on the page.
+    `forecast/windregime.py` -> `docs/wind_regime.md`; BRIEFING §65;
+    tide_wind_sun.md "Wind regimes". Collectors: `collector.metarhistory`
+    (IEM METAR history, 2021 onward, seven stations -> data/wind/history/),
+    `collector.afd` and `collector.vtecwind` (NWS San Diego's discussions and
+    wind/Red Flag warnings via IEM -> data/regime/), and the six regional
+    stations plus both labels in collect-beach-inputs.yml.
+    **Result:** Santa Ana by the SAN-TPH / SAN-DAG gradient is classifiable
+    (every San Diego coast/valley Santa Ana warning day called, 58/58 train,
+    26/26 test; strength is the confidence); at KNZY it is mostly not an
+    offshore wind (19% of its hours). Pre-frontal and eddy agree weakly; the
+    eddy could not be fitted. Trade winds: not a regime here.
+    **The owner's calls, 2026-12-11** (tide_wind_sun.md "Wind regimes"):
+    a box on the LIVE Wind card (the shore line and the rose move into it);
+    Santa Ana in two tiers, pre-frontal, tropical and KNZY's own classes
+    shown, the eddy not; the box says when the call and NWS's words part;
+    the tiers fitted to the discussions' "offshore flow" and "Santa Ana",
+    each line where NWS uses the word more often than not (about -5 and
+    -8 hPa SAN-TPH on 2021-23), not F1;
+    the staleness alert watches the stations and the discussions (done);
+    the collectors and report PR'd now, the tiers and the box after.
+    **First run (2026-12-11, a `skip_commit` dispatch on the branch, run
+    48752537837):** both steps green; each station 11-12 reports, the
+    discussions 19 fetched / 5 new, the warnings 43 (2025) and 38 (2026)
+    events, no errors. The real forward collection starts at the merge:
+    repository_dispatch runs master.
+    **Label fix (2026-12-11, in PR #283 before merge, owner's call):** the
+    zone "Santa Ana Mountains and Foothills" counted as NWS naming a Santa
+    Ana (30% of the discussions' days; 21 of 23 warnings); struck, report
+    regenerated, §65 corrected. The threshold and 58/58 held.
+    **Open:** the two-tier fit (report first; WIP on
+    claude/hopeful-archimedes-hyv1u2, its lines refitted on the fixed label); the box's design, with the
+    owner; a better eddy label (sounding or profiler) and pre-frontal one.
