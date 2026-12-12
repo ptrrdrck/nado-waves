@@ -1246,6 +1246,15 @@ wait for Tests, don't merge." to each.
     of its days; offshore flow at -5 / -1, NWS names something offshore on
     60% / 49% (short of a majority on the test years). tide_wind_sun.md
     "The two tiers, measured".
-    **Open:** the box's design, with the owner (and whether the lower tier's
-    49% on the test years stands); the box's design, with the
-    owner; a better eddy label (sounding or profiler) and pre-frontal one.
+    **The 49% looked at, and the box proposed (2026-12-12, same branch,
+    docs only; mock: the claude.ai artifact "Nado Waves mock: the
+    wind-pattern box"):** the pooled six-year fit puts every line where the
+    train years did; the drop is the -5 to -6 hPa band year to year. But
+    the "now" filter passes NWS's forecast sentences, and a crude check
+    says they make most of the "NWS names one the measurements don't show"
+    days and half the lower tier's agreement. tide_wind_sun.md "The lower
+    tier's 49%, looked at" and "The box, proposed".
+    **Open:** the owner's six calls listed at the end of "The box,
+    proposed" (first: fix the label before the 49% call, or keep the
+    lines and hold back half the parting); then the build. A better eddy
+    label (sounding or profiler) and pre-frontal one.

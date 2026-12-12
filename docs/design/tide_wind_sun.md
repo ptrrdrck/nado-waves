@@ -850,3 +850,105 @@ neither stops the line nor extends it (`majority_line`).
   often the box would say NWS is naming what the measurements do not show.
   Some of it is a forecast sentence that says "today" about something
   else; that is not separated yet.
+
+### The lower tier's 49%, looked at (2026-12-12)
+
+Scripts in the session's scratchpad, not committed; the figures are from
+`windregime`'s own functions on the archive as of 12 Dec.
+
+- **The lines are not where the 49% comes from.** Fitted by the same
+  majority rule on all six years at once, every line lands where 2021-2023
+  put it: SAN-TPH -8 / -5, SAN-DAG -3 / -1. The pooled margin band, SAN-TPH
+  -5 to -6, is 52% (126 days).
+- **The year-to-year drift is in the margin, not the label.** The lower
+  tier's days named offshore or Santa Ana, year by year: 71%, 60%, 52%
+  (2021-23), 43%, 60%, 48% (2024-26). On days at -10 hPa or stronger NWS
+  named Santa Ana 84-100% in every year, and on days above 0 named
+  something offshore 6-10% in every year, so NWS's wording did not shift.
+  At -5 to -8 hPa, 68-71% in each train year, 44% / 62% / 54% after.
+- **The label counts forecasts as "now".** `windregime.PRESENT` passes a
+  sentence that says "continue", "today" or "currently" anywhere, so
+  "a prolonged period of offshore flow that will continue into next week"
+  (6 Jan 2026) and "a robust surface high is currently forecast to develop
+  ... on Saturday" (4 Jan) count as NWS naming it now. A first, crude
+  check, not validated: striking sentences that also carry a future word
+  (will, expected, forecast, potential, chances, a weekday, next week, ...)
+  takes the days NWS names Santa Ana while neither tier holds from 24% /
+  21% to 9% / 2%, and the lower tier's named share from 60% / 49% to
+  28% / 21%. The filter is too blunt to use ("Santa Ana winds expected
+  today" is NWS naming today's event), but it shows that most of the box's
+  "NWS names one the measurements don't show" would be NWS's forecast, and
+  that the tier lines were placed against a label that mixes the two.
+- **NWS San Diego's discussions** (2026, 1,893): every one carries a
+  DISCUSSION section; between issues, median 4.3 h, 9 in 10 within 7.6 h,
+  99 in 100 within 9.8 h, the longest 11.5 h.
+- **A gradient is missing in about one hour in twenty** (2024-26: SAN-TPH
+  5.4%, SAN-DAG 5.5%, both 0.5%; the longest run with neither, 54 h). The
+  two agree on the tier in 82% of hours with both.
+
+### The box, proposed (2026-12-12; mock "Nado Waves mock: the wind-pattern box")
+
+Not built. For the owner's calls; the open questions are listed last.
+
+- **On the card**: the reading stays the headline (KNZY's METAR, its pills
+  and countdown as now). Under it the **Pattern** box, the Offshore and
+  Today boxes' design: title "Pattern", pills "*hour* | Classified". In it,
+  the class in its own words, the per-break shore line and the rose beside
+  them (moved out of `windReading`), then the gradient line, "SAN-TPH -6.2
+  · SAN-DAG -2.0 hPa", shown in every class. Then **NWS San Diego**, with
+  its own pills, "*issue time* | Discussion": the pattern it names, a mark,
+  and any wind warning in force for San Diego's coast or valleys
+  (CAZ043 / CAZ050) with its end. No NWS row when NWS names nothing the
+  box compares.
+- **The words**: Santa Ana, Offshore flow, Pre-frontal southerly, Tropical,
+  Sea breeze, Onshore flow, Land breeze, Calm. Pre-frontal and tropical
+  carry the measurement that made the call ("pressure down 6.1 hPa in
+  12 h", "dewpoint 66°F (19°C)"). The eddy and post-frontal rules are
+  skipped for the box, so their hours read as the next rule that holds;
+  "other" reads "No pattern called".
+- **What it compares**: the Santa Ana tiers against NWS's "Santa Ana" and
+  "offshore", pre-frontal against "front", tropical against "tropical"; the
+  KNZY classes against nothing. **NWS's words are the latest discussion
+  only**, its present-tense sentences, the products section and place
+  names struck as in the report.
+- **The marks**: ✓ NWS names a compared pattern; ≠ (red) a parting, the
+  measurements showing a compared pattern NWS's latest discussion does not
+  name, or NWS naming one the measurements do not show; ◷ not comparable
+  yet. **A parting needs a discussion issued after the pattern began**:
+  before one, "No discussion since it began" (1 Dec, 8 PM: offshore flow
+  from 5 PM, the latest discussion 11:47 AM). Different words on the same
+  side (offshore flow here, "Santa Ana" from NWS; 12 Dec, 7 AM) is not a
+  parting; NWS's word is shown.
+- **Staleness, each part by its own source**: the class by its hour (KNZY's
+  routine report), grey past `STALE_HOURS`; the gradient by its stations'
+  hour, and with neither difference in, "Gradient not in since ...:
+  offshore flow not checked", and NWS's naming shown unchecked (◷), never
+  as a parting; NWS's row by its issue time, grey past 12 h (the longest
+  gap measured, 11.5 h, plus a collection); a warning by its own end time.
+- **now.json** gets `wind_regime`: `hour_utc`, `regime`, `measure` (the
+  tendency or dewpoint shown), `gradient` {`san_tph_hpa`, `san_dag_hpa`,
+  `observed_utc`}, `lines` {`santa_ana`: [-8, -3], `offshore_flow`:
+  [-5, -1]}, `since_utc` (when the class began), and `nws` {`product_id`,
+  `issued_utc`, `named` (classes), `warnings` [{`kind`, `zones`,
+  `until_utc`}]}, then `comparison`: `agree` / `parting_measured` /
+  `parting_nws` / `not_yet` / `none`. Nothing filled: a missing difference
+  is null. `standing_on` gains "wind pattern" (CLASSIFIED, from KNZY and
+  the KSAN / KTPH / KDAG sea-level pressures; fitted to NWS's words,
+  agreement, never accuracy) and "NWS San Diego" (THEIR WORDS, neither a
+  measurement nor this project's).
+- **The vocabulary test**: the eight words and no others in the box;
+  "eddy", "trade" and "post-frontal" nowhere on LIVE; no percentage in the
+  box (agreement figures live on docs.html, as agreement with NWS); no
+  verbatim NWS sentence on LIVE unless the owner picks the tap (question
+  3); every NWS line under an "NWS San Diego" label with a time; the
+  parting strings pinned; `wind_regime.regime` never "eddy" or
+  "postfrontal"; a missing difference null, never 0.
+- **Open, for the owner**: (1) the label before the 49% call (fix "now"
+  first, by hand-reading a sample, then refit and re-score; or keep the
+  lines and hold back the "NWS names one the measurements don't show"
+  half until it is fixed); (2) NWS inside the box (A) or a box of its own
+  (B); (3) NWS's word only, or its sentence on a tap; (4) pre-frontal
+  against "front" only (scored) or "front" or "southerly" (unscored: 1 Dec
+  9 AM names only "southerly winds"); (5) the gradient in hPa unconverted,
+  as NWS quotes it, an exception to `dual`; (6) eddy and post-frontal hours
+  read as the next rule, "other" as "No pattern called".
