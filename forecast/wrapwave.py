@@ -785,7 +785,7 @@ def _q(v) -> tuple[float, float, float, int]:
 def ib_summary(res: dict) -> dict:
     rows = res["rows"]
     out = {"sectors": {}, "sizes": {}}
-    for name, lo, hi in IB_SECTORS + (("all", 0.0, 360.0),):
+    for name, lo, hi in IB_SECTORS + (("all", 0.0, 360.0), ("from 205° (model-covered)", 205.0, 360.0)):
         sel = [r for r in rows if lo <= r["from"] < hi]
         out["sectors"][name] = {"n": len(sel),
                                 "obs": _q([r["hs_obs"] for r in sel]),
@@ -1175,8 +1175,11 @@ def report_ib(res: dict, summ: dict) -> list[str]:
          f"The verification series of handoff 24d: CDIP 155 (Imperial Beach Nearshore), primary QC flag 1, the "
          f"{len(res['rows'])} hours `forecast.nearshoretest` scores, 46232's input (CDIP 191, MEM). The shipped chain "
          "at the buoy as 24d ran it (Madsen at the buoy's own start, MSL); the model's transfer swapped in over "
-         f"{FREQ_RANGE[0]:g}-{FREQ_RANGE[1]:g} Hz and offshore headings 150-330°, friction held: each 1° cell "
-         "takes the shipped chain's own survival at that hour (`swap_energy`).", "",
+         f"{FREQ_RANGE[0]:g}-{FREQ_RANGE[1]:g} Hz and offshore headings "
+         f"{min(a[3] for a in AXES['imperial_beach']):g}-{max(a[4] for a in AXES['imperial_beach']):g}°, friction "
+         "held: each 1° cell takes the shipped chain's own survival at that hour (`swap_energy`). Headings "
+         "150-175° keep the chain's own transfer (no straight start line south of the buoy is deep: Baja and the "
+         "islands), so the S row and 'all' carry some of the rays; the last row is the hours the model covers.", "",
          f"**Gate, stated before running**: on W-WNW hours with observed Hs >= 2 m the model-fed chain within "
          f"{GATE_BIG:.2f} of observed (the shipped chain: 1.03), over all hours within {GATE_ALL:.2f} (shipped 1.06). "
          f"**Result: {g['big_wwnw']:.3f} and {g['all']:.3f}: {'PASSED' if g['passes'] else 'FAILED'}.** "
