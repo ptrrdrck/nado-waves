@@ -212,6 +212,88 @@ class TestSpectraStaleness:
         assert "46047" in output.read_text() and "Directional spectra" in output.read_text()
 
 
+def _wind_with_age(data_dir: Path, station: str, hours_old: float) -> None:
+    stamp = datetime.now(timezone.utc) - timedelta(hours=hours_old)
+    path = data_dir / "wind" / f"{station}.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("observed_utc,first_seen_utc,wind_from_deg,wind_kt,gust_kt,variable,raw\n"
+                    f"{stamp:%Y-%m-%dT%H:%M:%SZ},{stamp:%Y-%m-%dT%H:%M:%SZ},270,8,,False,"
+                    f"{station} 000000Z 27008KT\n", encoding="utf-8")
+
+
+def _discussion_with_age(data_dir: Path, hours_old: float) -> None:
+    stamp = datetime.now(timezone.utc) - timedelta(hours=hours_old)
+    path = data_dir / "regime" / "afd" / f"{stamp.year}_products.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for old in path.parent.glob("*_products.csv"):   # the newest is the only one
+        old.unlink()
+    path.write_text("product_id,issued_utc,sections,sentences_kept,first_seen_utc\n"
+                    f"X-KSGX-AFDSGX,{stamp:%Y-%m-%dT%H:%M:%SZ},DISCUSSION,1,"
+                    f"{stamp:%Y-%m-%dT%H:%M:%SZ}\n", encoding="utf-8")
+
+
+class TestWindAndLabelStaleness:
+    """Handoff item 43 (owner's call, 2026-12-11): KNZY and the wind-regime
+    stations' live files, and NWS San Diego's discussions, under the same 48 h
+    check as the spectra. The warnings are not watched: they are event-driven."""
+
+    def test_knzy_and_the_six_regime_stations_are_watched(self):
+        assert set(staleness_module.WIND_STATIONS) == {
+            "KNZY", "KSAN", "KTPH", "KDAG", "KLAX", "KSNA", "KCRQ"}
+
+    def test_a_station_that_just_stopped_alerts_once(self, tmp_path):
+        now = datetime.now(timezone.utc)
+        _wind_with_age(tmp_path, "KNZY", 1)
+        _wind_with_age(tmp_path, "KTPH", 60)
+        _wind_with_age(tmp_path, "KDAG", 200)
+        table, newly, dead = staleness_module.wind_report(tmp_path, now, 48.0, ("KNZY", "KTPH", "KDAG"))
+        assert newly == ["KTPH"] and not dead
+        assert "known, not re-alerting" in table
+
+    def test_the_history_backfill_does_not_keep_a_station_fresh(self, tmp_path):
+        now = datetime.now(timezone.utc)
+        hist = tmp_path / "wind" / "history" / "KSAN.csv"
+        hist.parent.mkdir(parents=True)
+        hist.write_text(f"observed_utc,raw\n{now:%Y-%m-%dT%H:%M:%SZ},KSAN\n", encoding="utf-8")
+        table, newly, dead = staleness_module.wind_report(tmp_path, now, 48.0, ("KSAN",))
+        assert "NOT COLLECTED" in table and not newly and not dead
+
+    def test_every_station_stale_is_a_dead_collector(self, tmp_path):
+        now = datetime.now(timezone.utc)
+        for station in ("KNZY", "KSAN"):
+            _wind_with_age(tmp_path, station, 60)
+        _, _, dead = staleness_module.wind_report(tmp_path, now, 48.0, ("KNZY", "KSAN"))
+        assert dead
+
+    def test_a_discussion_is_read_by_its_issue_time(self, tmp_path):
+        now = datetime.now(timezone.utc)
+        _discussion_with_age(tmp_path, 3)
+        table, newly, _ = staleness_module.discussions_report(tmp_path, now, 48.0)
+        assert not newly and "| ok |" in table
+
+    def test_last_years_file_counts_in_january(self, tmp_path):
+        now = datetime(2027, 1, 1, 6, tzinfo=timezone.utc)
+        path = tmp_path / "regime" / "afd" / "2026_products.csv"
+        path.parent.mkdir(parents=True)
+        path.write_text("product_id,issued_utc\nX,2026-12-31T22:00:00Z\n", encoding="utf-8")
+        assert staleness_module.newest_discussion(tmp_path, now) == datetime(
+            2026, 12, 31, 22, tzinfo=timezone.utc)
+
+    def test_main_alerts_when_the_discussions_stop(self, tmp_path):
+        _archive_with_age(tmp_path, hours_old=2)
+        for station in staleness_module.SPECTRA_STATIONS:
+            _spectrum_with_age(tmp_path, station, 1)
+        for station in staleness_module.WIND_STATIONS:
+            _wind_with_age(tmp_path, station, 1)
+        _discussion_with_age(tmp_path, 3)
+        assert staleness_module.main(["--data-dir", str(tmp_path), "--stations", "46222"]) == 0
+        _discussion_with_age(tmp_path, 50)
+        output = tmp_path / "report.md"
+        assert staleness_module.main(
+            ["--data-dir", str(tmp_path), "--stations", "46222", "--output", str(output)]) == 1
+        assert "NWS San Diego discussions" in output.read_text()
+
+
 def test_an_excluded_station_is_not_fetched_but_stays_in_the_status(tmp_path, monkeypatch):
     """46232 is collect-beach-inputs.yml's (owner's call, 2026-10-31):
     collect.yml leaves it out of the fetch and still reports its status."""
@@ -258,3 +340,5 @@ def test_46232s_46086s_and_46047s_standard_met_have_one_writer_the_ten_minute_co
     assert "git add data/revisions/46047.csv" in beach
     assert "git add data/revisions/46232.csv" in beach
     assert "git add data/revisions/46086.csv" in beach
+    # CO-OPS's corrections to 9410170's measured water level (collector.tide)
+    assert "git add data/revisions/9410170_observed.csv" in beach

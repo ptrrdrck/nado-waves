@@ -199,7 +199,8 @@ class TestTheBundleIsServable:
     def test_every_file_pages_needs_is_present(self, tmp_path):
         written = publish.build(tmp_path / "site", data_dir=write(tmp_path / "d", forecast()))
         assert set(written) == {"index.html", "forecast.json", ".nojekyll", "README.md",
-                                "docs.html", ".retired", "map.json", "seabed/", "vendor/", "nearshore/"}
+                                "docs.html", ".retired", "map.json", "seabed/", "vendor/", "nearshore/",
+                                "quotes.json"}
         for name in written:
             assert (tmp_path / "site" / name).exists()
 

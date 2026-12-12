@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import bisect
 import csv
+import io
 import json
 import math
 import statistics
@@ -44,6 +45,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from collector.common import DEFAULT_DATA_DIR, ISO
+
+from . import filememo
 
 BAY = "9410170"
 OPEN_COAST = "9410230"
@@ -73,18 +76,23 @@ def coast_level(bay_mllw_m: float, msl_m: float) -> float:
 
 
 def _read(path: Path) -> list[tuple[datetime, float]]:
-    out = []
     if not path.exists():
-        return out
-    with path.open(newline="", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            try:
-                t = datetime.strptime(row["time_utc"], ISO).replace(tzinfo=timezone.utc)
-                out.append((t, float(row["height_m"])))
-            except (KeyError, ValueError):
-                continue           # a gap stays a gap
+        return []
+    return list(filememo.parsed(path, _parse))
+
+
+def _parse(text: str) -> tuple[tuple[datetime, float], ...]:
+    """`_read`'s rows, sorted, once per file content (`forecast.filememo`)."""
+
+    out = []
+    for row in csv.DictReader(io.StringIO(text, newline="")):
+        try:
+            t = datetime.strptime(row["time_utc"], ISO).replace(tzinfo=timezone.utc)
+            out.append((t, float(row["height_m"])))
+        except (KeyError, ValueError):
+            continue           # a gap stays a gap
     out.sort()
-    return out
+    return tuple(out)
 
 
 def interpolate(series: list[tuple[datetime, float]], when: datetime,

@@ -137,8 +137,9 @@ forecaster actually verifies against, Surfline included.
   session can't run (the owner's iPhone / WebKit), build a cheap diagnostic
   first (e.g. a test page that paints the suspected cause red) and confirm
   the cause before changing code.
-- **Wait for CI** (the Tests workflow) on a PR before merging it. Tests skips
-  pushes that change only `*.md`; dispatch it by hand for those.
+- **Wait for CI** (the Tests workflow's `pytest` job) on a PR before merging
+  it. Tests skips pushes that change only `data/`; a daily run on master
+  covers those.
 
 ## Build order
 
@@ -189,7 +190,8 @@ All in `docs/design/infrastructure.md` unless noted.
   (`docs/collection_trigger.md`).
 - A countdown is three real events (publish, fetchable, next collection),
   never intervals added to the reading (`forecast/now.py`).
-- A source's lag takes two numbers: typical (countdown) and worst (red).
+- A source's lag takes two numbers: typical (countdown) and late (red);
+  the spectra's are re-measured by `forecast/spectralag.py`, late at 99%.
 - Past `STALE_HOURS` a LIVE card's numbers go grey, each card by its own source.
 - The cadence on screen must match the trigger: `EXTERNAL_TRIGGER_CRON` is
   pinned by test; changing cron-job.org without it is uncaught.
@@ -256,8 +258,9 @@ Wind, tide and sun (`docs/design/tide_wind_sun.md`):
   break; on Forecast it comes from the local NWS wind, never the model's.
 - The tide's direction is read off the next turn, never differenced.
 - Fetch CO-OPS's turns (`hilo`); never find them in the hourly file, no fallback.
-- The LIVE tab's one modelled number, the tide's next turn, is labelled
-  `predicted` everywhere.
+- The LIVE tab's one modelled thing, the day's tide (its curve and the
+  next-turn countdown), sits in a box labelled `Predicted`, never beside the
+  measured rate.
 - The LIVE tide rate is the last 30 minutes, never "now".
 - 9410170 is inside the bay: the card shows the open coast; breaking uses
   the gauge's raw reading.
@@ -267,6 +270,7 @@ Wind, tide and sun (`docs/design/tide_wind_sun.md`):
 App (`docs/design/app_surface.md`):
 - Imperial by default, metric in brackets in "Both"; every number through
   `dual` / `dualText`; nothing upstream of a display converts.
+- Dates month first, "Feb 25" (`dayText`, `daySpan`).
 - The line under a past forecast hour says when it was observed, never "what
   happened"; no forecast-minus-observed figure on screen.
 - **Say what the forecast is standing on.** Geometry, model, calibration and

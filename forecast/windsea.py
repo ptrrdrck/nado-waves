@@ -1,6 +1,6 @@
-"""Which trains are wind sea: the wind still driving them, never their period.
+"""Which trains are wind sea: the wind driving them, or driving them lately -- never their period.
 
-    python -m forecast.windsea      # the measurement behind it (~1 min, 4 cores)
+    python -m forecast.windsea      # the measurement behind it (~30 s, 4 cores)
 
 Until 2026-11-08 every train under 8 s was "wind sea". The owner asked
 whether that was so (5 Nov 17Z: a 6.7 s row at North under a 3 kt KNZY wind,
@@ -12,22 +12,34 @@ speed times the cosine of the angle between the wind and the train, times
 needs 14 kt along it at beta 1.5, a 5 s train 10 kt. 46232 has no
 anemometer, so the wind is someone else's, and which one decides the answer:
 
-**LIVE** (owner's decision, 2026-11-08): wind sea only when KNZY on the
-sand AND NDBC 46086 offshore both say so, at beta 1.5. Both are
-measurements, so the LIVE chain stays measurements only. Measured over
-46232's archive (`report`, 4 Aug - 8 Nov 2026): the period rule named 32% of
-trains; by wave age 13% of those were being driven with KNZY's wind, 33%
-with 46086's, 55% with 46047's, and when either of KNZY and 46086 fired,
-both did on only 30%. Both together named 94 of 2,876 trains, and the
-independent checks agreed: 46047's wind 79 of 91 (87%), GFS-Wave's wind
-24 of 27 (89%). Every other train is no kind: its period says it is short.
+**LIVE** (owner's decision, 2026-11-30, amending 2026-11-08's): NDBC 46086's
+wind alone, at beta 1.5 -- a measurement over open water, so the LIVE chain
+stays measurements only. Until 30 Nov KNZY had to agree as well, and it
+vetoed most of what 46086 named: an anemometer on land reads a median 0.68
+of the wind GFS-Wave puts over 46232's water (46086 1.11), and in an AND the
+lightest wind decides; on 29 Nov a 4.3 s WSW sea under 46086's 11 kt
+westerly went untagged because KNZY had a 4 kt land breeze. 46086 alone,
+4 Aug - 30 Nov: 549 trains, 46047's wind (no part in it) agreeing on 88%,
+GFS-Wave's at 46232 on 57% (`report`). KNZY stays the beach's wind on the
+Wind card; it has no say over the sea at the buoy.
 
-**Forecast** (owner's decision, same day): GFS-Wave decides, at
+A train 46086's wind is not driving NOW is still wind sea -- LET GO -- when
+it can be traced back, an hour at a time, to an hour that wind was driving
+it (`let_go`, the same day): every hour between holds the same swell (the
+Briefing's one-line-a-swell rule, period within x1.25 and heading within
+45°, of both the hour after and the train labelled), 46232's readings an
+hour apart, and its wind measured now. A missing spectrum ends the trace,
+and so does an hour the buoy did not list the train: nothing is filled.
+The page says it in the same words, in italic (owner's call). Every other
+train has NO tag: "short period" was offered and declined (2026-11-08).
+
+**Forecast** (owner's decision, 2026-11-08): GFS-Wave decides, at
 WAVEWATCH III's own wind-sea multiplier (`MODEL_BETA`, its documented
 default) against its own 10 m wind at 46232 -- the wind it grew that sea
-from; or, on the partition fallback, its bulletin's own wind-sea flag.
+from; or, on the partition fallback, its bulletin's own wind-sea flag. No
+let go there.
 
-Nothing here observes the sea being driven; three anemometers agreeing on
+Nothing here observes the sea being driven; another anemometer agreeing on
 the wind is the closest check there is without one at 46232. The beta and
 the anemometer height are from the literature and NDBC, never fitted.
 """
@@ -55,7 +67,7 @@ LIVE_BETA = 1.5
 #: WAVEWATCH III's own (its `WSM`, documented default 1.7): on the Forecast
 #: tab the model that grew the sea decides what it calls wind sea.
 MODEL_BETA = 1.7
-#: The offshore anemometer the LIVE label needs beside KNZY.
+#: The anemometer the LIVE label reads: over open water, unlike KNZY's.
 OFFSHORE_STATION = "46086"
 #: NDBC's 3 m discus anemometers sit ~4.1 m up; carried to 10 m by the
 #: neutral log profile over a sea surface roughness of 0.2 mm (x1.09).
@@ -69,6 +81,16 @@ STDMET_U10 = math.log(10 / ROUGHNESS_M) / math.log(ANEMOMETER_M / ROUGHNESS_M)
 KNZY_BEFORE = timedelta(minutes=70)
 KNZY_AFTER = timedelta(minutes=10)
 STDMET_WINDOW = timedelta(minutes=30)
+#: A let-go trace's same swell, hour to hour: the Briefing's one line a
+#: swell (`briefing.LINE_PERIOD_RATIO`, `LINE_HEADING_DEG`; a test pins them).
+TRACE_PERIOD_RATIO = 1.25
+TRACE_DEG = 45.0
+#: 46232 publishes a spectrum an hour; a longer step between two is a gap,
+#: and a gap ends the trace.
+TRACE_STEP = timedelta(hours=1)
+#: How far back a trace may look: a bound on the work, never reached in the
+#: archive (the longest let go, 4 Aug - 30 Nov: see `report`).
+TRACE_H = 48
 #: A partition matches a train within these (the Forecast's fallback).
 PARTITION_PERIOD_S = 1.5
 PARTITION_DEG = 45.0
@@ -154,19 +176,70 @@ def stdmet_at(station: str, t: datetime, data_dir: Path = DEFAULT_DATA_DIR) -> W
     return Wind(got[1], got[2], station) if got else None
 
 
-def live_winds(t: datetime, data_dir: Path = DEFAULT_DATA_DIR) -> tuple[Wind | None, Wind | None]:
-    """The two winds the LIVE label needs, as of a spectrum stamped `t`."""
+def offshore_wind(t: datetime, data_dir: Path = DEFAULT_DATA_DIR) -> Wind | None:
+    """The wind the LIVE label reads, as of a spectrum stamped `t`."""
 
-    return knzy_at(t, data_dir), stdmet_at(OFFSHORE_STATION, t, data_dir)
+    return stdmet_at(OFFSHORE_STATION, t, data_dir)
 
 
-def label_live(trains, winds: tuple[Wind | None, Wind | None]) -> None:
-    """Wind sea where BOTH winds drive it at LIVE_BETA; no label otherwise,
-    and none at all when either wind is missing."""
+@dataclass(frozen=True)
+class Hour:
+    """One earlier hour at the buoy, for a let-go trace: its time and each
+    of its trains as (period_s, from_deg, driven then)."""
+
+    time: datetime
+    trains: tuple
+
+
+def same_swell(a: tuple, b: tuple) -> bool:
+    """(period_s, from_deg) pairs within TRACE_PERIOD_RATIO and TRACE_DEG."""
+
+    (pa, da), (pb, db) = a[:2], b[:2]
+    if not pa or not pb or any(math.isnan(x) for x in (pa, da, pb, db)):
+        return False
+    return (max(pa, pb) / min(pa, pb) <= TRACE_PERIOD_RATIO
+            and abs((da - db + 180) % 360 - 180) <= TRACE_DEG)
+
+
+def let_go(period_s: float, from_deg: float, at: datetime, earlier) -> int | None:
+    """Hours since the wind last drove this train, traced back through
+    `earlier` (Hours before `at`, newest first); None when the trace ends
+    first: a gap, an hour without the same swell, or TRACE_H."""
+
+    here = (period_s, from_deg)
+    link, last = here, at
+    for hour in earlier:
+        if last - hour.time > TRACE_STEP or at - hour.time > timedelta(hours=TRACE_H):
+            return None
+        same = [x for x in hour.trains if same_swell(link, x) and same_swell(here, x)]
+        if not same:
+            return None
+        if any(x[2] is True for x in same):
+            return round((at - hour.time) / timedelta(hours=1))
+        link = min(same, key=lambda x: abs(x[0] - link[0]))
+        last = hour.time
+    return None
+
+
+def label_live(trains, wind: Wind | None, at: datetime | None = None, earlier=()) -> None:
+    """Wind sea where 46086's wind drives it at LIVE_BETA (`wind_sea`); let
+    go where it does not and the train traces back to an hour it did
+    (`wind_sea` and `wind_sea_let_go`). No label at all without the wind now."""
 
     for t in trains:
-        got = [driven(t.period_s, t.from_deg, w, LIVE_BETA) for w in winds]
-        t.wind_sea = bool(winds) and all(g is True for g in got)
+        now = driven(t.period_s, t.from_deg, wind, LIVE_BETA)
+        t.wind_sea = now is True
+        t.wind_sea_let_go = (now is False and at is not None
+                             and let_go(t.period_s, t.from_deg, at, earlier) is not None)
+        if t.wind_sea_let_go:
+            t.wind_sea = True
+
+
+def hour_of(time: datetime, trains, wind: Wind | None) -> Hour:
+    """An earlier hour's trains, each with whether `wind` drove it then."""
+
+    return Hour(time, tuple((t.period_s, t.from_deg, driven(t.period_s, t.from_deg, wind, LIVE_BETA))
+                            for t in trains))
 
 
 def label_model(trains, wind_kt: float | None, wind_from_deg: float | None) -> None:
@@ -253,24 +326,45 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, workers: int = 4) -> str:
             lines.append(f"  {src:6s} beta {beta}: driven {sum(short)} of {len(short)} "
                          f"({100 * sum(short) / max(len(short), 1):.0f}%); "
                          f"any period {sum(g for _, g in known)} of {len(known)}")
-    lines.append(f"\nTwo winds together at beta {LIVE_BETA}, and the winds that played no part:")
-    for a, b in (("KNZY", "46086"), ("GFS-Wave", "KNZY")):
-        n_ = both = either = 0
+    lines.append(f"\nOne wind, or two together, at beta {LIVE_BETA}, and the winds that played no part:")
+    for pair in (("46086",), ("KNZY", "46086"), ("GFS-Wave", "KNZY")):
+        n_ = got = 0
         checks: dict = {}
         for per, frm, w in rows:
-            fa, fb = driven(per, frm, w[a], LIVE_BETA), driven(per, frm, w[b], LIVE_BETA)
-            if fa is None or fb is None:
+            fired = [driven(per, frm, w[a], LIVE_BETA) for a in pair]
+            if any(f is None for f in fired):
                 continue
-            n_ += 1; either += fa or fb; both += fa and fb
-            if fa and fb:
+            n_ += 1
+            if all(fired):
+                got += 1
                 for c in ("KNZY", "46086", "46047", "GFS-Wave"):
-                    if c in (a, b):
+                    if c in pair:
                         continue
                     fc = driven(per, frm, w[c], LIVE_BETA)
                     if fc is not None:
                         k = checks.setdefault(c, [0, 0]); k[0] += fc; k[1] += 1
-        lines.append(f"  {a} and {b}: {both} of {n_} trains (either: {either}); "
+        lines.append(f"  {' and '.join(pair)}: {got} of {n_} trains; "
                      + ", ".join(f"{c} agrees {x}/{y} ({100 * x / y:.0f}%)" for c, (x, y) in checks.items()))
+    # Let go, exactly as the LIVE label traces it: 46086's wind, hour by hour.
+    earlier: list[Hour] = []
+    ages, kinds = [], {"driven": 0, "let go": 0, "no tag": 0, "no wind": 0}
+    for t, trains in hours:
+        wind = offshore_wind(t, data_dir)
+        for _, per, frm in trains:
+            now = driven(per, frm, wind, LIVE_BETA)
+            age = let_go(per, frm, t, earlier[::-1]) if now is False else None
+            kinds["no wind" if now is None else "driven" if now else "let go" if age is not None
+                  else "no tag"] += 1
+            if age is not None:
+                ages.append(age)
+        earlier = [h for h in earlier if t - h.time <= timedelta(hours=TRACE_H)]
+        earlier.append(Hour(t, tuple((p, f, driven(p, f, wind, LIVE_BETA)) for _, p, f in trains)))
+    ages.sort()
+    lines.append(f"\nLIVE as shipped (46086 alone; let go traced, TRACE_H {TRACE_H}): "
+                 + ", ".join(f"{k} {v}" for k, v in kinds.items()))
+    if ages:
+        lines.append(f"  let go, hours since the wind drove it: median {ages[len(ages) // 2]}, "
+                     f"p90 {ages[int(0.9 * (len(ages) - 1))]}, longest {ages[-1]}")
     return "\n".join(lines)
 
 

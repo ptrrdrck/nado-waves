@@ -1,0 +1,90 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.a095fa8ea12f83f1d6d2d68dea8e73aad0f6ce9f.001.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.a095fa8ea12f83f1d6d2d68dea8e73aad0f6ce9f.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.a095fa8ea12f83f1d6d2d68dea8e73aad0f6ce9f.001.1",
+        "areaDesc": "San Diego County Coastal Areas; Orange County Coastal",
+        "geocode": {
+            "SAME": [
+                "006073",
+                "006059"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ552"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ552"
+        ],
+        "references": [],
+        "sent": "2026-11-28T16:01:00-08:00",
+        "effective": "2026-11-28T16:01:00-08:00",
+        "onset": "2026-11-28T16:01:00-08:00",
+        "expires": "2026-11-28T17:15:00-08:00",
+        "ends": "2026-11-28T16:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Beach Hazards Statement",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Beach Hazards Statement issued November 28 at 4:01PM PST until November 28 at 4:00PM PST by NWS San Diego CA",
+        "description": "Tides have decreased enough to allow expiration.",
+        "instruction": null,
+        "response": "Avoid",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "CFWSGX"
+            ],
+            "WMOidentifier": [
+                "WHUS46 KSGX 290001"
+            ],
+            "NWSheadline": [
+                "BEACH HAZARDS STATEMENT WILL EXPIRE AT 4 PM PST THIS AFTERNOON"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.EXP.KSGX.BH.S.0020.000000T0000Z-261129T0000Z/"
+            ],
+            "eventEndingTime": [
+                "2026-11-28T16:00:00-08:00"
+            ],
+            "expiredReferences": [
+                "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.25ca736502eb433d093804ffe3c19b754944a972.001.1,2026-11-28T01:32:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.58130900b6831e9012454c48e0793ef0e40467a9.001.1,2026-11-27T21:56:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.798464282c7ce655029fdf67094644768eadb5e1.001.2,2026-11-27T12:52:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.aa0af5b019e270ef0ef960408031798236435d3a.002.2,2026-11-27T04:03:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.aa0af5b019e270ef0ef960408031798236435d3a.001.3,2026-11-27T04:03:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ca8a5eecdf715406b96c309382978c22ff42126b.002.1,2026-11-27T00:10:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ca8a5eecdf715406b96c309382978c22ff42126b.001.1,2026-11-27T00:10:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "BHS"
+            ]
+        }
+    }
+}

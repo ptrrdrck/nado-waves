@@ -15,7 +15,6 @@ import math
 import re
 import shutil
 import subprocess
-from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -189,8 +188,8 @@ class TestItFeedsNoBreak:
 
 class TestItsOwnCountdown:
     """46047 and 46086 stamp at :20 and :50 and land on their own lags,
-    bracketed 2026-10-06 and 2026-10-12 against the collection log (module
-    docstring)."""
+    re-bracketed 2026-12-02 against the collection log by
+    `forecast.spectralag` (module docstring)."""
 
     def test_every_buoy_shown_has_measured_lags(self):
         for station in buoys.STATIONS:
@@ -199,20 +198,25 @@ class TestItsOwnCountdown:
 
     @pytest.mark.parametrize("station", buoys.STATIONS)
     def test_the_archive_stamps_where_it_is_modelled_to(self, station):
-        """At least 98% of archived stamps on the modelled minutes: 46047's
-        newest 200 had 3 on :40, 46086's 4 on :40 and 2 on :10, and a
-        countdown on the wrong minutes would run to a stamp that never
-        comes."""
+        """At least 98% of archived stamps fill a modelled mark: on it, or
+        standing in for the one `STAND_IN_MIN` later, which never came
+        (`buoys.slot`). A countdown on the wrong minutes would run to a
+        stamp that never comes: on the minutes alone 46086 fell to 97.9% on
+        2026-12-01, its :10 / :40 stamps 13.5% of that week, each in place of
+        the mark after it."""
 
-        stamps = [s.time.minute for s in load_spectra(ROOT / "data" / "spectra" / station)]
-        on = sum(Counter(stamps)[m] for m in buoys.PUBLISH_MINUTES[station])
-        assert on / len(stamps) >= 0.98
+        marks = buoys.PUBLISH_MINUTES[station]
+        stamps = [s.time for s in load_spectra(ROOT / "data" / "spectra" / station)]
+        seen = set(stamps)
+        filled = [t for t in stamps if buoys.slot(t, marks).minute in marks
+                  and (buoys.slot(t, marks) == t or buoys.slot(t, marks) not in seen)]
+        assert len(filled) / len(stamps) >= 0.98
 
     @pytest.mark.parametrize("observed, expected, late", [
-        # :50 -> next stamp :20, +25 = :45, the :45 collection; +85 = 01:45.
-        ("2026-10-05T23:50:00Z", "2026-10-06T00:45:00Z", "2026-10-06T01:45:00Z"),
-        # :20 -> next stamp :50, +25 = 01:15, the :15 collection; +85 = 02:15.
-        ("2026-10-06T00:20:00Z", "2026-10-06T01:15:00Z", "2026-10-06T02:15:00Z"),
+        # :50 -> next stamp :20, +35 = :55, the :55 collection; +115 = 02:15.
+        ("2026-10-05T23:50:00Z", "2026-10-06T00:55:00Z", "2026-10-06T02:15:00Z"),
+        # :20 -> next stamp :50, +35 = 01:25, the :25 collection; +115 = 02:45.
+        ("2026-10-06T00:20:00Z", "2026-10-06T01:25:00Z", "2026-10-06T02:45:00Z"),
     ])
     def test_it_lands_on_the_collection_that_typically_has_it(self, tmp_path, observed,
                                                                expected, late):
@@ -221,18 +225,37 @@ class TestItsOwnCountdown:
         got = block(buoys.build(data_dir=tmp_path, now=at + timedelta(minutes=30)), "46047")
         assert (got["next_expected"], got["overdue_after"]) == (expected, late)
 
-    def test_46086_lands_on_its_own_worst(self, tmp_path):
-        """Bracketed on its own 188 stamps: 25 typical, as 46047's, but 115
-        worst, not 46047's 85 -- measured, not borrowed."""
+    def test_46086_lands_on_its_own_figures(self, tmp_path):
+        """Bracketed on its own 790 stamps (2026-12-02): 35 typical, the median
+        run of its last four weeks, and 115, the run by which 99% landed --
+        the same as 46047's by measurement, not borrowed."""
 
-        assert (buoys.PUBLISH_LAG_MIN["46086"], buoys.PUBLISH_LAG_LATE_MIN["46086"]) == (25, 115)
+        assert (buoys.PUBLISH_LAG_MIN["46086"], buoys.PUBLISH_LAG_LATE_MIN["46086"]) == (35, 115)
         at = datetime(2026, 10, 6, 0, 20, tzinfo=timezone.utc)
         write_spectrum(tmp_path, "46086", spectrum(at))
         got = block(buoys.build(data_dir=tmp_path, now=at + timedelta(minutes=30)), "46086")
-        # :20 -> next stamp :50, +25 = 01:15; +115 = 02:45, the :45 collection.
+        # :20 -> next stamp :50, +35 = 01:25; +115 = 02:45, the :45 collection.
         assert got["station"] == "46086"
         assert (got["next_expected"], got["overdue_after"]) == (
-            "2026-10-06T01:15:00Z", "2026-10-06T02:45:00Z")
+            "2026-10-06T01:25:00Z", "2026-10-06T02:45:00Z")
+
+    @pytest.mark.parametrize("stamp, expected, late", [
+        # :40 fills :50 -> next stamp 01:20, +35 = 01:55; +115 = 03:15.
+        ("2026-12-01T00:40:00Z", "2026-12-01T01:55:00Z", "2026-12-01T03:15:00Z"),
+        # :10 fills :20 -> next stamp :50, +35 = 01:25; +115 = 02:45.
+        ("2026-12-01T00:10:00Z", "2026-12-01T01:25:00Z", "2026-12-01T02:45:00Z"),
+    ])
+    def test_a_stamp_off_the_minutes_counts_from_the_mark_it_fills(self, tmp_path, stamp,
+                                                                  expected, late):
+        """2026-12-01 16:40Z came in place of 16:50; counted from the :40 the
+        countdown ran to 16:50, a stamp that never came. The card keeps
+        NDBC's stamp."""
+
+        at = datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        write_spectrum(tmp_path, "46086", spectrum(at))
+        got = block(buoys.build(data_dir=tmp_path, now=at + timedelta(minutes=30)), "46086")
+        assert got["observed_utc"] == stamp
+        assert (got["next_expected"], got["overdue_after"]) == (expected, late)
 
     def test_it_is_not_46232s_countdown(self):
         from forecast import now as now_mod
@@ -445,7 +468,7 @@ class TestTheStationBlock:
         # 21 px of card above and below it, box to box (owner's request).
         assert (".buoy-info{background:var(--paper);border:1px solid var(--line);border-radius:8px;"
                 "padding:12px;display:flex;flex-direction:column;") in PAGE
-        assert "#swell-pane-buoy .buoy-info{margin-bottom:9px}" in PAGE
+        assert ":is(#now-swell-pane-buoy,#fc-swell-pane-buoy) .buoy-info{margin-bottom:9px}" in PAGE
 
     def test_measured_from_center_and_never_typed(self):
         from forecast import siting
@@ -459,7 +482,7 @@ class TestTheStationBlock:
     def test_under_the_rose_on_both_chains(self):
         """On Forecast since 2026-11-23 (owner's request): the picked hour's
         model readings, never the buoy's (`fcAbout`)."""
-        assert ('const note = rose ? buoyAbout(id, MODE === "forecast" ? fcAbout(buoy) : null) : "";'
+        assert ('const note = rose ? buoyAbout(id, CHAIN === "fc" ? fcAbout(buoy) : null) : "";'
                 in _fn("buoyPanel"))
 
 
@@ -658,7 +681,8 @@ class TestThePills:
         assert ".pill-tail.wrapped{margin-left:0;padding:0 8px;border-radius:4px;-webkit-mask:none;mask:none}" in css
         fit = _fn("fitPill")
         assert fit.index('classList.remove("wrapped")') < fit.index("offsetTop") < fit.index('classList.toggle("wrapped"')
-        assert "fitPills($(\"conditions\"))" in PAGE
+        assert "fitPills(strip)" in PAGE
+        assert 'for (const strip of PAGE_CHAINS.map((chain) => pg(chain, "conditions"))) {' in PAGE
 
 
 class TestTheProvenancePills:
@@ -730,7 +754,7 @@ class TestTheBuoyHeadlineFolds:
         read = _fn("buoyReading")
         assert "const body = trains + rose + note;" in read
         assert 'data-buoy-head="${id}">${value}${buoyToggle(id, open)}</div>' in read
-        assert '<div class="buoy-fold" id="buoy-fold-${id}"${open ? "" : " hidden"}>${body}</div>' in read
+        assert '<div class="buoy-fold" id="${pid(`buoy-fold-${id}`)}"${open ? "" : " hidden"}>${body}</div>' in read
         # Nothing to fold, no caret.
         assert "if (!id || !body) return valLine(value) + body;" in read
         # The rose is in the fold on both buoys, and the provenance is not.
@@ -758,7 +782,7 @@ class TestTheBuoyHeadlineFolds:
     def test_the_caret_is_a_breaks(self):
         toggle = _fn("buoyToggle")
         assert 'class="calc-toggle" data-buoy-toggle="${id}"' in toggle
-        assert 'aria-controls="buoy-fold-${id}" aria-expanded="${open}"' in toggle
+        assert 'aria-controls="${pid(`buoy-fold-${id}`)}" aria-expanded="${open}"' in toggle
         assert '<path d="M3.5 10 8 5.5 12.5 10"/>' in toggle
         # Its row never folds a break's calculation.
         assert 'class="val-row"' not in _fn("buoyReading")

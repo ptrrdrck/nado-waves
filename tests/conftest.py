@@ -8,6 +8,13 @@ kept for the session and every later caller gets a copy of it.
 
 Only the repository's own `data/` is kept: no test writes there, and a test
 that builds into a `tmp_path` reads its own files every time, as before.
+
+And one option, `--shard I/N`, for tests.yml: the suite split across N jobs,
+every Nth test of the collection to each, so every test lands in exactly one
+shard and neighbours (a file's heavy tests sit together) are dealt apart.
+`tests/shardcheck.py` then holds the shards' results to one full collection:
+a test no shard ran fails the run (docs/design/infrastructure.md, "The
+suite's time").
 """
 
 from __future__ import annotations
@@ -37,3 +44,31 @@ def _ensemble_read_once():
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(ensemble, "load", load)
         yield
+
+
+def pytest_addoption(parser):
+    parser.addoption("--shard", default=None, metavar="I/N",
+                     help="run only shard I of N (1-based): every Nth test of the collection")
+
+
+def shard(ids: list, i: int, n: int) -> list:
+    """Shard `i` of `n` (1-based): every nth of the collection from the
+    i-th. Dealt in collection order, not hashed: measured 2026-12-08, a crc32
+    of the id put nine of the eleven heaviest tests in one shard (198 s of
+    work against 94 and 69); dealing gives 118, 137 and 106."""
+
+    return ids[i - 1::n]
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(config, items):
+    spec = config.getoption("--shard")
+    if not spec:
+        return
+    i, n = (int(x) for x in spec.split("/"))
+    if not 1 <= i <= n:
+        raise pytest.UsageError(f"--shard {spec}: I must be 1 to N")
+    keep = shard(items, i, n)
+    kept = {id(item) for item in keep}
+    config.hook.pytest_deselected(items=[item for item in items if id(item) not in kept])
+    items[:] = keep

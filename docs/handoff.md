@@ -434,9 +434,6 @@ sections).
 
 Open, the owner's calls:
 
-- PR #258 (`claude/trusting-franklin-nnc3wh`, item 27d's reef half and
-  `collector.seabed`): Tests green on every push; waiting on the owner's
-  review and merge. Report only; production defaults unchanged.
 
 - How the HEADLINE reads when `outside_start` is true: moot on the archive
   since item 26 (no hour flagged); it would take a sea above 46232 ≈ 5.8 m
@@ -517,6 +514,12 @@ and greying read as they did. Mock only, never committed.
     period alone: 6.5% of reading hours over the archive, 3.6-9.9% by site
     (origin.md). A fix would match a row, not a period, in `origin.match`;
     the owner has the numbers, no decision yet.
+34. **The Offshore box's status** -- done (branch
+    claude/offshore-swell-card-status-tqkd2y; app_surface.md "The Offshore
+    box's status"): always shown, 46047's pills in its title row from the
+    Briefing's own build (`swell.upstream`), "No W or NW swell rising."
+    with none on its way, which spectrum it last had past three hours.
+    Open: the owner's iPhone (checked in Chromium at 320, 390 and 1440).
 
 ### Group 8: the console on one screen -- in progress (the design on master; nothing built)
 
@@ -549,6 +552,567 @@ first if it reaches the phone; layout dumps of master and the branch at 320,
 tab), compared exactly, plus a stack dump at 1100; screenshots at 1100,
 1366 and 1920 in light and dark.
 
+### Group 9: the Briefing's tide to the Tide card -- done (branch claude/tide-section-to-card-covq9c)
+
+Owner's request, 2026-11-29: the day's tide curve moved from the LIVE
+Briefing to the LIVE Tide card; sunrise and sunset stayed in the Briefing,
+as a strip (owner's picks from the "Tide Card Mock": Day strip, Sun across
+at Stack, nights shaded). With it the Wind, Tide and Sun cards' type at the
+Swell card's sizes, and the curve's heights 15 px, times 14 px, widths
+measured, a leader per turn. briefing.md "The day's tide to the Tide card;
+the sun a strip", tide_wind_sun.md's last two sections, docs.html
+`#tide-day`. The sun strip's times are still 11.5 px, unasked.
+
+### Group 10: one Charts card a tab -- built, PR open (branch claude/card-chart-fold-redesign-45lq2y)
+
+Owner's request and calls, 2026-11-30, from the claude.ai artifact "Charts
+card options" (version 1 put five selectors to the owner; version 3 is the
+design as picked, drawn from the archive's hours at phone width). Built the
+same day as the calls below say (app_surface.md "One Charts card a tab");
+open after merge: nothing but the owner's look on an iPhone (WebKit), and
+Group 8's console Swell card, whose pick will move the charts there.
+Judgement calls the owner can reverse: on a tablet the card spans the
+grid's full width; a tap on the picked Swell tab (the tray's toggle) also
+moves the charts; a Swell tab tap moves both tabs' charts, the tab being
+one for both; the break a break-only view falls back to is kept across a
+refresh.
+
+35. **Every card's Charts fold moves into one Charts card** on "LIVE" and
+    on Forecast, on every layout. The calls:
+    - **Option A, one menu a chart**: the page's `.pick` menu, every view
+      grouped Swell / Wind / Tide (`CHART_MODES`, `FC_MODES`, `WT_MODES`,
+      in their order); under it the break row (North, Center, South,
+      Buoys) only for a view drawn at a break, a choice that view does
+      not offer greyed (Window and North vs. South have no Buoys; Ensemble
+      is the buoy's alone; Shore direction is a break's). Tab rows for the
+      views stay off (2026-09-27's call).
+    - **The card sits last on the tab; its fold stays** (the "Charts"
+      title line and caret, sliding as every fold does). On the stack and
+      console it is last in the main column and replaces `swellWide`'s
+      swell-only charts card; Wind and Tide (the console's rail) lose their
+      charts to it. The Swell, Wind and Tide cards lose their Charts lines.
+    - **+ and x**: "+ Add a chart" at the card's FOOT, left of the one
+      1D / 7D / ... row; x on each chart's menu row, none while one chart
+      is left; no cap. A new chart is the first subject not on the card,
+      else the first view not shown. **It opens with three charts: Swell,
+      Wind, Tide** (each subject's first view). Every chart on a tab shares
+      the tab's window and picked hour, as today; each keeps its
+      full-screen button on a wide screen. Each tab keeps its own list
+      (view and break a chart) across a refresh, the way `KEEP.chart` /
+      `KEEP.fcChart` keep the view today.
+    - **A chart's break opens on the Swell card's picked tab, and ALWAYS
+      follows it**: every tap on a Swell tab moves every chart to that
+      break (a view that cannot take it keeps its own); a break picked on
+      the Charts card holds until the next Swell tab tap. On the console
+      this reverses 2026-11-22's "the pick ... does not move the charts'
+      break" (owner's call, 2026-11-30).
+    - **The "LIVE" Tide chart ends at now like the others** (owner's call,
+      same day): stacked, its 24 h of prediction put its swiped hour's line
+      out of step with the charts above it. So its dashed "Predicted, next
+      24 h" line goes; the card's predicted next turn stays, labelled as
+      before.
+    - docs.html's `#charts` sections ("under each card", the LIVE tide's
+      prediction) are rewritten for the one card; app_surface.md, the
+      tests (`tests/test_app_surface.py` pins `data-card="charts"` and the
+      chart sections) and tide_wind_sun.md follow.
+    - Group 8's console work is open: the Charts card moving there takes
+      Wind's and Tide's charts out of the rail, which shortens it.
+
+### Group 11: wind sea, driven and let go -- done (branch claude/elegant-allen-omioio)
+
+Owner's request, 2026-11-30, over 29 Nov 22 PST's untagged 4.3 s SW row:
+on LIVE 46086's wind alone decides wind sea (KNZY, on land, dropped from
+the label); a sea that wind drove lately and has let go is wind sea in
+italic, traced back an hour at a time as the same swell; a break's row
+takes the tag of the buoy train it is. BRIEFING §51's amendment;
+chain.md "Wind sea is the wind's call"; app_surface.md "Wind sea, driven
+and let go"; docs.html `#wind-sea`. Open, unasked: whether the Forecast
+tab should say let go from GFS-Wave's own wind history; and (found at merge)
+the label's 46086 reading is the latest within 30 min AFTER the spectrum, so
+a rebuilt past hour can read a row the live build never saw -- chain.md
+"Wind sea is the wind's call", the Open bullet.
+
+### Group 12: the Wind card's buoy wind and the Sun card off -- built, not merged (branch claude/forecast-wind-sun-cleanup-4xg0ak)
+
+Owner's request, 2026-11-30: GFS-Wave's wind "At the buoy" off the
+Forecast tab's Wind card (the Wind chart keeps it in grey, the build still
+labels wind sea from it); the Sun card gone from both tabs, its text for
+each break (sunset, behind Point Loma or in the sea, the switch date)
+moved under the LIVE Briefing's sun strip, North to South, all year
+(owner's picks). tide_wind_sun.md's last two
+sections, briefing.md's sun strip, docs.html `#sun`, `#sun-season`,
+`#wind-three`. Group 8's rail figure "Forecast 1159 (Wind, Tide, Sun)" is
+now shorter by the Sun card: re-measure before item 33.
+
+### Group 13: LIVE's tide curve on the Forecast Tide card -- built, not merged (branch claude/tide-chart-forecast-redesign-vpxukn)
+
+Owner's request and calls, 2026-11-30: the LIVE Tide card's curve on the
+Forecast Tide card, 24 h with the picked hour a quarter of the way in (6 h
+before, 18 h after, as the charts keep the present), LIVE's open dot on it
+without the ring and no line. tide_wind_sun.md's last section, docs.html
+`#tide-day`. Open: the owner's look on an iPhone (WebKit); whether an
+earlier run's hour should draw a curve (none for now, as the Phase fold).
+
+### Group 14: a quote at the foot of the page -- built, PR open (branch claude/busy-curie-27nw4d)
+
+Owner's request and calls in docs/design/quotes.md. Built 2026-12-01: the
+owner's 52 kept picks as `app/quotes.json`, the quote under the foot line in
+`app/forecast.html`, `publish.copy_quotes`, `tests/test_quotes.py`
+(app_surface.md, "The quote at the foot"). Open: the owner's look on an
+iPhone, and the console rail with real data (measured only on a fixture's
+page). No carryover prompt needed.
+
+### Group 15: the Charts card's styling and own windows -- merged to master without a PR (owner, 2026-12-01; branch claude/charts-card-styling-5pnmoq)
+
+Owner's request and calls, 2026-12-01 (app_surface.md "One Charts card a
+tab", its 2026-12-01 paragraph). On Group 10's card:
+
+36. **The Charts card's title, break row, spacing, windows and +**:
+    - the title in every card's title type (14 px bold ink capitals), no
+      longer the fold rows' grey;
+    - the break row drawn as the chart's menu is: one grey
+      (`--line-strong`) outline round all the tabs, their words in ink, the
+      picked tab outlined in ink, no raised chip;
+    - it opens with ONE chart, the first Swell view; the kept list moved to
+      `KEEP.chartList` so a list of three kept from before opens as one, once;
+    - 17.5 px either side of the rule between two charts (measured box to
+      box at phone width);
+    - **each chart its own window** and 1D / 7D / ... row at its bottom
+      right (`win` on the slot; `chartView`, `setChartView`,
+      `setChartRange`, `chartRanges`, `chartNote` take the chart's key);
+      the picked hour stays the tab's. A window is kept across a refresh as
+      its span, following the newest hour; a pan is not kept (judgement
+      call the owner can reverse);
+    - "+ Add a chart" on its own line, 17.5 px under the last chart;
+    - (later rounds, same day) the title's ink 17.5 px over the first
+      menu's border, as the Swell card's over its headline (pixels, not
+      boxes); + and x no longer focus a menu (iOS opened its picker and
+      zoomed): focus stays on +, or moves to the next chart's x; a picked
+      view refocuses its menu only with a fine pointer.
+    Measured on the real page with the public payloads at iPhone 13 width;
+    tests pin the CSS, the one-chart default and separate windows. Open:
+    the owner's look on an iPhone, via the working-copy artifact "Charts
+    Card Working Copy".
+
+### Group 16: master's Tests red on 2026-12-01's data -- merged (owner, 2026-12-02; branch claude/nado-waves-master-tests-red-1wpkpq)
+
+Two tests went red on the afternoon's data commits. Neither the data nor the
+test was wrong; the code had fallen behind the sources (owner's calls, same
+day):
+
+- `test_every_kept_update_names_its_changes_…`: a wind sea flipping between
+  driven and let go under the same words (46086's wind on the wave-age line)
+  fell to `swell.other`. Now the quiet kind `swell.driven` (briefing.md, the
+  quiet-kinds list).
+- `test_the_archive_stamps_where_it_is_modelled_to[46086]`: 46086's :10 / :40
+  stamps, each in place of the mark after it, rose past 2%. The countdown
+  now counts from the mark a stamp fills (`buoys.slot`; buoys.md, "A stamp
+  off :20 / :50").
+
+37. **A wind sea's own update kinds** -- merged (owner, 2026-12-02, PR #272; owner's calls,
+    2026-12-02; branch claude/admiring-cray-pcn57n). A wind sea is a train
+    like a swell: the same kinds tagged `sea`, "new SW wind sea", "S wind
+    sea now SW"; a swell and a wind sea on one point and period are one
+    train, `swell.sea` (announced, "SW now wind sea", "W wind sea now
+    swell"); a let-go flip with a shift is kept quiet beside it. Replayed:
+    26 of 1,483 announced lines reworded, none moved between announced and
+    quiet, 1 Dec's dots unchanged (briefing.md, "A wind sea's own"). Its
+    first commit read the 2 Dec let-go wording ("(no longer driven by the
+    offshore wind)"), which the next kept line would have read as
+    `swell.other`; the same trains reworded are now `swell.wording`, quiet.
+37a. **A swell under 10 s cannot shift a point** -- open, not raised with
+    the owner yet. `SHIFT_HZ` (0.0051) is one of 46232's bands only below
+    0.1 Hz; above, its bands are 0.01 Hz apart, so a swell under 10 s that
+    moves a point and a band ("WSW 8.3 s" to "SW 9.1 s") reads as one
+    dropped and one new. Item 37 gave wind seas 46232's own bands
+    (`BANDS_46232_HZ`) and left swells as measured on 1 Nov; giving swells
+    the same would change other announced lines, so replay first.
+38. **Re-bracket all three buoys' lags** -- done 2026-12-02 (branch
+    claude/buoys-spectra-lag-bracket-o5dqfa). Measured by the new report
+    module `python -m forecast.spectralag --write` (docs/spectra_lag.md),
+    collector gaps separated from NDBC's lateness. Owner's calls: 46232
+    15 / 55, 46047 and 46086 35 / 115; for the spectra the late figure is
+    the run by which 99% of NDBC-clean stamps have landed (the worst seen
+    had passed the grey point), the typical the median run of the last
+    28 days. **Re-run the module** when a buoy's countdown or red looks
+    wrong, or every couple of months; it says what the rules give.
+39. **cron-job.org's time zone** -- open, not checked. Six dispatches
+    never came on 2026-11-01 08:05–08:55Z, the hour before US clocks went
+    back: consistent with a scheduler on Pacific time. If so, the spring
+    change (2027-03-14) may drop another hour. Check its setting (UTC
+    wanted); nothing in this repository can.
+
+### Group 17: the tide rate's test red on 1 Dec's front -- merged (owner, 2026-12-02; PR #273, branch claude/tiderate-threshold-test-kgwahm)
+
+`test_the_archive_still_supports_the_threshold` read 19 / 17,844 (0.106%)
+against the 0.1% bound. Measured (BRIEFING §64, tide_wind_sun.md "The
+threshold is judged on ordinary days"): 10 readings were 1 Dec's surge, 4
+were 13 Nov's squall over a gauge fault, and 5 were ordinary seiches. The
+test now judges the threshold on readings with no KNZY gust or wind ≥ 30 kt
+in the 12 h before them (5 / 17,453 = 0.029%), with guards on the storm
+hours' share and on their own motion. The card is unchanged.
+
+40. **Apply CO-OPS's corrections to the tide archive** -- built, in review
+    (PR #280, branch claude/coops-9410170-corrections-40951n). Every run re-reads
+    24 h, the day's first collection 93 days; a changed sample is applied
+    and logged in `data/revisions/9410170_observed.csv`, a withdrawn one
+    becomes a gap. The 22 of 13 Nov are corrected by the first deep re-read
+    after merge, on Actions. Measurements and the owner's picks:
+    infrastructure.md "CO-OPS's corrections to the measured tide". Open:
+    whether verification changes a corrected value (November not verified
+    on 2026-12-09; read the revisions file's `quality` once it is).
+
+### Group 18: the Tide card's curve in a box -- merged (PR #274, branch claude/tide-chart-tappable-lines-p5771v)
+
+The curve's tapped line and the turn line gone on both tabs; the curve in an
+Offshore-style box ("Today" with "Predicted | Harmonic +x ft" on LIVE, "24 hr"
+on Forecast), to the box's edges with its labels 5 px in; Forecast's pill
+"Harmonic +x ft", tapped "Updated <build>"; the Briefing's departure now the
+coast's (`RATIO`), as Forecast's. tide_wind_sun.md's last section. Open: on a
+320 px phone four times spread into the 5 px inset on 18 of 75 days (never
+off the box); the owner has not decided whether that wants smaller times
+there.
+
+### Group 19: the next turn counted down in LIVE's Today box -- merged (PR #275, branch claude/tide-turn-countdown-52cwti)
+
+"Low turn in ~47 min." at the top of LIVE's Today box, in the Offshore
+line's style; to the minute with its "~", "now" 5 min either side of the
+turn, LIVE only (owner's picks, 2026-12-04, from two mocks). CO-OPS's turns
+on the reader's clock, ticked each second; the build keeps a turn 10 min
+after it passed (`now.TURN_PAST_MIN`). `forecast.turntiming` measures what
+the words stand on: the water turns 2.8 min from CO-OPS's time typically,
+9 in 10 within 8.5 min, and 5 min either side covers 75% of turns.
+tide_wind_sun.md's "The next turn counted down"; docs.html's "The day's
+tide". Then (same branch, second PR) the line's signal, a swoop with an
+arrowhead (A of four mocked), no full stop, and the curve's turn times 10 px
+apart from a 390 px screen on both tabs (8 below it, where a 320 px phone's
+four times fill the chart); the curve's heights and times regular, and the
+times 10 px in, as far as the title row (shared by both sides where a
+320 px phone cannot keep it): tide_wind_sun.md's last section. Open: none.
+
+### Group 20: the Swell tray's number hands over with the tab's height -- merged (PR #277, then the shutting fix to master without a PR, owner, 2026-12-05; branch claude/nifty-mccarthy-jj5cye)
+
+The picked pane's headline number slides down from the tab's height as the
+tray opens and up under the tabs as it shuts, as the Briefing's alert
+triangle does; app_surface.md "The tray's headline number hands over with
+the tab's height". Open: the owner to see it on an iPhone.
+
+### Group 21: LIVE and Forecast as two pages side by side, swiped natively -- merged (owner, 2026-12-07; branch claude/horizontal-tab-slide-vd5a75); one follow-up open
+
+41. **The tab switch slides the whole page sideways, and a swipe in the
+    gutters does it too** (owner's idea, 2026-12-05): on the phone and
+    stack layouts (to confirm: "stack" as `LAYOUTS` names it, or the
+    tablet), changing between LIVE and Forecast slides the page left and
+    right, a horizontal version of the page's vertical slides; and grabbing
+    the page by its outermost left or right background gutter and dragging
+    it sideways switches tabs, so the tabs at the top are not the only way.
+    Design first, with the owner's questions settled and a usable artifact
+    mock to try on the iPhone, then build. Known risks: `setMode` -> `show()`
+    re-renders `#panel`, so only one page exists in the DOM; both chains
+    are on screen mid-slide (the vocabulary test); a phone's gutters may
+    be a few pixels wide; iPhone Safari's own edge swipe (back/forward) may
+    take the screen's edges before the page sees them. Carryover prompt
+    below.
+    **2026-12-05 session (branch claude/horizontal-tab-slide-vd5a75):**
+    design proposed to the owner, awaiting answers; nothing built.
+    Measured (Chromium, the bundle of that morning): the painted gutter is
+    the body's 16 px padding on every phone width 320-591 (20-69.5 px at
+    600-699), 16 px on the stack at 950-1176 px (49.5 at 1279), 16-94.5
+    on the tablet; no ink strays into it on either tab. Inside the card
+    edge the first control sits 4 px in (the tab bar), 7-8 px (calc
+    carets, Forecast's seek buttons) and 13 px elsewhere. Edge-swipe
+    diagnostic for the owner's iPhone (Safari, Home Screen, the Claude
+    app): artifact "Edge swipe diagnostic"
+    (https://claude.ai/artifact/AC4G36GhVAr2QM4Z1N8FtL), its log copied
+    back. Not yet run on the device.
+    **Reassessed 2026-12-06 (owner: the construction need not copy the
+    vertical slides):** proposed instead the browser's View Transitions
+    API -- its picture of the leaving page replaces a DOM copy, so the
+    map, canvases and scrolled strips need no fix-ups -- one held
+    transition placed by the finger or by a 240 ms animation, reversed
+    from where it is, and dropped with `skipTransition()` after the page
+    it lands on is drawn. Checked in Chromium on the real bundle: driven,
+    abandoned, reversed, no leftover (the settle needs `fill: "both"`, or
+    a reversed run shows the incoming page for a frame). `setMode` costs
+    19 ms to Forecast and 34 ms to LIVE at 1x CPU (139 / 218 at 4x).
+    Native scroll-snap was weighed and not proposed (both pages in the DOM
+    before a swipe, one shared vertical scroll, iOS's own smooth-scroll
+    timing). The diagnostic now carries a slide test (WebKit support for
+    all of it) and a fourth hold, a `touch-action: pan-y` strip over the
+    gutter. Awaiting the owner's log and answers.
+    **Then the native pager, weighed (owner, 2026-12-06: the Claude app's
+    swipe, grabbed from mid-screen, even over a control):** both tabs live
+    side by side in a sideways scroll-snap container, each page its own
+    vertical scroller -- iOS's own paging, a grab anywhere, the browser
+    arbitrating with every sideways gesture the page has (charts are
+    `pan-y`, the week strip `contain`s, the play bars `none`; the map's one
+    finger passes through, an owner's call). Its cost is the render:
+    `drawPage` draws one tab into fixed ids (26 ids read 71 times, 57
+    document-wide queries, 29 ids in the rendered HTML, 29 reads of
+    `MODE`), a map per break, nine window-scroll calls and `holdPlace` move
+    to the pages, and Safari's tap-the-clock-to-top is lost. A feel test
+    on claude.ai ("Native pager feel test",
+    https://claude.ai/artifact/3nYwU257SL8zTDMpUMQs3b), checked in
+    Chromium: a swipe over a button pages and keeps the other page's
+    scroll, the chart reads, the strip scrolls alone. Lesson: each page
+    must be `overflow-x: hidden`, or its own sideways overflow takes the
+    swipe. The diagnostic's slide test can now start anywhere too.
+    **The owner's verdict (2026-12-06): the pager feels clearly better,
+    but Safari's toolbar must keep shrinking as the page scrolls.** Safari
+    shrinks it on the DOCUMENT's scroll, not an element's (not yet seen on
+    the device: no artifact can show it, they run in a frame). So the
+    pager to build keeps the document as the vertical scroller: the
+    pager is a page-wide week strip, as tall as the tab in view
+    (`overflow-y: hidden`, each tab `overflow-x: clip`); the tab waiting
+    beside it is held at its own place by `translateY(scrollY - its
+    place)`, and on landing that transform becomes the document's scroll
+    in one task. In the feel test ("The whole document scrolls"),
+    Chromium: each tab lands at its own place (749 / 231 px), the arriving
+    title moves 0 px across the swap. The owner may move to a Home Screen
+    app and wants it to look and behave the same; native-app options were
+    put to the owner (web kept; Home Screen polish, a native shell, a
+    native companion for widgets, a rewrite).
+    The artifact test cannot show the toolbar (claude.ai frames it, and
+    its own page does not scroll: the owner saw a full, opaque bar). So
+    two unlinked, `noindex` lab pages went up on the public site,
+    `nado-waves-forecast` master, `lab/pager.html` (opens on "The whole
+    document scrolls") and `lab/plain.html` (the control), commit f65827e,
+    owner's yes 2026-12-06. publish-pages.sh copies the bundle over and
+    removes only RETIRED names, so they survive publishes. **Delete
+    `lab/` from that repo once the owner has tested.** (plain.html
+    removed 2026-12-06; pager.html stays as the build's reference for the
+    document-scrolling mechanics until the real page's mock replaces it.
+    A forecast publish, 555639b, ran over `lab/` and left it.)
+    **Decided (owner's calls, 2026-12-06), the build:**
+    - **The pager.** Both chains drawn at once, two pages side by side in
+      the browser's own sideways scroll-snap pager (`scroll-snap-stop:
+      always`); iOS's paging, flick and bounce, nothing tuned by us.
+    - **The whole document scrolls** (Safari's toolbar shrinks, the clock
+      tap goes to the top): the pager as tall as the tab in view, the
+      waiting tab held at ITS OWN place by a transform and swapped for the
+      document's scroll in one task on landing (`lab/pager.html` on the
+      site: `docFit`, `docSwap`, landing on the next touch or scroll too,
+      so nothing waits on `scrollend`). Each tab keeps its own place.
+    - **A tab tap moves the pages on the page's 240 ms ease**
+      (cubic-bezier(.05,.7,.1,1), scrollLeft stepped a frame at a time
+      with the snap off); a tap mid-run turns it back from where it is.
+    - **The tab bar stays on top**: one bar, fixed, its highlight
+      following the pages as they move (the feel test's "Stays on top").
+      A layout change on every layout it covers: the page's top moves
+      under it, safe-area inset included for a Home Screen app.
+    - **A swipe starts anywhere**, over text and controls; the browser
+      arbitrates. What keeps its own sideways drag: the charts (`pan-y`),
+      the week strip (`contain`), the play bars (`none`). **A one-finger
+      drag on the map swipes the page** (it passes through today, under
+      cooperative gestures; check its "two fingers" screen does not flash
+      on a swipe).
+    - **Layouts: phone, tablet, stack.** The console is untouched (its
+      tabs in the rail).
+    - **Reduced motion:** the page still follows the finger; a tab tap
+      lands at once.
+    - **Desktop: yes**: a trackpad's sideways scroll on the stack layout
+      switches tabs (native); untested here (headless wheel did not page).
+    - Lessons from the feel tests: each tab must be closed sideways
+      (`overflow-x: clip`) or its own overflow takes the swipe; the pager
+      `overflow-y: hidden`; `align-items: flex-start` so each tab is its
+      own height.
+    **The build's open questions, to measure and put to the owner, not
+    decide:** the maps (one MapLibre map per break PER TAB, up to six
+    WebGL contexts, or one carried to the tab in view with the waiting
+    tab showing its drawing, which changes on landing: measure memory and
+    contexts first); what the waiting tab does on a refresh (drawn too,
+    the one in view first; never under a finger mid-swipe); the Forecast
+    hour picker under the bar (it scrolls with its tab); the log-first
+    gate (no pager while it shows).
+    **Step 1 done (2026-12-06, this branch; no visible change):**
+    `drawPage` draws both chains, each into its own page (`#now-page`,
+    `#fc-page`, `display: contents`, the one out of view `hidden`); ids a
+    page's own (`now-x` / `fc-x`, `pid` / `pg`), CSS `:is(#now-x,#fc-x)`;
+    `VIEW` the tab in view, `CHAIN` the chain drawn or handled (`inChain`),
+    each chain's chart hour and rose kept apart (`useChain`); handlers
+    wired per page (`listen`), reading the page the event came from; each
+    refresh redraws its own chain (`show("now")`, `show("fc")`),
+    `holdPlace` only for the chain in view; zero reads of `MODE` left.
+    **Maps: the owner chose B**, one map per break carried to the tab in
+    view (measured: six maps instead of three cost a phone at 390 @3x
+    +143 MB of GPU process and +110 MB of renderer; app_surface.md "Build
+    order 6"). Moved test pins listed in the commit message, none deleted.
+    Proof (Playwright, clock fixed, `Math.random` seeded; a dump of
+    every element's box, visibility and opacity, 16 widths 320-1366, both
+    tabs, folds open and shut, each Swell tab on the phone, and the scroll
+    across a redraw, a tab switch and an hour step): all 132 dumps equal to
+    a master run's; the 12 that differ from one master run are exactly the
+    12 that differ between two master runs (text widths by 0.02 px, the
+    pills' swap). Screenshots at 320-414: equal to master's pixel for
+    pixel, but for one first run whose map had not painted (equal on
+    re-runs) and a 3-pixel speck, at most 6/255, on the Tide card curve's
+    clip edge at 390 in two of three branch runs, its SVG markup identical
+    to master's.
+    **Left for step 2:** (a) the draw order is the page out of view
+    first, the one in view last, in one task (proposed the other way; the
+    one in view must have the last word, since it adopts the maps) --
+    with a finger mid-swipe, neither is drawn; (b) a shared fold (tray,
+    calculation, Phase, Charts, a buoy's) toggled on one page reaches the
+    other only when that one is redrawn, which coming into view does
+    today; with both on screen it must be mirrored, or the waiting page
+    redrawn, on the toggle; (c) the waiting page is `hidden`: the pager
+    gives it a box on phone, tablet and stack, and the console keeps
+    hiding it; (d) the waiting page's still picture of its map; (e) the
+    Briefing's own lookups stay document-wide (it is LIVE's alone), and so
+    do the seek bar's and `#fc-alerts`'.
+    **The mock is the branch's own page, on the site's `lab/`** (not an
+    artifact: an artifact cannot show Safari's toolbar or a Home Screen
+    app): `lab/index.html` = `publish.wrap(repoint(app/forecast.html))`
+    with `<base href="../">`, so the data, vendor/ and docs.html resolve to
+    the live bundle beside it. The owner said yes to `lab/` test pages
+    on 2026-12-06; confirm the mock goes there too before pushing it.
+    Nothing merges, and no PR, until the owner has iterated on it.
+    **Step 2, in progress (rounds 1-3 on the mock; commit messages carry
+    each round's measurements).** Round 1 the pager, round 2 the landing
+    without a redraw. The lab build adds, to wrap(repoint), `noindex`, the
+    map's two URLs against `document.baseURI`, and a lab-only `?diag`
+    script before `</body>` (its source is the last `<script>` of the
+    forecast repo's `lab/index.html`). The owner's five iPhone recordings
+    (2026-12-06), read frame by frame: every landing comes 85-100 ms after
+    the last pixel moves, but iOS's snap creeps the last pixels for ~0.5 s,
+    so whatever a landing changes reads as "after the swipe".
+    (1) Week cells jump: paint only, layout never moves (the diag's 0.0 is
+    right): on the waiting page the strip's days are drawn ~1.7 CSS px low
+    and come up at landing; the outline and row labels stay. Cause open.
+    (2, 3) parts of the arriving page drawn late: the pager clipped it at
+    its own edges (above its top: the area over the tabs; below the
+    document's end: the body's 48 px and the strip under Safari's toolbar).
+    Fixed in round 3: `--pg-lift` and `pagerMoving`'s reach.
+    (4) the tab bar gone for two frames at landing, nothing else moving:
+    probably iOS's sticky lagging the landing's programmatic scroll.
+    (5) the "two fingers" screen after an abandoned swipe: MapLibre's
+    fade out holds a second at full strength; fixed in round 3 (held clear
+    while paging). Round 3's `?diag` has three switches for 1 and 4, kept
+    in the URL: `tabs=fixed`, `wk=hidden` (the strip's vertical axis),
+    `place=top` (the waiting page held by `top`, not a transform), and per
+    landing the strip's vertical overflow and the pager's reach.
+    **Round 4 (2026-12-07), from the owner's iPhone runs of round 3:** 2
+    and 5 fixed; 4 fixed by `tabs=fixed`, 1 by `place=top`, `wk=hidden`
+    not needed. Built both (owner's yes): the tab bar `position: fixed`
+    where sticky held it, its room kept by `.wrap`'s padding while it shows
+    (`--tabs-h`, worked out from its CSS; the gate hides it and takes its
+    place); the waiting page held by `top` (`pagerHold`), not a transform.
+    The diag's switches are gone from the lab. 3 is only partly fixed: the
+    18 px over the tabs now comes in with the page, the strip under the
+    status bar still only at landing, with `place=top` too, though the
+    pager reaches 96 px past the document's top. Lab test page
+    `lab/edge.html` (striped, numbered pages in a pager built as the
+    app's; switches: the document at its top or 300 px down, B held or
+    not, the bar, a repaint or a 1 px scroll on settle) to find whether
+    Safari blanks that strip at the document's top or leaves it unpainted
+    until the document scrolls.
+    **Regression found (not fixed, outside the pager; ask):** chart full
+    screen does nothing on the tablet and stack on this branch (master
+    maximises): `chartsCard()` drawing the other chain's page finds
+    `CHART_MAX` (a key carrying its chain) missing from that chain's list
+    and clears it, and step 1 draws the waiting page first.
+    **Round 5 (2026-12-07), and merged.** The owner's runs of
+    `lab/edge.html`: under the status bar Safari shows the document's own
+    rows only from the document's top down, never what the page draws
+    above it (both sheets reached 298 px past the top; at the top neither
+    showed, during or after a swipe; 300 px down, both did). WebKit's
+    source agrees: above the top the strip is Safari's own fill (its
+    scroll pocket over the page background, or a solid colour when a
+    fixed element >= 90% wide and > 10 px tall sits at the top centre,
+    4 px down; re-sampled only on a load, a fixed or sticky element added
+    or removed, or the covered inset changing). So 3's strip comes in on
+    landing whenever the tab left was near its top. A solid fill (an
+    invisible fixed 11 px strip declaring `--paper`) was proposed and
+    declined: **the owner keeps the cards painting in on landing**.
+    Recorded in app_surface.md. The chart full-screen regression fixed:
+    `chartsCard` lets `CHART_MAX` go only when drawing its own chain
+    (WebKit and Chromium, tablet, stack and console, both tabs: opens,
+    survives `show("now"); show("fc")`, shuts by Escape and by its
+    button). app_surface.md "Build order 6" carries the pager's section;
+    docs.html's "Two tabs" says a swipe changes tab below 1280 px.
+    **Follow-up, fixed 2026-12-08:** elements not drawn on first load
+    until a touch: wait for the owner's screenshot taken before the first
+    touch, then a diagnostic before code. Keep `lab/` (index.html,
+    pager.html, edge.html, load.html) on the forecast repo until the owner
+    says (owner's call, 2026-12-07).
+    **2026-12-08 (branch claude/fervent-mendel-vneyjv), diagnosis, no code
+    changed:** the owner's recording's first frame is the page's FIRST
+    draw exactly (Swell tabs, Wind, Tide, Charts; no Briefing, Swell
+    headline, Offshore box or Today box), equal to a WebKit run with
+    origins/buoys/briefing/alerts held back; the touch brings in what those
+    fetches' `show("now")` draw. Not reproduced in Playwright WebKit or
+    Chromium (iPhone 15): every later `show()` lands at once, `pagerBusy()`
+    false, `PG.queue` empty, also with buoys/briefing delayed 2.5 s.
+    Three candidates: A, the draws held in `PG.queue` (the pager seen as
+    moving at load) and landed by the touch's `pagerSettled`; B, drawn
+    but not repainted by iOS until the touch; C, the data not arriving
+    until the touch. Diagnostic `lab/load.html` on the forecast repo
+    (39647ea): the published page as it stands plus one script ahead of
+    the app's, logging in memory (nothing on screen changes before the
+    first touch) every fetch, `show()`/`drawPage()` with the pager's
+    state, `pagerSettled`, scrolls, rAF frames and snapshots to 8 s; a
+    "Load log" button after the first touch. The owner's first lab load:
+    no cards missing. The logger's rAF frame counter (a frame asked for
+    every frame until the first touch) may itself keep iOS repainting, so
+    `?noraf` leaves it out (12c545c). **The owner's `?noraf` log: cause
+    A, fixed and merged (owner, 2026-12-08, no PR).** After the first draw
+    `at=1 sl=0.0 busy=true q=both` until the touch's `pagerSettled`: the
+    page remembers its tab (`KEEP.mode`), boot's `setMode("forecast")`
+    ran before the pager was on, and `pagerSync` turning it on set
+    `PG.at` 1 but skipped `pagerJump` because `pagerBusy()` already read
+    the 393 px as a swipe. So it struck on every reload from Forecast (a
+    fresh visit opens on LIVE, hence the clean first lab load), and showed
+    LIVE under a Forecast state. Fix: `pagerJump(v)` when the pager turns
+    on. Test `TestThePagerTurnsOn` (fails on the old code; its control,
+    a pager already on is never moved under a swipe, passes on both).
+    Playwright WebKit and Chromium, the published page against the fixed
+    build, reloaded from each tab at 393 / 820 / 1100 / 1400 px: before,
+    phone, tablet and stack `q=both`, Briefing undrawn, LIVE shown; after,
+    the remembered tab, nothing queued, tab taps both ways land; console
+    unchanged. `lab/load.html` stays on the forecast repo until the owner
+    says.
+42. **The suite's time** -- PR #279 open, Tests green, awaiting the
+    owner's merge (2026-12-08, branch claude/serene-turing-gh51vs).
+    infrastructure.md "The suite's time" has the measurements and calls:
+    the tide archive parsed once per content (`forecast.filememo`), three
+    dealt shards held to one collection by `tests/shardcheck.py`, `.md`
+    pushes tested, a daily run on master. **Open, owner only:** branch
+    protection could not be read from a session (403). If a required
+    check is configured, the aggregate job is still named `pytest`; the
+    three `shard N of 3` jobs are new. Watch the first daily runs (11:23
+    UTC) for a red that a data commit caused.
+
+### Group 22: the Briefing's sun, one line of differences; dates month first -- merged without a PR (owner, 2026-12-10; branch claude/affectionate-brown-42xhng)
+
+Owner's request and design, 2026-12-10 (F on the "Briefing Sun Options"
+canvas): the strip bigger (icons 20 px, times 16), still the sea horizon at
+Center but at LIVE's own times; under it one line, only the breaks behind
+Point Loma and their minutes, same minutes named together ("North 7, Center
+and South 6 min earlier"), a break that sets in the sea left out; its tap
+gives each break's season and until when, month first ("Feb 25"). The rows
+a break are gone. 66 px shut at 390, from 216–300. briefing.md "The sun:
+one line of differences, its seasons on tap", tide_wind_sun.md's last
+section, docs.html `#briefing`, `#sun`, `#sun-season`. Then, the same day,
+every date on both tabs month first (`dayText`, `daySpan`; app_surface.md
+"Dates month first"). Merged to master without a PR (owner, 2026-12-10).
+The owner's look on an iPhone, 2026-12-11: the icons' tops were cut by the
+fold's first-line clip (reproduced in Chromium; the strip moved 4 px down,
+the clip kept), and the line left-aligned and reworded, "Setting behind
+Point Loma, 7 min earlier at North, 6 min earlier at Center and South"
+(briefing.md, same section). Open: a second look on the iPhone, after a
+reload.
+
+### Group 23: the Forecast tab's date line held under the tabs -- built, PR open (2026-12-11, branch claude/awesome-hypatia-6k57tn)
+
+43. **The date line held under the tab bar** (owner's request and calls,
+    2026-12-11, after two rounds of the claude.ai mock "Nado Waves mock:
+    date line under the tabs"): app_surface.md "The Forecast date line held
+    under the tab bar" has the design, the measurements and the owner's
+    calls (scrolled, the panel grows over the cards; its foot fades at rest
+    and fills in over 6 px of scroll). `TestTheDateLineIsHeldUnderTheTabBar`.
+    docs.html not touched. Open: the owner's look on the iPhone after the
+    publish.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
@@ -577,11 +1141,62 @@ wait for Tests, don't merge." to each.
   shows it. First ask me about the proposed CSS architecture. Before each change say which layouts it reaches; prove
   the phone untouched with Group 8's layout dumps. Don't merge or open a PR
   until I say."
+- Group 21, item 41, in order. First, step 1 (DONE 2026-12-06; kept for
+  the record) (Opus 5.5, high effort:
+  careful, a page-wide refactor whose design is settled and whose proof
+  is mechanical): "Repo ptrrdrck/nado-waves; work on branch
+  claude/horizontal-tab-slide-vd5a75 (fetch it). Attach
+  ptrrdrck/nado-waves-notes. Read CLAUDE.md, app_surface.md ('Build
+  order 6', 'Every fold slides', 'Refresh and redraw') and
+  docs/handoff.md item 41 in full. Task: step 1 of 2, NO visible change:
+  make drawPage draw both chains at once, each into its own page (ids
+  per page or queries scoped to the page; handlers reading their chain
+  from the page the event came from, never MODE; each chain's state
+  kept apart), the tab in view shown exactly as today. Measured start:
+  26 ids read 71 times, 57 document-wide queries, 29 ids in rendered
+  HTML, 29 reads of MODE, nine window-scroll calls and holdPlace, one
+  MapLibre map per break carried to its new drawing. Before code: list
+  every one-page assumption with its fix, and measure the maps (one per
+  break per tab vs one carried: memory, WebGL contexts) and put that
+  choice to me. Prove no change: a layout dump of every element at
+  320-1366 px, both tabs, folds open and shut, equal to master's, and
+  pixels equal at 320-414. tests/test_app_surface.py pins source
+  strings (`$("conditions")...`, `$("panel").hidden`): move each pin to
+  the new form keeping its intent, never delete one to get green. Push
+  to the branch; no PR."
+- Then step 2 (DONE and merged 2026-12-07; kept for the record) (Opus 5.5, high effort: careful, with WebKit-only
+  behaviour judged on the owner's iPhone): "Repo ptrrdrck/nado-waves,
+  branch claude/horizontal-tab-slide-vd5a75 (step 1 done). Attach
+  ptrrdrck/nado-waves-notes and ptrrdrck/nado-waves-forecast (push to
+  its lab/ only). Read docs/handoff.md item 41 in full, app_surface.md
+  as step 1 did, and the forecast repo's lab/pager.html (the reference:
+  docFit, docSwap, the eased tab tap). Task: step 2, the pager, by item
+  41's decisions: the native pager on phone, tablet and stack; the
+  document scrolls, each tab at its own place; the tab bar fixed on top
+  with its highlight following the pages; a tap on the 240 ms ease,
+  turned back mid-run; a swipe from anywhere, the map's one finger
+  included; reduced motion lands a tap at once; the trackpad on the
+  stack. Measure in Playwright: positions per frame across taps,
+  reversals and swipes, 0 px at the landing swap, no leftovers; one
+  screenshot at the end. Then the mock on the site's lab/ (wrap(repoint)
+  with <base href='../'>; confirm with me before pushing it) and iterate
+  with me on my iPhone. Then app_surface.md's section (decisions and
+  measurements), docs.html if it describes the tabs, tests, the Tests
+  workflow; ask me before a PR; delete lab/ when done."
+- Item 41's follow-up, once the owner has a screenshot (Opus 5.5, high
+  effort: an iPhone-only bug to diagnose before any fix): "Repo
+  ptrrdrck/nado-waves from master. Attach ptrrdrck/nado-waves-forecast
+  (push to its lab/ only). Read docs/handoff.md item 41 ('Round 5') and
+  app_surface.md's pager section. Task: elements not drawn on the first
+  load until a touch, on my iPhone; my screenshot taken before the first
+  touch: [attach]. Build a lab diagnostic first and confirm the cause
+  with me before changing code; measure in Playwright (WebKit at
+  /opt/pw-webkit and Chromium); one screenshot at the end. Ask before a
+  PR."
 - Group 2: "Repo ptrrdrck/nado-waves; attach ptrrdrck/nado-waves-notes.
   Group 2 of docs/handoff.md (items 4 and 3), geometry and ray diagnosis.
   Read the design docs and BRIEFING sections it names first. Report the
   cause and the truth before changing anything."
-
 ### Working efficiently
 
 - Read only the design doc and BRIEFING sections a group names.
@@ -589,3 +1204,41 @@ wait for Tests, don't merge." to each.
 - iPhone-only bugs get a diagnostic page before any code changes.
 - Measure rendering; one screenshot at the end. `app/forecast.html` is
   ~10,500 lines: grep it, never read it whole.
+
+### Group 22: wind regimes, classified and scored -- built, not merged (branch claude/wind-pattern-classification-jlub17; no PR yet)
+
+43. **Classify the wind by the pattern driving it** (owner's question,
+    2026-12-02; go-ahead with collectors, the eddy's included, 2026-12-10):
+    built as a report that never edits, nothing on the page.
+    `forecast/windregime.py` -> `docs/wind_regime.md`; BRIEFING §65;
+    tide_wind_sun.md "Wind regimes". Collectors: `collector.metarhistory`
+    (IEM METAR history, 2021 onward, seven stations -> data/wind/history/),
+    `collector.afd` and `collector.vtecwind` (NWS San Diego's discussions and
+    wind/Red Flag warnings via IEM -> data/regime/), and the six regional
+    stations plus both labels in collect-beach-inputs.yml.
+    **Result:** Santa Ana by the SAN-TPH / SAN-DAG gradient is classifiable
+    (every San Diego coast/valley Santa Ana warning day called, 58/58 train,
+    26/26 test; strength is the confidence); at KNZY it is mostly not an
+    offshore wind (19% of its hours). Pre-frontal and eddy agree weakly; the
+    eddy could not be fitted. Trade winds: not a regime here.
+    **The owner's calls, 2026-12-11** (tide_wind_sun.md "Wind regimes"):
+    a box on the LIVE Wind card (the shore line and the rose move into it);
+    Santa Ana in two tiers, pre-frontal, tropical and KNZY's own classes
+    shown, the eddy not; the box says when the call and NWS's words part;
+    the tiers fitted to the discussions' "offshore flow" and "Santa Ana",
+    each line where NWS uses the word more often than not (about -5 and
+    -8 hPa SAN-TPH on 2021-23), not F1;
+    the staleness alert watches the stations and the discussions (done);
+    the collectors and report PR'd now, the tiers and the box after.
+    **First run (2026-12-11, a `skip_commit` dispatch on the branch, run
+    48752537837):** both steps green; each station 11-12 reports, the
+    discussions 19 fetched / 5 new, the warnings 43 (2025) and 38 (2026)
+    events, no errors. The real forward collection starts at the merge:
+    repository_dispatch runs master.
+    **Label fix (2026-12-11, in PR #283 before merge, owner's call):** the
+    zone "Santa Ana Mountains and Foothills" counted as NWS naming a Santa
+    Ana (30% of the discussions' days; 21 of 23 warnings); struck, report
+    regenerated, §65 corrected. The threshold and 58/58 held.
+    **Open:** the two-tier fit (report first; WIP on
+    claude/hopeful-archimedes-hyv1u2, its lines refitted on the fixed label); the box's design, with the
+    owner; a better eddy label (sounding or profiler) and pre-frontal one.

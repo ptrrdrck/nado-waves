@@ -180,6 +180,28 @@ Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
 ```
 
+### WS2: a wind sea the wind has let go of: 46086's wind drove it lately, not now, traced back as the same swell (forecast.windsea, owner's call 2026-11-30); italic on the page, and "(no longer driven by the offshore wind)" for a screen reader and this record
+
+```text
+[Briefing updated · 7:16 AM]
+
+3–4 ft (0.9–1.2 m). SSW at 14.3 s, holding. WSW wind sea (no longer driven by the offshore wind) at 4.3 s, peaking.
+
+AM low 0.7 ft (0.21 m) at 3:15 AM
+AM high 5.3 ft (1.62 m) at 9:32 AM
+PM low 1.8 ft (0.55 m) at 3:48 PM
+PM high 6.3 ft (1.92 m) at 10:05 PM
+
+Water 67 °F (19.4 °C), up
+Air 61 °F (16 °C), down
+Humidity 88%, steady
+Pressure 30.05 inHg (1018 hPa)
+
+North Open; 1,379 copies/100 mL on Oct 21, steady
+Center Open; 793 copies/100 mL on Oct 21, up
+South Open; <195 copies/100 mL on Oct 22, down
+```
+
 ### H1: the lead train has no heading, and no status yet: their slots drop with their words
 
 ```text
@@ -472,4 +494,10 @@ L36  Briefing new… · 7:16 AM                                  one change whos
               …alert                                          (the open fold's first line)
 L37  Briefing updated · 7:16 AM                               the first update of this design, or one built without its words
 L38  Briefing updated · 7:16 AM                               an update kept before the line named its changes
+L39  Briefing new WSW & S wind sea · 7:16 AM                  new wind seas: alike, they share their words
+L40  Briefing SW wind sea dropped, SW dropped · 7:16 AM       a wind sea dropped beside a swell dropped: not alike, said apart
+L41  Briefing SW wind sea now WSW at 5.0 s · 7:16 AM          a wind sea moved, let go as it did: the move said, the italic on its own line the rest
+L42  Briefing SSW wind sea now 7.7 s peaking · 7:16 AM        a wind sea's period moved and its status with it
+L43  Briefing SW & W now wind sea · 7:16 AM                   two swells the wind now drives, on the same point and period
+L44  Briefing W wind sea now swell fading · 7:16 AM           a wind sea now a swell, its status with it
 ```

@@ -77,7 +77,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    extended / shortened / ended, quality status (any break's, said once),
    buoy dark / back, surf up / down, new SW, SW dropped, SW now 14.3 s /
    now WSW / now WSW at 14.3 s, SW building, new W offshore, NW offshore
-   passed / now 12–14 s / peaking, today's tides, tide height. **ONE
+   passed / now 12–14 s / peaking, today's tides, tide height; a wind sea's
+   the same with "wind sea" after its point, new SW wind sea, SW wind sea
+   dropped / now WSW at 5.0 s / building, and SW now wind sea, W wind sea
+   now swell (`swell.sea`). **ONE
    PHRASE PER THING THAT CHANGED** (owner's requests and choices,
    2026-11-02; `briefChanges`): the changes grouped by what each is about,
    then each thing's pair said as one — a train's shift and new status,
@@ -95,13 +98,40 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    phrase: "surf up, SW building" stays two (nothing measures that one
    drove the other), and "SW dropped, new SSW" stays two however close
    (`SHIFT_STEPS` decides a shift). Replayed over the record, 16 of 376
-   announced lines changed. **Only those
+   announced lines changed. **A wind sea's own** (owner's calls, 2026-12-02,
+   item 37; `_TRAIN` read no wind-sea line until then, so one new, dropped
+   or moved was never named, and "SW & W dropped" was said at 13:39 PST on
+   1 Dec of two swells the wind had taken up): a wind sea is a train like a
+   swell, its changes the same kinds tagged `sea` ("driven" / "let go"),
+   said with "wind sea" after its point, driven or let go alike (the
+   italic on its own line says which). It pairs with a wind sea on its
+   point, else one point and one of 46232's own bands away
+   (`BANDS_46232_HZ`: 0.01 Hz apart above 0.1 Hz, where `SHIFT_HZ` admits no
+   move but the same period); a swell and a wind sea pair only on the same
+   point and period, one train whose tag came or went (`swell.sea`,
+   announced: "SW & W now wind sea", "W wind sea now swell", with its status
+   "W wind sea now swell fading"). A let-go flip that comes with a shift is
+   kept as `swell.driven` beside it, the shift said and the flip not, as a
+   flip alone is quiet. Never a wind sea and a swell in one phrase: "new SW
+   wind sea, new SW". Replayed over the record to 2 Dec 06:18Z, 26 of 1,483
+   announced lines changed and none moved between announced and quiet (each
+   was announced for something else); 1 Dec PST 61 dots of 69 kept, as
+   before. **Only those
    are an update** (owner's call, same day): any other change to the words
    — an offshore line's due time, a new sample, the county's lift time
    set, moved or cleared under a status that held (`water.lift`, added
    2026-11-20 when "Advisory until 5 PM Thu" came and went at 00:38Z and
    01:07Z and the record named it `water.other`; quiet, the owner's call),
-   the range only widening, the turns' times, a reordering — is kept in the record with
+   the range only widening, the turns' times, a reordering, a wind sea on
+   the same point and period let go of or driven again (`swell.driven`,
+   added 2026-12-01 when 46086's 11–14 m/s sat on the wave-age line for a
+   6.7 s SW sea and the label flipped at 18:38Z, 18:49Z and 19:09Z, read as
+   `swell.other`; quiet, the owner's call: announced, it would set the dot
+   each collection), the same trains in the page's new words
+   (`swell.wording`, added 2026-12-02 when a let-go sea's "(no longer
+   driven)" became "(no longer driven by the offshore wind)": the next kept
+   line would have read `swell.other`; both wordings are read, the record
+   never rewritten) — is kept in the record with
    `announced` false under the last announced update's key, time and words
    (`said`, what the page's line reads), and the fold shows the new words
    as it shows the conditions. Over the record from 25 Oct to 1 Nov, 10 of
@@ -186,7 +216,57 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    lines sat by `slideFolds` (the Briefing's 240 ms). Its left edge is on
    the lines' triangles and the weekday on their words, so the row takes
    24 px more and the short weekday comes in at 372 px, not 348. The
-   tablet and the console keep the lines. The archive is
+   tablet and the console keep the lines. **The triangles hand over**
+   (owner's request, 2026-12-02): opening, the hour's triangle fades out
+   moving down to the first line's triangle while its width (and its gap)
+   eases to nothing, so the weekday slides left to where it sits with no
+   alert, and each line's triangle fades in moving down from the hour
+   line's height, all in the fold's 240 ms and `FOLD_SLIDE` easing
+   (`swapAlertTri`). On a phone and the stack the line's triangle is a
+   button ("Hide NWS alerts", `aria-controls`, `aria-expanded`); a tap on
+   any line's triangle shuts the fold and plays it back, the hour's
+   triangle returning and the weekday easing right; a tap on the rest of
+   the line, or the NWS tag, still shows or hides NWS's headline. `.alerting`
+   (the short weekday at 372 px) is dropped when the collapse ends and
+   added before the expansion starts, so the label switch is at a moment
+   the triangle takes no width: the weekday's x never jumps, and the
+   finished row equals the no-alert row (x 29 px at 360 and 393 px,
+   measured). Only the label's length changes there, at 349-372 px. A tap
+   mid-move reverses it, as the fold does; reduced motion, or no
+   `Element.animate`, swaps at once; focus goes to the triangle that
+   appears; a redraw while open (the hour changes) leaves the hour's
+   triangle gone. The fold's clip (`#fc-alerts.fold-moving`) is open at the
+   top for the triangles' travel. **LIVE's Briefing does the same** (owner's request
+   and calls, 2026-12-02), with one difference: the whole Briefing line
+   still opens and shuts the fold wherever it is tapped, so its triangle
+   is a mark, not a control, and the alert lines' triangles stay marks
+   too. While an alert is in force and the fold is shut, on a phone and a
+   tablet (the wide layouts are always open, with no caret), NWS's
+   triangle stands before "Briefing", its left edge on the alert lines'
+   triangles and "Briefing" on their words (18 px and the line's 6 px
+   gap; owner's call A). Opening, it fades out moving down while its width
+   eases away and "Briefing" slides left (owner's call B), and a copy of
+   it fades in moving down onto each alert line; shutting, reversed
+   (`swapBriefTri`, `BRIEF_SLIDE`). The copy is drawn over the page
+   (`.brief-tri-fly`): the fold clips anything above its first line's ink
+   (2026-10-31) and that rule stands. The line is fitted
+   (`fitBriefLine`) once, as it will end, before anything moves, never on
+   a frame of the move, so the changes it holds and the line carried on
+   never change mid-slide; shut with the triangle it holds fewer ("new
+   alert,…" at 360 px where "new alert, surf up,…" open). Measured at 360
+   and 393 px: "Briefing" at x 53 shut, 29 open, the no-alert row's;
+   nothing overflows; a reversal, a redraw and reduced motion end in the
+   right state. **Every triangle on its capitals** (owner's report,
+   2026-12-03), measured in painted pixels at 4x, ink centre against the
+   capital beside it: the plain triangle's 2 px top margin sat it 0.9 px
+   high (LIVE's alert lines, the Forecast tablet and console), while the
+   folded Forecast's close button centred it 1 px lower, which looked
+   right; the hour's and the Briefing line's, centred in their box, read
+   0.9 px low, a triangle's ink reaching 2.75 px under the baseline and 1
+   px over the capitals. Now `.alert-tri` is 3 px down, the close button
+   no longer centres it, and the two line triangles sit 1 px up: all seven
+   lines within 0.12 px. The hand-over measures triangle to triangle, not
+   button to button. The archive is
    every alert the active listing returns for CAZ043 and PZZ750, and every
    one NWS's recent listing (`/alerts?zone=…`, its last seven days, page by
    page to `MAX_PAGES`) returns, each its
@@ -486,8 +566,143 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    the record, the line and the wide layouts, and carries its parts beside
    it for the box.
 
+   **Since 2026-11-29 the swell block carries `upstream`**
+   (`upstream_status`): 46047's newest stamp, next due, overdue and stale,
+   copied from the buoys payload the build read, for the Offshore box's
+   title row (app_surface.md "The Offshore box's status"). Not words, so
+   never an update; the Briefing's sentences are unchanged.
+
    The Forecast tab's Swell card has a headline of the same shape since the
    same day, but NOT this block (app_surface.md "The Forecast tab's Swell
    card"): built on the page from forecast.json at the picked hour, by the
    same train rule, with no trend word and no 46047 or dark-buoy lines. It
    is never issued or kept.
+
+## The day's tide to the Tide card; the sun a strip (2026-11-29)
+
+Owner's request, 2026-11-29, after the swell block went to the Swell card:
+"move [the tide section] from the Briefing into the tide card. Sunrise/sunset
+can stay in the Briefing." Mocked first (the "Tide Card Mock" artifact,
+versions 1-5, built from the page on the branch with the published bundle's
+data at 11:59 AM and 8:41 PM on 28 Nov, the clock held), then the owner's
+picks.
+
+- **The curve is the LIVE Tide card's** (`tideDay`, under the reading and
+  its next turn, above the place line and the Charts fold; drawn after
+  `renderConditions` by `fitBriefTide`), the same `briefTideChart` and the
+  same tap, "Predicted · NOAA 9410170 · departure …", without the sun's row
+  that topped it. Its nights stay shaded (owner's pick over none). The
+  heights 15 px, the times 14, 149 px tall, widths measured, and a leader
+  from under each turn's dot to the middle of its time: tide_wind_sun.md
+  "The Tide card's curve: its labels and leaders".
+- **The sun stays in the Briefing where the tide was**, after any alerts
+  and before the water, as a strip (`briefSunBlock`, `briefSunStrip`,
+  `fitBriefSun`; owner's pick of three mocked, over one ledger row "Sun"
+  with both icons and times, and two rows "Sunrise" / "Sunset"): the day
+  midnight to midnight a bar, its nights shaded, each time above its edge
+  beside the curve's old icon (`BRIEF_SUN`), packed by `briefRow`, grey once
+  passed, now an open dot on the bar. The same times the curve's shading
+  was drawn from (`daylight`, the sea horizon at the center break). Tapped:
+  "Computed · the sea horizon at Center" (`BRIEF_SUN_WHEN`). Under it
+  since 2026-11-30, each break's sunset and where it goes down, and when
+  that switches, moved from the retired Sun card (`briefSeaLines`; tide_wind_sun.md, "The Sun
+  card goes; its season line moves to the Briefing").
+- **Stack's band**: the alerts across it, the sun's strip across under
+  them with the alerts' rule, then two columns, water and the other
+  conditions (owner's pick, "Sun across", over three columns sun | water |
+  conditions and two with the sun over the water). The console's rail and
+  the phone keep the fold's order.
+- **The record, its words and the update line are unchanged**: the
+  briefing still keeps the day's turns (`tide_story`, `briefTides`,
+  `briefTideText`), "today's tides" and "tide height" still announce an
+  update, and briefing_wording.md's sentences stand. The update now points
+  at the Tide card; docs.html says so (`#tide-day`).
+
+## The sun: one line of differences, its seasons on tap (2026-12-10)
+
+Owner's request, 2026-12-10: the sun block took too much height (216–300 px
+at 390 with a row a break); the symbols and times bigger, and layout options
+that fold the three sunsets together when they overlap and still say sea or
+Point Loma, and until when. Mocked on the "Briefing Sun Options" design
+canvas (the page as it was; A a table, B columns, C season bars, D
+sentences, E differences over bars, F), from a year of `sunset.block`
+(2026-12-10 to 2027-12-09) on six days. The owner's design is F, after
+three rounds:
+
+- **The strip stays the sea horizon at Center** (owner: "the day strip
+  should show the sea horizon like it currently does and the differences
+  all based off that", over a mock that made it Center's own sunset).
+  Icons 20 px (`BRIEF_SUN_ICON`, from 16), times 16 px (from 11.5), their
+  widths by `briefTextW` (the 6.6 px a character estimate ran wide), 33 px
+  tall.
+- **Its printed times are LIVE's** (`briefSunTimes`: `NOW.sun.days[key]`,
+  forecast.sunset). The night edges' (`forecast.daylight`) are used only
+  without LIVE's day, or more than 10 min from it. Measured over the year:
+  the two computations of the same horizon differ by the clock on 209 of
+  365 days (a minute earlier on 167, two on 28, a minute later on 14).
+  Against the briefing's time, North's December sunset read "0 min" on 8
+  days and Center "1 min later" once; against LIVE's own, every break
+  behind the point is at least a minute earlier, every day. The shading's
+  edges stay daylight's (2 min at most, half a pixel). docs.html's sources
+  table already credited the Briefing's sunrise and sunset to Meeus; now
+  it is so.
+- **One line under it** (`briefSunDiff`, `.brief-sundiff`, right-aligned
+  under the strip's end; left-aligned and reworded 2026-12-11, below): only the breaks behind Point Loma, by the two
+  clocks' minutes from the strip's sunset, those with the same minutes
+  named together, North, Center, South (owner: "North 7, Center and South
+  6 min earlier", "North, Center, and South 5 min earlier"). A break that
+  sets in the sea is left out (owner's call): its own sea horizon is
+  seconds from Center's, and on four days of the year (2 Feb, 21 Feb,
+  17 Oct, 5 Dec 2027) South's rounds a minute earlier, which would read
+  "earlier" beside "in the sea". North never sets in the sea, so the line
+  is there every day. The year's forms: three numbers on 156 days, North
+  alone 85, "North n, Center and South n" 60, North and Center apart 33,
+  "North and Center n, South n" 15, "North and Center n" 13, all three
+  together 2, North and South apart 1.
+- **Two taps** (owner's call): the strip's says "Computed · the sea
+  horizon at Center" (`BRIEF_SUN_WHEN`, unchanged); the line's
+  (`data-brief-row="sunset"`) says where each break's sun goes down and
+  until when (`briefSunSeasons`): "North behind Point Loma all year.
+  Center in the sea until Feb 1. South in the sea until Feb 25." That is
+  the season the strip's day is in, from LIVE's `sun.seasons` runs, the
+  date flipping with it. North's closest day ("closest 19 Dec, 1 min
+  early") is dropped (owner's call). A season the payload's year ends in
+  gives no date.
+- **Dates month first**, "Feb 25" (owner's call, 2026-12-10): first for
+  the sun's lines alone, then, the same day, every date on both tabs
+  (`dayText`; app_surface.md, "Dates month first"). docs.html's sun
+  sections follow.
+- **The strip's day, not the reader's clock**: after sunset the line and
+  its seasons stay on the sunset the strip shows (the rows had moved to
+  tomorrow's).
+- **Gone**: `briefSeaLines`, `sunSeason`, `SUN_TABS`, `.brief-seas`,
+  `.brief-sea`, `.brief-sea-next`, and the card's words ("in the sea, left
+  of the point, until 25 Feb", "Never clears the point here").
+- **Height at 390**, measured on the published bundle's 9 Dec: 66 px shut,
+  92 with the strip tapped, 110 with the line tapped, 136 with both (from
+  216–300). The same at 320.
+- **The owner's look on an iPhone, 2026-12-11** (two changes):
+  - **The icons lost their tops.** With no alert the strip is the fold's
+    first block, and the fold clips anything above its first line's ink
+    (`--brief-top` + `--brief-ink`, 15.5 px into the body; 2026-10-31, the
+    rule that keeps the space under the Briefing's line while its contents
+    scroll or slide under it). The 20 px icons' ink began 0.7 px into the
+    strip, 2.3 px above that edge (measured in painted pixels, Chromium,
+    390 px; the clip is an inset, so no engine differs). The clip stands:
+    everything in the strip moved 4 px down (`sunBase` 17 to 21, the strip
+    33 to 37 px), so its ink clears the edge by 1.0–1.7 px at 320, 360, 390
+    and 430 px, the page painted the same with the clip on and off. 3 px
+    left 0.04 px at 320, too close for a phone's fractional pixels.
+    `test_the_strip_clears_the_folds_clip` computes the icon's ink top from
+    the source and fails at 17 (0.71 px). The block is 4 px taller; after
+    an alert the icons sit 4 px further under the block's rule, where other
+    blocks' text ink sits.
+  - **The line reads left and leads with the setting** (owner's words):
+    "Setting behind Point Loma, 7 min earlier at North, 6 min earlier at
+    Center and South"; "…, 7 min earlier at North and Center, 6 min earlier
+    at South"; "…, 5 min earlier at North, Center, and South"; "…, 7 min
+    earlier at North, 6 min earlier at Center, and 5 min earlier at South".
+    Two groups a comma apart, three with "and" before the last; North alone
+    "Setting behind Point Loma, 3 min earlier at North". Left-aligned
+    (`.brief-sundiff`), no longer under the strip's end. docs.html
+    `#briefing` follows.

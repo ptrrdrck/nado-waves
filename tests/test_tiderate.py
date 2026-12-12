@@ -113,15 +113,56 @@ class TestOnTheCard:
         assert got.tide.height_m is not None and got.tide.motion is None
 
 
+class TestStorm:
+    """Storm hours, for judging the threshold only (BRIEFING §64)."""
+
+    def write_knzy(self, tmp_path, rows):
+        path = tmp_path / "wind" / "KNZY.csv"
+        path.parent.mkdir(parents=True)
+        path.write_text("observed_utc,first_seen_utc,wind_from_deg,wind_kt,gust_kt,variable,raw\n"
+                        + "".join(f"{t.strftime(now_mod.ISO)},x,200,{kt},{g},,x\n" for t, kt, g in rows),
+                        encoding="utf-8")
+
+    def test_the_criterion(self):
+        assert (tiderate.STORM_KT, tiderate.STORM_HOURS) == (30, 12)
+        assert (tiderate.STORM_SHARE_MAX, tiderate.STORM_MOTION_RATIO) == (0.05, 3)
+
+    def test_a_gust_or_a_wind_of_30_kt_is_a_storm_report(self, tmp_path):
+        self.write_knzy(tmp_path, [(NEWEST, 20, 30), (NEWEST + timedelta(hours=1), 30, ""),
+                                   (NEWEST + timedelta(hours=2), 25, 29)])
+        assert tiderate.storm_reports(tmp_path) == [NEWEST, NEWEST + timedelta(hours=1)]
+
+    def test_a_report_without_a_speed_is_not_one(self, tmp_path):
+        self.write_knzy(tmp_path, [(NEWEST, "", "")])
+        assert tiderate.storm_reports(tmp_path) == []
+
+    def test_no_knzy_marks_nothing_so_everything_is_judged(self, tmp_path):
+        assert tiderate.storm_reports(tmp_path) == []
+        assert not tiderate.in_storm(NEWEST, [])
+
+    @pytest.mark.parametrize("hours,stormy", [(0, True), (11.9, True), (12, False), (-0.1, False)])
+    def test_it_lasts_twelve_hours_after_the_report(self, hours, stormy):
+        assert tiderate.in_storm(NEWEST + timedelta(hours=hours), [NEWEST]) is stormy
+
+
 def test_the_archive_still_supports_the_threshold():
-    """Re-measured on the archive (~1 s). The 5 cm threshold stands while the
-    window's change agrees with the prediction's to under 3 cm rms, measured
-    and predicted slack stay within 3 points, and outside the turn rule the
-    slope runs against the turn the card names on under 0.1% of readings."""
+    """Re-measured on the archive (~1 s), on ordinary days. The 5 cm threshold
+    stands while the window's change agrees with the prediction's to under
+    3 cm rms, measured and predicted slack stay within 3 points, and outside
+    the turn rule the slope runs against the turn the card names on under
+    0.1% of readings. In a storm the bay runs against the astronomical tide
+    and the card shows it as measured (BRIEFING §64): those hours are not
+    judged here, and the test fails if they grow past 5% of readings or stop
+    being where the bay moves on its own."""
     got = tiderate.measure(ROOT / "data")
     if got["n"] < 2000:
         pytest.skip("too little gauge archive")
-    row = got["by_threshold"][5]
-    assert got["scatter_cm"] < 3.0
+    ordinary = got["ordinary"]
+    row = ordinary["by_threshold"][5]
+    assert ordinary["scatter_cm"] < 3.0
     assert abs(row["slack_measured"] - row["slack_predicted"]) < 0.03
-    assert row["against_after_turn_rule"] / got["n"] < 0.001
+    assert row["against_after_turn_rule"] / ordinary["n"] < 0.001
+
+    assert got["storm_share"] < tiderate.STORM_SHARE_MAX
+    if got["storm"]["n"]:
+        assert got["storm"]["own_motion"] >= tiderate.STORM_MOTION_RATIO * ordinary["own_motion"]

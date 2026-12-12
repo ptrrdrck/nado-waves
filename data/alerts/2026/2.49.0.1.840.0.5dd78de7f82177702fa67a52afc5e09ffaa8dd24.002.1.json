@@ -1,0 +1,101 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5dd78de7f82177702fa67a52afc5e09ffaa8dd24.002.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5dd78de7f82177702fa67a52afc5e09ffaa8dd24.002.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.5dd78de7f82177702fa67a52afc5e09ffaa8dd24.002.1",
+        "areaDesc": "San Diego County Coastal Areas; San Diego County Inland Valleys; Orange County Coastal; Orange County Inland",
+        "geocode": {
+            "SAME": [
+                "006073",
+                "006059"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ050",
+                "CAZ552",
+                "CAZ554"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ050",
+            "https://api.weather.gov/zones/forecast/CAZ552",
+            "https://api.weather.gov/zones/forecast/CAZ554"
+        ],
+        "references": [
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.debecc95d581e4c755f18f77b877fcded3685b31.001.1",
+                "identifier": "urn:oid:2.49.0.1.840.0.debecc95d581e4c755f18f77b877fcded3685b31.001.1",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-12-01T03:34:00-08:00"
+            }
+        ],
+        "sent": "2026-12-01T06:20:00-08:00",
+        "effective": "2026-12-01T06:20:00-08:00",
+        "onset": "2026-12-01T06:20:00-08:00",
+        "expires": "2026-12-01T16:00:00-08:00",
+        "ends": "2026-12-01T19:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Wind Advisory issued December 1 at 6:20AM PST until December 1 at 7:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...South winds 10 to 20 mph with gusts to 35 mph, locally to 45\nmph near the coast.\n\n* WHERE...Orange County Coastal and Inland Areas, San Diego County\nCoastal and Inland Valleys.\n\n* WHEN...Until 7 PM PST this evening.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Tree\nlimbs could be blown down and a few power outages may result.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "NPWSGX"
+            ],
+            "WMOidentifier": [
+                "WWUS76 KSGX 011420"
+            ],
+            "NWSheadline": [
+                "WIND ADVISORY REMAINS IN EFFECT UNTIL 7 PM PST THIS EVENING"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.CON.KSGX.WI.Y.0028.000000T0000Z-261202T0300Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-01T19:00:00-08:00"
+            ],
+            "expiredReferences": [
+                "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.06f56bd4d4c167072a592b233576507b4b69b33a.001.1,2026-11-30T20:51:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a00c29b9fa4ded1b86677a6c2a6630211f983ea2.001.1,2026-11-30T11:08:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "WIY"
+            ]
+        }
+    }
+}

@@ -36,6 +36,12 @@ UNITS_JS = (SOURCE[SOURCE.index("let UNITS = "):SOURCE.index("\nconst height = "
     'let UNITS = "imperial";', 'let UNITS = "both";')
 
 
+# The accuracy vocabulary no page may use; tests/test_quotes.py applies it to
+# the quotes too.
+BANNED = ("RMSE", "accuracy", "within a foot", "confidence interval",
+          "error bar of", "% accurate")
+
+
 class TestItSaysWhatItIsStandingOn:
     def test_the_levels_come_from_the_data_not_a_fixed_list(self):
         """The two chains name different levels — Now has no 'model' row and
@@ -67,7 +73,7 @@ class TestItSaysWhatItIsStandingOn:
         links = SOURCE[SOURCE.index('<nav class="links"'):]
         links = links[:links.index("</nav>")]
         assert '<a href="docs.html">Docs</a>' in links
-        assert SOURCE.index('id="conditions"') < SOURCE.index('<nav class="links"')
+        assert SOURCE.index('id="now-conditions"') < SOURCE.index('id="fc-conditions"') < SOURCE.index('<nav class="links"')
 
     def test_info_links_back(self):
         assert 'href="./"' in INFO
@@ -77,11 +83,9 @@ class TestItSaysWhatItIsStandingOn:
         and there is no verification series. The safest enforcement is that the
         vocabulary of accuracy is simply absent."""
 
-        banned = ("RMSE", "accuracy", "within a foot", "confidence interval",
-                  "error bar of", "% accurate")
         for page in (TEXT, INFO_TEXT):
             lowered = page.lower()
-            for word in banned:
+            for word in BANNED:
                 assert word.lower() not in lowered, f"app surface claims {word!r}"
 
     def test_it_says_the_number_is_not_a_wave_height_at_the_beach(self):
@@ -111,8 +115,7 @@ class TestTheTideCardSaysWhereItIs:
         assert "feedPills(`NOAA ${NOW.tide_station}`, tide.observed_utc, due.tide, late.tide)" in SOURCE
         # Forecast's is the same gauge pill, with no dot (2026-10-15), in the
         # card's title row since 2026-11-08.
-        assert ('modelPills("fc-tide",\n        `NOAA ${DATA.tide_station}`, "Harmonic", departurePill(tide))'
-                in SOURCE)
+        assert 'modelPills("fc-tide", `NOAA ${DATA.tide_station}`, harmonicPill(tide.departure_m),' in SOURCE
         assert "tideSource" not in SOURCE
         assert "carried from NOAA 9410170" in INFO_TEXT
 
@@ -166,7 +169,7 @@ class TestTheBreakCard:
 
         panel = SOURCE[SOURCE.index("function breakPanel"):]
         panel = panel[:panel.index("function depthLabel")]
-        order = ("depthLabel(c)", "calculationTable(c)", 'id="calc-${c.id}"',
+        order = ("depthLabel(c)", "calculationTable(c)", 'id="${pid(`calc-${c.id}`)}"',
                  "trainList(c.trains, {drawn, aged, headline: c.hsWindow,", "drawing || windowList(c.swellWindow)")
         at = [panel.index(mark) for mark in order]
         assert at == sorted(at)
@@ -275,7 +278,7 @@ class TestTheDrawingIsInteractive:
         assert 'e.key !== "Enter" && e.key !== " "' in self.DRAW
 
     def test_the_pick_survives_a_re_render(self):
-        assert '$("conditions").innerHTML = rows.join("");\n  replate();\n  restorePicks();' in SOURCE
+        assert 'pg(CHAIN, "conditions").innerHTML = rows.join("");\n  replate();\n  fitBriefTide();\n  restorePicks();' in SOURCE
 
     def test_swell_aimed_behind_the_beach_is_the_sand_not_a_shadow(self):
         assert "taken(AWAY)" in self.DRAW and "nothing blocks it" in self.DRAW
@@ -440,12 +443,13 @@ class TestTheSeekBar:
             fns += SOURCE[start:SOURCE.index("\n}\n", start) + 2]
         prelude = (
             "let DATA = null, TIDE_BY_TIME = {}, STEPS = [], CURSOR = 0, CHOSEN = null;\n"
-            "let MEASURED = null, NOTE = null, MODE = \"now\"; const FT_PER_M = 3.28084;\n"
+            "let MEASURED = null, NOTE = null, VIEW = \"now\"; const FT_PER_M = 3.28084;\n"
             + CLOCK +
             "const height = (m) => m.toFixed(2) + ' m';\n"
 
             "const el = {textContent: '', innerHTML: '', hidden: true};\n"
             "const $ = () => el; const when = (v) => v;\n"
+            "const PAGE_CHAINS = ['now', 'fc']; const pg = () => el;\n"
             # Friday 2026-09-25 22:00 PDT onward, 3-hourly; "now" is Saturday
             # 00:20 PDT, 07:20Z. Nearest-now would pick 06:00Z (Fri 11 p.m.).
             "const hours = [];\n"
@@ -625,21 +629,27 @@ class TestWindAndTideAreHoisted:
         assert 'class="src"' in SOURCE
 
     def test_the_tide_says_it_is_a_model(self):
-        # The gauge, "Harmonic", then the correction the hour carries.
-        assert ('<div class="chead"><span class="lbl">Tide</span>${modelPills("fc-tide",\n'
-                '        `NOAA ${DATA.tide_station}`, "Harmonic", departurePill(tide))}</div>') in SOURCE
+        # The gauge, then "Harmonic" with the correction the hour carries,
+        # tapped when the build worked it out (owner's request, 2026-12-03).
+        card = SOURCE[SOURCE.index('<div class="chead"><span class="lbl">Tide</span>${tide.height_m != null\n        // "Harmonic'):]
+        card = card[:card.index("</div>")]
+        assert ('? modelPills("fc-tide", `NOAA ${DATA.tide_station}`, harmonicPill(tide.departure_m),\n'
+                '          `Updated ${pillWhen(past ? step.entry.generated_utc : DATA.generated_utc)}`)') in card
+        # An hour with no tide: the model's name and the gauge, no tap.
+        assert ': modelPills("fc-tide", `NOAA ${DATA.tide_station}`, "Harmonic")' in card
 
     def test_the_forecast_tide_says_when_it_carries_the_measured_departure(self):
         """The card's height is the prediction plus the gauge's measured
-        departure, the level the breaking used. An hour without one says so
-        (owner's request, 2026-10-15), so the card never claims an offset its
-        number does not carry; an hour with no tide says neither."""
+        departure, the level the breaking used: "Harmonic +1.5 ft" (owner's
+        request, 2026-12-03, for the tapped "Departure"). One without a
+        departure reads "Harmonic" alone (2026-10-15's rule), so the card
+        never claims an offset its number does not carry."""
 
-        line = SOURCE[SOURCE.index("function departurePill"):]
+        line = SOURCE[SOURCE.index("function harmonicPill"):]
         line = line[:line.index("\n}\n")]
-        assert 'if (!tide || tide.height_m == null) return "";' in line
-        assert 'if (d == null) return "No departure";' in line
-        assert '`Departure ${d < 0 ? "\\u2212" : "+"}${heightText(Math.abs(d))}`' in line
+        assert ('return d == null ? "Harmonic" : `Harmonic ${d < 0 ? "\\u2212" : "+"}'
+                '${heightText(Math.abs(d))}`;') in line
+        assert "departurePill" not in SOURCE and "No departure" not in SOURCE
 
     def test_the_provenance_separates_a_forecast_hour_from_an_observation(self):
         """The model's wind moves with the picker; the KNZY fallback is an
@@ -647,10 +657,10 @@ class TestWindAndTideAreHoisted:
         file carries — and since the titles are bare quantities now, the
         provenance line is the only thing telling them apart."""
 
-        # Forecast's in pills since 2026-10-15: the buoy, the model, the run.
+        # Forecast's in pills since 2026-10-15: the NWS grid and its update.
         # No observation stands in for a forecast wind there (owner's call,
         # same day): KNZY is not a forecast.
-        assert 'modelPills("fc-buoy-wind", anchor, "GFS-Wave", run)' in SOURCE
+        assert 'modelPills("fc-local-wind", "NWS", grid, issued)' in SOURCE
         fc = SOURCE[SOURCE.index("function localWindBlock"):SOURCE.index("function renderConditions")]
         fc += SOURCE[SOURCE.index("  } else {\n    const past = step.from"):SOURCE.index("\nfunction renderBreaks(")]
         assert "METAR" not in fc and "DATA.wind" not in fc
@@ -659,32 +669,27 @@ class TestWindAndTideAreHoisted:
         assert "placeWhen(wind.station_name, wind.observed_utc)" in SOURCE
         assert "feedPills(`METAR ${wind.station}`, wind.observed_utc, due.wind, late.wind)" in SOURCE
 
-    def test_model_wind_is_named_as_a_forecast(self):
-        """The model's wind at the buoy names the model and its run, and no
-        observation stands in for it (owner's call, 2026-10-15)."""
-        render = SOURCE[SOURCE.index("function renderConditions"):]
-        render = render[render.index('data-wind="buoy"'):]
-        render = render[:render.index('${cardChart("wind")}')]
-        assert "modelPills(\"fc-buoy-wind\", anchor, \"GFS-Wave\", run)" in render
-        assert "METAR" not in render and "observed_utc" not in render
-        # A past hour whose run had no model wind says so, rather than that it
-        # was not kept (owner's wording, 2026-10-15).
-        assert '${past ? "no model wind for this hour" : "not collected yet"}' in render
-
-    def test_it_prefers_the_model_wind_and_falls_back(self):
-        assert "hour.wind_from_deg != null" in SOURCE
+    def test_the_model_wind_is_off_the_card(self):
+        """Owner's request, 2026-11-30: GFS-Wave's wind "At the buoy" came off
+        the Forecast tab's Wind card; the Wind chart keeps it, in grey."""
+        render = SOURCE[SOURCE.index("  } else {\n    const past = step.from"):]
+        render = render[render.index('rows.push(`<div class="cond" data-card="wind">\n      <div class="chead">'):]
+        render = render[:render.index('data-card="tide"')]
+        assert "fc-buoy-wind" not in SOURCE and 'data-wind="buoy"' not in SOURCE
+        assert "At the buoy" not in render and "hour.wind_from_deg" not in render
+        assert 'lines: [{cls: "model", label: "GFS-Wave wind", values: model, bridge: 3},' in SOURCE
         assert "wind.station_name" in SOURCE
 
     def test_the_per_break_offshore_reading_stays_per_break(self):
         """One station, so one wind — but the three shore normals span 27°, so
         what that wind MEANS is per break. It sits on the Wind card as one
         line per break, shown only for the break whose swell tab is open, and
-        says so ("at this break")."""
+        names it ("cross-shore at North", owner's request, 2026-11-30)."""
 
         fn = SOURCE[SOURCE.index("function windAtBreaks"):]
         fn = fn[:fn.index("\n}\n")]
         assert "c.windOffshore" in fn
-        assert '<b>${s}</b> at this break' in fn
+        assert '<b>${s}</b> at ${SHORT[c.id] || c.name}' in fn and "this break" not in fn
         assert 'data-wind-for="${c.id}"' in fn and "c.id === SWELL_TAB" in fn
         select = SOURCE[SOURCE.index("function selectSwellTab"):]
         select = select[:select.index("\n}\n")]
@@ -695,7 +700,7 @@ class TestWindAndTideAreHoisted:
         beach, and a verdict against the shore normal needs the local wind."""
 
         assert SOURCE.count("? windAtBreaks(cards, windAged) :") == 1      # one call, not the definition
-        now = SOURCE[SOURCE.index('if (MODE === "now") {'):]
+        now = SOURCE[SOURCE.index('if (CHAIN === "now") {'):]
         now = now[:now.index("  } else {")]
         assert "windAtBreaks(cards, windAged)" in now
 
@@ -752,7 +757,12 @@ class TestTheTwoChains:
             assert "try {" in body and "sessionStorage" in body
 
     def test_the_hour_picker_belongs_to_the_forecast_only(self):
-        assert '$("seek").hidden = !forecasting' in SOURCE
+        # The picker is on the Forecast page only, and shown whenever that
+        # page is drawn.
+        assert SOURCE.index('id="now-page"') < SOURCE.index('id="fc-page"') < SOURCE.index('id="seek"')
+        draw = SOURCE[SOURCE.index("function drawForecast() {"):]
+        assert '$("seek").hidden = false;' in draw[:draw.index("\n}\n")]
+        assert '$("seek").hidden' not in SOURCE[SOURCE.index("function drawLive() {"):][:3000]
 
     def test_each_chain_has_its_own_standing_on_block(self):
         """Rendered from whatever keys the file carries, because the two name
@@ -780,12 +790,12 @@ class TestTheTwoChains:
 
     def test_forecast_labels_its_inputs_as_a_model(self):
         """Each Forecast card's pills name the model it stands on (owner's
-        request, 2026-10-15): GFS-Wave for the swell and the wind at the
-        buoy, the NWS grid for the local wind, the harmonic tide."""
+        request, 2026-10-15): GFS-Wave for the swell, the NWS grid for the
+        local wind, the harmonic tide."""
 
-        assert SOURCE.count('"GFS-Wave", run)') == 2
+        assert SOURCE.count('"GFS-Wave", run)') == 1
         assert 'modelPills("fc-local-wind", "NWS", grid, issued)' in SOURCE
-        assert '"Harmonic", departurePill(tide)' in SOURCE
+        assert "harmonicPill(tide.departure_m)" in SOURCE
 
     def test_a_stale_observation_is_not_rendered_as_current(self):
         """NDBC has served 306-hour-old content behind an HTTP 200.
@@ -938,7 +948,8 @@ class TestItDegradesVisibly:
         assert "forecast.live" in TEXT
 
     def test_missing_wind_and_tide_render_as_not_collected(self):
-        assert "not collected yet" in TEXT
+        assert "not collected</span>" in TEXT
+        assert "not collected for this hour" in TEXT
 
 
 class TestThePageIsSelfContainedAndThemed:
@@ -975,6 +986,8 @@ class TestItMatchesTheLiveOutput:
         from forecast.nearshore import train_dicts
         from forecast.transform import Train
         known |= set(train_dicts([Train(1.0, 12.0, 250.0, 1.0)])[0])  # a break's, 5 m heading too
+        let_go = Train(0.5, 4.3, 258.0, 1.0, wind_sea=True, wind_sea_let_go=True)
+        known |= set(train_dicts([let_go])[0])  # written only when let go (forecast.windsea)
         one = [Train(1.0, 12.0, 250.0, 0.5, buoy=0, buoy_from_deg=240.0),
                Train(0.5, 16.0, 200.0, 0.5, buoy=0, buoy_from_deg=245.0)]
         known |= set(train_dicts(one, [Train(1.1, 14.0, 230.0, 1.0)])[0])  # one swell's rows (§49)
@@ -982,6 +995,8 @@ class TestItMatchesTheLiveOutput:
         known |= {"age_hours", "observed_utc", "trains", "height_m", "kind"}
         known |= {"detail"}  # `past` entries: forecastlog.past_hours
         known |= {"period_lo_s", "period_hi_s", "from_lo_deg", "from_hi_deg"}  # a rose's train ranges: forecast.rose.payload
+        from forecast.tideturns import Turn
+        known |= set(Turn("2026-12-04T07:09:00Z", 0.5, "low").as_dict())  # tide_turns entries
 
         for accessor in re.findall(r"\b(?:hour|entry|data|t|spread)\.([a-z_]{3,})\b", SOURCE):
             if accessor in {"map", "filter", "find", "join", "length", "split",
@@ -1085,7 +1100,7 @@ class TestTheCalculationTable:
 
         toggle = SOURCE[SOURCE.index("function calcToggle"):]
         toggle = toggle[:toggle.index("\n}\n")]
-        assert 'aria-controls="calc-${id}"' in toggle
+        assert 'aria-controls="${pid(`calc-${id}`)}"' in toggle
         assert 'aria-expanded="${CALC_OPEN}"' in toggle
         assert "<path d=\"M3.5 10 8 5.5 12.5 10\"/>" in toggle     # drawn pointing up
         assert ':is(.calc-toggle,.tray-toggle):not([aria-expanded="true"]) svg{transform:rotate(-180deg)}' in SOURCE
@@ -1268,7 +1283,8 @@ console.log(["0", "1", "2"].map((n) => pickRows("G0.2", n)).join(" "), pickRows(
         fit = fit[:fit.index("\n}\n")]
         assert "dr.scrollWidth <= dr.clientWidth" in fit and 'row.classList.add("tight")' in fit
         assert "new ResizeObserver(" in SOURCE
-        assert 'new MutationObserver(() => fitTrains($("conditions")))' in SOURCE
+        assert 'new MutationObserver(() => fitTrains(strip))' in SOURCE
+        assert 'for (const strip of PAGE_CHAINS.map((chain) => pg(chain, "conditions"))) {' in SOURCE
 
     def test_degrees_whenever_there_is_room_but_not_beside_a_tag_on_two(self):
         """Degrees on an untagged row and on a tagged one with one direction;
@@ -1368,8 +1384,9 @@ class TestTheSwellCardIsOnBothTabs:
         assert "const lead = step.lead_h != null ? `, ${step.lead_h} h ahead` : \"\";" in SOURCE
         assert "what this page showed for that hour" not in SOURCE
         assert "fromLine" not in SOURCE
-        # Swell and model wind both end on it.
-        assert SOURCE.count('"GFS-Wave", run)') == 2
+        # The swell ends on it (the model wind's pills went with its reading,
+        # owner's request, 2026-11-30).
+        assert SOURCE.count('"GFS-Wave", run)') == 1
 
     def test_the_forecast_card_reads_the_per_hour_buoy_series(self):
         assert "(DATA.buoy || []).find" in SOURCE
@@ -1450,16 +1467,16 @@ class TestTheBreaksAreTabsOfTheSwellCard:
         assert card_ret.index("headRow(") < card_ret.index("${box}")
         assert card.index('const strip = `<div class="subtabs"') < card.index('const panes = ')
         assert "${strip}${panes}" in card
-        assert card.index("${strip}") < card.index('<div class="tab-tray" id="swell-tray"')
+        assert card.index("${strip}") < card.index('<div class="tab-tray" id="${pid("swell-tray")}"')
         panel = SOURCE[SOURCE.index("function buoyPanel"):]
         panel = panel[:panel.index("\n}\n")]
         assert 'class="src"' not in panel and "dueSpan" not in panel
 
     def test_it_is_a_real_tablist(self):
         assert 'class="subtabs" role="tablist"' in SOURCE
-        assert 'role="tab" id="swell-tab-${tab.id}"' in SOURCE
-        assert 'role="tabpanel" id="swell-pane-${tab.id}"' in SOURCE
-        assert 'aria-controls="swell-pane-${tab.id}"' in SOURCE
+        assert 'role="tab" id="${pid(`swell-tab-${tab.id}`)}"' in SOURCE
+        assert 'role="tabpanel" id="${pid(`swell-pane-${tab.id}`)}"' in SOURCE
+        assert 'aria-controls="${pid(`swell-pane-${tab.id}`)}"' in SOURCE
         assert '"ArrowRight"' in SOURCE and '"ArrowLeft"' in SOURCE
 
     def test_the_readers_choice_survives_a_re_render(self):
@@ -1509,7 +1526,7 @@ class TestTheProvenanceLines:
 
         assert "NOW.age_hours" not in SOURCE
         assert "Date.now() - new Date(iso).getTime()" in SOURCE
-        assert "setInterval(() => { if (MODE === \"now\") show(); }, 60000)" in SOURCE
+        assert "setInterval(() => show(\"now\"), 60000)" in SOURCE
 
     def test_the_clock_can_only_add_staleness_never_remove_it(self):
         """The build refused to call a reading current for reasons the page
@@ -1610,10 +1627,11 @@ class TestAnUpdateAnnouncesItself:
         card can move in the strip without its contents changing."""
 
         # swell, then wind/tide on both tabs, and wind/tide again for an
-        # earlier run's hour, which carries only the measurement; and the
-        # Sun card, one function for every tab; and on a wide screen the
-        # swell again, with the buoys and the charts as cards of their own
-        assert SOURCE.count('data-card="') == 12
+        # earlier run's hour, which carries only the measurement; and on a
+        # wide screen the swell again, with the buoys and the charts as cards
+        # of their own (in the markup: the CSS's [data-card="…"] selectors
+        # are not cards). The Sun card went on 2026-11-30 (owner's request).
+        assert len(re.findall(r'(?<!\[)data-card="', SOURCE)) == 11
         assert 'data-card="swell"' in SOURCE and 'data-card="week"' in SOURCE
         assert 'data-card="buoys"' in SOURCE and 'data-card="charts"' in SOURCE
 
@@ -1622,9 +1640,11 @@ class TestAnUpdateAnnouncesItself:
         any longer gap every card differs, because the age and the countdown
         are always moving."""
 
-        start = SOURCE.index("function showAndFlash()")
+        start = SOURCE.index("function showAndFlash(only = null)")
         body = SOURCE[start:SOURCE.index("\n}\n", start)]
-        assert body.index("cardText()") < body.index("show()") < body.index("flashChanged")
+        assert body.index("cardText()") < body.index("show(only);\n") < body.index("flashChanged")
+        # A chain drawn out of view is drawn without one: nothing to compare.
+        assert "if (only != null && only !== viewChain()) { show(only); return; }" in body
 
     def test_clock_derived_text_is_excluded_from_the_comparison(self):
         """Measured: without this the wind card flashed alongside the tide on a
@@ -1645,7 +1665,7 @@ class TestAnUpdateAnnouncesItself:
         """Stepping the forecast to +48 h re-renders without a refresh. Only
         the two refresh paths go through `showAndFlash`."""
 
-        assert SOURCE.count("showAndFlash()") == 5          # the definition, and four callers
+        assert SOURCE.count("showAndFlash(") == 5          # the definition, and four callers
         for nav in ('$("earlier").onclick', '$("later").onclick', '$("when").onchange'):
             start = SOURCE.index(nav)
             assert "showAndFlash" not in SOURCE[start:start + 200], f"{nav} flashes"
@@ -1876,8 +1896,9 @@ class TestTheCdnCannotServeAStalePayload:
         """Different caches. The query parameter defeats shared ones; `no-store`
         defeats this browser's own. Dropping either leaves a gap."""
 
-        # 19 since 2026-11-10: the Swell card map's map.json and fill.json.
-        assert SOURCE.count('{cache: "no-store"}') == 19
+        # 19 since 2026-11-10: the Swell card map's map.json and fill.json;
+        # 20 since 2026-12-01: quotes.json.
+        assert SOURCE.count('{cache: "no-store"}') == 20
 
     def test_fresh_appends_without_breaking_an_existing_query(self):
         """`SOURCE` is overridable via `?data=`, so the URL may already carry a
@@ -1962,52 +1983,40 @@ class TestTheAgeFormatter:
 
 class TestTheTideSaysWhichWayItIsGoing:
     """A water level alone does not tell anyone whether to go now or in three
-    hours. The turn does — and it is a prediction sitting on a tab that is
-    otherwise measurements only, so the card has to say so."""
+    hours. The day's curve does -- and on LIVE it is a prediction sitting on
+    a tab that is otherwise measurements only, so the card has to say so.
+    The turn line ("next low 2.5 ft at 7:53 PM", "rising to") went on
+    2026-12-03 (owner's request, B of two mocked): the curve's first turn in
+    ink is the next turn, and its box's pills say it is predicted."""
 
-    def test_the_direction_word_is_the_bright_one(self):
-        assert "<b>${turn.direction}</b> to ${height(turn.height_m)}" in SOURCE
-        assert ".cond .turn b{color:var(--ink)" in SOURCE
+    def test_no_turn_line_is_left(self):
+        for gone in ("turnLine", "nextTurn", "turnClock", "{tagged: true, named: true}"):
+            assert gone not in SOURCE, gone
 
-    def test_the_direction_is_read_off_the_turn_not_differenced(self):
+    def test_the_page_never_differences_the_level(self):
         """Measured, differencing the water level reads backwards on 19.5% of
         6-minute samples. The page has the measured series available and must
         not be tempted by it."""
 
-        assert "turn.direction" in SOURCE
-        assert "nextTurn(turns, afterIso)" in SOURCE
         for tempting in ("tide.height_m -", "- prevTide", "slope("):
             assert tempting not in SOURCE, tempting
 
-    def test_the_observed_tab_marks_the_turn_as_a_prediction(self):
-        """The level beside it is measured. An unlabelled turn would make the
-        whole card read as an observation."""
+    def test_the_observed_tab_marks_the_curve_as_a_prediction(self):
+        """The level above it is measured. An unlabelled curve would make the
+        whole card read as an observation: its box says "Predicted" and the
+        harmonic prediction with the departure it carries."""
 
-        assert "{tagged: true}" in SOURCE
-        assert '<span class="tag">predicted</span>' in SOURCE
+        day = SOURCE[SOURCE.index("function tideDay(B) {"):]
+        day = day[:day.index("\n}\n")]
+        assert ('tideBox("Today", headPills(harmonicPill((B.tide || {}).departure_m), "Predicted"),'
+                in day)
 
-    def test_the_forecast_tab_does_not_repeat_the_tag(self):
-        """Everything on that tab is a model and its provenance says so."""
+    def test_the_forecast_box_says_its_span_and_repeats_no_pill(self):
+        """Everything on that tab is a model, and the card's own pills say so."""
 
-        assert "turnLine(DATA.tide_turns || [], step.valid_utc)" in SOURCE
-
-    def test_the_observed_turn_is_asked_for_against_the_readers_clock(self):
-        """BRIEFING §18: a 'next turn' baked in at build time stops being the
-        next turn the moment it passes, on a page that sits open for hours."""
-
-        assert "new Date().toISOString(), {tagged: true, named: true}" in SOURCE
-
-    def test_live_names_the_turn_and_never_says_which_way(self):
-        """Owner's choice, 2026-11-04: on "LIVE" the only direction on the
-        card is the gauge's measured rate beside the height, so the predicted
-        turn is named ("next low"), never "rising" or "falling" -- a predicted
-        word cannot sit against a measured mark. The Forecast tab keeps
-        "falling to": nothing measured is beside it."""
-
-        body = SOURCE[SOURCE.index("function turnLine("):]
-        body = body[:body.index("\n}\n")]
-        assert "named ? `next <b>${turn.event}</b> ${height(turn.height_m)}`" in body
-        assert "turnLine(DATA.tide_turns || [], step.valid_utc)" in SOURCE   # not named
+        fc = SOURCE[SOURCE.index("function fcTideDay(step, tide) {"):]
+        fc = fc[:fc.index("\n}\n")]
+        assert 'return tideBox("24 hr", "", briefTideBlock(rows, B,' in fc
 
     def test_the_measured_rate_sits_beside_the_height_and_is_only_shown(self):
         """forecast.tiderate works it out; the page reads `motion` and
@@ -2025,7 +2034,7 @@ class TestTheTideSaysWhichWayItIsGoing:
     def test_the_rate_greys_with_the_height(self):
         """It is the same reading, so its arrowhead greys as its text does."""
 
-        assert "#conditions [data-aged-at].aged .rate-arr{fill:var(--faint)}" in SOURCE
+        assert ":is(#now-conditions,#fc-conditions) [data-aged-at].aged .rate-arr{fill:var(--faint)}" in SOURCE
 
     def test_the_rate_sits_22px_from_the_height_and_wraps_flush_left(self):
         """Owner's pick, 2026-11-17: 22 px between the height and the rate,
@@ -2057,43 +2066,97 @@ class TestTheTideSaysWhichWayItIsGoing:
         assert ".cond .val .rate .unit{" not in css
         assert ".rate-arr{display:block;flex:none;align-self:center;" in css
 
-    def test_a_far_off_turn_carries_its_weekday(self):
-        """'at 11:42 AM' is not an answer six days out. Run in node against a
-        fixed timezone, because same-local-day is the whole question and a
-        grep cannot tell a correct comparison from a wrong one."""
 
+
+class TestTheNextTurnCountedDown:
+    """Owner's request and picks, 2026-12-04 (a mock of three places, then
+    two in the box): LIVE's Today box opens with a line of its own, set as
+    the Offshore box's "No W or NW swell rising.": "Low turn in ~47 min",
+    to the minute with its "~", "now" from 5 min before the turn to 5 after
+    (forecast.turntiming measures what that covers), then the next turn.
+    CO-OPS's turns, counted against the reader's clock (BRIEFING §18)."""
+
+    def _say(self, at_min_list, events=("low", "high")):
         node = shutil.which("node")
         if node is None:
             pytest.skip("node is not available")
+        fn = SOURCE[SOURCE.index("const TURN_NOW_MIN = "):]
+        fn = fn[:fn.index("\nfunction turnCountdownLine()")]
+        script = "const briefNum = (s) => `<b>${s}</b>`;\n" + fn + "\n" + (
+                  "const T0 = Date.UTC(2026, 11, 4, 7, 9);\n"
+                  "const turns = [{valid_utc: new Date(T0).toISOString(), event: '%s'},"
+                  " {valid_utc: new Date(T0 + 6.5 * 3600e3).toISOString(), event: '%s'}];\n"
+                  "for (const m of %s) console.log(turnCountdown(turns, T0 + m * 60e3)"
+                  ".replace(/<svg[^>]*>(.*?)<\\/svg>/, (_, x) => x === TURN_SIGNAL.low ? '[low] '"
+                  " : x === TURN_SIGNAL.high ? '[high] ' : '[?] ')"
+                  ".replace(/<\\/?div>/g, '').replace(/<\\/?b>/g, '*') || '-');\n"
+                  % (events[0], events[1], list(at_min_list)))
+        out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout
+        return out.splitlines()
 
-        start = SOURCE.index("const clock = (iso) =>")
-        body = SOURCE[start:SOURCE.index("\n}\n", SOURCE.index("function turnClock")) + 2]
+    def test_the_words(self):
+        assert self._say([-47, -127, -180, -5.5]) == [
+            "[low] *Low* turn in *~47 min*", "[low] *Low* turn in *~2 h 7 min*",
+            "[low] *Low* turn in *~3 h*", "[low] *Low* turn in *~6 min*"]
 
-        cases = [
-            # (turn, asked-about, expects a weekday)
-            ("2026-09-19T18:42:00Z", "2026-09-19T13:00:00Z", False),  # later today
-            ("2026-09-20T14:00:00Z", "2026-09-19T13:00:00Z", True),   # tomorrow
-            ("2026-09-25T14:00:00Z", "2026-09-19T13:00:00Z", True),   # next week
-            # Crosses UTC midnight but not the LOCAL one: still today.
-            ("2026-09-20T03:00:00Z", "2026-09-19T22:00:00Z", False),
-        ]
-        script = body + "\n" + "\n".join(
-            f'console.log(JSON.stringify(turnClock({t!r}, {f!r})));' for t, f, _ in cases
-        )
-        out = subprocess.run(
-            [node, "-e", script], capture_output=True, text=True, check=True,
-            env={**os.environ, "TZ": "America/Los_Angeles"},
-        ).stdout.splitlines()
-        got = [json.loads(line) for line in out if line.strip()]
-        assert len(got) == len(cases)
-        for text, (turn, _asked, wants_day) in zip(got, cases):
-            has_day = any(d in text for d in
-                          ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
-            assert has_day == wants_day, f"{turn} -> {text!r}"
+    def test_now_from_five_minutes_before_to_five_after(self):
+        assert self._say([-5, 0, 5]) == ["[low] *Low* turn *now*"] * 3
 
-    def test_an_uncollected_turn_renders_nothing_rather_than_a_guess(self):
-        assert "if (!turn || !turn.direction || turn.height_m == null) return \"\"" in SOURCE
+    def test_then_the_next_turn(self):
+        assert self._say([5.1, 60]) == ["[high] *High* turn in *~6 h 25 min*", "[high] *High* turn in *~5 h 30 min*"]
 
+    def test_a_high_is_high(self):
+        assert self._say([-30], ("high", "low")) == ["[high] *High* turn in *~30 min*"]
+
+    def test_it_opens_with_the_offshore_lines_signal_and_has_no_full_stop(self):
+        """Owner's request and pick, 2026-12-04 (A of four mocked): a swoop
+        down into up for a low, up into down for a high, an arrowhead at its
+        end, set as the Offshore lines' signal: the same class, size, grey
+        and stroke, in the same grid. No full stop at the line's end."""
+        body = SOURCE[SOURCE.index("const TURN_SIGNAL = {"):]
+        body = body[:body.index("\n}\n")]
+        assert '`<svg class="brief-signal turn-signal" viewBox="0 0 16 16" aria-hidden="true">${TURN_SIGNAL[ahead.event]}</svg>`' in body
+        assert "low: '<path d=\"M2 3.5C3.8 14 10.4 14.2 13.6 4.2\"/>" in body
+        assert "high: '<path d=\"M2 12.5C3.8 2 10.4 1.8 13.6 11.8\"/>" in body
+        assert ".turn-signal path{stroke-linejoin:round}" in SOURCE
+        assert all(not line.endswith(".") for line in self._say([-47, 0], ("low", "high")))
+
+    def test_no_turn_ahead_is_no_line(self):
+        assert self._say([6.5 * 60 + 6]) == ["-"]
+
+    def test_it_sits_in_lives_predicted_box_under_its_title(self):
+        """In the box that says Predicted, never beside the measured rate,
+        and on LIVE only: the Forecast box would count from the picked hour."""
+        day = SOURCE[SOURCE.index("function tideDay(B) {"):]
+        day = day[:day.index("\n}\n")]
+        assert "briefTideBlock(rows, B), turnCountdownLine())" in day
+        assert SOURCE.count("turnCountdownLine()") == 2           # the call and its definition
+        fc = SOURCE[SOURCE.index("function fcTideDay(step, tide) {"):]
+        assert "turnCountdown" not in fc[:fc.index("\n}\n")]
+        live = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide">'):]
+        live = live[:live.index("${tideDay(BRIEFING)}")]
+        assert "turnCountdown" not in live and "tide_turns" not in live
+        line = SOURCE[SOURCE.index("function turnCountdownLine() {"):]
+        line = line[:line.index("\n}\n")]
+        assert '`<div class="off-swell tide-turn" data-tide-turn>${said}</div>`' in line
+        # 12 px painted under the title's ink as Offshore's line, and the
+        # curve 12 px under the line's (measured 320-1920 px).
+        assert ".tide-box > .tide-turn{margin-top:-.5px}" in SOURCE
+        assert ".tide-box > .tide-turn + .tide-day{margin-top:-.5px}" in SOURCE
+
+    def test_it_counts_on_the_readers_clock_and_ticks(self):
+        """BRIEFING §18: relative to now, so computed when read, and moved on
+        each second with the countdowns, never frozen at the build."""
+        for fn in ("function turnCountdownLine() {", "function tickTurn() {"):
+            body = SOURCE[SOURCE.index(fn):]
+            body = body[:body.index("\n}\n")]
+            assert "turnCountdown(NOW && NOW.tide_turns, Date.now())" in body
+            assert "generated_utc" not in body
+        assert "setInterval(tickTurn, 1000);" in SOURCE
+        body = SOURCE[SOURCE.index("function turnCountdown(turns, nowMs) {"):]
+        body = body[:body.index("\n}\n")]
+        assert "Date.now" not in body and "ageSpan" not in body       # a prediction is never aged
+        assert "height_m" not in body                                  # a time, no units to convert
 
 class TestEveryMeasurementSaysHowOldItIs:
     """A reading's timestamp answers "when", not "is this current". 4:52 AM is
@@ -2108,11 +2171,14 @@ class TestEveryMeasurementSaysHowOldItIs:
         one is aged by `ageSpan`."""
 
         assert "observedAt" not in SOURCE
-        assert SOURCE.count("feedPills(") == 5       # the definition plus four uses
+        # The definition plus five uses: the Offshore box's 46047 since
+        # 2026-11-29 (owner's pick).
+        assert SOURCE.count("feedPills(") == 6
         for site in ("feedPills(`METAR ${wind.station}`, wind.observed_utc,",
                      "feedPills(`NOAA ${NOW.tide_station}`, tide.observed_utc,",
                      "now.observed_utc,\n             due, late",
-                     "feedPills(`NDBC ${b.station}`, b.observed_utc,"):
+                     "feedPills(`NDBC ${b.station}`, b.observed_utc,",
+                     "feedPills(feedName(up.station), up.observed_utc,"):
             assert site in SOURCE, site
         assert SOURCE.count('<span class="age">') == 1
         assert SOURCE.count("ageSpan(") == 2      # the definition and feedPills
@@ -2123,9 +2189,9 @@ class TestEveryMeasurementSaysHowOldItIs:
         so their pills carry no `ageSpan`."""
 
         for predicted in ('modelPills("fc-swell", anchor, "GFS-Wave", run)',
-                          'modelPills("fc-buoy-wind", anchor, "GFS-Wave", run)',
                           'modelPills("fc-local-wind", "NWS", grid, issued)',
-                          '`NOAA ${DATA.tide_station}`, "Harmonic", departurePill(tide)'):
+                          'modelPills("fc-tide", `NOAA ${DATA.tide_station}`, harmonicPill(tide.departure_m),',
+                          'tideBox("Today", headPills(harmonicPill((B.tide || {}).departure_m), "Predicted"),'):
             assert predicted in SOURCE, predicted
             line = SOURCE[SOURCE.index(predicted):]
             assert "ageSpan" not in line[:line.index("\n")], predicted
@@ -2237,7 +2303,7 @@ class TestTheWeekChart:
     line at every zoom rather than being joined across; the archive's older
     hours join the week without anything being filled between them."""
 
-    SECTION = SOURCE[SOURCE.index("// THE CHARTS, under each card"):
+    SECTION = SOURCE[SOURCE.index("// THE CHARTS, in the Charts card"):
                      SOURCE.index("// The swell card, for either chain.")]
 
     def _run(self, script):
@@ -2259,6 +2325,9 @@ class TestTheWeekChart:
             "const svgText = (v) => String(v);\n"
             "const srcLines = () => ''; const remember = () => {}; const KEEP = {};\n"
             "const $ = () => null; let SHOWN = 0; const show = () => { SHOWN += 1; };\n"
+            # The rose state each chain keeps apart (useChain swaps it).
+            "let ROSE_TRAIN = {}, ROSE_PLAYING = false; const ROSE_PLAY_MS = 9000;"
+            " let ROSE_PHASE = ROSE_PLAY_MS;\n"
             "const fresh = (u) => u; const SERIES_ALL_SOURCE = 'series_all.json';\n"
             "const BUOYS_ALL_SOURCE = 'buoys_all.json'; let BUOYS = null, BUOYS_ALL = null;\n"
             "let FETCHED = []; globalThis.fetch = (u) => { FETCHED.push(u);"
@@ -2274,7 +2343,9 @@ class TestTheWeekChart:
             "const week = (from, n, holes = []) => Array.from({length: n}, (_, k) =>"
             " holes.includes(from + k) ? gap(from + k) : hour(from + k, 1 + 0.1 * Math.sin(k)));\n"
         )
-        out = subprocess.run([node, "-e", prelude + compass + self.SECTION + script],
+        # On stdin, not `-e`: the charts' section is past the 128 KB one
+        # argument may carry (Linux's MAX_ARG_STRLEN).
+        out = subprocess.run([node], input=prelude + compass + self.SECTION + script,
                              capture_output=True, text=True, check=True,
                              env={**os.environ, "TZ": "America/Los_Angeles"}).stdout
         return [line for line in out.splitlines() if line.strip()]
@@ -2290,8 +2361,10 @@ class TestTheWeekChart:
         fc = fc[:fc.index("\n}\n")]
         assert "SERIES" in now and "DATA" not in now
         assert "DATA" in fc and "SERIES" not in fc
-        assert 'useChain(MODE === "now" ? "now" : "fc");' in SOURCE
-        assert "seriesChart(tab.id, tab.id !== chosen)" in SOURCE
+        # Each chain drawn as itself, into its own page (handoff item 41).
+        assert 'if (only == null || only === chain) inChain(chain, chain === "fc" ? drawForecast : drawLive);' in SOURCE
+        # Each tab its own list of charts (owner's design, 2026-11-30).
+        assert "const CHARTS = {now: null, fc: null};" in SOURCE
 
     def test_a_gap_breaks_the_line_and_a_lone_hour_is_a_dot(self):
         got = self._run(
@@ -2314,9 +2387,9 @@ class TestTheWeekChart:
 
         got = self._run(
             "SERIES = {station: '46232', generated_utc: 'x', steps: week(0, 4000, [2000])};\n"
-            "setChartRange(Infinity);\n"
+            "const K = chartKey(chartList()[0]); setChartRange(Infinity, K);\n"
             "const svg = chartPlot('coronado_north', chartSpec('coronado_north', 'height'),"
-            " chartIndex());\n"
+            " chartIndex(), chartSteps(), chartView(chartSteps(), K));\n"
             "const main = svg.match(/<path class=\"ln main\" d=\"([^\"]+)\"/)[1];\n"
             "console.log((main.match(/M/g) || []).length);\n"
             "const band = svg.match(/class=\"gapband\" x=\"[^\"]+\" y=\"[^\"]+\" width=\"([^\"]+)\"/);\n"
@@ -2355,15 +2428,16 @@ class TestTheWeekChart:
     def test_the_window_opens_on_the_last_day_and_asks_for_the_archive_past_it(self):
         got = self._run(
             "SERIES = {station: '46232', generated_utc: 'g', steps: week(0, 191)};\n"
-            "let v = chartView(SERIES.steps); console.log(v.v1 - v.v0, v.v1);\n"
-            "setChartView(SERIES.steps, 100, 102); v = chartView(SERIES.steps);\n"
+            "const K = chartKey(chartList()[0]);\n"
+            "let v = chartView(SERIES.steps, K); console.log(v.v1 - v.v0, v.v1);\n"
+            "setChartView(SERIES.steps, 100, 102, K); v = chartView(SERIES.steps, K);\n"
             "console.log(v.v1 - v.v0);\n"
             "console.log(FETCHED.length);\n"
-            "setChartView(SERIES.steps, -50, 150);\n"
+            "setChartView(SERIES.steps, -50, 150, K);\n"
             "console.log(FETCHED.filter((u) => u === SERIES_ALL_SOURCE).length, ALL_STATE,"
             " FETCHED.filter((u) => u === BUOYS_ALL_SOURCE).length);\n"
-            "v = chartView(SERIES.steps); console.log(v.v0 >= 0, v.v1 <= 190);\n"
-            "console.log(chartNote(SERIES.steps));"
+            "v = chartView(SERIES.steps, K); console.log(v.v0 >= 0, v.v1 <= 190);\n"
+            "console.log(chartNote(SERIES.steps, K));"
         )
         assert got[0] == "24 190"                 # owner's default, 2026-09-27
         assert got[1] == "12"                     # never narrower than 12 hours
@@ -2375,11 +2449,11 @@ class TestTheWeekChart:
     def test_a_withheld_archive_says_why_the_view_stops(self):
         got = self._run(
             "SERIES = {station: '46232', generated_utc: 'g', steps: week(0, 191)};\n"
-            "setChartRange(Infinity); ALL_STATE = 'loaded';\n"
+            "const K = chartKey(chartList()[0]); setChartRange(Infinity, K); ALL_STATE = 'loaded';\n"
             "SERIES_ALL = {available: false, why: 'the chain changed'};\n"
-            "console.log(chartNote(chartSteps()));\n"
+            "console.log(chartNote(chartSteps(), K));\n"
             "SERIES_ALL = {available: false, why: 'no archive yet'};\n"
-            "console.log(chartNote(chartSteps()));"
+            "console.log(chartNote(chartSteps(), K));"
         )
         assert "being rebuilt with today's chain" in got[0]
         assert got[1] == "No earlier hours are archived yet."
@@ -2438,26 +2512,25 @@ class TestTheWeekChart:
         assert body.index('class="readout"') < body.index('class="plot"')
 
     def test_it_folds_out_from_its_own_line_with_the_calculations_caret(self):
-        """Owner's design, 2026-09-27: a "Charts" line below the
-        drawing, with the calculation's caret -- down while closed, up while
-        open since 2026-11-28 -- closed until opened, one state for every tab, kept across a
-        refresh."""
+        """Owner's design, 2026-09-27: a "Charts" line with the calculation's
+        caret -- down while closed, up while open since 2026-11-28 -- closed
+        until opened, one state for every tab, kept across a refresh. Since
+        2026-11-30 it is the title line of the one Charts card (owner's call:
+        "its fold stays")."""
 
         toggle = SOURCE[SOURCE.index("function chartToggle"):]
         toggle = toggle[:toggle.index("\n}\n")]
         assert 'class="calc-toggle" data-chart-toggle' in toggle
-        assert 'aria-controls="chart-fold-${id}" aria-expanded="${CHART_OPEN}"' in toggle
+        assert 'aria-controls="${pid("charts-fold")}" aria-expanded="${CHART_OPEN}"' in toggle
         assert "<path d=\"M3.5 10 8 5.5 12.5 10\"/>" in toggle     # drawn pointing up
-        chart = SOURCE[SOURCE.index("function seriesChart"):]
-        chart = chart[:chart.index("\n}\n")]
-        assert "<span>Charts</span>${chartToggle(id)}" in chart
-        assert 'id="chart-fold-${id}"${CHART_OPEN ? "" : " hidden"}' in chart
+        card = SOURCE[SOURCE.index("function chartsCard"):]
+        card = card[:card.index("\n}\n")]
+        assert 'data-card="charts"' in card
+        assert "<span>Charts</span>${chartToggle()}" in card
+        assert 'id="${pid("charts-fold")}"${CHART_OPEN ? "" : " hidden"}' in card
         assert "let CHART_OPEN = false;" in SOURCE
         assert 'CHART_OPEN = recall(KEEP.chartOpen) === "open";' in SOURCE
         assert "setChartOpen(!CHART_OPEN);" in SOURCE
-        # Below the card's provenance, outside the pane (owner's call, 2026-10-02).
-        swell = SOURCE[SOURCE.index("function swellCard"):]
-        assert swell.index("${srcLines(source)}") < swell.index("seriesChart(tab.id")
 
     def test_the_chart_is_picked_from_a_menu_and_opens_on_one_day(self):
         """Owner's design, 2026-09-27: a dropdown, not a row of tabs, and the
@@ -2465,17 +2538,23 @@ class TestTheWeekChart:
 
         got = self._run(
             "SERIES = {station: '46232', generated_utc: 'g', steps: week(0, 191)};\n"
-            "console.log(chartRanges().match(/data-chart-range=\"(\\w+)\" aria-pressed=\"true\"/g).length,"
-            " /data-chart-range=\"1d\" aria-pressed=\"true\"/.test(chartRanges()));"
+            "const K = chartKey(chartList()[0]);\n"
+            "console.log(chartRanges(K).match(/data-chart-range=\"(\\w+)\" aria-pressed=\"true\"/g).length,"
+            " /data-chart-range=\"1d\" aria-pressed=\"true\"/.test(chartRanges(K)));"
         )
         assert got == ["1 true"]
+        menu = self.SECTION[self.SECTION.index("function chartMenu("):]
+        menu = menu[:menu.index("\n}\n")]
+        assert '<select class="pick" data-chart-mode aria-label="Which chart">' in menu
         body = self.SECTION[self.SECTION.index("function chartBody("):]
         body = body[:body.index("\n}\n")]
-        assert '<select class="pick" data-chart-mode aria-label="Which chart">' in body
-        # The one button is full screen, and only wider than a phone.
-        assert body.count("<button") == 1 and 'class="chart-max"' in body
+        assert "${chartMenu(key, v.id)}" in body
+        # Full screen only wider than a phone; x only while another chart is
+        # on the card (owner's design, 2026-11-30).
+        assert body.count("<button") == 2 and 'class="chart-max"' in body
         assert 'const max = LAYOUT === "phone" ? "" : `<button' in body
-        assert 'strip.addEventListener("change"' in self.SECTION
+        assert 'const x = !many ? "" : `<button' in body
+        assert 'listen(strip, "change"' in self.SECTION
 
     def test_each_tab_plots_its_own_line_in_ink(self):
         """Owner's call, 2026-09-28: the break tabs and the buoy's tab each plot
@@ -2594,11 +2673,18 @@ class TestTheWeekChart:
         assert got[6] == "1"
 
     def test_the_chart_menu_is_in_the_owners_order(self):
+        """One menu a chart (owner's design, 2026-11-30): every view on the
+        tab, grouped Swell / Wind / Tide, each in its owner's order; at the
+        buoy only the heights and the origins."""
         got = self._run(
-            "console.log(chartModes('coronado_north').map((m) => m.label).join(','));\n"
-            "console.log(chartModes('buoy').map((m) => m.label).join(','));"
+            "console.log(chartViews('now').map((v) => v.subj + ':' + v.label).join(','));\n"
+            "console.log(chartViews('now').filter((v) => (viewPlaces(v) || []).includes('buoy'))"
+            ".map((v) => v.label).join(','));"
         )
-        assert got == ["Height,Window,Origins,North vs. South", "Height,Origins"]
+        assert got == ["swell:Height,swell:Window,swell:Origins,swell:North vs. South,"
+                       "wind:Wind,wind:Shore direction,tide:Tide,tide:Departure", "Height,Origins"]
+        menu = SOURCE[SOURCE.index("function chartMenu("):]
+        assert "<optgroup label=\"${name}\">" in menu[:menu.index("\n}\n")]
 
     def test_a_chart_of_one_line_has_no_key(self):
         got = self._run(
@@ -2752,9 +2838,15 @@ class TestTheWindAndTideCharts:
         return TestTheWeekChart()._run(self.PRELUDE + script)
 
     def test_both_tabs_carry_both_charts(self):
-        # Now, the forecast's own hour, and an earlier run's hour.
-        assert SOURCE.count('${cardChart("wind")}') == 3
-        assert SOURCE.count('${cardChart("tide")}') == 3
+        """Since 2026-11-30 in the one Charts card, on Now, the forecast's own
+        hour and an earlier run's hour; Wind and Tide are a + away from the
+        one Swell chart it opens with (owner's call, 2026-12-01)."""
+        assert "cardChart(" not in SOURCE and "seriesChart(" not in SOURCE
+        assert SOURCE.count("if (!WIDE()) rows.push(chartsCard());") == 2
+        assert 'const charts = chart ? chartsCard() : "";' in SOURCE
+        assert ('CHARTS[chain] = [newChart(chain, chartViews(chain).find((v) => v.subj === "swell").id)];'
+                in SOURCE)
+        assert 'const CHART_SUBJECTS = [["swell", "Swell"], ["wind", "Wind"], ["tide", "Tide"]];' in SOURCE
 
     def test_the_whole_line_folds_it_out_with_room_above_it(self):
         """Owner's calls, 2026-09-30: the whole "Charts" line is the toggle on
@@ -2776,7 +2868,7 @@ class TestTheWindAndTideCharts:
         assert "border-top:1px solid var(--line);padding-top:9px;margin-top:8px}" in css
         wire = SOURCE[SOURCE.index("function wireCharts"):]
         assert 'const head = e.target.closest(".chart-head");' in wire
-        assert 'pick("[data-chart-toggle]")' in wire and 'pick("[data-card-chart-toggle]")' in wire
+        assert 'pick("[data-chart-toggle]")' in wire and "data-card-chart-toggle" not in SOURCE
 
     def test_the_whole_headline_line_folds_out_the_calculation(self):
         """Owner's call, 2026-10-01: the breaking height's whole line toggles
@@ -2788,10 +2880,11 @@ class TestTheWindAndTideCharts:
         assert ('if (e.target.closest("[data-calc-toggle]") || e.target.closest(".val-row"))'
                 ' setCalcOpen(!CALC_OPEN);') in SOURCE
 
-    def test_the_charts_line_is_the_last_thing_on_every_card(self):
-        """Owner's call, 2026-10-02 (replacing 2026-09-30's "above the
-        provenance"): every card's "Charts" line sits below its provenance,
-        under a second rule spaced as the provenance's own."""
+    def test_the_charts_card_is_last_on_every_tab(self):
+        """Owner's design, 2026-11-30: every card's Charts line moved into one
+        Charts card, last on the tab -- after Sun on a phone or tablet, last
+        in the main column on the stack and console -- and no other card
+        carries one."""
 
         render = SOURCE[SOURCE.index("function renderConditions"):]
         render = render[:render.index("\n}\n")]
@@ -2799,19 +2892,22 @@ class TestTheWindAndTideCharts:
             at = 0
             while (at := render.find(card, at + 1)) != -1:
                 body = render[at:render.index("</div>`);", at)]
-                assert body.rstrip().endswith('${cardChart("wind")}' if "wind" in card
-                                              else '${cardChart("tide")}')
+                assert "chart" not in body.lower()
+        for at in [i for i in range(len(render)) if render.startswith("rows.push(chartsCard());", i)]:
+            after = render[at:]
+            assert after.index('pg(CHAIN, "conditions").innerHTML = rows.join("");') < 200
+            assert "rows.push(" not in after[len("rows.push(chartsCard());"):after.index('pg(CHAIN, "conditions")')]
         local = SOURCE[SOURCE.index("function localWindBlock"):]
         local = local[:local.index("\n}\n")]
         assert "chart" not in local
         swell = SOURCE[SOURCE.index("function swellCard"):]
         swell = swell[:swell.index("\n}\n")]
-        assert swell.index("${srcLines(source)}") < swell.index("seriesChart(")
-        for panel in ("function breakPanel", "function buoyPanel"):
-            body = SOURCE[SOURCE.index(panel):]
-            assert "seriesChart(" not in body[:body.index("\n}\n")]
-        select = SOURCE[SOURCE.index("function selectSwellTab"):]
-        assert 'chart.getAttribute("data-chart-tab") !== id' in select[:select.index("\n}\n")]
+        assert "chart" not in swell[swell.index("const strip = "):].lower().replace("chart,", "")
+        wide = SOURCE[SOURCE.index("function swellWide"):]
+        wide = wide[:wide.index("\n}\n")]
+        assert wide.rstrip().endswith("return `<div class=\"main-col\">${lead}${swell}${buoys}${charts}</div>`;")
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert ':root[data-layout="tablet"] .conditions > .charts-card{grid-column:1/-1}' in css
 
     def test_each_tab_reads_its_own_files(self):
         now = SOURCE[SOURCE.index("function wtNowSteps"):]
@@ -2837,23 +2933,26 @@ class TestTheWindAndTideCharts:
         assert "gusting 17 mph" in got[3] and "reported" in got[3]
         assert got[4] == "5"
 
-    def test_the_tides_prediction_is_its_own_line_after_the_measured(self):
+    def test_the_live_tide_ends_at_now_like_the_others(self):
+        """Owner's call, 2026-11-30: stacked in one card, the LIVE tide's next
+        24 h of prediction put its swiped hour's line out of step with the
+        charts above it, so it ends at the newest sample, in the tab's window;
+        the card's predicted next turn stays."""
         got = self._run(
             "const steps = chartSteps('tide');\n"
             "const spec = chartSpec('tide', 'height');\n"
             "console.log(steps.length, steps.latest, spec.lines.map((l) => l.cls).join(','));\n"
-            "console.log(spec.lines[0].values.slice(4).join(','));\n"
-            "console.log(spec.read(2)); console.log(spec.read(7));\n"
+            "console.log(spec.read(2)); console.log(spec.read(5));\n"
             "const v = chartView(steps); console.log(v.v1 - v.v0, v.v1);\n"
             "console.log(/class=\"ln pred\"/.test(chartPlot('tide', spec, 5)));"
         )
-        assert got[0] == "9 5 pred,main"
-        assert got[1] == ",1.71,1.6,1.4,1.1"          # nothing before its first hour
-        assert "left as a gap" in got[2]
-        assert "Predicted" in got[3]
-        # Two days asked for, only nine hours loaded: all of them.
-        assert got[4] == "8 8"
-        assert got[5] == "true"
+        assert got[0] == "6 5 main"
+        assert "left as a gap" in got[1]
+        assert "Measured" in got[2] and "redicted" not in got[2]
+        assert got[3] == "5 5"                         # ends at the newest hour
+        assert got[4] == "false"
+        assert "NOW_TIDE_RANGES" not in SOURCE and "Predicted, next 24 h" not in SOURCE
+        assert "${tideDay(BRIEFING)}" in SOURCE
 
     def test_the_forecast_draws_the_run_with_the_measured_beside_it(self):
         got = self._run(
@@ -2922,14 +3021,13 @@ class TestTheWindAndTideCharts:
         sense = SOURCE[start:SOURCE.index("\n}\n", SOURCE.index("function sense(")) + 2]
         got = self._run(
             sense +
-            "let SWELL_TAB = 'coronado_north';\n"
             "NOW = {breaks: [{id: 'coronado_north', name: 'North', shore_normal_deg: 194}]};\n"
-            "const p = shoreProfile(chartSteps('wind'));\n"
+            "const p = shoreProfile(chartSteps('wind'), 'coronado_north');\n"
             "console.log(p.name, JSON.stringify(p.total));\n"
             "const h = (k) => new Date(Date.parse(at(k))).getHours();\n"
             "console.log(JSON.stringify(p.rows[h(0)]), JSON.stringify(p.rows[h(3)]));\n"
             "console.log(shoreRead(p, null)); console.log(shoreRead(p, h(2)));\n"
-            "SWELL_TAB = 'buoy'; console.log(shoreProfile(chartSteps('wind')));"
+            "console.log(shoreProfile(chartSteps('wind'), 'buoy'));"
         )
         # 270° and 300°-320° against a 194° normal are cross-shore and onshore;
         # 0 kt is calm; the missing hour counts nowhere.
@@ -2976,10 +3074,9 @@ class TestTheWindAndTideCharts:
         record's views stay on the other tab."""
 
         got = self._run(
-            "console.log(chartModes('wind').map((m) => m.id).join(','), chartModes('tide').map((m) => m.id).join(','));\n"
-            "CHAIN = 'fc';\n"
-            "console.log(chartModes('wind').map((m) => m.id + ':' + m.label).join(','),"
-            " chartModes('tide').map((m) => m.id + ':' + m.label).join(','));"
+            "const of = (c, subj, f) => chartViews(c).filter((v) => v.subj === subj).map(f).join(',');\n"
+            "console.log(of('now', 'wind', (m) => m.id), of('now', 'tide', (m) => m.id));\n"
+            "console.log(of('fc', 'wind', (m) => m.id + ':' + m.label), of('fc', 'tide', (m) => m.id + ':' + m.label));"
         )
         assert got[0] == "wind,shore tide,departure"
         assert got[1] == "wind:Wind,week:Shore direction tide:Tide,range:Daily range"
@@ -2989,18 +3086,17 @@ class TestTheWindAndTideCharts:
         sense = SOURCE[start:SOURCE.index("\n}\n", SOURCE.index("function sense(")) + 2]
         got = self._run(
             sense +
-            "let SWELL_TAB = 'coronado_north';\n"
             "CHAIN = 'fc';\n"
             "DATA = {generated_utc: 'g', breaks: [{id: 'coronado_north', name: 'North', shore_normal_deg: 194}],"
             " hourly: {start_utc: at(0), tide_m: Array(30).fill(1),"
             " local_wind: {kt: Array(30).fill(6).map((v, k) => (k === 5 ? null : k === 6 ? 0 : v)),"
             " from_deg: Array(30).fill(0).map((v, k) => (k < 10 ? 14 : 300)), gust_kt: []}}};\n"
-            "const v = weekData();\n"
+            "const v = weekData('coronado_north');\n"
             "const cells = v.rows.flatMap((r) => r.cells.filter(Boolean));\n"
             "console.log(cells.length, cells.filter((c) => c.kind === 'off').length,"
             " cells.filter((c) => c.kind === 'still').length);\n"
             "console.log(weekRead(v, null));\n"
-            "SWELL_TAB = 'buoy'; console.log(weekData());"
+            "console.log(weekData('buoy'));"
         )
         # 30 hours, one with no forecast (a gap, not a cell), one calm; 14° is
         # straight offshore against a 194° normal, 300° is not.
@@ -3063,12 +3159,179 @@ class TestTheWindAndTideCharts:
     def test_shore_direction_is_named_so_and_drawn_in_greys(self):
         """Owner's calls, 2026-10-01."""
 
-        assert '{id: "shore", label: "Shore direction"}' in SOURCE
+        assert '{id: "shore", label: "Shore direction", at: "breaks"}' in SOURCE
         assert "Offshore by hour" not in SOURCE
         css = SOURCE[:SOURCE.index("</style>")]
         for kind, token in (("off", "--ink"), ("cross", "--soft"), ("on", "--line-strong")):
             assert f".series .sh-{kind},.chart .legend .sw.sh-{kind}{{fill:var({token})" in css
         assert "--sh-" not in SOURCE
+
+
+class TestTheChartsCard:
+    """Owner's design, 2026-11-30, from the claude.ai mock "Charts card
+    options", version 3: every card's charts in one Charts card a tab, last
+    on the tab; one menu a chart; a break row under a view drawn at a break;
+    + at the foot, x on each chart while another is left; every tap on a
+    Swell tab moves every chart to its break. Since 2026-12-01 (owner's
+    calls): one chart to open, each chart its own window and 1D / 7D / ...
+    row, "+ Add a chart" on its own line under the last chart."""
+
+    PRELUDE = ("let SWELL_TAB = null; const STORE = {};\n"
+               "globalThis.recall = (k) => (k in STORE ? STORE[k] : null);\n")
+
+    def _run(self, script):
+        return TestTheWeekChart()._run(self.PRELUDE + script)
+
+    def test_it_opens_with_one_chart_and_adds_what_is_not_shown(self):
+        got = self._run(
+            "for (const c of ['now', 'fc']) {\n"
+            "  const list = chartList(c);\n"
+            "  const views = () => list.map((x) => x.view).join(',');\n"
+            "  console.log(views());\n"
+            "  list.push(newChart(c)); list.push(newChart(c)); console.log(views());\n"
+            "  list.splice(1, 1); list.push(newChart(c)); console.log(views());\n"
+            "  list.push(newChart(c)); list.push(newChart(c)); console.log(views());\n"
+            "}"
+        )
+        # The first Swell view to open (owner's call, 2026-12-01); then the
+        # first subject not on the card, else the first view not on it.
+        assert got == ["height", "height,wind,tide", "height,tide,wind",
+                       "height,tide,wind,window,origins",
+                       "runs", "runs,wind,tide", "runs,tide,wind", "runs,tide,wind,trains,diff"]
+
+    def test_each_chart_keeps_its_own_window(self):
+        got = self._run(
+            "SERIES = {station: '46232', generated_utc: 'g', steps: week(0, 191)};\n"
+            "const list = chartList('now'); list.push(newChart('now'));\n"
+            "const [a, b] = list.map((c) => chartKey(c));\n"
+            "setChartRange(168, b);\n"
+            "const span = (k) => { const v = chartView(SERIES.steps, k); return v.v1 - v.v0; };\n"
+            "console.log(span(a), span(b));\n"
+            "const on = (k) => (chartRanges(k).match(/data-chart-range=\"(\\w+)\" aria-pressed=\"true\"/) || [])[1];\n"
+            "console.log(on(a), on(b));\n"
+            "setChartView(SERIES.steps, 100, 130, a);\n"
+            "console.log(span(a), span(b), on(a) || 'none', on(b));"
+        )
+        assert got == ["24 168", "1d 7d", "30 168 none 7d"]
+        moving = SOURCE[SOURCE.index("function chartMoving("):]
+        moving = moving[:moving.index("\n}\n")]
+        assert "${chartRanges(key)}" in moving
+        assert "let CHART_VIEW" not in SOURCE
+
+    def test_a_chart_follows_the_swell_tab_until_picked_and_keeps_a_break_it_can_take(self):
+        got = self._run(
+            "const [h] = chartList('now'); const w = newChart('now', 'window');\n"
+            "const s = newChart('now', 'shore');\n"
+            "SWELL_TAB = 'coronado_south'; LAST_BREAK = 'coronado_south';\n"
+            "console.log(chartWhose(h), chartWhose(w), chartWhose(s));\n"
+            "SWELL_TAB = 'buoy';\n"
+            "console.log(chartWhose(h), chartWhose(w), chartWhose(s));\n"
+            "h.whose = 'coronado_north'; h.own = true; console.log(chartWhose(h));\n"
+            "console.log(chartWhose(newChart('now', 'wind')), chartWhose(newChart('now', 'diff')));"
+        )
+        assert got == ["coronado_south coronado_south coronado_south",
+                       "buoy coronado_south coronado_south",       # Window has no buoy
+                       "coronado_north",                            # picked on the card
+                       "null coronado_south"]                       # Wind: not at a place
+        follow = SOURCE[SOURCE.index("function chartsFollow("):]
+        follow = follow[:follow.index("\n}\n")]
+        assert 'for (const chain of ["now", "fc"])' in follow
+        assert "c.own = false; c.whose = null;" in follow
+        select = SOURCE[SOURCE.index("function selectSwellTab("):]
+        assert select[:select.index("\n}\n")].count("chartsFollow(id);") == 2
+
+    def test_the_break_row_greys_what_a_view_cannot_take(self):
+        got = self._run(
+            "SWELL_TAB = 'coronado_center';\n"
+            "const row = (c, id) => { const x = newChart(c, id);"
+            " const html = chartWhoseRow(x, chartViewOf(id, c));"
+            " return [...html.matchAll(/data-chart-whose=\"(\\w+)\" aria-selected=\"(\\w+)\"( disabled)?/g)]"
+            ".map((m) => m[1].replace('coronado_', '') + (m[2] === 'true' ? '*' : '') + (m[3] ? '-' : '')).join(' ') || '(none)'; };\n"
+            "for (const id of ['height', 'window', 'origins', 'diff', 'wind', 'shore', 'tide', 'departure'])"
+            " console.log(id, row('now', id));\n"
+            "CHAIN = 'fc';\n"
+            "for (const id of ['runs', 'trains', 'diff', 'ensemble', 'week', 'range']) console.log(id, row('fc', id));"
+        )
+        assert got == ["height north center* south buoy", "window north center* south buoy-",
+                       "origins north center* south buoy", "diff (none)", "wind (none)",
+                       "shore north center* south", "tide (none)", "departure (none)",
+                       "runs north center* south buoy", "trains north center* south buoy",
+                       "diff (none)", "ensemble (none)", "week north center* south", "range (none)"]
+
+    def test_each_tab_keeps_its_list_across_a_refresh(self):
+        got = self._run(
+            "STORE[`${KEEP.chartList}.now`] = JSON.stringify([{view: 'origins', whose: 'buoy', own: true},"
+            " {view: 'nonesuch'}, {view: 'window', whose: 'buoy', own: true, span: 604800000},"
+            " {view: 'tide', span: 'x'}]);\n"
+            "STORE[`${KEEP.chartList}.fc`] = 'not json';\n"
+            "recallCharts('now'); recallCharts('fc');\n"
+            "console.log(chartList('now').map((c) => c.view + ':' + c.own + ':' + c.whose"
+            " + ':' + (c.win ? c.win.to / 3600000 : null)).join(','));\n"
+            "console.log(chartList('fc').map((c) => c.view).join(','));"
+        )
+        # A view the tab does not know is left off; a break the view cannot
+        # take is not held; a window is kept as its span.
+        assert got == ["origins:true:buoy:null,window:false:null:168,tide:false:null:null", "runs"]
+        assert "for (const chain of [\"now\", \"fc\"]) recallCharts(chain);" in SOURCE
+        # The key moved on 2026-12-01, so a list of three kept from before
+        # opens as one, once.
+        assert 'chartList: "nado-waves.chart-list"' in SOURCE
+        keep = SOURCE[SOURCE.index("function keepCharts("):]
+        assert "${KEEP.chartList}.${chain}" in keep[:keep.index("\n}\n")]
+
+    def test_its_title_break_row_and_spacing(self):
+        """Owner's calls, 2026-12-01: the title in every card's title type;
+        the break row drawn as the chart's menu is (one grey outline round
+        the tabs, words in ink, the picked tab outlined in ink); 17.5 px
+        either side of the rule between charts and above "+ Add a chart"."""
+        css = SOURCE[:SOURCE.index("</style>")]
+        title = css[css.index(".cond > .lbl,.chead > .lbl{"):]
+        title = title[:title.index("}")]
+        assert "font-size:14px;font-weight:700;color:var(--ink)" in title and "letter-spacing:.1em" in title
+        assert (".charts-card > .chart > .chart-head{font-size:14px;font-weight:700;color:var(--ink);"
+                "letter-spacing:.1em}") in css
+        assert ".charts-card .subtabs{align-self:stretch;background:var(--card);border-color:var(--line-strong)}" in css
+        assert ".charts-card .subtabs button{color:var(--ink)}" in css
+        assert ('.charts-card .subtabs button[aria-selected="true"]{background:transparent;'
+                "box-shadow:inset 0 0 0 1px var(--ink)}") in css
+        # The fold's 6 px gap plus 11.5 px of margin: 17.5 px, measured.
+        assert ".chart-fold,.chart-body{display:flex;flex-direction:column;gap:6px}" in css
+        assert ("padding-top:17.5px;margin-top:11.5px}" in
+                css[css.index(".charts-card .chart-body + .chart-body{"):])
+        foot = css[css.index(".charts-foot{"):]
+        assert "margin-top:11.5px" in foot[:foot.index("}")]
+        # The title's words 10 px over the first menu, as over a headline.
+        # The title's ink 17.5 px over the first menu's border, as the
+        # Swell card's title over its headline's ink (measured in pixels).
+        assert ".charts-card .chart-fold > .chart-body:first-child{margin-top:5.5px}" in css
+
+    def test_plus_and_x_never_focus_a_menu(self):
+        """Owner's report, 2026-12-01: focusing a chart's menu after + or x
+        opened its picker on iOS and zoomed the page to its 14 px text."""
+        wire = SOURCE[SOURCE.index("function wireCharts"):]
+        add = wire[wire.index('if (e.target.closest("[data-chart-add]"))'):]
+        add = add[:add.index("return;")]
+        assert 'chartRedraw("[data-chart-add]", {scroll: false});' in add
+        remove = wire[wire.index('const remove = e.target.closest("[data-chart-remove]");'):]
+        remove = remove[:remove.index("// A break picked on the card")]
+        assert "[data-chart-remove=" in remove and "{scroll: false}" in remove
+        assert "data-chart-mode" not in add and "data-chart-mode" not in remove
+        # Picking a view refocuses the menu only with a fine pointer.
+        change = wire[wire.index('listen(strip, "change"'):]
+        change = change[:change.index("\n  });\n")]
+        assert 'matchMedia("(pointer: coarse)")' in change
+        assert "chartRedraw(coarse ? null :" in change
+
+    def test_x_while_another_chart_is_left_and_plus_at_the_foot(self):
+        body = SOURCE[SOURCE.index("function chartBody("):]
+        body = body[:body.index("\n}\n")]
+        assert "const many = chartList().length > 1;" in body
+        foot = SOURCE[SOURCE.index("function chartsFoot("):]
+        foot = foot[:foot.index("\n}\n")]
+        # On its own line: the window's row is each chart's, not the foot's.
+        assert "<span>Add a chart</span>" in foot and "ranges" not in foot
+        wire = SOURCE[SOURCE.index("function wireCharts"):]
+        assert "if (k < 0 || list.length < 2) return;" in wire
 
 
 class TestTheForecastCharts:
@@ -3156,15 +3419,14 @@ class TestTheForecastCharts:
 
         got = self._run(
             "console.log(FC_MODES.map((m) => m.id + ':' + m.label).join('|'));\n"
-            "console.log(FC_MODE0, chartModeFor('coronado_north'));\n"
-            "CHART_MODE = 'height'; console.log(chartModeFor('coronado_north'));\n"
+            "console.log(chartList('fc')[0].view, chartModeFor(chartKey(chartList('fc')[0], 'fc')));\n"
             "const spec = chartSpec('coronado_north', 'height');\n"
             "console.log(spec.lines.map((l) => l.cls).join(','), spec.now);"
         )
         assert got[0] == ("runs:Forecast + Observed|trains:Swell trains|diff:North vs. South"
                           "|ensemble:Ensemble")
-        # A view remembered from before falls to the first on offer.
-        assert got[1:] == ["runs runs", "runs", "run,obs,main 3.5"]
+        # The card's first chart opens on it.
+        assert got[1:] == ["runs runs", "run,obs,main 3.5"]
 
     def test_the_runs_chart_draws_each_run_and_calls_the_spread_no_range(self):
         got = self._run(
@@ -3206,8 +3468,8 @@ class TestTheForecastCharts:
 
     def test_the_buoy_tab_offers_no_difference_between_breaks(self):
         got = self._run(
-            "console.log(chartModes('buoy').map((m) => m.id).join(','));\n"
-            "console.log(chartModes('coronado_north').map((m) => m.id).join(','));"
+            "const where = (w) => FC_MODES.filter((m) => viewPlaces(m).includes(w)).map((m) => m.id).join(',');\n"
+            "console.log(where('buoy')); console.log(where('coronado_north'));"
         )
         # The ensemble is total height at the buoy, with no direction for a
         # break's windows: the buoy's tab only.
@@ -3241,16 +3503,18 @@ class TestTheForecastCharts:
 
     def test_the_two_chains_keep_their_own_window_hour_and_view(self):
         got = self._run(
-            "CHART_MODE = 'runs'; CHART_AT = at(6); setChartRange(24);\n"
+            "const f = chartList('fc')[0]; f.view = 'trains'; CHART_AT = at(6);"
+            " setChartRange(24, chartKey(f, 'fc'));\n"
             "useChain('now');\n"
-            "console.log(CHART_MODE, CHART_AT, CHART_VIEW);\n"
-            "CHART_MODE = 'window';\n"
+            "console.log(chartList('now')[0].view, CHART_AT, chartList('now')[0].win);\n"
+            "chartList('now')[0].view = 'window';\n"
             "useChain('fc');\n"
-            "console.log(CHART_MODE, CHART_AT, (CHART_VIEW.to - CHART_VIEW.from) / 3600000);\n"
+            "console.log(chartList('fc')[0].view, CHART_AT, (f.win.to - f.win.from) / 3600000);\n"
             "useChain('now');\n"
-            "console.log(CHART_MODE);"
+            "console.log(chartList('now')[0].view);"
         )
-        assert got == ["height null null", f"runs 2026-09-20T06:00:00Z 24", "window"]
+        # Each tab its own window and hour, and its own list of charts.
+        assert got == ["height null null", f"trains 2026-09-20T06:00:00Z 24", "window"]
 
     def test_the_opening_view_puts_the_present_a_quarter_in(self):
         got = self._run(
@@ -3328,25 +3592,24 @@ class TestTheProvenanceDivider:
         render = SOURCE[SOURCE.index("function renderConditions"):]
         assert "localWindBlock(hour, cards, past, seenWind)" in render
 
-    def test_the_local_wind_leads_and_the_buoys_follows(self):
-        """Owner's request, 2026-10-20: on the Forecast tab the NWS wind (and
-        KNZY's observed wind after it under a past hour) comes first, and
-        GFS-Wave's wind follows under "At the buoy"; "Local" is no heading."""
+    def test_the_local_wind_is_the_cards_only_reading(self):
+        """Owner's requests: on the Forecast tab the NWS wind (and KNZY's
+        observed wind after it under a past hour) leads (2026-10-20), and
+        GFS-Wave's wind "At the buoy" that followed it is gone (2026-11-30);
+        "Local" is no heading."""
 
         render = SOURCE[SOURCE.index("function renderConditions"):]
         card = render[render.index('const local = localWindBlock('):]
-        card = card[:card.index('${cardChart("wind")}')]
-        assert card.index('<span class="lbl">Wind</span>') < card.index("${local}") \
-            < card.index('<span class="sublbl">At the buoy</span>') \
-            < card.index('modelPills("fc-buoy-wind", anchor, "GFS-Wave", run)')
-        assert '<span class="sublbl">Local</span>' not in SOURCE
+        card = card[:card.index('data-card="tide"')]
+        assert card.index('<span class="lbl">Wind</span>') < card.index("${local}")
+        assert "At the buoy" not in card and "sublbl" not in SOURCE
 
     def test_a_measured_box_under_a_value_gets_room_above_it(self):
         """Owner's design, 2026-09-27: on the wind and tide cards the measured box
         sat in the card's 2 px gap, tight against the value above it."""
 
         css = SOURCE[:SOURCE.index("</style>")]
-        assert ".cond > .measured,.cond .subcond > .measured{margin-top:8px}" in css
+        assert ".cond > .measured{margin-top:8px}" in css
 
     def test_the_chart_no_longer_draws_its_own(self):
         css = SOURCE[:SOURCE.index("</style>")]
@@ -3375,7 +3638,7 @@ class TestHousekeeping20260930:
         and the quotation marks keep it from claiming the present; each
         card's countdown carries the honesty about how live it is."""
 
-        assert 'aria-controls="panel">&ldquo;LIVE&rdquo;</button>' in SOURCE
+        assert 'aria-controls="now-page">&ldquo;LIVE&rdquo;</button>' in SOURCE
         assert "NOW(ISH)" not in SOURCE and "NOW(ISH)" not in INFO
         assert "What &ldquo;LIVE&rdquo; is standing on" in INFO
 
@@ -3437,8 +3700,9 @@ class TestTheLocalWindOnTheForecastTab:
         )
         got, pill = got.splitlines()
         assert "sublbl" not in got and "NNE 30°" in got and "9 mph (8 kt)" in got
-        assert "gusting 16 mph" in got
-        assert "<b>offshore</b> at this break" in got and "<b>onshore</b> at this break" in got
+        # The gust a line of its own, its speed in the headline's weight.
+        assert '<span class="gust"><span class="unit">gusting</span> 16 mph</span></span>' in got
+        assert "<b>offshore</b> at North" in got and "<b>onshore</b> at South" in got
         # Its pills, without a dot (owner's request, 2026-10-15), in the
         # card's title row (2026-11-08): the service at the right, its grid
         # cell beside it, and a tap for when it was last updated.
@@ -3571,7 +3835,7 @@ class TestTheWindRose:
         css = SOURCE[:SOURCE.index("</style>")]
         assert ".wrose text{font-family:Archivo,system-ui,sans-serif;font-size:10.5px;font-weight:500;fill:var(--ink)}" in css
         assert ".wrose .tick{stroke:var(--line-strong);" in css
-        assert "#conditions [data-aged-at].aged .wrose .arrow{fill:var(--faint);stroke:var(--faint)}" in css
+        assert ":is(#now-conditions,#fc-conditions) [data-aged-at].aged .wrose .arrow{fill:var(--faint);stroke:var(--faint)}" in css
         assert ".wrose text.face" not in css and "aged .wrose text" not in css
 
     def test_the_widest_point_fits_inside_the_rose(self):
@@ -3616,7 +3880,7 @@ class TestTheWindRose:
         local = local[:local.index("\n}\n")]
         assert "windRoses(cards, hour.local_wind_from_deg, hour.local_wind_kt)" in local
         assert "hour.wind_from_deg" not in local
-        now = SOURCE[SOURCE.index('if (MODE === "now") {'):]
+        now = SOURCE[SOURCE.index('if (CHAIN === "now") {'):]
         now = now[:now.index("  } else {")]
         assert "windRoses(cards, wind.from_deg, wind.speed_kt, windAged)" in now
         select = SOURCE[SOURCE.index("function selectSwellTab"):]
@@ -3707,6 +3971,8 @@ class TestOrigin:
         the rows an origin is matched to."""
 
         script = ("let UNITS = 'imperial'; const ROSE_TRAIN = {}; const ORIGIN_LINES = new Set();\n"
+                  # Ids are the page's (handoff item 41): drawn here on LIVE's.
+                  "const CHAIN = 'now'; const pid = (id) => `${CHAIN}-${id}`;\n"
                   "const height = (m) => m + ' m'; const trainForms = (t) => ['W'];\n"
                   "const roseTrainOK = () => false; const originMark = (g) => '<i>' + g.kind + '</i>';\n"
                   + _lift("swellGroups") + _lift("trainList")
@@ -3723,7 +3989,7 @@ class TestOrigin:
                   "console.log(JSON.stringify([html, kept, both]));\n")
         html, kept, both = json.loads(_node_run(script))
         group_end = html.index("</div></div>", html.index('class="swell-group"'))
-        first = html.index('<div class="train-origin" id="origin-coronado_center-0"')
+        first = html.index('<div class="train-origin" id="now-origin-coronado_center-0"')
         assert group_end < first < html.index('data-origin-row="2"')
         assert 'data-origin-rows="0.1" hidden><p>sea</p></div>' in html
         assert 'data-origin-rows="2" hidden><p>far</p></div>' in html
@@ -3732,7 +3998,7 @@ class TestOrigin:
         assert '<span class="tp">11.8 s</span>' in html
         # The row that picks nothing opens its own line, and says so.
         assert ('data-origin-row="2" tabindex="0" role="button" aria-expanded="false"'
-                ' aria-label="Show where this train came from" aria-controls="origin-coronado_center-1"') in html
+                ' aria-label="Show where this train came from" aria-controls="now-origin-coronado_center-1"') in html
         assert 'aria-label="Show this swell\'s trains on the drawing and where it came from"' in html
         # Kept open across a redraw, by site and origin.
         assert 'data-origin-line="coronado_center|k2" data-origin-rows="2"><p>far</p>' in kept
@@ -3749,7 +4015,7 @@ class TestOrigin:
         assert "togglePick(got.svg, got.key);\n    originTap(got.row);" in wire
         assert "if (row) { toggleRoseTrain(row); originTap(row); return; }" in SOURCE
         assert "toggleRoseTrain(row);\n    originTap(row);" in SOURCE
-        assert "wireOriginRows();" in SOURCE and 'e.target.closest("[data-origin-row]")' in SOURCE
+        assert "wireOriginRows(strip);" in SOURCE and 'e.target.closest("[data-origin-row]")' in SOURCE
         toggle = SOURCE[SOURCE.index("function togglePick"):]
         assert 'syncOriginLines(svg.closest(".pane"));' in toggle[:toggle.index("\n}\n")]
         tap = _lift("originTap")
@@ -4015,8 +4281,9 @@ class TestOriginsChart:
         return SOURCE[SOURCE.index("function originsSpec"):SOURCE.index("function buildSpec")]
 
     def test_it_is_a_view_on_every_live_swell_tab_the_buoys_included(self):
-        assert '{id: "origins", label: "Origins"}' in SOURCE
-        assert 'm.id === "height" || m.id === "origins"' in SOURCE
+        assert '{id: "origins", label: "Origins", at: "all"}' in SOURCE
+        assert '{id: "height", label: "Height", at: "all"}' in SOURCE
+        assert '{id: "window", label: "Window", at: "breaks"}' in SOURCE
         assert 'if (mode === "origins") return originsSpec(id, steps);' in SOURCE
 
     def test_a_mark_is_on_a_tab_only_where_it_was_that_tabs_train(self):
@@ -4082,13 +4349,11 @@ class TestTheTidePhaseFold:
         assert 'past ? "" : phaseFold(DATA, coastDay(Date.parse(step.valid_utc)))' in SOURCE
 
     def test_it_is_off_on_live_for_now(self):
-        """Owner's request, 2026-10-20: the phase fold and the Sun card come
-        off LIVE and stay on Forecast; a switch each keeps them returnable."""
+        """Owner's request, 2026-10-20: the phase fold comes off LIVE and
+        stays on Forecast; a switch keeps it returnable."""
         assert "const SHOW_LIVE_PHASE = false;" in SOURCE
-        assert "const SHOW_LIVE_SUN = false;" in SOURCE
         assert ("${SHOW_LIVE_PHASE ? phaseFold(NOW, coastDay(Date.now()), {tagged: true}) : \"\"}"
                 in SOURCE)
-        assert "if (SHOW_LIVE_SUN) rows.push(sunNow());" in SOURCE
 
     def test_its_body_is_paragraphs_never_a_list(self):
         fold = SOURCE[SOURCE.index("function phaseFold("):SOURCE.index("let DATA = null;")]
@@ -4115,97 +4380,169 @@ class TestTheTidePhaseFold:
         assert 'PHASE_OPEN = recall(KEEP.phaseOpen) === "open";' in SOURCE
 
 
-class TestTheSunCard:
-    """Owner's request, 2026-10-16 (forecast.sunset, BRIEFING §42): the
-    sunset each break sees -- behind Point Loma or in the sea, left of the
-    point -- following the open swell tab as the wind's verdict does."""
+class TestTheSunSeason:
+    """Owner's request, 2026-10-16 (forecast.sunset, BRIEFING §42): where
+    each break sees the sun set -- behind Point Loma or in the sea, left of
+    the point. The Sun card that carried it came off the Forecast tab on
+    2026-11-30 (owner's request) and its text moved under the Briefing's
+    strip, a row a break. Since 2026-12-10 (owner's design, F of six mocked)
+    one line takes the rows' place: only the breaks whose sunset differs
+    from the strip's sea horizon, by how much; tapped, where each break's
+    sun goes down and until when."""
 
-    SUN = SOURCE[SOURCE.index("const SUN_TABS = "):SOURCE.index("// LIVE: the reader's day at Coronado")]
+    FNS = SOURCE[SOURCE.index("function briefSunDay("):SOURCE.index("// The strip: the day midnight to midnight")]
+    SUNS = SOURCE[SOURCE.index("function briefSuns("):]
+    SUNS = SUNS[:SUNS.index("\n}\n") + 3]
     DAYS = SOURCE[SOURCE.index("const COAST_TZ = "):SOURCE.index("const listJoin = ")]
+    nb = " "
 
-    def run(self, script: str) -> list[str]:
+    @staticmethod
+    def day(sea, north, center, south, ck="point_loma", sk="point_loma"):
+        """A day of LIVE's `sun` block: the sea horizon at Center and each
+        break's own sunset, all at 00:MM Z."""
+        at = lambda m: f"2026-12-11T00:{m:02d}:00Z"
+        return {"sunrise_utc": "2026-12-10T14:40:00Z", "sunset_utc": at(sea), "breaks": {
+            "coronado_north": {"seen_utc": at(north), "kind": "point_loma"},
+            "coronado_center": {"seen_utc": at(center), "kind": ck},
+            "coronado_south": {"seen_utc": at(south), "kind": sk}}}
+
+    SEASONS = {
+        "coronado_north": {"runs": [{"kind": "point_loma", "from": "2026-12-10", "to": "2027-12-10"}],
+                           "closest": {"day": "2026-12-19", "early_min": 1.0}},
+        "coronado_center": {"runs": [
+            {"kind": "sea", "from": "2026-12-10", "to": "2027-02-01"},
+            {"kind": "point_loma", "from": "2027-02-02", "to": "2027-11-08"},
+            {"kind": "sea", "from": "2027-11-09", "to": "2027-12-10"}]},
+        "coronado_south": {"runs": [
+            {"kind": "sea", "from": "2026-12-10", "to": "2027-02-25"},
+            {"kind": "point_loma", "from": "2027-02-26", "to": "2027-10-14"},
+            {"kind": "sea", "from": "2027-10-15", "to": "2027-12-10"}]}}
+
+    def run(self, script: str, sun: dict) -> list[str]:
         node = shutil.which("node")
         if node is None:
             pytest.skip("node is not available")
-        prelude = ('const clock = (iso) => iso.slice(11, 16);\n'
-                   'const BUOY_TAB = "buoy"; let SWELL_TAB = "coronado_center";\n'
-                   'let LAYOUT = "phone"; const WIDE = () => LAYOUT === "stack" || LAYOUT === "console";\n'
+        prelude = ('const briefNum = (s) => `<b class="brief-num">${s}</b>`;\n'
                    'const SHORT = {coronado_north: "North", coronado_center: "Center",'
                    ' coronado_south: "South"};\n')
-        payload = json.dumps({"sun": {
-            "days": {"2026-10-16": {
-                "sunrise_utc": "2026-10-16T13:54:00Z", "sunset_utc": "2026-10-17T01:14:00Z",
-                "breaks": {
-                    "coronado_north": {"seen_utc": "2026-10-17T01:07:00Z", "kind": "point_loma", "early_min": 7.5},
-                    "coronado_center": {"seen_utc": "2026-10-17T01:07:00Z", "kind": "point_loma", "early_min": 7.1},
-                    "coronado_south": {"seen_utc": "2026-10-17T01:14:00Z", "kind": "sea", "early_min": 0.0}}}},
-            "seasons": {
-                "coronado_north": {"runs": [{"kind": "point_loma", "from": "2026-10-16", "to": "2027-10-16"}],
-                                   "closest": {"day": "2026-12-19", "early_min": 1.0}},
-                "coronado_center": {"runs": [
-                    {"kind": "point_loma", "from": "2026-10-16", "to": "2026-11-08"},
-                    {"kind": "sea", "from": "2026-11-09", "to": "2027-02-01"},
-                    {"kind": "point_loma", "from": "2027-02-02", "to": "2027-10-16"}]},
-                "coronado_south": {"runs": [
-                    {"kind": "sea", "from": "2026-10-16", "to": "2027-02-25"},
-                    {"kind": "point_loma", "from": "2027-02-26", "to": "2027-10-16"}]}}}})
-        out = subprocess.run([node, "-e", prelude + self.DAYS + self.SUN
-                              + f"const P = {payload};\n" + script],
+        out = subprocess.run([node, "-e", prelude + self.DAYS + self.SUNS + self.FNS
+                              + f"const SUN = {json.dumps(sun)};\n" + script],
                              capture_output=True, text=True, check=True)
         return out.stdout.strip().split("\n")
 
-    def test_each_break_says_where_the_sun_goes(self):
-        got = self.run(
-            'for (const b of ["coronado_north", "coronado_center", "coronado_south"]) {\n'
-            '  console.log(b + ": " + (sunSeason(P.sun, b, "2026-10-16") || "-"));\n'
-            '}\n'
-            'const card = sunCard(P, "2026-10-16", {tagged: true});\n'
-            'console.log(card.replace(/\\s+/g, " "));\n')
-        assert got[0] == "coronado_north: Never clears the point here: closest 19 Dec, 1 min early"
-        assert got[1] == "coronado_center: In the sea, left of the point, 9 Nov–1 Feb"
-        assert got[2] == "coronado_south: until 25 Feb"
-        card = got[3]
-        assert 'data-card="sun"' in card
-        # The open tab's lines show; every other tab's are there but hidden.
-        assert '<span class="val" data-sun-for="coronado_center">01:07 <span class="unit">sunset</span>' in card
-        assert 'data-sun-for="coronado_north" hidden' in card and 'data-sun-for="buoy" hidden' in card
-        assert "<b>behind Point Loma</b>, 7 min early" in card
-        assert "<b>in the sea</b>, left of the point, until 25 Feb" in card
-        assert "at the sea horizon" in card
-        assert 'Sunrise 13:54' in card and '<span class="tag">computed</span>' in card
+    def diff(self, day: dict) -> str:
+        return self.run("console.log(JSON.stringify(briefSunDiff(SUN)));", day)[0]
 
-    def test_live_moves_each_time_on_once_it_has_passed(self):
-        """Owner's question, 2026-10-16: after sunset, "Sunrise 6:54 AM ·
-        sea horizon 6:14 PM" read as either day's. Each time is the next one
-        and says "tomorrow" when it is; the sea-horizon clock is gone."""
+    def test_only_the_breaks_behind_the_point_by_their_minutes(self):
+        """Today's: North behind Point Loma 3 min before the sea horizon,
+        Center and South in the sea, so North alone."""
+        n = lambda m: f'<b class=\\"brief-num\\">{m}</b>'
+        north = f'"Setting behind Point Loma, {n(3)}{self.nb}min earlier at North"'
+        assert self.diff(self.day(43, 40, 43, 43, "sea", "sea")) == north
+        # A break that sets in the sea is left out (owner's call): its own sea
+        # horizon is seconds from Center's, and four days a year the clocks
+        # differ by a minute (2 Feb, 21 Feb, 17 Oct, 5 Dec of 2027).
+        assert self.diff(self.day(43, 40, 43, 42, "sea", "sea")) == north
+        # Nothing behind the point, nothing to say.
+        assert self.diff(self.day(43, 43, 43, 43, "sea", "sea")) == '""'
 
-        day2 = ('P.sun.days["2026-10-17"] = JSON.parse(JSON.stringify(P.sun.days["2026-10-16"]));\n'
-                'const d2 = P.sun.days["2026-10-17"]; d2.sunrise_utc = "2026-10-17T13:55:00Z";\n'
-                'd2.sunset_utc = "2026-10-18T01:13:00Z"; d2.breaks.coronado_center.seen_utc = "2026-10-18T01:06:00Z";\n')
-        at = lambda iso: (f'Date.now = () => Date.parse("{iso}");\n'
-                          'console.log(sunCard(P, "2026-10-16", {live: true}).replace(/\\s+/g, " "));\n')
-        morning, evening, night = self.run(day2 + at("2026-10-16T12:00:00Z")
-                                           + at("2026-10-17T01:10:00Z") + at("2026-10-17T05:00:00Z"))
-        assert "01:07 <span class=\"unit\">sunset</span>" in morning and "Sunrise 13:54</span>" in morning
-        # 6:10 PM: Center's Point Loma sunset has gone, the sea's has not.
-        assert "01:06 <span class=\"unit\">sunset tomorrow</span>" in evening
-        assert "01:14 <span class=\"unit\">sunset</span>" in evening
-        assert "Sunrise 13:55 tomorrow" in evening and "Sunrise 13:55 tomorrow" in night
-        assert "sea horizon 0" not in night
+    def test_breaks_with_the_same_minutes_are_named_together(self):
+        """Owner's words, 2026-12-11 (over 2026-12-10's "North 7, Center and
+        South 6 min earlier"): "Setting behind Point Loma, 7 min earlier at
+        North, 6 min earlier at Center and South", and three more, the
+        first four below. Two groups a comma apart, three with "and"."""
+        said = lambda d: json.loads(self.diff(d)).replace('<b class="brief-num">', "").replace("</b>", "")
+        nb, lead = self.nb, "Setting behind Point Loma, "
+        assert said(self.day(50, 43, 44, 44)) == f"{lead}7{nb}min earlier at North, 6{nb}min earlier at Center and South"
+        assert said(self.day(50, 43, 43, 44)) == f"{lead}7{nb}min earlier at North and Center, 6{nb}min earlier at South"
+        assert said(self.day(50, 45, 45, 45)) == f"{lead}5{nb}min earlier at North, Center, and South"
+        assert said(self.day(50, 43, 44, 45)) == (f"{lead}7{nb}min earlier at North, 6{nb}min earlier at Center,"
+                                                  f" and 5{nb}min earlier at South")
+        assert said(self.day(50, 42, 44, 50, sk="sea")) == f"{lead}8{nb}min earlier at North, 6{nb}min earlier at Center"
+        assert said(self.day(50, 43, 43, 50, sk="sea")) == f"{lead}7{nb}min earlier at North and Center"
 
-    def test_the_minutes_are_the_clocks_own_difference(self):
-        """early_min 7.5 rounds to 8, but 01:07 and 01:14 read 7 apart."""
+    def test_the_strip_clears_the_folds_clip(self):
+        """Owner's report on an iPhone, 2026-12-11: first in the fold (no
+        alert), the 20 px icons' ink began 2.3 px above the fold's clip, its
+        first line's ink (`--brief-ink`, 2026-10-31), and lost its top. That
+        clip stands; the strip's ink starts at or under it. The icon's
+        highest ink is its arrow's round end at y 3 of 24, less half the
+        stroke."""
+        import re
+        ink = float(re.search(r"--brief-ink:([\d.]+)px", SOURCE).group(1))
+        base = int(re.search(r"const sunBase = (\d+), barTop", SOURCE).group(1))
+        size = int(re.search(r"const BRIEF_SUN_ICON = (\d+);", SOURCE).group(1))
+        stroke = float(re.search(r"svg\.sun\{[^}]*stroke-width:([\d.]+)", SOURCE).group(1))
+        assert 'y="${sunBase - 18}"' in SOURCE
+        assert re.search(r'M12 3v7', SOURCE) and min(map(float, re.findall(r"M\d+\.?\d* (\d+\.?\d*)",
+                                                     SOURCE[SOURCE.index("const BRIEF_SUN = "):][:300]))) == 3
+        top = (base - 18) + size * (3 - stroke / 2) / 24
+        assert top >= ink + 0.5, top
+        h = int(re.search(r"const BRIEF_SUNSTRIP_H = (\d+);", SOURCE).group(1))
+        assert f".brief-sunstrip{{display:block;width:100%;height:{h}px;" in SOURCE and base + 7 + 8 + 1 <= h
 
-        card = self.run('console.log(sunCard(P, "2026-10-16").replace(/\\s+/g, " "));')[0]
-        assert card.count("7 min early") == 2 and "8 min" not in card
-        assert '<span class="tag">computed</span>' not in card
+    def seasons(self, key: str) -> str:
+        return self.run(f'console.log(briefSunSeasons(SUN, "{key}"));', {"seasons": self.SEASONS})[0]
 
-    def test_it_follows_the_swell_tab_and_sits_on_both_chains(self):
-        select = SOURCE[SOURCE.index("function selectSwellTab("):]
-        select = select[:select.index("\n}\n")]
-        assert '"[data-sun-for]"' in select
-        assert SOURCE.count("rows.push(sunNow());") == 1
-        assert SOURCE.count("rows.push(sunCard(DATA, coastDay(Date.parse(step.valid_utc))));") == 2
+    def test_tapped_where_each_breaks_sun_goes_down_and_until_when(self):
+        """Owner's words, 2026-12-10: "North behind Point Loma until <date>.
+        Center behind Point Loma until <date>. South in the sea until
+        <date>.", the dates flipping when the season does, month first
+        ("Feb 25", owner's call). North, which never clears the point,
+        is behind it all year, without its closest day (owner's call)."""
+        nb = self.nb
+        assert self.seasons("2026-12-10") == (f"North behind Point Loma all year. Center in the sea until Feb{nb}1."
+                                              f" South in the sea until Feb{nb}25.")
+        assert f"Center in the sea until Feb{nb}1." in self.seasons("2027-02-01")
+        assert f"Center behind Point Loma until Nov{nb}8." in self.seasons("2027-02-02")
+        assert f"South behind Point Loma until Oct{nb}14." in self.seasons("2027-06-21")
+        assert "closest" not in self.seasons("2026-12-10") and "25 Feb" not in self.seasons("2026-12-10")
+        # The season the payload's year ends in has no date to give.
+        assert self.seasons("2027-12-01").endswith("Center in the sea. South in the sea.")
+
+    def test_the_strip_prints_lives_own_sea_horizon(self):
+        """The line is a difference from the time the strip shows, so the
+        strip shows LIVE's own (forecast.sunset), the time every break's is
+        measured from; the briefing's night edges (forecast.daylight) are
+        another computation, a minute or two off by the clock on over half
+        the year. Without LIVE's day, or far from it, the strip keeps its own."""
+        B = {"tide": {"start_utc": "2026-12-10T08:00:00Z", "end_utc": "2026-12-11T08:00:00Z",
+                      "nights": [["2026-12-10T08:00:00Z", "2026-12-10T14:40:27Z"],
+                                 ["2026-12-11T00:43:28Z", "2026-12-11T08:00:00Z"]]}}
+        sun = {"days": {"2026-12-10": self.day(43, 40, 43, 43, "sea", "sea")}}
+        got = self.run(f"const B = {json.dumps(B)};\n"
+                       "console.log(JSON.stringify(briefSunTimes(B, SUN)));\n"
+                       "console.log(JSON.stringify(briefSunTimes(B, null)));\n"
+                       'console.log(JSON.stringify(briefSunDay(B, SUN).key));\n', sun)
+        assert json.loads(got[0]) == [{"rise": True, "at": "2026-12-10T14:40:00Z"},
+                                      {"rise": False, "at": "2026-12-11T00:43:00Z"}]
+        assert json.loads(got[1]) == [{"rise": True, "at": "2026-12-10T14:40:27Z"},
+                                      {"rise": False, "at": "2026-12-11T00:43:28Z"}]
+        assert json.loads(got[2]) == "2026-12-10"
+
+    def test_it_sits_under_the_strip_each_line_tapped_for_its_own(self):
+        """Owner's call, 2026-12-10: the strip's tap says what it stands on,
+        the line's where each break's sun goes down."""
+        block = SOURCE[SOURCE.index("function briefSunBlock("):SOURCE.index("function briefSunDay(")]
+        assert "function briefSunBlock(B, sun = NOW && NOW.sun) {" in block
+        order = ['data-brief-row="sun" data-brief-sun', "${BRIEF_SUN_WHEN}</div>",
+                 '<button type="button" class="brief-sundiff" data-brief-row="sunset"', "${seasons}</div>"]
+        assert [block.index(x) for x in order] == sorted(block.index(x) for x in order)
+        assert "const day = briefSunDay(B, sun), diff = day ? briefSunDiff(day.day) : \"\";" in block
+        # Left-aligned (owner's call, 2026-12-11; it sat at the strip's right end).
+        assert "text-align:left;cursor:pointer}" in SOURCE[SOURCE.index(".brief-sundiff{"):]
+        # Bigger (owner's request): icons 20 px from 16, times 16 px from 11.5.
+        assert "const BRIEF_SUN_ICON = 20;" in SOURCE and ".brief-sunstrip .time{font-size:16px;" in SOURCE
+        # The rows a break are gone, with their words.
+        for gone in ("briefSeaLines", "brief-seas", "brief-sea-next", "sunSeason", "SUN_TABS",
+                     "Never clears the point here", "left of the point, until"):
+            assert gone not in SOURCE, gone
+
+    def test_the_card_is_gone(self):
+        """Owner's request, 2026-11-30: no Sun card on either tab."""
+        for gone in ("function sunCard(", "sunNow", "SHOW_LIVE_SUN", 'data-card="sun"',
+                     "data-sun-for", "at-break"):
+            assert gone not in SOURCE, gone
 
 
 class TestTheBriefing:
@@ -4215,7 +4552,7 @@ class TestTheBriefing:
     BLOCK = SOURCE[SOURCE.index("// THE BRIEFING"):SOURCE.index("// End of the briefing.")]
 
     def test_it_sits_above_the_cards_outside_any_card(self):
-        assert SOURCE.index('id="briefing"') < SOURCE.index('id="panel"')
+        assert SOURCE.index('id="now-page"') < SOURCE.index('id="briefing"') < SOURCE.index('id="now-panel"')
         assert 'class="briefing"' in SOURCE and 'class="cond briefing' not in SOURCE
 
     def test_open_it_is_at_most_half_the_screen_and_scrolls_inside(self):
@@ -4271,11 +4608,14 @@ class TestTheBriefing:
 
     def test_the_water_is_one_section_and_the_other_conditions_another(self):
         """Owner's request, 2026-10-31: the county's water quality under the
-        water temperature, and air, humidity, pressure and rain below them."""
+        water temperature, and air, humidity, pressure and rain below them;
+        the day's sunrise and sunset above them where the tide was (owner's
+        request, 2026-11-29)."""
         fold = self.BLOCK[self.BLOCK.index("function briefingFold"):]
         fold = fold[:fold.index("\n}\n")]
         water, other = fold.index("brief-cond brief-water"), fold.index('<div class="brief-block brief-cond">')
-        assert fold.index("brief-tides") < water < other
+        assert fold.index("brief-alerts") < fold.index("brief-sunblock") < water < other
+        assert "brief-tides" not in fold
         assert 'parts.conditions.filter((r) => r.key === "water")' in fold
 
     def test_at_either_end_its_scroll_carries_on_to_the_page(self):
@@ -4291,11 +4631,16 @@ class TestTheBriefing:
     def test_a_redraw_keeps_the_readers_place(self):
         """Owner's request, 2026-10-24: an automatic refresh no longer puts the
         open Briefing back at its top."""
-        assert ('  $("briefing").innerHTML = brief;\n  fitBriefTide();\n') in SOURCE
+        assert ('  $("briefing").innerHTML = brief;\n  fitBriefSun();\n') in SOURCE
         assert "if (briefBody && BRIEF_SCROLL > 0) briefBody.scrollTop = BRIEF_SCROLL;" in SOURCE
 
     def test_it_is_live_only(self):
-        assert 'const brief = forecasting ? "" : briefingFold(BRIEFING);' in SOURCE
+        # Drawn by the LIVE page alone, into the LIVE page.
+        live = SOURCE[SOURCE.index("function drawLive() {"):]
+        assert "const brief = briefingFold(BRIEFING);" in live[:live.index("\n}\n")]
+        fc = SOURCE[SOURCE.index("function drawForecast() {"):]
+        assert "briefing" not in fc[:fc.index("\n}\n")]
+        assert SOURCE.index('id="now-page"') < SOURCE.index('id="briefing"') < SOURCE.index('id="fc-page"')
 
     def test_it_never_reads_the_model(self):
         code = "\n".join(line for line in self.BLOCK.splitlines() if not line.strip().startswith("//"))
@@ -4307,7 +4652,7 @@ class TestTheBriefing:
         the day too when not today's, and no condition; since 2026-11-01
         (owner's copy) what the update changed, as many as fit and then +N."""
         head = self.BLOCK[self.BLOCK.index("function briefingFold"):]
-        head = head[head.index("data-brief-head><span"):]
+        head = head[head.index("data-brief-head>"):]
         head = head[:head.index("</div>")]
         assert "<span data-brief-line>${briefLine(B, Date.now(), null, dot)}</span>" in head
         line = self.BLOCK[self.BLOCK.index("function briefLine"):]
@@ -4388,7 +4733,7 @@ class TestTheBriefing:
         assert "const BRIEF_NO_END = /(?:^|\\s)(?:now|at|new|&)$/;" in self.BLOCK
         assert ".chart-head [data-brief-line]{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;" in SOURCE
         assert ".chart-head [data-brief-line] .brief-what{flex:0 1 auto;min-width:0;overflow:hidden}" in SOURCE
-        assert "  fitBriefTide();\n  fitBriefLine();" in SOURCE
+        assert "  fitBriefSun();\n  fitBriefLine();" in SOURCE
         assert 'document.fonts.addEventListener("loadingdone", () => fitBriefLine());' in SOURCE
 
     def test_the_dot_is_the_pills_and_shows_only_on_an_unopened_update(self):
@@ -4401,7 +4746,7 @@ class TestTheBriefing:
         opened = opened[:opened.index("\n}\n")]
         assert "if (open) briefSeen();" in opened
         assert "store(BRIEF_SEEN, BRIEFING.key);" in self.BLOCK
-        assert "if (brief && BRIEF_OPEN && !WIDE()) briefSeen();" in SOURCE
+        assert 'if (brief && BRIEF_OPEN && !WIDE() && VIEW === "now") briefSeen();' in SOURCE
 
     def test_its_blocks_are_apart_by_the_cards_fold_rule(self):
         """Owner's call, 2026-10-23: the rule the cards draw between their
@@ -4511,9 +4856,11 @@ class TestTheBriefing:
         turn's height by its dot and its time on the axis under it, the hours
         gone grey, a dashed now line, nights shaded; tapped, what it stands
         on. Its words are the ledger's, so the curve was no update. Since
-        2026-10-24 the shading runs from under a row of the day's sunrise and
-        sunset to just above the times, so every height sits on it, and now
-        is the open dot on the curve alone (owner's requests)."""
+        2026-10-24 the shading runs to just above the times, so every height
+        sits on it, and now is the open dot on the curve alone (owner's
+        requests). Since 2026-11-29 it is the LIVE Tide card's, under the
+        reading and its next turn, and the sun's row that topped it stays in
+        the Briefing as a strip of its own (owner's request)."""
         chart = self.BLOCK[self.BLOCK.index("function briefTideChart("):self.BLOCK.index("function briefTideBlock(")]
         assert "const xn = X(now), today = now >= t0 && now <= t1;" in chart
         # Now is the open dot alone: no line, no word (owner's calls, 2026-10-24).
@@ -4527,28 +4874,177 @@ class TestTheBriefing:
         assert "ringNow(el);" in SOURCE and ".brief-tide .now-ring{display:none}" in SOURCE
         assert "@keyframes brief-now-ring" not in SOURCE
         assert 'y="${shadeTop}"' in chart and 'height="${shadeBot - shadeTop}"' in chart
-        assert "briefSuns(T)" in chart and "briefRow(labels, W)" in chart
-        # Sunrise and sunset as icons, each time set as the turns' are, grey once passed.
-        assert '<svg class="sun${gone ? " gone" : ""}"' in chart and '<text class="time${gone ? " gone" : ""}"' in chart
+        assert "briefSuns" not in chart and '<svg class="sun' not in chart
+        assert "briefRow(timeLs, W," in chart and '<text class="time${gone ? " gone" : ""}"' in chart
         assert '<path class="gone" d="${line}"/><path class="ahead" d="${line}" clip-path=' in chart
         assert "(T.nights || []).map(" in chart
-        assert "y=\"${(high ? y - 9 : y + 17).toFixed(1)}\"" in chart
+        assert "y=\"${(high ? y - 9 * k : y + 17 * k).toFixed(1)}\"" in chart
         assert '<text class="time${gone ? " gone" : ""}"' in chart
         # The turns' times packed as the sun's are, never each centred alone
-        # (2026-11-01: close turns printed over each other), with a tick
-        # under every turn at the shading's foot.
-        assert "briefRow(rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000), w: 6.6 * r.time.length})), W)" in chart
-        assert 'x="${timeX.get(r).toFixed(1)}" y="${timeBase}"' in chart
-        assert "inside(x, 6.6 * r.time.length)" not in chart
-        assert '<path class="tick${gone ? " gone" : ""}" d="M${x.toFixed(1)},${shadeBot}v${BRIEF_TICK}"/>' in chart and "const BRIEF_TICK = 4;" in SOURCE
+        # (2026-11-01: close turns printed over each other), each led to its
+        # turn (`test_the_tide_curves_labels_are_measured_and_led_to_their_turns`).
+        assert "const timeLs = rows.map((r) => ({r, x: X(Date.parse(r.at) / 1000)," in chart
+        assert 'x="${cx.toFixed(1)}" y="${timeBase}"' in chart
         assert "p[0] - curve[i - 1][0] > 3600" in chart                  # a missing stamp is a gap
-        assert '${briefTideBlock(parts.tides, B)}' in self.BLOCK
-        assert 'data-brief-row="tide" data-brief-tide' in self.BLOCK
-        assert ".brief-tide .night{fill:var(--ink);opacity:.04}" in SOURCE
-        assert "  $(\"briefing\").innerHTML = brief;\n  fitBriefTide();" in SOURCE
+        assert "briefTideBlock(parts.tides" not in self.BLOCK
+        # A picture, not a button, since 2026-12-03 (owner's request): no
+        # tapped line; what it stands on is its box's pills.
+        assert ('`<div class="brief-tide" data-brief-tide${src ? `="${src}"` : ""}`\n'
+                '    + ` role="img" aria-label="${title}, predicted: ${said}"></div>`') in self.BLOCK
+        assert '{src = "", title = "Today\'s tide"} = {}' in self.BLOCK   # LIVE's defaults
+        assert "brief-when-tide" not in SOURCE and "rows[0].when" not in SOURCE
+        assert ".brief-tide .night{fill:var(--paper)}" in SOURCE     # the box's colour (2026-12-04)
+        assert "replate();\n  fitBriefTide();" in SOURCE
         assert "const briefTideText = (r) => `${r.label} ${r.value} at ${briefNum(r.time)}`;" in self.BLOCK
         assert "tides: p.tides.map((r) => text(briefTideText(r)))" in \
             (APP.parent.parent / "forecast" / "briefingwording.py").read_text(encoding="utf-8")
+
+    def test_the_tide_is_the_tide_cards_and_the_sun_a_strip_of_its_own(self):
+        """Owner's request and picks, 2026-11-29: the day's curve moves from
+        the Briefing to the LIVE Tide card, under its reading and above the
+        place line and the Charts fold; the sunrise and sunset stay in the
+        Briefing where the tide was, as a strip (of one row, two rows and a
+        strip mocked), and at Stack they run across the band under the alerts
+        (of three shapes), the water and the conditions side by side; the
+        curve's nights stay shaded. The record and its words are unchanged.
+        Since 2026-12-03 (owner's design, B of two mocked) the curve is in a
+        box of the Offshore box's design, "Today", "Predicted | Harmonic
+        +1.6 ft", in place of its tapped line and the turn line above it."""
+        live = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide">'):]
+        live = live[:live.index("</div>`);")]
+        assert live.index("${tideDay(BRIEFING)}") < live.index("srcLines(") and "chart" not in live.lower()
+        assert SOURCE.count("${tideDay(BRIEFING)}") == 1          # LIVE's card only
+        box = SOURCE[SOURCE.index("function tideBox(title, pills, block, line = \"\") {"):]
+        box = box[:box.index("\n}\n")]
+        assert ('`<div class="offbox tide-box"><div class="chead"><div class="offbox-title">${tabLetters(title)}</div>`\n'
+                '    + `${pills}</div>${line}<div class="tide-day">${block}</div></div>`') in box
+        # The curve to the box's side edges, its labels 5 px in (2026-12-04).
+        assert ".tide-box > .tide-day{margin:4px -11px 0}" in SOURCE
+        # Its top 12 px painted under the title's ink, as the Offshore box's
+        # first line (2026-12-04), Forecast's title alone a shorter row.
+        assert ".tide-box > .chead:not(:has(.chead-pills)) + .tide-day{margin-top:5px}" in SOURCE
+        # The day lighter than its box: the card's own colour under the nights.
+        assert '<rect class="day" x="0" y="${shadeTop}" width="${W}" height="${shadeBot - shadeTop}"/>' in SOURCE
+        assert "${day}${shade}" in SOURCE and ".brief-tide .day{fill:var(--card)}" in SOURCE
+        assert "const BRIEF_TIDE_INSET = 5;" in SOURCE
+        # Its gap under the reading the Swell card's under its headline,
+        # painted, on each tab.
+        assert ".offbox.tide-box{margin-top:9px}\n.tide-val + .tide-box{margin-top:13px}" in SOURCE
+        # No tap is left to wire.
+        assert '$("conditions").addEventListener("click"' not in SOURCE
+        # The sun: a strip, drawn at its own width, tapped for what it stands on.
+        sun = self.BLOCK[self.BLOCK.index("function briefSunBlock(B, "):]
+        sun = sun[:sun.index("\n}\n")]
+        assert 'class="brief-sunstrip" data-brief-row="sun" data-brief-sun' in sun
+        assert '<div class="brief-when brief-when-sun"' in sun and "${BRIEF_SUN_WHEN}" in sun
+        assert 'const BRIEF_SUN_WHEN = "Computed · the sea horizon at Center";' in self.BLOCK
+        assert 'class="brief-row"' not in sun and "sun-at" not in sun  # the forms not picked
+        assert '`<div class="brief-block brief-sunblock">${briefSunBlock(B)}</div>`' in self.BLOCK
+        assert "function briefSunStrip(B, W, nowMs = Date.now(), sun = NOW && NOW.sun)" in self.BLOCK
+        # The band at Stack: alerts, then the sun, across; water | conditions.
+        assert (':root[data-layout="stack"] .briefing .fold-body{display:grid;'
+                'grid-template-columns:repeat(2,minmax(0,1fr));') in SOURCE
+        assert ':root[data-layout="stack"] .briefing .brief-sunblock{grid-column:1/-1;' in SOURCE
+        # No switch of the mock's is left.
+        for gone in ("MOCK_STATE", "data-mock-", "mockRead", "MOCK."):
+            assert gone not in SOURCE, gone
+
+    def test_the_forecast_tide_card_draws_the_same_curve_around_the_picked_hour(self):
+        """Owner's request and calls, 2026-11-30: LIVE's curve on the Forecast
+        Tide card, 24 h of the run's own hourly tide with the picked hour a
+        quarter of the way in, where the charts keep the present (6 h before,
+        18 h after); LIVE's open dot on it without the ring and no line, the
+        curve grey before it and ink after; none under an earlier run's
+        hour. LIVE's drawing is unchanged (compared byte for byte in Chromium
+        at 320, 390 and 1366 px when this was built)."""
+        chart = self.BLOCK[self.BLOCK.index("function briefTideChart("):self.BLOCK.index("function briefTideBlock(")]
+        assert "function briefTideChart(B, rows, W, nowMs = Date.now(), ring = true) {" in chart
+        assert '(ring ? `<circle class="now-ring"' in chart
+        # One chart: Forecast's goes through the same drawing, its data handed
+        # in from outside the Briefing's code, which never reads the model.
+        assert "briefTideChart(c.B, c.rows, width, c.at, c.ring)" in self.BLOCK
+        assert "function fcTideDay(" not in self.BLOCK
+        fc = SOURCE[SOURCE.index("function fcTideDay(step, tide) {"):]
+        fc = fc[:fc.index("\n}\n")]
+        assert "const FC_TIDE_BEFORE_H = 6, FC_TIDE_AFTER_H = 18;" in SOURCE
+        assert "const t0 = at - FC_TIDE_BEFORE_H * HOUR_MS, t1 = at + FC_TIDE_AFTER_H * HOUR_MS;" in fc
+        assert "DATA.hourly" in fc and "if (v != null && ms >= t0 && ms <= t1)" in fc   # a gap stays a gap
+        assert 'TIDE_CURVES.set("fc", {B, rows, at, ring: false});' in fc
+        assert '{src: "fc", title: `The tide around ${clock(step.valid_utc)}`}' in fc and "briefTideBlock(rows, B," in fc
+        # On the Forecast card under its reading (no turn line since
+        # 2026-12-03), never under a past hour.
+        card = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide">\n      <div class="chead"><span class="lbl">Tide</span>${tide.height_m != null\n        // "Harmonic'):]
+        card = card[:card.index("</div>`);")]
+        assert card.index('<span class="val">') < card.index('${past ? "" : fcTideDay(step, tide)}') < card.index("phaseFold(")
+        assert "nowline" not in fc and "cross" not in fc
+
+    def test_the_tide_curves_labels_are_measured_and_led_to_their_turns(self):
+        """Owner's picks, 2026-11-29: the heights at 15 px and the times at
+        14 px, the drawing taller to keep them, each label's width measured in
+        the page's font (the 6.6 px a character it replaced ran wide and put
+        the times off a 320 px phone's card), and under every turn one line:
+        up into the drawing under its dot, along the shading's foot to the
+        middle of its time, and down to it. Measured on 75 days of the
+        archive at 260-501 px: no time off the card, no two leaders meeting,
+        no leader under a height."""
+        chart = self.BLOCK[self.BLOCK.index("function briefTideChart("):self.BLOCK.index("function briefTideBlock(")]
+        assert ".brief-tide .level{font-size:15px}" in SOURCE
+        assert ".brief-tide .time{font-size:14px;font-weight:400;fill:var(--ink)}" in SOURCE
+        assert ".brief-tide .level .ft{font-weight:400;fill:var(--ink)}" in SOURCE    # both regular (2026-12-04)
+        assert "const BRIEF_LEVEL_PX = 15, BRIEF_TIME_PX = 14, BRIEF_LEVEL_K = BRIEF_LEVEL_PX / 12;" in SOURCE
+        assert "const BRIEF_TIME_CAP = 10, BRIEF_TIME_GAP = 7;" in SOURCE and "const BRIEF_TICK = 4;" in SOURCE
+        # The drawing's height in JS is the button's in CSS, so nothing jumps
+        # when it is drawn: two rooms for the heights, the curve's band, the
+        # lowest low's leader and the times' row.
+        assert "const BRIEF_TIDE_ROOM = 22 * BRIEF_LEVEL_K, BRIEF_TIDE_BAND = 68;" in SOURCE
+        assert "const BRIEF_TIDE_FOOT = BRIEF_TIME_GAP + BRIEF_TIME_CAP + 5;" in SOURCE
+        assert "Math.round(BRIEF_TIDE_ROOM + BRIEF_TIDE_BAND + BRIEF_TIDE_ROOM + BRIEF_TICK + BRIEF_TIDE_FOOT)" in SOURCE
+        h = round(2 * 22 * 15 / 12 + 68 + 4 + (7 + 10 + 5))
+        assert h == 149 and f".brief-tide{{display:block;width:100%;height:{h}px;" in SOURCE
+        assert "top = BRIEF_TIDE_ROOM, bot = BRIEF_TIDE_ROOM + BRIEF_TICK + BRIEF_TIDE_FOOT;" in chart
+        # Widths measured, never estimated.
+        assert "6.6" not in chart
+        assert "w: briefTextW(r.time, BRIEF_TIME_PX, 400)" in chart
+        assert "briefTextW(ft, BRIEF_LEVEL_PX, 400) + (m ? briefTextW(` ${m}`, BRIEF_LEVEL_PX, 400) : 0)" in chart
+        assert "measureText(text).width" in SOURCE and "getComputedStyle(document.body).fontFamily" in SOURCE
+        assert "document.fonts.ready.then(() => fitBriefTide())" in SOURCE
+        # The leader, one path from under the dot to the middle of its time.
+        assert ('<path class="tick${gone ? " gone" : ""}" d="M${x.toFixed(1)},${shadeBot - BRIEF_TICK}V${shadeBot}`\n'
+                '      + `H${cx.toFixed(1)}v${BRIEF_TICK}"/>`') in chart
+        assert "cx = timeX.get(r)" in chart
+
+    def test_the_tide_times_are_10px_apart_from_a_390px_screen(self):
+        """Owner's request and pick, 2026-12-04 (8, 12, 16 and 20 px mocked):
+        the curve's times 10 px apart on a screen 390 px wide or more, on
+        both tabs, by the screen and not the chart (a 700 px tablet and a
+        1366 px desktop draw a 360 px phone's 298 px chart); 8 px under it,
+        where a 320 px phone's four times fill its chart. Measured on the
+        archive's 84 whole days: at 10 px no time leaves the chart's inset at
+        any chart from 298 px up. The sun strip keeps 8."""
+        chart = self.BLOCK[self.BLOCK.index("function briefTideChart("):self.BLOCK.index("function briefTideBlock(")]
+        assert "const timeGap = briefTimesGap();" in chart
+        assert "briefRow(timeLs, W, Math.max(0, Math.min(BRIEF_TIME_INSET, timeRoom / 2)), timeGap)" in chart
+        assert "const BRIEF_ROW_GAP = 8;" in SOURCE and "const BRIEF_TIMES_APART = 10;" in SOURCE
+        assert 'matchMedia("(min-width: 390px)")' in SOURCE
+        assert ("const briefTimesGap = () => (BRIEF_TIMES_WIDE && BRIEF_TIMES_WIDE.matches"
+                " ? BRIEF_TIMES_APART : BRIEF_ROW_GAP);") in SOURCE
+        assert "function briefRow(labels, W, inset = 0, gap = BRIEF_ROW_GAP) {" in SOURCE
+        assert "for (const l of briefRow(labels, W)) {" in SOURCE          # the sun strip: 8
+
+    def test_the_tide_labels_are_regular_and_the_times_as_far_in_as_the_title_row(self):
+        """Owner's picks, 2026-12-04, from a mock of all four: the heights and
+        the times both in the regular weight, measured in it. The times 10 px
+        inside the chart, painted 11 px from the box's border as the title
+        row's ink (11-11.5); the heights keep 5. Where a 320 px phone's four
+        times cannot keep 10 (38 of the archive's 84 days), the room left is
+        shared by both sides, never under 5.1 px: the packer alone pushed
+        them to 0.2 px from the left."""
+        chart = self.BLOCK[self.BLOCK.index("function briefTideChart("):self.BLOCK.index("function briefTideBlock(")]
+        assert "const BRIEF_TIDE_INSET = 5;" in SOURCE and "const BRIEF_TIME_INSET = 10;" in SOURCE
+        assert "const I = BRIEF_TIDE_INSET, inside = (x, w) =>" in chart      # the heights keep 5
+        assert ("const timeRoom = W - timeLs.reduce((a, l) => a + l.w, 0)"
+                " - timeGap * Math.max(0, timeLs.length - 1);") in chart
+        assert ", 600)" not in chart                                          # no bold measured
 
     def test_the_swell_is_a_headline_a_line_a_train_over_hung_offshore_lines(self):
         """Owner's choices, 2026-10-23: the range a headline with its 24 h
@@ -4649,14 +5145,14 @@ class TestTheFoldsSlide:
         assert 'minHeight: "0px"' in self.HELPER and 'minHeight: h + "px"' in self.HELPER
         assert "slideFolds(folds, open, align, align);" in self.body("setCalcOpen")
         assert "if (run.after) run.after();" in self.HELPER
-        assert ('if (document.querySelector("#conditions .break-cols .fold-moving")) return;'
+        assert ('if (document.querySelector(".conditions .break-cols .fold-moving")) return;'
                 in self.body("alignCols"))
 
     def test_a_tap_mid_slide_turns_it_back(self):
         assert "run.anims.forEach((a) => a.reverse())" in self.HELPER
 
     def test_every_fold_goes_through_the_one_helper(self):
-        for name in ("setCalcOpen", "setChartOpen", "setCardChartOpen", "setOriginLine",
+        for name in ("setCalcOpen", "setChartOpen", "setOriginLine",
                      "setPhaseOpen", "setBuoyOpen", "toggleAlert"):
             body = self.body(name)
             assert "slideFolds(" in body, name
@@ -4666,7 +5162,7 @@ class TestTheFoldsSlide:
         """A chart refitted to its width (tablet) and a rose shown, so the
         height the slide runs to is the drawn one."""
         assert "slideFolds(folds, open, refitCharts);" in self.body("setChartOpen")
-        assert "slideFolds(folds, open, refitCharts);" in self.body("setCardChartOpen")
+        assert "setCardChartOpen" not in SOURCE          # one Charts card since 2026-11-30
         assert "slideFolds(folds, open, roseShown);" in self.body("setBuoyOpen")
         assert "if (open && before) before();" in self.HELPER
 
@@ -4699,18 +5195,25 @@ class TestTheLogFirstGate:
         assert '$("gate-log").href = LOG_URL;' in SOURCE
 
     def test_a_gated_page_shows_nothing_but_the_gate(self):
-        body = SOURCE[SOURCE.index("function show() {"):]
+        body = SOURCE[SOURCE.index("function drawPage(only = null) {"):]
         body = body[:body.index("const forecasting")]
-        assert '$("panel").hidden = shut;' in body
-        for hidden in ('"seek"', '"briefing"', '"stale"', '"warnings"'):
-            assert hidden in body
+        # Both pages hidden whole, and everything but the gate is on one.
+        # (With the pager, on every layout but the console, the page out of
+        # view is shown beside the one in view; the gate still hides both.)
+        assert "for (const chain of PAGE_CHAINS) $(`${chain}-page`).hidden = shut || (!paged() && chain !== viewChain());" in body
+        assert "if (shut) { pagerSync(); return; }" in body
         assert 'document.querySelector("nav.tabs").hidden = shut;' in body
+        pages = SOURCE[SOURCE.index('<div class="page" id="now-page"'):SOURCE.index('<nav class="links"')]
+        for hidden in ('id="seek"', 'id="briefing"', 'id="now-stale"', 'id="fc-stale"', 'id="now-warnings"',
+                       'id="fc-warnings"', 'id="now-panel"', 'id="fc-panel"', 'id="fc-alerts"'):
+            assert hidden in pages
+        assert 'id="gate"' not in pages
 
     def test_the_forecast_builds_notes_stay_off_live(self):
         # 2026-10-22: a GFS-Wave build's note sat over the LIVE cards.
         body = SOURCE[SOURCE.index("function note() {"):]
         body = body[:body.index("\n}\n")]
-        assert '(MODE === "forecast" || NOTE.live)' in body
+        assert '(chain === "fc" || NOTE.live)' in body
         assert 'NOTE = notes ? {text: notes.join("  ·  "), live: false} : null;' in SOURCE
         assert SOURCE.count('$("warnings").textContent') == 0
 
@@ -4765,7 +5268,7 @@ class TestAStaleReadingGreys:
         assert 'el.classList.toggle("aged"' in tick
 
     def test_each_card_on_its_own_source(self):
-        now = SOURCE[SOURCE.index('if (MODE === "now") {'):]
+        now = SOURCE[SOURCE.index('if (CHAIN === "now") {'):]
         now = now[:now.index("  } else {")]
         assert "agedAttr(NOW.observed_utc, nowIsStale())" in now
         assert "agedAttr(wind.observed_utc)" in now
@@ -4774,16 +5277,16 @@ class TestAStaleReadingGreys:
 
     def test_what_keeps_its_colours(self):
         """The calculation table, Origin, the provenance and the tide's
-        predicted turn are never aged; on the drawing only the leading arrow
+        predicted curve's box are never aged; on the drawing only the leading arrow
         greys; on the rose never the rings or the compass points. An
         origin's line sits in the train list since 2026-11-28, so it takes
         its colours back there; its row and mark grey with the reading."""
-        for fn in ("calculationTable", "originEntry", "rowOrigins", "feedPills", "turnLine"):
+        for fn in ("calculationTable", "originEntry", "rowOrigins", "feedPills", "tideBox"):
             body = SOURCE[SOURCE.index(f"function {fn}("):]
             assert "aged" not in body[:body.index("\n}\n")], fn
-        assert ("#conditions [data-aged-at].aged .train-origin .turn,\n"
-                "#conditions [data-aged-at].aged .train-origin .turn *{color:var(--soft)}") in SOURCE
-        assert "#conditions [data-aged-at].aged .train-origin .turn a{color:var(--surf)}" in SOURCE
+        assert (":is(#now-conditions,#fc-conditions) [data-aged-at].aged .train-origin .turn,\n"
+                ":is(#now-conditions,#fc-conditions) [data-aged-at].aged .train-origin .turn *{color:var(--soft)}") in SOURCE
+        assert ":is(#now-conditions,#fc-conditions) [data-aged-at].aged .train-origin .turn a{color:var(--surf)}" in SOURCE
         css = [line for line in SOURCE.splitlines() if ".aged" in line and "{" in line]
         assert not any(".ring" in line or ".pt" in line for line in css)
         drawing = [line for line in css if ".aperture.aged" in line]
@@ -4899,17 +5402,28 @@ class TestTheWideLayouts:
         assert "<b>no wind</b> at Center, so no side set" in wide
         assert "hidden" not in wide and "data-wind-for" not in wide
         # A tablet keeps the tabs, and so the phone's lines.
-        assert "at this break" in tablet and 'data-wind-for="coronado_center" hidden' in tablet
+        assert "<b>cross-shore</b> at North" in tablet and "this break" not in tablet
+        assert 'data-wind-for="coronado_center" hidden' in tablet
 
-    def test_the_sun_card_shows_every_breaks_sunset(self):
-        sun = TestTheSunCard()
-        card = sun.run('LAYOUT = "stack";\n'
-                       'console.log(sunCard(P, "2026-10-16").replace(/\\s+/g, " "));\n')[0]
-        assert " hidden" not in card
-        for name in ("North", "Center", "South", "Sea horizon"):
-            assert f'<span class="sublbl">{name}</span>' in card
-        assert card.index(">North<") < card.index(">Center<") < card.index(">South<") < card.index(">Sea horizon<")
-        assert "at the sea horizon" not in card     # its label says it
+    def test_the_wind_and_tide_headlines_fit_the_widest_reading(self):
+        """The size grows with the Wind card's room, 18 px to the owner's
+        24 px cap (owner's request, 2026-11-30): (room - 14) / 8.6, the
+        largest at which "WNW 284° at 44 mph" stays on one line (measured
+        in Chromium). The room on a phone or tablet is the card less the
+        122 px rose and its 10 px gap; the tide's at the same size. A gust is
+        always a line of its own, on both tabs."""
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert '.cond:is([data-card="wind"],[data-card="tide"]){container-type:inline-size}' in css
+        assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){\n'
+                '  font-size:18px;font-size:clamp(18px,calc((100cqi - 146px) / 8.6),24px);') in css
+        assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){\n'
+                '  font-size:clamp(18px,calc((100cqi - 14px) / 8.6),24px)}') in css
+        # The 146 is the rose's 122 px and its 10 px gap: a rose resized
+        # must move it.
+        assert "const WROSE = {w: 122," in SOURCE
+        assert ".wind-read{display:flex;align-items:flex-start;gap:10px}" in css
+        assert '.cond[data-card="wind"] .val .gust{display:block;' in css
+        assert SOURCE.count("gustLine(") == 2 and "unit\">gusting ${" not in SOURCE
 
     def test_the_briefing_stays_open_and_its_dot_waits_for_the_reader(self):
         """Owner's call, 2026-10-29: open on a wide screen, no caret, and its
@@ -4928,13 +5442,19 @@ class TestTheWideLayouts:
         select = self.fn("selectSwellTab")
         wide = select[:select.index("  if (id === BUOY_TAB")]
         assert "if (WIDE()) {" in wide and "return;" in wide
-        # No pane, Origin, wind or sun line follows it: all are on screen.
-        for attr in ("[data-wind-for]", "[data-sun-for]", "[data-origin-tab]", "[data-after-tab]"):
+        # No pane, Origin or wind line follows it: all are on screen.
+        for attr in ("[data-wind-for]", "[data-origin-tab]", "[data-after-tab]"):
             assert attr not in wide
 
     def test_full_screen_is_one_chart_and_escape_closes_it(self):
         assert 'if (e.key === "Escape" && CHART_MAX) setChartMax(null);' in SOURCE
-        assert '<div class="chart-body${CHART_MAX === id ? " maxed" : ""}" data-chart="${id}">' in SOURCE
+        assert '<div class="chart-body${CHART_MAX === key ? " maxed" : ""}" data-chart="${key}">' in SOURCE
+        # A chart taken off the card is never left maxed; only its own chain's
+        # drawing lets it go, since both pages are drawn on every refresh
+        # (handoff item 41: the other chain's list never holds its key).
+        assert ('if (CHART_MAX && CHART_MAX.startsWith(`${CHAIN}-`)\n'
+                '      && !chartList().some((c) => chartKey(c) === CHART_MAX)) '
+                'setChartMax(null, {redraw: false});') in SOURCE
         assert ".chart-body.maxed{position:fixed;" in self.WIDE_CSS
 
 
@@ -5104,7 +5624,7 @@ class TestTheWeekStrip:
         assert worst >= 4.5, worst
 
     def test_it_is_on_the_forecast_tab_only_above_the_swell_card(self):
-        now = SOURCE[SOURCE.index('if (MODE === "now") {'):]
+        now = SOURCE[SOURCE.index('if (CHAIN === "now") {'):]
         now = now[:now.index("  } else {")]
         assert "weekCard" not in now
         fc = SOURCE[SOURCE.index("const week = weekCard(step);"):]
@@ -5145,7 +5665,7 @@ class TestTheWeekStrip:
         # Back to the opening hour is no longer the reader's pick, so it moves
         # on as hours pass, as an untouched page does.
         assert "CHOSEN = null;" in back and "CURSOR = firstUpcoming();" in back
-        assert back.index("CHOSEN = null;") < back.index("show();")
+        assert back.index("CHOSEN = null;") < back.index('show("fc");')
 
     def test_the_strips_own_slide_picks_nothing_on_the_way(self):
         settle = self.fn("weekSettle")
@@ -5197,12 +5717,12 @@ class TestTheTitleRowPills:
 
     def test_every_card_puts_its_pills_in_its_title_row(self):
         render = self.fn("renderConditions")
-        # LIVE's Wind and Tide, and the Forecast tab's three cards.
+        # LIVE's Wind and Tide, and the Forecast tab's two cards.
         assert '<div class="chead"><span class="lbl">Wind</span>${windHeard(wind)' in render
         assert '<div class="chead"><span class="lbl">Tide</span>${tide.height_m != null' in render
         assert '<div class="chead"><span class="lbl">Wind</span>${localWindPills(hour, updated)}</div>' in render
-        assert '<div class="chead"><span class="sublbl">At the buoy</span>${modelled' in render
-        assert '<div class="chead"><span class="lbl">Tide</span>${modelPills("fc-tide",' in render
+        assert ('<div class="chead"><span class="lbl">Tide</span>${tide.height_m != null\n'
+                '        // "Harmonic') in render
         # No provenance pills are left under any card.
         assert "srcLines([], pills(" not in SOURCE
         assert re.search(r"srcLines\([^;]*?feedPills\(", render) is None
@@ -5261,11 +5781,12 @@ class TestTheTitleRowPills:
             assert part in rule
 
     def test_a_forecast_title_gives_way_to_its_tapped_pill(self):
-        # Owner's request, 2026-11-22: "At the buoy" wrapped its pills under
-        # it on a tap. A Forecast title ellipsises as a buoy's name does.
+        # Owner's request, 2026-11-22: "At the buoy" (gone since 2026-11-30)
+        # wrapped its pills under it on a tap. A Forecast title ellipsises as
+        # a buoy's name does.
         row = ".chead:has(> button.chead-pills:not([data-head-live]))"
         assert row + "{flex-wrap:nowrap}" in SOURCE
-        rule = SOURCE.split(row + " > :is(.lbl,.sublbl){", 1)[1].split("}", 1)[0]
+        rule = SOURCE.split(row + " > .lbl{", 1)[1].split("}", 1)[0]
         for part in ("flex:0 1 auto", "min-width:0", "overflow:hidden", "text-overflow:ellipsis",
                      "white-space:nowrap"):
             assert part in rule
@@ -5309,7 +5830,7 @@ class TestTheBalancedTitleRow:
         return SOURCE[at:SOURCE.index("}", at) + 1]
 
     def test_card_titles_are_bold_ink_capitals(self):
-        r = self.rule(".cond > .lbl,.chead > .lbl,.chead > .sublbl{")
+        r = self.rule(".cond > .lbl,.chead > .lbl{")
         assert "font-size:14px;font-weight:700;color:var(--ink)" in r and "letter-spacing:.1em" in r
         # Never the measured box's label under a past hour: not a card title.
         assert ".measured .lbl" not in r
@@ -5402,10 +5923,14 @@ class TestTheReaderKeepsTheirPlace:
         assert 'history.scrollRestoration = "manual"' in SOURCE
 
     def test_every_redraw_holds_the_reader_s_place(self):
-        body = SOURCE[SOURCE.index("function show() {"):]
+        body = SOURCE[SOURCE.index("function show(only = null) {"):]
         body = body[:body.index("\n}\n")]
-        assert body.split("\n")[1:4] == ["  const back = holdPlace();", "  drawPage();", "  back();"]
-        assert "function drawPage() {" in SOURCE
+        # A redraw of the chain in view (or of both) holds the place; one of
+        # the chain out of view moves nothing the reader sees.
+        assert body.split("\n")[-3:] == [
+            "  const back = only == null || only === viewChain() ? holdPlace() : () => {};",
+            "  drawPage(only);", "  back();"]
+        assert "function drawPage(only = null) {" in SOURCE
 
     def test_the_hold_steps_aside_when_the_reader_scrolls(self):
         body = SOURCE[SOURCE.index("function holdPlace() {"):]
@@ -5446,15 +5971,46 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert 'parts.swell.filter((r) => r.kind !== "off").map((r) =>' in brief
         assert 'class="brief-block brief-swell swell-brief"' in brief
 
-    def _offshore(self, rows):
+    def _offshore(self, rows, B=None, age_h=0.5):
         start = SOURCE.index("const TAB_KERN = ")
         letters = SOURCE[start:SOURCE.index('}).join("");', SOURCE.index("const tabLetters = ")) + 12]
         js = (letters + "\nconst briefNum = (s) => `<b>${s}</b>`;\n"
               "const briefSignal = (d) => `<svg class='brief-signal' data-from='${d}'></svg>`;\n"
+              "const briefWhen = (iso) => `<b>${iso}</b>`;\n"
+              "const feedName = (s) => `NDBC ${s}`;\n"
+              f"const ageHours = () => {age_h};\n"
+              "const feedPills = (label, obs, due, late, o) => "
+              "`<pills ${label}|${obs}|${due}|${late}|${o.forceOver}>`;\n"
               f"const briefingParts = () => ({{swell: {json.dumps(rows)}}});\n"
               + self.fn("offshoreBox")
-              + "\nprocess.stdout.write(offshoreBox({}));")
+              + f"\nprocess.stdout.write(offshoreBox({json.dumps(B or {})}));")
         return self._node(js)
+
+    UPSTREAM = {"station": "46047", "observed_utc": "2026-11-29T18:20:00Z", "next_expected": "2026-11-29T19:15:00Z",
+                "overdue_after": "2026-11-29T20:15:00Z", "stale": False, "stale_hours": 3.0}
+
+    def test_the_offshore_box_shows_tanner_banks_status_with_no_swell_on_its_way(self):
+        # Owner's pick, 2026-11-29 (A of four mocked): always shown, 46047's
+        # pills in its title row as a card's, from the Briefing's own build.
+        B = {"swell": {"dark": False, "upstream": self.UPSTREAM}}
+        html = self._offshore([{"kind": "beach"}], B)
+        assert ('<div class="chead"><div class="offbox-title">' in html
+                and "<pills NDBC 46047|2026-11-29T18:20:00Z|2026-11-29T19:15:00Z|2026-11-29T20:15:00Z|false>" in html)
+        # Only W and NW are timed from Tanner Banks (BRIEFING §43): never "no swell".
+        assert '<div class="off-none">No <b>W</b> or <b>NW</b> swell rising.</div>' in html
+        assert "readable" not in html and "No swell" not in html
+        # With a swell on its way, the pills over its lines and no empty line.
+        html = self._offshore([self.OFF_ROW], B)
+        assert "<pills NDBC 46047|" in html and 'class="off-swell"' in html and "off-none" not in html
+        # Past its three hours, the build reads no swell from it: which spectrum it last had, in red.
+        html = self._offshore([], {"swell": {"dark": False, "upstream": {**self.UPSTREAM, "stale": True}}}, 3.5)
+        assert "|true>" in html
+        assert "No spectrum from NDBC 46047 since <b>2026-11-29T18:20:00Z</b>." in html
+        # Aged past three hours on the reader's clock: red, its lines the build's.
+        assert "|true>" in self._offshore([], B, 3.5) and "swell rising." in self._offshore([], B, 3.5)
+        # 46232 dark: the build read no swell at all, so no box.
+        assert self._offshore([], {"swell": {"dark": True, "upstream": self.UPSTREAM}}) == ""
+        assert ".offbox > .chead{margin:-1px 0 -2.5px;column-gap:10px}" in SOURCE
 
     OFF_ROW = {"kind": "off", "from": 305, "point": "NW", "band": "14\u201317\u00a0s", "trend": "building",
                "buoy": "Point Loma South", "due": "9:50\u00a0PM", "legs": "30\u201340", "body": "the Briefing's"}
@@ -5469,11 +6025,12 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert sum("below:" in c for c in calls) == 1
         card = self.fn("swellCard")
         ret = card[card.index('return `<div class="cond swell"'):]
-        assert ret.index("${box}") < ret.index("${below}") < ret.index("seriesChart(")
+        assert ret.index("${box}") < ret.index("${below}") and "seriesChart(" not in SOURCE
         swell = self.fn("briefSwell")
         assert "due at ${briefBuoy(B, B.station || \"46232\")} around ${briefAt(c.due_buoy_utc, B)}" in swell
         assert "point: BRIEF_SECTOR[c.sector] || c.sector" in swell
-        # No swell on its way, no box.
+        # No swell on its way and no Tanner Banks status (a build before
+        # 2026-11-29's), no box.
         assert self._offshore([{"kind": "beach"}]) == ""
 
     def test_the_offshore_box_says_each_swell_in_two_lines_under_one_title(self):
@@ -5526,8 +6083,8 @@ class TestTheSwellCardsTabsBoxAndTray:
 
     def test_the_tray_holds_the_panes_and_starts_closed(self):
         card = self.fn("swellCard")
-        assert '<div class="tab-tray" id="swell-tray"${TRAY_OPEN ? "" : " hidden"}>${panes}${after}</div>' in card
-        assert 'aria-controls="swell-tray"' in card and 'aria-expanded="${TRAY_OPEN}"' in card
+        assert '<div class="tab-tray" id="${pid("swell-tray")}"${TRAY_OPEN ? "" : " hidden"}>${panes}${after}</div>' in card
+        assert 'aria-controls="${pid("swell-tray")}"' in card and 'aria-expanded="${TRAY_OPEN}"' in card
         # Shut on every load; kept across a redraw by the variable alone.
         assert "\nlet TRAY_OPEN = false;\n" in SOURCE
         assert "TRAY_OPEN" not in SOURCE[SOURCE.index("function remember("):][:400]
@@ -5536,8 +6093,10 @@ class TestTheSwellCardsTabsBoxAndTray:
 
     def test_the_caret_or_the_picked_tab_opens_it(self):
         wire = self.fn("wireSwellTabs")
-        assert ('if (btn && tabId === SWELL_TAB && btn.closest("[data-tabbox]")) setTrayOpen(!TRAY_OPEN);'
-                in wire)
+        # A tap on the picked tab is a tap on a Swell tab too: the charts go
+        # to its break (owner's call, 2026-11-30).
+        assert ('if (btn && tabId === SWELL_TAB && btn.closest("[data-tabbox]")) '
+                '{ setTrayOpen(!TRAY_OPEN); chartsFollow(tabId); }' in wire)
         assert 'const caret = e.target.closest("[data-tray-toggle]");' in wire
         assert "if (caret) setTrayOpen(!TRAY_OPEN, caret);" in wire
 
@@ -5547,7 +6106,7 @@ class TestTheSwellCardsTabsBoxAndTray:
         card = self.fn("swellCard")
         box = card[card.index('<div class="tabbox" data-tabbox>'):]
         box = box[:box.index("</div>${srcLines(source)}`")]
-        assert box.index("${strip}") < box.index('<div class="tab-tray" id="swell-tray"') < box.index(
+        assert box.index("${strip}") < box.index('<div class="tab-tray" id="${pid("swell-tray")}"') < box.index(
             '<button type="button" class="tray-toggle"')
         # Opaque and above the tray, which keeps its top padding under a
         # negative margin as it shuts; the map's controls under it.
@@ -5644,10 +6203,10 @@ class TestTheSwellCardsTabsBoxAndTray:
                 SOURCE[SOURCE.index(".tab-tray .rose.sea + .buoy-info::before{"):][:200])
         # The tray's last buoy's plate, open, is the box's foot: Tanner Bank
         # on LIVE, 46232 on Forecast (owner's report, 2026-11-28).
-        assert (".tab-tray > :is(.pane.after, #swell-pane-buoy:last-child) > .buoy-fold:last-child"
-                ":has(> .buoy-info:last-child){margin-bottom:-12px}") in SOURCE
-        assert (".tab-tray > :is(.pane.after, #swell-pane-buoy:last-child) > .buoy-fold:last-child"
-                " > .buoy-info:last-child{border-bottom:0}") in SOURCE
+        assert (".tab-tray > :is(.pane.after, #now-swell-pane-buoy:last-child, #fc-swell-pane-buoy:last-child)"
+                " > .buoy-fold:last-child:has(> .buoy-info:last-child){margin-bottom:-12px}") in SOURCE
+        assert (".tab-tray > :is(.pane.after, #now-swell-pane-buoy:last-child, #fc-swell-pane-buoy:last-child)"
+                " > .buoy-fold:last-child > .buoy-info:last-child{border-bottom:0}") in SOURCE
 
     def test_the_ranges_sparkline_is_112_by_28_where_it_fits(self):
         # Owner's pick, 2026-11-27: drawn at that size (its line and dot as
@@ -5659,8 +6218,9 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert 'window.matchMedia("(max-width: 360px)")' in fit
         assert "big.offsetHeight > 1.5 * parseFloat(getComputedStyle(big).lineHeight)" in fit
         assert ".swell-brief .brief-spark.big{width:112px;height:28px}" in SOURCE
-        assert ("new MutationObserver(() => fitSwellSpark())\n"
-                '    .observe(document.getElementById("conditions"), {childList: true, subtree: true});') in SOURCE
+        assert ("new MutationObserver(() => fitSwellSpark(strip))\n"
+                "      .observe(strip, {childList: true, subtree: true});") in SOURCE
+        assert 'for (const strip of PAGE_CHAINS.map((chain) => pg(chain, "conditions"))) {' in SOURCE
         js = (self.fn("briefSpark") + "\nconst pts = [[0, 1.0], [1800, 1.4], [3600, 1.2]];"
               + "\nconsole.log(JSON.stringify([briefSpark(pts, 1), briefSpark(pts, 1, {w: 112, h: 28, cls: 'big'})]));")
         small, big = json.loads(self._node(js))
@@ -5777,8 +6337,9 @@ class TestTheSwellCardsTabsBoxAndTray:
         # Owner's call, 2026-11-27: the plate's foot lies on the next buoy's
         # rule (measured at 390: 31 and 21 px of card above it before), by the
         # FOLD's own margin, which the slide moves, the plate inside it.
-        assert ".tab-tray :is(#swell-pane-buoy, .pane.after) > .buoy-fold > .buoy-info:last-child{margin-bottom:0}" in SOURCE
-        assert (".tab-tray > #swell-pane-buoy:has(+ .pane.after) > .buoy-fold:last-child"
+        assert (".tab-tray :is(#now-swell-pane-buoy, #fc-swell-pane-buoy, .pane.after) > .buoy-fold"
+                " > .buoy-info:last-child{margin-bottom:0}") in SOURCE
+        assert (".tab-tray > :is(#now-swell-pane-buoy,#fc-swell-pane-buoy):has(+ .pane.after) > .buoy-fold:last-child"
                 ":has(> .buoy-info:last-child){margin-bottom:-13.5px}") in SOURCE
         assert (".tab-tray .pane.after > .buoy-fold:not(:last-child)"
                 ":has(> .buoy-info:last-child){margin-bottom:-13px}") in SOURCE
@@ -5872,8 +6433,9 @@ class TestTheSwellCardsTabsBoxAndTray:
                      ".tab-tray .pane > .chead:has(> .buoy-name) + .val-line{margin-top:-1px}",
                      ".tab-tray .pane > .val-line + .buoy-fold{margin-top:-6.5px}",
                      ".tab-tray .pane.after > .buoy-fold + hr{margin-top:1px}",
-                     ".tab-tray > :is(.pane.after, #swell-pane-buoy:last-child){padding-bottom:12px}",
-                     ".tab-tray > #swell-pane-buoy:has(+ .pane.after){padding-bottom:1.5px}"):
+                     ".tab-tray > :is(.pane.after, #now-swell-pane-buoy:last-child, #fc-swell-pane-buoy:last-child)"
+                     "{padding-bottom:12px}",
+                     ".tab-tray > :is(#now-swell-pane-buoy,#fc-swell-pane-buoy):has(+ .pane.after){padding-bottom:1.5px}"):
             assert rule in SOURCE, rule
 
     def test_46232s_pills_leave_the_title_row_only_while_the_tray_is_open(self):
@@ -5893,3 +6455,134 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert ".swell-brief{margin-bottom:6px}" in SOURCE
         assert ".tabbox{margin-bottom:7.5px}" in SOURCE
         assert ".cond.swell{gap:8px}" in SOURCE
+
+
+class TestTheDateLineIsHeldUnderTheTabBar:
+    """The Forecast tab's date line, from the tab bar's bottom edge to the
+    Week card's top edge, is one paper panel held under the fixed bar
+    (owner's request and calls, 2026-12-11, from two rounds of a mock;
+    app_surface.md). Measured in Chromium at 360-1300 px: at rest every
+    element where it was; scrolled, the date line still; 0 px from the
+    Forecast page on every frame of a tab tap or a swipe."""
+
+    def test_the_panel_holds_everything_between_the_bar_and_the_week_card(self):
+        page = SOURCE[SOURCE.index('id="fc-page"'):SOURCE.index('<section id="fc-panel">')]
+        order = ['id="fc-slot"', 'id="fc-head"', 'id="fc-head-in"', 'id="fc-warnings"',
+                 'id="fc-stale"', 'id="seek"', 'id="fc-alerts"']
+        at = [page.index(x) for x in order]
+        assert at == sorted(at)
+        assert page.rstrip().endswith("</div></div></div>")
+
+    def test_its_bottom_corners_are_the_bars_and_it_stands_behind_the_bar(self):
+        rule = SOURCE[SOURCE.index(':root:not([data-layout="console"]) .fc-head{'):]
+        rule = rule[:rule.index("}") + 1]
+        assert "border-radius:0 0 var(--r) var(--r)" in rule
+        # One radius behind the bar, so its rounded bottom corners stand on paper.
+        assert "top:calc(18px + env(safe-area-inset-top,0px) + var(--tabs-h) - var(--r))" in rule
+        assert "padding:calc(18px + var(--r)) 0 18px" in rule
+        assert "z-index:19" in rule      # under the bar's 20, over every card's own
+        assert ":root[data-layout=\"console\"] :is(.fc-slot,.fc-head,.fc-head-in){display:contents}" in SOURCE
+
+    def test_its_foot_fades_at_rest_and_fills_in_over_six_pixels_of_scroll(self):
+        # The Week card's glow reaches 6 px above it (10 px dark): a 12 px fade
+        # shows it within 2 levels of the page without the panel. Opaque over
+        # 6 px of scroll (owner's call; 12 felt slow).
+        assert ":root{--fc-fade:12px}" in SOURCE
+        assert "background:linear-gradient(var(--paper) calc(100% - var(--fc-fade)),transparent)" in SOURCE
+        assert "const FC_COVER_PX = 6;" in SOURCE
+        got = self._run("const out = [];\n"
+                        "for (const y of [0, 3, 6, 40]) { scrollY = y; fcHeadCover(); out.push(+els['fc-head'].cover); }\n"
+                        "PG.on = true; PG.at = 0; PG.mem = [500, 3]; scrollY = 500; fcHeadCover(); out.push(+els['fc-head'].cover);\n"
+                        "console.log(JSON.stringify(out));")
+        assert got == [0, 0.5, 1, 1, 0.5]   # last: LIVE in view, Forecast's own place
+
+    def test_it_is_fixed_only_while_forecast_is_in_view_and_still(self):
+        got = self._run("const out = [fcHeadMode()]; PG.on = true;\n"
+                        "out.push(fcHeadMode()); paging = true; out.push(fcHeadMode()); paging = false;\n"
+                        "PG.run = {}; out.push(fcHeadMode()); PG.run = null;\n"
+                        "PG.at = 0; out.push(fcHeadMode()); console.log(JSON.stringify(out));")
+        assert got == ["static", "fixed", "page", "page", "page"]
+
+    def test_scrolled_the_cards_stay_and_at_the_top_they_move_with_its_edge(self):
+        # Owner's report, 2026-12-11: scrolled, an alert opening pushed the
+        # Week card down. Held by the first card's place, target to target.
+        script = ("els['fc-head'].dataset.mode = 'fixed'; const out = [];\n"
+                  "for (const y of [0, 150]) { scrollY = y; scrolled = 0; els['fc-slot'].style.height = '24px'; fcHeadFit();"
+                  " out.push([els['fc-slot'].style.height, scrolled]); }\n"
+                  "console.log(JSON.stringify(out));")
+        assert self._run(script) == [["87px", 0], ["87px", 63]]
+
+    def _run(self, script):
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("node is not available")
+        start = SOURCE.index("const FC_COVER_PX = 6;")
+        code = SOURCE[start:SOURCE.index("function fcHeadSync() {", start)]
+        prelude = (
+            "let scrollY = 0, paging = false, scrolled = 0;\n"
+            "const PAGE_CHAINS = ['now', 'fc'];\n"
+            "const PG = {on: false, at: 1, mem: [0, 0], run: null};\n"
+            "const pagerOff = () => 0, scrollBy = (x, y) => { scrolled += y; };\n"
+            "const document = {documentElement: {classList: {contains: () => paging}}};\n"
+            "const els = {\n"
+            "  'fc-head': {dataset: {}, style: {setProperty(k, v) { els['fc-head'].cover = v; }}},\n"
+            "  'fc-slot': {style: {}, classList: {toggle() {}}},\n"
+            "  // The alert line opened: the panel holds 87 px where its slot keeps 24.\n"
+            "  'fc-head-in': {getBoundingClientRect: () => ({height: 87})},\n"
+            "  // The first card sits under the slot: it moves down with the slot's\n"
+            "  // height and up with the document's scroll.\n"
+            "  'fc-panel': {getBoundingClientRect: () => ({top: 100 + parseFloat(els['fc-slot'].style.height)"
+            " - scrolled})},\n"
+            "};\n"
+            "const $ = (id) => els[id];\n"
+        )
+        out = subprocess.run([node, "-e", prelude + code + script],
+                             capture_output=True, text=True, check=True).stdout
+        return json.loads(out)
+
+
+class TestThePagerTurnsOn:
+    """The pager turned on puts the pages on the tab in view. A reload from
+    Forecast (the tab is remembered) once left them on LIVE under PG.at 1:
+    pagerBusy() read the 393 px as a swipe and queued every later draw (the
+    Briefing, the Swell headline, the Offshore and Today boxes) until a touch
+    landed it (owner's iPhone, 2026-12-08, lab/load.html's log)."""
+
+    def _run(self, script):
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("node is not available")
+        consts = SOURCE[SOURCE.index("const PG = {"):SOURCE.index("const stillMotion = ")]
+        fns = ""
+        for name in ("pagerHold", "pagerPlace", "pagerJump", "pagerSync"):
+            start = SOURCE.index(f"function {name}(")
+            fns += SOURCE[start:SOURCE.index("\n}\n", start) + 2]
+        prelude = (
+            "const PAGE_CHAINS = ['now', 'fc']; let VIEW = 'now', LAYOUT = 'phone', scrollY = 0;\n"
+            "const viewChain = () => (VIEW === 'forecast' ? 'fc' : 'now');\n"
+            "const gated = () => false; const window = {};\n"
+            "const pagerFoot = () => {}, pagerFit = () => {}, pagerThumb = () => {}, fcHeadSync = () => {};\n"
+            "const els = {pager: {clientWidth: 393, scrollLeft: 0, style: {}},\n"
+            "  'now-page': {style: {}, inert: false}, 'fc-page': {style: {}, inert: false}};\n"
+            "const $ = (id) => els[id];\n"
+        )
+        out = subprocess.run([node, "-e", prelude + consts + fns + script],
+                             capture_output=True, text=True, check=True).stdout
+        return json.loads(out)
+
+    REPORT = ("console.log(JSON.stringify({at: PG.at, left: els.pager.scrollLeft, busy: pagerBusy(),"
+              " inert: [els['now-page'].inert, els['fc-page'].inert]}));")
+
+    def test_a_reload_from_forecast_opens_on_forecast_with_nothing_queued(self):
+        got = self._run("VIEW = 'forecast'; pagerSync();" + self.REPORT)
+        assert got == {"at": 1, "left": 393, "busy": False, "inert": [True, False]}
+
+    def test_a_fresh_visit_opens_on_live(self):
+        got = self._run("pagerSync();" + self.REPORT)
+        assert got == {"at": 0, "left": 0, "busy": False, "inert": [False, True]}
+
+    def test_a_pager_already_on_is_never_moved_under_a_swipe(self):
+        # The control: mid-swipe (200 px off LIVE), a draw's pagerSync leaves
+        # the pages where the finger has them.
+        got = self._run("pagerSync(); els.pager.scrollLeft = 200; pagerSync();" + self.REPORT)
+        assert got == {"at": 0, "left": 200, "busy": True, "inert": [False, True]}

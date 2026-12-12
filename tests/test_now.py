@@ -475,11 +475,11 @@ class TestWhenEachSourceIsNextDue:
         )
 
     def test_the_swell_is_charged_its_publication_jitter_at_both_ends(self):
-        """The spectrum stamped 05:00 is not fetchable at 05:00. Bracketed
-        against the collection log, four of six measured hours landed by H+15
-        and one took until H+35.3 -- so the two ends of SPECTRA_PUBLISHED_MIN
-        carry the two deadlines, the typical one for the countdown and the
-        measured worst for the accusation.
+        """The spectrum stamped 05:00 is not fetchable at 05:00. The two ends
+        of SPECTRA_PUBLISHED_MIN carry the two deadlines: the typical one for
+        the countdown, and the run by which 99% have landed for the accusation
+        (re-measured by `forecast.spectralag`; 2026-12-02: 68.6% in the H+15
+        run, 99.3% by H+55).
 
         The single value that used to do both was 27: above the typical, below
         the observed worst, and therefore wrong for both jobs at once. It made
@@ -489,7 +489,7 @@ class TestWhenEachSourceIsNextDue:
         assert now_mod.PUBLISH_LAG_MIN["swell"] == now_mod.SPECTRA_PUBLISHED_MIN[0]
         assert now_mod.PUBLISH_LAG_LATE_MIN["swell"] == now_mod.SPECTRA_PUBLISHED_MIN[1]
         assert now_mod.next_expected("2026-09-25T04:00:00Z", "swell") == "2026-09-25T05:15:00Z"
-        assert now_mod.overdue_after("2026-09-25T04:00:00Z", "swell") == "2026-09-25T05:45:00Z"
+        assert now_mod.overdue_after("2026-09-25T04:00:00Z", "swell") == "2026-09-25T05:55:00Z"
 
     def test_the_tide_is_never_accused_before_the_archive_has_it(self):
         """No collection at or after the tide's late deadline ever went

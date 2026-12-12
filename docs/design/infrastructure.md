@@ -50,8 +50,17 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   on the late one. Swell 15/36, tide 5/10 (re-bracketed 2026-10-23 on ~6,800 samples: 8 sat inside the tail, 34 were still absent past it; an outage at CO-OPS is red and rightly, owner's call 2026-10-27, after ten samples of 26 Oct landed 100–154 min late in one batch), wind 3/4. n = 6 for the swell, which
   is thin; revisit as the archive fills (re-bracketed 2026-10-06 on 260: 15
   holds, and 36 rounds to the H+45 run, red on 4 of 260 that came later —
-  BRIEFING §39, not changed). 46047 on the Buoys tab: 25/85, its own, in
-  `forecast/buoys.py`, through `now.deadline`'s same arithmetic. The first version added
+  BRIEFING §39, not changed). **Spectra re-bracketed 2026-12-02 by
+  `python -m forecast.spectralag --write`** (docs/spectra_lag.md; handoff
+  item 38), the re-runnable form of the method, collector gaps separated
+  from NDBC's lateness: swell **15/55**, 46047 and 46086 on the Buoys tab
+  **35/115**, their own, in `forecast/buoys.py`, through `now.deadline`'s
+  same arithmetic. For the spectra the late figure is now the run by which
+  99% of NDBC-clean stamps have landed, and the typical the median run of
+  the last 28 days (owner's call, same day): the worst seen had reached
+  155 / 305 / 345 min, past where the card greys, so it could never turn
+  red. 46047's lag stepped later on 2 Nov (by H+25: 40–56% a week before,
+  14–23% after). The first version added
   `source interval + 2 × collection interval` to the reading on screen instead,
   which charged a tide sample due in ninety seconds a full six minutes and then
   twenty more as slack — **over twenty minutes of countdown for a source that
@@ -112,7 +121,11 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   2026-10-05): the standard met keeps a station "live" on any column, and
   46086 reported wind for ten days after its wave sensor stopped on
   2026-09-25 with nothing noticing. A spectrum newly past 48 h alerts once; all
-  of them stale is a dead spectra collector.
+  of them stale is a dead spectra collector. **So are the wind stations' live
+  files and NWS San Diego's discussions** (`staleness.wind_report`,
+  `discussions_report`, owner's call 2026-12-11): KNZY had never been
+  watched, and the wind-regime box will stand on all seven stations. Not the
+  IEM history backfill, and not the warnings, which are event-driven.
 - **GitHub Pages caches for ten minutes and you cannot change it.** Measured on
   the live bundle 2026-09-25T15:48:58Z: Pages serves through Fastly with
   `Cache-Control: max-age=600`, and Pages exposes no header configuration, so
@@ -224,6 +237,49 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   and `seed-shown.yml` now reset to the new tip and re-run their idempotent
   append; `model-bias.yml` aborts loudly. The same `|| true` loop is still in
   the collectors' workflows, where each file has a single writer.
+- **CO-OPS's corrections to the measured tide are applied and logged, as
+  NDBC's are.** Until 2026-12-09 `collector.tide` kept the first value served
+  for every 6-minute sample and dropped every re-read. On 13 Nov CO-OPS
+  replaced 22 of 9410170's samples (11:36–14:36Z: +27 / +52 / +52 cm over a
+  sensor fault in a squall, 19 more 0.2–2.0 cm low from 12:54), and the
+  archive kept the fault. Measured 2026-12-09 against CO-OPS's current
+  products: those 22 are the only differences in 19,761 samples; all 2,164
+  hourly predictions and 337 turns match; CO-OPS had verified through
+  31 Oct (October already verified on 2 Dec), and none of the 10,632 verified
+  samples differs from its first-served value. When the 13 Nov correction was
+  made cannot be recovered, only "by 2 Dec"; the 22 are still preliminary,
+  so whether verification changes a corrected value is still open.
+  Owner's picks, 2026-12-09:
+  - every run re-reads 24 h; the collection starting in 00:00–00:09Z re-reads
+    93 days in three 31-day requests (`DEEP_REREAD_DAYS`, `REQUEST_DAYS`);
+    a missed slot waits a day, and a change made later than 93 days is
+    missed;
+  - a changed value overwrites the stored one, and the old one goes to
+    `data/revisions/9410170_observed.csv` (NDBC's columns plus `quality`,
+    CO-OPS's `p`/`v` on the new value); the observed file keeps its columns
+    and its row order, so a correction rewrites only its own lines;
+  - a sample CO-OPS withdraws (absent from a response that has samples on
+    both sides of it) becomes a gap, logged with an empty `new_value`: the
+    opposite of NDBC's rule. More than 10 in one run is refused whole and the
+    tide step fails, so a truncated response cannot empty the archive; any
+    failed request fails the whole re-read for the same reason;
+  - a re-read adds new samples but never older than the archive's first;
+  - the 22 are corrected by the collector's first deep re-read after merge,
+    on Actions: `collect-beach-inputs.yml` stays the one writer of both
+    files, so its rebase loop stays safe;
+  - `first_seen_utc` is when a timestamp entered the archive, never
+    rewritten, not when the stored value was known: the value known at T is
+    the `old_value` of any revision observed after T;
+  - predictions and turns stay as first served: they record what the
+    forecast used.
+  On CO-OPS's corrected 22, `tiderate.measure`'s ordinary days are unchanged
+  (5 of 19,036 against after the turn rule); storm hours' scatter falls from
+  7.48 to 4.46 cm and their own motion from 24.0% to 22.7% (ordinary 1.9%).
+  `tidesite.anomaly` reads on-the-hour samples only: two of the 22, about
+  0.03 cm on 13 Nov's 72 h mean. The tide chart's history
+  (`windtide.tide_slots`, `departure_slots`) and `data/series` redraw with
+  the corrected values; `tidephasewording.turns_seen` replays the turns as
+  first seen but the departure on current values.
 - **`data/series/` is derived and tracked, and that is not a breach either.**
   The chart's zoomed-out views need every archived hour through today's chain;
   at 0.18 s an hour a year is ~26 minutes, so a collection cannot rebuild it
@@ -255,6 +311,56 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   archive once a session rather than once per `live.build`, and `tests.yml`
   runs on every core (`-n auto`): 49 s on four. Check `--durations` before
   adding a test that reads `data/`.
+- **The suite's time: measured 2026-12-08, re-read per call, and split three
+  ways.** master's pytest step had grown to 192–373 s against the job's
+  10-minute limit, on two speeds of runner: the same suite took 192 s and
+  368 s eighteen minutes apart on 5 Dec. In a 4-core session: 415 s serial,
+  108–122 s on four workers, 2279 tests. By what they read (serial s):
+  the observed chain rebuilt for past hours (`now.build` through
+  `measured.Rebuilder`; test_series, test_measured, test_now) 163 calls,
+  124 s; `live.build` 33 calls, 115 s; fixed compute on static inputs
+  (test_reefbound 34, test_trainmerge 40, test_raytrace 27) ~100 s, which
+  does not grow; the page source (test_app_surface, 483 tests) 10 s.
+  Nothing is quadratic. What grew was a re-read: each rebuilt hour parsed
+  the whole tide archive four times (`tidesite._read` twice,
+  `tiderate._read`, `now.read_measured_tide`), ~61k `strptime` an hour, 3.0
+  million in one test, linear in an archive that gains 240 rows a day; and
+  every `live.build` parsed every forecast-log row's stamp twice (217k) to
+  keep 48 hours. conftest's ensemble cache was still hit: one read of
+  `data/` per worker for 33 builds.
+  **Fixed, same results:** `forecast.filememo` parses a file once per
+  content, keyed on a digest of its bytes (a same-size rewrite in the same
+  instant, which a modification-time key would miss, is read anew), parses
+  return tuples and the readers hand back fresh lists and dicts;
+  `forecastlog._parse` is memoised. Every touched reader's output on the
+  real `data/`, a 48-hour `measured.build` and two `past_hours`, was
+  byte-identical before and after; `tests/test_filememo.py` holds the
+  readers to the file read afresh. The worst test's `strptime` went from
+  2.99 M to 0.14 M calls (34 s → 16 s), the suite to 348 s serial and 98.5 s
+  on four. The fixed-compute tests were left alone: they do not grow, and
+  speeding them means changing `raytrace` and `nearshore.carry`.
+  **Split, every test still run:** tests.yml deals the collection three
+  ways (`--shard I/N` in `tests/conftest.py`, every third test to each),
+  each shard on its own 4-core runner and 10-minute limit. The `pytest` job
+  is the one result to wait for: green only if every shard passed and
+  `tests/shardcheck.py` finds the shards' JUnit results equal to one full
+  collection, each test once, so a test no shard ran fails the run. Dealt,
+  not hashed: a crc32 of the id put nine of the eleven heaviest tests in one
+  shard (198 s of work against 94 and 69; 131 s against 45 and 75 on CI);
+  dealing gives 118, 137 and 106, and 40, 49 and 40 s wall locally; 109,
+  98 and 114 s on CI's first dealt run (each ~2.5× its local time: the
+  slower runner class), against 192–373 s for the whole suite in one job.
+  **Rejected:** selecting tests by changed path, or a fast lane as the gate.
+  Tests read `data/`, the page source and the generated wording across
+  module lines, so a path map would one day skip the test that mattered,
+  and a skipped test must never be how a regression is merged. **Markdown
+  is no longer ignored:** five generated `.md` files are pinned by tests
+  (`app/docs_wording.md`, `docs/briefing_wording.md`,
+  `docs/briefing_sentences.md`, `docs/origin_wording.md`,
+  `docs/tide_phase_wording.md`), and a push of one alone used to skip
+  Tests. **A daily run on master** covers the data-only commits that still
+  skip it: a new row or the archive's growth can turn a test red, or push
+  the suite toward its limit, with no code push to show it.
 - Before writing an "archive it now, history is unrecoverable" job, **check
   whether the history is actually unrecoverable.** It was for Open-Meteo. It was
   not for GFS-Wave, whose every cycle since 2021-03 sits in the NOAA Open Data

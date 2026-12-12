@@ -161,6 +161,88 @@ def test_the_same_trains_in_a_new_order_are_said_as_nothing():
     assert _kinds(old, _built("t", swell=_sw("W at 8.3 s, holding.", "SW at 13.3 s, building."))) == ["swell.order"]
 
 
+def test_a_wind_sea_let_go_or_driven_again_is_kept_and_never_announced():
+    """1 Dec 2026, 18:38Z: "SW wind sea at 6.7 s" read "(no longer driven)"
+    as 46086's wind sat on the wave-age line, and fell to `swell.other`."""
+    driven, let_go = "SW wind sea at 6.7 s, building.", "SW wind sea (no longer driven) at 6.7 s, building."
+    got = bf.changes(_built("t", swell=_sw(driven)), _built("t", swell=_sw(let_go)))
+    assert got == [{"kind": "swell.driven", "point": "SW", "period_s": 6.7, "from": "driven", "to": "let go",
+                    "train": 0}]
+    assert not bf.announced(got) and "swell.driven" not in bf.SHOWN
+    back = bf.changes(_built("t", swell=_sw(let_go)), _built("t", swell=_sw(driven)))
+    assert [(c["from"], c["to"]) for c in back] == [("let go", "driven")]
+
+
+def test_a_wind_sea_is_new_dropped_shifted_and_its_status_said_as_a_swells_are_tagged_sea():
+    """Item 37 (owner's calls, 2026-12-02): `_TRAIN` read no wind-sea line,
+    so one new, dropped or moved was never named (17 updates, 17 Nov to
+    1 Dec). The same kinds as a swell's, each with its `sea`."""
+    sw = "W at 13.3 s, holding."
+    ws = "SW wind sea at 5.3 s, building."
+    assert bf.changes(_built("t", swell=_sw(sw)), _built("t", swell=_sw(sw, ws))) == [
+        {"kind": "swell.new", "point": "SW", "period_s": 5.3, "sea": "driven"}]
+    assert bf.changes(_built("t", swell=_sw(sw, ws)), _built("t", swell=_sw(sw))) == [
+        {"kind": "swell.dropped", "point": "SW", "period_s": 5.3, "sea": "driven"}]
+    got = bf.changes(_built("t", swell=_sw(ws)), _built("t", swell=_sw("SW wind sea at 5.9 s, peaking.")))
+    assert got == [{"kind": "swell.shifted", "point": "SW", "period_s": 5.3, "train": 0, "sea": "driven",
+                    "to_period_s": 5.9},
+                   {"kind": "swell.status", "point": "SW", "period_s": 5.9, "from": "building", "to": "peaking",
+                    "train": 0, "sea": "driven"}]
+    assert all(c["kind"] in bf.SHOWN for c in got)
+
+
+def test_a_wind_sea_moves_one_of_46232s_own_bands_and_a_let_go_flip_with_it_is_kept_beside_the_shift():
+    """1 Dec 2026, 06:30 PST: SW 5.3 s driven, then WSW 5.0 s let go. Above
+    0.1 Hz 46232's bands are 0.01 Hz apart, and `SHIFT_HZ` (0.0051) admits
+    no move there but the same period: it read one dropped, one new."""
+    old = _built("t", swell=_sw("SW wind sea at 5.3 s, building."))
+    new = _built("t", swell=_sw("WSW wind sea (no longer driven by the offshore wind) at 5.0 s, building."))
+    assert bf.changes(old, new) == [
+        {"kind": "swell.shifted", "point": "SW", "period_s": 5.3, "train": 0, "sea": "driven", "to_point": "WSW",
+         "to_period_s": 5.0},
+        {"kind": "swell.driven", "point": "WSW", "period_s": 5.0, "from": "driven", "to": "let go", "train": 0}]
+    # Two bands apart is another sea; a swell keeps its own rule.
+    assert _kinds(old, _built("t", swell=_sw("WSW wind sea at 4.8 s, building."))) == ["swell.new", "swell.dropped"]
+    assert _kinds(_built("t", swell=_sw("SW at 9.1 s, building.")),
+                  _built("t", swell=_sw("WSW at 8.3 s, building."))) == ["swell.new", "swell.dropped"]
+
+
+def test_46232s_bands_are_its_archives():
+    head = (bf.DEFAULT_DATA_DIR / "spectra" / "46232" / "r2.csv").open(encoding="utf-8").readline()
+    assert tuple(float(x) for x in head.strip().split(",")[1:]) == bf.BANDS_46232_HZ
+
+
+def test_a_swell_the_wind_takes_up_or_a_wind_sea_whose_tag_ends_is_one_train_on_its_point_and_period():
+    """1 Dec 2026, 13:39 PST: SW 7.1 s and W 13.3 s became wind seas, and
+    the line said "SW & W dropped"; at 14:18 the W one lost its tag, "new W"."""
+    swells = _built("t", swell=_sw("SW at 7.1 s, peaking.", "W at 13.3 s, peaking."))
+    seas = _built("t", swell=_sw("SW wind sea at 7.1 s, peaking.", "W wind sea at 13.3 s, peaking."))
+    assert bf.changes(swells, seas) == [
+        {"kind": "swell.sea", "point": "SW", "period_s": 7.1, "from": "swell", "to": "driven", "train": 0},
+        {"kind": "swell.sea", "point": "W", "period_s": 13.3, "from": "swell", "to": "driven", "train": 1}]
+    assert "swell.sea" in bf.SHOWN
+    got = bf.changes(_built("t", swell=_sw("W wind sea (no longer driven) at 13.3 s, peaking.")),
+                     _built("t", swell=_sw("W at 13.3 s, fading.")))
+    assert [(c["kind"], c.get("from"), c.get("to")) for c in got] == [
+        ("swell.status", "peaking", "fading"), ("swell.sea", "let go", "swell")]
+    # Not on the same period: one dropped, one new.
+    assert _kinds(_built("t", swell=_sw("SW at 9.1 s, peaking.")),
+                  _built("t", swell=_sw("SW wind sea at 8.3 s, peaking."))) == ["swell.new", "swell.dropped"]
+
+
+def test_a_let_go_wind_sea_in_the_pages_new_words_is_the_same_train_said_quietly():
+    """2 Dec 2026: " (no longer driven)" became " (no longer driven by the
+    offshore wind)" (owner's call). The record is never rewritten, so both
+    are read, and the same trains in the new words are `swell.wording`, kept
+    and not announced (it read `swell.other` on the newest kept line)."""
+    was = "SSW wind sea (no longer driven) at 9.1 s, fading."
+    now = "SSW wind sea (no longer driven by the offshore wind) at 9.1 s, fading."
+    got = bf.changes(_built("t", swell=_sw(was)), _built("t", swell=_sw(now)))
+    assert got == [{"kind": "swell.wording"}] and not bf.announced(got) and "swell.wording" not in bf.SHOWN
+    driven = "SSW wind sea at 9.1 s, fading."
+    assert _kinds(_built("t", swell=_sw(driven)), _built("t", swell=_sw(now))) == ["swell.driven"]
+
+
 def test_the_tides_are_a_new_day_or_heights_alone():
     old = {**_built("t", tides=("AM low 0.7 ft (0.21 m) at 3:15 AM",)), "tide": {"day": "2026-10-22"}}
     new = {**_built("t", tides=("AM low 0.8 ft (0.24 m) at 3:15 AM",)), "tide": {"day": "2026-10-22"}}
@@ -375,6 +457,26 @@ def test_a_dark_buoy_is_said_and_nothing_else():
     got = bf.swell_story({"observed_utc": "2026-10-21T22:00:00Z", "stale": True}, None,
                          _at("2026-10-22T14:16:00Z"), Path("."))
     assert got == {"dark": True, "newest_utc": "2026-10-21T22:00:00Z"}
+
+
+def test_the_offshore_box_gets_tanner_banks_status_from_the_same_build():
+    """Owner's pick, 2026-11-29: the Offshore box shows 46047's newest
+    spectrum and its countdown even with no swell on its way, from the
+    buoys payload this build read, so its status and its lines agree."""
+    buoys = {"buoys": [{"station": "46086", "observed_utc": "2026-10-22T13:50:00Z"},
+                       {"station": "46047", "observed_utc": "2026-10-22T13:50:00Z", "stale": False,
+                        "stale_hours": 3.0, "next_expected": "2026-10-22T14:45:00Z",
+                        "overdue_after": "2026-10-22T15:45:00Z", "hs_m": 2.1}]}
+    assert bf.upstream_status(buoys) == {
+        "station": "46047", "observed_utc": "2026-10-22T13:50:00Z", "next_expected": "2026-10-22T14:45:00Z",
+        "overdue_after": "2026-10-22T15:45:00Z", "stale": False, "stale_hours": 3.0}
+    # No 46047 in the payload: nothing to show, never a guessed status.
+    assert bf.upstream_status(None) is None
+    assert bf.upstream_status({"buoys": [buoys["buoys"][0]]}) is None
+    now = {"observed_utc": "2026-10-22T14:00:00Z", "stale": False, "breaks": []}
+    stale = {"buoys": [{**buoys["buoys"][1], "stale": True}]}
+    got = bf.swell_story(now, stale, _at("2026-10-22T18:16:00Z"), Path("."))
+    assert got["coming"] == [] and got["upstream"]["stale"] is True
 
 
 def _band(due, hi=50):
@@ -819,6 +921,26 @@ def test_the_tide_curve_is_strictly_today_and_meets_its_turns():
         assert abs(near[0] - t) <= 15 * 60 and abs(near[1] - turn["height_m"]) < 0.03
     assert got["nights"][0][0] == "2026-10-23T07:00:00Z" and got["nights"][-1][1] == "2026-10-24T07:00:00Z"
 
+
+
+def test_the_tide_curves_departure_is_what_the_curve_carries_at_the_coast():
+    """2026-12-03: the LIVE Tide box's pill read the bay's departure (+1.6
+    ft) beside a curve that carries it through the coast's transfer, and
+    beside Forecast's +1.5 ft, which already did. The curve and its label
+    now say the same amount: the departure times `tidesite.RATIO`."""
+
+    from forecast.tidesite import RATIO, anomaly, coast_predicted, predicted_series
+
+    at = datetime(2026, 10, 23, 21, 50, tzinfo=timezone.utc)
+    got = bf.tide_story({"tide_station": "9410170"}, Path("data"), at)
+    departure, _ = anomaly(Path("data"), at)
+    assert departure is not None
+    assert got["departure_m"] == round(RATIO * departure, 3)
+    # And it is what the curve added: with and without it, one stamp apart.
+    t = _at(got["start_utc"])
+    predicted = predicted_series(Path("data"))
+    added = coast_predicted(predicted, t, departure) - coast_predicted(predicted, t)
+    assert abs(added - got["departure_m"]) < 0.001
 
 def test_a_bin_mem_cannot_read_is_read_as_the_chain_reads_it():
     """2026-10-27: 25 Oct 00Z holds a bin at 0.11 Hz whose moments MEM

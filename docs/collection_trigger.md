@@ -182,12 +182,15 @@ routine METAR at **:52** — 81 of 95 archived observations sit on that minute �
 and the `:55` run catches it three minutes later. That is against a measured
 median wind latency of **110 minutes** before any of this.
 
-| source | stamps | fetchable, typical | fetchable, worst seen | wait for a collection |
+| source | stamps | fetchable, typical | fetchable, late | wait for a collection |
 |---|---|---|---|---|
-| wind | `:52`, pinned | H+3 | H+3.2 | **3 min** |
-| swell | `:00` | H+15 | H+35.3 | **10 min** |
-| swell, 46047 (Buoys tab) | `:20`, `:50` | H+25 | H+85 | **10 min** |
-| tide | every 6 min | H+5 | H+13.4 | **10 min** |
+| wind | `:52`, pinned | H+3 | H+3.2 (worst seen) | **3 min** |
+| swell | `:00` | H+15 | H+55 (99% landed) | **10 min** |
+| swell, 46047 and 46086 (Buoys tab) | `:20`, `:50` | H+35 | H+115 (99% landed) | **10 min** |
+| tide | every 6 min | H+5 | H+13.4 (worst seen) | **10 min** |
+
+The spectra rows are re-measured by `python -m forecast.spectralag --write`
+(docs/spectra_lag.md); see the end of this section.
 
 The middle columns are the ones that are easy to skip, and skipping them is what
 made the tide card read overdue on a reading eight minutes old. **A stamp minute
@@ -217,7 +220,8 @@ screen where 80 was honest** — a countdown a reader learns to discount, which 
 no better than one that cries wolf.
 
 So `forecast/now.py` carries both: `PUBLISH_LAG_MIN` (typical) is what the
-countdown runs to, and `PUBLISH_LAG_LATE_MIN` (worst seen) is the only thing
+countdown runs to, and `PUBLISH_LAG_LATE_MIN` (late: the worst seen for wind
+and tide, the run by which 99% have landed for the spectra) is the only thing
 that turns a card red. Between them the card says the update is due and does not
 accuse anyone. A test holds the typical value against `first_seen_utc` in the
 archive — a source the data has never seen inside a minute of its stamp may not
@@ -229,11 +233,21 @@ The spectra files carry no `first_seen_utc`, so their bracketing uses git
 history instead: each collection commits the file, so the commit time *is* when
 that row first existed here.
 
-46047, shown under 46232 on the "LIVE" tab's Buoys tab, was bracketed the
-same way on 2026-10-06 over 148 stamps from 10-02 20Z, when it joined this
-collection: never in the run 15 minutes after its stamp, 56% in the run at
-25, 95% by 45, the worst at 85. Its countdown runs to 25 and turns red past
-85 (`forecast/buoys.py`, BRIEFING §39).
+46047 and 46086, shown under 46232 on the "LIVE" tab's Buoys tab, are
+bracketed the same way, each on its own lag (`forecast/buoys.py`, BRIEFING
+§39).
+
+**Re-measure the spectra with `python -m forecast.spectralag --write`**
+rather than by hand. It reads master's history (fetched with a bounded
+`--depth`, which it names if short) and this workflow's runs, separates a
+late NDBC from a collection that did not run or commit, and writes
+docs/spectra_lag.md with the run-lag tables by week and what the two rules
+give. For the spectra the late figure is no longer the worst seen but **the
+run by which 99% of NDBC-clean stamps have landed**, and the typical is the
+median run over the last 28 days (owner's call, 2026-12-02): the worst seen
+had grown past the point where the card greys. Re-bracketed that day:
+46232 15 / 55, 46047 and 46086 35 / 115 (46047's lag stepped later on
+2 Nov).
 
 ### What it costs
 

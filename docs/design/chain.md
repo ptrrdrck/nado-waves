@@ -313,29 +313,65 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
 - **Wind sea is the wind's call, never the period's** (owner's decision,
   2026-11-08; BRIEFING §51; `forecast/windsea.py`). A train is tagged wind
   sea only when the wind along it outruns it -- wave age, β·U·cos θ > gT/2π.
-  On LIVE BOTH KNZY's and NDBC 46086's MEASURED winds must say so at β 1.5
-  (Hanson & Phillips), each as of the spectrum (KNZY's METAR from 70 min
-  before; 46086's standard met within 30 min, carried to 10 m ×1.09 from a
-  4.1 m anemometer, an assumption); either missing, no tag. On Forecast
-  GFS-Wave decides: its own 10 m wind at the buoy at WAVEWATCH III's own
-  multiplier (1.7), or on the partition fallback its bulletin's flags.
+  **On LIVE NDBC 46086's MEASURED wind alone decides** (owner's decision,
+  2026-11-30, amending 11-08's KNZY-AND-46086) at β 1.5 (Hanson &
+  Phillips), as of the spectrum (standard met within 30 min, carried to
+  10 m ×1.09 from a 4.1 m anemometer, an assumption); missing, no tag. KNZY
+  was dropped because it is on land: a median 0.68 of GFS-Wave's wind over
+  46232's water (46086 1.11, 46047 1.35), and in an AND the lightest wind
+  decides; it vetoed 236 trains both offshore anemometers called driven
+  (148 its wind the right way but too light, 55 calm, 33 against -- 29 Nov
+  22 PST, a 4.3 s WSW sea under 46086's 11 kt westerly and a 4 kt land
+  breeze at KNZY). 46086 alone, 4 Aug - 30 Nov: 549 trains (KNZY-AND, 108);
+  46047's wind, no part in it, agrees on 88%, GFS-Wave's at 46232 on 57%
+  (the AND: 89%, 91%). 46086 reads stronger than the model at the buoy, so
+  trains at the threshold can flip. KNZY stays the beach's wind (Wind card,
+  local chop, offshore per break).
+- **Let go** (owner's decision, 2026-11-30): a train 46086's wind is not
+  driving now is still wind sea, `wind_sea_let_go`, when it traces back an
+  hour at a time to an hour that wind drove it (`windsea.let_go`): each hour
+  holds the same swell (the Briefing's one-line-a-swell rule, x1.25 and 45°,
+  of both the hour after and the train labelled, so a trace cannot walk into
+  another swell), spectra an hour apart, the wind measured now. A missing
+  spectrum ends it, and so does an hour the buoy did not list the train
+  (29 Nov 16 PST: the spectrum is there, the 4 s sea under the floors);
+  nothing is filled. `TRACE_H` (48 h) bounds the work and is never reached:
+  4 Aug - 30 Nov, 444 trains let go, a median 5 h after the wind, p90 16,
+  longest 30. `now.sea_history` builds the earlier hours from 46232's own
+  archive, only spectra before the reading (a rebuilt past hour sees what
+  existed then), once a process.
+- **The test is made on the buoy's trains; a break's row carries the tag of
+  the buoy train it is** (`now.wind_sea_of_buoy`, the row's `buoy_train`;
+  none, no tag). A break's window takes a slice of the sea's headings, and
+  wave age on the slice's heading judges the slice: on 30 Nov 03Z the buoy's
+  4.5 s train from 252° was driven and every break's row of it, from
+  214-232°, was not on its own heading. §51 measured buoy trains only.
+- **Open (found 2026-11-30, not changed):** "as of the spectrum" takes 46086's
+  latest row up to 30 min AFTER it (§51's window), so a rebuilt past hour can
+  read a row the live build had not yet seen (NDBC's lag is ~45 min). The
+  owner's case sits on the threshold: live at 22:55 PST it read 06:10's 290°
+  (1.03, driven); rebuilt after 06:30's 300° landed, 0.90 -- let go, traced
+  to 03Z. `now.build(as_of=True)` reads KNZY's wind and the tide only up to
+  the moment it rebuilds; this window reaches 30 min past it.
+- On Forecast GFS-Wave decides: its own 10 m wind at the buoy at WAVEWATCH
+  III's own multiplier (1.7), or on the partition fallback its bulletin's
+  flags. No let go there.
   **Every other train has NO tag** (owner's call): its period already says
   it is short; "short period" was offered and declined. The 46047 / 46086
-  Buoys-tab cards carry no tag (nothing validated there). Measured
-  (`python -m forecast.windsea`, ~15 s, 4 Aug - 8 Nov): the old < 8 s rule
-  named 32% of 46232's trains; by wave age 13% of those were driven with
-  KNZY's wind, 33% 46086's, 55% 46047's; the two winds agree on under a
-  third of each other's firings; both together name 94 of 2,884 trains,
-  and a third wind that played no part agreed on 87% (46047) and 89%
-  (GFS-Wave) of them. GFS-Wave's own flags call 9% of its < 8 s partitions
-  at 46232 wind sea. It is a test of the wind: nothing observes the sea
-  being driven. `Train.wind_sea` is the tag, set by the chain;
+  Buoys-tab cards carry no tag (nothing validated there). It is a test of
+  the wind: nothing observes the sea being driven. `Train.wind_sea` is the
+  tag (True for driven and let go alike, so a hurricane match still skips
+  it), `Train.wind_sea_let_go` the italic, set by the chain;
   `Train.is_short` is the period test reports and filters keep. 46086's
   wind is a wind, never its spectrum: §3a's guard still keeps the station
   out of now.py by name, and a test pins that the label reads only its
-  standard met. Its standard met is collect-beach-inputs.yml's since the
-  same day (beside 46232's; collect.yml excludes both), because on
+  standard met. Its standard met is collect-beach-inputs.yml's since
+  2026-11-08 (beside 46232's; collect.yml excludes both), because on
   collect.yml's schedule it landed a median 5 h apart.
+- History: until 2026-11-08 every train under 8 s was wind sea; by wave age
+  13% of those were driven with KNZY's wind, 33% 46086's, 55% 46047's
+  (`python -m forecast.windsea`, ~30 s). GFS-Wave's own flags call 9% of
+  its < 8 s partitions at 46232 wind sea.
 
 ## The seabed transform is physics, never calibration
 
@@ -509,6 +545,44 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   rebuilds the profiles only (`--profile-only`, which refuses unless the rows
   from the start point in come back as committed); the tables, the Madsen
   tables and `H_REF` do not move.
+
+## Local chop is added at 5 m, not carried through the tables
+
+- **Local chop goes in at the start depth, in energy, with no refraction,
+  diffraction, friction or shoaling** (`nearshore.summarise`), while the
+  swell beside it has lost most of its energy on the way in. Asked on
+  2026-12-01, on a pre-frontal southerly (KNZY 19 kt G32 from 180°, 46232
+  3.5 m), whether it duplicated the buoy's S wind sea: no, by construction.
+  Open-fetch chop is only the growth over the buoy-to-break reach along the
+  wind, 17.6–18.8 km that hour, which 46232 never saw; energy is linear in
+  fetch below full development, so the sea already there neither adds to it
+  nor takes from it; the carried short sea (1.28–1.33 m) was far under the
+  19 kt ceiling (~3 m). It added 0.10–0.13 m to the breaking height (North
+  1.55 → 1.69, Center 1.72 → 1.84, South 1.76 → 1.86 m), at or past §36's
+  largest measured +0.11 m.
+- **Carrying it through the tables was considered and dropped** (owner's
+  call, 2026-12-02), for this reason: **the tables carry a sea from deep
+  water, and the chop is not a deep-water sea.** For a 5 s wave the tables'
+  path starts where the water is deeper than L0, ~39 m, a few km off the
+  break: roughly the same water the chop grows over. The chop is made along
+  that path, not delivered from its seaward end, so carrying it through the
+  whole table charges it with losses over water it is still growing on and
+  understates it. Added at 5 m, it overstates it. The truth lies between, and
+  neither end is right; doing it properly is growth along each ray's path, a
+  precompute change, not a runtime one.
+- **What carrying would have done, one hour only** (2026-12-01T21Z, not a
+  measurement): each break's chop put through its own table from deep water
+  (an assumed Pierson–Moskowitz shape and `spread_for` spread, Madsen at the
+  chop alone, which understates friction) kept ~60% of its height — North
+  0.67 → 0.40 m, Center 0.66 → 0.39, South 0.65 → 0.38 — and added about a
+  third as much to the 5 m sea (North 1.62 → 1.53 m, Center 1.78 → 1.70,
+  South 1.84 → 1.76; with no chop 1.475, 1.656, 1.720).
+- **Two more obstacles, not the reason but in the way of any retry**: a
+  closed fetch's chop (the common case, §36) is grown in the lee of the very
+  land the tables' blocker test would remove it behind, so it would need a
+  gain without that test; and the chop's spectral shape and spread would be
+  assumed, the input BRIEFING §11 calls least defensible. Changing this
+  belongs to both chains (`now.py` and `live.py` share `local_sea`).
 
 ## The breaking height is a significant height
 

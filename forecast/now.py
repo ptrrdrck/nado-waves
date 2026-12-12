@@ -32,11 +32,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import math
 import sys
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 
 from collector.common import DEFAULT_DATA_DIR, ISO, utcnow
@@ -61,9 +63,9 @@ from .live import (
     wind_measurement,
 )
 from .tideturns import read_turns, turns_between
-from . import origin
+from . import filememo, origin
 from . import sunset, tidephase, tiderate
-from .windsea import label_live, live_winds
+from .windsea import TRACE_H, hour_of, label_live, offshore_wind
 from .nearshore import (buoy_offset, buoy_split, carry, density_grids, load_tables, local_sea,
                         summarise, train_dicts)
 from .siting import load_coordinates
@@ -79,26 +81,32 @@ from .transform import Spectrum, at_buoy, load_spectra, lobes_payload, through
 #: leaves room for one missed run without lying about what it is.
 STALE_HOURS = 3.0
 
-#: When 46232's hourly spectrum actually becomes FETCHABLE, past its own hour.
+#: When 46232's hourly spectrum actually becomes FETCHABLE, past its own hour:
+#: (typical, late), in minutes from the stamp. The countdown runs to the
+#: first; the card turns red only past the second.
 #:
-#: Measured 2026-09-25 by bracketing: for each spectrum hour, the latest
-#: collection that did not yet have it and the earliest that did. Three usable
-#: brackets, and they do not agree on a minute:
+#: **Re-measured by `python -m forecast.spectralag --write`**
+#: (docs/spectra_lag.md), which brackets every stamp against the collection
+#: log and says what the two rules give. The rules (owner's call, 2026-12-02,
+#: handoff item 38): typical is the MEDIAN collection run over the last 28
+#: days; late is the run by which 99% of NDBC-clean stamps have landed over
+#: the whole record. "The worst seen", the rule before, had reached H+155 --
+#: past the point where the card greys (`STALE_HOURS` on the reading shown,
+#: slot + 120 min), so it could never have turned red.
 #:
-#:     hour        not there at   there at
-#:     09-25 01Z      H+0.5         H+15.0
-#:     09-24 23Z      H+16.7        H+27.0
-#:     09-24 22Z      H+7.0         H+76.7
+#: 2026-12-02, 1,569 NDBC-clean stamps from 09-26 (every collection between
+#: stamp and first commit ran and committed): 68.6% in the H+15 run (62-76%
+#: in each of ten weeks, no drift), 89.3% by H+25, 98.5% by H+45, **99.3% by
+#: H+55**. 36 rounded to the H+45 run and went red on 1.5% of clean hours;
+#: 55 on 0.7%.
 #:
-#: 23Z was still absent at H+16.7 while 01Z had already landed by H+15.0, so
-#: publication is not on a schedule -- it jitters across roughly H+7 to H+27.
-#:
-#: **This is why the trigger is not phase-locked to the swell.** A cadence
-#: aligned to one minute would be early on some hours and twenty minutes late
-#: on others. Against a jittering source the only thing that bounds staleness
-#: is the INTERVAL, so the phase is spent on the one source that is pinned:
-#: KNZY's :52 METAR.
-SPECTRA_PUBLISHED_MIN = (15, 36)
+#: First bracketed 2026-09-25 on six hours, which is why it jitters -- 23Z
+#: still absent at H+16.7 while 01Z had landed by H+15.0 -- and **why the
+#: trigger is not phase-locked to the swell.** A cadence aligned to one minute
+#: would be early on some hours and twenty minutes late on others. Against a
+#: jittering source the only thing that bounds staleness is the INTERVAL, so
+#: the phase is spent on the one source that is pinned: KNZY's :52 METAR.
+SPECTRA_PUBLISHED_MIN = (15, 55)
 
 #: The schedule the external trigger actually keeps, and the cadence the
 #: countdown promises. These two must agree; the rest is arithmetic.
@@ -157,22 +165,11 @@ PUBLISH_MINUTES = {
 #: PUBLISH_LAG_LATE_MIN. Between the two it says the update is due without
 #: claiming anything is wrong, which is the truth in that window.
 #:
-#: **swell, 15 expected / 36 late.** 46232's spectra, bracketed 2026-09-25
-#: against the collection log (git history is the first-seen record, since the
-#: spectra files carry no first_seen_utc column):
-#:
-#:     spectrum   absent at   present by
-#:     09-24 23Z    H+16.4      H+27.0
-#:     09-25 01Z    H+ 0.2      H+15.0
-#:     09-25 02Z    H+25.1      H+35.3
-#:     09-25 03Z    H+ 5.1      H+15.3
-#:     09-25 04Z    H+10.9      H+15.3
-#:     09-25 05Z    H+ 5.1      H+15.3
-#:
-#: Four of six land by H+15 -- three consecutive hours on exactly the same
-#: collection -- and 02Z did not appear until H+35.3. The old 27 was neither:
-#: twelve minutes pessimistic on the common hour AND still red on 02Z. n = 6,
-#: which is thin; revisit as the archive fills.
+#: **swell, 15 expected / 55 late.** 46232's spectra: `SPECTRA_PUBLISHED_MIN`,
+#: re-measured by `forecast.spectralag`. The first bracketing (2026-09-25, six
+#: hours) is why there are two numbers at all: four of six landed by H+15 and
+#: 02Z not until H+35.3, so the single 27 before was twelve minutes
+#: pessimistic on the common hour AND still red on 02Z.
 #:
 #: **tide, 5 expected / 10 late.** 9410170 was modelled at 0 on the claim that a
 #: :24 sample was in hand by the :25 collection, and the archive falsifies it:
@@ -332,6 +329,11 @@ def deadline(observed_utc: str | None, marks: tuple[int, ...] | None,
 #: page can keep answering "the next turn" as turns pass beneath it, without
 #: carrying a week of them into a file that describes one moment.
 TURN_WINDOW_HOURS = 36
+#: And how far back: a turn stays in the list this long after it passed, so
+#: the Tide card's countdown can say "Low turn now." for its 5 minutes after
+#: a turn the build had just watched pass (app: `TURN_NOW_MIN`; owner's pick,
+#: 2026-12-04). Longer than the page's window, never shorter.
+TURN_PAST_MIN = 10
 
 #: A past reading's wind must be this recent at the hour it is rebuilt for.
 #: KNZY reports at :52, so the reading in force at 09:00 is 08:52; two hours
@@ -481,6 +483,22 @@ RATIO_TEXT = f"{RATIO:.3f}"
 LEAD_TEXT = f"{LEAD_MIN} min"
 
 
+def _tide_rows(text: str) -> tuple[tuple[datetime, float], ...]:
+    """The measured file's usable rows in file order, once per file content
+    (`forecast.filememo`): a rebuilt day of past hours reads one file."""
+
+    out = []
+    for row in csv.DictReader(io.StringIO(text, newline="")):
+        stamp, height = row.get("time_utc"), row.get("height_m")
+        if not stamp or not height:
+            continue
+        try:
+            out.append((datetime.strptime(stamp, ISO).replace(tzinfo=timezone.utc), float(height)))
+        except ValueError:
+            continue
+    return tuple(out)
+
+
 def read_measured_tide(data_dir: Path, *, now: datetime,
                        until: datetime | None = None) -> NowTide:
     """The most recent MEASURED water level, if it is recent enough to be now.
@@ -498,20 +516,11 @@ def read_measured_tide(data_dir: Path, *, now: datetime,
         return NowTide(note="measured water level not collected yet")
 
     newest: tuple[datetime, float] | None = None
-    with path.open(newline="", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            stamp, height = row.get("time_utc"), row.get("height_m")
-            if not stamp or not height:
-                continue
-            try:
-                when = datetime.strptime(stamp, ISO).replace(tzinfo=timezone.utc)
-                value = float(height)
-            except ValueError:
-                continue
-            if until is not None and when > until:
-                continue
-            if newest is None or when > newest[0]:
-                newest = (when, value)
+    for when, value in filememo.parsed(path, _tide_rows):
+        if until is not None and when > until:
+            continue
+        if newest is None or when > newest[0]:
+            newest = (when, value)
 
     if newest is None:
         return NowTide(note="measured water level file has no usable rows")
@@ -538,10 +547,66 @@ def as_trains(trains) -> list[dict]:
             "from_deg": None if math.isnan(t.from_deg) else round(t.from_deg),
             "share": round(t.share, 4),
             "wind_sea": t.wind_sea,
+            **({"wind_sea_let_go": True} if t.wind_sea_let_go else {}),
             "lobes": lobes_payload(t),
         }
         for t in trains
     ]
+
+
+@lru_cache(maxsize=2)
+def _archive(directory: str, stamp: tuple) -> tuple:
+    try:
+        return tuple(load_spectra(Path(directory)))
+    except (FileNotFoundError, ValueError):
+        return ()
+
+
+#: Each earlier hour's trains at the buoy and whether the offshore wind (`windsea.OFFSHORE_STATION`) drove
+#: them then, built once a process: a rebuilt week reads the same hours.
+_SEA_HOURS: dict = {}
+
+
+def sea_history(data_dir: Path, at: datetime) -> list:
+    """The hours before `at` a let-go trace may read (`windsea.let_go`),
+    newest first, within `windsea.TRACE_H`: 46232's own trains each hour,
+    as its row shows them (maximum entropy, `at_buoy`), each with whether
+    the offshore wind drove it then. Only spectra stamped before `at`, so a
+    rebuilt past hour sees what existed then."""
+
+    directory = Path(data_dir) / "spectra" / STATION
+    stamp = tuple(sorted((f.name, f.stat().st_mtime) for f in directory.glob("*.csv"))) \
+        if directory.is_dir() else ()
+    out = []
+    for sp in reversed(_archive(str(directory), stamp)):
+        if sp.time >= at:
+            continue
+        if at - sp.time > timedelta(hours=TRACE_H):
+            break
+        key = (str(directory), sp.time)
+        if key not in _SEA_HOURS:
+            _SEA_HOURS[key] = hour_of(sp.time, at_buoy(sp.with_spread("mem")).trains,
+                                      offshore_wind(sp.time, data_dir))
+        out.append(_SEA_HOURS[key])
+    return out
+
+
+def wind_sea_of_buoy(trains, buoy_trains, split, frequencies) -> None:
+    """A break's trains are wind sea, driven or let go, as the buoy train each
+    is (owner's decision, 2026-11-30): the label judges 46232's sea against
+    the offshore wind, and was measured on the buoy's own trains. A break's window
+    takes a slice of that sea's headings; wave age on the slice's heading
+    would judge the slice -- on 30 Nov 03Z the buoy's 4.5 s train from 252°
+    was driven and every break's row of it, from 214-232°, was not. Each is the
+    buoy train its row's `buoy_train` names; none, no label."""
+
+    shown_at = {n: m for n, t in enumerate(split) for m, r in enumerate(buoy_trains)
+                if t.bins == r.bins and t.arc == r.arc}
+    for t in trains:
+        k = shown_at.get(t.buoy) if t.buoy is not None else buoy_train(t, buoy_trains, frequencies)
+        src = buoy_trains[k] if k is not None else None
+        t.wind_sea = src is not None and src.wind_sea
+        t.wind_sea_let_go = src is not None and src.wind_sea_let_go
 
 
 def build(
@@ -654,7 +719,8 @@ def build(
     # A window rather than just the next one, for BRIEFING §18's reason: "the
     # next turn" is relative to NOW, and a single turn baked in at build time
     # would go stale the moment it passed, on a page that may sit open for
-    # hours. The surface picks from the list against the reader's own clock.
+    # hours. The surface picks from the list against the reader's own clock,
+    # and counts down to it (the Tide card's "Low turn in ~47 min.").
     #
     # Their HEIGHTS carry the gauge's measured departure from its own
     # prediction over the last three days, as the Forecast tab's do (owner's
@@ -670,7 +736,7 @@ def build(
     reading.tide_departure_m = round(departure, 3) if departure is not None else None
     turns = turns_between(
         [coast_turn(t, departure) for t in read_turns(data_dir, TIDE_STATION)],
-        moment, moment + timedelta(hours=TURN_WINDOW_HOURS),
+        moment - timedelta(minutes=TURN_PAST_MIN), moment + timedelta(hours=TURN_WINDOW_HOURS),
     )
     reading.tide_turns = [t.as_dict() for t in turns]
     # How fast it moved over the gauge's last 30 minutes -- MEASURED. A
@@ -735,13 +801,14 @@ def build(
     # height reading ~5% high: the Fourier shape's clamping added energy.
     spectrum = spectrum.with_spread("mem")
     raw = at_buoy(spectrum)
-    # Wind sea is the wind still driving a train: KNZY's AND the offshore
-    # anemometer's (`windsea.OFFSHORE_STATION`, its standard met -- a wind,
-    # never its spectrum), as of this spectrum, by wave age; never a train's
-    # period alone (owner's decision, 2026-11-08; BRIEFING §51). Either wind
-    # missing, no label. It names trains and changes no height.
-    sea_winds = live_winds(spectrum.time, data_dir)
-    label_live(raw.trains, sea_winds)
+    # Wind sea is the wind driving a train: the offshore anemometer's
+    # (`windsea.OFFSHORE_STATION`, its standard met -- a wind, never its
+    # spectrum), as of this spectrum, by wave age; never a train's period
+    # alone (owner's decisions, 2026-11-08 and -30; BRIEFING §51). A train
+    # it drove lately and has let go is wind sea too, said so. No wind, no
+    # label. It names trains and changes no height.
+    sea_wind = offshore_wind(spectrum.time, data_dir)
+    label_live(raw.trains, sea_wind, spectrum.time, sea_history(data_dir, spectrum.time))
     reading.buoy = {
         "hs_m": round(raw.hs_m, 3),
         "peak_period_s": None if math.isnan(raw.peak_period_s) else round(raw.peak_period_s, 1),
@@ -791,14 +858,14 @@ def build(
     for break_id in BREAKS:
         spot: Spot = by_id[break_id]
         got = through(spectrum, spot, blockers)
-        label_live(got.trains, sea_winds)
+        wind_sea_of_buoy(got.trains, raw.trains, [], spectrum.frequencies)
         offshore, note = wind_at_break(spot, reading.wind)
         near_hs, near = None, {}
         if break_id in tables:
             table = tables[break_id]
             # Madsen's friction at the measured coast tide; MSL without one.
             carried = carry(spectrum, table, grids, split, tide_m=tide_coast)
-            label_live(carried.trains, sea_winds)
+            wind_sea_of_buoy(carried.trains, raw.trains, split, spectrum.frequencies)
             # KNZY's wind on the water off the break: fresh over a closed
             # fetch, grown on from the carried wind sea over an open one.
             chop = local_sea(table, spot.normal, reading.wind.speed_kt, reading.wind.from_deg,
@@ -897,9 +964,9 @@ def trains_builder(spectra, by_id: dict, blockers, tables: dict,
         if past is None:
             return {}
         past = past.with_spread("mem")
-        winds = live_winds(past.time, data_dir)
         buoy_trains = at_buoy(past).trains
-        label_live(buoy_trains, winds)
+        label_live(buoy_trains, offshore_wind(past.time, data_dir), past.time,
+                   sea_history(data_dir, past.time))
         out = {"buoy": as_trains(buoy_trains)}
         grids = density_grids(past) if tables else {}
         split = buoy_split(past, grids) if tables else []
@@ -907,11 +974,11 @@ def trains_builder(spectra, by_id: dict, blockers, tables: dict,
         for break_id in BREAKS:
             if break_id in tables:
                 near = carry(past, tables[break_id], grids, split, tide_m=tide)
-                label_live(near.trains, winds)
+                wind_sea_of_buoy(near.trains, buoy_trains, split, past.frequencies)
                 out[break_id] = train_dicts(near.trains[:3], near.buoy)
             else:
                 trains = through(past, by_id[break_id], blockers).trains
-                label_live(trains, winds)
+                wind_sea_of_buoy(trains, buoy_trains, [], past.frequencies)
                 out[break_id] = as_trains(trains)
         return out
 
@@ -1046,7 +1113,7 @@ def format_table(reading: Now) -> str:
         lines.append("swell trains at the buoy:")
         for t in reading.buoy["trains"]:
             lines.append(f"    {fmt_height(t['hs_m']):>16s}  {t['period_s']:5.1f} s  "
-                         f"from {t['from_deg']:3}°  {'(wind sea)' if t['wind_sea'] else ''}")
+                         f"from {t['from_deg']:3}°  {('(wind sea, let go)' if t.get('wind_sea_let_go') else '(wind sea)') if t['wind_sea'] else ''}")
         lines.append("")
 
     lines.append(f"{'break':10s} {'breaking':>16s} {'window Hs':>16s} {'peak T':>7s} {'from':>6s}  wind")

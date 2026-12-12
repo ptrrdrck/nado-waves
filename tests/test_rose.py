@@ -144,7 +144,7 @@ class TestOnThePage:
         assert "ROSE_PHASE = ROSE_PLAY_MS;" in shown and "setRosePlaying(false);" in shown
         assert "ROSE_PHASE >= ROSE_PLAY_MS ? span.t1" in PAGE     # that phase is the newest
         assert 'if (id === BUOY_TAB && SWELL_TAB !== BUOY_TAB) {\n    roseShown();' in PAGE
-        assert 'if (mode !== MODE) {\n    ROSE_TRAIN = {};\n    roseShown();' in PAGE
+        assert 'if (mode !== VIEW) {\n    ROSE_TRAIN = {};\n    roseShown();' in PAGE
         # On unfolding: run by the fold's slide once it is shown, before it
         # is measured (`slideFolds` calls `before` only when opening).
         assert "slideFolds(folds, open, roseShown);" in PAGE
@@ -251,7 +251,7 @@ class TestOnThePage:
 
         wire = PAGE[PAGE.index("function wireRoses("):]
         wire = wire[:wire.index("\n}\n")]
-        assert 'strip.addEventListener("pointerdown"' in wire and '"pointermove"' in wire
+        assert 'listen(strip, "pointerdown"' in wire and '"pointermove"' in wire
         assert 'querySelector(".rose-rail").getBoundingClientRect()' in wire
         assert '(x - box.left) / box.width * ROSE_PLAY_MS' in wire
         assert 'e.key === "ArrowRight" ? half : e.key === "ArrowLeft" ? -half : null' in wire
@@ -416,7 +416,7 @@ class TestTheLoopsStart:
             return body[:body.index("\n}\n") + 3]
 
         script = (
-            "let BUOYS; const MODE = 'now'; const clock = (iso) => iso.slice(11, 16);\n"
+            "let BUOYS; const CHAIN = 'now'; const clock = (iso) => iso.slice(11, 16);\n"
             "const roseTime = (f) => new Date(f.time_utc).getTime();\n"
             + fn("roseSpan") + fn("roseAt") +
             "const at = (h, m) => `2026-10-07T${h}:${m}:00Z`;\n"
@@ -671,7 +671,7 @@ class TestTheForecastRose:
             return text[:text.index("\n}\n") + 3]
 
         consts = PAGE[PAGE.index("const FC_ROSE_HOURS = "):PAGE.index("function fcRose(")]
-        script = ("let MODE = 'forecast', DATA, STEPS = [], CURSOR = 0, ROSE_PHASE = 9000;\n"
+        script = ("let CHAIN = 'fc', DATA, STEPS = [], CURSOR = 0, ROSE_PHASE = 9000;\n"
                   "const ROSE_PLAY_MS = 9000; const clock = (iso) => iso.slice(11, 16);\n"
                   "const roseTime = (f) => new Date(f.time_utc).getTime();\n"
                   "const roseOf = (station) => fcRose(station);\n"

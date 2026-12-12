@@ -1,4 +1,4 @@
-_Read before touching the Wind, Tide or Sun cards, the tide phase fold, tide direction / turns / rate, or the bay-to-coast tide transfer._
+_Read before touching the Wind or Tide cards, the sun's season line in the Briefing, the tide phase fold, tide direction / turns / rate, or the bay-to-coast tide transfer._
 
 # Wind, tide and sun
 
@@ -10,8 +10,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    **The Tide card's phase fold** (owner's request, 2026-10-11;
    `forecast/tidephase.py`, BRIEFING §41), on the Forecast tab only since
    2026-10-20 (owner's request: off LIVE "for now", `SHOW_LIVE_PHASE`
-   brings it back), right above its
-   Charts line under a rule of its own, its caret like Origin's: the line is
+   brings it back), at the card's foot (right above its Charts line until
+   2026-11-30, when every chart moved into the one Charts card) under a
+   rule of its own, its caret like Origin's: the line is
    a fixed title, "Phase" (owner's edit, same day, replacing the phase
    itself), tagged `predicted` on LIVE as the turn line is; open, three
    PARAGRAPHS, never bullets (owner's call), each a heading over its
@@ -43,7 +44,11 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    (`forecast/tidephasewording.py`). LIVE: the reader's day at Coronado;
    Forecast: the picked hour's day, none under a past hour.
 
-## The Sun card
+## The Sun card (gone since 2026-11-30)
+
+   _History: the card came off the Forecast tab on 2026-11-30 (owner's
+   request); its season line lives on in the LIVE Briefing — see "The Sun
+   card goes; its season line moves to the Briefing" below._
 
    **The Sun card** (owner's request, 2026-10-16; `forecast/sunset.py`,
    BRIEFING §42), after Tide (owner's choice of a card over a Tide fold),
@@ -84,7 +89,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   at north and centre and onshore at south, on the same reading. Hoist the
   measurement; keep the interpretation where it is made. Since 2026-09-26
   (owner's layout) the verdict sits on the Wind card as one line per break —
-  "offshore at this break" — shown only for the break whose swell tab is open
+  "offshore at North" (named since 2026-11-30, "at this break" before) — shown only for the break whose swell tab is open
   and hidden on the buoy's, so it is still per break. **On the Forecast tab
   the verdict comes from the LOCAL forecast wind, never the model's**:
   GFS-Wave's wind is at the buoy, 29 km offshore — kept on the card for the
@@ -92,7 +97,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   on the sand. Since 2026-09-30 the Wind card carries the local wind,
   and since 2026-10-20 it LEADS (owner's request): the NWS wind first, with
   KNZY's observed wind under it on a past hour, then GFS-Wave's under an
-  "At the buoy" heading — "Local" is no longer a heading. The local wind is
+  "At the buoy" heading — "Local" is no longer a heading. Since 2026-11-30
+  the "At the buoy" reading is gone (owner's request; see "GFS-Wave's wind
+  off the Wind card" below). The local wind is
   the NWS forecast grid at Coronado's center break
   (`collector.localwind`, fetched by `forecast.live` on Actions;
   api.weather.gov and aviationweather.gov are both denied at CONNECT from a
@@ -185,6 +192,13 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   departure IS measured minus predicted. The Now/Forecast split is about the reader always knowing
   which chain they are looking at, not about a tab being chemically pure; an
   unlabelled turn would have broken it, a labelled one demonstrates it.
+- **Since 2026-12-03 the modelled thing is the day's curve, not a line**: the
+  turn line went (below, "The Tide card's curve in a box"), and the curve's
+  box says `Predicted` in its title row. The rule stands with a new object:
+  the one predicted thing on LIVE is labelled where it appears.
+  Since 2026-12-04 the box also opens with the next turn, counted down
+  ("Low turn in ~47 min."; below, "The next turn counted down"): in the
+  same labelled box, never beside the measured rate.
 
 ## The LIVE tide's measured rate
 
@@ -209,6 +223,32 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   at 7:18 AM", tagged predicted — and never says rising or falling, so the
   card's one direction is the measured one (`turnLine`'s `named`). The
   Forecast tab keeps "falling to": nothing measured sits beside it.
+- **The threshold is judged on ordinary days; storm hours are shown as
+  measured, not judged** (owner's yes, 2026-12-02; BRIEFING §64;
+  `tiderate.STORM_KT` / `STORM_HOURS`). Master's Tests went red when 1 Dec's
+  front took the readings against the next turn to 19 of 17,844 (0.106%,
+  bound 0.1%). Ten were 1 Dec's surge: 9410170 ran +0.12 to +0.33 m over
+  its prediction for 18 h (La Jolla, open coast, +0.48 to +0.60), with a
+  ±5–9 cm oscillation riding on it, so the card's measured direction was
+  right. Four were 13 Nov's thunderstorm squall, three of whose samples
+  (+27, +52, +52 cm) CO-OPS has since replaced; on its corrected values two
+  of the four remain, a real 7 cm dip. The criterion was measured on the
+  bay's own motion (the gauge less its prediction), never on the
+  readings it removes: below 25 kt it moved 5 cm on its own on
+  1.4–1.9% of readings, as on calm days; 25–30 kt was mixed (fronts
+  29–46%, dry gusts 0–2%); at 30 kt and over 23%, on every such day; and
+  after such a gust 35% (0–3 h), 21% (3–6 h), 9.7% (6–12 h), baseline by
+  12–24 h. So a storm is **a KNZY gust or wind ≥ 30 kt in the 12 h before
+  the reading**, marked only on a report (a KNZY gap leaves the reading
+  judged). On the other 97.8% §50 reproduces: 2.12 cm rms, slack 29.1%
+  against 30.0% predicted, **5 against in 17,453 (0.029%)**, every variant
+  from ≥ 25 to ≥ 30 kt over 6–24 h leaving 4–7. The bounds are unchanged;
+  the test also fails if storm hours pass 5% of readings (2.2%) or stop
+  moving on their own 3× as often as ordinary days (24.3% against 2.0%).
+  The card did not change: measured rate, turn rule and 5 cm all stand.
+  Not chosen: counting events instead of readings (each ordinary-day
+  reading is already one event), and correcting 13 Nov's data alone
+  (17 / 17,844 = 0.095%, green by one reading until the next storm).
 - **22 px between the height and the rate** (owner's pick, 2026-11-17,
   handoff group 4 item 7, from 10 px; mocked at 10 / 14 / 18 / 22). A flex
   column gap on the tide's `.val` (`.tide-val`), not the rate's margin, so
@@ -257,3 +297,533 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   old when it publishes, so the forecast starts in the past, and it runs to
   +168 h. Fetching from *now* to +96 h covered 100 of 169 hours and the rest
   read "not collected" (BRIEFING §13).
+
+## The cards' type matches the Swell card's (2026-11-29)
+
+- **The Wind, Tide and Sun cards' headlines are set as the swell range is,
+  and their lines as the swell lines are** (owner's request, 2026-11-29,
+  both tabs, the Sun card included): the headline 27 px at a line height of
+  1.1 and -.01em (from 19 px at 1.25), its small words and metric still
+  15 px as the range's "ft" is; the lines under it ("offshore at this
+  break", the next turn, the sunset's lines) 15 px from 13.5; the
+  `predicted` and `computed` tags keep their 11 px. Scoped to those three
+  cards: the Swell card's break and buoy heights share `.val` and keep
+  19 px, and the Tide card's phase fold keeps its headings and paragraphs.
+  The tide's rate stays the height's size (2026-11-24 above), its
+  arrowhead 13 px from 9 (x27/19).
+- **The wind breaks only between its direction and "at"** (`windVal`'s
+  `.keep` spans): at 27 px a LIVE reading beside its rose wrapped
+  "ESE 110° at 5 / mph" at 390 px. Measured on the 28 Nov bundle: the LIVE
+  wind takes two lines at 320 and 390 px ("ESE 110°" / "at 5 mph"), one
+  at 1300; Forecast's "SW 220° at 3 mph gusting 8 mph" two at 390, three
+  in "Both"; the tide reading stays one line at 390 even in "Both" with a
+  moving rate ("1.4 ft (0.43 m)  ▲ 0.7 ft/h (0.22 m/h)"), its next-turn
+  line putting its `predicted` tag on a second line there.
+
+## The Tide card's curve: its labels and leaders (2026-11-29)
+
+- **The heights 15 px, the times 14 px** (owner's picks, 2026-11-29, from
+  12 and 11.5; `BRIEF_LEVEL_PX`, `BRIEF_TIME_PX`), after a sweep of 12-18 px
+  over the 75 days of `9410170_turns.csv` with three or more turns
+  (19 Sep-6 Dec), drawn in Archivo at the curve's widths: 260 px (a 320 px
+  phone), 301 (360 px phone, tablet), 318 (console rail), 330 (390 px
+  phone), 501 (stack). **Width is the limit, never height**: four times on
+  one row ran off a 320 px phone's card on 21 of 75 days at 15 px and none
+  at 14, so the times stop at 14; Imperial heights collided nowhere up to
+  17 px; "Both"'s (up to 15 characters, "4.8 ft (1.46 m)") are the only
+  crowded ones.
+- **Taller to keep them, 149 px from 132** (`BRIEF_TIDE_H`): the room above
+  the highest high and under the lowest low grown with the heights' size
+  (22 px at 12 px, x15/12), the curve's own band kept at 68 px, 4 px more
+  under the lowest low so its height never sits on its leader, and the
+  times' row (`BRIEF_TIDE_FOOT`: the 7 px gap, the 14 px times' 10 px cap,
+  measured in painted pixels as 11.5 px's 8 was, and 5 px) under the
+  shading's foot. The button's CSS height is the drawing's, so nothing jumps.
+- **Each label's width is measured** (`briefTextW`, a canvas in the page's
+  own font, the chart drawn again once the fonts load), never estimated:
+  the 6.6 px a character it replaced ran 4.5% wide on a time and 25-45% on
+  a height, which at 14 px alone put the times off a 320 px phone's card on
+  18 days and moved edge heights inward onto their neighbours. At the old
+  sizes it also slid a time off its tick on 9 of 75 days at 390 px where
+  measured widths slide 6.
+- **A leader under every turn, one line** (owner's request, 2026-11-29, in
+  place of the 2026-11-01 tick under the turn alone): 4 px up into the
+  drawing under the turn's dot, along the shading's foot to the middle of
+  its time, and 4 px down to it; a time right under its turn is one
+  straight 8 px line across the foot. Grey once passed, ink ahead, as the
+  tick was. A leg shows on most days (65 of 75 at 260 px, 35 at 501),
+  nearly always the first or last time held inside the card's edge; the
+  longest is 59 px at 260, 48 at 330.
+- **Measured with the page's own `briefTideChart` on all 75 days, both
+  unit settings, at 260-501 px**: no time off the card or within 4 px of
+  its neighbour, no two leaders crossing or within 4 px, no leader under a
+  height, no height on a time. Left as they were, in "Both" only: on a
+  320 px phone two heights overlap on 7 days and a height touches the curve
+  on 7 (a high clamped at the left edge as the curve climbs past it, e.g.
+  13 Nov's 12:02 AM "3.5 ft (1.06 m)"); at 301-330 px a height touches the
+  curve on 2 days; none at 370 and above.
+
+## GFS-Wave's wind off the Wind card (2026-11-30)
+
+- **The Forecast tab's Wind card carries the local NWS wind alone** (owner's
+  request, 2026-11-30): GFS-Wave's wind under "At the buoy", with its
+  "NDBC 46232 | GFS-Wave | run" pills, is gone. KNZY's observed wind still
+  follows the local one under a past hour. The model's wind stays in the
+  payload and on the page where it is used: the build labels the Forecast
+  tab's wind sea from it (`live.label_model`), the Wind chart draws it in
+  grey under the local forecast, and the Buoys tab's 46232 model block
+  reads it. The `.subcond` and `.sublbl` styles it alone used went with it.
+
+## The Sun card goes; its season line moves to the Briefing (2026-11-30)
+
+- **No Sun card on either tab** (owner's request, 2026-11-30). It had been
+  on Forecast only since 2026-10-20; `sunCard`, `SHOW_LIVE_SUN`, `sunNow`,
+  the `data-sun-for` lines and the `.at-break` layout are gone; each break's
+  sunset and its lines are the Briefing's now (below), and the strip keeps
+  the day's sea-horizon sunrise and sunset at Center. The Forecast payload's
+  `sun` block stays: the week strip's daylight steps read its days.
+- **The card's text for each break moved under the Briefing's sun strip**
+  (`briefSeaLines`, called from `briefSunBlock` with LIVE's own `NOW.sun`
+  and the reader's clock): one row a break, North to South, the break's
+  name in the ledger's key column and the words where the ledger's values
+  start (83 px). The owner's picks: every break at once (over the open
+  swell tab's break, or South's alone), all year. First built with the
+  season line alone; corrected the same day (owner: "all of the sun card's
+  previous text regarding in the sea vs Point Loma sunset for each break
+  ... current setting time, place/season and the date that it will switch
+  seasons"). Each row: the break's sunset (`briefNum`, saying "tomorrow"
+  once today's has passed, the card's LIVE rule, its season read on that
+  day; the time alone in bold, owner's call, same day, over the card's
+  bold place), then the card's words — "in the sea, left of the point,
+  until 25 Feb" on the one line, or "behind Point Loma, 7 min early" (the two
+  clocks' own difference) with the season under it ("In the sea, left of
+  the point, 9 Nov–1 Feb", North's "Never clears the point here: closest
+  19 Dec, 1 min early"; `.brief-sea-next`). A time, a date or the minutes
+  never split over a line's end (390 px split "until 1 / Feb" and "1 /
+  min"). The card's sea-horizon sunset and its sunrise are the strip's. A
+  break the day has no entry for shows no row. Client-side only: the
+  briefing's record and its update rule are unchanged, so the rows never
+  announce an update.
+
+## The Wind and Tide headlines sized to the widest reading (2026-11-30)
+
+- **18 px, from 27** (owner's request: 27 px balanced the Swell card and
+  overpowered these two). The largest size at which the widest reading the
+  headline can show stays on one line: every direction label 0-359° and
+  "Variable", every speed 0-99 mph (KNZY's strongest archived wind, from
+  2026-09-18, is 28 kt, 32 mph), measured in Chromium on the page's own
+  card at 360 px and the narrowest tablet, 700 px, both with the rose
+  beside the reading (168 and 169 px for it). The widest is
+  **"WNW 284° at 44 mph"**; 18.25 px wraps it at both. At 375 px it fits to
+  19.75, at 393 to 21.75, wide (950 and up) to 33. A 320 px phone (128 px
+  beside the rose) cannot hold even "ESE 120° at 6 mph" above 15.5 px, so it
+  still wraps there between the direction and "at". Line height 1.25 (the
+  card's, from 1.1 for the 27 px display type), -.01em kept. The Tide
+  headline takes the same 18 px; its rate's arrowhead is the base 9 px
+  again. Small words and metric stay 15 px, the lines under them 15 px.
+  "Both" units not sized for (owner's call, same day).
+- **A gust is always a line of its own** under the reading, on both tabs
+  (`gustLine`): "gusting" in the small words' 15 px and grey, its speed at
+  15 px in the headline's ink and weight (600).
+- **The verdict line names its break** on phone and tablet,
+  "cross-shore at North", where it said "at this break"; wide already did.
+  `app/docs.html`'s sample row ("cross-shore at this break") is unchanged:
+  the docs page is outside this request's scope.
+- **The size grows with the room, capped at 24 px** (owner's request and
+  cap, same day, "a little larger than 18 px at 390"). The widest reading's
+  width is linear in the size, 8.6 px per px plus 12.7 px (the 15 px "at"
+  and "mph" do not grow; measured at 18 and 24 px, Archivo loaded), so the
+  largest size that fits is a formula of the room: (room - 14 px) / 8.6,
+  1.3 px of slack, clamped 18-24. Each card is a CSS container
+  (`container-type:inline-size`) and the room is `100cqi` less the rose's
+  122 px (`WROSE.w`) and its 10 px gap on a phone or tablet; wide, the
+  roses sit under the reading and the room is the card's. The Tide card
+  uses the Wind card's formula on its own width, which holds because the
+  two cards are the same width on every layout (measured 320-1920 px).
+  Measured sizes: 18 at 320 and 360 (320 still wraps the widest reading),
+  19.65 at 375, 21.4 at 390, 21.7 at 393, 22.8 at 402, 24 at 430; tablet
+  18.0 at 700, 22.0 at 768, 23.4 at 820-949; 24 on every wide layout. The
+  widest reading is on one line at each from 360 up, both tabs the same,
+  and the containment moves no element of either card (every descendant's
+  box compared with it on and off at the same size). A browser without
+  container units keeps 18 px.
+
+## The Forecast Tide card draws LIVE's curve around the picked hour (2026-11-30)
+
+- **The same chart** (owner's request, 2026-11-30): `briefTideChart`,
+  its heights, times, leaders, nights and tap ("Predicted · NOAA 9410170 ·
+  departure …"), drawn under the Forecast card's turn line and above its
+  Phase fold (`fcTideDay`). The chart takes where it turns from grey to ink
+  as `nowMs` and whether the dot has its ring as `ring`; LIVE passes neither
+  and draws byte for byte as before (compared in Chromium at 320, 390 and
+  1366 px on a locally built bundle).
+- **24 h around the picked hour, a quarter of the way in** (owner's calls,
+  same day): 6 h before it and 18 h after, where the charts keep the
+  present (`chartView`'s `ahead`), so the dot stays in one place as the
+  hour changes and the curve moves under it. Drawn from the run's own
+  `hourly.tide_m` (the card's prediction with the gauge's departure; LIVE's
+  half-hourly points are the same hourly prediction interpolated), its
+  `tide_turns` and `hourly.nights`; hours the run does not reach are left
+  out (the run's last hour draws its 6 h before and nothing after).
+- **The dot is LIVE's open dot, on the picked hour, without the ring, and
+  no line** (owner's calls): the grey-to-ink split says where it is.
+- **None under an earlier run's hour**, as the Phase fold: that card's tide
+  is the earlier build's detail and this curve would be this run's.
+  A judgement call the owner can reverse.
+- The Briefing's code never reads the model (pinned): `fcTideDay` lives
+  outside it and hands the curve to `drawBriefTide` through `TIDE_CURVES`,
+  keyed by the element's `data-brief-tide="fc"`. (Its tap, kept open apart
+  from LIVE's, went on 2026-12-03: below.)
+
+## The Tide card's curve in a box, no tap, no turn line (2026-12-03)
+
+- **The curve's tapped line is gone on both tabs** (owner's request,
+  2026-12-03): "Predicted · NOAA 9410170 · departure +1.6 ft" under the
+  curve, and its tap with it. The curve is a picture (`role="img"`, its
+  screen-reader label unchanged), not a button; `briefTides` builds no
+  `when`, and the `#conditions` click wiring it alone used went.
+- **The departure is the one thing kept, now in a pill.** Forecast's title
+  row reads **"Harmonic +1.5 ft | NOAA 9410170"** (`harmonicPill`), where it
+  read "Harmonic", tapped "Departure +1.5 ft"; its tap now shows **"Updated
+  Dec 3 at 5:48 AM"**, the build's `generated_utc` (an earlier run's hour:
+  that entry's), as the Swell and Wind cards' do: the build measures the
+  departure over the 72 h before it runs and works every hour out then. No
+  departure reads "Harmonic" alone (2026-10-15's rule); an hour with no tide
+  "Harmonic" with no tap.
+- **The curve in a box of the Swell card's Offshore design** (`tideBox`;
+  owner's design, B of two mocked, over A, which kept the turn line inside
+  the box). LIVE: **"Today"**, pills **"Predicted | Harmonic +1.6 ft"**.
+  Forecast: **"24 hr"** (owner's title; the curve is the 24 h around the
+  picked hour), no pills: the card's own title row says the rest.
+- **No turn line on either tab** (owner's pick, with its two caveats): the
+  curve's first turn in ink is the next one, and a line said it again. Late
+  in the evening, once the day's last turn has passed, LIVE's next turn is
+  tomorrow's and nowhere on the card; the owner accepted that. (Since
+  2026-12-04 the countdown line names it: below.) `turnLine`,
+  `nextTurn` and `turnClock` went with it; the build still reads the
+  direction off the next turn (`now.py`), and `NOW.tide_turns` stays in the
+  payload unread.
+- **The curve runs to the box's side edges, its labels 5 px inside them**
+  (owner's request, 2026-12-04, from a mock of the box's 11 px, 5 px and
+  none): `.tide-box > .tide-day{margin:0 -11px}`, and `BRIEF_TIDE_INSET` holds
+  each height and time 5 px in (`briefRow` takes the inset; the sun strip
+  passes none and is unchanged). The chart is 2 px narrower than it was (the
+  box's border): 258 px on a 320 px phone, 328 at 390.
+- **Measured on the 75 days of 19 Sep-6 Dec with three or more turns**, with
+  the page's own `briefTideChart` at every layout's width (258, 298, 328,
+  330, 333 px): no label off the chart, no two times within 4 px, no height
+  on a time, every label at least 4.7 px (painted box) from the edge from
+  298 px up. **On a 320 px phone (258 px) four times do not fit inside the
+  inset on 18 days**: `briefRow` lets them spread into it, the nearest 0.5 px
+  from the box's border, never past it. "Both" heights overlap on 9 days at
+  258 px (7 at 260 before; the known "Both" crowding).
+- **The box sits as far under the reading as the Swell card's tabs box under
+  its headline, on the same tab** (owner's request), measured painted at
+  390 px in Chromium from descender-free ink to the box's border: Forecast 17
+  px as its Swell card, LIVE 20 as its own (LIVE's Swell headline sits 3 px
+  higher over its box): `.offbox.tide-box{margin-top:9px}`,
+  `.tide-val + .tide-box{margin-top:13px}`. A first measurement read the
+  Swell card's "holding" and gave LIVE 18: a descender, not the gap.
+- **LIVE's departure is now the coast's** (`briefing.tide_story`), as the
+  Forecast hours' always were (`live.py`): both curves add the bay's
+  departure and scale the sum by `tidesite.RATIO` (0.944), but the Briefing
+  reported the bay's own figure, ~6% over what its curve added. Seen as
+  "+1.6 ft" on LIVE beside Forecast's "+1.5 ft" on 3 Dec; the rest of a
+  difference between the tabs is the two builds' own 72 h windows.
+- **The day lighter than its box, and the curve further under the title**
+  (owner's requests, 2026-12-04, after the merge). The curve's band, from its
+  top to the shading's foot, is drawn in the card's own colour (`--card`,
+  `<rect class="day">` under the nights), so the box's `--paper` frames it
+  and the nights, still ink at 4%, sit near the box's tone; `--card` is the
+  lighter of the two in the dark theme too, where white would not be. The
+  band's top edge is 12 px painted under the title's ink, the Offshore box's
+  title-to-first-line (measured there 12, in the title's own columns): 4 px
+  more under LIVE's row of pills (was 8), 5 under Forecast's title alone
+  (was 7; a row with no pills is 1.9 px shorter). The reading-to-box gaps
+  are unchanged (re-measured, 20 and 17).
+- **Nights in the box's own colour** (owner's pick from a mock, 2026-12-04):
+  `.brief-tide .night{fill:var(--paper)}`, for 4% ink over the day. In the
+  light theme the two were within a shade; in the dark theme ink is light,
+  so the shaded nights came out lighter than the day, backwards. Now the
+  day is the one lighter band in both themes and the nights are the box.
+
+## The next turn counted down, in LIVE's Today box (2026-12-04)
+
+- **"Low turn in ~47 min."** (owner's request, "Low turn ~ 40 m" after the
+  measured rate; then owner's picks from two mocks). A line of its own at the
+  top of LIVE's Today box, set as the Offshore box's "No W or NW swell
+  rising.": 15 px grey, the turn and the time in ink (`briefNum`). Hours as
+  the page's ages say them, "High turn in ~2 h 7 min.", "~3 h"; "min" and
+  "h", never "m", which is metres on this page. LIVE only: Forecast's box
+  would count from the picked hour, not from now. No turn ahead, no line.
+- **Where, and why there** (first mock: A in the headline after the rate, B
+  a line under the reading, C a pill in the box's title row; then the
+  owner's own placement, mocked at the box's top and foot; top picked).
+  Measured in Chromium, Archivo loaded: after the height and the rate the
+  headline has 107 px left at 320 px imperial, 159 at 390, 124 in metric
+  and 25 in "Both" at 390, against 125-157 px for the countdown, so in the
+  headline it wrapped almost everywhere and at 390 imperial moved between one
+  line and two through the day. In the box it is one line everywhere (121 to
+  148 px in 236 px or more), and it keeps both LIVE rules as they stood:
+  the one predicted thing sits in the box that says `Predicted`, and no
+  predicted word sits against the measured rate. The line sits 12 px painted
+  under the title's ink, as Offshore's does, and the curve's top 12 px under
+  the line's ink, as it was under the title's (`.tide-box > .tide-turn`,
+  measured 11.5-12.5 px, pixel rounding, at 320, 360, 375, 390, 430, 768,
+  1366 and 1920 px). The box is one line taller.
+- **CO-OPS's turns, on the reader's clock.** `NOW.tide_turns` (the open
+  coast's times, 3 min before the gauge's), never found in the curve
+  (§"Fetch the turns"). `turnCountdown` takes the reader's `Date.now()`,
+  never the build's (BRIEFING §18), and `tickTurn` redraws it each second
+  with the countdowns, so it moves on as turns pass under an open page and,
+  late in the evening, names tomorrow's first turn, which the curve does not
+  show. The build now keeps a turn in the list `now.TURN_PAST_MIN` (10 min)
+  after it passed, so a build that had just watched one pass can still say
+  "now" for it. A prediction is never aged or greyed.
+- **To the minute, with its "~"** (owner's picks): counted up to the next
+  whole minute, "~7 min" at 6 min 30 s. **"now" from 5 min before the turn
+  to 5 after** (owner's pick of 5 over 10), then the next turn.
+- **What the "~" and the 5 min stand on** (`forecast.turntiming`, measured
+  2026-12-04 on 280 ordinary turns, 18 Sep-4 Dec; storm hours apart, as
+  BRIEFING §64). For each predicted turn with every 6-minute sample in the
+  2 h either side, a parabola through the gauge's readings and one through
+  the harmonic prediction at the same instants; the miss is the difference
+  of their vertices, so what the fit does to an asymmetric turn cancels.
+  The water turns a median **+1.1 min** after CO-OPS's time, **2.8 min**
+  from it typically, **9 in 10 within 8.5 min**, worst 39. **Within 5 min:
+  75%; within 10: 92%; within 15: 97%.** By how sharp the turn is (how far
+  the prediction moves in the 2 h either side): over 30 cm, 115 turns,
+  typical 1.6 min, worst 7.6; 20-30 cm, 93, 3.1, worst 10; 10-20 cm, 55,
+  4.9, worst 25; under 10 cm, the flat small turns of the mixed tide, 17,
+  typical 12, worst 39, where the water hardly moves for an hour and there
+  is no one moment of turning. The method's own uncertainty (the same turn
+  fitted over 60 and 120 min) is 1.6 min typically, 6.3 at the 90th
+  percentile, so the real miss is if anything smaller. **Nothing is
+  calibrated**: a constant offset would remove about a minute and change
+  nothing on screen; the rest is scatter. `tests/test_turntiming.py`
+  re-measures it (~1 s) and fails if the 5 min window stops covering 7
+  turns in 10 or the median drifts 3 min.
+- Not changed: the rate's slack rule. For 30 min after a predicted turn the
+  rate says "slack" while the line has moved on to the next turn, which is
+  what both say: the gauge's last 30 minutes span the turn, and the next
+  turn is the next one. On the rare readings that run against the next turn
+  (bay seiches, 0.03%; more in storms) the card shows "▲ … Low turn in ~2 h":
+  the measured direction, and the predicted turn in its labelled box.
+
+## The turn line's signal, and the curve's times 10 px apart (2026-12-04)
+
+- **A signal at the line's start, no full stop** (owner's request, "like the
+  signal icon for the offshore lines", a downward-into-upward swooping arrow
+  for a low and the opposite for a high; A of four mocked: a plain swoop
+  with an arrowhead, over B the swoop with the turn's dot, C over or under a
+  level line, D an angular V). `TURN_SIGNAL`: a 16 px swoop, its arrowhead at
+  its end, in the Offshore signal's class, grey and 1.3 px stroke
+  (`.brief-signal`, round joins for the arrowhead) and its grid
+  (`.off-swell`: 16 px, 8 px gap). "Low turn in ~47 min", "Low turn now".
+  The words' spacing re-measured with the grid: 12 px painted under the
+  title's ink and the curve 12 px under the words' (`.tide-turn` up 0.5 px;
+  12.0 at 320, 390, 768, 1366 and 1920 px, the curve 11.6-12.2).
+- **The curve's turn times 10 px apart on a screen 390 px wide or more, 8
+  under it, both tabs** (owner's request, "a wider minimum distance between
+  them for readability"; 8, 12, 16 and 20 px mocked; owner's pick, 10 at
+  390+). `briefTimesGap`, a `(min-width: 390px)` query, because the chart's
+  width does not follow the screen's: a 700 px tablet draws a 299 px chart
+  and a 1366 px desktop 298, a 360 px phone's, while a 390 px phone draws
+  328. Measured with the page's `briefRow` and `briefTextW` on the archive's
+  84 whole days (19 Sep-11 Dec, CO-OPS's turns at the coast's times): at 10
+  px no time leaves the chart's 5 px inset at any chart width a 390+ screen
+  draws (298, 299, 328-333, 345, 368, 424, 461, 530); 12 and 16 px would
+  have too, 20 would not at 298 (20 days into the inset). A 320 px phone
+  cannot widen it: on the 70 days with four turns the times fill its 258 px
+  chart at 8 px (12 px runs past the chart on 51 days, 16 on 70). Painted
+  in Chromium, today's tightest pair is 7.9 px apart at 389 px and 9.9 at
+  390, LIVE and Forecast alike. The sun strip shares `briefRow` and keeps
+  `BRIEF_ROW_GAP` (8).
+- **The heights and times regular, the times as far in as the title row**
+  (owner's picks, same day, from a mock of all four weights: both bold as
+  they were, heights only, times only, neither; "neither" picked). Both in
+  Archivo's 400, measured in it (`briefTextW`); passed turns stay grey and
+  metric in "Both" stays grey. **The times 10 px inside the chart**
+  (`BRIEF_TIME_INSET`; owner's request "to match the other title
+  elements", the heights keeping their 5): painted in Chromium, a time's
+  ink 11.0 px from the box's border, the title row's 11.0-11.5, at 320,
+  390, 768 and 1366 px on both tabs; the heights 5.3-5.5. **On a 320 px
+  phone the four times cannot keep 10 on 38 of the archive's 84 days**;
+  the room they leave is shared by both sides (`timeRoom`), so they sit
+  5.1 px from the edges at worst, 5.6 at the 10th percentile. `briefRow`
+  alone pushed them to 0.2 px on the left while the right kept its 10. On
+  every chart from 298 px up the 10 px holds on all 84 days, and on every
+  chart and in both unit settings no time is off the chart, on a height or
+  on another time (the days' curves rebuilt from the hourly prediction and
+  drawn with the page's `briefTideChart`).
+
+## The Briefing's rows a break become one line (2026-12-10)
+
+The rows `briefSeaLines` drew (above) are gone. One line under the strip
+names only the breaks behind Point Loma and their minutes; its tap gives
+each break's season and until when, month first ("Feb 25"). The strip now
+prints LIVE's sea-horizon times. Full record: briefing.md, "The sun: one
+line of differences, its seasons on tap (2026-12-10)".
+
+## Wind regimes: a report, not a card (2026-12-10)
+
+The owner asked on 2026-12-02 whether the wind could be classified by the
+pattern driving it -- Santa Ana, pre-frontal southerly, Catalina eddy, sea
+breeze, "trade winds" -- and on 2026-12-10 said to do it with the collectors
+it needs, the eddy's included, measuring first: rules over years of
+measurements, scored against labels a forecaster wrote, and nothing on the
+page until they hold up. BRIEFING §65 has the numbers; `docs/wind_regime.md`
+is the report (`python -m forecast.windregime --out docs/wind_regime.md`),
+which reports and never edits.
+
+- **Trade winds are not a class.** Coronado (32.7° N) is north of the
+  trade-wind belt; the steady wind here is the north-westerly on the Pacific
+  High's eastern side. The report counts how often NWS San Diego's
+  discussions name trade winds.
+- **The Santa Ana gradients are the ones NWS San Diego quotes.** Its 2025
+  discussions cite SAN-TPH (San Diego minus Tonopah) 19 times and SAN-DAG
+  (minus Daggett) 15, sea-level pressure, negative offshore; so those are
+  the stations, not a gradient picked from the literature. The report checks
+  its own differences against every value a discussion quotes as current.
+- **The eddy's stations are the Bight's coast to the north**: KCRQ, KSNA,
+  KLAX, whose wind turns southerly at night and in the morning under the
+  eddy, and SAN-LAX along the coast. The literature's other signs (a
+  deepening marine layer, low cloud) are reported beside the call, not used
+  in it.
+- **Sources.** History from the Iowa Environmental Mesonet (IEM), which
+  keeps every station's METARs and every NWS product back decades, so none
+  of it was "archive it now": `collector.metarhistory` ->
+  `data/wind/history/{STATION}.csv` (KNZY.csv's columns, 2021 onward, never
+  touching the live files); live, the six regional stations through
+  `collector.wind --station` on Actions, as KNZY; labels through
+  `collector.afd` -> `data/regime/afd/` (each discussion's id and time, and
+  its sentences naming a regime, verbatim; the full text stays at IEM) and
+  `collector.vtecwind` -> `data/regime/vtec/` (each wind or Red Flag warning
+  and advisory, its zones and span, and its own headline and WHAT/WIND
+  bullet). IEM answered from a session on 2026-12-10; no allowlist change
+  was needed (the owner had approved one).
+- **IEM's listing is not all the station's reports.** It mixes in rows it
+  built itself in METAR form: `MADISHF` (MADIS's five-minute data, eleven or
+  twelve an hour) and `IEM_GHCNH` (an hour filled from NCEI's GHCN-hourly,
+  written `METAR SAN ...`). Both are dropped and counted by a tag in the
+  report's own text, and a report must name the station's ICAO id first.
+  IEM also rate-limits ("Too many requests from your IP address") after about
+  a dozen quick requests: every collector pauses and retries.
+- **Two archives of the same station disagree, a little.** Where IEM's KNZY
+  and `collector.wind`'s overlap (18 Sep - 9 Dec 2026), 96.6% of 2,034
+  shared reports are identical and 99.85% carry the same wind; the rest are
+  a report and its correction (on 11 Oct 04:52Z, 310° 14 kt in ours, 210° 5
+  kt in IEM's). The live row wins where both hold one; each archive has hours
+  the other lacks (5 and 17), and a merged hour is a report, not a fill.
+- **The rules** (`forecast.windregime.classify`), one regime an hour, first
+  that holds: Santa Ana (either gradient offshore past its threshold);
+  pre-frontal (KNZY's pressure fell over 12 h and its wind is SE-WSW and
+  fresh); post-frontal (pressure rose, NW and fresh); tropical (dewpoint
+  18 °C and up, wind E-SSW); eddy (at least two of the three coast stations
+  southerly at night or in the morning, no rain, pressure not falling);
+  calm; sea breeze (10-19 local, S-NW: KNZY's sea is west and south); onshore
+  flow (S-N otherwise: the Pacific High and the marine layer, light at night);
+  land breeze (night, light, NNW-SE); other. A rule needing a quantity the
+  hour lacks does not hold; nothing is filled.
+- **Fitted on 2021-2023, scored on 2024-2026.** Every threshold the report
+  sweeps is chosen on the train years alone against the discussions' label;
+  the test years are scored once, as is.
+- **The labels are words, not observations.** A discussion speaks for the
+  whole office's area and for the days ahead, can say "no Santa Ana winds",
+  and the eddy in it is mostly a cloud forecast; a warning's direction is
+  the forecaster's for its zones, mostly mountains, valleys and deserts. A
+  label day is counted only where the label's own source covers the day (a
+  day with no discussion is a gap, not "no mention"). The scores are
+  agreement with NWS, never accuracy.
+- **The eddy's thresholds were chosen, not fitted.** Against the
+  discussions' "eddy" the train years' F1 is flat (0.34-0.35) from one
+  coast station at any speed to two at 3 kt: the label is mostly a cloud
+  forecast and cannot tell them apart, and the loosest setting calls an
+  eddy on 640 of 1,086 days. Two of three stations at 3 kt is the
+  circulation along the coast rather than one station's local wind.
+
+### Measured, 2026-12-10 (BRIEFING §65, `docs/wind_regime.md`)
+
+- **Santa Ana, by the gradient alone, is classifiable.** Every day NWS
+  San Diego warned of a north-to-east or Santa Ana wind for San Diego's
+  coast or valleys, the rules called it: 58 of 58 on the train years, 26
+  of 26 on the test years (any zone: 98%, 80%). Against the discussions,
+  61% / 72% on the train years and 45% / 73% on the test years (of the
+  rules' days named, of the named days called). On days SAN-TPH reaches
+  -12 hPa the discussions name it 98% of the time; at -8 to -10, 52%;
+  above -2, 4%. (Corrected 2026-12-11, below: first published as 66% / 59%,
+  53% / 54%, 82%, and 100% / 60% / 12%.) The F1-best threshold (-5 hPa) is broad -- a third of winter's
+  hours -- so the strength is the confidence, and a weak offshore
+  gradient is not yet a Santa Ana in NWS's words.
+- **"Santa Ana" as a place is not the wind** (found 2026-12-11, while
+  fitting the tiers). The discussions' list of products in force names the
+  zone "Santa Ana Mountains and Foothills", so every Flood Watch there
+  counted as NWS naming a Santa Ana now: 160 of the 542 days the label held
+  (30%), and a 16% base rate on days with no offshore gradient. 21 of the
+  23 warnings naming "Santa Ana" did so only as a place. Place names are
+  struck before the test (`windregime.names_santa_ana`) and the products
+  section is not read, the warnings being their own label. The fitted
+  threshold, the warnings' 58/58 and 26/26 and every other class's scores
+  held; the discussions' Santa Ana figures above are the corrected ones.
+- **At KNZY a Santa Ana is mostly not an offshore wind.** Under an
+  offshore gradient KNZY's wind is offshore at 5 kt or more in 19% of
+  hours (9% otherwise), median 4 kt, median humidity 68% (78%), under 30%
+  in 11% (1%), and the afternoon is still onshore three times in four (91%
+  otherwise). For the breaks that is a weaker sea breeze and light morning
+  offshore, not an offshore gale.
+- **Pre-frontal is called rarely and agrees moderately**: 20 and 25 days
+  in three years; 65% / 56% of them in discussions naming a front now,
+  catching 31% / 20% of those days.
+- **The eddy agrees weakly**: 31% / 20% of the rules' days named, 37% /
+  32% of the named days called. The rules' eddy hours do have more low
+  cloud at KNZY (ceiling under 2,000 ft in 44% against 27%) and a higher
+  SAN-LAX (+1.1 against +0.7 hPa), so the call is not empty, but nothing
+  here verifies it.
+- **1 Dec 2026's evening is the gradient's failure case**: behind the
+  front SAN-TPH went to -5 to -6.6 hPa with a humid (77-87%) E-ESE wind at
+  KNZY, and the rules call 17:00-00:00 Santa Ana. NWS's discussions did
+  not name it; "weak offshore flow" appears on the 3rd, as a forecast.
+  Requiring humidity under 70% or a 12 h tendency of -1 hPa or more would
+  have stopped it, and each lowered the train years' F1.
+- **Nothing reaches the page** without the owner's call, and none of
+  these figures is accuracy: they are agreement with NWS's words.
+
+### The owner's calls, 2026-12-11 (handoff item 43)
+
+- **It reaches the page, in a box on the LIVE Wind card**, which the
+  per-break shore line and the wind rose move into. The box is designed
+  with the owner before anything is built.
+- **The classes shown**: the Santa Ana in two tiers, the pre-frontal
+  southerly, tropical, and KNZY's own sea breeze, onshore flow, land breeze
+  and calm. The eddy stays in the report until it has a label that is not a
+  cloud forecast (a sounding or a profiler).
+- **The box says where the call and NWS part.** When the measurements show
+  a pattern NWS San Diego is not naming, and when NWS names one they do not
+  show, the reader is told. NWS's words (a discussion's present-tense
+  sentences, a warning in force) are a third kind of source on the LIVE
+  tab, neither a measurement nor this project's, and carry their own label
+  and time. 1 Dec 2026's humid evening is the worked case: "offshore flow"
+  by the gradient, not named by NWS.
+- **The two tiers mean NWS's words.** The measured SAN-TPH / SAN-DAG
+  difference always makes the call and is shown in the box; the fit only
+  places the line between the tiers. "Offshore flow" is fitted to the
+  discussions' offshore-flow sentences, "Santa Ana" to their Santa Ana
+  sentences, on 2021-2023, scored once on 2024-2026, so the box's words and
+  NWS's are compared like with like. **Where the lines go: "more often than
+  not"** (owner's call, the same day, over F1): a tier's word is the
+  one NWS uses on most days at that strength, read band by 1 hPa band on
+  the strongest value the gradient held for three hours. A first look, on
+  the label before its place names were struck, put "Santa Ana" near
+  SAN-TPH -7 and "offshore flow" near -5; on the corrected label about -8
+  and -5 (SAN-DAG -3 and -1). F1 would have put them at -5 and -3, where
+  NWS names Santa Ana on under half of the weakest days, and the box would
+  say "NWS not naming it" on most of them by construction. The fit and its
+  test-year score are the tiers' PR's. Not the warnings (a Santa Ana only at
+  warning strength would disagree with the discussions by construction),
+  not a line read by eye off the strength table (never tested on unseen
+  years).
+- **The 48 h staleness alert watches KNZY, the six regime stations' live
+  files and the discussions** (`collector.staleness`). Not the warnings:
+  they are issued when there is weather, so weeks without one are normal.
+- **The collectors and the report merge first**, so the forward collection
+  starts; the tiers and the box follow in a second PR.

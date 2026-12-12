@@ -1,0 +1,106 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fb39453a58507fd39a5b756a3522bf63d4837433.002.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fb39453a58507fd39a5b756a3522bf63d4837433.002.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.fb39453a58507fd39a5b756a3522bf63d4837433.002.1",
+        "areaDesc": "San Diego County Coastal Areas; San Diego County Inland Valleys; San Diego County Mountains; Coachella Valley; San Diego County Deserts",
+        "geocode": {
+            "SAME": [
+                "006073",
+                "006065"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ050",
+                "CAZ058",
+                "CAZ061",
+                "CAZ062"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ050",
+            "https://api.weather.gov/zones/forecast/CAZ058",
+            "https://api.weather.gov/zones/forecast/CAZ061",
+            "https://api.weather.gov/zones/forecast/CAZ062"
+        ],
+        "references": [
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.43337d4cf76823dc0fa002cf4b5eab7f11110efe.002.1",
+                "identifier": "urn:oid:2.49.0.1.840.0.43337d4cf76823dc0fa002cf4b5eab7f11110efe.002.1",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-11-30T15:27:00-08:00"
+            }
+        ],
+        "sent": "2026-11-30T20:55:00-08:00",
+        "effective": "2026-11-30T20:55:00-08:00",
+        "onset": "2026-12-01T08:00:00-08:00",
+        "expires": "2026-12-01T06:15:00-08:00",
+        "ends": "2026-12-02T04:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Severe",
+        "certainty": "Possible",
+        "urgency": "Future",
+        "event": "Flood Watch",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Flood Watch issued November 30 at 8:55PM PST until December 2 at 4:00AM PST by NWS San Diego CA",
+        "description": "* WHAT...Flooding caused by excessive rainfall continues to be\npossible.\n\n* WHERE...A portion of Southwest California, including the following\nareas, Coachella Valley, San Diego County Coastal Areas, San Diego\nCounty Deserts, San Diego County Mountains and San Diego County\nValleys.\n\n* WHEN...From 8 AM PST Tuesday through late Tuesday night.\n\n* IMPACTS...Excessive runoff may result in flooding of rivers,\ncreeks, streams, and other low-lying and flood-prone locations.\n\n* ADDITIONAL DETAILS...\n-   - Peak hourly rainfall rates to 1 inch, locally higher in\nthunderstorms. Some bands of shower and thunderstorms may track\nrepeatedly across the same areas at times, where very heavy\nrainfall occurs over short periods of time leading to rapid\nrunoff and flash flooding.\n\n- For Tuesday and Tuesday night for San Diego County from the coast\nto the mountains, rainfall will generally range from 3.5 to 4.5\ninches over northern portions of the county to 2.5 to 3.5 inches\nacross southern portions of the county. For the lower deserts,\nrainfall will range from 1 to 2 inches.\n\n- Https://www.weather.gov/safety/flood",
+        "instruction": "You should monitor later forecasts and be alert for possible Flood\nWarnings. Those living in areas prone to flooding should be prepared\nto take action should flooding develop.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "FFASGX"
+            ],
+            "WMOidentifier": [
+                "WGUS66 KSGX 010455"
+            ],
+            "NWSheadline": [
+                "FLOOD WATCH REMAINS IN EFFECT FROM 8 AM PST TUESDAY THROUGH LATE TUESDAY NIGHT"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "EAS-ORG": [
+                "WXR"
+            ],
+            "VTEC": [
+                "/O.CON.KSGX.FA.A.0002.261201T1600Z-261202T1200Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-02T04:00:00-08:00"
+            ],
+            "expiredReferences": [
+                "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.45d96db50dbfb08b375c28916488c2814d3ef7be.002.1,2026-11-30T04:23:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ea68e6ff5595e78eeb53b5d02330e2adfbf44ce2.002.1,2026-11-29T21:35:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.16287d61269f975f17b676c7abeb6a2eb725b4cc.002.1,2026-11-29T12:01:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "FFA"
+            ],
+            "NationalWeatherService": [
+                "FAA"
+            ]
+        }
+    }
+}

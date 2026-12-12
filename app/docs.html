@@ -461,11 +461,13 @@ svg text{font-family:Archivo,system-ui,sans-serif}
         <div class="row"><span class="pin">4</span><span>the swell trains, and the map under them</span></div>
         <div class="row"><span class="pin">5</span><span class="source">NDBC 46232 | 15 min ago | <b>Update in 59:12</b></span></div>
         <div class="row"><span class="pin">6</span><span><b>Charts</b> &#9652;</span></div>
-        <div class="row"><span class="pin">7</span><span><b>Wind</b> 9 mph (8 kt) from the west, cross-shore at this break · <b>Tide</b> 6.2 ft (1.89 m)</span></div>
+        <div class="row"><span class="pin">7</span><span><b>Wind</b> 9 mph (8 kt) from the west, cross-shore at North · <b>Tide</b> 6.2 ft (1.89 m)</span></div>
       </div>
       <ol class="pins">
         <li><span class="pin">1</span><span><b>Two tabs.</b> &ldquo;LIVE&rdquo; is built only from
-          measurements, Forecast only from a model. <a href="#chains">Two tabs, two chains</a>.</span></li>
+          measurements, Forecast only from a model. Tap one to change; up to 1279 px wide you
+          can also swipe the page sideways, anywhere on it, and the other tab slides in beside
+          it, each keeping its own place on the page. <a href="#chains">Two tabs, two chains</a>.</span></li>
         <li><span class="pin">2</span><span><b>One tab per break</b>, ranked by how much swell
           each one's windows let in, with the buoy itself always last. <a href="#swell-tabs">Break tabs</a>.</span></li>
         <li><span class="pin">3</span><span><b>The headline</b>: the height where the waves
@@ -498,9 +500,9 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           as a break's tab does.
           The swell's charts get a card of their own too, with the break or the buoys picked
           above the plot. The Wind card gives every break's offshore, cross-shore or onshore
-          line, and the Sun card every break's sunset, each under its break's name.</li>
+          line, each under its break's name.</li>
         <li><b>From 1280 px</b>, what the whole beach shares sits in a column at the left: the
-          tabs, the Briefing, then Wind, Tide and Sun. The breaks, the buoys and the charts sit
+          tabs, the Briefing, then Wind and Tide. The breaks, the buoys and the charts sit
           beside it.</li>
       </ul>
       <p>On a wide screen the <a href="#briefing">Briefing</a> is always open. Its green dot then
@@ -544,14 +546,15 @@ svg text{font-family:Archivo,system-ui,sans-serif}
         the airfield on North Island (KNZY), and the water level at the San Diego Bay tide gauge
         (NOAA 9410170). The quotation marks are deliberate. The feeds update, but a reading is
         always some minutes old, and each card's countdown says exactly how old.</p>
-      <p>It carries exactly one modelled number, the tide's next high or low, and that is labelled
-        <em>predicted</em> wherever it appears. <a href="#tide-turn">Why that one</a>.</p>
+      <p>It carries exactly one modelled thing, the day's predicted tide on the Tide card, and its
+        box says <em>Predicted</em>. <a href="#tide-turn">Why that one</a>.</p>
       <p>Its Buoys tab also shows two more buoys, NDBC 46086 at San Clemente Basin and NDBC 46047 at Tanner
         Banks, measured the same way, and a <a href="#swell-roses">rose</a> under each buoy. Nothing
         on any other tab is computed from either. <a href="#swell-tabs">Why they are there</a>.</p>
       <p>Above its cards, the <a href="#briefing">Briefing</a> folds out a short read of the
-        conditions and the day's tides, from the same measurements and North Island's weather
-        reports. Its read of the swell heads the Swell card.</p>
+        conditions and the day's sunrise and sunset, from the same measurements and North Island's
+        weather reports. Its read of the swell heads the Swell card, and the day's tide is drawn on
+        the Tide card.</p>
     </section>
 
     <section id="chains-forecast">
@@ -587,7 +590,8 @@ svg text{font-family:Archivo,system-ui,sans-serif}
       ending; a break's water quality status; NDBC 46232 going dark or coming back; the surf range
       going up or down; a swell train new, dropped, moved to another point or period, or changing
       its status; a swell offshore at Tanner Bank first seen, passed, on to its next band or
-      changing its trend; the new day's tides; or a tide's height moving. Any other change to its
+      changing its trend; the new day's tides, or a tide's height moving, both drawn on the
+      <a href="#tide-day">Tide card</a>. Any other change to its
       words (an offshore swell's due time, a new county sample, the range only widening) still
       shows when you open it, but is not an update: the line and its time stay on the last one. A
       green dot sits beside it while that update is one you have not opened on this device;
@@ -599,8 +603,8 @@ svg text{font-family:Archivo,system-ui,sans-serif}
       <h3>What it says</h3>
       <p>When the National Weather Service has a coast or ocean alert in force, it comes first, a
         line each (<a href="#briefing-alerts">below</a>). Then three blocks, always in the same
-        order: tides, water and conditions. Its read of the swell is drawn at the head of the Swell
-        card instead, above the breaks.</p>
+        order: the sun, water and conditions. Its read of the swell is drawn at the head of the Swell
+        card instead, above the breaks, and the day's tide on the <a href="#tide-day">Tide card</a>.</p>
       <p id="briefing-swell"><b>The swell</b>, at the head of the Swell card: two sources, never matched to each other. First the beach, from NDBC
           46232: the breaking height at the three breaks as one range in whole feet, the lowest
           rounded down and the highest rounded up from each card's height as the card shows it, to
@@ -616,7 +620,8 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           NDBC 46232 (the one that carried most of it there) or comes from within 45&deg; of it.
           Two swells only a second or two apart can still read as one, and one swell can take two
           lines when two breaks see it peak far apart. Local chop is never listed. A
-          <a href="#wind-sea">wind sea</a> is, and says so: &ldquo;NW wind sea at 4.5&nbsp;s&rdquo;.
+          <a href="#wind-sea">wind sea</a> is, and says so: &ldquo;NW wind sea at 4.5&nbsp;s&rdquo;,
+          with <em>wind sea</em> in italic once the wind has let it go.
           Each says where it comes from and its period, as its row on the card does: offshore, not
           the direction it arrives from in 5&nbsp;m of water. Then its status, read at NDBC 46232 in
           that train's band: the periods it holds, from the offshore directions that hold nine
@@ -633,17 +638,20 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           arcs, points the way that swell is travelling. If NDBC 46232 is dark it says so and nothing
           else.</p>
       <ul>
-        <li><b>Tides</b>: today's tide as a curve, from midnight to midnight at Coronado, never
-          past it: the harmonic prediction at the open coast with the gauge's departure, as the Tide
-          card carries it. Each high and low tide has its height by its dot and its time on the axis
-          under it, by a small tick at its turn; two turns close together keep their times apart, each
-          as near its tick as it fits. The hours already gone, and their turns, are grey; an open dot marks where
-          the tide is now, a ring rippling out of it every few seconds; nights are faintly shaded, and the day's sunrise and sunset are above
-          the shading, at its edges, each a small sun on the horizon with an arrow up or down
-          beside its time, grey once passed. Those are the times the sun crosses
+        <li><b>The sun</b>: today's sunrise and sunset on a strip of the day, from midnight to
+          midnight at Coronado, the night faintly shaded at each end. Each time sits above its edge
+          of the shading, beside a small sun on the horizon with an arrow up or down, grey once
+          passed; an open dot on the strip marks now. Those are the times the sun crosses
           the sea horizon at the center break: through most of the year it drops behind Point Loma
-          from the beach a few minutes earlier (<a href="#sun">the Sun card</a>). Tap it to see that it is
-          predicted, from which gauge, and the departure it carries.</li>
+          from the beach a few minutes earlier (<a href="#sun">the sun</a>). Tap it to see that
+          they are computed, and where. Under it, one line names the breaks
+          that see the sun go behind Point Loma and how many minutes before the strip's sunset,
+          breaks with the same minutes together: &ldquo;Setting behind Point Loma, 7 min earlier
+          at North, 6 min earlier at Center and South&rdquo;. A break whose sun sets in the sea is not named. Tap that line for where
+          each break's sun goes down and until when: &ldquo;North behind Point Loma all year.
+          Center in the sea until Feb 1. South in the sea until Feb 25.&rdquo; (<a
+          href="#sun-season">In the sea, left of the point</a>). Both lines are the strip's day:
+          after sunset they stay on the sunset it shows.</li>
         <li><b>Water</b>: first its temperature off Coronado, from the receiver on one of the
           city's shark-monitoring buoys, which the lifeguards keep and the Shark Lab at California
           State University, Long Beach runs, about 3–7 ft (1–2 m) down: Center's buoy, else South's.
@@ -1273,15 +1281,17 @@ Hs = 1.000 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 
         The dot and the countdown change together, from the same two instants. With reduced
         motion on, a due dot holds at half strength instead of fading.</p>
       <p>On Forecast, every card's provenance sits in its title row the same way, with no dot,
-        because a model run is not a feed arriving on a clock. The swell, and the model's wind
-        at the buoy: &ldquo;NDBC 46232&rdquo;, the buoy the model is read at, with
+        because a model run is not a feed arriving on a clock. The swell:
+        &ldquo;NDBC 46232&rdquo;, the buoy the model is read at, with
         &ldquo;GFS-Wave&rdquo; in grey beside it; a tap shows the run and how far ahead of the hour it
         was made, as in &ldquo;Oct 15 at 5:00 AM, 9 h ahead&rdquo;. The local wind:
         &ldquo;NWS&rdquo;, with the forecast grid cell beside it; a tap shows when the National
         Weather Service last updated that grid, which under a past hour is the update the build
         that showed it read. The tide: &ldquo;NOAA 9410170&rdquo;, with &ldquo;Harmonic&rdquo;
-        beside it; a tap shows the gauge's measured departure from the prediction over the last
-        3 days that the hour carries, or &ldquo;No departure&rdquo;. As on LIVE, the tap's
+        and the gauge's measured departure from the prediction over the last 3 days that the hour
+        carries beside it, as in &ldquo;Harmonic +1.5 ft&rdquo;, or &ldquo;Harmonic&rdquo; alone
+        when it carries none; a tap shows when the build last measured that departure and worked
+        the hours out, which under a past hour is the build that showed it. As on LIVE, the tap's
         text shows for 5 seconds, then the grey text again. The hour itself is the one in the bar above the cards.</p>
       <p>On &ldquo;LIVE&rdquo; the Buoys tab also shows NDBC 46086 at San Clemente Basin, 81 km
         west-south-west. It is read the same way as 46232: the combined height of its directional
@@ -1492,22 +1502,33 @@ Hs = 1.000 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 
         The trains add up, in energy, to the number above them. When there is only one train,
         and its height is the number above it, its line gives only its period and direction,
         rather than repeating the height.</p>
-      <p id="wind-sea">A train is tagged <em>wind sea</em> only when the wind is still driving it:
-        when the wind along its direction is faster than its waves travel, a test called wave
-        age. A wave of period T moves at about 1.56&nbsp;T metres a second in deep water, so a
+      <p id="wind-sea">A train is tagged <em>wind sea</em> when the wind is driving it: when
+        the wind along its direction is faster than its waves travel, a test called wave age. A
+        wave of period T moves at about 1.56&nbsp;T metres a second in deep water, so a
         6.7&nbsp;s train needs about 14&nbsp;kt of wind blowing along it, and a 5&nbsp;s train
-        about 10&nbsp;kt. NDBC 46232 measures no wind, so on &ldquo;LIVE&rdquo; the wind is two
-        others&rsquo;, and both must agree: KNZY&rsquo;s on the sand and NDBC 46086&rsquo;s
-        offshore. They often disagree: when either says the wind is driving a train, the other
-        agrees less than a third of the time. When both agreed, between August and November 2026, a third
-        anemometer that played no part, Tanner Bank (NDBC 46047), also had the wind driving
-        the train 87% of the time, and the model&rsquo;s wind at the buoy 89%. On the Forecast
-        tab the model decides, from its own wind at the buoy and its own rule for what it
-        calls wind sea. Until November 2026 every train shorter than 8&nbsp;s was tagged; by the
-        wind, most of them were not being driven, but had been raised by wind further off and
-        had travelled in. A short train the wind is not driving has no tag: its period already
-        says it is short. Nothing here watches the sea being driven; this is a test of the
-        wind.</p>
+        about 10&nbsp;kt. NDBC 46232 measures no wind, so on &ldquo;LIVE&rdquo; the wind is
+        NDBC 46086&rsquo;s, over open water offshore. Until 30 November 2026 KNZY&rsquo;s wind
+        on the sand had to agree too; on land it reads lighter than the wind over the water, and
+        it held back most of what 46086 named. Between August and November 2026, when
+        46086&rsquo;s wind was driving a train, a third anemometer that plays no part, Tanner
+        Bank (NDBC 46047), agreed 88% of the time, and the model&rsquo;s wind at the buoy 57%.
+        The test is made on the buoy&rsquo;s trains, and a break&rsquo;s train carries the tag of
+        the buoy train it is.</p>
+      <p><em>Wind sea</em> in italic is a sea the wind drove and has let go: 46086&rsquo;s wind
+        is not driving it now, but it can be followed back an hour at a time, as the same swell
+        (within a quarter of its period and 45&deg; of its direction), to an hour when it was. A
+        missing hour ends the trail, and so does an hour the buoy did not list the train.
+        Between August and November 2026 the wind had let go of such a sea a median of 5 hours
+        before, and never more than 30. On the Forecast tab the model decides, from its own wind
+        at the buoy and its own rule for what it calls wind sea, and nothing is in italic. Until
+        November 2026 every train shorter than 8&nbsp;s was tagged; by the wind, most of them
+        were not being driven, but had been raised by wind further off and had travelled in. A
+        short train with no wind behind it, now or lately, has no tag: its period already says it
+        is short. Nothing here watches the sea being driven; this is a test of the wind.</p>
+      <p>A sea in italic can sit beside local chop from the same direction. The italic is
+        46086&rsquo;s wind on the sea offshore; the chop is KNZY&rsquo;s wind on the water near the
+        beach, and only the growth the buoy could not have seen. Two winds, not a
+        contradiction.</p>
       <p>The split happens in two steps. First by period: the energy is followed from long
         periods to short, and cut wherever it dips between two peaks. A dip counts only if it is
         deeper than the buoy's own sampling noise could make it, so a single swell is not cut in
@@ -1801,7 +1822,7 @@ t₀ = where the line reaches f = 0    <span class="c">when it blew</span></pre>
         each break's height and trains on 46232's reading, each
         buoy's on its own, the Wind card's on KNZY's and the Tide card's height on the gauge's.
         They return to their usual colours when a newer reading lands. The calculation table,
-        Origin, the provenance and the tide's predicted turn keep their colours. On a rose, a frame is
+        Origin, the provenance and the tide's predicted day keep their colours. On a rose, a frame is
         grey, its petals and the line under it, only if it went more than three hours without a
         newer spectrum: the newest frame once it is past three hours, and a frame left that long
         before a gap. A frame replaced in time stays in its usual colours however old it grows in
@@ -1824,9 +1845,10 @@ t₀ = where the line reaches f = 0    <span class="c">when it blew</span></pre>
           offshore/onshore line comes from it. An hour the grid does not cover says so: KNZY's
           report never stands in on the Forecast tab, because it is an observation, not a
           forecast.</dd>
-        <dt>GFS-Wave</dt><dd>The wave model's own wind at the buoy, 29 km offshore. Kept on the
-          Forecast card because it is the wind the model grows its wind sea from, never used for
-          the offshore/onshore line.</dd>
+        <dt>GFS-Wave</dt><dd>The wave model's own wind at the buoy, 29 km offshore. It is not on
+          the card, where it read as the wind at the beach; it is drawn in grey on the Forecast
+          tab's <a href="#wind-chart">Wind chart</a>, because it is the wind the model grows its
+          wind sea from. It is never used for the offshore/onshore line.</dd>
       </dl>
     </section>
 
@@ -1910,13 +1932,12 @@ slack = |rate| under 0.10 m/h (0.33 ft/h), or a predicted high or low inside tho
 
     <section id="tide-turn">
       <h3>The next high or low</h3>
-      <p>The next turn is NOAA's own prediction of high and low water, computed from the tidal
-        constituents. It is the one predicted number on the &ldquo;LIVE&rdquo; tab, tagged
-        <em>predicted</em>, and there it is named: &ldquo;next low 1.8 ft at 7:18 AM&rdquo;. The
-        tab's direction is the measured rate beside the height, so no predicted word sits against
-        it. On the Forecast tab, where nothing measured is beside it, rising or falling is read
-        from the turn: if the next turn is a high, the tide is rising into it, so direction and
-        target come from one source and cannot contradict each other on screen.</p>
+      <p>The highs and lows are NOAA's own prediction of high and low water, computed from the
+        tidal constituents, and drawn on the <a href="#tide-day">day's curve</a>: the next turn is
+        the first one drawn dark. On &ldquo;LIVE&rdquo; that curve is the one predicted thing on
+        the tab, in a box that says <em>Predicted</em>. The tab's direction is the measured rate
+        beside the height, so no predicted word sits against it, and no line repeats a turn the
+        curve already shows.</p>
       <div class="choice"><span class="lbl">Model choice · never difference two readings</span>
         <p>Comparing the two newest gauge readings would get the direction backwards on a large
           share of readings near slack water, where the real change is smaller than the gauge's
@@ -1926,13 +1947,42 @@ slack = |rate| under 0.10 m/h (0.33 ft/h), or a predicted high or low inside tho
           NOAA's own, and there is no fallback from one to the other.</p></div>
     </section>
 
+    <section id="tide-day">
+      <h3>The day's tide</h3>
+      <p>On &ldquo;LIVE&rdquo;, under the reading, a box titled <em>Today</em> holds today's tide
+        as a curve, from midnight to midnight at Coronado, never past it: the harmonic prediction at
+        the open coast with the gauge's <a href="#tide-departure">departure</a>, as the card carries
+        it. The box's title row says <em>Predicted</em>, and <em>Harmonic</em> with the departure
+        the curve carries, as in &ldquo;Harmonic +1.6 ft&rdquo;, or <em>Harmonic</em> alone when
+        there is none. Under the title a line counts down to the next high or low by your own
+        clock, as in &ldquo;Low turn in ~47 min&rdquo;, and says <em>now</em> from five minutes
+        before it to five after; the &ldquo;~&rdquo; is because the water turns a few minutes
+        either side of NOAA's time, typically about 3 and on the flattest turns up to about 40.
+        The curve runs to the box's sides, its labels kept just inside them. Each high and low has its height by its dot and
+        its time under the curve, and a line from under the dot runs along the curve's foot to the
+        middle of its time, so two turns close together keep their times apart and each time still
+        points at its own turn. The hours already gone, and their turns, are grey; an open dot marks
+        where the tide is now, a ring rippling out of it every few seconds; the day is the
+        lighter band, and nights take the box's colour. The next high or low is the first one drawn dark; late in the evening, once the
+        day's last has passed, the next is tomorrow's and is not on the curve, though the line above
+        it still names it.</p>
+      <p>On Forecast the Tide card draws the same curve around the hour you pick, in a box titled
+        <em>24 hr</em>: 24 hours of the
+        run's own tide, 6 before that hour and 18 after it, so the hour sits a quarter of the way
+        in, where the charts keep the present. The open dot marks the picked hour, without the
+        ring; the curve is grey before it and dark after. Hours the run does not reach are left
+        empty, never filled in. Under an hour from an earlier run there is no curve, because that
+        card's tide is the earlier build's and the curve would be this run's.</p>
+    </section>
+
     <section id="tide-departure">
       <h3>The measured departure</h3>
       <p>The harmonic prediction is tied to sea level as it was in 1983–2001, and knows nothing of
         the rise since or of the season. So the gauge's measured level less its prediction, averaged
         over the last 3 days, is added to the predicted turn's height and to every forecast hour's
         tide. The measured level itself never gets it, because the departure <em>is</em> measured
-        minus predicted.</p>
+        minus predicted. The figure the Tide cards show beside <em>Harmonic</em> is that departure
+        carried to the open coast, as the curve carries it: 0.944 of the bay's.</p>
 <pre class="math">departure = mean(measured − predicted) over the last 72 hours
 
 <span class="c">worked hour: +0.255 m over 73 hourly pairs</span></pre>
@@ -1942,9 +1992,9 @@ slack = |rate| under 0.10 m/h (0.33 ft/h), or a predicted high or low inside tho
 
     <section id="tide-phase">
       <h3>The tide's phase</h3>
-      <p>Above the card's Charts line, a line reads <em>Phase</em>. On &ldquo;LIVE&rdquo; it is
+      <p>At the foot of the Tide card, a line reads <em>Phase</em>. On &ldquo;LIVE&rdquo; it is
         tagged <em>predicted</em>. Opened, it gives three paragraphs, each under a heading: the day
-        (<em>Today</em>), the next spring or neap (<em>Around 17 Oct</em>) and the one after
+        (<em>Today</em>), the next spring or neap (<em>Around Oct 17</em>) and the one after
         (<em>Late October</em>), set apart by a dot as Origin's entries are. The first says where
         the tide is in its cycles: spring tides, neap tides, building toward springs or easing
         toward neaps. On &ldquo;LIVE&rdquo; the day is the reader's day at Coronado. On Forecast it
@@ -1988,7 +2038,7 @@ declination  (K1 − O1 Greenwich phase) / (K1 − O1 speed) = +14.4 h</pre>
 
   <!-- ================================================================ 7a -->
   <section id="sun">
-    <h2>The Sun card</h2>
+    <h2>The sun</h2>
 
     <section id="sun-point-loma">
       <h3>The Point Loma sunset</h3>
@@ -1996,10 +2046,11 @@ declination  (K1 − O1 Greenwich phase) / (K1 − O1 speed) = +14.4 h</pre>
         Coronado's sand the Point Loma peninsula stands between the breaks and that horizon for
         most of the year: its ridge is 4.5&ndash;8 km away and 90&ndash;130 m high, about 1&deg;
         above the horizon. The sun goes behind it some 5&ndash;8 minutes before the published
-        time. The card's headline is that sunset, at the open break: <em>behind Point Loma</em>
-        and how many minutes before the sea-horizon time. On the Buoys tab there is no beach, so
-        the headline is the sea-horizon time. On a wide screen every break's sunset is shown, each
-        under its name, then the sea horizon's.</p>
+        time. The <a href="#briefing">Briefing</a>'s strip gives the published, sea-horizon
+        times at the center break. The line under it names each break that sees the sun go
+        <em>behind Point Loma</em> and how many minutes before the strip's sunset, by the two
+        clocks. A break whose sun sets <em>in the sea</em> (<a href="#sun-season">below</a>)
+        sets on its own sea horizon, seconds from the center break's, and is not named.</p>
       <p>Each break has its own skyline, traced from the break over the same USGS CoNED survey the
         seabed comes from: it is a topographic and bathymetric survey, so Point Loma's land is in
         it beside the seabed. Along each bearing, the highest angle any land stands above the
@@ -2010,14 +2061,12 @@ declination  (K1 − O1 Greenwich phase) / (K1 − O1 speed) = +14.4 h</pre>
 <pre class="math">skyline angle = atan((land − eye) / distance) − distance × (1 − 0.13) / 2R
 sunset        = last moment any of the disc is above max(skyline, sea horizon)
 
-<span class="c">16 Oct 2026, center break: sea horizon 6:14 PM, behind Point Loma 6:07 PM</span></pre>
+<span class="c">Oct 16, 2026, center break: sea horizon 6:14 PM, behind Point Loma 6:07 PM</span></pre>
       <p>The sun is computed, not fetched, from Meeus's solar theory. It agrees with an
         independent ephemeris to within 0.03&deg;, about seven seconds of sunset. Refraction is
         Bennett's standard formula. Sunrise is the sea-level time only, the same at every break:
-        the city and mountains east of the breaks are not in the survey. On
-        &ldquo;LIVE&rdquo; the card is tagged <em>computed</em>, and each time is the next one:
-        once the sunset or the sunrise has passed, it gives tomorrow's and says so. On Forecast
-        both are the picked hour's day.</p>
+        the city and mountains east of the breaks are not in the survey. The strip's tap says it
+        is computed, and where; every time on the strip is today's.</p>
     </section>
 
     <section id="sun-season">
@@ -2025,14 +2074,14 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
       <p>Through the winter the sun sets far enough south to go down in the sea, left of Point
         Loma's tip as you look out from the beach. How much of the winter that lasts depends on
         the break, because the bearing to the tip sweeps 18&deg; along 2.8 km of sand, as the
-        swell window's west edge does. The card says when the break's next run of sea sunsets is,
-        or, while the sun is setting in the sea, until when, on the one line:</p>
+        swell window's west edge does. Tapped, the line under the Briefing's strip says where each
+        break's sun goes down and until when, the date moving on when the season changes:</p>
       <div class="tablebox"><table>
         <thead><tr><th>Break</th><th>The tip, from the break</th><th>Sun sets in the sea</th></tr></thead>
         <tbody>
-          <tr><th scope="row">North</th><td>242.0&deg;</td><td>Never. Closest around 19&ndash;23 Dec, still 1 min early</td></tr>
-          <tr><th scope="row">Center</th><td>250.3&deg;</td><td>About 9 Nov to 1 Feb</td></tr>
-          <tr><th scope="row">South</th><td>260.1&deg;</td><td>About 15 Oct to 25 Feb</td></tr>
+          <tr><th scope="row">North</th><td>242.0&deg;</td><td>Never. Closest around Dec 19&ndash;23, still 1 min early</td></tr>
+          <tr><th scope="row">Center</th><td>250.3&deg;</td><td>About Nov 9 to Feb 1</td></tr>
+          <tr><th scope="row">South</th><td>260.1&deg;</td><td>About Oct 15 to Feb 25</td></tr>
         </tbody></table></div>
       <p>Computed for each winter from 2025&ndash;26 to 2029&ndash;30, the dates move by a day at
         most. The tip's
@@ -2126,26 +2175,40 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
   <!-- ================================================================ 9 -->
   <section id="charts">
     <h2>Charts</h2>
-    <p>Every card ends with a &ldquo;Charts&rdquo; line, closed until opened. The charts carry no
-      description of their own; this section is where each is explained.</p>
+    <p>Each tab's charts are in one card, the last on the tab, folded under its
+      &ldquo;Charts&rdquo; line, closed until opened. The charts carry no description of their
+      own; this section is where each is explained.</p>
 
     <section id="charts-using">
       <h3>Using the charts</h3>
       <ul>
-        <li><b>Pick a view</b> from the menu above the plot.</li>
-        <li><b>Zoom and pan</b> with 1D / 7D / 1M / All (Forecast's swell chart: 1D / 3D / 7D /
-          All), or pinch, drag, or ctrl + scroll.</li>
+        <li><b>Pick a view</b> from the menu above each plot. Every view on the tab is in it,
+          grouped Swell, Wind and Tide.</li>
+        <li><b>Pick a break</b> in the row under the menu, for a view drawn at a break: North,
+          Center, South, and for a swell view the buoys. A place the view cannot be drawn at is
+          greyed: the Window has no buoy, the Ensemble is the buoy's alone, and North vs. South
+          and the wind's and tide's views are not drawn at a place. A chart follows the Swell
+          card's tab: every tap on a Swell tab moves every chart to that break, and a break picked
+          on the Charts card holds until the next tap. A view that cannot be drawn there keeps
+          the last break.</li>
+        <li><b>Add a chart</b> with &ldquo;+ Add a chart&rdquo; under the last chart, and take one
+          off with the &times; beside its menu. The card opens with one chart, the swell's;
+          a new one is the first subject not on the card, else the first view not
+          shown.</li>
+        <li><b>Zoom and pan</b> with 1D / 7D / 1M / All under each chart (on Forecast: 1D / 3D /
+          7D / All), or pinch, drag, or ctrl + scroll. Each chart keeps its own window.</li>
         <li><b>Read a value</b> by swiping sideways across the plot. The readout above the plot
           follows your finger and keeps the last hour when you let go. A vertical swipe still
           scrolls the page.</li>
-        <li><b>The tabs keep their own</b> window, picked hour and view, and the Wind and Tide charts
-          share the tab's window and picked hour.</li>
+        <li><b>The tabs keep their own</b> picked hour and charts, and every chart on a tab
+          shares its picked hour. Wider than a phone, each chart has a button to
+          open it full screen.</li>
         <li><b>A gap is a gap</b>: an hour with no reading is a break in the line at every zoom,
           never filled from the hour beside it.</li>
       </ul>
     </section>
 
-    <section id="charts-live-swell" data-from="info: the charts under each LIVE card">
+    <section id="charts-live-swell" data-from="info: the LIVE tab's Charts card">
       <h3>&ldquo;LIVE&rdquo;: the Swell charts</h3>
       <p>NDBC 46232's own spectrum at every hour, carried in
         by the same chain as the reading above them. They open on the last day;
@@ -2159,12 +2222,12 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
       <p>An hour with no buoy spectrum is a gap: a pale band with no line
         through it, at every zoom, never filled from the hour beside it. A break
         has no breaking height for an hour whose water level was not measured,
-        which is every hour before 17 September 2026. Each tab draws its own line, in ink; only
-        Height draws anything beside it.</p>
+        which is every hour before 17 September 2026. Each chart draws its own place's line, in
+        ink; only Height draws anything beside it.</p>
       <dl class="terms">
         <dt>Height</dt><dd>The break's breaking height, with the other two breaks' in lighter
           lines under it, the more southern of the two dashed, so the three can be compared at a
-          glance on one axis. On the buoy's tab, the buoy's own height, and under it in a lighter
+          glance on one axis. At the buoys, NDBC 46232's own height, and under it in a lighter
           line NDBC 46047's, Tanner Bank, and in a lighter dashed one NDBC 46086's, San Clemente
           Basin, each at its own readings: they measure at :20 and :50 past the hour, so each is
           drawn where it was taken and read out with its own time, never moved onto NDBC 46232's hour.
@@ -2177,19 +2240,19 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
           is spread as well as with where its peak sits. A dot is never &ldquo;inside&rdquo; or
           &ldquo;outside&rdquo;: a single bearing tested against a window is the yes-or-no the
           model refuses.</dd>
-        <dt>Origins</dt><dd>Where the swell arriving at the tab came from, over time, on every
-          break's tab and the buoy's. A black dot every six hours is a hurricane, or one since
+        <dt>Origins</dt><dd>Where the swell arriving at the chart's place came from, over time, at
+          every break and at the buoy. A black dot every six hours is a hurricane, or one since
           weakened to a tropical storm, that the card would have named then (see <a href="#swell-origin">Origin</a>), at the distance of NHC's
           position that sent the train; its name sits by its first dot in view. A grey bar is an
           arrival read off the swell itself with no storm named for it, at its dispersion
           distance, over the hours it was arriving. The readout names each as the line under a
           train does: a storm by name, a sea, or an unplaced storm with no bearing. Distance runs on a log
-          scale, 500 to 10,000 miles. Each mark is on a tab only where it was one of that tab's
-          own trains, as on the card; and an arrival is drawn as the storm, not as a bar, where
-          the storm's train at that tab is the arrival's own and Origin read it from within
+          scale, 500 to 10,000 miles. Each mark is drawn at a place only where it was one of that
+          place's own trains, as on the card; and an arrival is drawn as the storm, not as a bar,
+          where the storm's train there is the arrival's own and Origin read it from within
           45&deg; of the storm. Under it, the bearing each came from, as seen from the buoy,
           never tested against the windows. A moment with no NDBC 46232 spectrum, such as the outage
-          of 1 to 17 September, places a named storm on no tab, so Marie's swell, which arrived
+          of 1 to 17 September, places a named storm at no break, so Marie's swell, which arrived
           then, is not on this chart. Rebuilt with today's chain like the rest: the whole archive
           once a day, the newest hours with every collection.</dd>
         <dt>North vs. South</dt><dd>North's less South's. Where it crosses zero, which of the two
@@ -2215,15 +2278,13 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
           gap. The newest report is on the chart as soon as it is on the card, under the coming
           hour it stands for.</dd>
         <dt>Shore direction</dt><dd>How often the airfield's wind has been offshore, cross-shore,
-          onshore or light at the break whose tab is open (on a wide screen, the break picked above
-          the swell's charts), one bar for each hour of the day on your
+          onshore or light at the chart's break, one bar for each hour of the day on your
           clock. Each bar is that hour on every day counted, one reading a day, by the
           <a href="#wind-sense">same rule</a> as the card. The readout says &ldquo;over N
           days&rdquo;, because a bar is many days' readings, not one hour's.</dd>
         <dt>Tide</dt><dd>The gauge's sample at each hour exactly, carried to the open coast as the
-          card's is. Past the present, the next 24 hours of harmonic prediction, dashed, with the
-          measured departure added: the one modelled line on this tab, as the card's next turn is
-          its one modelled number.</dd>
+          card's is, to the newest sample: it ends at the present like the charts beside it. The
+          card's predicted day, in its box, is this tab's one modelled thing.</dd>
         <dt>Departure</dt><dd>The gauge's measured level less its prediction at each hour, on the
           open coast, with the 3-day mean of it that the forecast's tide carries.</dd>
       </dl>
@@ -2232,7 +2293,7 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
         from the sun's position with NOAA's solar equations, not measured.</p>
     </section>
 
-    <section id="charts-fc-swell" data-from="info: the charts under each Forecast card">
+    <section id="charts-fc-swell" data-from="info: the Forecast tab's Charts card">
       <h3>Forecast: the Swell charts</h3>
       <p>Drawn from the model, every 3 hours, from 48 hours back to the end of the run. They open
         on three days with the present a quarter of the way in. A break's line is its breaking
@@ -2250,7 +2311,7 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
           dot is not the same train as the one beside it, and they are kept only for the runs whose
           hours were kept in full.</dd>
         <dt>North vs. South</dt><dd>North's forecast breaking height less South's.</dd>
-        <dt>Ensemble</dt><dd>On the buoy's tab only. GEFS-Wave is the same wave model run 31 times
+        <dt>Ensemble</dt><dd>At the buoy only. GEFS-Wave is the same wave model run 31 times
           from slightly different weather. The dashed line is the mean of its members at the buoy
           and the shading one standard deviation either side, beside the newest GFS-Wave run and
           the blue line. It is total height at the buoy with no direction, so it cannot be carried
@@ -2270,13 +2331,12 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
       <h3>Forecast: the Wind and Tide charts</h3>
       <p>Hourly, over the same reach.</p>
       <dl class="terms">
-        <dt>Wind</dt><dd>The National Weather Service's forecast wind at Coronado (the card's
+        <dt id="wind-chart">Wind</dt><dd>The National Weather Service's forecast wind at Coronado (the card's
           Local wind), with a dot for any gust and its direction under it. Beside the hours that
           have passed, the airfield's measured wind in blue. In grey, GFS-Wave's own wind at the
           buoy, the one the model makes its wind sea from: hourly to five days and every third hour
           after, joined across the hours it does not give, never across a measured gap.</dd>
-        <dt>Shore direction</dt><dd>The local forecast's wind at the break whose tab is open (on a
-          wide screen, the break picked above the swell's charts), one row a day and one square an hour, so which mornings are offshore reads straight off it.
+        <dt>Shore direction</dt><dd>The local forecast's wind at the chart's break, one row a day and one square an hour, so which mornings are offshore reads straight off it.
           An hour the forecast does not cover is an empty square.</dd>
         <dt>Tide</dt><dd>The harmonic tide at the open coast with the measured departure added, as
           the card's is, and the gauge's measured level in blue beside the hours that have
@@ -2303,17 +2363,17 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
         <tbody>
           <tr><th scope="row">NDBC 46232, Point Loma South</th><td>Hourly directional spectrum, 64 bands; position from NDBC's metadata</td><td>&ldquo;LIVE&rdquo; swell and its Origin, every chart's buoy line, the blue line</td></tr>
           <tr><th scope="row">NDBC 46047 and NDBC 46086, Tanner Bank and San Clemente Basin</th><td>Hourly directional spectra</td><td>Origin's direction (NDBC 46047), the hurricane match (both)</td></tr>
-          <tr><th scope="row">NDBC 46086, San Clemente Basin</th><td>10-minute wind (standard met)</td><td>&ldquo;LIVE&rdquo; wind sea, with KNZY</td></tr>
-          <tr><th scope="row">KNZY, NAS North Island</th><td>Hourly airfield report (METAR)</td><td>&ldquo;LIVE&rdquo; wind, local chop, Shore direction, wind sea (with NDBC 46086)</td></tr>
+          <tr><th scope="row">NDBC 46086, San Clemente Basin</th><td>10-minute wind (standard met)</td><td>&ldquo;LIVE&rdquo; wind sea</td></tr>
+          <tr><th scope="row">KNZY, NAS North Island</th><td>Hourly airfield report (METAR)</td><td>&ldquo;LIVE&rdquo; wind, local chop, Shore direction</td></tr>
           <tr><th scope="row">NOAA tide gauge 9410170, San Diego</th><td>6-minute measured level, hourly prediction, predicted highs and lows, harmonic constants</td><td>Tide card and its phase, breaking depth, departure</td></tr>
           <tr><th scope="row">GFS-Wave (WAVEWATCH III), NOAA</th><td>The model's own directional spectrum and 10 m wind at the buoy, four runs a day</td><td>Forecast swell and its wind sea</td></tr>
           <tr><th scope="row">GEFS-Wave, NOAA</th><td>31-member ensemble at the buoy, height only</td><td>Ensemble chart</td></tr>
           <tr><th scope="row">National Weather Service grid</th><td>Hourly forecast wind at the center break, 7 days</td><td>Forecast wind, offshore line</td></tr>
-          <tr><th scope="row">USGS CoNED, GMRT</th><td>Surveyed seabed, beach profiles and Point Loma's land (2016)</td><td>Refraction, friction, shoaling, breaking, the Sun card's skyline</td></tr>
+          <tr><th scope="row">USGS CoNED, GMRT</th><td>Surveyed seabed, beach profiles and Point Loma's land (2016)</td><td>Refraction, friction, shoaling, breaking, the sunset's skyline</td></tr>
           <tr><th scope="row">NOAA electronic navigational charts</th><td>Coastline of Point Loma's tip, Middle Coronado and the break chords</td><td>The aperture</td></tr>
           <tr><th scope="row">Esri World Imagery</th><td>South Coronado's south-east tip, North Coronado and the Baja coast, where the charts are wrong; the three Coronado Islands' outlines, which GMRT leaves out</td><td>The aperture, refraction, the map's seabed</td></tr>
           <tr><th scope="row">NOAA solar equations</th><td>Sunrise and sunset, computed</td><td>Night shading</td></tr>
-          <tr><th scope="row">Meeus's solar theory</th><td>The sun's position, computed</td><td>The Sun card</td></tr>
+          <tr><th scope="row">Meeus's solar theory</th><td>The sun's position, computed</td><td>The Briefing's sunrise, sunset and each break's sea sunsets</td></tr>
           <tr><th scope="row">Meeus's lunar theory</th><td>The Moon's phase, distance and declination, computed</td><td>The tide's phase</td></tr>
         </tbody></table></div>
       <p>When GFS-Wave's directional spectrum is not available, the forecast is rebuilt from the
@@ -3113,14 +3173,18 @@ function windowDrawing(c, aged = "") {
       const [px, py] = [Math.cos(th) * half, Math.sin(th) * half];
       const head = `${xy(at(a, tip))} ${xy([bx + px, by + py])} ${xy([bx - px, by - py])}`;
       const text = `${heightText(t.hs_m)} at ${t.period_s.toFixed(1)} s, ${pointsText(t)}`
-        + (t.wind_sea ? ", wind sea" : "");
+        + (t.wind_sea ? (t.wind_sea_let_go ? ", wind sea, no longer driven by the offshore wind" : ", wind sea") : "");
       const said = text;
       const [ex, ey] = at(a, tip);
       trains.push({key, x0: +x0.toFixed(1), y0: +y0.toFixed(1), x1: +ex.toFixed(1), y1: +ey.toFixed(1)});
       labels.push(`<text class="deg" data-show="${key}" hidden x="${at(a, r + 12)[0].toFixed(1)}"`
         + ` y="${at(a, r + 12)[1].toFixed(1)}" text-anchor="${Math.sin(th) > 0.25 ? "start"
           : Math.sin(th) < -0.25 ? "end" : "middle"}">${Math.round(deg)}°</text>`);
-      captions.push(caption(text, key));
+      // Let go, the caption breaks before "wind sea": split at its first
+      // comma, two headings' line ran 319 of the drawing's 320 in Archivo
+      // and past it in the fallback font once the words named the offshore
+      // wind (2026-12-02).
+      captions.push(caption(t.wind_sea_let_go ? text.replace(", wind sea,", ",\nwind sea,") : text, key));
       return `<g class="swell${lead ? " lead" : ""}" data-pick="${key}" tabindex="0" role="button"`
         + ` aria-label="${svgText(said)}">`
         + `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`

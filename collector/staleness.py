@@ -22,6 +22,14 @@ sensor stopped on 2026-09-25 without anything noticing (BRIEFING §38). Every
 spectrum the archive collects is listed with its newest record; one that
 crosses the threshold alerts once, as a buoy does, and every spectrum stale at
 once is a dead spectra collector.
+
+The WIND STATIONS' live files (KNZY and the wind-regime stations) and NWS San
+Diego's DISCUSSIONS are checked the same way since 2026-12-11 (owner's call,
+handoff item 43): KNZY was never watched, and the wind-regime box will stand
+on all seven stations and the latest discussion. The warnings are not: they
+are issued only when there is weather to warn of, so weeks without one are
+normal and an age says nothing about the collector. The IEM history files in
+data/wind/history/ are a backfill, not the live collector, and are not read.
 """
 
 from __future__ import annotations
@@ -39,6 +47,7 @@ from .health import (
     inspect_station,
     newly_dark,
 )
+from .metarhistory import STATIONS as WIND_STATION_NETWORKS
 from .spectra import CONTEXT_STATIONS, DEFAULT_STATION, HOURLY_STATIONS
 from .stations import load_stations, select
 
@@ -47,41 +56,71 @@ from .stations import load_stations, select
 SPECTRA_STATIONS = (DEFAULT_STATION,) + tuple(HOURLY_STATIONS) + tuple(
     s for s in CONTEXT_STATIONS if s not in HOURLY_STATIONS)
 
+#: Every METAR station collect-beach-inputs.yml keeps a live file for: KNZY,
+#: the beaches' wind, then the wind-regime stations.
+WIND_STATIONS = tuple(WIND_STATION_NETWORKS)
 
-def newest_spectrum(data_dir: Path, station: str) -> datetime | None:
-    """The newest record in a station's c11 file, or None when there is none.
-    c11 is the energy file every other component is keyed to."""
 
-    path = Path(data_dir) / "spectra" / station / "c11.csv"
+def _newest(path: Path, column: int) -> datetime | None:
+    """The newest ISO stamp in one column of a CSV with a header row, or None
+    when the file is missing or holds no parseable stamp."""
+
     if not path.exists():
         return None
     newest = None
     with path.open(encoding="utf-8") as handle:
         next(handle, None)
         for line in handle:
-            stamp = parse_iso(line.split(",", 1)[0].strip())
+            cells = line.split(",", column + 1)
+            if len(cells) <= column:
+                continue
+            stamp = parse_iso(cells[column].strip())
             if stamp and (newest is None or stamp > newest):
                 newest = stamp
     return newest
 
 
-def spectra_report(data_dir: Path, now: datetime, max_age_hours: float,
-                   stations: tuple[str, ...] = SPECTRA_STATIONS) -> tuple[str, list[str], bool]:
-    """The spectra table, the stations newly stale (worth one alert), and
-    whether every collected spectrum is stale at once.
+def newest_spectrum(data_dir: Path, station: str) -> datetime | None:
+    """The newest record in a station's c11 file, or None when there is none.
+    c11 is the energy file every other component is keyed to."""
+
+    return _newest(Path(data_dir) / "spectra" / station / "c11.csv", 0)
+
+
+def newest_wind(data_dir: Path, station: str) -> datetime | None:
+    """The newest report in a station's live wind file (observed_utc, the
+    first column), or None. The IEM history is not read: it is a backfill."""
+
+    return _newest(Path(data_dir) / "wind" / f"{station}.csv", 0)
+
+
+def newest_discussion(data_dir: Path, now: datetime) -> datetime | None:
+    """The newest discussion's issue time (issued_utc, the second column of
+    a year's products file), this year's file and last year's, so the first
+    days of January still see December's."""
+
+    base = Path(data_dir) / "regime" / "afd"
+    stamps = [_newest(base / f"{year}_products.csv", 1) for year in (now.year, now.year - 1)]
+    stamps = [s for s in stamps if s is not None]
+    return max(stamps) if stamps else None
+
+
+def _age_table(heading: str, rows: list[tuple[str, datetime | None]], now: datetime,
+               max_age_hours: float) -> tuple[str, list[str], bool]:
+    """One source's table, the entries newly stale (worth one alert), and
+    whether every collected entry is stale at once.
 
     Newly stale means older than the threshold and not yet twice it: the
-    window `health.newly_dark` gives a buoy. A station with no file has never
+    window `health.newly_dark` gives a buoy. An entry with no file has never
     been collected here; it is listed, not alerted, so a test's empty data
     directory is not a dead collector."""
 
-    lines = ["| Spectra | Newest record | Age (h) | Status |", "| --- | --- | ---: | --- |"]
+    lines = [f"| {heading} | Newest record | Age (h) | Status |", "| --- | --- | ---: | --- |"]
     newly: list[str] = []
     seen = stale = 0
-    for station in stations:
-        newest = newest_spectrum(data_dir, station)
+    for name, newest in rows:
         if newest is None:
-            lines.append(f"| {station} | — | — | NOT COLLECTED |")
+            lines.append(f"| {name} | — | — | NOT COLLECTED |")
             continue
         seen += 1
         age = (now - newest).total_seconds() / 3600.0
@@ -90,12 +129,38 @@ def spectra_report(data_dir: Path, now: datetime, max_age_hours: float,
         else:
             stale += 1
             if age <= 2 * max_age_hours:
-                newly.append(station)
+                newly.append(name)
                 status = "NEWLY STALE"
             else:
                 status = "STALE (known, not re-alerting)"
-        lines.append(f"| {station} | {to_iso(newest)} | {age:.1f} | {status} |")
+        lines.append(f"| {name} | {to_iso(newest)} | {age:.1f} | {status} |")
     return "\n".join(lines), newly, bool(seen) and stale == seen
+
+
+def spectra_report(data_dir: Path, now: datetime, max_age_hours: float,
+                   stations: tuple[str, ...] = SPECTRA_STATIONS) -> tuple[str, list[str], bool]:
+    """The spectra table, the stations newly stale, and whether every
+    collected spectrum is stale at once (`_age_table`)."""
+
+    return _age_table("Spectra", [(s, newest_spectrum(data_dir, s)) for s in stations],
+                      now, max_age_hours)
+
+
+def wind_report(data_dir: Path, now: datetime, max_age_hours: float,
+                stations: tuple[str, ...] = WIND_STATIONS) -> tuple[str, list[str], bool]:
+    """The live wind files' table, as the spectra's."""
+
+    return _age_table("Wind station", [(s, newest_wind(data_dir, s)) for s in stations],
+                      now, max_age_hours)
+
+
+def discussions_report(data_dir: Path, now: datetime,
+                       max_age_hours: float) -> tuple[str, list[str], bool]:
+    """NWS San Diego's discussions, one row: the newest one's issue time. The
+    office issues several a day, so 48 h without one is the collector."""
+
+    return _age_table("Labels", [("NWS San Diego discussions", newest_discussion(data_dir, now))],
+                      now, max_age_hours)
 
 
 def format_report(
@@ -187,6 +252,15 @@ def main(argv: list[str] | None = None) -> int:
         report += ("\n\n**Every directional spectrum is stale — the spectra collector "
                    "(collect-beach-inputs.yml, collect.yml) looks dead.**")
 
+    wind, wind_newly, wind_dead = wind_report(args.data_dir, now, args.max_age_hours)
+    report += "\n\nWind stations (live files):\n\n" + wind
+    if wind_dead:
+        report += ("\n\n**Every wind station is stale — the wind collector "
+                   "(collect-beach-inputs.yml) looks dead.**")
+
+    labels, labels_newly, _ = discussions_report(args.data_dir, now, args.max_age_hours)
+    report += "\n\nNWS labels:\n\n" + labels
+
     print(report)
     write_step_summary("## Collector staleness check\n\n" + report)
     if args.output:
@@ -199,12 +273,20 @@ def main(argv: list[str] | None = None) -> int:
     if spectra_dead:
         print("::error title=Spectra collector staleness::no directional spectrum is recent")
         return 1
-    if fresh_problems or spectra_newly:
+    if wind_dead:
+        print("::error title=Wind collector staleness::no wind station is recent")
+        return 1
+    if fresh_problems or spectra_newly or wind_newly or labels_newly:
         if fresh_problems:
             names = ", ".join(entry["id"] for entry in fresh_problems)
             print(f"::error title=Buoy went dark::{names}")
         if spectra_newly:
             print(f"::error title=Spectra stopped::{', '.join(spectra_newly)}")
+        if wind_newly:
+            print(f"::error title=Wind station stopped::{', '.join(wind_newly)}")
+        if labels_newly:
+            print("::error title=Discussions stopped::no NWS San Diego discussion collected in "
+                  f"{args.max_age_hours:.0f} h")
         return 1
     return 0
 

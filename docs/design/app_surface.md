@@ -22,6 +22,95 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    the cycle line; it is the live page's one link (it replaced info.html and
    geometry.html, 2026-10-02).
 
+   **Both chains are drawn at once, each into its own page** (handoff item
+   41, step 1, 2026-12-06; no visible change): `#now-page` and `#fc-page`
+   (`data-chain`), each `display: contents` so the layouts place their
+   children as before, the one out of view `hidden`. An element both pages
+   carry has a page's id, `now-x` / `fc-x` (`pid()` writes one for the chain
+   being drawn, `pg(chain, x)` reads one); its CSS is `:is(#now-x,#fc-x)`,
+   which keeps an id's specificity. Elements only one chain has keep their
+   plain ids (`#briefing`, `#seek`, `#fc-alerts`). **`VIEW` is the tab in
+   view; `CHAIN` the chain being drawn or handled** (`inChain(chain, fn)`;
+   outside one, the chain in view). Each chain keeps its own chart hour and
+   rose (`useChain` swaps `CHART_AT`, `ROSE_TRAIN`, `ROSE_PHASE`,
+   `ROSE_PLAYING`); everything that carried across a tab switch is shared
+   still (units, theme, the picked break tab, the tray and the folds,
+   `ROSE_MODE`, the picks). Each page's handlers are wired on its own strip
+   with `listen`, which runs them in the chain of the page the event came
+   from, never the tab in view. **The maps stay one per break, carried to
+   the tab in view** (owner's call, 2026-12-06, B of two): measured in
+   headless Chromium (SwiftShader), a phone at 390 px @3x held 294 MB of
+   GPU process and 370 MB of renderer with three maps, 437 and 480 with
+   six (+143 / +110 MB); the stack at 1100 @1x 145 / 387 against
+   169 / 470; a new map takes 0.4-0.8 s to idle. The waiting tab's picture
+   of its map is step 2's.
+
+   **The two pages sit side by side in a native pager** (handoff item 41,
+   step 2, owner's calls 2026-12-06 and -07, built over four rounds on the
+   owner's iPhone; the commit messages carry each round's measurements).
+   On the phone, tablet and stack, `#pager` is the browser's own sideways
+   scroll-snap (`scroll-snap-stop: always`): iOS's paging, flick and
+   bounce, nothing tuned by us. A swipe starts anywhere, over text and
+   controls; what keeps its own sideways drag is the charts (`pan-y`), the
+   week strip (`contain`) and the play bars (`none`); a one-finger drag on
+   the map pages (the map's "two fingers" screen is held clear while the
+   pages move). **The console has no pager**: its tabs switch at once.
+   - **The document stays the vertical scroller**, so Safari's toolbar
+     shrinks and the clock tap goes to the top (owner's verdict on the feel
+     test: a pager whose pages scroll themselves loses both). The pager is
+     as tall as the tab in view (`pagerFit`); the tab waiting beside it is
+     held at its own place by `top` (`pagerHold`; a transform made it a
+     layer of its own and drew the week strip 1.7 px low), and on landing
+     that offset becomes the document's scroll in one task (`pagerSwap`),
+     measured 0 px across the swap. Each tab keeps its own place
+     (`PG.mem`). A landing comes on `scrollend`, the next touch or scroll,
+     or a quiet timer, whichever is first, and redraws nothing: the page
+     arriving was drawn while it waited (`pagerLand` carries the maps and
+     the foot over and brings its roses to rest).
+   - **A tab tap moves the pages on the page's 240 ms ease**
+     (`PAGER_EASE`, scrollLeft stepped a frame at a time with the snap
+     off); a tap mid-run turns it back from where it is. Reduced motion: a
+     swipe still follows the finger, a tap lands at once.
+   - **The tab bar is fixed** at the place it has at the top of the page,
+     its room in the column kept by `.wrap`'s padding (`--tabs-h`, worked
+     out from its CSS; the log-first gate hides it and takes its place).
+     Sticky, iOS lost it for two frames when the landing scrolled the
+     document. Nothing is round it: the pages show about it. Its highlight
+     is one thumb following the pages (`pagerThumb`).
+   - **Each page is closed sideways** (`overflow-x: clip`) or its own
+     overflow takes the swipe; the pager is `overflow-y: hidden` with
+     `align-items: flex-start`, so each page is its own height. The pager
+     reaches past the document's top (`--pg-lift`) and, while the pages
+     move, a screen past its end (`pagerMoving`), so the page sliding in
+     is drawn whole; the foot goes with the page in view and the waiting
+     page shows a copy (`pagerFoot`).
+   - **Draws never land under a finger**: a refresh asked for while the
+     pages move is queued (`PG.queue`) and drawn on landing, the page out
+     of view first and the one in view last (it adopts the maps). A shared
+     fold toggled on one page reaches the waiting page by redrawing it
+     soon after (`pagerWaitSoon`).
+   - **Turned on, the pager is put on the tab in view at once**
+     (`pagerSync`'s `pagerJump`, before anything asks `pagerBusy()`):
+     nothing can be mid-swipe then. 2026-12-08 (owner's iPhone, its log
+     from `lab/load.html`): a reload from Forecast (the tab is remembered)
+     left the pages on LIVE under `PG.at` 1, read as a swipe 393 px off,
+     and every draw after the first (the Briefing, the Swell headline, the
+     Offshore and Today boxes) was queued until a touch landed it on LIVE.
+     A reload now opens on the tab it left, as before the pager.
+   - **A full-screen chart is let go only by its own chain's drawing**:
+     both pages are drawn on every refresh, and `CHART_MAX`'s key carries
+     its chain, so the other chain's list never holds it (2026-12-07: full
+     screen did nothing on the tablet and stack until this).
+   - **Under Safari's status bar** (measured on the owner's iPhone,
+     `lab/edge.html`, 2026-12-07): Safari shows the document's own rows
+     there, blurred, only from the document's top down; above it Safari
+     fills the strip itself (WebKit's scroll pocket over the page
+     background, or a solid fill when a qualifying fixed element sits at
+     the top centre). So when the tab left was near its top, the arriving
+     tab's cards appear under the clock only when the landing scrolls the
+     document. Kept as is (owner's call, 2026-12-07: the cards painting in
+     on landing, not a solid fill).
+
 ## Title rows and provenance pills
 
    **Since 2026-11-08 every card's provenance sits in its TITLE ROW**
@@ -140,7 +229,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    hour whose build kept only a headline says "The calculation for this hour
    was not kept" rather than borrowing another build's detail. Under it, in
    blue, is the measured chain rebuilt for that hour (`measured.json`). It opens on the first hour not yet passed, never
-   one that has. **Under each Now card are the hourly charts** (owner's
+   one that has. **Under each Now card are the hourly charts** (in ONE
+   Charts card a tab since 2026-11-30: "One Charts card a tab", below; owner's
    requests, 2026-09-27; `forecast/series.py`), in the owner's order
    (2026-10-05): Height, Window (ratio), **Origins** (owner's request, 2026-10-03;
    below) and North vs. South (north less south) — the 24 h %K view taken off
@@ -197,8 +287,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    report lands (2026-10-16: the :52 METAR's hour had no slot until the
    clock reached it, and the chart sat a report behind the card) — and the
    gauge's sample AT the hour on the open coast;
-   plus the tide's next 24 h of harmonic prediction with the departure,
-   dashed, the tab's one modelled line beside its one modelled number. On
+   plus, until 2026-11-30, the tide's next 24 h of harmonic prediction with
+   the departure, dashed, the tab's one modelled line beside its one
+   modelled number (it went with the one card: the LIVE tide now ends at
+   now like the others, below). On
    Forecast, `forecast.json`'s `hourly` (the NWS local wind, and the card's
    tide) to the run's end, the measured hours in blue, and GFS-Wave's own
    buoy wind in grey (owner's request, same day) — hourly to +120 h and
@@ -237,6 +329,86 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    (owner's wording, same day). The Tide view is shaded by night on both tabs
    (`forecast/daylight.py`: NOAA's solar equations at the center break from
    spots.json, within a minute of `astral`; `nights` in both payloads).
+
+## One Charts card a tab
+
+   **Every card's Charts fold moved into one Charts card** (owner's request
+   and calls, 2026-11-30, from the claude.ai mock "Charts card options":
+   version 1 put five selectors to the owner, version 3 is the design as
+   picked; `chartsCard`, `CHARTS`). On "LIVE" and on Forecast, on every
+   layout, **the card sits last on the tab and its fold stays** -- the
+   "Charts" title line and caret, closed until opened, one state for both
+   tabs kept across a refresh (`KEEP.chartOpen`), sliding as every fold
+   does. On a phone it follows Tide on "LIVE" and Sun on Forecast; on a
+   tablet the same, the grid's full width; on the stack and console it is
+   last in the main column, replacing the swell-only charts card, and Wind
+   and Tide (the console's rail) lose their charts to it. The Swell, Wind
+   and Tide cards have no Charts line.
+   **Option A, one menu a chart**: the page's `.pick` menu, every view on
+   the tab grouped Swell / Wind / Tide (`chartViews`: `CHART_MODES`,
+   `FC_MODES`, `WT_MODES`, in their order); under it the break row (North,
+   Center, South, Buoys) only for a view drawn at a break (`at`), a choice
+   that view does not offer greyed: Window has no Buoys; Ensemble is the
+   buoy's alone and North vs. South the same at every break, so neither
+   has a row; Shore direction is a break's (North, Center, South, no
+   Buoys). Tab rows for the views stay off (2026-09-27's call).
+   **+ and x**: "+ Add a chart" at the card's FOOT, left of the one
+   1D / 7D / ... row (shown while any chart is drawn over time); x on each
+   chart's menu row, none while one chart is left; no cap. A new chart is
+   the first subject not on the card, else the first view not shown.
+   **It opens with three charts: Swell, Wind, Tide**, each subject's first
+   view. Every chart on a tab shares the tab's window and picked hour, as
+   before; each keeps its full-screen button wider than a phone. Each tab
+   keeps its own list (view, break and whether the break was picked on the
+   card) across a refresh (`KEEP.charts`), replacing `KEEP.chart`,
+   `KEEP.fcChart`, `KEEP.wtView` and the wind and tide folds' keys; a view
+   a tab does not know is left off.
+   **A chart's break opens on the Swell card's picked tab and ALWAYS follows
+   it** (`chartsFollow`): every tap on a Swell tab -- the picked one too,
+   which also opens or shuts the tray, and a break picked on the map --
+   moves every chart on both tabs to that break; a view that cannot take
+   it keeps the last break the tab was on (`LAST_BREAK`, kept across a
+   refresh); a break picked on the Charts card holds until the next tap and
+   never moves the Swell card's tab. The stack and console have no Swell
+   tabs, so their charts open on the remembered tab's break (else North)
+   and each picks its own; on the console this reverses 2026-11-22's "the
+   pick ... does not move the charts' break" once Group 8's Swell card
+   gives it a pick.
+   **The "LIVE" Tide chart ends at now like the others** (owner's call,
+   same day): stacked, its 24 h of prediction put its swiped hour's line
+   out of step with the charts above it. Its dashed "Predicted, next 24 h"
+   line, the 2D window and its two-day opening went; it shares the tab's
+   24 h window. The card's predicted next turn stays, labelled as before.
+   `windtide.json` still carries `prediction`; the page no longer reads it.
+   **Since 2026-12-01 (owner's calls) the card is styled and windowed
+   otherwise**, superseding the above where they differ. Its "Charts" title
+   takes every card's title type (14 px bold ink capitals), no longer the
+   fold rows' grey; Origin and Phase keep theirs. The break row is drawn as
+   the chart's menu is: one grey (`--line-strong`) outline round all the
+   tabs on the card colour, their words in ink, the picked tab outlined in
+   ink with no raised chip; a place the view cannot take stays greyed. **It
+   opens with one chart**, the first Swell view (`KEEP.chartList`, a new
+   key, so a three-chart list kept from before opens as one, once). The
+   rule between two charts has 17.5 px, the cards' standard space, on
+   either side, measured box to box. **Each chart has its own window** and
+   its own 1D / 7D / ... row at its bottom right (`win` on the slot;
+   `chartView` and the rest take the chart's key): the 1D a new chart opens
+   on, a pinch, pan, wheel or key, and the archive it asks for are that
+   chart's; the picked hour stays the tab's, so every readout names the
+   same hour. A window is kept across a refresh as its span, following the
+   newest hour; a pan is not kept. "+ Add a chart" is on its own line,
+   17.5 px under the last chart; the card's foot has no window row. The
+   title's ink sits 17.5 px over the first menu's border, as the Swell
+   card's title over its headline's ink (owner's call, same day: matched
+   box to box, 10 px, it read narrower, because a headline's glyphs sit
+   lower in their box than a menu's border; measured in pixels, Tide's and
+   Wind's read 19 and 20 by their glyphs). **+, x and a picked view never
+   open a menu** (owner's reports, same day): focusing a chart's `<select>`
+   opened its picker on iOS and zoomed the page to its 14 px text. After +
+   the focus stays on +; after x it goes to the next chart's x, else to +;
+   neither scrolls the page to it; after a view is picked the rebuilt menu
+   takes the focus back only with a fine pointer (`pointer: coarse` not
+   matched), for the keyboard.
 
 ## Chart descriptions, refresh, the delivery repository, vocabulary
 
@@ -277,8 +449,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
 
    **Every other fold slides the same way** (owner's settings, 2026-11-01,
    from a mock built on the real page's rendered DOM; `slideFolds`,
-   `FOLD_SLIDE`): the calculation, the swell's and the Wind and Tide cards'
-   Charts, Origin, the tide's Phase, each buoy's headline and an alert's NWS
+   `FOLD_SLIDE`): the calculation, the Charts card (until 2026-11-30 the
+   swell's and the Wind and Tide cards' Charts), Origin, the tide's Phase, each buoy's headline and an alert's NWS
    headline (the Briefing's and the Forecast tab's) — 240 ms, the same
    easing, NO RISE, and none of the Briefing's fade at its foot or reach
    below (owner's call). One helper, each fold's open state and storage
@@ -347,14 +519,15 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    three across; Origin on each column's trains as on a phone's tab (since
    2026-11-28; until then ONE block for the beach, `beachOrigin`, each entry
    once under the breaks that showed it; origin.md, "Origin on the
-   trains"); the swell's charts a card of their own with the break
-   picked above the plot (`selectSwellTab` picks only that, there), and
+   trains"); the Charts card last in the main column (since 2026-11-30;
+   until then a swell-only charts card with the break picked above the
+   plot), and
    every chart drawn at its own width (`chartDims`: 320 units on a phone,
    its CSS pixels wider, so the text stays the phone's size) with a
    full-screen button (`setChartMax`, Escape closes); the Wind card every
    break's rose and verdict, each naming its break (tide_wind_sun.md, "The
    Wind card's rose"), and the Sun card every break's
-   sunset. Console adds a rail: the tabs, the Briefing ALWAYS OPEN with no
+   sunset (the Sun card retired 2026-11-30: tide_wind_sun.md). Console adds a rail: the tabs, the Briefing ALWAYS OPEN with no
    caret, then Wind, Tide and Sun, the main column one grid item spanning
    every row (`grid-template-rows: repeat(14, auto) 1fr`) so the rail
    stacks on its own. On a wide screen the Briefing's dot marks an update
@@ -486,7 +659,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    28 Nov, the bundle of 18:48Z; the owner's calls the same day):
    the swell headline (`swellBrief`, Forecast's `fcSwellBrief`) heads the
    left column under the title, on Breaks and Buoys alike, as it heads the
-   phone's card over every tab; the Offshore box (LIVE, a swell on its way)
+   phone's card over every tab; the Offshore box (LIVE)
    is the left column's foot; the map or rose still runs from under the
    title to the card's foot. Origin's marks and lines ride the train rows,
    which are the phone's own markup. No tabs box, tray or caret strip. On
@@ -552,6 +725,18 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    on the next two frames as charts settle, unless the reader scrolls
    meanwhile. iPhone has no scroll anchoring; measured with it off and on,
    120 px added above the reader moved nothing, with no double correction.
+
+   **Each refresh redraws its own chain** (handoff item 41, step 1):
+   `show(only)` / `drawPage(only)` draw one chain or, with none named, both,
+   the one out of view first and the one in view last, in one task, so the
+   tab in view has the last word on what they share (the map is adopted by
+   the page in view). `now.json`, the series, the Briefing, the buoys and
+   origins and LIVE's minute timer draw LIVE's; `forecast.json`,
+   `measured.json`, the alerts, the hour picker and Forecast's minute timer
+   draw Forecast's; the wind and tide, which both use, draw both.
+   `holdPlace` runs only when the chain in view is drawn; an anchor with a
+   page's id is found again on the page in view. The flash compares the
+   cards of the page in view only.
 
 ## The page's carets
 
@@ -681,6 +866,26 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      its way in 10 ms. Sampled frame by frame, the 1 px between them holds
      opening and shutting. Picking another tab with the tray open swaps
      them the same way.
+   - **The tray's headline number hands over with the tab's height**
+     (owner's request, 2026-12-05, "as the alert triangle at the start of
+     the Briefing", `swapBriefTri`; `slideTrayHead`): opening, as the tab's
+     height fades out sliding down, the picked pane's headline number fades
+     in sliding down from the tab height's resting line to its own;
+     shutting, it fades out sliding up to that line as the tab's comes back.
+     The number alone (`.val-h`; its bracket in "Both", as the tab shows
+     it), never its "breaking height" / "combined" label (owner's call, same
+     day: only the numbers are in the tabs), and on the Buoys tab 46232's
+     alone, the context buoys fading in place. The fold's 240 ms ease; a tap
+     mid-run reverses it. The tray's slide clips above its top, so a copy
+     travels over the box while the number waits at opacity 0. Going up the
+     copy is clipped at the tray's top, under the hairline, and passes under
+     the tabs (owner's call, same day: fading out across the tabs, most of
+     all from a tab right of the first, read as confusing); coming down it
+     is unclipped. Measured at 390 px, imperial, Both and metric, a break
+     and Buoys, both tabs: the copy starts on the tab height's line and
+     lands on the number to 0.4 px; shutting, 0 px of it above the tray's
+     edge in any frame; no copy left after open-shut-open taps 80 ms apart.
+     Not yet seen on an iPhone.
    - **No grey tap flash anywhere on the page** (owner's call, same day):
      WebKit's default highlight spilled past the tray's caret onto the tabs.
      One `html` rule replaces the sixteen per-element opt-outs; every
@@ -750,6 +955,23 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      open slide's uneven steps in headless Chromium follow its frame times
      while a rose's map draws; the caret moves exactly with the fold.)
 
+## Wind sea, driven and let go (LIVE)
+
+- **A wind sea the wind has let go of is the same words in italic**
+  (owner's call, 2026-11-30, from four styles mocked on that night's card:
+  italic, weight, a filled-or-dashed chip, a dotted underline). Driven
+  keeps the look it had. Italic was chosen because it leaves driven as it
+  was, changes no row's width -- the chip dropped Center's degrees at
+  390 px, `fitTrains` making room -- and borrows no meaning from elsewhere
+  on the page (grey is stale on LIVE; a dotted underline says "tap for a
+  definition"). On the swell lines (`windSea`, from the Briefing's
+  `wind_sea_let_go`) and the train rows' tag alike; the break drawing's
+  label and a screen reader say "no longer driven by the offshore wind"
+  (owner's call, 2026-12-02: it sits beside KNZY's local chop from the same
+  direction, and the words name whose wind), and so does the Briefing's
+  record (`docs/briefing_wording.md` WS2), from a visually hidden span. LIVE only: the Forecast tab has no let go. What it means:
+  `docs/design/chain.md`, "Wind sea is the wind's call".
+
 ## The Offshore box (LIVE, phone)
 
    **Since 2026-11-28 Tanner Bank's swells on their way have a box of their
@@ -766,7 +988,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      later."), its record, the line's changes and docs/briefing_wording.md
      are unchanged: `briefSwell`'s offshore row carries its
      parts beside that sentence (point, band, trend, buoy, due, legs).
-     Shown only while one is on its way, as the Briefing's lines were.
+     Shown only while one was on its way until 2026-11-29 ("The Offshore
+     box's status", below).
    - **The box is the tabs box's kind**: its hairline, paper, 8 px corners
      and full width, between the tabs box and the Charts rule. One title,
      "Offshore", in the tab names' type and O / U spacing (`tabLetters`),
@@ -787,6 +1010,56 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      last; 18.0 between the two boxes and 17.0 to the Charts rule, the
      card's 17.5 by where they snap; 17.5 between two swells (layout).
    - Wider, the box moved with the headline on 2026-11-28 (next section).
+
+## The Offshore box's status
+
+   **Since 2026-11-29 the box is shown whether or not a swell is on its
+   way, with Tanner Banks' status in its title row** (owner's pick, same
+   day: A of four mocked -- pills in the title row, a status word, a
+   footer line, one row when quiet -- on a page with live countdowns and
+   switches for each state; the owner's own idea was waiting, with a
+   countdown, then checking, then reading or no readable swell):
+
+   - **The title row is a card's**: "Offshore" at the left, 46047's
+     `feedPills` across from it -- its age, a tap for its countdown,
+     NDBC 46047 in its ring. Waiting is the draining ring and "Update in",
+     checking the pulsing dot and "Update due", red past its measured worst
+     (85 min, `forecast/buoys.py`) or three hours by the reader's clock, as
+     the Buoys card's 46047. No new words: the mock showed the owner's
+     three statuses ARE the ring's three, and that waiting never ends
+     while a swell is shown -- the countdown runs beside the result, so the
+     box splits into the feed's status and what its last spectrum showed.
+   - **Its status comes from the Briefing's own build** (owner's call):
+     `briefing.upstream_status` copies 46047's stamp, `next_expected`,
+     `overdue_after` and `stale` from the buoys payload the build read into
+     `swell.upstream`, so the ring and the lines cannot disagree as two
+     separately refetched payloads could. It is not words: an update is
+     decided by the words, so a new stamp every 30 min is never one, and
+     the record keeps it only on lines kept for other reasons.
+   - **With none on its way: "No W or NW swell rising."** (owner's pick of
+     three; points in ink). The box times only west and north-west swell,
+     8–17 s, that rose threefold at Tanner Banks in 72 h; south swell is
+     never timed from 46047 (BRIEFING §43), so never "no swell" and never
+     "no readable swell". The record, 23 Oct to 29 Nov: a swell on its way
+     212 h of 892 (24%), in 72 stretches; the rest is this line.
+   - **Past the build's three hours** the build reads no swell from 46047
+     (`upstream_story`), so the line says which spectrum it last had: "No
+     spectrum from NDBC 46047 since 10:50 PM.", the ring red. Before this,
+     the box vanished then, which read as nothing coming: 46047 sent
+     nothing for 12.0, 3.5 and 5.0 h on 2-3 Nov.
+   - **No box while 46232 is dark**: the build reads no swell at all then,
+     Tanner Banks' included. A build without `upstream` (before this) and
+     no swell draws none, as before.
+   - **Spacing**: the 18 px pills centred on the title's 16.1 px line, the
+     row pulled 1 px up and 2.5 px under, so the title's ink and the first
+     line sit where they did (measured at 390 and 1440: 9.95 and 30.5 px
+     from the box's edge, against 10.0 and 30.6). At 320 the pills wrap
+     under the title, every card title row's rule, the title 1 px higher.
+   - **Unchanged**: the Briefing still leaves its offshore sentence out
+     when nothing is coming, and its words and record are as they were
+     (owner's call). Wide, the box stays one column under North; the Buoys
+     card's 46047 pills are the same countdown in a second place, and one
+     tap swaps both (one key).
 
 ## The swell headline and Offshore box on a wide screen
 
@@ -819,7 +1092,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    - **The Briefing goes from the alerts to the tides on every layout**:
      the console's rail and stack's band drop the swell block; stack's band
      keeps three columns (tides, water, the other conditions). Its line,
-     changes, dot and record are unchanged.
+     changes, dot and record are unchanged. Since 2026-11-29 the tide is the LIVE Tide card's
+     (briefing.md "The day's tide to the Tide card"): stack's band is the
+     alerts across it, the sun's strip across under them, then two columns,
+     water and the other conditions (owner's pick of three mocked).
    - **Spacing** (the card's rhythm, measured painted at 1440, 1280, 1100
      and 950): title ink to the range's 17.5 px; the headline's last ink to
      the columns' names 17.5-18.5 by where they snap (`.main-col
@@ -885,3 +1161,98 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      the caret. It takes the tray's last buoy's rules (`#swell-pane-buoy:
      last-child`, LIVE's Tanner Bank's): 12 px to the caret's hairline
      shut, its plate the box's foot open.
+
+## The quote at the foot
+
+   **One quote under the foot line, on `forecast.html` only** (owner's
+   request, 2026-11-30; style A picked 2026-12-01). The list, the checks, the
+   rights rule and the owner's calls are in `docs/design/quotes.md`, which also holds the
+   punctuation calls of 2026-12-01; this is how the page carries it.
+
+   - `<figure class="quote" id="quote" hidden>` follows the foot line's
+     `<nav class="links">`, which is unchanged (`tests/test_quotes.py` pins
+     its markup). Empty and `hidden` until a quote arrives, so a failed fetch
+     leaves the page exactly as it was.
+   - No rule above it (owner's call, 2026-12-01; the `border-top` went, the
+     margin and padding stayed). The words in Archivo italic 15 px `--soft`,
+     each line its own block with a hanging indent. The credit is one flowing
+     caption: the name in Barlow Condensed caps, ", role. " in Archivo 12 px
+     `--soft`, then the work and year in Archivo 12 px `--faint` ("Attributed"
+     for the three attributed quotes; no year when it is null). `note` is never
+     shown. The italic is the browser's own slant of Archivo's upright:
+     the page's font request has no italic axis, and none was added.
+   - `loadQuote()` runs once, after the first draw (chained after `boot`),
+     fetching `quotes.json` through `fresh()` with `no-store`. It picks once
+     per page load, avoiding the last 10 kept in localStorage through
+     `stored` / `store`; refreshes and redraws never reach it, the data
+     never chooses it, and it has no tap behaviour.
+   - On tablet and stack it takes the foot line's 560 px cap; in the console
+     it is the next item in the rail, under the foot line.
+   - `forecast/publish.py` ships `app/quotes.json` as `quotes.json` in both
+     builds.
+
+## Dates month first (2026-12-10)
+
+Owner's call, 2026-12-10: "dates should be month/day like Feb 25 not
+25 Feb", first for the Briefing's sun lines, then, asked whether every date
+on both tabs should follow, "Yes". `dayText` writes "Oct 15" (it wrote
+"15 Oct", as the owner first wrote it, from 2026-10-11) and `daySpan`
+"Oct 16–17" and "Oct 31–Nov 1". Everything built on them follows: the Tide
+card's phase fold ("Around Oct 17", "New moon is Oct 10"), the Briefing's
+dates, the wind rose's last reading, the sun's seasons ("until Feb 25").
+docs/tide_phase_wording.md is regenerated; docs.html's one quoted heading
+and its sun table follow. The formatters that take the reader's own locale
+(`when`, `whenLine`, `pillWhen`, `onDay`, `dayClock`, `dayOnly`, the charts'
+axis) are unchanged: in US English they already read month first.
+Comments and the design history keep the dates they were written with.
+
+## The Forecast date line held under the tab bar (2026-12-11)
+
+Owner's request: on the Forecast tab, everything from the tab bar's bottom
+edge to the Week card's top edge (the banners if they show, the hour, its
+NWS triangle and alert lines) stays where it sits at rest, but is "attached"
+to the tab bar, so it stays on screen as the page scrolls; its bottom corners
+are the bar's (`--r`). Built after two rounds of a mock on the real page and
+its data (the claude.ai artifact "Nado Waves mock: date line under the
+tabs"); CSS "THE DATE LINE HELD UNDER THE TAB BAR", `fcHeadSync`.
+
+- **One paper panel, no outline** (`#fc-head`, inside `#fc-slot`, which
+  keeps its room in the column at the height of what it holds, by a
+  ResizeObserver: after layout, before paint, so the cards and its edge move
+  in one frame). It reaches one radius up behind the bar, so the bar's
+  rounded bottom corners stand on paper and nothing shows between the two.
+  An outline was not drawn: at rest its bottom edge would touch the Week
+  card's top border.
+- **Fixed, or in its page.** Fixed while Forecast is the page in view and
+  nothing moves sideways. From the first sideways move (`pagerMoving`), and
+  while LIVE is in view, it is `position: absolute` in the Forecast page,
+  placed once where it stands, so the browser slides it with the page and
+  the waiting page's hold (`pagerPlace`) keeps it where it will land; fixed
+  again on landing. Placed again on every call, it was placed against a hold
+  not yet moved: the document's scroll lands the pages (`pagerSettled`)
+  before it moves the waiting one. Measured in Chromium (393 px): 0 px from
+  the Forecast page on every frame of tab taps, swipes both ways and an
+  edge bounce, and at 56.5 px whenever the page is on screen. At rest every
+  element is where it was at 360, 393, 800 and 1000 px; the console has no
+  pager and sees through the three boxes.
+- **Scrolled, it grows over the cards** (owner's report on round 1: an
+  alert opening pushed the Week card down while scrolled). With the page
+  scrolled at all, the cards stay put and the panel grows over them,
+  shrinking back the same way; at the page's top they move with its edge.
+  `fcHeadFit` holds `#fc-panel`'s place on screen with `scrollBy`, target to
+  target, so a browser that anchors the scroll itself (Chromium) is never
+  corrected twice: within 1 px on every frame, opening and shutting, with
+  Chromium's anchoring on and off. Opened at the top and shut after a short
+  scroll, the cards move up by what the scroll cannot give back.
+- **Its foot fades** (owner's report on round 1: the panel hid the Week
+  card's glow, which reaches 6 px above its top edge, 10 px dark). It fades
+  to transparent over `--fc-fade` (12 px): at rest the strip above the Week
+  card is within 2 colour levels of the page without the panel (the
+  gradient's dithering), dark within 1. Scrolled, an `::after` fills it in
+  over the tab's first `FC_COVER_PX` of scroll (owner's call: 6 px, after
+  12 felt slow), so what slides under is cut clean at the corners. LIVE in
+  view, it keeps Forecast's own place's value.
+- **Not checked in WebKit by a session.** The owner tried both mock rounds
+  on the iPhone. A diagonal touch the page reads as sideways (`dx > dy` at
+  its start) puts the panel in its page until the document scrolls or the
+  finger lifts; any slip there would show only on the iPhone.
