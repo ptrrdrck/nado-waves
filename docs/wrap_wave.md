@@ -69,3 +69,51 @@ Center and South, offshore headings 255-290° (the core of the big-westerly wrap
 | axis 85° (+20°) | 1.000 / 0.977 / 0.988 | 1.017 / 0.989 / 1.001 |
 | margins 6 Fresnel widths | 1.000 / 1.000 / 1.000 | 1.001 / 1.002 / 1.002 |
 
+## Step 2: Imperial Beach against CDIP 155 (2024)
+
+The verification series of handoff 24d: CDIP 155 (Imperial Beach Nearshore), primary QC flag 1, the 8782 hours `forecast.nearshoretest` scores, 46232's input (CDIP 191, MEM). The shipped chain at the buoy as 24d ran it (Madsen at the buoy's own start, MSL); the model's transfer swapped in over 0.035-0.2 Hz and offshore headings 175-330°, friction held: each 1° cell takes the shipped chain's own survival at that hour (`swap_energy`). Headings 150-175° keep the chain's own transfer (no straight start line south of the buoy is deep: Baja and the islands), so the S row and 'all' carry some of the rays; the last row is the hours the model covers.
+
+**Gate, stated before running**: on W-WNW hours with observed Hs >= 2 m the model-fed chain within 0.06 of observed (the shipped chain: 1.03), over all hours within 0.10 (shipped 1.06). **Result: 1.018 and 1.040: PASSED.** Model over the shipped chain on those big W-WNW hours (the open-shelf baseline step 3's naming needs within ±0.03): 0.996.
+
+**The shipped column is 24d re-run**, and reproduces it: 8782 hours (24d: 8782), W-WNW >= 2 m 377 hours at 1.03 (24d: 377 at 1.03), all hours 1.06 (1.06).
+
+**Frames whose start line failed the deep-water criterion** (0.6 L0; the shallowest point on the line, negative on land, and the share of the adjoint's |g|² over water shallower than the criterion, all headings): 175-205° at 0.035 Hz (401 m; 2% of |g|² over it); 175-205° at 0.040 Hz (507 m; 1% of |g|² over it); 245-290° at 0.035 Hz (631 m; 12% of |g|² over it); 290-330° at 0.035 Hz (-370 m; 21% of |g|² over it); 290-330° at 0.040 Hz (-246 m; 15% of |g|² over it); 290-330° at 0.045 Hz (-76 m; 0% of |g|² over it); 290-330° at 0.050 Hz (-3 m; 0% of |g|² over it); 290-330° at 0.055 Hz (22 m; 0% of |g|² over it); 290-330° at 0.060 Hz (191 m; 0% of |g|² over it). With those frames' headings handed back to the rays the gate reads 1.018 and 1.040, model over shipped on big W-WNW 0.996.
+
+| 46232 from | n | observed Hs | shipped / observed | **model / observed** | model / shipped | swapped part, model / rays (before friction) |
+|---|---:|---|---|---|---|---|
+| S | 1628 | 0.73 [0.58, 0.93] | 1.05 [0.92, 1.24] | **1.02 [0.90, 1.18]** | 0.98 [0.91, 1.00] | 0.92 [0.75, 0.99] |
+| SSW-SW | 2283 | 0.76 [0.59, 0.97] | 1.07 [0.92, 1.22] | **1.03 [0.90, 1.18]** | 0.98 [0.93, 1.00] | 0.93 [0.82, 0.99] |
+| WSW-W | 3097 | 0.97 [0.71, 1.61] | 1.05 [0.91, 1.21] | **1.04 [0.91, 1.19]** | 0.99 [0.96, 1.01] | 0.97 [0.90, 1.01] |
+| W-WNW | 1773 | 1.38 [0.96, 2.45] | 1.07 [0.93, 1.23] | **1.06 [0.93, 1.22]** | 0.99 [0.96, 1.02] | 0.99 [0.92, 1.04] |
+| NW | 1 | 1.27 [1.27, 1.27] | 0.88 [0.88, 0.88] | **0.88 [0.88, 0.88]** | 1.00 [1.00, 1.00] | 0.99 [0.99, 0.99] |
+| all | 8782 | 0.88 [0.63, 1.67] | 1.06 [0.92, 1.23] | **1.04 [0.91, 1.20]** | 0.99 [0.94, 1.00] | 0.96 [0.84, 1.01] |
+| from 205° (model-covered) | 7154 | 0.94 [0.66, 1.78] | 1.06 [0.92, 1.22] | **1.05 [0.91, 1.20]** | 0.99 [0.95, 1.00] | 0.96 [0.87, 1.01] |
+
+By observed Hs (all directions; W-WNW in brackets):
+
+| observed Hs | n (W-WNW) | shipped / observed (W-WNW) | model / observed (W-WNW) | model / shipped, W-WNW |
+|---|---|---|---|---|
+| 0-0.75 m | 2540 (21) | 1.08 [0.93, 1.25] (1.26) | 1.05 [0.92, 1.21] (1.24) | 0.99 [0.98, 1.01] |
+| 0.75-1 m | 3018 (221) | 1.06 [0.93, 1.23] (1.16) | 1.04 [0.91, 1.20] (1.15) | 0.99 [0.97, 1.00] |
+| 1-1.5 m | 2032 (761) | 1.05 [0.90, 1.20] (1.07) | 1.04 [0.89, 1.18] (1.06) | 0.99 [0.97, 1.01] |
+| 1.5-2 m | 694 (393) | 1.05 [0.92, 1.20] (1.07) | 1.04 [0.92, 1.19] (1.06) | 1.00 [0.96, 1.02] |
+| >= 2 m | 498 (377) | 1.02 [0.90, 1.15] (1.03) | 1.01 [0.90, 1.14] (1.02) | 1.00 [0.96, 1.04] |
+
+### What step 2 says
+
+- **The gate passed**: on Imperial Beach's open shelf the model-fed chain scores against CDIP 155 as well as the shipped chain, a little closer: 1.02 against 1.03 on the big W-WNW hours, 1.04 against 1.06 on all of them, with the same scatter.
+- **On W-WNW the two methods agree there**: the model over the shipped chain on the big hours has a median of 0.996 (10th-90th 0.96-1.04), inside the ±0.03 step 3 needs to name the ray method, so an open-shelf difference between the methods cannot stand in for a wrap effect.
+- **Where they differ is the Coronado Islands' shadow** (199-222° from the buoy, on the chain's own outlines): long-period S and SSW-SW, where the model's transfer is well under the rays' (table below), and there the model-fed chain is the closer of the two to the buoy: S 1.02 against 1.05, SSW-SW 1.03 against 1.07. That is measured against an observation, at Imperial Beach; it says nothing yet about Point Loma's wrap.
+- **The flagged frames do not decide it**: handed back to the rays they move the gate to 1.018 and 1.040 (each hour's model Hs by a median 0.01%, at most 5.2%).
+
+The transfer itself, before friction (descriptive, not part of the gate): the model's over the shipped rays' at the buoy, per period band and offshore sector (the S column from 175°), each summed over the band's bins with equal weight:
+
+| period | S | SSW-SW | WSW-W | W-WNW | NW |
+|---|---|---|---|---|---|
+| 16.7-26.7 s | 0.72 | 0.44 | 0.93 | 1.03 | 0.86 |
+| 13-16.7 s | 0.54 | 0.96 | 0.98 | 1.00 | 0.89 |
+| 10-13 s | 1.28 | 0.76 | 0.97 | 1.04 | 0.94 |
+| 8-10 s | 1.06 | 0.76 | 1.05 | 1.01 | 0.94 |
+| 6.7-8 s | 0.88 | 0.92 | 1.02 | 0.99 | 0.96 |
+| 5-6.7 s | 0.93 | 1.06 | 0.99 | 1.00 | 0.98 |
+

@@ -786,6 +786,21 @@ def ib_run(every: int = 1, skip_flagged: bool = False) -> dict:
     return {"rows": rows, "freqs": freqs, "buoy": buoy, "seabed": seabed, "normal": normal}
 
 
+def island_span(site: str) -> str:
+    """The bearings (FROM) the Coronado Islands' imaged outlines span from a
+    site's receiver(s), e.g. '199-222°'."""
+
+    from .utm import to_utm
+
+    isl = json.loads((ROOT / "data" / "bathymetry" / "islands.json").read_text())["islands"]
+    out = []
+    for _, e0, n0 in receivers(site):
+        bs = [math.degrees(math.atan2(e - e0, n - n0)) % 360.0
+              for i in isl for part in i["parts"] for e, n in (to_utm(la, lo) for la, lo in part)]
+        out.append(f"{min(bs):.0f}-{max(bs):.0f}°")
+    return ", ".join(out)
+
+
 def ib_transfer() -> dict:
     """Descriptive, not part of the gate: the transfer to the IB buoy before
     friction, per 24d period band and IB sector: the model's (Σ K²·dθ over
@@ -1271,9 +1286,31 @@ def report_ib(res: dict, summ: dict) -> list[str]:
           "|---|---|---|---|---|"]
     for key, row in summ["sizes"].items():
         lo, hi = key
-        L.append(f"| {lo:g}-{hi:g} m | {row['n']} ({row['n_wwnw']}) | {_qs(row['shipped'])} ({_f(row['shipped_wwnw'][0], 2)}) | "
+        label = f">= {lo:g} m" if hi >= 9.9 else f"{lo:g}-{hi:g} m"
+        L.append(f"| {label} | {row['n']} ({row['n_wwnw']}) | {_qs(row['shipped'])} ({_f(row['shipped_wwnw'][0], 2)}) | "
                  f"{_qs(row['model'])} ({_f(row['model_wwnw'][0], 2)}) | {_qs(row['model_shipped_wwnw'])} |")
     L.append("")
+    sec = summ["sectors"]
+    south = [n for n in ("S", "SSW-SW") if n in sec]
+    L += ["### What step 2 says", "",
+          f"- **The gate passed**: on Imperial Beach's open shelf the model-fed chain scores against CDIP 155 as well "
+          f"as the shipped chain, a little closer: {g['big_wwnw']:.2f} against {big['shipped_wwnw'][0]:.2f} on the "
+          f"big W-WNW hours, {g['all']:.2f} against {sec['all']['shipped'][0]:.2f} on all of them, with the "
+          "same scatter.",
+          f"- **On W-WNW the two methods agree there**: the model over the shipped chain on the big hours has a "
+          f"median of {g['baseline']:.3f} (10th-90th {big['model_shipped_wwnw'][1]:.2f}-"
+          f"{big['model_shipped_wwnw'][2]:.2f}), inside the ±{GATE_BASE:.2f} step 3 needs to name the ray method, "
+          "so an open-shelf difference between the methods cannot stand in for a wrap effect.",
+          f"- **Where they differ is the Coronado Islands' shadow** ({island_span('imperial_beach')} from the "
+          "buoy, on the chain's own outlines): long-period S and "
+          "SSW-SW, where the model's transfer is well under the rays' (table below), and there the model-fed chain "
+          "is the closer of the two to the buoy: " + ", ".join(
+              f"{n} {sec[n]['model'][0]:.2f} against {sec[n]['shipped'][0]:.2f}" for n in south) + ". That is "
+          "measured against an observation, at Imperial Beach; it says nothing yet about Point Loma's wrap.",
+          (f"- **The flagged frames do not decide it**: handed back to the rays they move the gate to "
+           f"{fr['big_wwnw']:.3f} and {fr['all']:.3f} (each hour's model Hs by a median "
+           f"{100 * summ['flagged_shift'][0]:.2f}%, at most {100 * summ['flagged_shift'][1]:.1f}%)."
+           if fr and "flagged_shift" in summ else ""), ""]
     tr = summ.get("transfer")
     if tr:
         names = list(next(iter(tr.values())).keys())
@@ -1456,6 +1493,8 @@ def main(argv: list[str] | None = None) -> int:
         res = runs[False]
         summ = ib_summary(res)
         summ["flagged_on_rays"] = ib_summary(runs[True])["gate"]
+        shift = [abs(b["hs_model"] / a["hs_model"] - 1) for a, b in zip(runs[False]["rows"], runs[True]["rows"])]
+        summ["flagged_shift"] = (float(np.median(shift)), float(np.max(shift)))
         summ["transfer"] = ib_transfer()
         IB_RESULT.write_text(json.dumps(_jsonable({"summary": summ, "report": report_ib(res, summ)}), indent=1))
         print("\n".join(report_ib(res, summ)))
