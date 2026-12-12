@@ -788,7 +788,7 @@ which reports and never edits.
 - **Nothing reaches the page** without the owner's call, and none of
   these figures is accuracy: they are agreement with NWS's words.
 
-### The owner's calls, 2026-12-11 (handoff item 43)
+### The owner's calls, 2026-12-11 (handoff item 44)
 
 - **It reaches the page, in a box on the LIVE Wind card**, which the
   per-break shore line and the wind rose move into. The box is designed

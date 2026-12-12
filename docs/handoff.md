@@ -1205,9 +1205,11 @@ wait for Tests, don't merge." to each.
 - Measure rendering; one screenshot at the end. `app/forecast.html` is
   ~10,500 lines: grep it, never read it whole.
 
-### Group 22: wind regimes, classified and scored -- built, not merged (branch claude/wind-pattern-classification-jlub17; no PR yet)
+### Group 24: wind regimes, classified and scored -- collectors, report, staleness and the label fix merged (PR #283, 2026-12-12); the tiers measured on claude/hopeful-archimedes-hyv1u2; the box open
 
-43. **Classify the wind by the pattern driving it** (owner's question,
+(Numbered 22 / item 43 on its branch; renumbered at the merge, where master had taken both.)
+
+44. **Classify the wind by the pattern driving it** (owner's question,
     2026-12-02; go-ahead with collectors, the eddy's included, 2026-12-10):
     built as a report that never edits, nothing on the page.
     `forecast/windregime.py` -> `docs/wind_regime.md`; BRIEFING §65;
