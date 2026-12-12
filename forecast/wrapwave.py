@@ -78,7 +78,12 @@ AXES = {
     "coronado": ((45.0, 200.0, 260.0, 200.0, 252.5),
                  (65.0, 245.0, 295.0, 252.5, 287.5),
                  (85.0, 280.0, 325.0, 287.5, 325.0)),
-    "imperial_beach": ((10.0, 150.0, 210.0, 150.0, 205.0),
+    # At Imperial Beach no straight start line south of the buoy is deep:
+    # Baja's coast runs south-south-east from the border and the islands sit
+    # south-west, so the planned 10° axis found land on its start line out to
+    # 80 km. A 35° axis reading 175-210° clears both at every bin tried; the
+    # headings 150-175° (mostly behind Baja from the buoy) keep the rays'.
+    "imperial_beach": ((35.0, 175.0, 210.0, 175.0, 205.0),
                        (40.0, 200.0, 250.0, 205.0, 245.0),
                        (75.0, 240.0, 295.0, 245.0, 290.0),
                        (105.0, 285.0, 330.0, 290.0, 330.0)),
@@ -597,8 +602,6 @@ def ray_cells(table, sp, grids, friction: dict | None) -> dict[int, tuple[np.nda
     `ray_friction`, None = before only): Σ density·width·diff_gain over each
     ray's offshore samples, exactly as `nearshore.carry` sums it."""
 
-    from .nearshore import at
-
     freqs = sorted(table.by_freq)
     out = {}
     for i, f in enumerate(sp.frequencies):
@@ -608,19 +611,50 @@ def ray_cells(table, sp, grids, friction: dict | None) -> dict[int, tuple[np.nda
         near = min(freqs, key=lambda t: abs(t - f))
         if abs(near - f) > 0.05 * f:
             continue
-        before, after = np.zeros(360), np.zeros(360)
-        fr = friction.get(near, []) if friction is not None else None
+        h, w, cell, ray_j = _samples(table, near)
+        e = _density(g, h) * w
+        before = np.bincount(cell, e, 360)
+        if friction is None:
+            out[i] = (before, before.copy())
+            continue
+        fr = friction.get(near, [])
+        keep = np.array([x if x is not None else 0.0 for x in fr], float)
+        out[i] = (before, np.bincount(cell, e * keep[ray_j], 360))
+    return out
+
+
+_SAMPLES: dict = {}
+
+
+def _samples(table, near: float):
+    """Every carrying ray's offshore samples at one frequency, flattened:
+    heading, weight (fan weight × width × diff_gain), its 1° cell, and the
+    ray's index (for its friction share). Cached per table and frequency."""
+
+    key = (id(table), near)
+    if key not in _SAMPLES:
+        hs, ws, js = [], [], []
         for j, ray in enumerate(table.by_freq[near]):
             if ray.diff_gain <= 0:
                 continue
-            keep = 1.0 if fr is None else (fr[j] if fr[j] is not None else 0.0)
             for h, w in ray.samples():
-                e = at(g, h) * w * ray.width_rad * ray.diff_gain
-                c = int(math.floor(h % 360.0))
-                before[c] += e
-                after[c] += e * keep
-        out[i] = (before, after)
-    return out
+                hs.append(h)
+                ws.append(w * ray.width_rad * ray.diff_gain)
+                js.append(j)
+        h = np.array(hs, float)
+        _SAMPLES[key] = (h, np.array(ws, float), np.floor(h % 360.0).astype(int) % 360, np.array(js, int))
+    return _SAMPLES[key]
+
+
+def _density(grid, h: np.ndarray) -> np.ndarray:
+    """`nearshore.at` for many headings at once: linear on the 1°-centred
+    circular grid."""
+
+    g = np.asarray(grid, float)
+    pos = (np.asarray(h, float) - 0.5) % 360.0
+    i = np.floor(pos).astype(int)
+    frac = pos - i
+    return g[i % 360] * (1 - frac) + g[(i + 1) % 360] * frac
 
 
 def swap_energy(i: int, f: float, sp, grid, cells: tuple[np.ndarray, np.ndarray], fine) -> tuple[float, float, float]:
@@ -631,20 +665,17 @@ def swap_energy(i: int, f: float, sp, grid, cells: tuple[np.ndarray, np.ndarray]
     bin's. Returns (energy after friction, the model's part before friction,
     the rays' part over the same cells before friction)."""
 
-    from .nearshore import at
-
     before, after = cells
     total_b = before.sum()
     bin_surv = after.sum() / total_b if total_b > 0 else 1.0
     surv = np.where(before > 0, after / np.where(before > 0, before, 1.0), np.nan)
     heads, k2 = fine
     step = math.radians(HEADING_STEP)
-    e_cell = np.zeros(360)
-    for h, v in zip(heads, k2):
-        if np.isfinite(v):
-            e_cell[int(math.floor(h % 360.0))] += v * at(grid, h) * step
+    ok = np.isfinite(k2)
+    hcell = np.floor(np.asarray(heads) % 360.0 + 1e-9).astype(int) % 360
+    e_cell = np.bincount(hcell[ok], k2[ok] * _density(grid, np.asarray(heads)[ok]) * step, 360)
     covered = np.zeros(360, bool)
-    covered[np.unique(np.floor(heads % 360.0).astype(int))] = True
+    covered[np.unique(hcell)] = True
     s_use = surv.copy()
     for c in np.flatnonzero(covered & ~np.isfinite(surv)):
         cand = [((c + d) % 360) for d in sorted(range(-10, 11), key=abs) if np.isfinite(surv[(c + d) % 360])]
@@ -898,6 +929,16 @@ def coronado_run(data_dir: Path = ROOT / "data") -> dict:
             if got is None:
                 raise SystemExit(f"coronado {b} {f} Hz: model jobs missing (run --coronado)")
             fine[(b, f)] = got
+    # Each fine heading's and each 1° cell's part of the straight-line view,
+    # per break (the same for every bin), and which cells the model reads.
+    labels = {}
+    for (b, f), (heads, _) in fine.items():
+        normal, arcs = geo[b]
+        lab_h = np.array([part_of(h, normal, arcs) for h in heads])
+        lab_c = np.array([part_of(c + 0.5, normal, arcs) for c in range(360)])
+        cov = np.zeros(360, bool)
+        cov[np.unique(np.floor(np.asarray(heads) % 360.0 + 1e-9).astype(int) % 360)] = True
+        labels[(b, f)] = (lab_h, lab_c, cov)
     msl = msl_above_mllw(data_dir)
     obs = _read(data_dir / "tide" / f"{BAY}_observed.csv")
     times = [t for t, _ in obs]
@@ -945,17 +986,13 @@ def coronado_run(data_dir: Path = ROOT / "data") -> dict:
                 e, _, _ = swap_energy(i, f, sp, grids[i], (bef, aft), fine[(b, key)])
                 e_ms += e * widths[i]
                 # Before friction, by part, over the cells the model reads.
-                from .nearshore import at
                 heads, k2 = fine[(b, key)]
-                for h, v in zip(heads, k2):
-                    if np.isfinite(v):
-                        pt = part_of(h, normal, arcs)
-                        if pt in pm:
-                            pm[pt] += v * at(grids[i], h) * math.radians(HEADING_STEP) * widths[i]
-                for c in np.unique(np.floor(heads % 360.0).astype(int)):
-                    pt = part_of(c + 0.5, normal, arcs)
-                    if pt in pr:
-                        pr[pt] += bef[c] * widths[i]
+                lab_h, lab_c, cov = labels[(b, key)]
+                ok = np.isfinite(k2)
+                eh = np.where(ok, k2, 0.0) * _density(grids[i], heads) * math.radians(HEADING_STEP) * widths[i]
+                for pt in pm:
+                    pm[pt] += float(eh[lab_h == pt].sum())
+                    pr[pt] += float(bef[cov & (lab_c == pt)].sum() * widths[i])
             head = broken(b, near, near.hs_ref, tide)
             hs5 = 4.0 * math.sqrt(e_ms)
             hb = broken(b, near, hs5, tide)
