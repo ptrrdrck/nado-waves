@@ -45,6 +45,7 @@ import argparse
 import json
 import math
 import os
+import pickle
 import sys
 import time
 from dataclasses import dataclass, field
@@ -574,10 +575,12 @@ def control_summary() -> dict:
 
 # ------------------------------------------------------------------ the model's transfer, carried
 
-def model_fine(site: str, name: str, f: float) -> tuple[np.ndarray, np.ndarray] | None:
+def model_fine(site: str, name: str, f: float, skip_flagged: bool = False) -> tuple[np.ndarray, np.ndarray] | None:
     """(offshore headings every HEADING_STEP, |η|² averaged over the bin's
     sub-frequencies) at one receiver, each heading from the axis its sector is
-    USED for; None if any axis's job for the bin is missing."""
+    USED for; None if any axis's job for the bin is missing. `skip_flagged`
+    leaves out every frame whose start line failed the deep-water criterion
+    (its headings then keep the rays' transfer)."""
 
     heads, vals = [], []
     for a in range(len(AXES[site])):
@@ -585,12 +588,16 @@ def model_fine(site: str, name: str, f: float) -> tuple[np.ndarray, np.ndarray] 
         if not path.exists():
             return None
         z = load_job(path)
+        if skip_flagged and z["meta"]["flags"]:
+            continue
         lo, hi = z["meta"]["use"]
         ri = list(z["names"]).index(f"{name}#0")
         e2 = np.nanmean(np.abs(z["eta"][:, ri, :]) ** 2, axis=0)
         sel = (z["froms"] >= lo - 1e-9) & (z["froms"] < hi - 1e-9)
         heads.append(z["froms"][sel])
         vals.append(e2[sel])
+    if not heads:
+        return np.zeros(0), np.zeros(0)
     h = np.concatenate(heads)
     order = np.argsort(h)
     return h[order], np.concatenate(vals)[order]
@@ -692,6 +699,9 @@ def swap_energy(i: int, f: float, sp, grid, cells: tuple[np.ndarray, np.ndarray]
 #: (the shipped chain: 1.03), over every hour within GATE_ALL (1.06); and
 #: for step 3 to NAME the ray method, the model over the shipped chain there
 #: within GATE_BASE of 1.
+#: 24d's published shipped-chain score (docs/nearshore_test.md, 2026-11-21),
+#: which step 2's shipped column must reproduce.
+NT_24D = {"n": 8782, "n_big_wwnw": 377, "big_wwnw": 1.03, "all": 1.06}
 IB_SECTORS = (("S", 150.0, 205.0), ("SSW-SW", 205.0, 235.0), ("WSW-W", 235.0, 270.0),
               ("W-WNW", 270.0, 295.0), ("NW", 295.0, 330.0))
 GATE_BIG, GATE_ALL, GATE_BASE = 0.06, 0.10, 0.03
@@ -701,10 +711,11 @@ def ib_jobs() -> list[tuple]:
     return [("imperial_beach", a, f, lo, hi, {}) for f, lo, hi in bins() for a in range(len(AXES["imperial_beach"]))]
 
 
-def ib_run(every: int = 1) -> dict:
+def ib_run(every: int = 1, skip_flagged: bool = False) -> dict:
     """The year at CDIP 155, hour by hour as `forecast.nearshoretest` runs it
     (its hours, its input, its shipped chain at the buoy), with the model's
-    transfer swapped in over the bins and headings it carries."""
+    transfer swapped in over the bins and headings it carries (`skip_flagged`:
+    not over the frames whose start line failed the deep-water criterion)."""
 
     from . import nearshoretest as nt
     from .mopcheck import mean_from
@@ -725,7 +736,7 @@ def ib_run(every: int = 1) -> dict:
     freqs = nt.shipped_frequencies([b[0] for b in inp["bands"]])
     fine = {}
     for f, lo, hi in bins():
-        got = model_fine("imperial_beach", "ib_buoy", f)
+        got = model_fine("imperial_beach", "ib_buoy", f, skip_flagged=skip_flagged)
         if got is None:
             raise SystemExit(f"imperial_beach {f} Hz: model jobs missing (run --ib)")
         fine[f] = got
@@ -773,6 +784,45 @@ def ib_run(every: int = 1) -> dict:
                      "swap_model": model_b, "swap_rays": rays_b,
                      "e_ship": e_ship * widths, "e_model": e_ms * widths})
     return {"rows": rows, "freqs": freqs, "buoy": buoy, "seabed": seabed, "normal": normal}
+
+
+def ib_transfer() -> dict:
+    """Descriptive, not part of the gate: the transfer to the IB buoy before
+    friction, per 24d period band and IB sector: the model's (Σ K²·dθ over
+    its headings) and the shipped rays' (Σ width·diff_gain, every table),
+    each summed over the band's bins."""
+
+    from types import SimpleNamespace
+
+    from . import nearshoretest as nt
+
+    fetch = json.loads((nt.DATA / "fetch.json").read_text(encoding="utf-8"))
+    obs, mop = nt.read_series(nt.OBS), nt.read_series(f"mop_{fetch['mop']['point']}")
+    g = obs["meta"]["global"]
+    buoy = nt.point_dict("ib_nearshore_buoy", 0.5 * (g["geospatial_lat_min"] + g["geospatial_lat_max"]),
+                         0.5 * (g["geospatial_lon_min"] + g["geospatial_lon_max"]))
+    seabed = nt.md.seabed_at(bathymetry(), buoy["lat"], buoy["lon"])
+    shipped = nt.Shipped("ib_nearshore_buoy_shipped", buoy, nt.md.mop_normal(mop["meta"]), seabed - 0.05)
+    sectors = [(name, lo, hi) for name, lo, hi in IB_SECTORS if hi > min(a[3] for a in AXES["imperial_beach"])]
+    out = {}
+    for blo, bhi in BANDS_S:
+        sums = {name: [0.0, 0.0] for name, _, _ in sectors}
+        for f, _, _ in bins():
+            if not (blo <= 1.0 / f < bhi):
+                continue
+            rays = np.zeros(360)
+            for table in shipped.tables:
+                got = ray_cells(table, SimpleNamespace(frequencies=[f]), {0: np.ones(360)}, None).get(0)
+                if got is not None:
+                    rays += got[0]
+            heads, k2 = model_fine("imperial_beach", "ib_buoy", f)
+            mod = np.bincount(np.floor(heads + 1e-9).astype(int) % 360, k2 * math.radians(HEADING_STEP), 360)
+            for name, lo, hi in sectors:
+                c0 = int(max(lo, min(a[3] for a in AXES["imperial_beach"])))
+                sums[name][0] += float(mod[c0:int(hi)].sum())
+                sums[name][1] += float(rays[c0:int(hi)].sum())
+        out[(blo, bhi)] = sums
+    return out
 
 
 def _q(v) -> tuple[float, float, float, int]:
@@ -1184,7 +1234,32 @@ def report_ib(res: dict, summ: dict) -> list[str]:
          f"{GATE_BIG:.2f} of observed (the shipped chain: 1.03), over all hours within {GATE_ALL:.2f} (shipped 1.06). "
          f"**Result: {g['big_wwnw']:.3f} and {g['all']:.3f}: {'PASSED' if g['passes'] else 'FAILED'}.** "
          f"Model over the shipped chain on those big W-WNW hours (the open-shelf baseline step 3's naming needs "
-         f"within ±{GATE_BASE:.2f}): {g['baseline']:.3f}.", "",
+         f"within ±{GATE_BASE:.2f}): {g['baseline']:.3f}.", ""]
+    big = summ["sizes"][(2.0, 9.9)]
+    same = (len(res["rows"]) == NT_24D["n"] and big["n_wwnw"] == NT_24D["n_big_wwnw"]
+            and round(big["shipped_wwnw"][0], 2) == NT_24D["big_wwnw"]
+            and round(summ["sectors"]["all"]["shipped"][0], 2) == NT_24D["all"])
+    L += [f"**The shipped column is 24d re-run**, and {'reproduces it' if same else 'does NOT reproduce it'}: "
+          f"{len(res['rows'])} hours (24d: {NT_24D['n']}), "
+          f"W-WNW >= 2 m {big['n_wwnw']} hours at {big['shipped_wwnw'][0]:.2f} (24d: {NT_24D['n_big_wwnw']} at "
+          f"{NT_24D['big_wwnw']:.2f}), all hours {summ['sectors']['all']['shipped'][0]:.2f} ({NT_24D['all']:.2f}).", ""]
+    flagged = []
+    for a, ax in enumerate(AXES["imperial_beach"]):
+        for f, _, _ in bins():
+            path = CACHE / job_name("imperial_beach", a, f, {})
+            if path.exists():
+                m = load_job(path)["meta"]
+                if m["flags"]:
+                    flagged.append(f"{ax[3]:g}-{ax[4]:g}° at {f:.3f} Hz ({m['start_min_depth']:.0f} m; "
+                                   f"{100 * m['shallow_share']:.0f}% of |g|² over it)")
+    fr = summ.get("flagged_on_rays")
+    if flagged:
+        L += [f"**Frames whose start line failed the deep-water criterion** ({DEEP_FRAC} L0; the shallowest point "
+              "on the line, negative on land, and the share of the adjoint's |g|² over water shallower than the "
+              "criterion, all headings): " + "; ".join(flagged) + "."
+              + (f" With those frames' headings handed back to the rays the gate reads {fr['big_wwnw']:.3f} and "
+                 f"{fr['all']:.3f}, model over shipped on big W-WNW {fr['baseline']:.3f}." if fr else ""), ""]
+    L += [
          "| 46232 from | n | observed Hs | shipped / observed | **model / observed** | model / shipped | "
          "swapped part, model / rays (before friction) |",
          "|---|---:|---|---|---|---|---|"]
@@ -1199,6 +1274,17 @@ def report_ib(res: dict, summ: dict) -> list[str]:
         L.append(f"| {lo:g}-{hi:g} m | {row['n']} ({row['n_wwnw']}) | {_qs(row['shipped'])} ({_f(row['shipped_wwnw'][0], 2)}) | "
                  f"{_qs(row['model'])} ({_f(row['model_wwnw'][0], 2)}) | {_qs(row['model_shipped_wwnw'])} |")
     L.append("")
+    tr = summ.get("transfer")
+    if tr:
+        names = list(next(iter(tr.values())).keys())
+        L += ["The transfer itself, before friction (descriptive, not part of the gate): the model's over the "
+              "shipped rays' at the buoy, per period band and offshore sector (the S column from 175°), each "
+              "summed over the band's bins with equal weight:", "",
+              "| period | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
+        for (blo, bhi), sums in tr.items():
+            L.append(f"| {blo:g}-{bhi:g} s | " + " | ".join(
+                _f(m / r, 2) if r > 0 else "-" for m, r in (sums[n] for n in names)) + " |")
+        L.append("")
     return L
 
 
@@ -1297,6 +1383,8 @@ def report_coronado(tr: dict, run: dict) -> list[str]:
 
 
 IB_RESULT = CACHE / "imperial_beach_result.json"
+IB_ROWS = CACHE / "imperial_beach_rows.pkl"
+IB_ROWS_FLAGGED = CACHE / "imperial_beach_rows_flagged_on_rays.pkl"
 CORONADO_RESULT = CACHE / "coronado_result.json"
 
 
@@ -1344,6 +1432,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--coronado", action="store_true", help="step 3: Center and South, transfer and carry")
     ap.add_argument("--write", action="store_true", help="write docs/wrap_wave.md from what has run")
     ap.add_argument("--jobs", type=int, default=None, help="worker processes (default: all cores)")
+    ap.add_argument("--reuse", action="store_true", help="--ib: re-read the saved hours instead of carrying the year again")
     args = ap.parse_args(argv)
     if not (args.controls or args.ib or args.coronado or args.write):
         ap.print_help()
@@ -1355,8 +1444,19 @@ def main(argv: list[str] | None = None) -> int:
             print(line)
     if args.ib:
         run_jobs(ib_jobs(), args.jobs)
-        res = ib_run()
+        # The hours themselves are kept (data/live/, untracked) so a summary
+        # can be re-read without carrying the year again (--reuse).
+        runs = {}
+        for path, skip in ((IB_ROWS, False), (IB_ROWS_FLAGGED, True)):
+            if args.reuse and path.exists():
+                runs[skip] = pickle.loads(path.read_bytes())
+            else:
+                runs[skip] = ib_run(skip_flagged=skip)
+                path.write_bytes(pickle.dumps(runs[skip]))
+        res = runs[False]
         summ = ib_summary(res)
+        summ["flagged_on_rays"] = ib_summary(runs[True])["gate"]
+        summ["transfer"] = ib_transfer()
         IB_RESULT.write_text(json.dumps(_jsonable({"summary": summ, "report": report_ib(res, summ)}), indent=1))
         print("\n".join(report_ib(res, summ)))
     if args.coronado:
