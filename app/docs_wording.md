@@ -149,7 +149,7 @@ The Observer switch at the foot of the page, after Docs. On a phone where it is 
 
 The last two settings at the foot of the page. Each is kept on your phone, as Observer is.
 
-**Units** shows what it is set to, and each tap moves it on: *Both*, the default, gives every number in feet, miles per hour, miles, °F and inches with the metric figure in parentheses, “3.6 ft (1.09 m)”; *Imperial* gives the first alone; *Metric* gives the parenthesised figure alone, “1.09 m”, in metres, knots, kilometres, °C, hectopascals and millimetres. A metric number is never rounded again: it is the same figure Both shows in parentheses. The chart axes and the rose's rings step in metres and knots on Metric. Wind stays in knots, as the buoys and the forecast models publish it. This page keeps both units throughout, because its worked numbers are checked against one another.
+**Units** shows what it is set to, and each tap moves it on: *Both*, the default, gives every number in feet, miles per hour, miles, °F and inches with the metric figure in parentheses, “3.6 ft (1.09 m)”; *Imperial* gives the first alone; *Metric* gives the parenthesised figure alone, “1.09 m”, in metres, knots, kilometres, °C, hectopascals and millimetres. A metric number is never rounded again: it is the same figure Both shows in parentheses. The chart axes and the rose's rings step in metres and knots on Metric. Wind stays in knots, as the buoys and the forecast models publish it. The Wind card's [Pattern box](#wind-pattern) gives its pressure differences in hectopascals on every setting: they are the numbers NWS San Diego quotes (as “mb”, the same unit), and in inches of mercury the lines between its tiers would be hundredths of an inch. This page keeps both units throughout, because its worked numbers are checked against one another.
 
 **The theme** is the half-lit circle at the end of the line. A tap gives the other theme, light or dark; switch back to whichever your phone is set to and the page forgets the choice and follows the phone again. This page follows the same choice.
 
@@ -632,7 +632,7 @@ Three hours after a reading, if no newer one has come, the numbers made from it 
 
 ### [wind-sense] Offshore, cross-shore, onshore or light
 
-Whether a wind is offshore depends on which way the beach faces, and the three breaks face {{geo:normals}}. So the line is per break, shown for the break whose tab is open and hidden on the buoy's tab. On a wide screen, with no tabs, every break's line is shown, each naming its break.
+Whether a wind is offshore depends on which way the beach faces, and the three breaks face {{geo:normals}}. So the side is per break, in a box of its own under the reading: North, Center and South side by side, on both tabs and every layout, whichever swell tab is open.
 
 ```
 offshore component = −cos(wind from − shore normal)     +1 straight off the land, −1 straight off the sea
@@ -640,8 +640,8 @@ offshore component = −cos(wind from − shore normal)     +1 straight off the 
   < −0.3   onshore           within 72.5° of straight off the sea
   between  cross-shore
   ≤ 3 kt   light offshore, light cross-shore or light onshore
-  0 kt     no wind, so no side set        the headline reads Calm
-  VRB      no direction, so no side set   a reported wind with no direction; the headline reads Variable
+  0 kt     calm                           the headline reads Calm
+  VRB      no direction                   a reported wind with no direction; the headline reads Variable
 
 worked hour: 8 kt from 270°
 North   normal 194.1°   −cos(75.9°) = −0.24   cross-shore
@@ -651,7 +651,45 @@ South   normal 220.9°   −cos(49.1°) = −0.66   onshore
 
 [drawing: near] Caption: Each break's chord, with its shore normal drawn out to sea from the midpoint. One wind, three answers.
 
-A wind of 3 kt or less, the Beaufort scale's light air, is “light”: the card still names its side, “light offshore” and so on, but the Shore direction charts count it as light or variable, because a direction that faint barely matters and a forecast gives it one anyway. A wind of 0 kt is “Calm”: the airfield reports a calm as 0° at 0 kt, which is no wind, not a north wind. A calm or a variable wind has no side at any break, so the break's line says why, “no wind” or “no direction”, rather than repeating the headline. The rule lives in one place on the page, so the card and both Shore direction charts change together.
+A wind of 3 kt or less, the Beaufort scale's light air, is “light”: the card still names its side, “light offshore” and so on, but the Shore direction charts count it as light or variable, because a direction that faint barely matters and a forecast gives it one anyway. A wind of 0 kt is “Calm”: the airfield reports a calm as 0° at 0 kt, which is no wind, not a north wind. A calm or a variable wind has no side at any break, so each break reads “calm” or “no direction”. The rule lives in one place on the page, so the card and both Shore direction charts change together.
+
+### [wind-pattern] The Pattern box
+
+On “LIVE”, under the shore box, the hour's wind is named by the pattern driving it, in one of eight words: Santa Ana, Offshore flow, Pre-frontal southerly, Tropical, Sea breeze, Onshore flow, Land breeze or Calm; an hour no rule fits reads “No pattern called”. It is **classified**, not measured: rules run on KNZY's own report and on the sea-level pressures at San Diego (KSAN), Tonopah, Nevada (KTPH) and Daggett, in the Mojave (KDAG). Nothing here forecasts, and nothing here has observed the pattern itself.
+
+```
+Santa Ana        SAN−TPH ≤ −8 hPa  or  SAN−DAG ≤ −3 hPa     the desert's air that much higher than San Diego's
+Offshore flow    SAN−TPH ≤ −5 hPa  or  SAN−DAG ≤ −2 hPa
+Pre-frontal      KNZY's pressure down 1 hPa or more in 12 h, and a SE–WSW wind or gust of 12 kt or more
+Tropical         KNZY's dewpoint 18 °C (64 °F) or more, the wind from E to SW
+then KNZY's own  calm (2 kt or less, or variable), sea breeze (10 AM–7 PM, from S to NW),
+                 onshore flow (otherwise from S to N), land breeze (8 PM–10 AM, from NNW to SE, 10 kt or less)
+```
+
+**The two gauges** draw the offshore call: each desert station's pressure against San Diego's, a dot on an outlined bar whose lines mark even, offshore and Santa Ana at that station's own thresholds, so the sections line up and the number beside each bar is the reading. NWS San Diego quotes the same two differences, as “SAN-TPH” and “SAN-DAG”; computed here for the hours its discussions quote them, 81% of SAN−TPH and 85% of SAN−DAG fall within 1 hPa of NWS's own figure. A difference that did not arrive says when it was last in, and is never filled.
+
+**Where the two offshore lines sit.** Each is where NWS San Diego's forecast discussions use the tier's word on more than half the days at that strength: Santa Ana for the upper tier, offshore flow or Santa Ana for the lower. Fitted on 2021–2023 and checked once on 2024–2026, the two figures below in that order. These are agreement with a forecaster's words, not a check against the wind: NWS's words are a third kind of source, neither a measurement nor this project's.
+
+```
+days in the Santa Ana tier         NWS says Santa Ana 78% / 58%   something offshore 94% / 89%
+days in the offshore-flow tier     NWS names something offshore 61% / 45%
+days in neither                    NWS names Santa Ana 4% / 2%
+the rules' pre-frontal days        NWS names a front or a southerly 90% / 84%
+the rules' tropical days           NWS names tropical 57% / 51%
+```
+
+Whether a discussion names a pattern *now*, rather than for the days ahead, is read sentence by sentence by the time words nearest the pattern's name. On 40 days hand-read after that rule was frozen it was right on 94% of the days it said NWS named one, and found 95% of the days NWS did.
+
+**NWS San Diego's line**, under a rule at the box's foot: its latest discussion's issue time and the pattern it names now, in its word alone, never its sentence, and any wind warning in force for San Diego's coast or valleys with its end (“NWS Wind Advisory, valleys, to noon Mon”). A mark says how the two compare:
+
+- **✓**
+  NWS names a pattern on the class's side: Santa Ana or offshore flow for either offshore tier, a front or a southerly for the pre-frontal southerly, tropical for tropical. The other offshore word on the same side is not a parting; NWS's word is shown.
+- **≠**
+  They part. Either the Santa Ana tier holds and a discussion issued after it began names nothing offshore (“Not naming it”; about 3 to 5 days a year), a pre-frontal or tropical hour NWS does not name, or NWS names Santa Ana or offshore flow now while neither gauge has reached its offshore line (“Says Santa Ana; the gradient doesn't show it”). The offshore-flow tier alone draws no parting and no NWS line when NWS is silent: NWS names something offshore on only about half of those days, so its silence there is not news. A front or a southerly NWS names on an hour KNZY shows none is not a parting either, nor is tropical: NWS names them on far more days than the rules call them.
+- **◷**
+  Not comparable yet: the latest discussion came out before the pattern began (or before the gradient eased), or no pressure difference is in to check NWS's word against.
+
+Each part greys by its own source: the class with KNZY's report, the gauges with their hour, and NWS's line twelve hours after the discussion was issued (the longest gap measured between two discussions is 11.5 hours). The eddy and the post-frontal wind are in the project's report, not the box: the eddy has no label that is not a cloud forecast, and an hour either would name reads as the next rule that holds.
 
 ## [tide] The Tide card
 

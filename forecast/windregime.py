@@ -97,15 +97,19 @@ def _int(value: str) -> int | None:
         return None
 
 
-def station_reports(data_dir: Path, station: str) -> list[Report]:
+def station_reports(data_dir: Path, station: str, *, history: bool = True) -> list[Report]:
     """Every stored report of one station: the IEM history and the live
     archive merged by time, the live row kept where both hold one
     (BRIEFING §65: the two archives disagree on 3% of shared reports, the
-    corrected and uncorrected versions of the same observation)."""
+    corrected and uncorrected versions of the same observation).
+    `history=False` reads the live archive alone (the LIVE box: the history
+    ends where the forward collection began)."""
 
     rows: dict[str, dict] = {}
-    for path in (Path(data_dir) / "wind" / "history" / f"{station}.csv",
-                 Path(data_dir) / "wind" / f"{station}.csv"):
+    paths = [Path(data_dir) / "wind" / f"{station}.csv"]
+    if history:
+        paths.insert(0, Path(data_dir) / "wind" / "history" / f"{station}.csv")
+    for path in paths:
         if path.exists():
             with path.open(newline="", encoding="utf-8") as fh:
                 for row in csv.DictReader(fh):
@@ -174,11 +178,11 @@ def _diff(a: Report | None, b: Report | None) -> float | None:
     return round(a.slp - b.slp, 1)
 
 
-def hourly(data_dir: Path = DEFAULT_DATA_DIR) -> list[Hour]:
+def hourly(data_dir: Path = DEFAULT_DATA_DIR, *, history: bool = True) -> list[Hour]:
     """One row per hour KNZY reported, with the regional differences where
     both stations reported that hour too."""
 
-    st = {s: by_hour(station_reports(data_dir, s)) for s in STATIONS}
+    st = {s: by_hour(station_reports(data_dir, s, history=history)) for s in STATIONS}
     knzy = st["KNZY"]
     out = []
     for at in sorted(knzy):
@@ -575,10 +579,11 @@ def offshore_gradient(h: Hour) -> bool | None:
     return None if t is None else t in TIERS
 
 
-def classify(h: Hour) -> str:
+def classify(h: Hour, skip: tuple[str, ...] = ()) -> str:
     """One hour's regime, first rule that holds, in `REGIMES` order. A rule
     that needs a quantity the hour lacks does not hold; "no data" is an hour
-    whose KNZY report has no wind."""
+    whose KNZY report has no wind. A rule named in `skip` never holds, so
+    its hours read as the next rule (the LIVE box: `BOX_SKIPS`)."""
 
     k = h.knzy
     if k is None or k.wind_kt is None:
@@ -592,15 +597,16 @@ def classify(h: Hour) -> str:
     if h.tendency12 is not None and h.tendency12 <= FALLING_12H and _in(SOUTHERLY, d) \
             and kt >= PREFRONTAL_KT:
         return "prefrontal"
-    if h.tendency12 is not None and h.tendency12 >= RISING_12H and _in(NORTHWEST, d) \
-            and kt >= POSTFRONTAL_KT:
+    if "postfrontal" not in skip and h.tendency12 is not None and h.tendency12 >= RISING_12H \
+            and _in(NORTHWEST, d) and kt >= POSTFRONTAL_KT:
         return "postfrontal"
     if k.dew_c is not None and k.dew_c >= TROPICAL_DEW_C and _in((90, 220), d):
         return "tropical"
     south = sum(1 for r in h.coast.values()
                 if r is not None and _in(COAST_SOUTHERLY, r.wind_from) and (r.wind_kt or 0) >= EDDY_KT)
     falling = h.tendency12 is not None and h.tendency12 <= FALLING_12H
-    if south >= EDDY_COAST_MIN and not (10 <= local < 18) and not k.rain and not falling:
+    if "eddy" not in skip and south >= EDDY_COAST_MIN and not (10 <= local < 18) \
+            and not k.rain and not falling:
         # Night and morning only: the afternoon sea breeze turns the coast's
         # wind too. Not while a system approaches: its southerly is
         # pre-frontal however light it is at KNZY.
@@ -1205,6 +1211,208 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
               f"Not a class. The discussions name trade winds {disc.mentions.get('trade_winds', 0)} times "
               f"in {len(disc.covered)} days; Coronado is north of the trade-wind belt."]
     return "\n".join(lines) + "\n"
+
+
+# ------------------------------------------------------------------ the LIVE box
+
+#: The Wind card's Pattern box on LIVE (tide_wind_sun.md "The box, proposed"
+#: and the owner's calls of 2026-12-13). Everything below reads the live
+#: archives only and is computed for one hour; nothing here edits the report.
+
+#: Rules the box skips: their hours read as the next rule that holds (owner's
+#: call (6), 2026-12-13). The eddy has no label that is not a cloud forecast;
+#: post-frontal was never shown.
+BOX_SKIPS = ("eddy", "postfrontal")
+#: How far back a class's start is looked for. A start older than this is
+#: reported as this far back: every discussion the box reads is newer.
+BOX_LOOKBACK_H = 48
+#: An NWS line older than this goes grey (the longest gap measured between
+#: discussions, 11.5 h, plus a collection).
+NWS_STALE_HOURS = 12
+#: The box's classes and the NWS classes each is compared against. The KNZY
+#: classes are compared against nothing.
+COMPARED = {
+    "santa_ana": ("santa_ana", "offshore"),
+    "offshore_flow": ("santa_ana", "offshore"),
+    "prefrontal": ("front", "southerly"),
+    "tropical": ("tropical",),
+}
+#: Compared one way only, measured -> named: a parting when the class holds
+#: and NWS does not name it, never when NWS names it and the class does not
+#: hold (owner's calls, 2026-12-13: NWS names a front or a southerly on 130 /
+#: 134 days and the rules call 14% / 16% of them; tropical, the rules call
+#: 25% / 26% of NWS's tropical days).
+ONE_WAY = ("prefrontal", "tropical")
+#: No "measured, not named" parting from the offshore-flow tier alone: at
+#: 61% / 45% agreement NWS's silence there is not news (owner's call (a),
+#: 2026-12-13), and the box then shows no NWS line at all (round 3, A).
+SILENT_OK = ("offshore_flow",)
+#: Wind warnings for San Diego's coast and valleys, their names as NWS
+#: writes them.
+WARNING_NAMES = {"WI": "Wind Advisory", "HW": "High Wind Warning",
+                 "EW": "Extreme Wind Warning", "FW": "Red Flag Warning"}
+ZONE_NAMES = {"CAZ043": "coast", "CAZ050": "valleys"}
+
+
+def box_class(h: Hour) -> str:
+    """`classify` with the box's skipped rules turned off."""
+
+    return classify(h, BOX_SKIPS)
+
+
+def _iso(t: datetime | None) -> str | None:
+    return t.strftime(ISO) if t else None
+
+
+def latest_discussion(data_dir: Path, at: datetime) -> dict | None:
+    """The newest discussion issued at or before `at`, and the classes it
+    names NOW (`about_now`, place names and flow aloft struck by
+    `names_wind`, the products section not read)."""
+
+    base = Path(data_dir) / "regime" / "afd"
+    best: tuple[datetime, str] | None = None
+    for year in (at.year - 1, at.year):
+        path = base / f"{year}_products.csv"
+        if not path.exists():
+            continue
+        with path.open(newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                t = _t(r["issued_utc"])
+                if t and t <= at and (best is None or t > best[0]):
+                    best = (t, r["product_id"])
+    if best is None:
+        return None
+    issued, pid = best
+    named: set[str] = set()
+    path = base / f"{issued.year}_sentences.csv"
+    if path.exists():
+        local = issued.astimezone(LOCAL)
+        with path.open(newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if r["product_id"] != pid or r["section"].strip().upper() == PRODUCTS_SECTION:
+                    continue
+                for c in r["classes"].split(";"):
+                    if c and names_wind(r["sentence"], c) and about_now(r["sentence"], local, c):
+                        named.add(c)
+    return {"product_id": pid, "issued_utc": _iso(issued), "named": sorted(named)}
+
+
+def warnings_in_force(data_dir: Path, at: datetime) -> list[dict]:
+    """Wind warnings and advisories (and Red Flag warnings) in force at `at`
+    for San Diego's coast or valleys, each with its end."""
+
+    out = []
+    for ev in warning_events(data_dir):
+        zones = sorted(ev.zones & SAN_DIEGO_ZONES)
+        if zones and ev.start <= at < ev.end:
+            out.append({"kind": WARNING_NAMES.get(ev.kind, ev.kind), "zones": zones,
+                        "until_utc": _iso(ev.end)})
+    return sorted(out, key=lambda w: w["until_utc"])
+
+
+def _since(hours: list[Hour], last: int, same) -> datetime:
+    """When the run holding at `hours[last]` began: back over hours for
+    which `same` is True, skipping hours it cannot judge (None)."""
+
+    start = hours[last].at
+    for h in reversed(hours[:last]):
+        v = same(h)
+        if v is None:
+            continue
+        if not v:
+            break
+        start = h.at
+    return start
+
+
+def _first(named: set[str], order: tuple[str, ...]) -> str | None:
+    return next((c for c in order if c in named), None)
+
+
+def box(data_dir: Path = DEFAULT_DATA_DIR, *, at: datetime) -> dict | None:
+    """The Pattern box for the latest hour KNZY reported at or before `at`:
+    the class, the gradient that made or ruled out the offshore call, NWS
+    San Diego's latest discussion and warnings, and how the two compare.
+
+    `comparison`: "agree" (NWS names a compared pattern on the class's side),
+    "parting_measured" (a compared class holds, a discussion issued after it
+    began names none of its words), "parting_nws" (NWS names Santa Ana or
+    offshore flow now, the gradient is in and in neither tier, the discussion
+    issued after that began), "not_yet" (either parting, but the discussion
+    came out before the pattern began or ended), "unchecked" (NWS names
+    Santa Ana or offshore flow, no gradient to check it), "none" (nothing to
+    compare: no NWS line). `nws_word` is the NWS class the box shows."""
+
+    floor = at - timedelta(hours=BOX_LOOKBACK_H + 12)
+    hours = [h for h in hourly(data_dir, history=False) if floor <= h.at <= at]
+    hours = [h for h in hours if h.knzy is not None and h.knzy.wind_kt is not None]
+    if not hours:
+        return None
+    window = [h for h in hours if h.at >= at - timedelta(hours=BOX_LOOKBACK_H)] or hours[-1:]
+    first = hours.index(window[0])
+    now = hours[-1]
+    i = len(hours) - 1
+    regime = box_class(now)
+    since = max(_since(hours, i, lambda h: box_class(h) == regime), window[0].at) \
+        if i >= first else now.at
+
+    def last_known(attr: str) -> str | None:
+        return _iso(next((h.at for h in reversed(hours) if getattr(h, attr) is not None), None))
+
+    measure = None
+    if regime == "prefrontal":
+        measure = {"kind": "tendency", "hpa_12h": now.tendency12}
+    elif regime == "tropical":
+        measure = {"kind": "dewpoint", "c": now.knzy.dew_c}
+    have_grad = now.grad_tph is not None or now.grad_dag is not None
+
+    disc = latest_discussion(data_dir, at)
+    nws = None
+    comparison, word = "none", None
+    if disc is not None:
+        nws = dict(disc)
+        issued = _t(disc["issued_utc"])
+        named = set(disc["named"])
+        offshore_named = _first(named, ("santa_ana", "offshore"))
+        if regime in COMPARED:
+            word = _first(named, ("santa_ana", "offshore", "front", "southerly", "tropical")
+                          if regime in TIERS else COMPARED[regime])
+            word = word if word in COMPARED[regime] else None
+            if word:
+                comparison = "agree"
+            elif regime in SILENT_OK:
+                comparison = "none"
+            else:
+                comparison = "not_yet" if issued < since else "parting_measured"
+        elif offshore_named:
+            word = offshore_named
+            if not have_grad:
+                comparison = "unchecked"
+            else:
+                eased = max(_since(hours, i, lambda h: None if tier(h) is None else tier(h) not in TIERS),
+                            window[0].at)
+                comparison = "not_yet" if issued < eased else "parting_nws"
+    return {
+        "hour_utc": _iso(now.at),
+        "observed_utc": _iso(now.knzy.at),
+        "regime": regime,
+        "since_utc": _iso(since),
+        "measure": measure,
+        "gradient": {
+            "san_tph_hpa": now.grad_tph,
+            "san_dag_hpa": now.grad_dag,
+            "hour_utc": _iso(now.at),
+            "tph_last_utc": last_known("grad_tph"),
+            "dag_last_utc": last_known("grad_dag"),
+        },
+        "lines": {"santa_ana": [TIER_SA_TPH, TIER_SA_DAG],
+                  "offshore_flow": [TIER_OFF_TPH, TIER_OFF_DAG]},
+        "nws": nws,
+        "nws_word": word,
+        "nws_stale_hours": NWS_STALE_HOURS,
+        "warnings": warnings_in_force(data_dir, at),
+        "comparison": comparison,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:

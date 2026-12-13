@@ -1106,3 +1106,84 @@ Measured on the classifier's switch (`docs/wind_regime.md`), first figures
   the offshore classes come first. Six years hold 7 such hours (4 newly in
   the lower tier, 3 in the Santa Ana tier as before), too few to reorder
   the rules for; noted, not changed.
+
+### Rounds 3 and 4, and the owner's calls (2026-12-13)
+
+Mock "Nado Waves mock: the wind-pattern box", rounds 3 and 4, every hour a
+real one from the archive under the classifier on the tiers and the fixed
+"now" rule.
+
+- **Round 3** brought round 2 up to the refit's calls: Daggett's zones at 2
+  and 3 hPa, partings as called, hPa only (the units comparison gone), dates
+  month first. New states drawn: one gauge missing ("not in since 1:00 PM",
+  the bar kept, no dot), the NWS line past 12 h, and the offshore-flow tier
+  with NWS silent two ways. At 320 px the NWS words had wrapped beside the
+  pills (a parting to seven lines); round 3 dropped the pills under them
+  when the words needed the room.
+- **The owner's notes on round 3, applied in round 4:** the shore direction
+  moves out of the Pattern box into an untitled box of its own above it,
+  styled as the Swell card's break tabs box without the tabs; the NWS pills
+  sit above its line, under a rule again, no title on the left; the gauge
+  heading reads "Air pressure gradient: desert vs. San Diego"; the gauges
+  are outlined bars with no tint and a vertical line where each section
+  starts; the parting's mark is the marks' own grey, not red. "cross-shore"
+  broke at its hyphen in a 320 px cell: words are kept whole and the side
+  is 14 px under 340 px.
+- **The owner's answers (yes to all four):** (1) offshore flow alone with
+  NWS silent draws no NWS line (A); (2) tropical is compared one way only,
+  measured -> named, as pre-frontal is; (3) an NWS line past 12 h greys with its mark kept; (4) a
+  gauge with no reading keeps its bar, draws no dot and says when it was
+  last in. **The Forecast tab gets the shore box too and loses its rose.**
+  The agreement figures go on docs.html in this PR.
+
+### The box, built (2026-12-13)
+
+- **`windregime.box(data_dir, at=)`** -> now.json `wind_regime`, built on
+  LIVE only (`now.build`, never on a rebuilt past hour). It reads the live
+  archives alone (`hourly(history=False)`: the history ends where the
+  forward collection began, 11 Dec for the regional stations), the last
+  `BOX_LOOKBACK_H` (48) hours. `classify(h, skip=)` skips the
+  eddy and post-frontal rules (`BOX_SKIPS`) rather than patching constants.
+- **Fields:** `hour_utc`, `observed_utc` (KNZY's report), `regime`,
+  `since_utc` (when the class's run began, at most 48 h back), `measure`
+  (the 12 h tendency for pre-frontal, the dewpoint for tropical), `gradient`
+  {`san_tph_hpa`, `san_dag_hpa` (null when missing, never 0), `hour_utc`,
+  `tph_last_utc`, `dag_last_utc`}, `lines` {santa_ana [-8, -3],
+  offshore_flow [-5, -2]}, `nws` {`product_id`, `issued_utc`, `named`} (the
+  latest discussion issued by then, its classes named now by `about_now`
+  after `names_wind`, the products section unread), `nws_word`,
+  `nws_stale_hours` (12), `warnings` [{`kind`, `zones`, `until_utc`}] (WI /
+  HW / EW / FW in force for CAZ043 / CAZ050), `comparison`.
+- **`comparison`:** `agree`; `parting_measured` (a compared class holds,
+  bar the offshore-flow tier, and a discussion issued after it began names
+  none of its words); `parting_nws` (NWS names Santa Ana or offshore flow,
+  the gradient is in and in neither tier, the discussion issued after the
+  gradient left the tiers); `not_yet` (either parting before such a
+  discussion); `unchecked` (NWS names one, no gradient in); `none` (no NWS
+  line). The proposal's list plus `unchecked`, which it described as ◷
+  without a value of its own.
+- **One string the mocks did not show:** NWS naming Santa Ana or offshore
+  flow from a discussion issued while a tier still held, the gradient since
+  out of both, reads "Says Santa Ana; issued before the gradient eased"
+  with ◷. Measured on six years with the box's rules: about 85 hours a
+  year. For the owner to confirm or reword.
+- **Page:** `windShore` (both tabs, every layout, North to South; calm
+  reads "calm", VRB "no direction") replaces `windAtBreaks`, the rose
+  (`windRose`, `windRoses`, `WROSE`, `windReading`) and the `data-wind-for`
+  tab-following. `patternBox` on LIVE under it; marks one grey; the NWS line
+  greys on its own `data-aged-at` (issue + 12 h); a warning past its end is
+  dropped on the reader's clock. hPa in every Units setting, pinned by
+  `TestThePatternBox.test_hpa_in_every_units_setting`. Vocabulary pinned
+  there too: eight words and "No pattern called", no eddy / trade /
+  post-frontal, no percentage, NWS lines only under "NWS Discussion" pills
+  or "NWS <warning>", never a sentence.
+- **Left as it was, for the owner:** the Wind and Tide headlines are sized
+  as (room - 146 px) / 8.6 on a phone, 146 being the rose's 122 px and its
+  gap. With the rose gone the Wind headline could take the card's width,
+  but the Tide headline shares the rule (2026-11-30, above), so growing it is the owner's call.
+- **standing_on:** "wind pattern" (CLASSIFIED; agreement with NWS, never
+  accuracy) and "NWS San Diego" (THEIR WORDS); docs.html renders both from
+  now.json and gains "The Pattern box" with the agreement figures.
+- **Noticed, not acted on:** in the checkout of 13 Dec, KDAG's live file
+  stopped at 12 Dec 20:50Z while KTPH ran on; the box shows Daggett "not in
+  since 1:00 PM". The 48 h staleness alert covers it.
