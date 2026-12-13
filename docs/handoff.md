@@ -1259,7 +1259,7 @@ wait for Tests, don't merge." to each.
     its word only; score "front or southerly"; eddy / post-frontal read as
     the next rule. Round 2 of the mock: breaks in their own row, no rose,
     the gradient as two desert gauges.
-    **Open:** units (inHg, Both or hPa throughout); the owner's look at
-    round 2; then the label fix (hand-read sample, refit, re-score) and
+    Units: hPa in every setting (owner's call, 2026-12-13).
+    **Open:** the label fix (hand-read sample, refit, re-score) and
     the front-or-southerly score, before the build. A better eddy
     label (sounding or profiler) and pre-frontal one.

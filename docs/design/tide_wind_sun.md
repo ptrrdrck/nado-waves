@@ -962,7 +962,9 @@ Not built. For the owner's calls; the open questions are listed last.
   sentence, on LIVE. **(4) Score "front or southerly"** against
   pre-frontal before deciding what counts as NWS naming it. **(6) Eddy and
   post-frontal hours read as the next rule**, "other" as "No pattern
-  called". **(5) Units: open**; round 2 shows inHg, Both and hPa.
+  called". **(5) hPa in every Units setting** (owner's call, same day, from round 2's
+  three versions): the number NWS quotes as "mb"; in inHg the lines are
+  hundredths of an inch. A stated exception to `dual`, pinned by test.
 - **Round 2's layout** (owner's notes on round 1): the shore line no longer
   changes with the picked break and the rose is gone. The breaks are their
   own area under a rule at the box's foot, North, Center, South as on the
