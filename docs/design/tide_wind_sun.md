@@ -1166,7 +1166,7 @@ real one from the archive under the classifier on the tiers and the fixed
   flow from a discussion issued while a tier still held, the gradient since
   out of both, reads "Says Santa Ana; issued before the gradient eased"
   with ◷. Measured on six years with the box's rules: about 85 hours a
-  year. For the owner to confirm or reword.
+  year. Confirmed by the owner (below).
 - **Page:** `windShore` (both tabs, every layout, North to South; calm
   reads "calm", VRB "no direction") replaces `windAtBreaks`, the rose
   (`windRose`, `windRoses`, `WROSE`, `windReading`) and the `data-wind-for`
@@ -1177,13 +1177,29 @@ real one from the archive under the classifier on the tiers and the fixed
   there too: eight words and "No pattern called", no eddy / trade /
   post-frontal, no percentage, NWS lines only under "NWS Discussion" pills
   or "NWS <warning>", never a sentence.
-- **Left as it was, for the owner:** the Wind and Tide headlines are sized
-  as (room - 146 px) / 8.6 on a phone, 146 being the rose's 122 px and its
+- **Left as it was:** the Wind and Tide headlines are sized as
+  (room - 146 px) / 8.6 on a phone, 146 being the rose's 122 px and its
   gap. With the rose gone the Wind headline could take the card's width,
-  but the Tide headline shares the rule (2026-11-30, above), so growing it is the owner's call.
+  but the Tide headline shares the rule (2026-11-30, above); the owner
+  kept it (below).
 - **standing_on:** "wind pattern" (CLASSIFIED; agreement with NWS, never
   accuracy) and "NWS San Diego" (THEIR WORDS); docs.html renders both from
   now.json and gains "The Pattern box" with the agreement figures.
 - **Noticed, not acted on:** in the checkout of 13 Dec, KDAG's live file
   stopped at 12 Dec 20:50Z while KTPH ran on; the box shows Daggett "not in
   since 1:00 PM". The 48 h staleness alert covers it.
+
+### The owner's calls on the build (2026-12-13, after PR #285)
+
+- **The wording stays:** "Says Santa Ana; issued before the gradient
+  eased" (and "Says offshore flow; ..."), with ◷, as built. Rendered from
+  the published now.json of 13 Dec 22:00Z turned to that state, it wraps to
+  two lines at every width, beside nothing: 215 px wide in a 288 px card at
+  320, 285 in 358 at 390, 273 in 346 at 1440 (the console); nothing in the
+  card crosses its edge. `TestThePatternBox.test_the_partings_words` pins it.
+- **The headlines do not grow, not at this time:** (100cqi - 146px) / 8.6
+  stays on a phone and tablet, and the wide rule's (100cqi - 14px) / 8.6.
+  Measured on the same page, Wind and Tide at one size each time: 18.0 px at
+  320, 21.4 at 390, the 24 px cap at 1440; the widest reading, "WNW 292° at
+  44 mph", one line at all three (23 / 27 / 30 px tall), its gust a line of
+  its own under it.
