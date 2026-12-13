@@ -1279,5 +1279,14 @@ wait for Tests, don't merge." to each.
     Santa Ana tier keeps it: 3 / 5 days a year); (b) pre-frontal against
     "front or southerly", measured -> named only; (c) the classifier's
     offshore classes are the tiers (`santa_ana`, `offshore_flow`), its F1
-    threshold retired. **Open: the box's build** (the next session).
+    threshold retired.
+    **Styles, rounds 3-4, and the build (2026-12-13; tide_wind_sun.md
+    "Rounds 3 and 4" and "The box, built"):** the shore direction in its
+    own untitled box above the Pattern box, on both tabs, the rose gone from
+    both; the Pattern box on LIVE (`windregime.box` -> now.json
+    `wind_regime`); docs.html "The Pattern box" with the agreement figures.
+    **Open, for the owner:** (1) the wording of NWS naming one from a
+    discussion issued before the gradient eased ("Says Santa Ana; issued
+    before the gradient eased", about 85 h a year, not in the mocks); (2)
+    whether the Wind and Tide headlines grow now the rose's 146 px is free.
     A better eddy label (sounding or profiler) and pre-frontal one.

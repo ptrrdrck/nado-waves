@@ -487,3 +487,149 @@ class TestTiers:
         day.append(_hour(local_hour=5, tph=-8.5))
         days = wr.tier_days(day, sa=sa, off=off)
         assert days == {"santa_ana": {date(2026, 7, 1)}, "offshore_flow": set()}
+
+
+# ------------------------------------------------------------ the LIVE box
+
+BOX_AT = datetime(2026, 12, 12, 20, 10, tzinfo=UTC)     # 12:10 PM local
+
+
+def _metar(station: str, at: datetime, deg: int, kt: int, slp: float | None) -> dict:
+    code = f" SLP{round(slp * 10) % 1000:03d}" if slp is not None else ""
+    return {"observed_utc": at.strftime(wr.ISO), "first_seen_utc": at.strftime(wr.ISO),
+            "wind_from_deg": str(deg), "wind_kt": str(kt), "gust_kt": "", "variable": "",
+            "raw": f"METAR {station} {at:%d%H%M}Z {deg:03d}{kt:02d}KT 10SM CLR 15/08 A3000 RMK AO2{code}"}
+
+
+def _write_box_data(root, *, hours=16, tph=lambda i: 1015.0, dag=lambda i: 1015.0,
+                    knzy=lambda i: (270, 8), disc=(), warn=()):
+    """`hours` routine reports at :52 up to BOX_AT for KNZY and the three
+    pressure stations (SAN at 1015 hPa), `tph(i)` / `dag(i)` the desert's
+    pressure in hour i (0 the oldest; None: no pressure), and discussions as
+    (issued, classes, sentence)."""
+
+    from datetime import timedelta
+    wind = root / "wind"
+    wind.mkdir(parents=True)
+    last = BOX_AT.replace(minute=52) - timedelta(hours=1)
+    times = [last - timedelta(hours=hours - 1 - i) for i in range(hours)]
+    for station, slp in (("KNZY", lambda i: 1015.0), ("KSAN", lambda i: 1015.0),
+                         ("KTPH", tph), ("KDAG", dag)):
+        rows = [_metar(station, t, *(knzy(i) if station == "KNZY" else (0, 3)), slp(i))
+                for i, t in enumerate(times)]
+        with (wind / f"{station}.csv").open("w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+    afd_dir = root / "regime" / "afd"
+    afd_dir.mkdir(parents=True)
+    with (afd_dir / "2026_products.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["product_id", "issued_utc", "sections", "sentences_kept", "first_seen_utc"])
+        for issued, _, _ in disc:
+            w.writerow([f"{issued:%Y%m%d%H%M}-KSGX-FXUS66-AFDSGX", issued.strftime(wr.ISO), "DISCUSSION", 1, ""])
+    with (afd_dir / "2026_sentences.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["product_id", "issued_utc", "section", "classes", "sentence"])
+        for issued, classes, sentence in disc:
+            if classes:
+                w.writerow([f"{issued:%Y%m%d%H%M}-KSGX-FXUS66-AFDSGX", issued.strftime(wr.ISO),
+                            "DISCUSSION", classes, sentence])
+    vtec = root / "regime" / "vtec"
+    vtec.mkdir(parents=True)
+    with (vtec / "2026.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["year", "phenomena", "significance", "eventid", "issue_utc", "expire_utc", "zones",
+                    "product_id", "headline", "what"])
+        for n, (start, end, zones) in enumerate(warn):
+            w.writerow([2026, "WI", "Y", n + 1, start.strftime(wr.ISO), end.strftime(wr.ISO), zones,
+                        "x", "WIND ADVISORY", "North winds 20 to 30 mph."])
+
+
+def _utc(h, m=0):
+    return datetime(2026, 12, 12, h, m, tzinfo=UTC)
+
+
+SA_NOW = (_utc(19, 0), "santa_ana", "Santa Ana winds continue today across the valleys.")
+NOTHING = (_utc(19, 0), "", "")
+
+
+class TestTheBox:
+    """`windregime.box`, the LIVE Wind card's Pattern box (tide_wind_sun.md
+    "Wind regimes", the owner's calls of 2026-12-13)."""
+
+    def test_the_lines_and_a_missing_difference_is_null_never_zero(self, tmp_path):
+        _write_box_data(tmp_path, tph=lambda i: 1024.0, dag=lambda i: None, disc=[SA_NOW])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert got["lines"] == {"santa_ana": [-8.0, -3.0], "offshore_flow": [-5.0, -2.0]}
+        assert got["regime"] == "santa_ana"
+        assert got["gradient"]["san_tph_hpa"] == -9.0
+        assert got["gradient"]["san_dag_hpa"] is None and got["gradient"]["dag_last_utc"] is None
+        assert json.loads(json.dumps(got))["gradient"]["san_dag_hpa"] is None
+
+    def test_a_santa_ana_nws_names_agrees(self, tmp_path):
+        _write_box_data(tmp_path, tph=lambda i: 1024.0, disc=[SA_NOW])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert (got["comparison"], got["nws_word"]) == ("agree", "santa_ana")
+        assert got["nws"]["issued_utc"] == "2026-12-12T19:00:00Z" and got["nws"]["named"] == ["santa_ana"]
+
+    def test_measured_not_named_needs_a_discussion_after_it_began(self, tmp_path):
+        # The Santa Ana tier from hour 8 (about 12:52Z on): a discussion at
+        # 19Z naming nothing parts; one at 10Z, before it began, cannot yet.
+        tph = lambda i: 1024.0 if i >= 8 else 1012.0
+        _write_box_data(tmp_path, tph=tph, disc=[NOTHING])
+        assert wr.box(tmp_path, at=BOX_AT)["comparison"] == "parting_measured"
+        (tmp_path / "regime").rename(tmp_path / "old")
+        (tmp_path / "wind").rename(tmp_path / "old_wind")
+        _write_box_data(tmp_path, tph=tph, disc=[(_utc(10, 0), "", "")])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert got["comparison"] == "not_yet" and got["since_utc"] == "2026-12-12T13:00:00Z"
+
+    def test_offshore_flow_alone_with_nws_silent_draws_no_nws_line(self, tmp_path):
+        """Owner's call (a), 2026-12-13: no "measured, not named" parting
+        from the offshore-flow tier alone."""
+        _write_box_data(tmp_path, tph=lambda i: 1021.0, disc=[NOTHING])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert got["regime"] == "offshore_flow" and got["comparison"] == "none"
+
+    def test_named_not_measured_and_unchecked_without_a_gradient(self, tmp_path):
+        _write_box_data(tmp_path, tph=lambda i: 1012.0, dag=lambda i: 1013.0, disc=[SA_NOW])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert (got["comparison"], got["nws_word"]) == ("parting_nws", "santa_ana")
+        (tmp_path / "regime").rename(tmp_path / "old")
+        (tmp_path / "wind").rename(tmp_path / "old_wind")
+        _write_box_data(tmp_path, tph=lambda i: None, dag=lambda i: None, disc=[SA_NOW])
+        assert wr.box(tmp_path, at=BOX_AT)["comparison"] == "unchecked"
+
+    def test_named_not_measured_needs_a_discussion_after_the_gradient_eased(self, tmp_path):
+        tph = lambda i: 1024.0 if i < 14 else 1012.0      # eased about 18:52Z
+        _write_box_data(tmp_path, tph=tph, dag=lambda i: 1013.0,
+                        disc=[(_utc(17, 30), "santa_ana", SA_NOW[2])])
+        assert wr.box(tmp_path, at=BOX_AT)["comparison"] == "not_yet"
+
+    def test_pre_frontal_and_tropical_are_compared_one_way_only(self, tmp_path):
+        """A front or a southerly NWS names while KNZY shows no pre-frontal
+        southerly is never a parting (owner's calls, 2026-12-13)."""
+        _write_box_data(tmp_path, tph=lambda i: 1012.0, dag=lambda i: 1013.0,
+                        disc=[(_utc(19, 0), "front", "A cold front moves through today.")])
+        assert wr.box(tmp_path, at=BOX_AT)["comparison"] == "none"
+        assert set(wr.ONE_WAY) == {"prefrontal", "tropical"}
+
+    def test_eddy_and_post_frontal_hours_read_as_the_next_rule(self):
+        post = _hour(local_hour=14, deg=300, kt=15, tend=3.0)
+        assert wr.classify(post) == "postfrontal"
+        assert wr.box_class(post) == "sea_breeze"
+        eddy = _hour(local_hour=3, deg=200, kt=5, coast=(180, 190, 200))
+        assert wr.classify(eddy) == "eddy" and wr.box_class(eddy) not in ("eddy", "postfrontal")
+
+    def test_a_warning_in_force_for_the_coast_or_valleys_and_no_other(self, tmp_path):
+        _write_box_data(tmp_path, tph=lambda i: 1024.0, disc=[SA_NOW], warn=[
+            (_utc(15), _utc(23), "CAZ048;CAZ050;CAZ055"),
+            (_utc(15), _utc(23), "CAZ055;CAZ056"),
+            (_utc(10), _utc(12), "CAZ043")])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert got["warnings"] == [{"kind": "Wind Advisory", "zones": ["CAZ050"],
+                                    "until_utc": "2026-12-12T23:00:00Z"}]
+
+    def test_nothing_collected_is_no_box(self, tmp_path):
+        assert wr.box(tmp_path, at=BOX_AT) is None         # nothing collected, no box
