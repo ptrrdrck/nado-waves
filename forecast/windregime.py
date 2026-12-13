@@ -212,7 +212,7 @@ SANTA_ANA = re.compile(r"\bsanta[\s-]+anas?\b", re.I)
 #: Mountains and Foothills", the river, the city's airport. Struck from a
 #: sentence before it can name the regime (found 2026-12-11: with the
 #: section below, 30% of the days the label had "Santa Ana" named now).
-SANTA_ANA_PLACE = re.compile(r"\bsanta[\s-]+ana\s+(?:mountains?|mtns?|foothills?|range|river|canyon"
+SANTA_ANA_PLACE = re.compile(r"\bsanta[\s-]+ana\s+(?:mountains?|mtns?\b|mts\b\.?|foothills?|range|river|canyon"
                              r"|valley|college|airport)\b", re.I)
 #: The discussion's list of the products in force, by zone. The warnings are
 #: their own label (`collector.vtecwind`); read here, every Flood Watch for
@@ -220,16 +220,197 @@ SANTA_ANA_PLACE = re.compile(r"\bsanta[\s-]+ana\s+(?:mountains?|mtns?|foothills?
 PRODUCTS_SECTION = "SGX WATCHES/WARNINGS/ADVISORIES"
 
 
+#: "Santa Ana" in a list of places: "the Santa Ana and San Bernardino
+#: mountains", "the San Bernardino, Santa Ana and Riverside County mountains",
+#: "Santa Ana and Riverside" (the cities). Found 2026-12-13 in the hand-read
+#: sample (45 sentences); only the listed name is struck, so a sentence that
+#: names the wind elsewhere still does.
+_PLACES = r"(?:san\s+bernardino|riverside|san\s+gabriel|san\s+jacinto|san\s+diego|orange|los\s+angeles|ventura|cajon)"
+SANTA_ANA_LISTED = re.compile(r"\bsanta[\s-]+ana(?=\s*(?:,|and\b|/|&)\s*(?:the\s+)?" + _PLACES + r")"
+                              r"|(?<=,)\s*(?:and\s+)?santa[\s-]+ana\b(?!\s+(?:winds?|events?|conditions|pattern|weather|type|season|flow))"
+                              r"(?=[^.]{0,60}?\bmountains\b)"
+                              r"|(?<=\band)\s+santa[\s-]+ana\b(?=\s+(?:county\s+)?mountains\b)", re.I)
+
+
 def names_santa_ana(text: str) -> bool:
     """Whether a text names the Santa Ana WIND: once its place names are
     struck, "Santa Ana" is still there."""
 
-    return bool(SANTA_ANA.search(SANTA_ANA_PLACE.sub("", text)))
+    return bool(SANTA_ANA.search(SANTA_ANA_LISTED.sub("", SANTA_ANA_PLACE.sub("", text))))
 
-#: A discussion sentence about now, not the days ahead.
+#: The first "now" rule (2026-12-10), kept to be measured against: a word
+#: anywhere in the sentence. It passed forecasts ("a prolonged period of
+#: offshore flow that will continue into next week"; "currently forecast to
+#: develop ... on Saturday"), and against 300 hand-read sentences its
+#: precision for "about now" was about two in three (evidence
+#: 2026-12-13-regime-now-label). The label uses `about_now`.
 PRESENT = re.compile(r"\b(?:currently|this\s+(?:morning|afternoon|evening)|today|tonight|ongoing"
                      r"|continu\w*|remains?|remaining|persist\w*|are\s+(?:now\s+)?(?:occurring|blowing))\b",
                      re.I)
+
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+#: A weekday: the name, or an abbreviation beside a slash or dash ("Sat/Sun"),
+#: never the bare word "sun".
+_WEEKDAY = re.compile(r"\b(?:(monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
+                      r"|(?<=/)(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\b"
+                      r"|(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?=\s*[/-]))", re.I)
+#: The issuing day named outright, or a pattern stated as under way. Not
+#: "currently forecast", "currently looking", "Currently, guidance shows".
+_FORECAST_SPEAK = (r"forecast|expected|favou?r|look|guidance|models?|lean|indicat|show|on\s+track"
+                   r"|uncertain|anticipat|predict|project|progg|appear|suggest|depict|support")
+TODAY = re.compile(
+    r"\b(?:today|this\s+(?:morning|afternoon|evening)|tonight|overnight|so\s+far"
+    r"|ongoing|underway|in\s+place"
+    r"|current(?:ly)?\b(?!,?\s+(?:\w+\s+){0,3}?(?:" + _FORECAST_SPEAK + r"))"
+    r"|(?:is|are)\s+(?:now\s+)?(?:blowing|occurring|present|developing|moving|spreading|pushing)"
+    r"|ha(?:s|ve)\s+(?:now\s+)?(?:begun|developed|turned|arrived|moved|allowed|brought|spread|set\s+up)"
+    r"|observed)\b", re.I)
+#: Words that carry a pattern already in force on through a later bound
+#: ("will continue through Friday"). Not the models' or the forecast's
+#: continuing ("guidance continues to show ... on Thursday", "remains on
+#: track", "uncertainty remains").
+CONTINUING = re.compile(r"\b(?:continues|remains|persists|prevails|lingers|hangs\s+on"
+                        r"|will\s+(?:\w+\s+)?(?:continue|persist|prevail|linger|remain)|here\s+to\s+stay"
+                        r"|(?:is|are)\s+(?:still\s+)?(?:continuing|persisting|lingering|ongoing|remaining)"
+                        r"|continue(?=,|\s+(?:to\s+(?:blow|gust|bring|impact|affect|spread|weaken|decrease|diminish|subside)"
+                        r"|across|over|in|along|this|today|but)))\b", re.I)
+#: A hedge or a condition: a forecast, whatever its verb.
+HEDGE = re.compile(r"^\s*if\b|\b(?:would|could|might|may|possible|possibly|potential|chances?|likely|expected"
+                   r"|anticipated|forecast)\b", re.I)
+#: The pattern said to begin: with no time on the issuing day, its
+#: "continue" is the continuing of something not yet started ("This
+#: initiates what looks like a prolonged period of offshore flow that will
+#: continue into next week", 5-7 Jan 2026, before it began on the 10th).
+STARTS = re.compile(r"\b(?:initiat\w*|begin\w*|start\w*|develop\w*|sets?\s+up|setting\s+up|ushers?|returns?"
+                    r"|redevelop\w*|build\w*\s+in|takes?\s+over)\b", re.I)
+#: The pattern said to be absent.
+NEGATED = re.compile(r"\b(?:not|no|aren't|isn't|won't|without|absence|lack)\b", re.I)
+NOT_CONTINUING = re.compile(
+    r"\b(?:guidance|models?|ensembles?|solutions?|forecast|uncertainty|confidence|signal|trend)\s+"
+    r"(?:\w+\s+)?(?:continu\w*|remains?)\b"
+    r"|\bcontinu\w*\s+to\s+(?:show|indicate|suggest|depict|favou?r|struggle|point|advertise|support|signal"
+    r"|keep|be\s+(?:consistent|uncertain))\b"
+    r"|\bremains?\s+(?:on\s+track|uncertain|unclear|to\s+be\s+seen|low|high|in\s+question|the\s+(?:same|case))\b"
+    r"|\bwill\s+then\s+\w+\b|\bthere\s+remains?\b|\bremains?\s+(?:a\s+lot\s+of\s+|some\s+|considerable\s+)?(?:spread|uncertainty|disagreement)\b"
+    r"|\bcontinu\w*\s+to\s+be\s+(?:likely|expected|possible|forecast|favou?red)\b",
+    re.I)
+#: A later time.
+LATER = re.compile(
+    r"\b(?:tomorrow|next\s+week|(?:early|mid|late|middle\s+of)\s*-?\s*next\s+week|later\s+(?:this|in\s+the)\s+week"
+    r"|(?:late|end\s+of\s+the|latter\s+half\s+of\s+the|middle\s+of\s+the|mid)\s*-?\s*week"
+    r"|(?:late|later|end\s+of)\s+this\s+week"
+    r"|this\s+coming|the\s+following|next\s+(?:round|event|system|trough|storm))\b", re.I)
+WEEKEND = re.compile(r"\b(?:this\s+)?weekend\b", re.I)
+PART_OF_DAY = re.compile(r"\b(?:through|by|during|in|until|into)\s+the\s+((?:early\s+|late\s+)?(?:morning|afternoon|evening))\b"
+                         r"|\b(mid-?morning|mid-?day|midday|sunrise|daybreak)\b", re.I)
+SPAN_JOIN = re.compile(r"\s*(?:and|through|thru|into|to|-|&|/)\s*(?:the\s+)?(?:early\s+|late\s+)?", re.I)
+#: A later time that only ends a span ("into next week", "through Friday")
+#: says nothing about when the span began.
+BOUND = re.compile(r"\b(?:through|thru|into|until|till)\s+(?:the\s+)?(?:\w+\s+){0,2}$", re.I)
+#: A discussion's bullet lists ("Key Points: * ... * ...") and section
+#: run-ins ("...") reach the archive as one "sentence"; each part has its own
+#: time.
+SEGMENT = re.compile(r"\s\*+\s*|\*{2,}|^\*\s*|\s-\s(?=[A-Z])")
+
+#: A class's word used for something that is not its surface wind: a
+#: southerly or south-westerly flow aloft (the monsoon's steering flow, a
+#: trough's south-westerlies at 500 mb) and a swell from a tropical storm or a
+#: south wind. In the hand-read sample these were a third of the southerly
+#: sentences not about now. Struck like "Santa Ana" the place.
+NOT_THE_WIND = {
+    "southerly": re.compile(r"\b(?:aloft|mid[\s-]*levels?|upper[\s-]*levels?|\d{3}\s*mb|monsoon\w*|swell)\b", re.I),
+    "tropical": re.compile(r"\b(?:swells?|surf)\b", re.I),
+    "offshore": re.compile(r"\boffshore\s+(?:flow|winds?)\s+aloft\b", re.I),
+}
+
+
+def names_wind(sentence: str, cls: str) -> bool:
+    """Whether a sentence the collector matched for `cls` is about that
+    pattern's air at all: "Santa Ana" not only as a place, "southerly" not
+    only aloft, "tropical" not only a swell."""
+
+    if cls == "santa_ana":
+        return names_santa_ana(sentence)
+    pat = NOT_THE_WIND.get(cls)
+    return not (pat and pat.search(sentence))
+
+
+def _class_pattern(cls: str) -> re.Pattern | None:
+    from collector.afd import CLASSES
+    return CLASSES.get(cls)
+
+
+def _marks(text: str, issued: datetime) -> list[tuple[int, int, bool]]:
+    """Time expressions in a text: (start, end, is the issuing day). Later
+    times that only end a span are left out."""
+
+    today = WEEKDAYS[issued.weekday()][:3]
+    out = [(m.start(), m.end(), True) for m in TODAY.finditer(text)]
+    for m in _WEEKDAY.finditer(text):
+        # The issuing day's own name is most often next week's ("greater
+        # warming on Thursday" in a Thursday discussion): not a mark either way.
+        if next(g for g in m.groups() if g).lower()[:3] != today:
+            out.append((m.start(), m.end(), False))
+    for m in WEEKEND.finditer(text):
+        out.append((m.start(), m.end(), issued.weekday() >= 5))
+    out += [(m.start(), m.end(), False) for m in LATER.finditer(text)]
+    # "through the morning" is this morning before noon, "the evening" this
+    # evening before six; later in the day they are the next day's.
+    for m in PART_OF_DAY.finditer(text):
+        word = (m.group(1) or m.group(2)).lower()
+        cutoff = 12 if "morning" in word or "sunrise" in word or "daybreak" in word else 18
+        if issued.hour < cutoff:
+            out.append((m.start(), m.end(), True))
+    marks = [(a, b, now) for a, b, now in out if now or not BOUND.search(text[:a])]
+    # A span that starts on the issuing day ("today and Monday", "today
+    # through Wednesday") is the issuing day's.
+    for a, b, now in list(marks):
+        if not now and any(n and 0 <= a - e <= 14 and SPAN_JOIN.fullmatch(text[e:a]) for _, e, n in marks):
+            marks.remove((a, b, now))
+    return marks
+
+
+def _segment_now(text: str, issued: datetime, mentions: list[tuple[int, int]]) -> bool:
+    if mentions and any(NEGATED.search(text[max(0, s - 18):s]) for s, _ in mentions):
+        return False
+    if re.search(r"\bnot\s+(?:expected|anticipated|likely|forecast)\b", text, re.I):
+        return False
+    marks = _marks(text, issued)
+    if marks and mentions:
+        def dist(mk):
+            return min(max(mk[0] - e, s - mk[1], 0) for s, e in mentions)
+        return min(marks, key=lambda mk: (dist(mk), mk[2]))[2]
+    if marks:
+        return any(now for _, _, now in marks)
+    return bool(CONTINUING.search(NOT_CONTINUING.sub("", text))) and not HEDGE.search(text) \
+        and not STARTS.search(text)
+
+
+def about_now(sentence: str, issued: datetime, cls: str | None = None) -> bool:
+    """Whether a discussion sentence says the pattern `cls` names is in force
+    on the local day it was issued (`issued`, local time).
+
+    Read part by part (a bullet list is many parts) and, in each part naming
+    the class, by the time expression nearest the class's word: the issuing
+    day ("today", "tonight", its own weekday, "currently" but not "currently
+    forecast", "has developed") or a later one ("tomorrow", another weekday,
+    "next week"; not one that only ends a span, "through Friday"). With no
+    time expression, a word carrying the pattern on ("continues", "remains",
+    "persists") says it is in force. Measured against hand labels (evidence
+    2026-12-13-regime-now-label) before it was used: sentences, then days."""
+
+    pat = _class_pattern(cls) if cls else None
+    if cls == "santa_ana":
+        sentence = SANTA_ANA_LISTED.sub("Santa-Ana-place", SANTA_ANA_PLACE.sub("Santa-Ana-place", sentence))
+    parts = [p for p in SEGMENT.split(sentence) if p and p.strip()]
+    hits = []
+    for p in parts:
+        mentions = [(m.start(), m.end()) for m in pat.finditer(p)] if pat else []
+        if mentions or not pat:
+            hits.append((p, mentions))
+    if not hits:
+        hits = [(sentence, [])]
+    return any(_segment_now(p, issued, m) for p, m in hits)
 
 
 def _t(stamp: str) -> datetime | None:
@@ -300,6 +481,9 @@ class Discussions:
     covered: set[date] = field(default_factory=set)
     named: dict[str, set[date]] = field(default_factory=lambda: defaultdict(set))
     named_any: dict[str, set[date]] = field(default_factory=lambda: defaultdict(set))
+    #: The same under the first "now" rule (`PRESENT`), kept so the report
+    #: can show what the correction moved.
+    named_present: dict[str, set[date]] = field(default_factory=lambda: defaultdict(set))
     mentions: dict[str, int] = field(default_factory=lambda: defaultdict(int))
     quotes: list[tuple[datetime, str]] = field(default_factory=list)
 
@@ -321,14 +505,17 @@ def discussions(data_dir: Path = DEFAULT_DATA_DIR) -> Discussions:
                     continue
                 if r["section"].strip().upper() == PRODUCTS_SECTION:
                     continue
-                day = t.astimezone(LOCAL).date()
-                classes = [c for c in r["classes"].split(";") if c and not (
-                    c == "santa_ana" and not names_santa_ana(r["sentence"]))]
+                local = t.astimezone(LOCAL)
+                day = local.date()
+                classes = [c for c in r["classes"].split(";") if c and names_wind(r["sentence"], c)]
                 for c in classes:
+                    now = about_now(r["sentence"], local, c)
                     out.mentions[c] += 1
                     out.named_any[c].add(day)
-                    if PRESENT.search(r["sentence"]):
+                    if now:
                         out.named[c].add(day)
+                    if PRESENT.search(r["sentence"]):
+                        out.named_present[c].add(day)
                 if "gradient" in classes:
                     out.quotes.append((t, r["sentence"]))
     return out
@@ -485,7 +672,7 @@ def score(predicted: set[date], labelled: set[date], covered: set[date],
 TIER_SA_TPH = -8.0
 TIER_SA_DAG = -3.0
 TIER_OFF_TPH = -5.0
-TIER_OFF_DAG = -1.0
+TIER_OFF_DAG = -2.0
 #: The tiers' discussion classes: a tier's word, and what counts as NWS
 #: naming it (`collector.afd.CLASSES`).
 TIER_WORDS = {"santa_ana": ("santa_ana",), "offshore_flow": ("santa_ana", "offshore")}
@@ -648,7 +835,8 @@ def tier_report(hours: list[Hour], disc: Discussions, covered: set[date]) -> lis
                      f"| {r[3]} / {q[3]} |")
     lines += ["", f"And the other way: the days NWS named each, and where the tiers put them ({yrs} / {tyrs}):",
               "", "| NWS named | days | Santa Ana tier | offshore flow tier | neither |", "|---|---|---|---|---|"]
-    for name, word in (("Santa Ana", sa_word), ("offshore flow, not Santa Ana", off_only)):
+    for name, word in (("Santa Ana", sa_word), ("offshore flow, not Santa Ana", off_only),
+                       ("either", sa_word | off_only)):
         cells = []
         for part in (train, test):
             ds = word & part
@@ -657,6 +845,18 @@ def tier_report(hours: list[Hour], disc: Discussions, covered: set[date]) -> lis
                           _pct(len(ds - days["santa_ana"] - days["offshore_flow"]) / n) if n else "--"))
         a, b = cells
         lines.append(f"| {name} | {a[0]} / {b[0]} | {a[1]} / {b[1]} | {a[2]} / {b[2]} | {a[3]} / {b[3]} |")
+    lines += ["", "How often each half of the box's parting would fire, by day (a tier held and NWS named",
+              "nothing offshore; NWS named Santa Ana or offshore flow and neither tier held):", "",
+              "| years | days | measured, not named | named, not measured |", "|---|---|---|---|"]
+    either = sa_word | disc.named["offshore"]
+    for part, name in ((train, yrs), (test, tyrs)):
+        tier_any = (days["santa_ana"] | days["offshore_flow"]) & part
+        nws = either & part
+        per_year = len(part) / 365.25
+        pm, pn = tier_any - nws, nws - tier_any
+        lines.append(f"| {name} | {len(part)} | {len(pm)} ({_pct(len(pm) / len(tier_any)) if tier_any else '--'} "
+                     f"of tier days, {len(pm) / per_year:.0f} a year) | {len(pn)} "
+                     f"({_pct(len(pn) / len(nws)) if nws else '--'} of NWS's, {len(pn) / per_year:.0f} a year) |")
     return lines
 
 
@@ -816,6 +1016,19 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
         f"{len(events)} wind or Red Flag warnings and advisories ({sum(e.santa_ana for e in events)} "
         "naming Santa Ana or a north-to-east wind).",
         "",
+        "",
+        "A discussion names a class NOW (`about_now`) when a sentence naming it, read part by part",
+        "(a bullet list is many parts), puts the time expression nearest the class's word on the day",
+        "it was issued (\"today\", \"tonight\", \"currently\" but not \"currently forecast\", \"has",
+        "developed\"), or, with no time expression and no hedge, carries the pattern on (\"continues\",",
+        "\"remains\"). \"Santa Ana\" as a place, a southerly or offshore flow aloft and a tropical swell",
+        "are struck. Measured against hand-read samples (2026-12-13; the notes' evidence",
+        "2026-12-13-regime-now-label): days NWS named Santa Ana or offshore flow now, 94% of the rule's",
+        "days right and 95% of the labelled days found on 40 days drawn after the rule was frozen (the",
+        "first rule, any sentence with \"today\", \"continue\", \"currently\" anywhere: 87% / 95%; on",
+        "80 days the rule was tuned on, 80% / 87% against 61% / 97%). Every discussion figure below",
+        "is on this label.",
+        "",
         "## The gradients, checked against the forecasters' own numbers",
         "",
     ]
@@ -864,6 +1077,12 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
          score(sa, lab.sa_warn_sd, covered & lab.warn_covered, TEST_YEARS)),
         ("pre-frontal / discussions, front named now", score(pre, disc.named["front"], covered & disc.covered, TRAIN_YEARS),
          score(pre, disc.named["front"], covered & disc.covered, TEST_YEARS)),
+        ("pre-frontal / discussions, southerly named now",
+         score(pre, disc.named["southerly"], covered & disc.covered, TRAIN_YEARS),
+         score(pre, disc.named["southerly"], covered & disc.covered, TEST_YEARS)),
+        ("pre-frontal / discussions, front or southerly named now",
+         score(pre, disc.named["front"] | disc.named["southerly"], covered & disc.covered, TRAIN_YEARS),
+         score(pre, disc.named["front"] | disc.named["southerly"], covered & disc.covered, TEST_YEARS)),
         ("pre-frontal / onshore warnings, San Diego", score(pre, lab.onshore_warn_sd, covered & lab.warn_covered, TRAIN_YEARS),
          score(pre, lab.onshore_warn_sd, covered & lab.warn_covered, TEST_YEARS)),
     ]

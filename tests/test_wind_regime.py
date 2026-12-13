@@ -188,6 +188,92 @@ class TestDiscussions:
         assert d.named["santa_ana"] == {date(2025, 12, 3), date(2025, 12, 4)}
 
 
+def _local(y, m, d, h=9):
+    return datetime(y, m, d, h, 0, tzinfo=wr.LOCAL)
+
+
+class TestAboutNow:
+    """The discussions' "now" rule (2026-12-13, handoff item 44). The first
+    rule passed a sentence with "continue", "today" or "currently" anywhere,
+    so forecasts counted as NWS naming a pattern now. Sentences are real ones
+    from the hand-read samples (evidence 2026-12-13-regime-now-label)."""
+
+    def test_the_two_forecasts_that_started_it_are_not_now(self):
+        s1 = ("This initiates what looks like a prolonged period of offshore flow that will "
+              "continue into next week at least.")
+        s2 = ("A robust surface high is currently forecast to develop over the Great Basin on "
+              "Saturday which would turn the pressure gradient offshore bringing periods of Santa Ana winds.")
+        assert wr.PRESENT.search(s1) and wr.PRESENT.search(s2)       # what the first rule did
+        assert not wr.about_now(s2, _local(2026, 1, 4, 10), "santa_ana")
+        assert not wr.about_now(s1, _local(2026, 1, 6, 13), "offshore")     # "initiates": not yet begun
+
+    def test_santa_ana_winds_expected_today_is_now(self):
+        """What the crude future-word strike got wrong."""
+        assert wr.about_now("Santa Ana winds expected today.", _local(2024, 3, 14), "santa_ana")
+        assert wr.about_now("This will bring very strong and potentially damaging northerly Santa Ana "
+                            "winds today.", _local(2024, 3, 14, 4), "santa_ana")
+
+    def test_the_time_nearest_the_class_word_decides(self):
+        mixed = ("Increased onshore flow and below average temperatures today will transition to hot "
+                 "with Santa Ana winds Wednesday through the end of the week.")
+        assert not wr.about_now(mixed, _local(2021, 11, 9), "santa_ana")
+        assert wr.about_now("Today and Monday will be warmer on weak Santa Ana winds.",
+                            _local(2021, 12, 5, 4), "santa_ana")
+
+    def test_a_span_that_only_ends_later_is_still_now(self):
+        assert wr.about_now("Periods of north to northeast Santa Ana winds will continue through Friday.",
+                            _local(2025, 1, 8), "santa_ana")
+        assert wr.about_now("Weak offshore flow persists into Tuesday.", _local(2025, 12, 14, 2), "offshore")
+
+    def test_the_issuing_days_own_name_is_not_today(self):
+        """"Thursday" in a Thursday discussion is most often next week's."""
+        assert not wr.about_now("That would bring greater warming on Thursday along with a possible return "
+                                "of gusty Santa Ana winds.", _local(2021, 11, 18), "santa_ana")
+
+    def test_each_bullet_has_its_own_time(self):
+        s = ("Key Points: *Cooler conditions expected tomorrow, with a small chance of light rain in the "
+             "mountains today. *Hot, dry conditions with gusty Santa Ana winds creating critical fire "
+             "weather conditions Wed-Fri.")
+        assert not wr.about_now(s, _local(2021, 11, 22, 13), "santa_ana")
+
+    def test_currently_about_the_forecast_and_hedges_are_not_now(self):
+        assert not wr.about_now("Currently, numerical model guidance indicates about a 30-35 percent chance "
+                                "for a moderate Santa Ana event next Wednesday.", _local(2024, 12, 27), "santa_ana")
+        assert not wr.about_now("There remains a lot of spread in potential solutions, with the EPS showing "
+                                "a much stronger offshore pressure gradient.", _local(2026, 11, 29, 1), "offshore")
+        assert not wr.about_now("Offshore flow is not expected to reach the coast, leading to a continuation "
+                                "of night and morning low clouds.", _local(2022, 5, 28, 2), "offshore")
+        assert wr.about_now("The cold front is currently moving through San Diego County with mostly light "
+                            "showers.", _local(2021, 3, 15, 13), "front")
+
+    def test_the_morning_is_the_issuing_days_only_before_noon(self):
+        s = "Clearing through the morning as weak offshore flow develops."
+        assert wr.about_now(s, _local(2025, 12, 18, 3), "offshore")
+        assert not wr.about_now(s, _local(2025, 12, 18, 20), "offshore")
+
+    def test_a_class_word_that_is_not_its_wind_is_struck(self):
+        assert not wr.names_wind("Drier southwest flow aloft will put an end to any convection threat.",
+                                 "southerly")
+        assert wr.names_wind("Gusty south winds tonight ahead of the cold front.", "southerly")
+        assert not wr.names_wind("A large south swell from Tropical Storm Marie will continue to produce "
+                                 "large surf.", "tropical")
+        assert not wr.names_wind("The stratus decks retreat overnight due to the offshore flow aloft.",
+                                 "offshore")
+
+    def test_santa_ana_in_a_list_of_places_is_struck_and_the_wind_is_not(self):
+        """Found 2026-12-13 in the hand-read sample: 21 distinct sentences."""
+        for place in ("Gusts up to 65 mph possible in passes in the Santa Ana, San Bernardino, Riverside, "
+                      "and San Diego county mountains.",
+                      "across the San Bernardino, Santa Ana and Riverside County mountains",
+                      "Key climate locations such as Santa Ana and Riverside",
+                      "rainfall has begun to accumulate along the San Bernardino and Santa Ana Mts."):
+            assert not wr.names_santa_ana(place), place
+        for wind in ("Weak Santa Ana winds will develop on the slopes of the Santa Ana and San Bernardino "
+                     "mountains", "gusty, Santa Ana winds in the mountains",
+                     "Offshore flow, Santa Ana winds, and dry air will impact the mountains"):
+            assert wr.names_santa_ana(wind), wind
+
+
 # ------------------------------------------------------------ warnings
 
 PRODUCT = """

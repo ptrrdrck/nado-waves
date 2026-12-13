@@ -1205,7 +1205,7 @@ wait for Tests, don't merge." to each.
 - Measure rendering; one screenshot at the end. `app/forecast.html` is
   ~10,500 lines: grep it, never read it whole.
 
-### Group 24: wind regimes, classified and scored -- collectors, report, staleness and the label fix merged (PR #283, 2026-12-12); the tiers measured on claude/hopeful-archimedes-hyv1u2; the box open
+### Group 24: wind regimes, classified and scored -- collectors, report, staleness and the label fix merged (PR #283, 2026-12-12); the "now" label fixed and the tiers refitted on claude/hopeful-archimedes-hyv1u2; the box open
 
 (Numbered 22 / item 43 on its branch; renumbered at the merge, where master had taken both.)
 
@@ -1260,6 +1260,22 @@ wait for Tests, don't merge." to each.
     the next rule. Round 2 of the mock: breaks in their own row, no rose,
     the gradient as two desert gauges.
     Units: hPa in every setting (owner's call, 2026-12-13).
-    **Open:** the label fix (hand-read sample, refit, re-score) and
-    the front-or-southerly score, before the build. A better eddy
-    label (sounding or profiler) and pre-frontal one.
+    **The "now" label fixed, tiers refitted (2026-12-13, same branch,
+    report only; tide_wind_sun.md "The 'now' label fixed, and the tiers
+    refitted"; BRIEFING §65; evidence in the notes'
+    `evidence/2026-12-13-regime-now-label/`):** `windregime.about_now`
+    replaces `PRESENT` (nearest time expression to the class word, bullets
+    read apart, the day's own weekday not "today", hedged "continue" not
+    now) and `names_wind` strikes more places and flow aloft. Days NWS names
+    Santa Ana or offshore now, on 40 held-out hand-read days: precision 94%,
+    recall 95% (old rule 87% / 95%). Lines on 2021-23: Santa Ana -8 / -3
+    (unchanged), offshore flow -5 / -2 (was -5 / -1); the lower tier's
+    test-year agreement 45% (was 49%). Pre-frontal against front or
+    southerly: 90% / 84% of its days named, 14% / 16% of the named days
+    called.
+    **Open, for the owner:** (a) the lower tier at 45% on the test years:
+    keep it, and its parting? (b) pre-frontal compared against "front or
+    southerly", and in which direction? (c) the classifier's own Santa Ana
+    threshold, F1-best -7 / -3 on the new label against -5 / -3 in use
+    (moves the regime shares and 1 Dec's evening). Then the box's build.
+    A better eddy label (sounding or profiler) and pre-frontal one.
