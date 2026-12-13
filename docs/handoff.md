@@ -1254,7 +1254,12 @@ wait for Tests, don't merge." to each.
     says they make most of the "NWS names one the measurements don't show"
     days and half the lower tier's agreement. tide_wind_sun.md "The lower
     tier's 49%, looked at" and "The box, proposed".
-    **Open:** the owner's six calls listed at the end of "The box,
-    proposed" (first: fix the label before the 49% call, or keep the
-    lines and hold back half the parting); then the build. A better eddy
+    **Owner's calls (2026-12-13; tide_wind_sun.md "The owner's calls on
+    the proposal, and round 2"):** fix the label first; NWS inside the box,
+    its word only; score "front or southerly"; eddy / post-frontal read as
+    the next rule. Round 2 of the mock: breaks in their own row, no rose,
+    the gradient as two desert gauges.
+    **Open:** units (inHg, Both or hPa throughout); the owner's look at
+    round 2; then the label fix (hand-read sample, refit, re-score) and
+    the front-or-southerly score, before the build. A better eddy
     label (sounding or profiler) and pre-frontal one.

@@ -952,3 +952,27 @@ Not built. For the owner's calls; the open questions are listed last.
   9 AM names only "southerly winds"); (5) the gradient in hPa unconverted,
   as NWS quotes it, an exception to `dual`; (6) eddy and post-frontal hours
   read as the next rule, "other" as "No pattern called".
+
+### The owner's calls on the proposal, and round 2 (2026-12-13)
+
+- **(1) Fix the label first.** The "now" rule is measured against a
+  hand-read sample, the lines refitted on 2021-2023 and 2024-2026 scored
+  once, and the 49% question asked again on those figures.
+- **(2) NWS inside the Pattern box. (3) NWS's word only**, never its
+  sentence, on LIVE. **(4) Score "front or southerly"** against
+  pre-frontal before deciding what counts as NWS naming it. **(6) Eddy and
+  post-frontal hours read as the next rule**, "other" as "No pattern
+  called". **(5) Units: open**; round 2 shows inHg, Both and hPa.
+- **Round 2's layout** (owner's notes on round 1): the shore line no longer
+  changes with the picked break and the rose is gone. The breaks are their
+  own area under a rule at the box's foot, North, Center, South as on the
+  Swell card, each name above its side. The NWS line sits under the
+  gradient, above the rule, with no "NWS San Diego" title: its pills say
+  "*time* | NWS Discussion"; a warning in force reads "NWS Wind Advisory,
+  valleys, to noon Mon". **The gradient is drawn as two gauges**, "Desert
+  air pressure against San Diego's": Tonopah, Nevada and Daggett, Mojave,
+  each with the desert's pressure above or below San Diego's ("6.2 hPa
+  higher"), a dot on a bar whose offshore and Santa Ana zones (sand, deep
+  sand) sit at the same place on both. The scale is piecewise per station
+  (Tonopah's zones start at 5 and 8 hPa, Daggett's at 1 and 3), so the
+  bar reads as meaning, not one hPa axis; the number is the reading.
