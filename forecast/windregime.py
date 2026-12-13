@@ -212,7 +212,7 @@ SANTA_ANA = re.compile(r"\bsanta[\s-]+anas?\b", re.I)
 #: Mountains and Foothills", the river, the city's airport. Struck from a
 #: sentence before it can name the regime (found 2026-12-11: with the
 #: section below, 30% of the days the label had "Santa Ana" named now).
-SANTA_ANA_PLACE = re.compile(r"\bsanta[\s-]+ana\s+(?:mountains?|mtns?|foothills?|range|river|canyon"
+SANTA_ANA_PLACE = re.compile(r"\bsanta[\s-]+ana\s+(?:mountains?|mtns?\b|mts\b\.?|foothills?|range|river|canyon"
                              r"|valley|college|airport)\b", re.I)
 #: The discussion's list of the products in force, by zone. The warnings are
 #: their own label (`collector.vtecwind`); read here, every Flood Watch for
@@ -220,16 +220,197 @@ SANTA_ANA_PLACE = re.compile(r"\bsanta[\s-]+ana\s+(?:mountains?|mtns?|foothills?
 PRODUCTS_SECTION = "SGX WATCHES/WARNINGS/ADVISORIES"
 
 
+#: "Santa Ana" in a list of places: "the Santa Ana and San Bernardino
+#: mountains", "the San Bernardino, Santa Ana and Riverside County mountains",
+#: "Santa Ana and Riverside" (the cities). Found 2026-12-13 in the hand-read
+#: sample (45 sentences); only the listed name is struck, so a sentence that
+#: names the wind elsewhere still does.
+_PLACES = r"(?:san\s+bernardino|riverside|san\s+gabriel|san\s+jacinto|san\s+diego|orange|los\s+angeles|ventura|cajon)"
+SANTA_ANA_LISTED = re.compile(r"\bsanta[\s-]+ana(?=\s*(?:,|and\b|/|&)\s*(?:the\s+)?" + _PLACES + r")"
+                              r"|(?<=,)\s*(?:and\s+)?santa[\s-]+ana\b(?!\s+(?:winds?|events?|conditions|pattern|weather|type|season|flow))"
+                              r"(?=[^.]{0,60}?\bmountains\b)"
+                              r"|(?<=\band)\s+santa[\s-]+ana\b(?=\s+(?:county\s+)?mountains\b)", re.I)
+
+
 def names_santa_ana(text: str) -> bool:
     """Whether a text names the Santa Ana WIND: once its place names are
     struck, "Santa Ana" is still there."""
 
-    return bool(SANTA_ANA.search(SANTA_ANA_PLACE.sub("", text)))
+    return bool(SANTA_ANA.search(SANTA_ANA_LISTED.sub("", SANTA_ANA_PLACE.sub("", text))))
 
-#: A discussion sentence about now, not the days ahead.
+#: The first "now" rule (2026-12-10), kept to be measured against: a word
+#: anywhere in the sentence. It passed forecasts ("a prolonged period of
+#: offshore flow that will continue into next week"; "currently forecast to
+#: develop ... on Saturday"), and against 300 hand-read sentences its
+#: precision for "about now" was about two in three (evidence
+#: 2026-12-13-regime-now-label). The label uses `about_now`.
 PRESENT = re.compile(r"\b(?:currently|this\s+(?:morning|afternoon|evening)|today|tonight|ongoing"
                      r"|continu\w*|remains?|remaining|persist\w*|are\s+(?:now\s+)?(?:occurring|blowing))\b",
                      re.I)
+
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+#: A weekday: the name, or an abbreviation beside a slash or dash ("Sat/Sun"),
+#: never the bare word "sun".
+_WEEKDAY = re.compile(r"\b(?:(monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
+                      r"|(?<=/)(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\b"
+                      r"|(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?=\s*[/-]))", re.I)
+#: The issuing day named outright, or a pattern stated as under way. Not
+#: "currently forecast", "currently looking", "Currently, guidance shows".
+_FORECAST_SPEAK = (r"forecast|expected|favou?r|look|guidance|models?|lean|indicat|show|on\s+track"
+                   r"|uncertain|anticipat|predict|project|progg|appear|suggest|depict|support")
+TODAY = re.compile(
+    r"\b(?:today|this\s+(?:morning|afternoon|evening)|tonight|overnight|so\s+far"
+    r"|ongoing|underway|in\s+place"
+    r"|current(?:ly)?\b(?!,?\s+(?:\w+\s+){0,3}?(?:" + _FORECAST_SPEAK + r"))"
+    r"|(?:is|are)\s+(?:now\s+)?(?:blowing|occurring|present|developing|moving|spreading|pushing)"
+    r"|ha(?:s|ve)\s+(?:now\s+)?(?:begun|developed|turned|arrived|moved|allowed|brought|spread|set\s+up)"
+    r"|observed)\b", re.I)
+#: Words that carry a pattern already in force on through a later bound
+#: ("will continue through Friday"). Not the models' or the forecast's
+#: continuing ("guidance continues to show ... on Thursday", "remains on
+#: track", "uncertainty remains").
+CONTINUING = re.compile(r"\b(?:continues|remains|persists|prevails|lingers|hangs\s+on"
+                        r"|will\s+(?:\w+\s+)?(?:continue|persist|prevail|linger|remain)|here\s+to\s+stay"
+                        r"|(?:is|are)\s+(?:still\s+)?(?:continuing|persisting|lingering|ongoing|remaining)"
+                        r"|continue(?=,|\s+(?:to\s+(?:blow|gust|bring|impact|affect|spread|weaken|decrease|diminish|subside)"
+                        r"|across|over|in|along|this|today|but)))\b", re.I)
+#: A hedge or a condition: a forecast, whatever its verb.
+HEDGE = re.compile(r"^\s*if\b|\b(?:would|could|might|may|possible|possibly|potential|chances?|likely|expected"
+                   r"|anticipated|forecast)\b", re.I)
+#: The pattern said to begin: with no time on the issuing day, its
+#: "continue" is the continuing of something not yet started ("This
+#: initiates what looks like a prolonged period of offshore flow that will
+#: continue into next week", 5-7 Jan 2026, before it began on the 10th).
+STARTS = re.compile(r"\b(?:initiat\w*|begin\w*|start\w*|develop\w*|sets?\s+up|setting\s+up|ushers?|returns?"
+                    r"|redevelop\w*|build\w*\s+in|takes?\s+over)\b", re.I)
+#: The pattern said to be absent.
+NEGATED = re.compile(r"\b(?:not|no|aren't|isn't|won't|without|absence|lack)\b", re.I)
+NOT_CONTINUING = re.compile(
+    r"\b(?:guidance|models?|ensembles?|solutions?|forecast|uncertainty|confidence|signal|trend)\s+"
+    r"(?:\w+\s+)?(?:continu\w*|remains?)\b"
+    r"|\bcontinu\w*\s+to\s+(?:show|indicate|suggest|depict|favou?r|struggle|point|advertise|support|signal"
+    r"|keep|be\s+(?:consistent|uncertain))\b"
+    r"|\bremains?\s+(?:on\s+track|uncertain|unclear|to\s+be\s+seen|low|high|in\s+question|the\s+(?:same|case))\b"
+    r"|\bwill\s+then\s+\w+\b|\bthere\s+remains?\b|\bremains?\s+(?:a\s+lot\s+of\s+|some\s+|considerable\s+)?(?:spread|uncertainty|disagreement)\b"
+    r"|\bcontinu\w*\s+to\s+be\s+(?:likely|expected|possible|forecast|favou?red)\b",
+    re.I)
+#: A later time.
+LATER = re.compile(
+    r"\b(?:tomorrow|next\s+week|(?:early|mid|late|middle\s+of)\s*-?\s*next\s+week|later\s+(?:this|in\s+the)\s+week"
+    r"|(?:late|end\s+of\s+the|latter\s+half\s+of\s+the|middle\s+of\s+the|mid)\s*-?\s*week"
+    r"|(?:late|later|end\s+of)\s+this\s+week"
+    r"|this\s+coming|the\s+following|next\s+(?:round|event|system|trough|storm))\b", re.I)
+WEEKEND = re.compile(r"\b(?:this\s+)?weekend\b", re.I)
+PART_OF_DAY = re.compile(r"\b(?:through|by|during|in|until|into)\s+the\s+((?:early\s+|late\s+)?(?:morning|afternoon|evening))\b"
+                         r"|\b(mid-?morning|mid-?day|midday|sunrise|daybreak)\b", re.I)
+SPAN_JOIN = re.compile(r"\s*(?:and|through|thru|into|to|-|&|/)\s*(?:the\s+)?(?:early\s+|late\s+)?", re.I)
+#: A later time that only ends a span ("into next week", "through Friday")
+#: says nothing about when the span began.
+BOUND = re.compile(r"\b(?:through|thru|into|until|till)\s+(?:the\s+)?(?:\w+\s+){0,2}$", re.I)
+#: A discussion's bullet lists ("Key Points: * ... * ...") and section
+#: run-ins ("...") reach the archive as one "sentence"; each part has its own
+#: time.
+SEGMENT = re.compile(r"\s\*+\s*|\*{2,}|^\*\s*|\s-\s(?=[A-Z])")
+
+#: A class's word used for something that is not its surface wind: a
+#: southerly or south-westerly flow aloft (the monsoon's steering flow, a
+#: trough's south-westerlies at 500 mb) and a swell from a tropical storm or a
+#: south wind. In the hand-read sample these were a third of the southerly
+#: sentences not about now. Struck like "Santa Ana" the place.
+NOT_THE_WIND = {
+    "southerly": re.compile(r"\b(?:aloft|mid[\s-]*levels?|upper[\s-]*levels?|\d{3}\s*mb|monsoon\w*|swell)\b", re.I),
+    "tropical": re.compile(r"\b(?:swells?|surf)\b", re.I),
+    "offshore": re.compile(r"\boffshore\s+(?:flow|winds?)\s+aloft\b", re.I),
+}
+
+
+def names_wind(sentence: str, cls: str) -> bool:
+    """Whether a sentence the collector matched for `cls` is about that
+    pattern's air at all: "Santa Ana" not only as a place, "southerly" not
+    only aloft, "tropical" not only a swell."""
+
+    if cls == "santa_ana":
+        return names_santa_ana(sentence)
+    pat = NOT_THE_WIND.get(cls)
+    return not (pat and pat.search(sentence))
+
+
+def _class_pattern(cls: str) -> re.Pattern | None:
+    from collector.afd import CLASSES
+    return CLASSES.get(cls)
+
+
+def _marks(text: str, issued: datetime) -> list[tuple[int, int, bool]]:
+    """Time expressions in a text: (start, end, is the issuing day). Later
+    times that only end a span are left out."""
+
+    today = WEEKDAYS[issued.weekday()][:3]
+    out = [(m.start(), m.end(), True) for m in TODAY.finditer(text)]
+    for m in _WEEKDAY.finditer(text):
+        # The issuing day's own name is most often next week's ("greater
+        # warming on Thursday" in a Thursday discussion): not a mark either way.
+        if next(g for g in m.groups() if g).lower()[:3] != today:
+            out.append((m.start(), m.end(), False))
+    for m in WEEKEND.finditer(text):
+        out.append((m.start(), m.end(), issued.weekday() >= 5))
+    out += [(m.start(), m.end(), False) for m in LATER.finditer(text)]
+    # "through the morning" is this morning before noon, "the evening" this
+    # evening before six; later in the day they are the next day's.
+    for m in PART_OF_DAY.finditer(text):
+        word = (m.group(1) or m.group(2)).lower()
+        cutoff = 12 if "morning" in word or "sunrise" in word or "daybreak" in word else 18
+        if issued.hour < cutoff:
+            out.append((m.start(), m.end(), True))
+    marks = [(a, b, now) for a, b, now in out if now or not BOUND.search(text[:a])]
+    # A span that starts on the issuing day ("today and Monday", "today
+    # through Wednesday") is the issuing day's.
+    for a, b, now in list(marks):
+        if not now and any(n and 0 <= a - e <= 14 and SPAN_JOIN.fullmatch(text[e:a]) for _, e, n in marks):
+            marks.remove((a, b, now))
+    return marks
+
+
+def _segment_now(text: str, issued: datetime, mentions: list[tuple[int, int]]) -> bool:
+    if mentions and any(NEGATED.search(text[max(0, s - 18):s]) for s, _ in mentions):
+        return False
+    if re.search(r"\bnot\s+(?:expected|anticipated|likely|forecast)\b", text, re.I):
+        return False
+    marks = _marks(text, issued)
+    if marks and mentions:
+        def dist(mk):
+            return min(max(mk[0] - e, s - mk[1], 0) for s, e in mentions)
+        return min(marks, key=lambda mk: (dist(mk), mk[2]))[2]
+    if marks:
+        return any(now for _, _, now in marks)
+    return bool(CONTINUING.search(NOT_CONTINUING.sub("", text))) and not HEDGE.search(text) \
+        and not STARTS.search(text)
+
+
+def about_now(sentence: str, issued: datetime, cls: str | None = None) -> bool:
+    """Whether a discussion sentence says the pattern `cls` names is in force
+    on the local day it was issued (`issued`, local time).
+
+    Read part by part (a bullet list is many parts) and, in each part naming
+    the class, by the time expression nearest the class's word: the issuing
+    day ("today", "tonight", its own weekday, "currently" but not "currently
+    forecast", "has developed") or a later one ("tomorrow", another weekday,
+    "next week"; not one that only ends a span, "through Friday"). With no
+    time expression, a word carrying the pattern on ("continues", "remains",
+    "persists") says it is in force. Measured against hand labels (evidence
+    2026-12-13-regime-now-label) before it was used: sentences, then days."""
+
+    pat = _class_pattern(cls) if cls else None
+    if cls == "santa_ana":
+        sentence = SANTA_ANA_LISTED.sub("Santa-Ana-place", SANTA_ANA_PLACE.sub("Santa-Ana-place", sentence))
+    parts = [p for p in SEGMENT.split(sentence) if p and p.strip()]
+    hits = []
+    for p in parts:
+        mentions = [(m.start(), m.end()) for m in pat.finditer(p)] if pat else []
+        if mentions or not pat:
+            hits.append((p, mentions))
+    if not hits:
+        hits = [(sentence, [])]
+    return any(_segment_now(p, issued, m) for p, m in hits)
 
 
 def _t(stamp: str) -> datetime | None:
@@ -300,6 +481,9 @@ class Discussions:
     covered: set[date] = field(default_factory=set)
     named: dict[str, set[date]] = field(default_factory=lambda: defaultdict(set))
     named_any: dict[str, set[date]] = field(default_factory=lambda: defaultdict(set))
+    #: The same under the first "now" rule (`PRESENT`), kept so the report
+    #: can show what the correction moved.
+    named_present: dict[str, set[date]] = field(default_factory=lambda: defaultdict(set))
     mentions: dict[str, int] = field(default_factory=lambda: defaultdict(int))
     quotes: list[tuple[datetime, str]] = field(default_factory=list)
 
@@ -321,14 +505,17 @@ def discussions(data_dir: Path = DEFAULT_DATA_DIR) -> Discussions:
                     continue
                 if r["section"].strip().upper() == PRODUCTS_SECTION:
                     continue
-                day = t.astimezone(LOCAL).date()
-                classes = [c for c in r["classes"].split(";") if c and not (
-                    c == "santa_ana" and not names_santa_ana(r["sentence"]))]
+                local = t.astimezone(LOCAL)
+                day = local.date()
+                classes = [c for c in r["classes"].split(";") if c and names_wind(r["sentence"], c)]
                 for c in classes:
+                    now = about_now(r["sentence"], local, c)
                     out.mentions[c] += 1
                     out.named_any[c].add(day)
-                    if PRESENT.search(r["sentence"]):
+                    if now:
                         out.named[c].add(day)
+                    if PRESENT.search(r["sentence"]):
+                        out.named_present[c].add(day)
                 if "gradient" in classes:
                     out.quotes.append((t, r["sentence"]))
     return out
@@ -341,8 +528,9 @@ def discussions(data_dir: Path = DEFAULT_DATA_DIR) -> Discussions:
 TRAIN_YEARS = (2021, 2022, 2023)
 TEST_YEARS = (2024, 2025, 2026)
 
-SA_TPH = -5.0          # SAN - TPH at or below: an offshore (Santa Ana) gradient
-SA_DAG = -3.0          # SAN - DAG at or below: likewise
+#: The offshore classes have no thresholds of their own: they are the two
+#: tiers (`TIER_SA_*`, `TIER_OFF_*` below), per hour (owner's call,
+#: 2026-12-13, tide_wind_sun.md).
 FALLING_12H = -1.0     # KNZY's pressure fell this much in 12 h: a system approaching
 RISING_12H = 2.0       # ... rose this much: one has passed (not swept)
 PREFRONTAL_KT = 12     # KNZY's southerly at least this, wind or gust
@@ -375,19 +563,16 @@ def _speed(r: Report | None) -> int:
     return max(r.wind_kt or 0, r.gust_kt or 0)
 
 
-REGIMES = ("santa_ana", "prefrontal", "postfrontal", "tropical", "eddy",
+REGIMES = ("santa_ana", "offshore_flow", "prefrontal", "postfrontal", "tropical", "eddy",
            "calm", "sea_breeze", "onshore_flow", "land_breeze", "other", "no data")
 
 
 def offshore_gradient(h: Hour) -> bool | None:
-    """Whether either Santa Ana gradient is offshore past its threshold; None
-    when neither could be computed that hour."""
+    """Whether the hour is in either tier (offshore flow or stronger); None
+    when neither gradient could be computed that hour."""
 
-    known = [g for g in (h.grad_tph, h.grad_dag) if g is not None]
-    if not known:
-        return None
-    return (h.grad_tph is not None and h.grad_tph <= SA_TPH) or \
-        (h.grad_dag is not None and h.grad_dag <= SA_DAG)
+    t = tier(h)
+    return None if t is None else t in TIERS
 
 
 def classify(h: Hour) -> str:
@@ -399,8 +584,11 @@ def classify(h: Hour) -> str:
     if k is None or k.wind_kt is None:
         return "no data"
     d, kt, local = k.wind_from, _speed(k), h.local.hour
-    if offshore_gradient(h):
-        return "santa_ana"
+    t = tier(h)
+    if t in TIERS:
+        # The measured gradient makes the call, at the tiers' lines: "santa_ana"
+        # past the Santa Ana tier's, "offshore_flow" past only the lower one.
+        return t
     if h.tendency12 is not None and h.tendency12 <= FALLING_12H and _in(SOUTHERLY, d) \
             and kt >= PREFRONTAL_KT:
         return "prefrontal"
@@ -469,6 +657,215 @@ def score(predicted: set[date], labelled: set[date], covered: set[date],
     days = {d for d in covered if d.year in years}
     p, l = predicted & days, labelled & days
     return Score(len(days), len(p), len(l), len(p & l))
+
+
+# ------------------------------------------------------------------ two tiers
+
+#: The Santa Ana in two tiers (owner's calls, 2026-12-11, tide_wind_sun.md
+#: "Wind regimes"). The measured gradient makes the call; the fit only places
+#: each line, and places it where NWS San Diego's discussions use the tier's
+#: word MORE OFTEN THAN NOT, on TRAIN_YEARS alone: "Santa Ana" where they name
+#: Santa Ana, "offshore flow" where they name offshore flow or Santa Ana (a
+#: Santa Ana is offshore flow too). Not F1: at an F1 line NWS uses the word
+#: on under half the weakest days, and the box would say "NWS not naming it"
+#: on most of them by construction. hPa, the strongest value the gradient held
+#: for MIN_HOURS hours of a local day; at or below the line is in the tier.
+TIER_SA_TPH = -8.0
+TIER_SA_DAG = -3.0
+TIER_OFF_TPH = -5.0
+TIER_OFF_DAG = -2.0
+#: The tiers' discussion classes: a tier's word, and what counts as NWS
+#: naming it (`collector.afd.CLASSES`).
+TIER_WORDS = {"santa_ana": ("santa_ana",), "offshore_flow": ("santa_ana", "offshore")}
+TIERS = ("santa_ana", "offshore_flow")
+MAJORITY = 0.5
+#: A band with fewer days than this says nothing about its rate, and is
+#: neither a reason to stop nor to go on.
+TIER_MIN_BAND_DAYS = 10
+
+
+def held(hours: list[Hour], attr: str) -> dict[date, float]:
+    """Each local day's strongest value of a gradient held for MIN_HOURS
+    hours (its MIN_HOURS-th lowest hourly value); days with fewer hours
+    known are absent, not weak."""
+
+    by_day: dict[date, list[float]] = defaultdict(list)
+    for h in hours:
+        v = getattr(h, attr)
+        if v is not None:
+            by_day[h.local.date()].append(v)
+    return {d: sorted(v)[MIN_HOURS - 1] for d, v in by_day.items() if len(v) >= MIN_HOURS}
+
+
+def band_rates(strength: dict[date, float], named: set[date], days: set[date],
+               lo: int = -14, hi: int = 2) -> list[tuple[float, float, int, int]]:
+    """(lower, upper, days, named) for each 1 hPa band (lower, upper], from
+    the strongest; the first band takes everything below `lo`, the last
+    everything above `hi`."""
+
+    out = []
+    for a in range(lo, hi + 1):
+        lower = -99.0 if a == lo else float(a - 1)
+        upper = 99.0 if a == hi + 1 else float(a)
+        ds = [d for d in days if d in strength and lower < strength[d] <= upper]
+        out.append((lower, upper, len(ds), sum(d in named for d in ds)))
+    tail = [d for d in days if d in strength and strength[d] > hi]
+    out.append((float(hi), 99.0, len(tail), sum(d in named for d in tail)))
+    return out
+
+
+def majority_line(bands: list[tuple[float, float, int, int]]) -> float | None:
+    """The weakest band edge at and below which every band (of at least
+    TIER_MIN_BAND_DAYS days) has NWS using the word on MAJORITY of its days:
+    walking from the strongest band, the upper edge of the last band before
+    the first one that falls short. None when even the strongest falls short."""
+
+    line = None
+    for lower, upper, n, k in bands:
+        if n < TIER_MIN_BAND_DAYS:
+            continue
+        if k / n < MAJORITY:
+            break
+        line = upper
+    return line
+
+
+def tier(h: Hour, sa: tuple[float, float] | None = None,
+         off: tuple[float, float] | None = None) -> str | None:
+    """The hour's tier: "santa_ana", "offshore_flow", "none", or None when
+    neither gradient is known. Either gradient at or below its line puts the
+    hour in the tier."""
+
+    sa = sa or (TIER_SA_TPH, TIER_SA_DAG)
+    off = off or (TIER_OFF_TPH, TIER_OFF_DAG)
+    if h.grad_tph is None and h.grad_dag is None:
+        return None
+
+    def past(line: tuple[float, float]) -> bool:
+        return (h.grad_tph is not None and h.grad_tph <= line[0]) or \
+            (h.grad_dag is not None and h.grad_dag <= line[1])
+
+    return "santa_ana" if past(sa) else "offshore_flow" if past(off) else "none"
+
+
+def tier_days(hours: list[Hour], **lines) -> dict[str, set[date]]:
+    """Days in each tier, exclusive: Santa Ana with MIN_HOURS hours in it;
+    offshore flow with MIN_HOURS hours at offshore flow or stronger and not a
+    Santa Ana day."""
+
+    sa: dict[date, int] = defaultdict(int)
+    either: dict[date, int] = defaultdict(int)
+    for h in hours:
+        t = tier(h, **lines)
+        if t in TIERS:
+            either[h.local.date()] += 1
+            if t == "santa_ana":
+                sa[h.local.date()] += 1
+    sa_days = {d for d, n in sa.items() if n >= MIN_HOURS}
+    return {"santa_ana": sa_days,
+            "offshore_flow": {d for d, n in either.items() if n >= MIN_HOURS} - sa_days}
+
+
+def tier_report(hours: list[Hour], disc: Discussions, covered: set[date]) -> list[str]:
+    """The report's two-tier section: the band rates the lines come from,
+    the lines fitted against the ones in use, and each tier's agreement with
+    the discussions both ways, train and test."""
+
+    named = {t: set().union(*(disc.named[c] for c in TIER_WORDS[t])) for t in TIERS}
+    train = {d for d in covered & disc.covered if d.year in TRAIN_YEARS}
+    test = {d for d in covered & disc.covered if d.year in TEST_YEARS}
+    yrs = f"{TRAIN_YEARS[0]}-{TRAIN_YEARS[-1]}"
+    tyrs = f"{TEST_YEARS[0]}-{TEST_YEARS[-1]}"
+    lines = ["", "## Two tiers: offshore flow and Santa Ana", "",
+             "The owner's calls (2026-12-11): the measured gradient makes the call, and each tier's",
+             "line sits where NWS's discussions use the tier's word more often than not -- \"Santa Ana\"",
+             "where they name Santa Ana, \"offshore flow\" where they name offshore flow or Santa Ana.",
+             f"Fitted on {yrs} alone; {tyrs} scored once. A day's strength is the strongest value the",
+             f"gradient held for {MIN_HOURS} hours. A band of fewer than {TIER_MIN_BAND_DAYS} days is",
+             "skipped, neither stopping the walk nor extending it.", ""]
+    fitted = {}
+    for attr, gname in (("grad_tph", "SAN-TPH"), ("grad_dag", "SAN-DAG")):
+        strength = held(hours, attr)
+        lines += [f"**{gname}**, share of days NWS uses the word, {yrs} (fitted) / {tyrs} (not seen):", "",
+                  "| band, hPa | days | Santa Ana | offshore flow or Santa Ana |", "|---|---|---|---|"]
+        rates = {(t, part): band_rates(strength, named[t], part_days)
+                 for t in TIERS for part, part_days in (("train", train), ("test", test))}
+        for i, (lower, upper, _, _) in enumerate(rates[("santa_ana", "train")]):
+            if lower == -99.0:
+                name = f"{upper:g} and below"
+            elif upper == 99.0:
+                name = f"above {lower:g}"
+            else:
+                name = f"{lower:g} to {upper:g}"
+            cells = []
+            for t in TIERS:
+                a = rates[(t, "train")][i]
+                b = rates[(t, "test")][i]
+                cells.append(f"{_pct(a[3] / a[2]) if a[2] else '--'} / {_pct(b[3] / b[2]) if b[2] else '--'}")
+            n = f"{rates[('santa_ana', 'train')][i][2]} / {rates[('santa_ana', 'test')][i][2]}"
+            lines.append(f"| {name} | {n} | {cells[0]} | {cells[1]} |")
+        for t in TIERS:
+            fitted[(t, attr)] = majority_line(rates[(t, "train")])
+        lines.append("")
+    in_use = {("santa_ana", "grad_tph"): TIER_SA_TPH, ("santa_ana", "grad_dag"): TIER_SA_DAG,
+              ("offshore_flow", "grad_tph"): TIER_OFF_TPH, ("offshore_flow", "grad_dag"): TIER_OFF_DAG}
+    lines += ["| tier | SAN-TPH fitted | in use | SAN-DAG fitted | in use |", "|---|---|---|---|---|"]
+    for t in TIERS:
+        f = [fitted[(t, a)] for a in ("grad_tph", "grad_dag")]
+        lines.append(f"| {t.replace('_', ' ')} | {'--' if f[0] is None else f'{f[0]:g}'} | "
+                     f"{in_use[(t, 'grad_tph')]:g} | {'--' if f[1] is None else f'{f[1]:g}'} | "
+                     f"{in_use[(t, 'grad_dag')]:g} |")
+
+    days = tier_days(hours)
+    sa_word, off_only = disc.named["santa_ana"], disc.named["offshore"] - disc.named["santa_ana"]
+    lines += ["", "Each tier's days and what NWS's discussions said of them (either gradient, the lines in",
+              f"use; {yrs} / {tyrs}):", "",
+              "| tier | days | NWS: Santa Ana | NWS: offshore flow, not Santa Ana | NWS: nothing offshore |",
+              "|---|---|---|---|---|"]
+    for t in TIERS + ("none",):
+        def row(part: set[date]) -> tuple[int, str, str, str]:
+            ds = (days[t] & part) if t != "none" else (part - days["santa_ana"] - days["offshore_flow"])
+            n = len(ds)
+            if not n:
+                return 0, "--", "--", "--"
+            a = sum(d in sa_word for d in ds)
+            b = sum(d in off_only for d in ds)
+            return n, _pct(a / n), _pct(b / n), _pct((n - a - b) / n)
+        r, q = row(train), row(test)
+        lines.append(f"| {t.replace('_', ' ')} | {r[0]} / {q[0]} | {r[1]} / {q[1]} | {r[2]} / {q[2]} "
+                     f"| {r[3]} / {q[3]} |")
+    lines += ["", f"And the other way: the days NWS named each, and where the tiers put them ({yrs} / {tyrs}):",
+              "", "| NWS named | days | Santa Ana tier | offshore flow tier | neither |", "|---|---|---|---|---|"]
+    for name, word in (("Santa Ana", sa_word), ("offshore flow, not Santa Ana", off_only),
+                       ("either", sa_word | off_only)):
+        cells = []
+        for part in (train, test):
+            ds = word & part
+            n = len(ds)
+            cells.append((n, *[_pct(len(ds & days[t]) / n) if n else "--" for t in TIERS],
+                          _pct(len(ds - days["santa_ana"] - days["offshore_flow"]) / n) if n else "--"))
+        a, b = cells
+        lines.append(f"| {name} | {a[0]} / {b[0]} | {a[1]} / {b[1]} | {a[2]} / {b[2]} | {a[3]} / {b[3]} |")
+    lines += ["", "How often each half of the box's parting would fire, by day (a tier held and NWS named",
+              "nothing offshore; NWS named Santa Ana or offshore flow and neither tier held). The owner's",
+              "call (2026-12-13): the box draws \"measured, not named\" for the Santa Ana tier only, so",
+              "the last column is what it would show; the offshore-flow tier alone never parts that way.", "",
+              "| years | days | measured, not named | named, not measured | measured, not named: Santa Ana tier |",
+              "|---|---|---|---|---|"]
+    either = sa_word | disc.named["offshore"]
+    for part, name in ((train, yrs), (test, tyrs)):
+        tier_any = (days["santa_ana"] | days["offshore_flow"]) & part
+        nws = either & part
+        per_year = len(part) / 365.25
+        pm, pn = tier_any - nws, nws - tier_any
+        sa_any = days["santa_ana"] & part
+        ps = sa_any - nws
+        lines.append(f"| {name} | {len(part)} | {len(pm)} ({_pct(len(pm) / len(tier_any)) if tier_any else '--'} "
+                     f"of tier days, {len(pm) / per_year:.0f} a year) | {len(pn)} "
+                     f"({_pct(len(pn) / len(nws)) if nws else '--'} of NWS's, {len(pn) / per_year:.0f} a year) "
+                     f"| {len(ps)} ({_pct(len(ps) / len(sa_any)) if sa_any else '--'} of Santa Ana days, "
+                     f"{len(ps) / per_year:.0f} a year) |")
+    return lines
 
 
 # ------------------------------------------------------------------ report
@@ -580,9 +977,9 @@ def score_table(rows: list[tuple[str, Score, Score]]) -> list[str]:
 SEASONS = {12: "Dec-Feb", 1: "Dec-Feb", 2: "Dec-Feb", 3: "Mar-May", 4: "Mar-May", 5: "Mar-May",
            6: "Jun-Aug", 7: "Jun-Aug", 8: "Jun-Aug", 9: "Sep-Nov", 10: "Sep-Nov", 11: "Sep-Nov"}
 
+#: Not the offshore classes: the tiers place their lines, by majority, not F1
+#: (`tier_report`).
 SWEEPS = {
-    "santa_ana": (("SA_TPH", "SA_DAG"),
-                  [(t, g) for t in (-4.0, -5.0, -6.0, -7.0, -8.0, -10.0) for g in (-2.0, -3.0, -4.0, -5.0, -99.0)]),
     "prefrontal": (("FALLING_12H", "PREFRONTAL_KT"),
                    [(f, k) for f in (-1.0, -2.0, -3.0, -4.0) for k in (8, 10, 12, 15)]),
     "eddy": (("EDDY_COAST_MIN", "EDDY_KT"),
@@ -590,7 +987,7 @@ SWEEPS = {
 }
 
 #: The discussion class each regime is fitted against.
-FIT_LABEL = {"santa_ana": "santa_ana", "prefrontal": "front", "eddy": "eddy"}
+FIT_LABEL = {"prefrontal": "front", "eddy": "eddy"}
 
 
 def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> str:
@@ -627,6 +1024,19 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
         f"{len(events)} wind or Red Flag warnings and advisories ({sum(e.santa_ana for e in events)} "
         "naming Santa Ana or a north-to-east wind).",
         "",
+        "",
+        "A discussion names a class NOW (`about_now`) when a sentence naming it, read part by part",
+        "(a bullet list is many parts), puts the time expression nearest the class's word on the day",
+        "it was issued (\"today\", \"tonight\", \"currently\" but not \"currently forecast\", \"has",
+        "developed\"), or, with no time expression and no hedge, carries the pattern on (\"continues\",",
+        "\"remains\"). \"Santa Ana\" as a place, a southerly or offshore flow aloft and a tropical swell",
+        "are struck. Measured against hand-read samples (2026-12-13; the notes' evidence",
+        "2026-12-13-regime-now-label): days NWS named Santa Ana or offshore flow now, 94% of the rule's",
+        "days right and 95% of the labelled days found on 40 days drawn after the rule was frozen (the",
+        "first rule, any sentence with \"today\", \"continue\", \"currently\" anywhere: 87% / 95%; on",
+        "80 days the rule was tuned on, 80% / 87% against 61% / 97%). Every discussion figure below",
+        "is on this label.",
+        "",
         "## The gradients, checked against the forecasters' own numbers",
         "",
     ]
@@ -649,7 +1059,8 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
     lines += ["", f"## Thresholds, chosen on {TRAIN_YEARS[0]}-{TRAIN_YEARS[-1]} alone", "",
               "Each regime's settings swept against the discussions' class named in a sentence about",
               "now, train years only; the best F1 is marked. The module's constants are what",
-              "the scores below use.", ""]
+              "the scores below use. Not the two offshore classes: they are the tiers, per hour,",
+              "and the tiers' lines are placed by majority, not F1 (\"The two tiers\" below).", ""]
     for regime, (names, grid) in SWEEPS.items():
         res = sweep(hours, regime, names, grid, disc.named[FIT_LABEL[regime]], disc.covered)
         in_use = tuple(getattr(sys.modules[__name__], n) for n in names)
@@ -665,6 +1076,7 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
         lines.append("")
 
     sa = predicted_days(counts, "santa_ana")
+    either = {d for d, c in counts.items() if c.get("santa_ana", 0) + c.get("offshore_flow", 0) >= MIN_HOURS}
     pre = predicted_days(counts, "prefrontal")
     rows = [
         ("Santa Ana / discussions, named now", score(sa, disc.named["santa_ana"], covered & disc.covered, TRAIN_YEARS),
@@ -673,8 +1085,20 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
          score(sa, lab.sa_warn, covered & lab.warn_covered, TEST_YEARS)),
         ("Santa Ana / warnings, San Diego coast or valleys", score(sa, lab.sa_warn_sd, covered & lab.warn_covered, TRAIN_YEARS),
          score(sa, lab.sa_warn_sd, covered & lab.warn_covered, TEST_YEARS)),
+        ("offshore flow or Santa Ana / discussions, either named now",
+         score(either, disc.named["santa_ana"] | disc.named["offshore"], covered & disc.covered, TRAIN_YEARS),
+         score(either, disc.named["santa_ana"] | disc.named["offshore"], covered & disc.covered, TEST_YEARS)),
+        ("offshore flow or Santa Ana / Santa Ana warnings, any zone",
+         score(either, lab.sa_warn, covered & lab.warn_covered, TRAIN_YEARS),
+         score(either, lab.sa_warn, covered & lab.warn_covered, TEST_YEARS)),
         ("pre-frontal / discussions, front named now", score(pre, disc.named["front"], covered & disc.covered, TRAIN_YEARS),
          score(pre, disc.named["front"], covered & disc.covered, TEST_YEARS)),
+        ("pre-frontal / discussions, southerly named now",
+         score(pre, disc.named["southerly"], covered & disc.covered, TRAIN_YEARS),
+         score(pre, disc.named["southerly"], covered & disc.covered, TEST_YEARS)),
+        ("pre-frontal / discussions, front or southerly named now",
+         score(pre, disc.named["front"] | disc.named["southerly"], covered & disc.covered, TRAIN_YEARS),
+         score(pre, disc.named["front"] | disc.named["southerly"], covered & disc.covered, TEST_YEARS)),
         ("pre-frontal / onshore warnings, San Diego", score(pre, lab.onshore_warn_sd, covered & lab.warn_covered, TRAIN_YEARS),
          score(pre, lab.onshore_warn_sd, covered & lab.warn_covered, TEST_YEARS)),
     ]
@@ -689,7 +1113,9 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
               f"{TEST_YEARS[0]}-{TEST_YEARS[-1]} (not seen)", "",
               f"A day counts for the rules when the regime holds for at least {MIN_HOURS} hours of it, "
               f"and is scored only when KNZY reported at least {MIN_DAY_HOURS} hours of it (and, for a "
-              "discussion label, a discussion was issued that day).", ""]
+              "discussion label, a discussion was issued that day). \"offshore flow or Santa Ana\" is a day "
+              f"with {MIN_HOURS} hours in either class between them; it differs from the tiers' table "
+              "above only in needing KNZY's wind in those hours.", ""]
     lines += score_table(rows)
 
     lowest: dict[date, float] = {}
@@ -699,8 +1125,8 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
             lowest[day] = min(lowest.get(day, h.grad_tph), h.grad_tph)
     bins = [(-99, -12), (-12, -10), (-10, -8), (-8, -6), (-6, -4), (-4, -2), (-2, 99)]
     lines += ["", "## Santa Ana strength against the labels", "",
-              "All six years, by each day's lowest SAN-TPH (not a fit: the thresholds above were",
-              "chosen on the train years). A day counts for a label only where that label covers it.", "",
+              "All six years, by each day's lowest SAN-TPH (not a fit: the lines were placed on",
+              "the train years). A day counts for a label only where that label covers it.", "",
               "| lowest SAN-TPH, hPa | days | discussions name Santa Ana now | a warning names it, any zone |",
               "|---|---|---|---|"]
     for lo, hi in bins:
@@ -711,12 +1137,15 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
         lines.append(f"| {name} | {len(days)} | {_pct(sum(d in disc.named['santa_ana'] for d in dd) / len(dd)) if dd else '--'} "
                      f"| {_pct(sum(d in lab.sa_warn for d in dw) / len(dw)) if dw else '--'} |")
 
+    lines += tier_report(hours, disc, covered)
+
     lines += ["", "## What a Santa Ana is at KNZY", "",
               "Hours by the Santa Ana gradient, and what KNZY itself measured in them:", "",
               "| hours | count | KNZY offshore >= 5 kt | median wind, kt | median RH | RH under 30% "
               "| afternoon (12-17) onshore |", "|---|---|---|---|---|---|---|"]
-    groups = {"offshore gradient (rules: santa_ana)": [h for h in hours if offshore_gradient(h)],
-              "gradient known, not offshore": [h for h in hours if offshore_gradient(h) is False]}
+    groups = {"Santa Ana tier (rules: santa_ana)": [h for h in hours if tier(h) == "santa_ana"],
+              "offshore-flow tier only (rules: offshore_flow)": [h for h in hours if tier(h) == "offshore_flow"],
+              "gradient known, in neither tier": [h for h in hours if tier(h) == "none"]}
     for name, g in groups.items():
         g = [h for h in g if h.knzy and h.knzy.wind_kt is not None]
         if not g:

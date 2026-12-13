@@ -233,7 +233,7 @@ def _discussion_with_age(data_dir: Path, hours_old: float) -> None:
 
 
 class TestWindAndLabelStaleness:
-    """Handoff item 43 (owner's call, 2026-12-11): KNZY and the wind-regime
+    """Handoff item 44 (owner's call, 2026-12-11): KNZY and the wind-regime
     stations' live files, and NWS San Diego's discussions, under the same 48 h
     check as the spectra. The warnings are not watched: they are event-driven."""
 

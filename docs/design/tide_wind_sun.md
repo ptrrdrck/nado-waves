@@ -788,7 +788,7 @@ which reports and never edits.
 - **Nothing reaches the page** without the owner's call, and none of
   these figures is accuracy: they are agreement with NWS's words.
 
-### The owner's calls, 2026-12-11 (handoff item 43)
+### The owner's calls, 2026-12-11 (handoff item 44)
 
 - **It reaches the page, in a box on the LIVE Wind card**, which the
   per-break shore line and the wind rose move into. The box is designed
@@ -827,3 +827,282 @@ which reports and never edits.
   they are issued when there is weather, so weeks without one are normal.
 - **The collectors and the report merge first**, so the forward collection
   starts; the tiers and the box follow in a second PR.
+
+### The two tiers, measured (2026-12-11, `docs/wind_regime.md` "Two tiers")
+
+(On the label before its "now" rule was fixed; refitted 2026-12-13, "The
+"now" label fixed, and the tiers refitted" below. The figures here are the
+first ones, kept.)
+
+`windregime.tier` / `tier_days`, report only; `classify` still has one
+Santa Ana class until the box is built. A day's strength is the strongest
+value the gradient held for three hours; a 1 hPa band of fewer than 10 days
+neither stops the line nor extends it (`majority_line`).
+
+- **The lines, fitted on 2021-2023**: "Santa Ana" at SAN-TPH -8 hPa or
+  SAN-DAG -3; "offshore flow" at -5 or -1. SAN-DAG reaches a Santa Ana at a
+  smaller difference: at -3 to -4 NWS names Santa Ana on 60% of days.
+- **Each tier's days, 2021-2023 / 2024-2026**: Santa Ana, 158 / 131 days,
+  NWS says Santa Ana on 79% / 66% and nothing offshore on 8% / 10%.
+  Offshore flow, 161 / 146 days, NWS names something offshore on 60% /
+  49%: the lower tier's majority does not hold on the test years (its
+  margin band, -5 to -6, 60% / 43%). Neither tier, NWS names Santa Ana on
+  7% / 4%.
+- **The other way**: of the days NWS names Santa Ana, 53% / 58% fall in the
+  Santa Ana tier, 22% / 22% in offshore flow, 24% / 20% in neither; of
+  the days it names offshore flow alone, 42% / 45% in neither. That is how
+  often the box would say NWS is naming what the measurements do not show.
+  Some of it is a forecast sentence that says "today" about something
+  else; that is not separated yet.
+
+### The lower tier's 49%, looked at (2026-12-12)
+
+Scripts in the session's scratchpad, not committed; the figures are from
+`windregime`'s own functions on the archive as of 12 Dec.
+
+- **The lines are not where the 49% comes from.** Fitted by the same
+  majority rule on all six years at once, every line lands where 2021-2023
+  put it: SAN-TPH -8 / -5, SAN-DAG -3 / -1. The pooled margin band, SAN-TPH
+  -5 to -6, is 52% (126 days).
+- **The year-to-year drift is in the margin, not the label.** The lower
+  tier's days named offshore or Santa Ana, year by year: 71%, 60%, 52%
+  (2021-23), 43%, 60%, 48% (2024-26). On days at -10 hPa or stronger NWS
+  named Santa Ana 84-100% in every year, and on days above 0 named
+  something offshore 6-10% in every year, so NWS's wording did not shift.
+  At -5 to -8 hPa, 68-71% in each train year, 44% / 62% / 54% after.
+- **The label counts forecasts as "now".** `windregime.PRESENT` passes a
+  sentence that says "continue", "today" or "currently" anywhere, so
+  "a prolonged period of offshore flow that will continue into next week"
+  (6 Jan 2026) and "a robust surface high is currently forecast to develop
+  ... on Saturday" (4 Jan) count as NWS naming it now. A first, crude
+  check, not validated: striking sentences that also carry a future word
+  (will, expected, forecast, potential, chances, a weekday, next week, ...)
+  takes the days NWS names Santa Ana while neither tier holds from 24% /
+  21% to 9% / 2%, and the lower tier's named share from 60% / 49% to
+  28% / 21%. The filter is too blunt to use ("Santa Ana winds expected
+  today" is NWS naming today's event), but it shows that most of the box's
+  "NWS names one the measurements don't show" would be NWS's forecast, and
+  that the tier lines were placed against a label that mixes the two.
+- **NWS San Diego's discussions** (2026, 1,893): every one carries a
+  DISCUSSION section; between issues, median 4.3 h, 9 in 10 within 7.6 h,
+  99 in 100 within 9.8 h, the longest 11.5 h.
+- **A gradient is missing in about one hour in twenty** (2024-26: SAN-TPH
+  5.4%, SAN-DAG 5.5%, both 0.5%; the longest run with neither, 54 h). The
+  two agree on the tier in 82% of hours with both.
+
+### The box, proposed (2026-12-12; mock "Nado Waves mock: the wind-pattern box")
+
+Not built. For the owner's calls; the open questions are listed last.
+
+- **On the card**: the reading stays the headline (KNZY's METAR, its pills
+  and countdown as now). Under it the **Pattern** box, the Offshore and
+  Today boxes' design: title "Pattern", pills "*hour* | Classified". In it,
+  the class in its own words, the per-break shore line and the rose beside
+  them (moved out of `windReading`), then the gradient line, "SAN-TPH -6.2
+  · SAN-DAG -2.0 hPa", shown in every class. Then **NWS San Diego**, with
+  its own pills, "*issue time* | Discussion": the pattern it names, a mark,
+  and any wind warning in force for San Diego's coast or valleys
+  (CAZ043 / CAZ050) with its end. No NWS row when NWS names nothing the
+  box compares.
+- **The words**: Santa Ana, Offshore flow, Pre-frontal southerly, Tropical,
+  Sea breeze, Onshore flow, Land breeze, Calm. Pre-frontal and tropical
+  carry the measurement that made the call ("pressure down 6.1 hPa in
+  12 h", "dewpoint 66°F (19°C)"). The eddy and post-frontal rules are
+  skipped for the box, so their hours read as the next rule that holds;
+  "other" reads "No pattern called".
+- **What it compares**: the Santa Ana tiers against NWS's "Santa Ana" and
+  "offshore", pre-frontal against "front", tropical against "tropical"; the
+  KNZY classes against nothing. **NWS's words are the latest discussion
+  only**, its present-tense sentences, the products section and place
+  names struck as in the report.
+- **The marks**: ✓ NWS names a compared pattern; ≠ (red) a parting, the
+  measurements showing a compared pattern NWS's latest discussion does not
+  name, or NWS naming one the measurements do not show; ◷ not comparable
+  yet. **A parting needs a discussion issued after the pattern began**:
+  before one, "No discussion since it began" (1 Dec, 8 PM: offshore flow
+  from 5 PM, the latest discussion 11:47 AM). Different words on the same
+  side (offshore flow here, "Santa Ana" from NWS; 12 Dec, 7 AM) is not a
+  parting; NWS's word is shown.
+- **Staleness, each part by its own source**: the class by its hour (KNZY's
+  routine report), grey past `STALE_HOURS`; the gradient by its stations'
+  hour, and with neither difference in, "Gradient not in since ...:
+  offshore flow not checked", and NWS's naming shown unchecked (◷), never
+  as a parting; NWS's row by its issue time, grey past 12 h (the longest
+  gap measured, 11.5 h, plus a collection); a warning by its own end time.
+- **now.json** gets `wind_regime`: `hour_utc`, `regime`, `measure` (the
+  tendency or dewpoint shown), `gradient` {`san_tph_hpa`, `san_dag_hpa`,
+  `observed_utc`}, `lines` {`santa_ana`: [-8, -3], `offshore_flow`:
+  [-5, -1]}, `since_utc` (when the class began), and `nws` {`product_id`,
+  `issued_utc`, `named` (classes), `warnings` [{`kind`, `zones`,
+  `until_utc`}]}, then `comparison`: `agree` / `parting_measured` /
+  `parting_nws` / `not_yet` / `none`. Nothing filled: a missing difference
+  is null. `standing_on` gains "wind pattern" (CLASSIFIED, from KNZY and
+  the KSAN / KTPH / KDAG sea-level pressures; fitted to NWS's words,
+  agreement, never accuracy) and "NWS San Diego" (THEIR WORDS, neither a
+  measurement nor this project's).
+- **The vocabulary test**: the eight words and no others in the box;
+  "eddy", "trade" and "post-frontal" nowhere on LIVE; no percentage in the
+  box (agreement figures live on docs.html, as agreement with NWS); no
+  verbatim NWS sentence on LIVE unless the owner picks the tap (question
+  3); every NWS line under an "NWS San Diego" label with a time; the
+  parting strings pinned; `wind_regime.regime` never "eddy" or
+  "postfrontal"; a missing difference null, never 0.
+- **Open, for the owner**: (1) the label before the 49% call (fix "now"
+  first, by hand-reading a sample, then refit and re-score; or keep the
+  lines and hold back the "NWS names one the measurements don't show"
+  half until it is fixed); (2) NWS inside the box (A) or a box of its own
+  (B); (3) NWS's word only, or its sentence on a tap; (4) pre-frontal
+  against "front" only (scored) or "front" or "southerly" (unscored: 1 Dec
+  9 AM names only "southerly winds"); (5) the gradient in hPa unconverted,
+  as NWS quotes it, an exception to `dual`; (6) eddy and post-frontal hours
+  read as the next rule, "other" as "No pattern called".
+
+### The owner's calls on the proposal, and round 2 (2026-12-13)
+
+- **(1) Fix the label first.** The "now" rule is measured against a
+  hand-read sample, the lines refitted on 2021-2023 and 2024-2026 scored
+  once, and the 49% question asked again on those figures.
+- **(2) NWS inside the Pattern box. (3) NWS's word only**, never its
+  sentence, on LIVE. **(4) Score "front or southerly"** against
+  pre-frontal before deciding what counts as NWS naming it. **(6) Eddy and
+  post-frontal hours read as the next rule**, "other" as "No pattern
+  called". **(5) hPa in every Units setting** (owner's call, same day, from round 2's
+  three versions): the number NWS quotes as "mb"; in inHg the lines are
+  hundredths of an inch. A stated exception to `dual`, pinned by test.
+- **Round 2's layout** (owner's notes on round 1): the shore line no longer
+  changes with the picked break and the rose is gone. The breaks are their
+  own area under a rule at the box's foot, North, Center, South as on the
+  Swell card, each name above its side. The NWS line sits under the
+  gradient, above the rule, with no "NWS San Diego" title: its pills say
+  "*time* | NWS Discussion"; a warning in force reads "NWS Wind Advisory,
+  valleys, to noon Mon". **The gradient is drawn as two gauges**, "Desert
+  air pressure against San Diego's": Tonopah, Nevada and Daggett, Mojave,
+  each with the desert's pressure above or below San Diego's ("6.2 hPa
+  higher"), a dot on a bar whose offshore and Santa Ana zones (sand, deep
+  sand) sit at the same place on both. The scale is piecewise per station
+  (Tonopah's zones start at 5 and 8 hPa, Daggett's at 1 and 3), so the
+  bar reads as meaning, not one hPa axis; the number is the reading.
+
+### The "now" label fixed, and the tiers refitted (2026-12-13, handoff item 44)
+
+The owner's call (1) above, done; report only, nothing on the page. Evidence:
+the notes' `evidence/2026-12-13-regime-now-label/` (samples, labels, rules
+v1 and v2 kept verbatim, every script). BRIEFING §65 "The 'now' label,
+corrected".
+
+- **Labels first, then the rule.** 300 (class, local day, sentence) units,
+  seeded and stratified (Santa Ana, offshore, front, southerly, tropical x
+  train / test years x the old rule passes / not), hand-labelled blind to
+  stratum before any new rule existed: now (the issuing local day), later,
+  past, or not about the pattern. Committed before the rule.
+- **`windregime.about_now`** replaces `PRESENT` in the label (`PRESENT` is
+  kept, measured against). A sentence is read part by part (a "Key Points:
+  * ... *" list reached the archive as one sentence), and in each part
+  naming the class, by the time expression NEAREST the class's word: the
+  issuing day ("today", "tonight", "currently" but not "currently forecast",
+  "has developed"; "the morning" only before noon) or a later one
+  ("tomorrow", another weekday, "next week"; not one that only ends a span,
+  "through Friday"). The issuing day's own weekday counts as neither: in a
+  Thursday discussion "on Thursday" is most often next week's. With no time
+  expression, a continuing word ("continues", "will continue") counts only
+  without a hedge ("would", "possible", "expected"), a start ("initiates",
+  "will develop") or a negation. Struck before it, as "Santa Ana" the place
+  was: "Santa Ana" in a list of places ("the Santa Ana and San Bernardino
+  mountains", 21 distinct sentences found in the sample), a southerly or
+  offshore flow aloft, a swell from a tropical storm (`names_wind`).
+- **Measured.** Sentence units, weighted to the population, precision /
+  recall for "now": the old rule 65% / 60% (train years) and 71% / 59%
+  (test); the new 92% / 68% and 94% / 73%. But the label counts a class on a
+  day when ANY sentence passes, so the day is the unit that matters, and it
+  was measured on its own: 80 (day, class) units, Santa Ana and offshore,
+  labelled blind, found failures the sentence sample under-weighted (the
+  bullet lists, the day's own weekday, "will continue" before an event);
+  the rule was tuned on them (old 61% / 97%, new 81% / 87%) and then scored
+  once on 40 fresh days drawn after it was frozen: **old 87% / 95%, new
+  94% / 95%.** Samples this small carry ten to fifteen points either way;
+  the new rule is ahead on both.
+- **The crude strike's figures did not hold.** It had moved "NWS names
+  Santa Ana while neither tier holds" from 24% / 21% to 9% / 2%; the
+  measured rule moves it to 15% / 14%. It struck true "now" sentences too,
+  and its day-level effect was never measured.
+- **The lines, refitted on 2021-2023** by the same majority rule, bands and
+  `MIN_HOURS`: **Santa Ana at SAN-TPH -8 / SAN-DAG -3 (unchanged); offshore
+  flow at -5 / -2 (was -5 / -1).** On all six years, the check made last
+  time: -8 / -4 and -5 / -1, a hPa off on SAN-DAG each (last time they
+  agreed). `TIER_OFF_DAG` is -2 in the report; the box is not built.
+- **Each tier on the new label, 2021-2023 / 2024-2026.** Santa Ana, 158 /
+  132 days: NWS says Santa Ana on 78% / 58%, something offshore on 94% /
+  89%. **Offshore flow, 135 / 112 days: NWS names something offshore on
+  61% / 45%** (the old line on the new label, 56% / 49%). Neither tier, NWS
+  names Santa Ana on 4% / 2% (was 7% / 4%). The other way: of the days NWS
+  names Santa Ana, 15% / 14% fall in neither tier (was 24% / 21%); of the
+  days it names offshore flow alone, 37% / 49% (was 42% / 45%).
+- **The drift is NWS's wording at a given strength.** On the new label the
+  -5 to -6 hPa SAN-TPH band names something offshore on 55% / 46% of days
+  (the lower line's margin), and at -8 to -9 NWS says "Santa Ana" on 71% /
+  37%. Lines fitted on 2024-2026 alone would be -9 / -4 and -6 / -1 (a
+  check, never used). A grid of lower lines (evidence `lower_tier_grid.txt`)
+  reaches half on both periods only at -6 / -1 and stronger, which shrinks
+  the tier, and was read off the test years, so it cannot place a line.
+- **How often each half of the parting would fire, by day.** Measured, not
+  named (a tier held, NWS named nothing offshore): 21 a year (21% of tier
+  days) on 2021-2023, 26 a year (31%) on 2024-2026. Named, not measured
+  (NWS named Santa Ana or offshore flow, neither tier held): 24 a year (24%
+  of NWS's days), 29 a year (34%).
+- **Pre-frontal against "front or southerly"** (owner's call (4)): the
+  rules' 20 / 25 pre-frontal days, NWS names a front or a southerly on 90% /
+  84% of them (a front alone, 70% / 56%; a southerly alone, 75% / 76%); of
+  the 130 / 134 days NWS names either, the rules call 14% / 16% (a front
+  alone: 29% / 23% of 48 / 60).
+- **Not changed, for the owner:** on the new label the train years' F1
+  sweep of the classifier's own Santa Ana threshold (`SA_TPH` / `SA_DAG`,
+  -5 / -3, used for the regime shares and the KNZY tables, not by the tiers)
+  is best at -7 / -3 (F1 0.71). Moving it would stop 1 Dec 2026's humid
+  evening (-5.1 to -6.6 hPa) being a Santa Ana, and move every hour share in
+  §65; left as is. *Superseded the same day: the classifier now uses the
+  tiers (below).*
+
+### The owner's calls on the refit, and the classifier on the tiers (2026-12-13)
+
+The owner's calls on the refit's three open questions (handoff item 44):
+
+1. **Both tiers kept at the 2021-23 lines**, Santa Ana -8 / -3 and offshore
+   flow -5 / -2; not moved to fit the test years (fitting 2024-26 alone gives
+   -9 / -4 and -6 / -1: the train years' lines are the honest ones). **The
+   box draws no "measured, not named" parting when only the offshore-flow
+   tier holds**: at 61% / 45% agreement NWS's silence there is not news, and
+   most of the 21 / 26 a year would come from it. The Santa Ana tier keeps
+   its parting: 10 / 14 days (6% / 11% of its days), 3 / 5 a year.
+   "Named, not measured" is unchanged.
+2. **Pre-frontal is compared against "front or southerly", one way only**:
+   measured -> named (90% / 84% of the rules' pre-frontal days). Never
+   "named, not measured": NWS names a front or a southerly on 130 / 134
+   days and the rules call 14% / 16% of them, since a front named today is
+   mostly not a strong falling-pressure southerly at KNZY.
+3. **The classifier's offshore classes are the tiers.** Its own F1-fitted
+   threshold (`SA_TPH` / `SA_DAG`, -5 / -3) is gone: the owner chose
+   majority over F1 for the lines on 11 Dec, the F1 was flat (0.67-0.71 from
+   -5 to -8), and -7 / -3 would have had the report and the box disagree.
+   `classify` returns `santa_ana` past the Santa Ana tier's line and
+   `offshore_flow` past only the lower one, per hour, first in the rule
+   order as the Santa Ana rule was; `offshore_gradient` is either tier.
+
+Measured on the classifier's switch (`docs/wind_regime.md`), first figures
+(the -5 / -3 threshold) kept:
+
+- Santa Ana days against "Santa Ana named now": train 78% / 65% (was 57% /
+  84%), test 58% / 71% (was 39% / 85%), 158 / 132 days (were 275 / 239).
+  Either offshore class against Santa Ana or offshore named now: 79% / 76%,
+  69% / 66%.
+- Hour shares, all six years: `santa_ana` 9% (was 16%), `offshore_flow` 8%
+  (new); Dec-Feb 23% and 13% (was 34%). Sea breeze 26% (27%), calm 12%,
+  onshore flow 25%.
+- KNZY in the hours: Santa Ana tier 4,585 hours, RH under 30% in 17% (the
+  old offshore-gradient hours, 8,190: 11%), median RH 59% (68%); the
+  offshore-flow tier alone, 4,044 hours, 5% and 75%; neither, 0% and 78%.
+- 1 Dec 2026's humid evening (-5.1 to -6.6 hPa SAN-TPH) is `offshore_flow`,
+  not `santa_ana`; 1 Dec 14:00 (150 deg 27 kt, falling 9.5 hPa / 12 h,
+  SAN-DAG -2.1) is now `offshore_flow` where it was `prefrontal`, because
+  the offshore classes come first. Six years hold 7 such hours (4 newly in
+  the lower tier, 3 in the Santa Ana tier as before), too few to reorder
+  the rules for; noted, not changed.

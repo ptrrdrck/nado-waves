@@ -1205,9 +1205,11 @@ wait for Tests, don't merge." to each.
 - Measure rendering; one screenshot at the end. `app/forecast.html` is
   ~10,500 lines: grep it, never read it whole.
 
-### Group 22: wind regimes, classified and scored -- built, not merged (branch claude/wind-pattern-classification-jlub17; no PR yet)
+### Group 24: wind regimes, classified and scored -- collectors, report, staleness and the label fix merged (PR #283, 2026-12-12); the "now" label fixed, the tiers refitted and the classifier on the tiers (claude/hopeful-archimedes-hyv1u2); the box open
 
-43. **Classify the wind by the pattern driving it** (owner's question,
+(Numbered 22 / item 43 on its branch; renumbered at the merge, where master had taken both.)
+
+44. **Classify the wind by the pattern driving it** (owner's question,
     2026-12-02; go-ahead with collectors, the eddy's included, 2026-12-10):
     built as a report that never edits, nothing on the page.
     `forecast/windregime.py` -> `docs/wind_regime.md`; BRIEFING §65;
@@ -1239,6 +1241,43 @@ wait for Tests, don't merge." to each.
     zone "Santa Ana Mountains and Foothills" counted as NWS naming a Santa
     Ana (30% of the discussions' days; 21 of 23 warnings); struck, report
     regenerated, §65 corrected. The threshold and 58/58 held.
-    **Open:** the two-tier fit (report first; WIP on
-    claude/hopeful-archimedes-hyv1u2, its lines refitted on the fixed label); the box's design, with the
-    owner; a better eddy label (sounding or profiler) and pre-frontal one.
+    **Two tiers, measured (branch claude/hopeful-archimedes-hyv1u2, report
+    only):** Santa Ana at SAN-TPH -8 / SAN-DAG -3, NWS names it on 79% / 66%
+    of its days; offshore flow at -5 / -1, NWS names something offshore on
+    60% / 49% (short of a majority on the test years). tide_wind_sun.md
+    "The two tiers, measured".
+    **The 49% looked at, and the box proposed (2026-12-12, same branch,
+    docs only; mock: the claude.ai artifact "Nado Waves mock: the
+    wind-pattern box"):** the pooled six-year fit puts every line where the
+    train years did; the drop is the -5 to -6 hPa band year to year. But
+    the "now" filter passes NWS's forecast sentences, and a crude check
+    says they make most of the "NWS names one the measurements don't show"
+    days and half the lower tier's agreement. tide_wind_sun.md "The lower
+    tier's 49%, looked at" and "The box, proposed".
+    **Owner's calls (2026-12-13; tide_wind_sun.md "The owner's calls on
+    the proposal, and round 2"):** fix the label first; NWS inside the box,
+    its word only; score "front or southerly"; eddy / post-frontal read as
+    the next rule. Round 2 of the mock: breaks in their own row, no rose,
+    the gradient as two desert gauges.
+    Units: hPa in every setting (owner's call, 2026-12-13).
+    **The "now" label fixed, tiers refitted (2026-12-13, same branch,
+    report only; tide_wind_sun.md "The 'now' label fixed, and the tiers
+    refitted"; BRIEFING §65; evidence in the notes'
+    `evidence/2026-12-13-regime-now-label/`):** `windregime.about_now`
+    replaces `PRESENT` (nearest time expression to the class word, bullets
+    read apart, the day's own weekday not "today", hedged "continue" not
+    now) and `names_wind` strikes more places and flow aloft. Days NWS names
+    Santa Ana or offshore now, on 40 held-out hand-read days: precision 94%,
+    recall 95% (old rule 87% / 95%). Lines on 2021-23: Santa Ana -8 / -3
+    (unchanged), offshore flow -5 / -2 (was -5 / -1); the lower tier's
+    test-year agreement 45% (was 49%). Pre-frontal against front or
+    southerly: 90% / 84% of its days named, 14% / 16% of the named days
+    called.
+    **The owner's calls (2026-12-13; tide_wind_sun.md "The owner's calls
+    on the refit"):** (a) both tiers kept at -8 / -3 and -5 / -2; no
+    "measured, not named" parting for the offshore-flow tier alone (the
+    Santa Ana tier keeps it: 3 / 5 days a year); (b) pre-frontal against
+    "front or southerly", measured -> named only; (c) the classifier's
+    offshore classes are the tiers (`santa_ana`, `offshore_flow`), its F1
+    threshold retired. **Open: the box's build** (the next session).
+    A better eddy label (sounding or profiler) and pre-frontal one.
