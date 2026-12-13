@@ -47,42 +47,8 @@ for the hour it was issued in:
 
 Each regime's settings swept against the discussions' class named in a sentence about
 now, train years only; the best F1 is marked. The module's constants are what
-the scores below use.
-
-**santa_ana** against "santa_ana" (SA_TPH, SA_DAG; in use: -5.0, -3.0):
-
-| SA_TPH | SA_DAG | rules' days | of them labelled | of the label's, called | F1 |
-|---|---|---|---|---|---|
-| -4.0 | -2.0 | 342 | 48% | 87% | 0.62 |
-| -4.0 | -3.0 | 337 | 48% | 86% | 0.62 |
-| -4.0 | -4.0 | 333 | 48% | 85% | 0.62 |
-| -4.0 | -5.0 | 333 | 48% | 85% | 0.62 |
-| -4.0 | -99.0 | 331 | 48% | 84% | 0.61 |
-| -5.0 | -2.0 | 292 | 55% | 85% | 0.67 |
-| -5.0 | -3.0 | 275 | 57% | 84% | 0.68 |
-| -5.0 | -4.0 | 271 | 58% | 83% | 0.68 |
-| -5.0 | -5.0 | 271 | 58% | 83% | 0.68 |
-| -5.0 | -99.0 | 269 | 57% | 81% | 0.67 |
-| -6.0 | -2.0 | 247 | 60% | 78% | 0.68 |
-| -6.0 | -3.0 | 219 | 65% | 75% | 0.70 |
-| -6.0 | -4.0 | 208 | 66% | 73% | 0.70 |
-| -6.0 | -5.0 | 207 | 66% | 72% | 0.69 |
-| -6.0 | -99.0 | 204 | 66% | 71% | 0.68 |
-| -7.0 | -2.0 | 228 | 63% | 76% | 0.69 |
-| -7.0 | -3.0 | 182 | 73% | 70% | 0.71 **best** |
-| -7.0 | -4.0 | 166 | 75% | 66% | 0.70 |
-| -7.0 | -5.0 | 162 | 75% | 64% | 0.69 |
-| -7.0 | -99.0 | 159 | 74% | 62% | 0.68 |
-| -8.0 | -2.0 | 218 | 64% | 74% | 0.68 |
-| -8.0 | -3.0 | 158 | 78% | 65% | 0.71 |
-| -8.0 | -4.0 | 129 | 84% | 57% | 0.68 |
-| -8.0 | -5.0 | 120 | 85% | 54% | 0.66 |
-| -8.0 | -99.0 | 116 | 84% | 52% | 0.64 |
-| -10.0 | -2.0 | 216 | 64% | 73% | 0.68 |
-| -10.0 | -3.0 | 146 | 77% | 60% | 0.67 |
-| -10.0 | -4.0 | 106 | 87% | 49% | 0.62 |
-| -10.0 | -5.0 | 73 | 93% | 36% | 0.52 |
-| -10.0 | -99.0 | 62 | 94% | 31% | 0.46 |
+the scores below use. Not the two offshore classes: they are the tiers, per hour,
+and the tiers' lines are placed by majority, not F1 ("The two tiers" below).
 
 **prefrontal** against "front" (FALLING_12H, PREFRONTAL_KT; in use: -1.0, 12):
 
@@ -109,8 +75,8 @@ the scores below use.
 
 | EDDY_COAST_MIN | EDDY_KT | rules' days | of them labelled | of the label's, called | F1 |
 |---|---|---|---|---|---|
-| 1 | 1 | 640 | 22% | 70% | 0.33 |
-| 1 | 3 | 640 | 22% | 70% | 0.33 |
+| 1 | 1 | 636 | 22% | 70% | 0.33 |
+| 1 | 3 | 636 | 22% | 70% | 0.33 |
 | 1 | 5 | 384 | 26% | 50% | 0.34 **best** |
 | 1 | 7 | 134 | 36% | 24% | 0.29 |
 | 2 | 1 | 256 | 30% | 39% | 0.34 |
@@ -124,13 +90,15 @@ the scores below use.
 
 ## Agreement with NWS, 2021-2023 (fitted) and 2024-2026 (not seen)
 
-A day counts for the rules when the regime holds for at least 3 hours of it, and is scored only when KNZY reported at least 18 hours of it (and, for a discussion label, a discussion was issued that day).
+A day counts for the rules when the regime holds for at least 3 hours of it, and is scored only when KNZY reported at least 18 hours of it (and, for a discussion label, a discussion was issued that day). "offshore flow or Santa Ana" is a day with 3 hours in either class between them; it differs from the tiers' table above only in needing KNZY's wind in those hours.
 
 | label | train days | rules call it | label names it | both | of the rules' days, labelled | of the label's days, called | test days | rules | label | both | of the rules' | of the label's |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Santa Ana / discussions, named now | 1086 | 275 | 189 | 158 | 57% | 84% | 1068 | 239 | 109 | 93 | 39% | 85% |
-| Santa Ana / warnings, any zone | 1086 | 275 | 100 | 98 | 36% | 98% | 1068 | 239 | 61 | 49 | 21% | 80% |
-| Santa Ana / warnings, San Diego coast or valleys | 1086 | 275 | 58 | 58 | 21% | 100% | 1068 | 239 | 27 | 27 | 11% | 100% |
+| Santa Ana / discussions, named now | 1086 | 158 | 189 | 123 | 78% | 65% | 1068 | 132 | 109 | 77 | 58% | 71% |
+| Santa Ana / warnings, any zone | 1086 | 158 | 100 | 82 | 52% | 82% | 1068 | 132 | 61 | 44 | 33% | 72% |
+| Santa Ana / warnings, San Diego coast or valleys | 1086 | 158 | 58 | 52 | 33% | 90% | 1068 | 132 | 27 | 27 | 20% | 100% |
+| offshore flow or Santa Ana / discussions, either named now | 1086 | 292 | 302 | 231 | 79% | 76% | 1068 | 244 | 254 | 168 | 69% | 66% |
+| offshore flow or Santa Ana / Santa Ana warnings, any zone | 1086 | 292 | 100 | 99 | 34% | 99% | 1068 | 244 | 61 | 49 | 20% | 80% |
 | pre-frontal / discussions, front named now | 1086 | 20 | 48 | 14 | 70% | 29% | 1068 | 25 | 60 | 14 | 56% | 23% |
 | pre-frontal / discussions, southerly named now | 1086 | 20 | 107 | 15 | 75% | 14% | 1068 | 25 | 104 | 19 | 76% | 18% |
 | pre-frontal / discussions, front or southerly named now | 1086 | 20 | 130 | 18 | 90% | 14% | 1068 | 25 | 134 | 21 | 84% | 16% |
@@ -140,8 +108,8 @@ A day counts for the rules when the regime holds for at least 3 hours of it, and
 
 ## Santa Ana strength against the labels
 
-All six years, by each day's lowest SAN-TPH (not a fit: the thresholds above were
-chosen on the train years). A day counts for a label only where that label covers it.
+All six years, by each day's lowest SAN-TPH (not a fit: the lines were placed on
+the train years). A day counts for a label only where that label covers it.
 
 | lowest SAN-TPH, hPa | days | discussions name Santa Ana now | a warning names it, any zone |
 |---|---|---|---|
@@ -231,12 +199,14 @@ And the other way: the days NWS named each, and where the tiers put them (2021-2
 | either | 302 / 254 | 49% / 46% | 27% / 20% | 24% / 34% |
 
 How often each half of the box's parting would fire, by day (a tier held and NWS named
-nothing offshore; NWS named Santa Ana or offshore flow and neither tier held):
+nothing offshore; NWS named Santa Ana or offshore flow and neither tier held). The owner's
+call (2026-12-13): the box draws "measured, not named" for the Santa Ana tier only, so
+the last column is what it would show; the offshore-flow tier alone never parts that way.
 
-| years | days | measured, not named | named, not measured |
-|---|---|---|---|
-| 2021-2023 | 1086 | 62 (21% of tier days, 21 a year) | 71 (24% of NWS's, 24 a year) |
-| 2024-2026 | 1068 | 76 (31% of tier days, 26 a year) | 86 (34% of NWS's, 29 a year) |
+| years | days | measured, not named | named, not measured | measured, not named: Santa Ana tier |
+|---|---|---|---|---|
+| 2021-2023 | 1086 | 62 (21% of tier days, 21 a year) | 71 (24% of NWS's, 24 a year) | 10 (6% of Santa Ana days, 3 a year) |
+| 2024-2026 | 1068 | 76 (31% of tier days, 26 a year) | 86 (34% of NWS's, 29 a year) | 14 (11% of Santa Ana days, 5 a year) |
 
 ## What a Santa Ana is at KNZY
 
@@ -244,8 +214,9 @@ Hours by the Santa Ana gradient, and what KNZY itself measured in them:
 
 | hours | count | KNZY offshore >= 5 kt | median wind, kt | median RH | RH under 30% | afternoon (12-17) onshore |
 |---|---|---|---|---|---|---|
-| offshore gradient (rules: santa_ana) | 8190 | 19% | 4 | 68% | 11% | 75% |
-| gradient known, not offshore | 43064 | 9% | 6 | 78% | 1% | 91% |
+| Santa Ana tier (rules: santa_ana) | 4585 | 20% | 4 | 59% | 17% | 69% |
+| offshore-flow tier only (rules: offshore_flow) | 4044 | 18% | 4 | 75% | 5% | 83% |
+| gradient known, in neither tier | 42625 | 9% | 6 | 78% | 0% | 91% |
 
 ## What an eddy is at KNZY
 
@@ -255,8 +226,8 @@ literature describes the eddy by, so they are evidence for or against the call.
 
 | hours | count | median SAN-LAX, hPa | KNZY ceiling under 2,000 ft | KNZY wind from 120-240° |
 |---|---|---|---|---|
-| eddy (rules) | 3276 | +1.1 | 44% | 56% |
-| other night and morning hours | 30930 | +0.7 | 27% | 19% |
+| eddy (rules) | 3275 | +1.1 | 44% | 56% |
+| other night and morning hours | 30931 | +0.7 | 27% | 19% |
 
 ## How often each regime blows at KNZY
 
@@ -264,14 +235,15 @@ Share of KNZY's hours, by season:
 
 | regime | Dec-Feb | Mar-May | Jun-Aug | Sep-Nov | all |
 |---|---|---|---|---|---|
-| santa_ana | 34% | 6% | 1% | 24% | 16% |
+| santa_ana | 23% | 2% | 0% | 11% | 9% |
+| offshore_flow | 13% | 4% | 1% | 14% | 8% |
 | prefrontal | 1% | 1% | 0% | 0% | 1% |
 | postfrontal | 1% | 1% | 0% | 0% | 0% |
 | tropical | 0% | 0% | 6% | 2% | 2% |
 | eddy | 3% | 9% | 9% | 4% | 6% |
-| calm | 15% | 11% | 9% | 13% | 12% |
-| sea_breeze | 18% | 32% | 33% | 24% | 27% |
-| onshore_flow | 11% | 30% | 38% | 21% | 25% |
+| calm | 14% | 11% | 9% | 13% | 12% |
+| sea_breeze | 17% | 31% | 33% | 24% | 26% |
+| onshore_flow | 11% | 30% | 38% | 20% | 25% |
 | land_breeze | 10% | 6% | 2% | 7% | 6% |
 | other | 6% | 5% | 2% | 4% | 4% |
 | no data | 1% | 0% | 0% | 0% | 0% |
@@ -294,17 +266,17 @@ Share of KNZY's hours, by season:
 | 01 Dec 11:00 | 190° 23 kt | 70% | -1.2 | +1.6 | -7.0 | prefrontal |
 | 01 Dec 12:00 | 160° 22 kt | 87% | -1.5 | +0.1 | -7.9 | prefrontal |
 | 01 Dec 13:00 | 170° 24 kt | 78% | -2.9 | -0.9 | -9.3 | prefrontal |
-| 01 Dec 14:00 | 150° 27 kt | 90% | -4.4 | -2.1 | -9.5 | prefrontal |
+| 01 Dec 14:00 | 150° 27 kt | 90% | -4.4 | -2.1 | -9.5 | offshore_flow |
 | 01 Dec 15:00 | 250° 15 kt | 90% | -4.9 | -1.9 | -8.8 | sea_breeze |
 | 01 Dec 16:00 | 260° 11 kt | 78% | -3.6 | -1.2 | -7.4 | sea_breeze |
-| 01 Dec 17:00 | 150° 6 kt | 78% | -5.1 | -0.9 | -6.4 | santa_ana |
-| 01 Dec 18:00 | 110° 11 kt | 87% | -6.1 | -0.6 | -6.5 | santa_ana |
-| 01 Dec 19:00 | 110° 12 kt | 83% | -5.3 | +1.0 | -6.0 | santa_ana |
-| 01 Dec 20:00 | 120° 16 kt | 81% | -6.1 | +1.3 | -6.7 | santa_ana |
-| 01 Dec 21:00 | 100° 11 kt | 87% | -6.6 | +1.4 | -7.1 | santa_ana |
-| 01 Dec 22:00 | 110° 9 kt | 83% | -6.2 | +2.6 | -6.7 | santa_ana |
-| 01 Dec 23:00 | 110° 12 kt | 77% | -5.9 | +2.4 | -5.5 | santa_ana |
-| 02 Dec 00:00 | 100° 8 kt | 81% | -5.1 | +2.7 | -3.5 | santa_ana |
+| 01 Dec 17:00 | 150° 6 kt | 78% | -5.1 | -0.9 | -6.4 | offshore_flow |
+| 01 Dec 18:00 | 110° 11 kt | 87% | -6.1 | -0.6 | -6.5 | offshore_flow |
+| 01 Dec 19:00 | 110° 12 kt | 83% | -5.3 | +1.0 | -6.0 | offshore_flow |
+| 01 Dec 20:00 | 120° 16 kt | 81% | -6.1 | +1.3 | -6.7 | offshore_flow |
+| 01 Dec 21:00 | 100° 11 kt | 87% | -6.6 | +1.4 | -7.1 | offshore_flow |
+| 01 Dec 22:00 | 110° 9 kt | 83% | -6.2 | +2.6 | -6.7 | offshore_flow |
+| 01 Dec 23:00 | 110° 12 kt | 77% | -5.9 | +2.4 | -5.5 | offshore_flow |
+| 02 Dec 00:00 | 100° 8 kt | 81% | -5.1 | +2.7 | -3.5 | offshore_flow |
 | 02 Dec 01:00 | 110° 9 kt | 90% | -4.5 | +3.1 | -0.8 | land_breeze |
 | 02 Dec 02:00 | 120° 11 kt | 83% | -3.9 | +2.7 | +1.3 | other |
 | 02 Dec 03:00 | 100° 11 kt | 87% | -3.8 | +2.0 | +1.5 | other |

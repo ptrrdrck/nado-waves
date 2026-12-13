@@ -528,8 +528,9 @@ def discussions(data_dir: Path = DEFAULT_DATA_DIR) -> Discussions:
 TRAIN_YEARS = (2021, 2022, 2023)
 TEST_YEARS = (2024, 2025, 2026)
 
-SA_TPH = -5.0          # SAN - TPH at or below: an offshore (Santa Ana) gradient
-SA_DAG = -3.0          # SAN - DAG at or below: likewise
+#: The offshore classes have no thresholds of their own: they are the two
+#: tiers (`TIER_SA_*`, `TIER_OFF_*` below), per hour (owner's call,
+#: 2026-12-13, tide_wind_sun.md).
 FALLING_12H = -1.0     # KNZY's pressure fell this much in 12 h: a system approaching
 RISING_12H = 2.0       # ... rose this much: one has passed (not swept)
 PREFRONTAL_KT = 12     # KNZY's southerly at least this, wind or gust
@@ -562,19 +563,16 @@ def _speed(r: Report | None) -> int:
     return max(r.wind_kt or 0, r.gust_kt or 0)
 
 
-REGIMES = ("santa_ana", "prefrontal", "postfrontal", "tropical", "eddy",
+REGIMES = ("santa_ana", "offshore_flow", "prefrontal", "postfrontal", "tropical", "eddy",
            "calm", "sea_breeze", "onshore_flow", "land_breeze", "other", "no data")
 
 
 def offshore_gradient(h: Hour) -> bool | None:
-    """Whether either Santa Ana gradient is offshore past its threshold; None
-    when neither could be computed that hour."""
+    """Whether the hour is in either tier (offshore flow or stronger); None
+    when neither gradient could be computed that hour."""
 
-    known = [g for g in (h.grad_tph, h.grad_dag) if g is not None]
-    if not known:
-        return None
-    return (h.grad_tph is not None and h.grad_tph <= SA_TPH) or \
-        (h.grad_dag is not None and h.grad_dag <= SA_DAG)
+    t = tier(h)
+    return None if t is None else t in TIERS
 
 
 def classify(h: Hour) -> str:
@@ -586,8 +584,11 @@ def classify(h: Hour) -> str:
     if k is None or k.wind_kt is None:
         return "no data"
     d, kt, local = k.wind_from, _speed(k), h.local.hour
-    if offshore_gradient(h):
-        return "santa_ana"
+    t = tier(h)
+    if t in TIERS:
+        # The measured gradient makes the call, at the tiers' lines: "santa_ana"
+        # past the Santa Ana tier's, "offshore_flow" past only the lower one.
+        return t
     if h.tendency12 is not None and h.tendency12 <= FALLING_12H and _in(SOUTHERLY, d) \
             and kt >= PREFRONTAL_KT:
         return "prefrontal"
@@ -846,17 +847,24 @@ def tier_report(hours: list[Hour], disc: Discussions, covered: set[date]) -> lis
         a, b = cells
         lines.append(f"| {name} | {a[0]} / {b[0]} | {a[1]} / {b[1]} | {a[2]} / {b[2]} | {a[3]} / {b[3]} |")
     lines += ["", "How often each half of the box's parting would fire, by day (a tier held and NWS named",
-              "nothing offshore; NWS named Santa Ana or offshore flow and neither tier held):", "",
-              "| years | days | measured, not named | named, not measured |", "|---|---|---|---|"]
+              "nothing offshore; NWS named Santa Ana or offshore flow and neither tier held). The owner's",
+              "call (2026-12-13): the box draws \"measured, not named\" for the Santa Ana tier only, so",
+              "the last column is what it would show; the offshore-flow tier alone never parts that way.", "",
+              "| years | days | measured, not named | named, not measured | measured, not named: Santa Ana tier |",
+              "|---|---|---|---|---|"]
     either = sa_word | disc.named["offshore"]
     for part, name in ((train, yrs), (test, tyrs)):
         tier_any = (days["santa_ana"] | days["offshore_flow"]) & part
         nws = either & part
         per_year = len(part) / 365.25
         pm, pn = tier_any - nws, nws - tier_any
+        sa_any = days["santa_ana"] & part
+        ps = sa_any - nws
         lines.append(f"| {name} | {len(part)} | {len(pm)} ({_pct(len(pm) / len(tier_any)) if tier_any else '--'} "
                      f"of tier days, {len(pm) / per_year:.0f} a year) | {len(pn)} "
-                     f"({_pct(len(pn) / len(nws)) if nws else '--'} of NWS's, {len(pn) / per_year:.0f} a year) |")
+                     f"({_pct(len(pn) / len(nws)) if nws else '--'} of NWS's, {len(pn) / per_year:.0f} a year) "
+                     f"| {len(ps)} ({_pct(len(ps) / len(sa_any)) if sa_any else '--'} of Santa Ana days, "
+                     f"{len(ps) / per_year:.0f} a year) |")
     return lines
 
 
@@ -969,9 +977,9 @@ def score_table(rows: list[tuple[str, Score, Score]]) -> list[str]:
 SEASONS = {12: "Dec-Feb", 1: "Dec-Feb", 2: "Dec-Feb", 3: "Mar-May", 4: "Mar-May", 5: "Mar-May",
            6: "Jun-Aug", 7: "Jun-Aug", 8: "Jun-Aug", 9: "Sep-Nov", 10: "Sep-Nov", 11: "Sep-Nov"}
 
+#: Not the offshore classes: the tiers place their lines, by majority, not F1
+#: (`tier_report`).
 SWEEPS = {
-    "santa_ana": (("SA_TPH", "SA_DAG"),
-                  [(t, g) for t in (-4.0, -5.0, -6.0, -7.0, -8.0, -10.0) for g in (-2.0, -3.0, -4.0, -5.0, -99.0)]),
     "prefrontal": (("FALLING_12H", "PREFRONTAL_KT"),
                    [(f, k) for f in (-1.0, -2.0, -3.0, -4.0) for k in (8, 10, 12, 15)]),
     "eddy": (("EDDY_COAST_MIN", "EDDY_KT"),
@@ -979,7 +987,7 @@ SWEEPS = {
 }
 
 #: The discussion class each regime is fitted against.
-FIT_LABEL = {"santa_ana": "santa_ana", "prefrontal": "front", "eddy": "eddy"}
+FIT_LABEL = {"prefrontal": "front", "eddy": "eddy"}
 
 
 def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> str:
@@ -1051,7 +1059,8 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
     lines += ["", f"## Thresholds, chosen on {TRAIN_YEARS[0]}-{TRAIN_YEARS[-1]} alone", "",
               "Each regime's settings swept against the discussions' class named in a sentence about",
               "now, train years only; the best F1 is marked. The module's constants are what",
-              "the scores below use.", ""]
+              "the scores below use. Not the two offshore classes: they are the tiers, per hour,",
+              "and the tiers' lines are placed by majority, not F1 (\"The two tiers\" below).", ""]
     for regime, (names, grid) in SWEEPS.items():
         res = sweep(hours, regime, names, grid, disc.named[FIT_LABEL[regime]], disc.covered)
         in_use = tuple(getattr(sys.modules[__name__], n) for n in names)
@@ -1067,6 +1076,7 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
         lines.append("")
 
     sa = predicted_days(counts, "santa_ana")
+    either = {d for d, c in counts.items() if c.get("santa_ana", 0) + c.get("offshore_flow", 0) >= MIN_HOURS}
     pre = predicted_days(counts, "prefrontal")
     rows = [
         ("Santa Ana / discussions, named now", score(sa, disc.named["santa_ana"], covered & disc.covered, TRAIN_YEARS),
@@ -1075,6 +1085,12 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
          score(sa, lab.sa_warn, covered & lab.warn_covered, TEST_YEARS)),
         ("Santa Ana / warnings, San Diego coast or valleys", score(sa, lab.sa_warn_sd, covered & lab.warn_covered, TRAIN_YEARS),
          score(sa, lab.sa_warn_sd, covered & lab.warn_covered, TEST_YEARS)),
+        ("offshore flow or Santa Ana / discussions, either named now",
+         score(either, disc.named["santa_ana"] | disc.named["offshore"], covered & disc.covered, TRAIN_YEARS),
+         score(either, disc.named["santa_ana"] | disc.named["offshore"], covered & disc.covered, TEST_YEARS)),
+        ("offshore flow or Santa Ana / Santa Ana warnings, any zone",
+         score(either, lab.sa_warn, covered & lab.warn_covered, TRAIN_YEARS),
+         score(either, lab.sa_warn, covered & lab.warn_covered, TEST_YEARS)),
         ("pre-frontal / discussions, front named now", score(pre, disc.named["front"], covered & disc.covered, TRAIN_YEARS),
          score(pre, disc.named["front"], covered & disc.covered, TEST_YEARS)),
         ("pre-frontal / discussions, southerly named now",
@@ -1097,7 +1113,9 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
               f"{TEST_YEARS[0]}-{TEST_YEARS[-1]} (not seen)", "",
               f"A day counts for the rules when the regime holds for at least {MIN_HOURS} hours of it, "
               f"and is scored only when KNZY reported at least {MIN_DAY_HOURS} hours of it (and, for a "
-              "discussion label, a discussion was issued that day).", ""]
+              "discussion label, a discussion was issued that day). \"offshore flow or Santa Ana\" is a day "
+              f"with {MIN_HOURS} hours in either class between them; it differs from the tiers' table "
+              "above only in needing KNZY's wind in those hours.", ""]
     lines += score_table(rows)
 
     lowest: dict[date, float] = {}
@@ -1107,8 +1125,8 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
             lowest[day] = min(lowest.get(day, h.grad_tph), h.grad_tph)
     bins = [(-99, -12), (-12, -10), (-10, -8), (-8, -6), (-6, -4), (-4, -2), (-2, 99)]
     lines += ["", "## Santa Ana strength against the labels", "",
-              "All six years, by each day's lowest SAN-TPH (not a fit: the thresholds above were",
-              "chosen on the train years). A day counts for a label only where that label covers it.", "",
+              "All six years, by each day's lowest SAN-TPH (not a fit: the lines were placed on",
+              "the train years). A day counts for a label only where that label covers it.", "",
               "| lowest SAN-TPH, hPa | days | discussions name Santa Ana now | a warning names it, any zone |",
               "|---|---|---|---|"]
     for lo, hi in bins:
@@ -1125,8 +1143,9 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
               "Hours by the Santa Ana gradient, and what KNZY itself measured in them:", "",
               "| hours | count | KNZY offshore >= 5 kt | median wind, kt | median RH | RH under 30% "
               "| afternoon (12-17) onshore |", "|---|---|---|---|---|---|---|"]
-    groups = {"offshore gradient (rules: santa_ana)": [h for h in hours if offshore_gradient(h)],
-              "gradient known, not offshore": [h for h in hours if offshore_gradient(h) is False]}
+    groups = {"Santa Ana tier (rules: santa_ana)": [h for h in hours if tier(h) == "santa_ana"],
+              "offshore-flow tier only (rules: offshore_flow)": [h for h in hours if tier(h) == "offshore_flow"],
+              "gradient known, in neither tier": [h for h in hours if tier(h) == "none"]}
     for name, g in groups.items():
         g = [h for h in g if h.knzy and h.knzy.wind_kt is not None]
         if not g:

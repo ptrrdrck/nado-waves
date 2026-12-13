@@ -403,8 +403,19 @@ def _hour(local_hour=3, deg=270, kt=8, dew=10.0, tph=None, dag=None, tend=None, 
 class TestRules:
     def test_a_missing_gradient_is_not_an_onshore_one(self):
         assert wr.offshore_gradient(_hour()) is None
-        assert wr.offshore_gradient(_hour(tph=wr.SA_TPH)) is True
+        assert wr.offshore_gradient(_hour(tph=wr.TIER_OFF_TPH)) is True
         assert wr.offshore_gradient(_hour(tph=0.0, dag=None)) is False
+
+    def test_the_offshore_classes_are_the_tiers(self):
+        # Owner's call, 2026-12-13: no F1 threshold of the classifier's own.
+        assert wr.classify(_hour(tph=wr.TIER_SA_TPH)) == "santa_ana"
+        assert wr.classify(_hour(tph=0.0, dag=wr.TIER_SA_DAG)) == "santa_ana"
+        assert wr.classify(_hour(tph=wr.TIER_OFF_TPH)) == "offshore_flow"
+        assert wr.classify(_hour(tph=0.0, dag=wr.TIER_OFF_DAG)) == "offshore_flow"
+        assert wr.classify(_hour(tph=wr.TIER_OFF_TPH + 0.1, dag=wr.TIER_OFF_DAG + 0.1)) != "offshore_flow"
+        assert not hasattr(wr, "SA_TPH") and "santa_ana" not in wr.SWEEPS
+        for t in wr.TIERS:
+            assert t in wr.REGIMES
 
     def test_each_rule_on_its_own_case(self):
         assert wr.classify(_hour(tph=-12.0)) == "santa_ana"

@@ -1059,4 +1059,50 @@ corrected".
   -5 / -3, used for the regime shares and the KNZY tables, not by the tiers)
   is best at -7 / -3 (F1 0.71). Moving it would stop 1 Dec 2026's humid
   evening (-5.1 to -6.6 hPa) being a Santa Ana, and move every hour share in
-  §65; left as is.
+  §65; left as is. *Superseded the same day: the classifier now uses the
+  tiers (below).*
+
+### The owner's calls on the refit, and the classifier on the tiers (2026-12-13)
+
+The owner's calls on the refit's three open questions (handoff item 44):
+
+1. **Both tiers kept at the 2021-23 lines**, Santa Ana -8 / -3 and offshore
+   flow -5 / -2; not moved to fit the test years (fitting 2024-26 alone gives
+   -9 / -4 and -6 / -1: the train years' lines are the honest ones). **The
+   box draws no "measured, not named" parting when only the offshore-flow
+   tier holds**: at 61% / 45% agreement NWS's silence there is not news, and
+   most of the 21 / 26 a year would come from it. The Santa Ana tier keeps
+   its parting: 10 / 14 days (6% / 11% of its days), 3 / 5 a year.
+   "Named, not measured" is unchanged.
+2. **Pre-frontal is compared against "front or southerly", one way only**:
+   measured -> named (90% / 84% of the rules' pre-frontal days). Never
+   "named, not measured": NWS names a front or a southerly on 130 / 134
+   days and the rules call 14% / 16% of them, since a front named today is
+   mostly not a strong falling-pressure southerly at KNZY.
+3. **The classifier's offshore classes are the tiers.** Its own F1-fitted
+   threshold (`SA_TPH` / `SA_DAG`, -5 / -3) is gone: the owner chose
+   majority over F1 for the lines on 11 Dec, the F1 was flat (0.67-0.71 from
+   -5 to -8), and -7 / -3 would have had the report and the box disagree.
+   `classify` returns `santa_ana` past the Santa Ana tier's line and
+   `offshore_flow` past only the lower one, per hour, first in the rule
+   order as the Santa Ana rule was; `offshore_gradient` is either tier.
+
+Measured on the classifier's switch (`docs/wind_regime.md`), first figures
+(the -5 / -3 threshold) kept:
+
+- Santa Ana days against "Santa Ana named now": train 78% / 65% (was 57% /
+  84%), test 58% / 71% (was 39% / 85%), 158 / 132 days (were 275 / 239).
+  Either offshore class against Santa Ana or offshore named now: 79% / 76%,
+  69% / 66%.
+- Hour shares, all six years: `santa_ana` 9% (was 16%), `offshore_flow` 8%
+  (new); Dec-Feb 23% and 13% (was 34%). Sea breeze 26% (27%), calm 12%,
+  onshore flow 25%.
+- KNZY in the hours: Santa Ana tier 4,585 hours, RH under 30% in 17% (the
+  old offshore-gradient hours, 8,190: 11%), median RH 59% (68%); the
+  offshore-flow tier alone, 4,044 hours, 5% and 75%; neither, 0% and 78%.
+- 1 Dec 2026's humid evening (-5.1 to -6.6 hPa SAN-TPH) is `offshore_flow`,
+  not `santa_ana`; 1 Dec 14:00 (150 deg 27 kt, falling 9.5 hPa / 12 h,
+  SAN-DAG -2.1) is now `offshore_flow` where it was `prefrontal`, because
+  the offshore classes come first. Six years hold 7 such hours (4 newly in
+  the lower tier, 3 in the Santa Ana tier as before), too few to reorder
+  the rules for; noted, not changed.

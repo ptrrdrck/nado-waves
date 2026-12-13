@@ -1205,7 +1205,7 @@ wait for Tests, don't merge." to each.
 - Measure rendering; one screenshot at the end. `app/forecast.html` is
   ~10,500 lines: grep it, never read it whole.
 
-### Group 24: wind regimes, classified and scored -- collectors, report, staleness and the label fix merged (PR #283, 2026-12-12); the "now" label fixed and the tiers refitted on claude/hopeful-archimedes-hyv1u2; the box open
+### Group 24: wind regimes, classified and scored -- collectors, report, staleness and the label fix merged (PR #283, 2026-12-12); the "now" label fixed, the tiers refitted and the classifier on the tiers (claude/hopeful-archimedes-hyv1u2); the box open
 
 (Numbered 22 / item 43 on its branch; renumbered at the merge, where master had taken both.)
 
@@ -1273,9 +1273,11 @@ wait for Tests, don't merge." to each.
     test-year agreement 45% (was 49%). Pre-frontal against front or
     southerly: 90% / 84% of its days named, 14% / 16% of the named days
     called.
-    **Open, for the owner:** (a) the lower tier at 45% on the test years:
-    keep it, and its parting? (b) pre-frontal compared against "front or
-    southerly", and in which direction? (c) the classifier's own Santa Ana
-    threshold, F1-best -7 / -3 on the new label against -5 / -3 in use
-    (moves the regime shares and 1 Dec's evening). Then the box's build.
+    **The owner's calls (2026-12-13; tide_wind_sun.md "The owner's calls
+    on the refit"):** (a) both tiers kept at -8 / -3 and -5 / -2; no
+    "measured, not named" parting for the offshore-flow tier alone (the
+    Santa Ana tier keeps it: 3 / 5 days a year); (b) pre-frontal against
+    "front or southerly", measured -> named only; (c) the classifier's
+    offshore classes are the tiers (`santa_ana`, `offshore_flow`), its F1
+    threshold retired. **Open: the box's build** (the next session).
     A better eddy label (sounding or profiler) and pre-frontal one.
