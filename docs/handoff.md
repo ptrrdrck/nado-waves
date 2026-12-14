@@ -1285,8 +1285,8 @@ wait for Tests, don't merge." to each.
     own untitled box above the Pattern box, on both tabs, the rose gone from
     both; the Pattern box on LIVE (`windregime.box` -> now.json
     `wind_regime`); docs.html "The Pattern box" with the agreement figures.
-    **Open, for the owner:** (1) the wording of NWS naming one from a
-    discussion issued before the gradient eased ("Says Santa Ana; issued
-    before the gradient eased", about 85 h a year, not in the mocks); (2)
-    whether the Wind and Tide headlines grow now the rose's 146 px is free.
-    A better eddy label (sounding or profiler) and pre-frontal one.
+    **The owner's calls on the build (2026-12-13; tide_wind_sun.md "The
+    owner's calls on the build"):** (1) "Says Santa Ana; issued before the
+    gradient eased" kept as worded; (2) the Wind and Tide headlines not
+    grown, not at this time. Closed.
+    **Open:** a better eddy label (sounding or profiler) and pre-frontal one.

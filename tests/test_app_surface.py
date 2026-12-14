@@ -5314,9 +5314,9 @@ class TestTheWideLayouts:
         largest at which "WNW 284° at 44 mph" stays on one line (measured
         in Chromium). The room on a phone or tablet is the card less 146 px,
         the rose's 122 px and its 10 px gap when the rose was beside it (the
-        rose went 2026-12-13 and the size was left as it was, an owner's
-        call to make); the tide's at the same size. A gust is always a line
-        of its own, on both tabs."""
+        rose went 2026-12-13 and the size stays: owner's call, same day, not
+        grown at this time); the tide's at the same size. A gust is always a
+        line of its own, on both tabs."""
         css = SOURCE[:SOURCE.index("</style>")]
         assert '.cond:is([data-card="wind"],[data-card="tide"]){container-type:inline-size}' in css
         assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){\n'
@@ -6563,6 +6563,8 @@ class TestThePatternBox:
         assert "Desert pressures not in since 1:00 PM: offshore flow not checked" in got[4]
         assert got[4].endswith("NWS Discussion Says offshore flow; no gradient to check it")
         assert "NWS" not in got[5]                        # offshore flow alone, NWS silent: no line
+        # NWS's word from a discussion issued while a tier held, the gradient
+        # since out of both: the owner's confirmed wording (2026-12-13).
         assert got[6].endswith("Says Santa Ana; issued before the gradient eased")
 
     def test_every_nws_line_is_under_its_own_label_and_never_a_sentence(self):
