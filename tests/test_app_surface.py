@@ -747,7 +747,7 @@ class TestWindAndTideAreHoisted:
 
         fn = SOURCE[SOURCE.index("function windShore"):]
         fn = fn[:fn.index("\n}\n")]
-        assert "c.windOffshore" in fn and "ORDER.map" in fn
+        assert "shoreWords(c)" in fn and "c.windOffshore" in _lift("shoreWords") and "ORDER.map" in fn
         assert '<span class="shore-name">${SHORT[c.id] || c.name}</span>' in fn
         assert "data-wind-for" not in SOURCE and "SWELL_TAB" not in fn
 
@@ -762,6 +762,49 @@ class TestWindAndTideAreHoisted:
         local = SOURCE[SOURCE.index("function localWindBlock"):]
         local = local[:local.index("\n}\n")]
         assert "windShore(cards)" in local and "hour.wind_from_deg" not in local
+
+    def test_a_compact_rose_under_each_side(self):
+        """Mock round 5, variant A (owner's call, by 2026-12-15): a 32 px ring,
+        four grey ticks, the break's seaward heading named above it, 40 x 52
+        px; a fixed-length arrow pointing where the wind blows TO, turned
+        (from + 180 - normal); faint at LIGHT_KT or less; calm a small
+        circle; VRB no arrow. Both tabs, every layout: no separate row."""
+        js = ("const LIGHT_KT = 3;\n" + _lift("point") + _lift("shoreRose")
+              + "console.log(JSON.stringify([shoreRose(300, 14, 214), shoreRose(300, 2, 214),"
+              " shoreRose(null, 0, 194), shoreRose(null, 4, 221), shoreRose(300, 14, null)]));")
+        full, light, calm, vrb, none = json.loads(_node_run(js))
+        assert full.startswith('<svg class="shore-rose" width="40" height="52" viewBox="0 0 40 52"')
+        assert '<circle class="ring" cx="20" cy="33" r="16"/>' in full and full.count('class="tick"') == 4
+        assert '<text x="20" y="11" text-anchor="middle">SW</text>' in full          # 214: SW
+        assert 'aria-label="Facing SW: the wind blows toward ESE"' in full
+        assert 'rotate(266.0)' in full                                              # 300 + 180 - 214
+        assert '<svg class="shore-rose light"' in light
+        assert '<circle class="calm" cx="20" cy="33" r="3"/>' in calm and 'class="arrow"' not in calm
+        assert ">SSW</text>" in calm and "Facing SSW: calm" in calm
+        assert 'class="arrow"' not in vrb and "calm" not in vrb and "no direction" in vrb
+        assert none == ""
+        fn = _lift("windShore")
+        assert "shoreRose(c.windVariable ? null : c.windFrom, c.windKt, c.normal)" in fn
+        assert "LAYOUT" not in fn and "WIDE" not in fn
+        assert "windFrom: NOW.wind ? NOW.wind.from_deg : null," in SOURCE
+        assert "windFrom: h.local_wind_from_deg != null ? h.local_wind_from_deg : null," in SOURCE
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert ".shore-rose .ring{fill:none;stroke:var(--line-strong);stroke-width:1.25}" in css
+        assert ".shore-rose text{font-family:Archivo,system-ui,sans-serif;font-size:10.5px;font-weight:500;fill:var(--soft)}" in css
+        assert ".shore-rose.light .arrow{fill:var(--faint);stroke:var(--faint)}" in css
+        # It greys with an aged reading.
+        assert "[data-aged-at].aged .shore-rose .arrow{fill:var(--faint);stroke:var(--faint)}" in css
+
+    def test_the_sides_words_capitalised_and_a_dash_for_no_side(self):
+        """Mock round 8 (owner's calls, 2026-12-15): the first word
+        capitalised; calm or variable "—" at each break, on both tabs. Only
+        the display: `sense` keeps its words for the charts and Briefing."""
+        js = ("const LIGHT_KT = 3;\n" + _lift("sense") + _lift("shoreWords")
+              + "console.log(JSON.stringify([{windOffshore: 0.9, windKt: 9}, {windOffshore: 0, windKt: 9},"
+              " {windOffshore: -0.9, windKt: 2}, {windOffshore: 0.9, windKt: 0},"
+              " {windOffshore: null, windKt: 4, windVariable: true}, {windOffshore: null, windKt: 5}].map(shoreWords)));")
+        assert json.loads(_node_run(js)) == ["Offshore", "Cross-shore", "Light onshore", "\u2014", "\u2014", None]
+        assert 'if (kt === 0) return "calm";' in _lift("sense")
 
     def test_it_is_styled_as_the_swell_cards_break_tabs(self):
         """An untitled box drawn as the Swell card's tabs box is, without the
@@ -3133,8 +3176,7 @@ class TestTheWindAndTideCharts:
         assert got[0] == ("light offshore|offshore|offshore|calm|"
                           "|light cross-shore|light onshore|calm")
         assert got[1] == "still off still null still still"
-        cards = SOURCE[SOURCE.index("function windShore"):]
-        assert "sense(c.windOffshore, c.windKt)" in cards
+        assert "sense(c.windOffshore, c.windKt)" in _lift("shoreWords")
         assert "windKt: NOW.wind ? NOW.wind.speed_kt : null," in SOURCE
         assert "windKt: h.local_wind_kt != null ? h.local_wind_kt : null," in SOURCE
 
@@ -3748,7 +3790,8 @@ class TestTheLocalWindOnTheForecastTab:
             "let DATA = {local_wind: {available: true, office: 'SGX', grid_x: 55, grid_y: 12,"
             " updated_utc: '2026-09-30T04:00:00Z'}};\n"
         )
-        body = "".join(fn(n) for n in ("compass", "point", "sense", "windShore", "localWindBlock",
+        body = "".join(fn(n) for n in ("compass", "point", "sense", "shoreWords", "shoreRose", "windShore",
+                                       "localWindBlock",
                                        "localWindPills", "modelPills", "headPills"))
         body += SOURCE[SOURCE.index("const ORDER = "):SOURCE.index("\n", SOURCE.index("const SHORT = ")) + 1]
         start = SOURCE.index("const windVal")
@@ -3768,11 +3811,13 @@ class TestTheLocalWindOnTheForecastTab:
         )
         got, pill = got.splitlines()
         assert "sublbl" not in got and "NNE 30°" in got and "9 mph (8 kt)" in got
-        # The gust a line of its own, its speed in the headline's weight.
-        assert '<span class="gust"><span class="unit">gusting</span> 16 mph</span></span>' in got
-        assert ('<span class="shore-name">North</span><span class="shore-side"><span class="nw">offshore</span>'
+        # The gust on the reading's line after a comma, one piece, its speed in
+        # the headline's weight (owner's call, mock round 5, by 2026-12-15).
+        assert ('9 mph (8 kt),</span> <span class="gust"><span class="unit">gusting</span> 16 mph</span></span>'
                 in got)
-        assert ('<span class="shore-name">South</span><span class="shore-side"><span class="nw">onshore</span>'
+        assert ('<span class="shore-name">North</span><span class="shore-side"><span class="nw">Offshore</span>'
+                in got)
+        assert ('<span class="shore-name">South</span><span class="shore-side"><span class="nw">Onshore</span>'
                 in got)
         # Its pills, without a dot (owner's request, 2026-10-15), in the
         # card's title row (2026-11-08): the service at the right, its grid
@@ -3802,21 +3847,21 @@ class TestTheLocalWindOnTheForecastTab:
     def test_a_calm_hour_reads_calm_not_north(self):
         """A calm is archived as 0° at 0 kt; the card says Calm, never "N 0°"
         (owner's request, 2026-10-07), and each break in the shore box reads
-        calm (the mock the owner signed off, 2026-12-13)."""
+        "—", no side (owner's call, mock round 8, 2026-12-15; it read "calm")."""
         got = self._run(
             "const hour = {local_wind_from_deg: 0, local_wind_kt: 0};\n"
             "const cards = [{id: 'coronado_north', windOffshore: 0.97, windKt: 0}];\n"
             "console.log(localWindBlock(hour, cards, false).replace(/\\s+/g, ' '));"
         )
         assert '<span class="val">Calm</span>' in got and "N 0°" not in got
-        assert '<span class="shore-side"><span class="nw">calm</span></span>' in got
+        assert '<span class="shore-side"><span class="nw">—</span></span>' in got
         assert "no side set" not in got and "at this break" not in got
 
     def test_a_variable_wind_reads_variable_not_not_collected(self):
         """KNZY's VRB03KT has a speed and no direction: the card shows it as
         "Variable at", never "not collected" (owner's request, 2026-10-07),
-        and each break in the shore box says it has no direction, at any
-        speed (owner's wording, 2026-10-15)."""
+        and each break in the shore box reads "—", no side, at any speed
+        (owner's call, mock round 8, 2026-12-15; it read "no direction")."""
         got = self._run(
             "console.log(windVal(null, 3).replace(/<[^>]+>/g, ''), '|', windHeard({from_deg: null, speed_kt: 3}),"
             " windHeard({from_deg: null, speed_kt: null}), windHeard(null));\n"
@@ -3825,7 +3870,7 @@ class TestTheLocalWindOnTheForecastTab:
         )
         first, second = got.splitlines()
         assert first == "Variable at 3 mph (3 kt) | true false false"
-        assert second.count('<span class="nw">no</span> <span class="nw">direction</span>') == 2
+        assert second.count('<span class="shore-side"><span class="nw">—</span></span>') == 2
         assert "variable" not in second.lower() and "at this break" not in second
 
     def test_an_hour_without_it_says_so_and_a_past_hour_borrows_nothing(self):
@@ -5353,7 +5398,8 @@ class TestTheWideLayouts:
                   + "const ORDER = ['coronado_north', 'coronado_center', 'coronado_south'];\n"
                   "const SHORT = {coronado_north: 'North', coronado_center: 'Center', coronado_south: 'South'};\n"
                   "const LIGHT_KT = 3; let SWELL_TAB = 'coronado_north';\n"
-                  + self.fn("sense") + self.fn("windShore")
+                  + self.fn("point") + self.fn("sense") + self.fn("shoreWords") + self.fn("shoreRose")
+                  + self.fn("windShore")
                   + "const cards = [{id: 'coronado_south', windOffshore: -0.6, windKt: 9},"
                   " {id: 'coronado_north', windOffshore: 0.1, windKt: 9},"
                   " {id: 'coronado_center', windKt: 0}];\n"
@@ -5362,9 +5408,9 @@ class TestTheWideLayouts:
         wide, tablet = self._node(script).splitlines()
         assert wide == tablet
         assert wide.index(">North<") < wide.index(">Center<") < wide.index(">South<")
-        assert '>North</span><span class="shore-side"><span class="nw">cross-shore</span>' in wide
-        assert '>South</span><span class="shore-side"><span class="nw">onshore</span>' in wide
-        assert '>Center</span><span class="shore-side"><span class="nw">calm</span>' in wide
+        assert '>North</span><span class="shore-side"><span class="nw">Cross-shore</span>' in wide
+        assert '>South</span><span class="shore-side"><span class="nw">Onshore</span>' in wide
+        assert '>Center</span><span class="shore-side"><span class="nw">—</span>' in wide
         assert "hidden" not in wide
 
     def test_the_wind_and_tide_headlines_fit_the_widest_reading(self):
@@ -5374,16 +5420,18 @@ class TestTheWideLayouts:
         in Chromium). The room on a phone or tablet is the card less 146 px,
         the rose's 122 px and its 10 px gap when the rose was beside it (the
         rose went 2026-12-13 and the size stays: owner's call, same day, not
-        grown at this time); the tide's at the same size. A gust is always a
-        line of its own, on both tabs."""
+        grown at this time); the tide's at the same size. A gust follows the
+        reading on its line, one piece, on both tabs (owner's call, mock
+        round 5, by 2026-12-15)."""
         css = SOURCE[:SOURCE.index("</style>")]
         assert '.cond:is([data-card="wind"],[data-card="tide"]){container-type:inline-size}' in css
         assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){\n'
                 '  font-size:18px;font-size:clamp(18px,calc((100cqi - 146px) / 8.6),24px);') in css
         assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){\n'
                 '  font-size:clamp(18px,calc((100cqi - 14px) / 8.6),24px)}') in css
-        assert '.cond[data-card="wind"] .val .gust{display:block;' in css
-        assert SOURCE.count("gustLine(") == 2 and "unit\">gusting ${" not in SOURCE
+        assert '.cond[data-card="wind"] .val .gust{white-space:nowrap}' in css
+        assert SOURCE.count("gustLine(") == 1 and "unit\">gusting ${" not in SOURCE      # windVal's alone
+        assert "+ gustLine(gust);" in _lift("windVal")
 
     def test_the_briefing_stays_open_and_its_dot_waits_for_the_reader(self):
         """Owner's call, 2026-10-29: open on a wide screen, no caret, and its
@@ -6588,38 +6636,45 @@ class TestThePagerTurnsOn:
 
 class TestThePatternBox:
     """The LIVE Wind card's Pattern box (owner's design, 2026-12-13, mock
-    "Nado Waves mock: the wind-pattern box", round 4; `windregime.box`):
-    the class in eight words, the gradient in hPa on every Units setting,
-    NWS San Diego's word under its own pills, never its sentence, and the
-    partings' words pinned."""
+    "Nado Waves mock: the wind-pattern box", round 4; rounds 5-8,
+    by 2026-12-15; `windregime.box`): the class in eight words, one "why"
+    sentence and one evidence line in this project's own words, the
+    desert's pressures in hPa on every Units setting, NWS San Diego's word
+    under its own pills, never NWS's sentence, and the partings' words
+    pinned."""
 
     REGIMES = ("santa_ana", "offshore_flow", "prefrontal", "tropical", "sea_breeze",
                "onshore_flow", "land_breeze", "calm", "other")
+    LIFT = ("TAB_KERN", "headPills", "speed", "point", "ALERT_TRI", "PATTERN_WORDS", "NWS_WORDS", "NWS_INLINE",
+            "PATTERN_NWS", "PATTERN_MARKS", "patMark", "patWarn", "patSince", "patHour", "patUntil",
+            "PAT_ZONES", "PATTERN_WHY", "PAT_WIND", "patStrength", "PAT_STATIONS", "patPressures",
+            "patEvidence", "patternBox")
 
     def _box(self, payloads, units="imperial"):
         kern = SOURCE[SOURCE.index("const tabLetters = "):]
         kern = kern[:kern.index('}).join("");\n') + len('}).join("");\n')]
         js = ("process.env.TZ = 'America/Los_Angeles';\n"
+              + SOURCE[SOURCE.index("const MPH_PER_KT = "):SOURCE.index("\n", SOURCE.index("const MPH_PER_KT = ")) + 1]
               + UNITS_JS.replace('let UNITS = "both";', f'let UNITS = "{units}";')
               + kern + "const fahrenheit = (c) => c * 9 / 5 + 32;\n"
               "const clock = (iso) => new Date(iso).toLocaleString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles'});\n"
               "const agedAttr = (iso) => (iso ? ` data-aged-at=\"${iso}\"` : '');\n"
-              + "".join(_lift(n) for n in ("TAB_KERN", "headPills", "PATTERN_WORDS", "NWS_WORDS",
-                                           "NWS_INLINE", "PATTERN_NWS", "PATTERN_MARKS", "patMark", "PAT_GAUGES",
-                                           "patPos", "patSince", "patGauge", "patUntil", "PAT_ZONES", "patternBox"))
-              + "const PAT_EVEN = 30, PAT_OFF = 54, PAT_SA = 76;\n"
+              + "".join(_lift(n) for n in self.LIFT)
               + "".join(f"console.log(JSON.stringify(patternBox({json.dumps(p)})));\n" for p in payloads))
         return [json.loads(line) for line in _node_run(js).splitlines()]
 
     @staticmethod
     def _payload(**over):
-        p = {"hour_utc": "2026-12-13T07:00:00Z", "observed_utc": "2026-12-13T06:52:00Z", "regime": "santa_ana",
-             "since_utc": "2026-12-13T00:00:00Z", "measure": None,
-             "gradient": {"san_tph_hpa": -9.0, "san_dag_hpa": -1.4, "hour_utc": "2026-12-13T07:00:00Z",
-                          "tph_last_utc": "2026-12-13T07:00:00Z", "dag_last_utc": "2026-12-13T07:00:00Z"},
+        p = {"hour_utc": "2026-12-13T22:00:00Z", "observed_utc": "2026-12-13T21:52:00Z", "regime": "santa_ana",
+             "since_utc": "2026-12-13T12:00:00Z", "measure": None,
+             "gradient": {"san_tph_hpa": -5.1, "san_dag_hpa": -4.7, "hour_utc": "2026-12-13T22:00:00Z",
+                          "tph_last_utc": "2026-12-13T22:00:00Z", "dag_last_utc": "2026-12-13T22:00:00Z"},
              "lines": {"santa_ana": [-8.0, -3.0], "offshore_flow": [-5.0, -2.0]},
-             "nws": {"product_id": "x", "issued_utc": "2026-12-13T05:01:00Z", "named": ["santa_ana"]},
-             "nws_word": "santa_ana", "nws_stale_hours": 12, "warnings": [], "comparison": "agree"}
+             "nws": {"product_id": "x", "issued_utc": "2026-12-13T20:52:00Z", "named": ["santa_ana"]},
+             "nws_word": "santa_ana", "nws_stale_hours": 12, "warnings": [], "comparison": "agree",
+             "knzy": {"observed_utc": "2026-12-13T21:52:00Z", "from_deg": 300, "kt": 14, "gust_kt": None,
+                      "variable": False, "rh": 30, "dew_c": 2.0},
+             "signs": {"land": False, "dry": False, "wind": "sea"}}
         p.update(over)
         return p
 
@@ -6628,6 +6683,15 @@ class TestThePatternBox:
         import re
         return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
 
+    def _story(self, payloads, units="imperial"):
+        """Each box's class, why and evidence lines, as text."""
+        import re
+        out = []
+        for html in self._box(payloads, units):
+            parts = {k: re.search(rf'<div class="pat-{k}[^"]*"[^>]*>(.*?)</div>', html) for k in ("class", "why", "ev")}
+            out.append({k: self._text(m.group(1)) if m else None for k, m in parts.items()})
+        return out
+
     def test_eight_words_and_no_others(self):
         words = _lift("PATTERN_WORDS")
         assert all(f'"{w}"' in words for w in ("Santa Ana", "Offshore flow", "Pre-frontal southerly", "Tropical",
@@ -6635,11 +6699,85 @@ class TestThePatternBox:
                                                 "No pattern called"))
         got = self._box([self._payload(regime=r, comparison="none") for r in self.REGIMES]
                         + [self._payload(regime="eddy"), self._payload(regime="postfrontal")])
+        import re
         for html in got[:9]:
             text = self._text(html).lower()
             assert "eddy" not in text and "trade" not in text and "post-frontal" not in text
-            assert "%" not in text                       # agreement figures live on docs.html
+            # A humidity reading is the one percentage the box may show; the
+            # agreement figures live on docs.html.
+            assert "%" not in re.sub(r"\(\d+% humidity\)", "", text)
         assert got[9:] == ["", ""]                       # never drawn as a class
+
+    def test_the_story_for_every_class(self):
+        """Round 8's words (owner's calls, 2026-12-15): the class, one
+        sentence for the check that held, one line of its evidence; no
+        questions, no gauges, no "how it's called", no "usually"."""
+        K = lambda **k: {"observed_utc": "x", "from_deg": None, "kt": None, "gust_kt": None, "variable": False,
+                         "rh": None, "dew_c": None, **k}
+        P = self._payload
+        got = self._story([
+            P(regime="prefrontal", measure={"kind": "tendency", "hpa_12h": -9.3}, knzy=K(from_deg=170, kt=24.3),
+              hour_utc="2026-12-01T21:00:00Z", signs=None),
+            P(regime="tropical", measure={"kind": "dewpoint", "c": 18.3}, knzy=K(from_deg=180, kt=12), signs=None),
+            P(regime="sea_breeze", knzy=K(from_deg=190, kt=5), hour_utc="2026-12-05T20:00:00Z", signs=None),
+            P(regime="onshore_flow", knzy=K(from_deg=220, kt=5), hour_utc="2026-12-12T07:00:00Z", signs=None),
+            P(regime="land_breeze", knzy=K(from_deg=80, kt=5.2), hour_utc="2026-12-06T09:00:00Z", signs=None),
+            P(regime="calm", knzy=K(kt=0), signs=None),
+            P(regime="calm", knzy=K(kt=3.5, variable=True), signs=None),
+            P(regime="other", knzy=K(from_deg=160, kt=6), hour_utc="2026-12-12T11:00:00Z", signs=None),
+            P(regime="other", knzy=K(kt=6), signs=None),
+        ])
+        assert got[0] == {"class": "Pre-frontal southerly",
+                          "why": "A front is coming: the pressure is falling, and the wind is a strong southerly.",
+                          "ev": "Pressure at North Island down 9.3 hPa in 12 h, the wind from S at 28 mph."}
+        assert got[1]["why"] == "Tropical air: humid, on a wind from E round to SW."
+        assert got[1]["ev"] == "Dewpoint 65 °F, the wind from S."
+        assert got[2]["why"] == "Daytime, and the wind is off the sea." and got[2]["ev"] == "The wind from S at noon."
+        assert got[3]["why"] == "The sea’s air is flowing in, outside the sea breeze’s hours."
+        assert got[3]["ev"] == "The wind from SW at 11 PM."
+        assert got[4]["why"] == "Night, and a light wind off the land."
+        assert got[4]["ev"] == "The wind from E at 6 mph, 1 AM."
+        assert got[5]["why"] == "No wind to speak of." and got[5]["ev"] == "North Island reports calm."
+        assert got[6]["ev"] == "North Island reports a variable wind at 4 mph."
+        assert got[7]["why"] == "None of the checks holds."
+        assert got[7]["ev"] == "The wind from SSE at 3 AM fits no pattern’s direction and hours."
+        assert got[8]["ev"] == "North Island’s wind fits no pattern’s direction and hours."
+        box = SOURCE[SOURCE.index("function patternBox("):]
+        box = box[:box.index("\n}\n")]
+        for gone in ("pat-g", "pat-track", "pat-zl", "patGauge", "how it", "Usually"):
+            assert gone not in box, gone
+        assert not any("?" in v for g in got for v in g.values() if v)     # no questions
+
+    def test_the_strength_sentence(self):
+        """Both offshore classes say whether the desert's push has reached
+        North Island, from `windregime.signs` (owner's calls, rounds 7-8);
+        no other class does."""
+        P = self._payload
+        S = lambda land, dry, wind: {"land": land, "dry": dry, "wind": wind}
+        K = lambda rh: {**P()["knzy"], "rh": rh}
+        got = [g["why"] for g in self._story([
+            P(signs=S(True, True, "land"), knzy=K(28)),
+            P(signs=S(False, True, "sea"), knzy=K(15)),
+            P(signs=S(True, False, "land"), knzy=K(68)),
+            P(signs=S(False, False, "sea"), knzy=K(30)),
+            P(regime="offshore_flow", signs=S(False, True, "calm"), knzy=K(25)),
+            P(regime="offshore_flow", signs=S(False, False, "not_land"), knzy=K(50)),
+            P(signs=S(True, None, "land"), knzy=K(None)),
+            P(regime="sea_breeze", signs=None),
+        ])]
+        sa = "The desert is pushing air toward the coast. "
+        assert got[0] == sa + "It has reached North Island: the wind there is off the land, and the air is dry (28% humidity)."
+        assert got[1] == sa + ("It has partly reached North Island: the air is dry (15% humidity), "
+                               "but the wind there is still off the sea.")
+        assert got[2] == sa + ("It has partly reached North Island: the wind there is off the land, "
+                               "but the air isn’t dry (68% humidity).")
+        assert got[3] == sa + "It hasn’t reached North Island: the wind there is still off the sea, and the air isn’t dry (30% humidity)."
+        off = "The desert is pushing air toward the coast, short of a Santa Ana. "
+        assert got[4] == off + "It has partly reached North Island: the air is dry (25% humidity), but the wind there is calm."
+        assert got[5] == off + "It hasn’t reached North Island: the wind there is not off the land, and the air isn’t dry (50% humidity)."
+        # No humidity: the wind alone, and the air never called dry.
+        assert got[6] == sa + "At North Island the wind is off the land; no humidity reading."
+        assert got[7] == "Daytime, and the wind is off the sea."
 
     def test_the_partings_words(self):
         got = [self._text(h) for h in self._box([
@@ -6649,11 +6787,11 @@ class TestThePatternBox:
             self._payload(regime="other", comparison="parting_nws"),
             self._payload(regime="calm", comparison="unchecked", nws_word="offshore",
                           gradient={"san_tph_hpa": None, "san_dag_hpa": None, "hour_utc": None,
-                                    "tph_last_utc": "2026-12-12T21:00:00Z", "dag_last_utc": None}),
+                                    "tph_last_utc": "2026-12-13T21:00:00Z", "dag_last_utc": None}),
             self._payload(regime="offshore_flow", comparison="none", nws_word=None),
             self._payload(regime="sea_breeze", comparison="not_yet"),
         ])]
-        assert got[0].endswith("9:01 PM NWS Discussion Santa Ana")   # NWS's word alone
+        assert got[0].endswith("12:52 PM NWS Discussion Santa Ana")   # NWS's word alone
         assert got[1].endswith("NWS Discussion Not naming it")
         assert got[2].endswith("NWS Discussion No discussion since it began")
         assert got[3].endswith("NWS Discussion Says Santa Ana; the gradient doesn’t show it")
@@ -6664,9 +6802,9 @@ class TestThePatternBox:
         # since out of both: the owner's confirmed wording (2026-12-13).
         assert got[6].endswith("Says Santa Ana; issued before the gradient eased")
 
-    def test_every_nws_line_is_under_its_own_label_and_never_a_sentence(self):
+    def test_every_nws_line_is_under_its_own_label_and_never_nws_sentence(self):
         box = _lift("patternBox")
-        assert "sentence" not in box
+        assert "sentence" not in box and "nws.text" not in box
         assert 'headPills("NWS Discussion", t, "", {key: "now-nws"})' in box
         assert "`<span>NWS ${w.kind}" in box
         html = self._box([self._payload(warnings=[{"kind": "Wind Advisory", "zones": ["CAZ050"],
@@ -6677,41 +6815,59 @@ class TestThePatternBox:
         assert "NWS Wind Advisory, valleys, to noon " in text
         assert text.count("Wind Advisory") == 1           # one past its end is gone
         # The NWS line greys on its own clock, twelve hours after issue.
-        assert 'class="pat-nws" data-aged-at="2026-12-13T17:01:00.000Z"' in html
+        assert 'class="pat-nws" data-aged-at="2026-12-14T08:52:00.000Z"' in html
+
+    def test_the_warning_mark_is_the_briefings_triangle_in_the_marks_grey(self):
+        """Owner's call, mock round 5: ALERT_TRI's shape, stroke var(--faint),
+        at the marks' 15 px; PATTERN_MARKS has no triangle of its own."""
+        html = self._box([self._payload(warnings=[{"kind": "Wind Advisory", "zones": ["CAZ050"],
+                                                   "until_utc": "2099-12-14T20:00:00Z"}])])[0]
+        tri = html[html.index('<svg class="pat-mark pat-tri" viewBox="0 0 24 24"'):]
+        assert '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>' in tri
+        assert "warn" not in _lift("PATTERN_MARKS")
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert ".pat-mark{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:var(--faint);" in css
+        assert ".pat-mark.pat-tri{stroke-width:2}" in css
+        assert ".pat-mark.part" not in css and "dot-over" not in _lift("patternBox")
 
     def test_hpa_in_every_units_setting(self):
         """The stated exception to `dual` (owner's call, 2026-12-13): the
-        number NWS quotes as "mb"; in inHg the lines would be hundredths."""
+        number NWS quotes as "mb"; in inHg the lines would be hundredths.
+        Desert minus San Diego, so "+" pushes toward the coast."""
+        line = "Air pressure (vs. San Diego): Daggett, Mojave +4.7 hPa and Tonopah, Nevada +5.1 hPa."
         for units in ("imperial", "metric", "both"):
-            text = self._text(self._box([self._payload()], units)[0])
-            assert "9.0 hPa higher" in text and "1.4 hPa higher" in text, units
-            assert "inHg" not in text
-        lower = self._payload(gradient={"san_tph_hpa": 0.0, "san_dag_hpa": 2.6, "hour_utc": "2026-12-13T07:00:00Z",
-                                        "tph_last_utc": None, "dag_last_utc": None})
-        text = self._text(self._box([lower])[0])
-        assert "0.0 hPa , even" in text and "2.6 hPa lower" in text
-        prefrontal = self._payload(regime="prefrontal", measure={"kind": "tendency", "hpa_12h": -6.1})
-        assert "pressure down 6.1 hPa in 12 h" in self._text(self._box([prefrontal], "metric")[0])
-        tropical = self._payload(regime="tropical", measure={"kind": "dewpoint", "c": 18.9})
-        assert "dewpoint 66 °F" in self._text(self._box([tropical])[0])
-        assert "dewpoint 19 °C" in self._text(self._box([tropical], "metric")[0])
+            got = self._story([self._payload()], units)[0]
+            assert got["ev"] == line, units
+            assert "inHg" not in self._text(self._box([self._payload()], units)[0])
+        other = self._payload(regime="offshore_flow", gradient={
+            "san_tph_hpa": -6.2, "san_dag_hpa": 2.6, "hour_utc": "2026-12-13T22:00:00Z",
+            "tph_last_utc": None, "dag_last_utc": None})
+        assert self._story([other])[0]["ev"] == ("Air pressure (vs. San Diego): Daggett, Mojave −2.6 hPa "
+                                                 "and Tonopah, Nevada +6.2 hPa.")
+        prefrontal = self._payload(regime="prefrontal", measure={"kind": "tendency", "hpa_12h": -6.1}, signs=None)
+        assert "down 6.1 hPa in 12 h" in self._story([prefrontal], "metric")[0]["ev"]
+        tropical = self._payload(regime="tropical", measure={"kind": "dewpoint", "c": 18.9}, signs=None)
+        assert self._story([tropical])[0]["ev"].startswith("Dewpoint 66 °F")
+        assert self._story([tropical], "metric")[0]["ev"].startswith("Dewpoint 19 °C")
 
-    def test_a_missing_gauge_says_since_when_and_draws_no_dot(self):
-        p = self._payload(gradient={"san_tph_hpa": -11.0, "san_dag_hpa": None, "hour_utc": "2026-12-13T07:00:00Z",
-                                    "tph_last_utc": "2026-12-13T07:00:00Z", "dag_last_utc": "2026-12-12T21:00:00Z"})
+    def test_a_missing_station_says_since_when(self):
+        p = self._payload(regime="offshore_flow", gradient={
+            "san_tph_hpa": -6.6, "san_dag_hpa": None, "hour_utc": "2026-12-13T22:00:00Z",
+            "tph_last_utc": "2026-12-13T22:00:00Z", "dag_last_utc": "2026-12-13T21:00:00Z"})
         html = self._box([p])[0]
-        dag = html[html.index("Daggett"):]
-        assert "not in since 1:00 PM" in dag and 'class="dot' not in dag[:dag.index("pat-zl")]
-        # Tonopah past its Santa Ana line: a filled dot in the last section.
-        assert 'class="dot in" style="left:85.0%"' in html
+        assert 'Daggett, Mojave <span class="pat-late">not in since 1:00 PM</span> and Tonopah, Nevada +6.6 hPa.' in html
 
-    def test_the_gauges_are_outlined_bars_and_every_mark_one_grey(self):
+    def test_the_story_lines_styles(self):
+        """Round 8: the class at 15 px 600 ink (the first line of the Swell
+        card's offshore box and the Tide card's Today box), the why 14 px
+        ink, the evidence 13 px soft."""
         css = SOURCE[:SOURCE.index("</style>")]
-        track = css[css.index(".pat-track{"):]
-        assert "border:1px solid var(--line-strong)" in track[:track.index("}")]
-        assert "sand" not in css[css.index("/* THE PATTERN BOX"):css.index(".pat-mark{")]
-        assert ".pat-mark{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:var(--faint);" in css
-        assert ".pat-mark.part" not in css and "dot-over" not in _lift("patternBox")
+        assert ".pat-class{font-size:15px;margin-top:6px}" in css
+        assert ".pat-class b{font-weight:600;color:var(--ink)}" in css
+        assert ".pat-why{font-size:14px;line-height:1.4;color:var(--ink);" in css
+        assert ".pat-ev{font-size:13px;line-height:1.4;color:var(--soft);" in css
+        for gone in (".pat-track", ".pat-gauges", ".pat-zl", ".pat-how"):
+            assert gone not in css, gone
 
     def test_it_sits_on_live_under_the_shore_box(self):
         now = SOURCE[SOURCE.index('if (CHAIN === "now") {'):]

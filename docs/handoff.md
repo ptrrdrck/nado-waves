@@ -1314,4 +1314,12 @@ wait for Tests, don't merge." to each.
     owner's calls on the build"):** (1) "Says Santa Ana; issued before the
     gradient eased" kept as worded; (2) the Wind and Tide headlines not
     grown, not at this time. Closed.
+    **Rounds 5-8, built (2026-12-15; tide_wind_sun.md "Rounds 5–8, and
+    the build"; mock rounds 5-8):** the gust on the headline's line; a
+    compact rose (A) under each break's side, both tabs; "—" for calm or
+    variable and capitalised sides; the warning under the Briefing's
+    triangle; the Pattern box as class, why, evidence (gauges gone), and
+    for the two offshore classes a strength sentence from two signs at
+    KNZY (`windregime.signs`; Santa Ana both / one / neither 7% / 44% /
+    49%, offshore flow 1% / 38% / 61%, BRIEFING §65 addendum).
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.

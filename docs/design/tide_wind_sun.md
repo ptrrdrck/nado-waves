@@ -1203,3 +1203,91 @@ real one from the archive under the classifier on the tiers and the fixed
   320, 21.4 at 390, the 24 px cap at 1440; the widest reading, "WNW 292° at
   44 mph", one line at all three (23 / 27 / 30 px tall), its gust a line of
   its own under it.
+
+### Rounds 5–8, and the build (by 2026-12-15)
+
+Four more rounds of the mock "Nado Waves mock: the wind-pattern box" on
+the built card, then built. The Wind card only, both tabs; the Tide card
+and the headline size rule, (100cqi - 146px) / 8.6, untouched (owner's call,
+2026-12-13: not grown).
+
+**The owner's calls, by round:**
+
+- **Round 5:** rose A (the break's seaward heading named above the ring,
+  over B, the ring alone); the gust on the headline's line; the warning
+  line's triangle the Briefing's, in the marks' grey.
+- **Round 6:** the box told as a story, the class, why, its evidence, then
+  NWS. Round 6's three questions as headings, the folded "how it's called"
+  ladder and the "usually" line were drawn and not kept.
+- **Round 7:** no questions; one check, the one that held, its evidence in
+  a line; the gauge bars become one line of air pressures; a strength
+  sentence for the Santa Ana (two signs at North Island, "reached",
+  "partly", "hasn't"). Station lines in the pressure line: no.
+- **Round 8:** offshore flow gets the strength sentence too (only the two
+  offshore classes can be contradicted by KNZY's own wind, every other
+  class being named by it); the class at 15 px 600 ink, the first line of
+  the Swell card's offshore box and the Tide card's Today box (it was
+  17); a calm or variable wind reads "—" at each break, on both tabs; each
+  side's first word capitalised.
+- **At the build's go-ahead (2026-12-15):** "No pattern called" reads "The
+  wind from SSE at 3 AM fits no pattern's direction and hours" (with no
+  direction, "North Island's wind fits ..."); with no humidity the strength
+  sentence states the wind alone ("At North Island the wind is off the
+  land; no humidity reading."); a calm hour's evidence says "North Island
+  reports calm", a variable one "North Island reports a variable wind at
+  4 mph", and a light wind with a direction (the calm rule takes 2 kt or
+  less) "North Island reports the wind from W at 2 mph".
+
+**As built:**
+
+- **Gust** (`gustLine`, through `windVal(from, kt, gust)`): "WNW 300° at
+  16 mph, gusting 24 mph", the comma inside the reading's last piece, the
+  gust one nowrap piece. Measured in Chromium with a staged now.json: the
+  live reading "NNW 330° at 9 mph, gusting 16 mph" (Forecast) needs 274 /
+  314 / 345 px against 260 / 330 / 318 at 320 / 390 / 1440, so one line at
+  390 only; "WNW 300° at 16 mph, gusting 24 mph" needs 288 / 331 / 364,
+  two lines at all three (at 390 by one pixel). Wrapped, the gust starts
+  its own line every time.
+- **Rose** (`shoreRose`, under each side in `windShore`): the mock's
+  round-5 drawing, 40 × 52 px at every width, turned (from + 180 − normal),
+  faint at `LIGHT_KT` (3 kt) or less, a 3 px circle when calm, no arrow for
+  VRB, greyed with an aged reading. The cards carry `windFrom` (KNZY's on
+  LIVE, the local NWS wind's on Forecast).
+- **Shore words** (`shoreWords`): display only, `sense` unchanged for the
+  charts and the Briefing. "Cross-shore" is one line in its cell at 320 with
+  3.7 px to spare (14 px there), 21.4 at 390, 17.3 at 1440.
+- **Pattern box:** class, `PATTERN_WHY`, `patEvidence`, then NWS as
+  built; `patGauge`, `PAT_GAUGES`, `patPos`, the zone labels and
+  `PATTERN_MARKS.warn` are gone (`patWarn` draws `ALERT_TRI`'s paths). The
+  pressure line is desert minus San Diego, "+" toward the coast, hPa on
+  every setting; a missing station reads "not in since <clock>" in faint.
+  The "Desert pressures not in ...: offshore flow not checked" line stays,
+  faint, under a KNZY class's evidence when neither difference is in: it
+  is the only thing that says the class could not rule offshore flow out.
+- **Strength:** `windregime.signs` (land: from `OFFSHORE`, over `LAND_KT`
+  2 kt sustained, not variable; dry: humidity under `DRY_RH` 30, judged on
+  the whole percent shown, so the number and the word never disagree; the
+  wind clause "land" / "calm" / "sea" / "not_land"); now.json
+  `wind_regime` gains `knzy` (KNZY's report at the classified hour) and
+  `signs` (the two offshore classes only, else null). The sentence is
+  worded on the page (`patStrength`).
+- **Measured** (`box_class` over the full archive, 2021-01-01 to
+  2026-12-15, KNZY; hours with no humidity left out, 8 and 21):
+
+  | class | hours | both | one (land alone / dry alone) | neither |
+  |---|---|---|---|---|
+  | Santa Ana | 4,614 | 6.9% | 44.3% (34.4% / 9.9%) | 48.8% |
+  | offshore flow | 4,067 | 1.1% | 38.0% (34.2% / 3.8%) | 61.0% |
+
+  The wind clause in those hours: Santa Ana off the land 41%, calm 32%,
+  still off the sea 24%, otherwise 3%; offshore flow 35% / 31% / 30% / 4%.
+  The mock's figures (4,612 and 4,049 h) were the same rule before the
+  archive's last days and the whole-percent humidity. KNZY's air station,
+  never the breaks; a measurement of agreement between two signs and a
+  class, never accuracy. BRIEFING §65, addendum of 2026-12-15.
+- **Tests:** `TestThePatternBox` rewritten (each class's story, the
+  strength sentence in every case, the warning triangle, hPa on every
+  setting, the story's styles; a humidity reading "(N% humidity)" is the one
+  percentage the box may show, agreement figures stay banned, and never
+  NWS's sentence); the shore box's words, dash and rose; the gust inline;
+  `TestTheBox` pins the signs and the payload.
