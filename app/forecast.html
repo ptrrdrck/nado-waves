@@ -1109,9 +1109,10 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 
 /* The Forecast tab's hour line, set as LIVE's Briefing line is (owner's
    choice, 2026-10-23): on the backdrop with no box, the day in ink and the
-   date in the count's grey, a small caret beside it saying the hour opens a
+   date in the count's grey, a small caret beside it saying the day opens a
    list, the time apart at the right in the same grey (owner's request,
-   2026-11-02), and earlier / later as the fold carets' chevrons at the
+   2026-11-02) with a caret of its own saying it opens the day's times
+   (owner's request and choice, 2026-12-11), and earlier / later as the fold carets' chevrons at the
    right end where the Briefing's caret sits. The same 24 px row, so the cards start
    at the same height under the tabs on both, and switching does not move
    them. */
@@ -1128,38 +1129,48 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 .seek-when{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:4px;
            border-radius:6px;cursor:pointer}
 .seek-when .count{color:var(--soft);font-weight:400}
+/* The day and the time are two controls (owner's request and choices,
+   2026-12-11, from a mock of three: "A", the time in the date's grey with
+   a caret of its own): the day's takes the row's free middle, so a tap
+   there opens the days as the whole line did; the time's is its words,
+   its caret and the `--when-gap` before them. */
+.seek-time{flex:none}
 /* The time apart at the right end, in the date's grey (owner's request,
-   2026-11-02, replacing 2026-10-24's ink and weight): its ink as far from
-   the earlier chevron's as the Briefing's time (or its dot) is from its
-   caret's -- that chevron's path starts 2 px further into its button than
-   the caret's does, and the row's 4 px gap is in the sum. The select still
-   covers the whole label, the time too. */
-.seek-when .when-time{margin-left:auto;padding-left:var(--when-gap);white-space:nowrap;
+   2026-11-02, replacing 2026-10-24's ink and weight), `--when-gap` at
+   least from the day's caret. Its caret's ink is as far from the earlier
+   chevron's as the time's ink was (17.5 px): the caret's ink ends 2.8 px
+   inside its 13 px box, so the box reaches 3 px into the row's gap. */
+.seek-when .when-time{padding-left:var(--when-gap);white-space:nowrap;
                       margin-right:calc(var(--caret-gap) - 6px)}
+.seek-time .time-chev{margin-right:-3px}
 /* The date as far from the weekday as the Briefing's changes are from its
    name: the space and 2 px (owner's request, 2026-11-02). */
 #when-label .count{margin-left:2px}
 /* One line at every width, or the time runs over the arrows: the widest
    hour of a year, "Wednesday Dec 30 ⌄ 12:00 AM" with the time apart, needs
    224.2 px and the row takes 124 px around it, so up to 348 px the weekday
-   is the short one (measured 2026-11-02; 340 px before the time moved). */
+   is the short one (measured 2026-11-02; 340 px before the time moved).
+   The time's own caret costs 14 px (its 13 px box, the 4 px gap, 3 px
+   back), so since 2026-12-11 the short weekday comes in at 362 px, with
+   the same 5 px to spare (measured in Chromium on the widest hour). */
 #when-label{white-space:nowrap}
 .seek-when .wd-short{display:none}
-@media (max-width:348px){.seek-when .wd-long{display:none}.seek-when .wd-short{display:inline}}
+@media (max-width:362px){.seek-when .wd-long{display:none}.seek-when .wd-short{display:inline}}
 /* The NWS triangle before the weekday, on a phone and the stack, while an
    alert is in force over the hour: in ink, its left edge on the alert
    lines' triangles below and the weekday on their words (16 px and the
    8 px gap), so the row takes 24 px more and the short weekday comes in
-   24 px sooner. Its tap target reaches 6 px left into the row's padding. */
+   24 px sooner: 386 px. Its tap target reaches 6 px left into the row's padding. */
 .seek .seek-alert{width:26px;margin-left:-6px;padding:0 4px 0 6px;color:var(--ink);place-items:center start}
 /* Its box centred on the row read 0.9 px low: a triangle's ink sits low in
    its box, 2.75 px under the weekday's baseline and 1 px over its capitals.
    1 px up centres the ink on them (owner's report, 2026-12-03). The
    Briefing's line does the same. */
 .seek .seek-alert svg{position:relative;top:-1px}
-@media (max-width:372px){.seek.alerting .wd-long{display:none}.seek.alerting .wd-short{display:inline}}
+@media (max-width:386px){.seek.alerting .wd-long{display:none}.seek.alerting .wd-short{display:inline}}
 .seek-when svg{flex:none;width:13px;height:13px;color:var(--soft)}
-/* The real control, invisible but on top, so a tap opens the native list. */
+/* The real controls, invisible but on top, so a tap opens the native list:
+   the day's over the day, the time's over the time. */
 .seek-when select{position:absolute;inset:0;width:100%;height:100%;opacity:0;
                   border:0;padding:0;cursor:pointer;font:inherit}
 .seek-when:focus-within{outline:2px solid var(--surf);outline-offset:2px}
@@ -2194,9 +2205,10 @@ nav.tabs{position:relative}
        d="M12 9v4"/><path d="M12 17h.01"/></svg><span id="fc-warnings-text"></span></p>
     <p class="stale" id="fc-stale" hidden></p>
 
-    <!-- The hour, then earlier / later. The full list is still a real
-         <select>, laid transparently over the label, so the native picker
-         opens on tap and the control stays keyboard-reachable. -->
+    <!-- The hour, then earlier / later. The day and the time are each a real
+         <select>, laid transparently over its own words, so the native picker
+         opens on tap and each stays keyboard-reachable (owner's request,
+         2026-12-11: one picks the day, the other the time). -->
     <nav class="seek" id="seek" aria-label="Forecast hour" hidden>
       <!-- On a phone and the stack, the hour's NWS alerts fold under this
            triangle (`fcAlertsFolded`); shown only while one is in force. -->
@@ -2204,11 +2216,15 @@ nav.tabs{position:relative}
         aria-expanded="false" aria-label="NWS alerts" hidden><svg viewBox="0 0 24 24"
         aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path
         d="M12 9v4"/><path d="M12 17h.01"/></svg></button>
-      <span class="seek-when">
+      <span class="seek-when seek-day">
         <span id="when-label">&hellip;</span><svg viewBox="0 0 16 16"
-          aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg><span class="count when-time"
-          id="when-time"></span>
-        <select id="when" aria-label="Choose forecast hour"></select>
+          aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>
+        <select id="when" aria-label="Choose forecast day"></select>
+      </span>
+      <span class="seek-when seek-time">
+        <span class="count when-time" id="when-time"></span><svg class="time-chev" viewBox="0 0 16 16"
+          aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>
+        <select id="when-hour" aria-label="Choose forecast time"></select>
       </span>
       <button type="button" id="earlier" aria-label="Earlier"><svg viewBox="0 0 16 16"
         aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button>
@@ -10594,7 +10610,7 @@ function drawForecast() {
   const step = STEPS[CURSOR];
   $("when-label").innerHTML = whenLine(step.valid_utc);
   $("when-time").textContent = whenTime(step.valid_utc);
-  $("when").value = String(CURSOR);
+  seekSync();
   $("earlier").disabled = CURSOR === 0;
   $("later").disabled = CURSOR === STEPS.length - 1;
   renderBreaks(step);
@@ -11548,9 +11564,7 @@ function adoptForecast(data, keep) {
   STEPS = past.concat(cycle.filter((c) => c.valid_utc >= generated || !logged.has(c.valid_utc)))
     .sort((a, b) => (a.valid_utc < b.valid_utc ? -1 : a.valid_utc > b.valid_utc ? 1 : 0));
 
-  $("when").innerHTML = STEPS
-    .map((step, n) => `<option value="${n}">${when(step.valid_utc)}</option>`)
-    .join("");
+  seekDays();
 
   // Only an hour the reader stepped to is kept. The default hour is not a
   // choice, so it is re-derived: kept verbatim it would sit on 11 p.m. long
@@ -11594,6 +11608,58 @@ function advancePastDefault() {
   if (next === CURSOR) return false;
   CURSOR = next;
   return true;
+}
+
+// The day and the time, two controls (owner's request and choices,
+// 2026-12-11). The days are grouped as the line writes them (the reader's
+// own zone, as `whenLine` and `whenTime` do); in Coronado's zone that is
+// the Week strip's day. Every day with an hour the picker offers is a day,
+// and each offers every one of its hours, past ones too, so the two lists
+// hold exactly the hours earlier / later step through -- never
+// `day_before`'s, and never cut to daylight.
+let SEEK_DAYS = [];   // [{key, steps: [index into STEPS]}], oldest first
+const seekDayKey = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const seekMinute = (iso) => { const d = new Date(iso); return d.getHours() * 60 + d.getMinutes(); };
+function seekDays() {
+  SEEK_DAYS = [];
+  STEPS.forEach((step, n) => {
+    const key = seekDayKey(step.valid_utc), last = SEEK_DAYS[SEEK_DAYS.length - 1];
+    if (!last || last.key !== key) SEEK_DAYS.push({key, steps: [n]}); else last.steps.push(n);
+  });
+  $("when").innerHTML = SEEK_DAYS.map((d) => {
+    const t = new Date(STEPS[d.steps[0]].valid_utc);
+    return `<option value="${d.key}">${t.toLocaleString(undefined, {weekday: "long"})} `
+      + `${t.toLocaleString(undefined, {month: "short", day: "numeric"})}</option>`;
+  }).join("");
+  $("when-hour").dataset.steps = "";
+}
+// Both controls on the hour shown; the time's list is the shown day's.
+function seekSync() {
+  const day = SEEK_DAYS.find((d) => d.steps.includes(CURSOR));
+  if (!day) return;
+  const times = $("when-hour"), ids = day.steps.join();
+  $("when").value = day.key;
+  if (times.dataset.steps !== ids) {
+    times.innerHTML = day.steps.map((n) => `<option value="${n}">${whenTime(STEPS[n].valid_utc)}</option>`).join("");
+    times.dataset.steps = ids;
+  }
+  times.value = String(CURSOR);
+}
+// A new day keeps the clock time if it offers it, else takes its nearest,
+// the earlier on a tie (owner's choice, 2026-12-11), so a reader builds a
+// date and a time from the two. A Week strip tap still picks the day's
+// best hour (`weekBest`): that answers "this day at its best", this "this
+// time, another day".
+function seekDayPick(key) {
+  const day = SEEK_DAYS.find((d) => d.key === key);
+  if (!day) return null;
+  const m = seekMinute(STEPS[CURSOR].valid_utc);
+  let best = day.steps[0], gap = Infinity;
+  for (const n of day.steps) {
+    const g = Math.abs(seekMinute(STEPS[n].valid_utc) - m);
+    if (g < gap) { gap = g; best = n; }
+  }
+  return best;
 }
 
 // The reader stepped the picker: that hour is now theirs.
@@ -11666,7 +11732,8 @@ function boot(data, observed, measured, series, windtide) {
   refreshBriefing();
   refreshAlerts();
 
-  $("when").onchange = (e) => {
+  $("when").onchange = (e) => { const i = seekDayPick(e.target.value); if (i != null) choose(i); };
+  $("when-hour").onchange = (e) => {
     choose(Math.max(0, Math.min(STEPS.length - 1, Number(e.target.value))));
   };
   $("earlier").onclick = () => { if (CURSOR > 0) choose(CURSOR - 1); };

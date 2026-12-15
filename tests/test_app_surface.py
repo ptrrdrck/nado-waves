@@ -438,17 +438,20 @@ class TestTheSeekBar:
         fns = ""
         for name in ("currentHour", "adoptForecast", "note", "firstUpcoming", "advancePastDefault",
                      "measuredAt", "measuredLine", "pastNearshore", "depthLabel", "depthText",
-                     "compass"):
+                     "compass", "seekDays", "seekSync", "seekDayPick"):
             start = SOURCE.index(f"function {name}(")
             fns += SOURCE[start:SOURCE.index("\n}\n", start) + 2]
+        for name in ("let SEEK_DAYS", "const seekDayKey", "const seekMinute"):
+            start = SOURCE.index(name)
+            fns = SOURCE[start:SOURCE.index("\n", start) + 1] + fns
         prelude = (
             "let DATA = null, TIDE_BY_TIME = {}, STEPS = [], CURSOR = 0, CHOSEN = null;\n"
             "let MEASURED = null, NOTE = null, VIEW = \"now\"; const FT_PER_M = 3.28084;\n"
             + CLOCK +
             "const height = (m) => m.toFixed(2) + ' m';\n"
 
-            "const el = {textContent: '', innerHTML: '', hidden: true};\n"
-            "const $ = () => el; const when = (v) => v;\n"
+            "const el = {textContent: '', innerHTML: '', hidden: true, value: '', dataset: {}};\n"
+            "const $ = () => el; const when = (v) => v; const whenTime = (v) => v;\n"
             "const PAGE_CHAINS = ['now', 'fc']; const pg = () => el;\n"
             # Friday 2026-09-25 22:00 PDT onward, 3-hourly; "now" is Saturday
             # 00:20 PDT, 07:20Z. Nearest-now would pick 06:00Z (Fri 11 p.m.).
@@ -462,6 +465,32 @@ class TestTheSeekBar:
         out = subprocess.run([node, "-e", prelude + fns + script],
                              capture_output=True, text=True, check=True).stdout
         return [line for line in out.splitlines() if line.strip()]
+
+    def test_a_new_day_keeps_the_clock_time_or_takes_its_nearest(self):
+        """Owner's choice, 2026-12-11. Three days in the reader's zone: a
+        partial first day from 4 a.m., a full one, a last one ending at 4 p.m.
+        From 1 p.m. on the full day, the last keeps 1 p.m.; from 10 p.m.,
+        the last takes 4 p.m.; from 1 a.m., the first takes 4 a.m.; a tie
+        takes the earlier."""
+
+        script = (
+            "const at = (d, h) => new Date(2026, 11, d, h).toISOString();\n"
+            "STEPS = [];\n"
+            "for (const [d, hs] of [[9, [4, 7, 10, 13, 16, 19, 22]], [10, [1, 4, 7, 10, 13, 16, 19, 22]],"
+            " [11, [1, 4, 7, 10, 13, 16]]]) for (const h of hs) STEPS.push({valid_utc: at(d, h)});\n"
+            "seekDays();\n"
+            "const k = (d) => SEEK_DAYS[d].key;\n"
+            "const say = (i) => { const t = new Date(STEPS[i].valid_utc); return t.getDate() + ' ' + t.getHours(); };\n"
+            "console.log(SEEK_DAYS.map((d) => d.steps.length).join(','));\n"
+            "CURSOR = STEPS.findIndex((s) => s.valid_utc === at(10, 13)); console.log(say(seekDayPick(k(2))));\n"
+            "CURSOR = STEPS.findIndex((s) => s.valid_utc === at(10, 22)); console.log(say(seekDayPick(k(2))));\n"
+            "CURSOR = STEPS.findIndex((s) => s.valid_utc === at(10, 1)); console.log(say(seekDayPick(k(0))));\n"
+            # 5:30 a.m. is 1.5 h from both 4 and 7: the earlier.
+            "STEPS.push({valid_utc: new Date(2026, 11, 12, 5, 30).toISOString()}); seekDays();\n"
+            "CURSOR = STEPS.length - 1; console.log(say(seekDayPick(k(1))));\n"
+            "CURSOR = 3; seekSync(); console.log(el.dataset.steps);\n"
+        )
+        assert self._run(script) == ["7,8,6", "11 13", "11 16", "9 4", "10 4", "0,1,2,3,4,5,6"]
 
     def test_it_opens_on_the_first_hour_not_yet_passed(self):
         """Friday 11 p.m. is nearer 0:20 Saturday than 2 a.m. is, and it has
@@ -579,31 +608,60 @@ class TestTheSeekBar:
         assert '$("earlier").onclick' in SOURCE and '$("later").onclick' in SOURCE
         assert "choose(CURSOR - 1)" in SOURCE and "choose(CURSOR + 1)" in SOURCE
 
-    def test_the_full_list_is_still_a_real_select(self):
-        """Laid transparently over the label, so the native picker opens on tap
-        and the control stays keyboard-reachable."""
+    def test_the_day_and_the_time_are_each_a_real_select(self):
+        """Owner's request, 2026-12-11: one control picks the day, the other
+        the time. Each is a native <select> laid transparently over its own
+        words, so the picker opens on tap and stays keyboard-reachable."""
 
-        assert '<select id="when"' in SOURCE
-        assert ".seek-when select" in SOURCE and "opacity:0" in SOURCE
+        assert '<select id="when" aria-label="Choose forecast day"' in SOURCE
+        assert '<select id="when-hour" aria-label="Choose forecast time"' in SOURCE
+        assert ".seek-when select{position:absolute;inset:0;" in SOURCE and "opacity:0" in SOURCE
 
-    def test_the_time_sits_apart_by_the_arrows_and_the_select_covers_it(self):
+    def test_the_time_sits_apart_by_the_arrows_with_its_own_caret(self):
         """Owner's request, 2026-11-02: the date and its caret, no comma, then
         the time in the date's grey at the right, as far from ‹ as the
-        Briefing's time (or dot) is from its caret, ink to ink; the select
-        still lies over all of it."""
+        Briefing's time (or dot) is from its caret. Since 2026-12-11 (owner's
+        choice "A" of three mocked) the time is a control of its own, still
+        in the grey, with a caret of its own; the day's select covers the
+        day, the time's the time."""
 
-        when = SOURCE[SOURCE.index('<span class="seek-when">'):SOURCE.index("</nav>", SOURCE.index('id="seek"'))]
-        assert when.index('id="when-label"') < when.index("<svg") < when.index('id="when-time"') < when.index("<select")
+        nav = SOURCE[SOURCE.index('<nav class="seek"'):SOURCE.index("</nav>", SOURCE.index('id="seek"'))]
+        day = nav[nav.index('<span class="seek-when seek-day">'):nav.index('<span class="seek-when seek-time">')]
+        time = nav[nav.index('<span class="seek-when seek-time">'):nav.index('id="earlier"')]
+        assert day.index('id="when-label"') < day.index("<svg") < day.index('<select id="when"')
+        assert "when-time" not in day and "when-hour" not in day
+        assert time.index('id="when-time"') < time.index('<svg class="time-chev"') < time.index('<select id="when-hour"')
         line = SOURCE[SOURCE.index("function whenLine"):SOURCE.index("\n}\n", SOURCE.index("function whenLine"))]
         assert "+ ` <span class=\"count\">${date}</span>`;" in line and ", <b" not in line
         assert '$("when-time").textContent = whenTime(step.valid_utc);' in SOURCE
         # The ‹ chevron's path starts 2 px further into its button than the
-        # caret's, and the row's gap is 4 px: 6 px in all.
+        # caret's, and the row's gap is 4 px: 6 px in all; the time's caret
+        # reaches 3 px back so its ink sits where the time's did.
         assert "margin-right:calc(var(--caret-gap) - 6px)" in SOURCE
+        assert ".seek-time .time-chev{margin-right:-3px}" in SOURCE
         assert ".seek-when .when-time{color:var(--ink)" not in SOURCE
         # The date as far from the weekday as the changes from "Briefing".
         assert "#when-label .count{margin-left:2px}" in SOURCE
         assert ".chart-head .count{margin-left:2px;" in SOURCE
+        # The time's caret costs 14 px: the short weekday comes in 14 px sooner.
+        assert "@media (max-width:362px){.seek-when .wd-long{display:none}" in SOURCE
+        assert "@media (max-width:386px){.seek.alerting .wd-long{display:none}" in SOURCE
+
+    def test_a_new_day_keeps_the_clock_time_or_its_nearest(self):
+        """Owner's choice, 2026-12-11: so a reader builds a date and a time
+        from the two, a new day keeps the time shown if it offers it, else its
+        nearest, the earlier on a tie -- not the Week strip's best hour. Each
+        day offers every hour the picker does, so the lists hold exactly what
+        earlier / later step through."""
+
+        pick = SOURCE[SOURCE.index("function seekDayPick"):SOURCE.index("\n}\n", SOURCE.index("function seekDayPick"))]
+        assert "weekBest" not in pick
+        assert "Math.abs(seekMinute(STEPS[n].valid_utc) - m)" in pick and "if (g < gap)" in pick
+        days = SOURCE[SOURCE.index("function seekDays"):SOURCE.index("\n}\n", SOURCE.index("function seekDays"))]
+        assert "STEPS.forEach" in days and "lit(" not in days and "day_before" not in days
+        assert '$("when").onchange = (e) => { const i = seekDayPick(e.target.value); if (i != null) choose(i); };' in SOURCE
+        assert '$("when-hour").onchange' in SOURCE
+        assert "  seekSync();\n" in SOURCE[SOURCE.index("function drawForecast"):]
 
     def test_the_ends_disable_rather_than_wrap(self):
         assert '$("earlier").disabled' in SOURCE and '$("later").disabled' in SOURCE
@@ -1677,7 +1735,8 @@ class TestAnUpdateAnnouncesItself:
         the two refresh paths go through `showAndFlash`."""
 
         assert SOURCE.count("showAndFlash(") == 5          # the definition, and four callers
-        for nav in ('$("earlier").onclick', '$("later").onclick', '$("when").onchange'):
+        for nav in ('$("earlier").onclick', '$("later").onclick', '$("when").onchange',
+                    '$("when-hour").onchange'):
             start = SOURCE.index(nav)
             assert "showAndFlash" not in SOURCE[start:start + 200], f"{nav} flashes"
 

@@ -1256,3 +1256,59 @@ tabs"); CSS "THE DATE LINE HELD UNDER THE TAB BAR", `fcHeadSync`.
   on the iPhone. A diagonal touch the page reads as sideways (`dx > dy` at
   its start) puts the panel in its page until the document scrolls or the
   finger lifts; any slip there would show only on the iPhone.
+
+## The Forecast date line's day and time (2026-12-11)
+
+Owner's request: the date line showed the day/date ("Friday Dec 11 ⌄") and
+the time ("9:00 AM", grey, at the right) as two things, but one native
+<select> of every offered hour (69 on 11 Dec's bundle) lay over both.
+Separate them: one control picks the day, the other the time, so a reader
+browsing builds a date and a time from the two. Built after one round of
+a mock on the real page and its data (the claude.ai artifact "Nado Waves
+mock: day and time, two controls"); CSS `.seek-day` / `.seek-time`,
+`seekDays`, `seekSync`, `seekDayPick`.
+
+- **Two native selects** (owner's yes): `#when`, the days, laid
+  transparently over the weekday, date and caret, and over the row's free
+  middle, so a tap there opens the days as the whole line did;
+  `#when-hour`, the shown day's times, over the time, its caret and the
+  `--when-gap` before them. At 393 px the day's target is 185 px wide, the
+  time's 80 px. Each has its own focus ring.
+- **The time has a caret of its own, in the date's grey** (owner's choice,
+  "A" of three mocked: B was the time in ink with a caret, C in ink with
+  none). The caret's ink stands as far from ‹ as the time's ink did
+  (17.3 px; its box reaches 3 px back into the row's gap). It costs 14 px,
+  so the short weekday comes in 14 px sooner: at 362 px and below (348
+  before), 386 px with the NWS triangle (372 before), keeping the old
+  rules' 5 px to spare. Measured in Chromium on the widest hour of a year,
+  "Wednesday Dec 30 ⌄ 12:00 AM ⌄": the long weekday fits from 357 px, 381
+  with the triangle. A 375 px iPhone shows the long weekday without an
+  alert and the short one with; 390 px and wider, the long one always.
+- **Which times each day offers**: exactly the hours the picker offered,
+  past ones included, grouped by the day as the line writes it (the
+  reader's own zone, as `whenLine` does; in Coronado's zone the Week
+  strip's day). Never `day_before`'s hours, and never cut to daylight: the
+  daylight rule is the Week strip's ranges and best hour, and the lists
+  hold exactly what earlier / later step through. On 11 Dec's bundle: Wed
+  Dec 9 from 4 AM (7 hours), Thursday to Wednesday 1 AM to 10 PM (8 each,
+  `hour_step_h` 3), Thu Dec 17 to 4 PM (6). A day whose offered hours are
+  all after dark is in the list though the Week strip has no column for it.
+- **A new day keeps the clock time** (owner's choice, of the mock's two):
+  the same time if the day offers it, else its nearest, the earlier on a
+  tie, so 10 PM onto a last day ending at 4 PM shows 4 PM and 1 AM onto a
+  first day starting at 4 AM shows 4 AM; across a change of clocks, the
+  nearest. A Week strip tap still picks the day's best hour (`weekBest`):
+  the strip answers "this day at its best", the picker "this time, another
+  day".
+- **Earlier / later** still step through every hour across days, and both
+  selects go through `choose`, so the hour is the reader's, the Week strip
+  follows and its Back chip shows, as before.
+- **Alerts unchanged**: the triangle and the alert lines are what is in
+  force over the hour shown, from either control or the arrows; the fold
+  stays as the reader left it from hour to hour.
+- **Not checked in WebKit by a session.** The mock is the owner's to try on
+  the iPhone; the wheels and the row's spacing there are unmeasured.
+- **docs.html's "The hour picker"** says it (owner's yes, 2026-12-15): tap
+  the day for another day, the time for another hour that day; a new day
+  keeps the time shown, or the nearest it offers.
+

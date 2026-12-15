@@ -1113,6 +1113,20 @@ reload.
     docs.html not touched. Open: the owner's look on the iPhone after the
     publish.
 
+### Group 25: the Forecast date line's day and time, two controls -- merged (owner, 2026-12-15; branch claude/busy-davinci-b24xh5)
+
+45. **One control picks the day, the other the time** (owner's request,
+    2026-12-11: "Friday Dec 11 ⌄" and "9:00 AM" were one native <select>
+    of every offered hour, 69 on 11 Dec's bundle; separate them so a
+    reader can build a date and a time from the two). Owner's choices from
+    the claude.ai mock "Nado Waves mock: day and time, two controls": two
+    native selects; the time in the date's grey with a caret of its own
+    ("A" of three); a new day keeps the clock time, else the nearest
+    ("Its time", not the Week strip's `weekBest`). app_surface.md "The
+    Forecast date line's day and time" has the design and measurements.
+    docs.html's "The hour picker" reworded (owner's yes, 2026-12-15).
+    Open: the owner's look on the iPhone.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
