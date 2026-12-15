@@ -1257,6 +1257,39 @@ tabs"); CSS "THE DATE LINE HELD UNDER THE TAB BAR", `fcHeadSync`.
   its start) puts the panel in its page until the document scrolls or the
   finger lifts; any slip there would show only on the iPhone.
 
+### Scrolled, attached to the bar by an outline (2026-12-15)
+
+Owner's request: once the reader starts scrolling, the date line should feel
+more "attached" to the tabs, "something like an outline that also fades
+in". Five options were mocked on the real page and its data (the same
+artifact, round 3): A, an outline carrying on the bar's sides, the bar's
+foot kept as a divider; B, A with a shadow under the panel; C, A without the
+divider, one plate; D, the shadow alone; E, a rule under the date line. Each
+either followed the scroll or ran timed on the first pixel. **Owner's pick:
+A, following the scroll.**
+
+- **The outline** is the panel's `::before`: 1 px of `--line` (the bar's own
+  border colour) round its sides and foot, no top, the panel's bottom
+  radius, its top tucked behind the bar (z 19 under 20), so its sides run on
+  straight from the bar's. Its opacity is `--fc-att`, 0 to 1 over the tab's
+  first `FC_ATTACH_PX` (24) of scroll, so at rest nothing shows and the
+  original reason for no outline (its foot would touch the Week card's top
+  border) still holds.
+- **The bar's bottom corners square off** by the same amount
+  (`--bar-att` on the root), so its rounded corners do not leave a notch
+  where its sides meet the outline's. Its foot stays: the divider between
+  the tabs and the date line.
+- **Only while the panel is held under the bar.** In its page (sliding,
+  LIVE in view) the panel keeps its outline as it left, and the bar's
+  corners round again. A change of more than half the way in one call is
+  not the finger's (landing on a scrolled Forecast, leaving it) and eases
+  over 220 ms (`fcBarAtt`, `.bar-ease`); a scroll follows the finger. The
+  console has no pager and no outline.
+- Measured in Chromium at 393 px: at 0/6/12/24/400 px of scroll, opacity
+  0/0.25/0.5/1/1 and the bar's bottom radius 10/7.5/5/0/0 px; the panel and
+  the bar both 361 px wide at x 16; LIVE in view, the bar back to 10 px;
+  back on Forecast at 400 px, 0 px. Not checked in WebKit by a session.
+
 ## The Forecast date line's day and time (2026-12-11)
 
 Owner's request: the date line showed the day/date ("Friday Dec 11 ⌄") and

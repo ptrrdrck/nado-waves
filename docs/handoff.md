@@ -1127,6 +1127,17 @@ reload.
     docs.html's "The hour picker" reworded (owner's yes, 2026-12-15).
     Open: the owner's look on the iPhone.
 
+### Group 26: the Forecast date line attached to the tabs by an outline -- merged without a PR (owner, 2026-12-15; branch claude/festive-ptolemy-u7snjd)
+
+46. **Scrolled, an outline attaches the date line to the tab bar** (owner's
+    request and pick, 2026-12-15: "A" of five in the claude.ai mock "Nado
+    Waves mock: date line under the tabs", following the scroll): a hairline
+    fades in round the panel over 24 px of scroll and the bar's bottom
+    corners square off with it. app_surface.md "Scrolled, attached to the
+    bar by an outline" has the options and measurements;
+    `TestTheDateLineIsHeldUnderTheTabBar`. docs.html not touched. Open: the
+    owner's look on the iPhone.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,

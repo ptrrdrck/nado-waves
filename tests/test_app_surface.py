@@ -6451,10 +6451,43 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         assert "background:linear-gradient(var(--paper) calc(100% - var(--fc-fade)),transparent)" in SOURCE
         assert "const FC_COVER_PX = 6;" in SOURCE
         got = self._run("const out = [];\n"
-                        "for (const y of [0, 3, 6, 40]) { scrollY = y; fcHeadCover(); out.push(+els['fc-head'].cover); }\n"
-                        "PG.on = true; PG.at = 0; PG.mem = [500, 3]; scrollY = 500; fcHeadCover(); out.push(+els['fc-head'].cover);\n"
+                        "for (const y of [0, 3, 6, 40]) { scrollY = y; fcHeadCover(); out.push(+els['fc-head']['--fc-cover']); }\n"
+                        "PG.on = true; PG.at = 0; PG.mem = [500, 3]; scrollY = 500; fcHeadCover(); out.push(+els['fc-head']['--fc-cover']);\n"
                         "console.log(JSON.stringify(out));")
         assert got == [0, 0.5, 1, 1, 0.5]   # last: LIVE in view, Forecast's own place
+
+    def test_scrolled_an_outline_attaches_it_to_the_bar(self):
+        # Owner's pick, 2026-12-15 ("A" of five, following the scroll): the
+        # bar's line colour round the panel's sides and foot, its top behind
+        # the bar; the bar's bottom corners square off with it.
+        rule = SOURCE[SOURCE.index(':root:not([data-layout="console"]) .fc-head::before{'):]
+        rule = rule[:rule.index("}") + 1]
+        for part in ("border:1px solid var(--line)", "border-top:0", "inset:0",
+                     "border-radius:0 0 var(--r) var(--r)", "opacity:var(--fc-att,0)"):
+            assert part in rule
+        assert "border-bottom-left-radius:calc(var(--r) * (1 - var(--bar-att,0)))" in SOURCE
+        assert "const FC_ATTACH_PX = 24;" in SOURCE
+        got = self._run("els['fc-head'].dataset.mode = 'fixed'; const out = [];\n"
+                        "for (const y of [0, 6, 12, 24, 300]) { scrollY = y; fcHeadCover();"
+                        " out.push([+els['fc-head']['--fc-att'], +rootVars['--bar-att']]); }\n"
+                        "console.log(JSON.stringify(out));")
+        assert got == [[0, 0], [0.25, 0.25], [0.5, 0.5], [1, 1], [1, 1]]
+
+    def test_the_bar_lets_go_when_the_page_carries_the_panel(self):
+        # In its page the panel keeps its outline as it left; the bar's
+        # corners round again, eased (a jump the finger did not lead).
+        got = self._run("els['fc-head'].dataset.mode = 'fixed'; scrollY = 300; fcHeadCover();\n"
+                        "const ease0 = rootClass.has('bar-ease'); rootClass.clear();\n"
+                        "els['fc-head'].dataset.mode = 'page'; fcHeadCover();\n"
+                        "console.log(JSON.stringify([ease0, +els['fc-head']['--fc-att'], +rootVars['--bar-att'],"
+                        " rootClass.has('bar-ease')]));")
+        assert got == [True, 1, 0, True]
+
+    def test_without_a_pager_nothing_attaches(self):
+        got = self._run("els['fc-head'].dataset.mode = 'static'; scrollY = 300; fcHeadCover();\n"
+                        "console.log(JSON.stringify([+els['fc-head']['--fc-att'], +rootVars['--bar-att']]));")
+        assert got == [0, 0]
+        assert ':root:not([data-layout="console"]) .fc-head[data-mode="static"]::before{display:none}' in SOURCE
 
     def test_it_is_fixed_only_while_forecast_is_in_view_and_still(self):
         got = self._run("const out = [fcHeadMode()]; PG.on = true;\n"
@@ -6483,9 +6516,14 @@ class TestTheDateLineIsHeldUnderTheTabBar:
             "const PAGE_CHAINS = ['now', 'fc'];\n"
             "const PG = {on: false, at: 1, mem: [0, 0], run: null};\n"
             "const pagerOff = () => 0, scrollBy = (x, y) => { scrolled += y; };\n"
-            "const document = {documentElement: {classList: {contains: () => paging}}};\n"
+            "const rootVars = {}, rootClass = new Set();\n"
+            "const document = {documentElement: {\n"
+            "  classList: {contains: (c) => c === 'paging' ? paging : rootClass.has(c),\n"
+            "              add: (c) => rootClass.add(c), remove: (c) => rootClass.delete(c)},\n"
+            "  style: {setProperty(k, v) { rootVars[k] = v; }, getPropertyValue: (k) => rootVars[k] || ''}}};\n"
+            "const setTimeout = () => 0, clearTimeout = () => {};\n"
             "const els = {\n"
-            "  'fc-head': {dataset: {}, style: {setProperty(k, v) { els['fc-head'].cover = v; }}},\n"
+            "  'fc-head': {dataset: {}, style: {setProperty(k, v) { els['fc-head'][k] = v; }}},\n"
             "  'fc-slot': {style: {}, classList: {toggle() {}}},\n"
             "  // The alert line opened: the panel holds 87 px where its slot keeps 24.\n"
             "  'fc-head-in': {getBoundingClientRect: () => ({height: 87})},\n"

@@ -1930,6 +1930,27 @@ nav.tabs{position:relative}
 :root:not([data-layout="console"]) .fc-head[data-mode="page"]{position:absolute;width:auto;max-width:none;margin:0}
 :root:not([data-layout="console"]) .fc-head[data-mode="static"]{position:static;padding:0;background:none;width:auto;margin:0}
 :root:not([data-layout="console"]) .fc-head[data-mode="static"]::after{display:none}
+/* THE PANEL ATTACHED TO THE BAR (owner's pick, 2026-12-15: "A" of five in
+   the mock "Nado Waves mock: date line under the tabs", following the
+   scroll). Scrolled, one hairline in the bar's own line colour fades in
+   round the panel's sides and foot over the tab's first `FC_ATTACH_PX`, its
+   top tucked behind the bar so its sides run on from the bar's; the bar's
+   bottom corners square off with it, so the two edges meet straight, and
+   the bar's foot stays as the divider between tabs and date line. At rest
+   none of it shows, so nothing touches the Week card's top border.
+   `--fc-att` is the panel's (kept as it left while its page carries it),
+   `--bar-att` the bar's, 0 whenever the panel is not held under it; a jump
+   not led by the finger (landing scrolled, leaving for the other page)
+   eases over 220 ms (`fcBarAtt`). */
+:root:not([data-layout="console"]) .fc-head::before{content:"";position:absolute;inset:0;z-index:2;
+  pointer-events:none;border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);
+  opacity:var(--fc-att,0)}
+:root:not([data-layout="console"]) .fc-head[data-mode="static"]::before{display:none}
+:root:not([data-layout="console"]) .wrap > nav.tabs{
+  border-bottom-left-radius:calc(var(--r) * (1 - var(--bar-att,0)));
+  border-bottom-right-radius:calc(var(--r) * (1 - var(--bar-att,0)))}
+:root.bar-ease:not([data-layout="console"]) .wrap > nav.tabs{
+  transition:border-bottom-left-radius .22s ease,border-bottom-right-radius .22s ease}
 :root:not([data-layout="console"]) .fc-slot.empty .fc-head{visibility:hidden}
 .fc-head-in{display:flex;flex-direction:column;gap:18px}
 :root[data-layout="console"] :is(.fc-slot,.fc-head,.fc-head-in){display:contents}
@@ -10841,6 +10862,7 @@ function enterMode(mode, draw = true) {
 // sideways; in its page while the pages move or LIVE is in view; in the
 // column where there is no pager (the console, the log-first gate).
 const FC_COVER_PX = 6;                        // the foot opaque over this much scroll
+const FC_ATTACH_PX = 24;                      // the outline in, the bar's corners square, over this much
 const fcAt = () => PAGE_CHAINS.indexOf("fc");
 const pagesMoving = () => document.documentElement.classList.contains("paging") || PG.run != null;
 function fcHeadMode() {
@@ -10849,10 +10871,32 @@ function fcHeadMode() {
 }
 // The Forecast tab's own place in the document's scroll.
 const fcY = () => (PG.on && PG.at !== fcAt() ? PG.mem[fcAt()] : scrollY);
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
 function fcHeadCover() {
   const head = $("fc-head");
-  if (head.dataset.mode === "page") return;   // kept as it left: its page carries it
-  head.style.setProperty("--fc-cover", String(Math.max(0, Math.min(1, fcY() / FC_COVER_PX))));
+  if (head.dataset.mode === "page") {         // kept as it left: its page carries it
+    fcBarAtt(0);                              // the bar's corners round again
+    return;
+  }
+  const y = fcY();
+  head.style.setProperty("--fc-cover", String(clamp01(y / FC_COVER_PX)));
+  const att = head.dataset.mode === "static" ? 0 : clamp01(y / FC_ATTACH_PX);
+  head.style.setProperty("--fc-att", String(att));
+  fcBarAtt(att);
+}
+// The bar's half of the attachment (CSS "THE PANEL ATTACHED TO THE BAR"):
+// led by the finger it follows the scroll; a jump of more than half its way
+// in one call is not the finger's, and eases.
+let fcBarEaseTimer = 0;
+function fcBarAtt(att) {
+  const root = document.documentElement;
+  const was = parseFloat(root.style.getPropertyValue("--bar-att")) || 0;
+  if (Math.abs(att - was) > 0.5) {
+    root.classList.add("bar-ease");
+    clearTimeout(fcBarEaseTimer);
+    fcBarEaseTimer = setTimeout(() => root.classList.remove("bar-ease"), 240);
+  }
+  root.style.setProperty("--bar-att", String(att));
 }
 // The panel's room follows what it holds. At the page's top the cards below
 // move with its edge; scrolled at all, they stay where they are and the
