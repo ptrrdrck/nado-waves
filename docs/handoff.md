@@ -1113,7 +1113,7 @@ reload.
     docs.html not touched. Open: the owner's look on the iPhone after the
     publish.
 
-### Group 24: the Forecast date line's day and time, two controls -- built, PR open (2026-12-15, branch claude/busy-davinci-b24xh5)
+### Group 24: the Forecast date line's day and time, two controls -- built, pushed, no PR yet (2026-12-15, branch claude/busy-davinci-b24xh5)
 
 44. **One control picks the day, the other the time** (owner's request,
     2026-12-11: "Friday Dec 11 ⌄" and "9:00 AM" were one native <select>
