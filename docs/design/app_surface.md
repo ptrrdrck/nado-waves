@@ -1308,6 +1308,7 @@ mock: day and time, two controls"); CSS `.seek-day` / `.seek-time`,
   stays as the reader left it from hour to hour.
 - **Not checked in WebKit by a session.** The mock is the owner's to try on
   the iPhone; the wheels and the row's spacing there are unmeasured.
-  docs.html's "The hour picker" still describes one list (not in the
-  request's scope).
+- **docs.html's "The hour picker"** says it (owner's yes, 2026-12-15): tap
+  the day for another day, the time for another hour that day; a new day
+  keeps the time shown, or the nearest it offers.
 

@@ -806,7 +806,7 @@ The survey is bare earth. The trees along the ridge, the lighthouse and the buil
 
 ### [time-picker] The hour picker
 
-On the Forecast tab, the arrows step through the hours three at a time, and tapping the hour beside them opens the full list. It opens on the first hour not yet passed, never one that has.
+On the Forecast tab, the arrows step through the hours three at a time. Tap the day to pick another day, or the time to pick another hour that day; a new day keeps the time shown, or the nearest it offers. It opens on the first hour not yet passed, never one that has.
 
 ### [time-week] The week strip
 
