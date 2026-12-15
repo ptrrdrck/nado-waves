@@ -1,6 +1,6 @@
 {
  "station": "9410170",
- "fetched_utc": "2026-11-15T08:32:39Z",
+ "fetched_utc": "2026-12-15T08:35:50Z",
  "source": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9410170/datums.json?units=metric",
  "response": {
   "accepted": "Sep 20 2017",
