@@ -1260,6 +1260,44 @@ def box_class(h: Hour) -> str:
     return classify(h, BOX_SKIPS)
 
 
+#: The strength sentence's two signs at KNZY, for the offshore classes only:
+#: only they can be contradicted by KNZY's own wind, every other class being
+#: named by it (owner's calls, mock rounds 7-8, by 2026-12-15). The wind off
+#: the land: from `OFFSHORE`, over `LAND_KT` sustained, not variable. Dry
+#: air: humidity under `DRY_RH`, judged on the whole percent the box shows,
+#: so its number and its word never disagree.
+LAND_KT = 2
+DRY_RH = 30
+
+
+def knzy_reading(h: Hour) -> dict:
+    """KNZY's report at the classified hour, as the box's evidence line
+    and strength sentence read it: humidity in whole percent, None when
+    either temperature is missing (never inferred)."""
+
+    k = h.knzy
+    rh = h.rh
+    return {"observed_utc": _iso(k.at), "from_deg": k.wind_from, "kt": k.wind_kt,
+            "gust_kt": k.gust_kt, "variable": k.variable,
+            "rh": None if rh is None else round(rh), "dew_c": k.dew_c}
+
+
+def signs(h: Hour) -> dict:
+    """The two signs that an offshore class has reached KNZY. `wind` is the
+    sentence's wind clause: "land" (off the land), "calm" (calm or
+    variable), "sea" (from `ONSHORE`: still off the sea), else "not_land".
+    `dry` is None with no humidity reading: the air is then never called
+    dry, and the sentence states the wind alone."""
+
+    k = h.knzy
+    calm = k.variable or k.wind_kt is None or k.wind_kt <= LAND_KT
+    land = not calm and _in(OFFSHORE, k.wind_from)
+    wind = ("land" if land else "calm" if calm
+            else "sea" if _in(ONSHORE, k.wind_from) else "not_land")
+    rh = h.rh
+    return {"land": land, "dry": None if rh is None else round(rh) < DRY_RH, "wind": wind}
+
+
 def _iso(t: datetime | None) -> str | None:
     return t.strftime(ISO) if t else None
 
@@ -1412,6 +1450,8 @@ def box(data_dir: Path = DEFAULT_DATA_DIR, *, at: datetime) -> dict | None:
         "nws_stale_hours": NWS_STALE_HOURS,
         "warnings": warnings_in_force(data_dir, at),
         "comparison": comparison,
+        "knzy": knzy_reading(now),
+        "signs": signs(now) if regime in TIERS else None,
     }
 
 

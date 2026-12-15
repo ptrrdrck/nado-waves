@@ -666,7 +666,15 @@ then KNZY's own  calm (2 kt or less, or variable), sea breeze (10 AM–7 PM, fro
                  onshore flow (otherwise from S to N), land breeze (8 PM–10 AM, from NNW to SE, 10 kt or less)
 ```
 
-**The two gauges** draw the offshore call: each desert station's pressure against San Diego's, a dot on an outlined bar whose lines mark even, offshore and Santa Ana at that station's own thresholds, so the sections line up and the number beside each bar is the reading. NWS San Diego quotes the same two differences, as “SAN-TPH” and “SAN-DAG”; computed here for the hours its discussions quote them, 81% of SAN−TPH and 85% of SAN−DAG fall within 1 hPa of NWS's own figure. A difference that did not arrive says when it was last in, and is never filled.
+**What the box says.** The class, then one sentence for the rule that named it (“The desert is pushing air toward the coast.”), then one line of that rule's evidence at the classified hour: for the two offshore classes the desert's pressures against San Diego's, in hPa whatever the Units setting, the desert minus San Diego so that “+” pushes toward the coast (“Daggett, Mojave +4.7 hPa and Tonopah, Nevada +5.1 hPa”); for the rest KNZY's own reading: the 12-hour fall and the wind for the pre-frontal southerly, the dewpoint for tropical, the wind and the hour for KNZY's own classes. NWS San Diego quotes the same two pressure differences, as “SAN-TPH” and “SAN-DAG”; computed here for the hours its discussions quote them, 81% of SAN−TPH and 85% of SAN−DAG fall within 1 hPa of NWS's own figure. A difference that did not arrive says when it was last in, and is never filled.
+
+**Has it reached North Island?** A Santa Ana or offshore flow is called on the desert's pressure, and at North Island it is mostly not an offshore wind, so for those two classes, and only those (every other class is named by KNZY's own wind), a second sentence reads two signs at KNZY at the classified hour: the wind off the land (from NNW round to SE, over 2 kt, not variable) and dry air (humidity under 30%). Both: “It has reached North Island”; one: “It has partly reached North Island”, naming which; neither: “It hasn't reached North Island”. With no humidity reading it states the wind alone and never calls the air dry. How often each held at KNZY, 2021–2026 (a measurement of KNZY's air station, not of the breaks, and not a check of the class):
+
+```
+                 hours   both   one (wind alone / dry alone)   neither
+Santa Ana        4,614    7%    44%  (34% / 10%)                  49%
+Offshore flow    4,067    1%    38%  (34% /  4%)                  61%
+```
 
 **Where the two offshore lines sit.** Each is where NWS San Diego's forecast discussions use the tier's word on more than half the days at that strength: Santa Ana for the upper tier, offshore flow or Santa Ana for the lower. Fitted on 2021–2023 and checked once on 2024–2026, the two figures below in that order. These are agreement with a forecaster's words, not a check against the wind: NWS's words are a third kind of source, neither a measurement nor this project's.
 

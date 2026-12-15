@@ -677,9 +677,9 @@ svg.sun.gone{stroke:var(--faint)}
    grown, not at this time). 18 px at 360 px and 700 px, 21.4 at 390, the cap from about
    400 px on a phone and on every wide layout. A browser without container
    units keeps 18 px. Their small words and metric stay 15 px, the lines
-   15 px. A gust is a line of its own under the reading, always, at the
-   small words' size with its speed in the headline's ink and weight
-   (`gustLine`). The tide's rate stays the height's size, its arrowhead
+   15 px. A gust follows the reading on its line after a comma, "gusting"
+   at the small words' size and its speed in the headline's ink and weight,
+   one piece that wraps whole (`gustLine`, owner's call, by 2026-12-15). The tide's rate stays the height's size, its arrowhead
    the base 9 px. The phase fold's headings and paragraphs keep theirs. */
 .cond:is([data-card="wind"],[data-card="tide"]){container-type:inline-size}
 .cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){
@@ -689,7 +689,7 @@ svg.sun.gone{stroke:var(--faint)}
   font-size:clamp(18px,calc((100cqi - 14px) / 8.6),24px)}
 .cond:is([data-card="wind"],[data-card="tide"]) .val .unit{letter-spacing:0}
 .cond:is([data-card="wind"],[data-card="tide"]) .turn:not(.phase-entry .turn){font-size:15px}
-.cond[data-card="wind"] .val .gust{display:block;font-size:15px;letter-spacing:0;white-space:nowrap}
+.cond[data-card="wind"] .val .gust{white-space:nowrap}
 .cond .keep{white-space:nowrap}
 /* THE SHORE BOX (owner's design, 2026-12-13, mock "Nado Waves mock: the
    wind-pattern box", rounds 2-4): the wind's side at each break, North,
@@ -697,7 +697,8 @@ svg.sun.gone{stroke:var(--faint)}
    without the tabs: the same border, fill and padding, each break's name in
    the tabs' type over its side in the tab height's. Under the reading, on
    LIVE above the Pattern box; on both tabs (owner's call, same day), and it
-   no longer follows the picked swell tab. The rose is gone. A side's words
+   no longer follows the picked swell tab. A compact rose under each side
+   (round 5, below). A side's words
    stay whole, "light" over "cross-shore", never "cross-" over "shore"; 14 px
    under 340 px, where "cross-shore" broke at its hyphen at 15 (measured at
    320 px in Chromium). */
@@ -711,33 +712,32 @@ svg.sun.gone{stroke:var(--faint)}
 .shore-side .nw{white-space:nowrap}
 .shore-note{font-size:11.5px;line-height:1.3;color:var(--faint)}
 @media (max-width:340px){ .shore-side{font-size:14px} }
+/* The compact rose under each side (owner's call, mock round 5, variant A,
+   by 2026-12-15): 40 x 52 px, the ring 32 px across in the line-strong grey,
+   the break's seaward heading named above it in Archivo 500 10.5 px soft. */
+.shore-rose{display:block;overflow:visible;margin-top:5px}
+.shore-rose .ring{fill:none;stroke:var(--line-strong);stroke-width:1.25}
+.shore-rose .tick{stroke:var(--line-strong);stroke-width:1.25}
+.shore-rose text{font-family:Archivo,system-ui,sans-serif;font-size:10.5px;font-weight:500;fill:var(--soft)}
+.shore-rose .arrow{fill:var(--ink);stroke:var(--ink)}
+.shore-rose.light .arrow{fill:var(--faint);stroke:var(--faint)}
+.shore-rose .calm{fill:none;stroke:var(--ink);stroke-width:1.4}
+:is(#now-conditions,#fc-conditions) [data-aged-at].aged .shore-rose .arrow{fill:var(--faint);stroke:var(--faint)}
+:is(#now-conditions,#fc-conditions) [data-aged-at].aged .shore-rose .calm{stroke:var(--faint)}
+:is(#now-conditions,#fc-conditions) [data-aged-at].aged .shore-rose text{fill:var(--faint)}
 /* THE PATTERN BOX (owner's design, 2026-12-13, the same mock, round 4;
-   tide_wind_sun.md "Wind regimes"): the Offshore box's frame, title
-   "Pattern" and the hour's pills; the class; the gradient as two gauges,
-   outlined bars with a line where even, offshore and Santa Ana begin at each
-   station's own lines, a filled dot inside the offshore or Santa Ana section
-   and a hollow one outside; then, under a rule, NWS San Diego's pills over
-   its word and its mark, and a warning in force. Every mark in one grey,
-   the parting's too. */
+   tide_wind_sun.md "Wind regimes"; rounds 5-8, by 2026-12-15): the Offshore
+   box's frame, title "Pattern" and the hour's pills; the class at 15 px
+   600 ink, the first-line style of the Swell card's offshore box and the
+   Tide card's Today box; one "why" sentence, 14 px ink; one evidence line,
+   13 px soft; then, under a rule, NWS San Diego's pills over its word and
+   its mark, and a warning in force under the Briefing's triangle. Every
+   mark in one grey, the parting's too. */
 .offbox.patbox{margin-top:10px}
-.pat-class{font-size:15px;margin-top:6px;display:flex;flex-direction:column;gap:1px}
+.pat-class{font-size:15px;margin-top:6px}
 .pat-class b{font-weight:600;color:var(--ink)}
-.pat-how{font-size:13px;color:var(--soft)}
-.pat-gauges{margin-top:9px;font-size:13px;color:var(--soft)}
-.pat-gh{font-size:12px;color:var(--faint);margin-bottom:3px}
-.pat-g{margin-top:5px}
-.pat-gl{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
-.pat-gl b{color:var(--ink);font-weight:600}
-.pat-track{position:relative;height:9px;margin-top:4px;border:1px solid var(--line-strong);border-radius:3px;
-           box-sizing:border-box}
-.pat-track i{position:absolute;top:0;bottom:0;display:block}
-.pat-track .sep{width:1px;margin-left:-.5px;background:var(--line-strong)}
-.pat-track .dot{width:11px;height:11px;top:-2px;margin-left:-5.5px;border-radius:50%;background:var(--paper);
-                border:2px solid var(--faint);box-sizing:border-box}
-.pat-track .dot.in{border-color:var(--ink);background:var(--ink)}
-:is(#now-conditions,#fc-conditions) [data-aged-at].aged .pat-track .dot.in{border-color:var(--faint);background:var(--faint)}
-.pat-zl{position:relative;height:14px;margin-top:5px;font-size:11px;color:var(--faint)}
-.pat-zl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.pat-why{font-size:14px;line-height:1.4;color:var(--ink);margin-top:2px}
+.pat-ev{font-size:13px;line-height:1.4;color:var(--soft);margin-top:4px}
 .pat-late{color:var(--faint)}
 .pat-rule{height:1px;background:var(--line);margin:10px 0 8px}
 .pat-nhead{display:flex;justify-content:flex-end;min-height:18px}
@@ -748,6 +748,7 @@ svg.sun.gone{stroke:var(--faint)}
 .pat-w{margin-top:5px}
 .pat-mark{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:var(--faint);stroke-width:1.6;
           stroke-linecap:round;stroke-linejoin:round}
+.pat-mark.pat-tri{stroke-width:2}
 .pat-nws{display:flex;flex-direction:column;gap:6px}
 /* THE TIDE PHASE folds out like Origin, from its own line under a rule of
    its own, right above "Charts" (owner's request, 2026-10-11): the line is
@@ -2430,9 +2431,13 @@ const dual = (imp, met, lead = (x) => x) => (UNITS === "imperial" ? lead(imp)
 const dualText = (imp, met) => (UNITS === "imperial" ? imp : UNITS === "metric" ? met : `${imp} (${met})`);
 // A gust beside its wind, one unit as it always was: mph, or knots on metric.
 const gustSpeed = (kt) => (UNITS === "metric" ? `${Math.round(kt)} kt` : `${Math.round(kt * MPH_PER_KT)} mph`);
-// A gust on the Wind card, always on a line of its own under the reading,
-// its speed in the headline's ink and weight (owner's request, 2026-11-30).
-const gustLine = (kt) => (kt ? `<span class="gust"><span class="unit">gusting</span> ${gustSpeed(kt)}</span>` : "");
+// A gust on the Wind card's headline line, both tabs, after a comma: "WNW
+// 300° at 16 mph, gusting 24 mph" (owner's call, mock round 5, by 2026-12-15;
+// it was a line of its own, 2026-11-30). "gusting" in the 15 px unit style,
+// the speed in the headline's ink and weight, the whole gust one piece, so
+// it wraps to a second line only when the line is full. `windVal` puts the
+// comma inside the reading's last piece, so a line never starts with it.
+const gustLine = (kt) => (kt ? ` <span class="gust"><span class="unit">gusting</span> ${gustSpeed(kt)}</span>` : "");
 
 // Beside the units, the layout the screen's width gives (`readLayout`): "phone",
 // "tablet", "stack" or "console". WIDE is the two that draw the breaks side
@@ -4592,9 +4597,9 @@ function sense(offshore, kt) {
 // capitalised as a compass point is (owner's request, 2026-10-15). At the
 // swell range's size it can wrap on a phone, so it breaks only between the
 // direction and "at": never inside "ESE 110°" or between "5" and "mph".
-const windVal = (from, kt) => (kt === 0 ? "Calm"
+const windVal = (from, kt, gust = null) => (kt === 0 ? `Calm${gust ? "," : ""}`
   : `<span class="keep">${from == null ? "Variable" : compass(from)}</span>`
-    + ` <span class="keep"><span class="unit">at</span> ${speed(kt || 0)}</span>`);
+    + ` <span class="keep"><span class="unit">at</span> ${speed(kt || 0)}${gust ? "," : ""}</span>`) + gustLine(gust);
 // Was a wind reported at all? A variable one has a speed and no direction.
 const windHeard = (w) => !!w && (w.from_deg != null || w.speed_kt != null);
 
@@ -4619,6 +4624,7 @@ function cardsForNow() {
     takenBy: b.taken_by || [],
     windOffshore: b.wind_offshore, windNote: b.wind_note,
     windKt: NOW.wind ? NOW.wind.speed_kt : null,
+    windFrom: NOW.wind ? NOW.wind.from_deg : null,
     windVariable: !!NOW.wind && NOW.wind.from_deg == null && NOW.wind.speed_kt > 0,
     origin: originFor(b.id),
     // Every break's numbers are 46232's spectrum, so they grey on its age.
@@ -4675,6 +4681,7 @@ function cardsForForecast(step) {
         // model's wind at the buoy: offshore is about the wind on the sand.
         windOffshore: h.local_wind_offshore != null ? h.local_wind_offshore : null,
         windKt: h.local_wind_kt != null ? h.local_wind_kt : null,
+        windFrom: h.local_wind_from_deg != null ? h.local_wind_from_deg : null,
         windNote: b.wind_note,
         // The Forecast tab's own charts: the model's hours, with 46232
         // carried in beside the ones that have passed.
@@ -10004,30 +10011,69 @@ function wireWeek(strip) {
 // reading, on both tabs (owner's call, same day). The measurement is
 // hoisted; the interpretation is not, because it is made against each
 // break's own shore normal and those span 27 degrees -- the same wind reads
-// cross-shore at north and onshore at south. It no longer follows the
-// picked swell tab, and the rose is gone (owner's notes on round 1).
-// A calm reads "calm" (`sense`); a wind with no direction (VRB) reads "no
-// direction": it has no side at any break. LIVE reads KNZY's measured wind,
-// Forecast the local NWS forecast wind, never GFS-Wave's at the buoy.
-// `aged` greys it with the reading it was made from.
+// cross-shore at north and onshore at south. It does not follow the picked
+// swell tab. LIVE reads KNZY's measured wind, Forecast the local NWS
+// forecast wind, never GFS-Wave's at the buoy. `aged` greys it, roses and
+// all, with the reading it was made from.
+// Rounds 5 and 8 (owner's calls, by 2026-12-15): the side's first word is
+// capitalised ("Cross-shore", "Light onshore"), and a calm or variable wind
+// reads "—", the page's mark for no value, at each break: it has no side.
+// Only the display changes; `sense` keeps its words for the charts and the
+// Briefing. Under each side a compact rose (`shoreRose`), every layout.
+function shoreWords(c) {
+  if (c.windVariable || c.windKt === 0) return "\u2014";
+  const s = sense(c.windOffshore, c.windKt);
+  return s ? s[0].toUpperCase() + s.slice(1) : null;
+}
+// The compact rose (round 5, variant A): a 32 px ring with four grey ticks,
+// its top the break's seaward heading, named above it; an arrow of one
+// length pointing where the wind blows TO, turned against the break's
+// normal, faint at LIGHT_KT or less; a calm a small circle; VRB no arrow.
+function shoreRose(from, kt, normal) {
+  if (normal == null) return "";
+  const r = 16, lab = 14, w = 2 * r + 8, cx = w / 2, cy = lab + r + 3, h = cy + r + 3;
+  const deg = (d) => ((d % 360) + 360) % 360;
+  const light = kt != null && kt > 0 && kt <= LIGHT_KT;
+  const say = kt === 0 ? "calm" : from == null ? "no direction" : `the wind blows toward ${point(deg(from + 180))}`;
+  let s = `<svg class="shore-rose${light ? " light" : ""}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"`
+    + ` role="img" aria-label="Facing ${point(deg(normal))}: ${say}"><circle class="ring" cx="${cx}" cy="${cy}" r="${r}"/>`;
+  [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([x, y]) => {
+    s += `<line class="tick" x1="${cx + x * (r - 3)}" y1="${cy + y * (r - 3)}" x2="${cx + x * (r + 2)}" y2="${cy + y * (r + 2)}"/>`;
+  });
+  s += `<text x="${cx}" y="${lab - 3}" text-anchor="middle">${point(deg(normal))}</text>`;
+  if (kt === 0) s += `<circle class="calm" cx="${cx}" cy="${cy}" r="3"/>`;
+  else if (from != null) {
+    const half = r - 3, head = 7, hw = 3.6;
+    let a = `<path d="M0 ${-half} L${hw} ${-half + head} L${-hw} ${-half + head}Z" stroke="none"/>`
+      + `<line x1="0" y1="${-half + head - 1}" x2="0" y2="${half}" stroke-width="1.5" fill="none"/>`;
+    [0, 4].forEach((k) => {
+      const y = half - 1 - k;
+      a += `<path d="M0 ${y - 3.5} L-3 ${y} M0 ${y - 3.5} L3 ${y}" stroke-width="1.25" fill="none" stroke-linecap="round"/>`;
+    });
+    s += `<g class="arrow" transform="translate(${cx} ${cy}) rotate(${deg(from + 180 - normal).toFixed(1)})">${a}</g>`;
+  }
+  return s + "</svg>";
+}
 function windShore(cards, aged = "") {
   const cells = ORDER.map((id) => (cards || []).find((c) => c.id === id)).filter(Boolean).map((c) => {
-    const s = c.windVariable ? "no direction" : sense(c.windOffshore, c.windKt);
+    const s = shoreWords(c);
     if (!s) return "";
     const words = s.split(" ").map((w) => `<span class="nw">${w}</span>`).join(" ");
     return `<div class="shore-cell"><span class="shore-name">${SHORT[c.id] || c.name}</span>`
       + `<span class="shore-side">${words}</span>`
-      + (c.windNote ? `<span class="shore-note">${c.windNote}</span>` : "") + `</div>`;
+      + (c.windNote ? `<span class="shore-note">${c.windNote}</span>` : "")
+      + shoreRose(c.windVariable ? null : c.windFrom, c.windKt, c.normal) + `</div>`;
   }).join("");
   return cells ? `<div class="shorebox"${aged}>${cells}</div>` : "";
 }
 
 // THE PATTERN BOX (owner's design, 2026-12-13, the same mock, round 4;
 // tide_wind_sun.md "Wind regimes", `windregime.box`), LIVE only: KNZY's hour
-// classified by the pattern driving it, the desert-against-San Diego
-// pressure gradient that made or ruled out the offshore call, and NWS San
-// Diego's latest discussion in its own word, never its sentence, with a
-// mark saying whether the two agree. CLASSIFIED, never a measurement of the
+// classified by the pattern driving it, told as the class, one sentence on
+// why (the check that held), one line of its evidence (rounds 6-8, owner's
+// calls, by 2026-12-15: no questions, no gauges, no "how it's called"), then
+// NWS San Diego's latest discussion in its own word, never NWS's sentence,
+// with a mark saying whether the two agree. CLASSIFIED, never a measurement of the
 // pattern; NWS's words are neither a measurement nor this project's, and
 // agreeing with them is agreement and nothing more. Eight words for the class
 // and no others (`PATTERN_WORDS`; the eddy and post-frontal rules are
@@ -10061,82 +10107,115 @@ const PATTERN_MARKS = {
   ok: '<path d="M3 8.5l3.2 3L13 4.5"/>',
   part: '<path d="M3 6h10M3 10h10M10.5 2.5l-5 11"/>',
   wait: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.4l2.2 1.4"/>',
-  warn: '<path d="M8 2.5l6 11H2z"/><path d="M8 6.5v3.3M8 11.6v.2"/>',
 };
 const patMark = (k) => `<svg class="pat-mark" viewBox="0 0 16 16" aria-hidden="true">${PATTERN_MARKS[k]}</svg>`;
-// Each gauge reads the desert's pressure against San Diego's: SAN-TPH and
-// SAN-DAG with the sign turned, so "higher" is offshore. The bar is
-// piecewise, so its sections mean the same on both (owner's design, round
-// 2): even at 30%, offshore from 54%, Santa Ana from 76%, at each station's
-// own lines (`lines`, hPa: Tonopah 5 and 8, Daggett 2 and 3); below even,
-// 0% at `neg` hPa lower; past Santa Ana, `past` % a hPa. The number is the
-// reading. hPa in every Units setting: the number NWS quotes as "mb" (a
-// stated exception to `dual`, owner's call, 2026-12-13).
-const PAT_GAUGES = [
-  {key: "san_tph_hpa", last: "tph_last_utc", name: "Tonopah, Nevada", line: 0, neg: 8, past: 3},
-  {key: "san_dag_hpa", last: "dag_last_utc", name: "Daggett, Mojave", line: 1, neg: 6, past: 8},
-];
-const PAT_EVEN = 30, PAT_OFF = 54, PAT_SA = 76;
-function patPos(v, a, b, g) {
-  const p = v < 0 ? PAT_EVEN + v * PAT_EVEN / g.neg
-    : v <= a ? PAT_EVEN + v / a * (PAT_OFF - PAT_EVEN)
-    : v <= b ? PAT_OFF + (v - a) / (b - a) * (PAT_SA - PAT_OFF)
-    : PAT_SA + (v - b) * g.past;
-  return Math.max(1.5, Math.min(98.5, p));
-}
+// The warning line's mark: the Briefing's triangle (`ALERT_TRI`), in the
+// marks' grey at their 15 px (owner's call, mock round 5, by 2026-12-15).
+const patWarn = () => `<svg class="pat-mark pat-tri" viewBox="0 0 24 24" aria-hidden="true">`
+  + `${ALERT_TRI.slice(ALERT_TRI.indexOf("<path"), ALERT_TRI.lastIndexOf("</svg>"))}</svg>`;
 // When a missing reading was last in: its time on the hour's own day, else
 // its date, month first.
 const patSince = (iso, hourIso) => (!iso ? ""
   : new Date(iso).toDateString() === new Date(hourIso).toDateString() ? clock(iso)
   : new Date(iso).toLocaleDateString(undefined, {month: "short", day: "numeric"}));
-function patGauge(g, R) {
-  const G = R.gradient || {}, L = R.lines || {};
-  const a = -L.offshore_flow[g.line], b = -L.santa_ana[g.line];
-  const seps = [PAT_EVEN, PAT_OFF, PAT_SA].map((x) => `<i class="sep" style="left:${x}%"></i>`).join("");
-  const grad = G[g.key];
-  if (grad == null) {
-    const since = patSince(G[g.last], R.hour_utc);
-    return `<div class="pat-g"><div class="pat-gl"><span>${g.name}</span>`
-      + `<span class="pat-late">not in${since ? ` since ${since}` : ""}</span></div>`
-      + `<div class="pat-track">${seps}</div></div>`;
-  }
-  const v = -grad;
-  const num = v === 0 ? "<b>0.0 hPa</b>, even"
-    : `<b>${Math.abs(v).toFixed(1)} hPa</b> ${v > 0 ? "higher" : "lower"}`;
-  return `<div class="pat-g"><div class="pat-gl"><span>${g.name}</span><span>${num}</span></div>`
-    + `<div class="pat-track">${seps}<i class="dot${v >= a ? " in" : ""}" style="left:${patPos(v, a, b, g).toFixed(1)}%"></i></div></div>`;
+// An hour as the evidence says it: "noon", "midnight", "11 PM".
+function patHour(iso) {
+  const d = new Date(iso), h = d.getHours(), m = d.getMinutes();
+  return m === 0 && h === 12 ? "noon" : m === 0 && h === 0 ? "midnight" : clock(iso).replace(":00", "");
 }
 // A warning's end as NWS writes it: "noon Mon", "7 PM Tue".
-function patUntil(iso) {
-  const d = new Date(iso), h = d.getHours(), m = d.getMinutes();
-  const t = m === 0 && h === 12 ? "noon" : m === 0 && h === 0 ? "midnight" : clock(iso).replace(":00", "");
-  return `${t} ${d.toLocaleString(undefined, {weekday: "short"})}`;
-}
+const patUntil = (iso) => `${patHour(iso)} ${new Date(iso).toLocaleString(undefined, {weekday: "short"})}`;
 const PAT_ZONES = {CAZ043: "coast", CAZ050: "valleys"};
+// The "why" sentence for the check that held (round 8's words).
+const PATTERN_WHY = {
+  santa_ana: "The desert is pushing air toward the coast.",
+  offshore_flow: "The desert is pushing air toward the coast, short of a Santa Ana.",
+  prefrontal: "A front is coming: the pressure is falling, and the wind is a strong southerly.",
+  tropical: "Tropical air: humid, on a wind from E round to SW.",
+  sea_breeze: "Daytime, and the wind is off the sea.",
+  onshore_flow: "The sea’s air is flowing in, outside the sea breeze’s hours.",
+  land_breeze: "Night, and a light wind off the land.",
+  calm: "No wind to speak of.",
+  other: "None of the checks holds.",
+};
+// The offshore classes' strength (rounds 7-8): has the desert's push
+// reached North Island? Two signs at KNZY at the classified hour,
+// `windregime.signs`: the wind off the land and dry air (humidity under
+// 30%). Only these two classes can be contradicted by KNZY's wind, every
+// other being named by it. KNZY's air station, never the breaks; a humidity
+// reading, never an agreement figure. No humidity: the wind alone, and the
+// air never called dry.
+const PAT_WIND = {land: "off the land", calm: "calm", sea: "still off the sea", not_land: "not off the land"};
+function patStrength(S, rh) {
+  if (!S || !PAT_WIND[S.wind]) return "";
+  const wind = `the wind there is ${PAT_WIND[S.wind]}`;
+  if (S.dry == null || rh == null) return `At North Island ${wind.replace(" there", "")}; no humidity reading.`;
+  const air = `the air ${S.dry ? "is" : "isn’t"} dry (${Math.round(rh)}% humidity)`;
+  if (S.land && S.dry) return `It has reached North Island: ${wind}, and ${air}.`;
+  if (S.land) return `It has partly reached North Island: ${wind}, but ${air}.`;
+  if (S.dry) return `It has partly reached North Island: ${air}, but ${wind}.`;
+  return `It hasn’t reached North Island: ${wind}, and ${air}.`;
+}
+// The evidence line: the desert's pressures for the offshore classes, in
+// hPa on every Units setting (the number NWS quotes as "mb"; owner's call,
+// 2026-12-13), desert minus San Diego, so "+" pushes toward the coast; KNZY's
+// own reading for the rest, at the classified hour (`knzy`).
+const PAT_STATIONS = [["san_dag_hpa", "dag_last_utc", "Daggett, Mojave"],
+                      ["san_tph_hpa", "tph_last_utc", "Tonopah, Nevada"]];
+function patPressures(R) {
+  const G = R.gradient || {};
+  return "Air pressure (vs. San Diego): " + PAT_STATIONS.map(([key, last, name]) => {
+    if (G[key] == null) {
+      const since = patSince(G[last], R.hour_utc);
+      return `${name} <span class="pat-late">not in${since ? ` since ${since}` : ""}</span>`;
+    }
+    const v = -G[key];
+    return `${name} ${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)} hPa`;
+  }).join(" and ") + ".";
+}
+function patEvidence(R) {
+  const K = R.knzy || {}, M = R.measure || {};
+  const from = K.from_deg != null && !K.variable ? point(K.from_deg) : null;
+  const at = patHour(R.hour_utc);
+  switch (R.regime) {
+    case "santa_ana": case "offshore_flow": return patPressures(R);
+    case "prefrontal":
+      return M.hpa_12h == null ? "" : `Pressure at North Island down ${Math.abs(M.hpa_12h).toFixed(1)} hPa in 12 h`
+        + (from && K.kt != null ? `, the wind from ${from} at ${speed(K.kt)}.` : ".");
+    case "tropical":
+      return M.c == null ? "" : `Dewpoint ${dual(`${Math.round(fahrenheit(M.c))} °F`, `${Math.round(M.c)} °C`)}`
+        + (from ? `, the wind from ${from}.` : ".");
+    case "sea_breeze": case "onshore_flow": return from ? `The wind from ${from} at ${at}.` : "";
+    case "land_breeze": return from && K.kt != null ? `The wind from ${from} at ${speed(K.kt)}, ${at}.` : "";
+    case "calm":
+      return K.kt === 0 ? "North Island reports calm."
+        : K.variable && K.kt != null ? `North Island reports a variable wind at ${speed(K.kt)}.`
+        : from && K.kt != null ? `North Island reports the wind from ${from} at ${speed(K.kt)}.` : "";
+    case "other":
+      return from ? `The wind from ${from} at ${at} fits no pattern’s direction and hours.`
+        : "North Island’s wind fits no pattern’s direction and hours.";
+    default: return "";
+  }
+}
 function patternBox(R) {
   if (!R || !R.regime || !PATTERN_WORDS[R.regime]) return "";
   const G = R.gradient || {};
-  const how = !R.measure ? ""
-    : R.measure.kind === "tendency" && R.measure.hpa_12h != null
-      ? `pressure down ${Math.abs(R.measure.hpa_12h).toFixed(1)} hPa in 12 h`
-    : R.measure.kind === "dewpoint" && R.measure.c != null
-      ? `dewpoint ${dual(`${Math.round(fahrenheit(R.measure.c))} °F`, `${Math.round(R.measure.c)} °C`)}` : "";
   const classAged = agedAttr(R.observed_utc);
+  const why = PATTERN_WHY[R.regime]
+    + (R.regime in {santa_ana: 1, offshore_flow: 1} ? ` ${patStrength(R.signs, (R.knzy || {}).rh)}`.trimEnd() : "");
+  const ev = patEvidence(R);
   let out = `<div class="offbox patbox"><div class="chead"><div class="offbox-title">${tabLetters("Pattern")}</div>`
     + `${headPills("Classified", clock(R.hour_utc), "", {key: "now-pattern"})}</div>`
-    + `<div class="pat-class"${classAged}><b>${PATTERN_WORDS[R.regime]}</b>`
-    + (how ? `<span class="pat-how">${how}</span>` : "") + `</div>`;
-  if (G.san_tph_hpa == null && G.san_dag_hpa == null) {
+    + `<div class="pat-class"${classAged}><b>${PATTERN_WORDS[R.regime]}</b></div>`
+    + `<div class="pat-why"${classAged}>${why}</div>`
+    + (ev ? `<div class="pat-ev"${classAged}>${ev}</div>` : "");
+  // With neither desert pressure in, a KNZY class cannot rule out offshore
+  // flow, and says so.
+  if (G.san_tph_hpa == null && G.san_dag_hpa == null && !(R.regime in {santa_ana: 1, offshore_flow: 1})) {
     const last = [G.tph_last_utc, G.dag_last_utc].filter(Boolean).sort().pop();
     const since = patSince(last, R.hour_utc);
-    out += `<div class="pat-gauges pat-late">Desert pressures not in${since ? ` since ${since}` : ""}: `
+    out += `<div class="pat-ev pat-late">Desert pressures not in${since ? ` since ${since}` : ""}: `
       + `offshore flow not checked</div>`;
-  } else {
-    out += `<div class="pat-gauges"${agedAttr(G.hour_utc)}><div class="pat-gh">Air pressure gradient: desert vs. San Diego</div>`
-      + PAT_GAUGES.map((g) => patGauge(g, R)).join("")
-      + `<div class="pat-zl"><span style="left:${PAT_EVEN}%">even</span>`
-      + `<span style="left:${(PAT_OFF + PAT_SA) / 2}%">offshore</span>`
-      + `<span style="left:${(PAT_SA + 100) / 2}%">Santa Ana</span></div></div>`;
   }
   const nws = R.nws, say = PATTERN_NWS[R.comparison];
   const warns = (R.warnings || []).filter((w) => Date.parse(w.until_utc) > Date.now());
@@ -10154,7 +10233,7 @@ function patternBox(R) {
   }
   warns.forEach((w) => {
     const where = w.zones.map((z) => PAT_ZONES[z]).filter(Boolean).join(" and ");
-    out += `<div class="pat-n pat-w"><div class="pat-nw pat-soft">${patMark("warn")}`
+    out += `<div class="pat-n pat-w"><div class="pat-nw pat-soft">${patWarn()}`
       + `<span>NWS ${w.kind}${where ? `, ${where}` : ""}, to ${patUntil(w.until_utc)}</span></div></div>`;
   });
   return out + `</div>`;
@@ -10270,9 +10349,8 @@ function wireSwellTabs(strip) {
 function localWindBlock(hour, cards, past, seen = "") {
   const L = (DATA && DATA.local_wind) || {};
   if (hour && hour.local_wind_from_deg != null) {
-    const gust = gustLine(hour.local_gust_kt);
     // The shore box reads this wind, never the model's at the buoy.
-    return `<span class="val">${windVal(hour.local_wind_from_deg, hour.local_wind_kt)}${gust}</span>
+    return `<span class="val">${windVal(hour.local_wind_from_deg, hour.local_wind_kt, hour.local_gust_kt)}</span>
       ${windShore(cards)}
       ${seen}`;
   }
@@ -10346,8 +10424,7 @@ function renderConditions(step, cards) {
         // Across from the title (owner's design, 2026-11-08), as the swell card's.
         ? feedPills(`METAR ${wind.station}`, wind.observed_utc, due.wind, late.wind) : ""}</div>
       <span class="val"${windAged}>${windHeard(wind)
-        ? windVal(wind.from_deg, wind.speed_kt)
-          + gustLine(wind.gust_kt)
+        ? windVal(wind.from_deg, wind.speed_kt, wind.gust_kt)
         : '<span class="unit">not collected</span>'}</span>
       ${windHeard(wind) ? windShore(cards, windAged) : ""}
       ${patternBox(NOW && NOW.wind_regime)}

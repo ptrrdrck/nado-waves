@@ -631,5 +631,53 @@ class TestTheBox:
         assert got["warnings"] == [{"kind": "Wind Advisory", "zones": ["CAZ050"],
                                     "until_utc": "2026-12-12T23:00:00Z"}]
 
+    @staticmethod
+    def _knzy(deg, kt, rh=None, variable=False):
+        """An hour at KNZY with the humidity given (air 20 C, the dewpoint
+        that makes it), or none when `rh` is None."""
+        import math
+        at = datetime(2026, 12, 12, 14, tzinfo=wr.LOCAL).astimezone(UTC)
+        dew = None
+        if rh is not None:
+            g = math.log(rh / 100) + 17.625 * 20 / (243.04 + 20)
+            dew = 243.04 * g / (17.625 - g)
+        return wr.Hour(at=at, knzy=wr.Report(at, deg, kt, None, variable, 20.0, dew, 1013.0, None, False))
+
+    def test_the_two_signs_and_the_wind_clause(self):
+        """The strength sentence's signs (owner's calls, mock rounds 7-8):
+        the wind off the land is from NNW round to SE, over 2 kt, not
+        variable; dry air is humidity under 30%."""
+        s = wr.signs
+        assert s(self._knzy(330, 7, rh=28)) == {"land": True, "dry": True, "wind": "land"}
+        assert s(self._knzy(130, 3, rh=68)) == {"land": True, "dry": False, "wind": "land"}
+        assert s(self._knzy(210, 3, rh=15)) == {"land": False, "dry": True, "wind": "sea"}
+        assert s(self._knzy(300, 14, rh=30)) == {"land": False, "dry": False, "wind": "sea"}
+        assert s(self._knzy(90, 2, rh=20))["wind"] == "calm"           # 2 kt is not over 2
+        assert s(self._knzy(None, 4, rh=20, variable=True))["wind"] == "calm"
+        assert s(self._knzy(160, 7, rh=50)) == {"land": False, "dry": False, "wind": "not_land"}
+        # 330-350 is both sectors: off the land wins, as the sign is checked first.
+        assert s(self._knzy(340, 8, rh=50))["wind"] == "land"
+        # No humidity: never called dry.
+        assert s(self._knzy(30, 8))["dry"] is None
+
+    def test_dry_is_judged_on_the_whole_percent_shown(self):
+        r = self._knzy(30, 8, rh=29.6)
+        assert wr.knzy_reading(r)["rh"] == 30 and wr.signs(r)["dry"] is False
+        r = self._knzy(30, 8, rh=29.4)
+        assert wr.knzy_reading(r)["rh"] == 29 and wr.signs(r)["dry"] is True
+
+    def test_the_box_carries_knzys_reading_and_signs_for_the_offshore_classes_only(self, tmp_path):
+        _write_box_data(tmp_path, tph=lambda i: 1024.0, disc=[SA_NOW])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert got["regime"] == "santa_ana"
+        assert set(got["knzy"]) == {"observed_utc", "from_deg", "kt", "gust_kt", "variable", "rh", "dew_c"}
+        assert got["knzy"]["observed_utc"] == got["observed_utc"]
+        assert set(got["signs"]) == {"land", "dry", "wind"}
+        (tmp_path / "regime").rename(tmp_path / "old")
+        (tmp_path / "wind").rename(tmp_path / "old_wind")
+        _write_box_data(tmp_path, tph=lambda i: 1012.0, dag=lambda i: 1013.0, disc=[NOTHING])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert got["regime"] not in wr.TIERS and got["signs"] is None and got["knzy"] is not None
+
     def test_nothing_collected_is_no_box(self, tmp_path):
         assert wr.box(tmp_path, at=BOX_AT) is None         # nothing collected, no box
