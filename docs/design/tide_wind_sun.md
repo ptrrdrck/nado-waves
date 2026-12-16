@@ -1291,3 +1291,25 @@ and the headline size rule, (100cqi - 146px) / 8.6, untouched (owner's call,
   percentage the box may show, agreement figures stay banned, and never
   NWS's sentence); the shore box's words, dash and rose; the gust inline;
   `TestTheBox` pins the signs and the payload.
+
+### Holding the offshore class over, measured and killed (2026-12-16)
+
+The owner's request, after LIVE read "No pattern called" at 6 PM on 15 Dec
+(KNZY N 7 kt; SAN-TPH -5.4 at 5 PM, -4.6 at 6 PM, line -5.0; Daggett not
+reporting since 14 Dec 5:50 PM; NWS 3:56 PM "Weak offshore flow continues
+today"). Why it read so: the gradient eased 0.4 hPa past the line, the
+class is called per hour, and nothing names a light offshore-direction wind
+from 10 AM to 8 PM (`land_breeze` runs 8 PM to 10 AM), so the hour fell to
+"other". Daggett's outage did not decide it: with SAN-TPH -5.0 to -4.5,
+SAN-DAG reaches its line in 17% of hours (166 / 960, 2021-26).
+
+Measured, report only, falsifier committed first (notes
+`evidence/2026-12-16-regime-hold/`, BRIEFING §65 addendum): hysteresis,
+staying in `offshore_flow` while SAN-TPH is within d of its line or SAN-DAG
+within d/2, d = 0.5-2.0, and a fixed 3 or 6 h. 42% of exits re-enter within
+6 h now. **Killed**: NWS, in discussions issued after the easing, names
+offshore in 35% / 30% of held hours at d 1.0, against 26% / 22% in the hours
+left alone and 62% / 52% in the tier (train / test); every d below the
+predeclared midpoint. Nothing changes on the page. Open, for the owner:
+naming the light offshore-direction wind outside the land breeze's hours
+(option B of the same day), or leaving "other" as it is.

@@ -1322,4 +1322,11 @@ wait for Tests, don't merge." to each.
     for the two offshore classes a strength sentence from two signs at
     KNZY (`windregime.signs`; Santa Ana both / one / neither 7% / 44% /
     49%, offshore flow 1% / 38% / 61%, BRIEFING §65 addendum).
+    **Holding the offshore class over (2026-12-16; tide_wind_sun.md
+    "Holding the offshore class over"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-16-regime-hold/`):** measured on the owner's request
+    after 15 Dec 6 PM read "No pattern called"; killed by its predeclared
+    test (held hours as NWS-backed as the hours left alone, not as the
+    tier). Nothing built. Still the owner's: a word for a light
+    offshore-direction wind from 10 AM to 8 PM, or "other" as it is.
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
