@@ -1313,3 +1313,29 @@ left alone and 62% / 52% in the tier (train / test); every d below the
 predeclared midpoint. Nothing changes on the page. Open, for the owner:
 naming the light offshore-direction wind outside the land breeze's hours
 (option B of the same day), or leaving "other" as it is.
+
+### The light offshore wind in daytime hours, measured (2026-12-16)
+
+The owner's request, after the hold: KNZY from NNW round to SE, 3-10 kt,
+10 AM to 8 PM, in neither tier, now "other". Report only, falsifier
+committed first (notes `evidence/2026-12-16-regime-day-offshore/`,
+BRIEFING §65 addendum). Train / test:
+
+- A wind, not noise (47% / 46% of its hours in 3 h runs, the land breeze
+  57%), 45 / 49 hours a year, mostly Nov-Feb. Not offshore flow to NWS
+  (named in 19% / 11%, against 8% / 7% and the tier's 56% / 46%).
+- Mostly the land breeze cut by the clock: 49% / 44% at 10-11 AM in
+  winter, 32% / 27% after sunset and before 8 PM. Sunset to 8 PM has the
+  land breeze's rate (20% / 21%, 8-10 PM 15% / 16%, 1-4 PM 1% / 2%), but
+  the predeclared candidate, `land_breeze` from sunset, fails its share
+  clause (under half the hours). The morning end was not tested.
+- Noon to sunset, 9-14 hours a year: no driver; a name would be a
+  direction.
+- Not predeclared: 88-89% of "other" is SSE-S (131-179°), between
+  `OFFSHORE` and `ONSHORE`, about 425 hours a year; a fifth are the eddy
+  hours the box skips.
+
+Nothing built. Open, for the owner: whether to measure the land breeze
+bounded by the sun at both ends (sunset, and a morning end fitted on
+2021-23) as its own candidate; and whether the SSE gap, not the offshore
+one, is what "No pattern called" should be looked at for.

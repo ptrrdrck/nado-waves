@@ -1329,4 +1329,13 @@ wait for Tests, don't merge." to each.
     test (held hours as NWS-backed as the hours left alone, not as the
     tier). Nothing built. Still the owner's: a word for a light
     offshore-direction wind from 10 AM to 8 PM, or "other" as it is.
+    **The light offshore wind in daytime hours (2026-12-16; tide_wind_sun.md
+    "The light offshore wind in daytime hours, measured"; BRIEFING §65
+    addendum; notes `evidence/2026-12-16-regime-day-offshore/`):** a wind,
+    not noise, not offshore flow to NWS; mostly the land breeze cut by the
+    clock (10-11 AM in winter, and sunset to 8 PM, where it blows at the
+    land breeze's rate); the predeclared "land breeze from sunset" fails
+    its share clause. 88-89% of "other" is SSE-S (131-179°). Nothing built.
+    Still the owner's: the land breeze bounded by the sun at both ends as
+    its own measurement, and the SSE gap.
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
