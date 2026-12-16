@@ -1209,10 +1209,10 @@ Comments and the design history keep the dates they were written with.
 ## The Forecast date line held under the tab bar (2026-12-11)
 
 Owner's request: on the Forecast tab, everything from the tab bar's bottom
-edge to the Week card's top edge (the banners if they show, the hour, its
-NWS triangle and alert lines) stays where it sits at rest, but is "attached"
-to the tab bar, so it stays on screen as the page scrolls; its bottom corners
-are the bar's (`--r`). Built after two rounds of a mock on the real page and
+edge to the Week card's top edge (the hour, its NWS triangle and alert
+lines; the build's notes until 2026-12-16, below) stays where it sits at
+rest, but is "attached" to the tab bar, so it stays on screen as the page
+scrolls; its bottom corners are the bar's (`--r`). Built after two rounds of a mock on the real page and
 its data (the claude.ai artifact "Nado Waves mock: date line under the
 tabs"); CSS "THE DATE LINE HELD UNDER THE TAB BAR", `fcHeadSync`.
 
@@ -1289,6 +1289,16 @@ A, following the scroll.**
   0/0.25/0.5/1/1 and the bar's bottom radius 10/7.5/5/0/0 px; the panel and
   the bar both 361 px wide at x 16; LIVE in view, the bar back to 10 px;
   back on Forecast at 400 px, 0 px. Not checked in WebKit by a session.
+
+### The build's notes leave the panel (2026-12-16)
+
+Owner's request: the Forecast banner (`#fc-warnings`, e.g. "No GFS-Wave
+spectrum …; using its swell partitions.") moves below the date line, so it
+is not held in the box with the tabs while scrolling. It sits in the page
+after `#fc-slot`, before the cards, and scrolls away with them; the panel
+holds the stale line, the hour and the NWS alert lines. On the console,
+which has no panel, it now reads after the hour and its alerts rather than
+before them. `TestTheDateLineIsHeldUnderTheTabBar` pins the order.
 
 ## The Forecast date line's day and time (2026-12-11)
 
