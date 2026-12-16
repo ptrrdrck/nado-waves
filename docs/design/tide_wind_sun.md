@@ -1364,3 +1364,24 @@ report and the BRIEFING §65 share table re-run, docs.html's rule line
 ("land breeze (8 PM–10 AM, ...)"), and tests pinning the sunset + 1 h
 start. The box's "Night, and a light wind off the land." still reads true
 after sunset + 1 h; the "other" evidence line names no hours.
+
+### The south-southeast gap, read (2026-12-16)
+
+The owner's request. Report only, readings and bars committed first
+(notes `evidence/2026-12-16-regime-sse-gap/`, BRIEFING §65 addendum).
+"Other" with KNZY from 131-179°: 429 / 435 hours a year, 88-89% of "No
+pattern called".
+
+- No pattern hiding in it (steady SSE runs not otherwise read, 1% / 0%);
+  no reading reaches its bar.
+- The onshore sector's edge 35% / 40% (mostly night); the eddy rule's
+  hours 22%; a wind turning between land and sea 10% / 12%; next to an
+  offshore wind 7% / 6%. A falling barometer is no more common in the gap
+  than in all hours.
+- NWS names an eddy in 23% / 14% of gap hours (base 9% / 6%), a front or
+  southerly in 18% / 21% (base 7%).
+
+Nothing built. "No pattern called" is the honest reading for most of the
+gap. Open, for the owner: whether the onshore sector should start below
+180° (its own fitted measurement, as the sea breeze's sector was), and the
+eddy skip, unchanged by this.

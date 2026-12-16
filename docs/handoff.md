@@ -1344,4 +1344,11 @@ wait for Tests, don't merge." to each.
     start follows the sun (sunset + 1 h), the morning end not shown (stays
     10 AM). Candidate for the owner, not built: `land_breeze` from sunset
     + 1 h to 10 AM, adding 9-10 winter-evening hours a year.
+    **The south-southeast gap (2026-12-16; tide_wind_sun.md "The
+    south-southeast gap, read"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-16-regime-sse-gap/`):** 88-89% of "other", no pattern
+    hiding in it: the onshore sector's edge 35-40%, the eddy rule's hours
+    22%, the wind turning 10-12%. Nothing built. Open: the onshore sector
+    below 180° as its own measurement; the land breeze from sunset + 1 h
+    awaits the owner's call.
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
