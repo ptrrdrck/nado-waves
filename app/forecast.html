@@ -1901,8 +1901,9 @@ nav.tabs{position:relative}
 /* THE DATE LINE HELD UNDER THE TAB BAR (owner's request and calls,
    2026-12-11, from two rounds of a mock on the real page). On the Forecast
    tab, everything from the bar's bottom edge to the Week card's top edge --
-   the hour and its NWS alert lines; not the build's notes, which sit under
-   it and scroll away (owner's request, 2026-12-16) -- is one paper panel held
+   the hour and its NWS alert lines; not the build's notes or the stale
+   line, which sit under it and scroll away (owner's requests, 2026-12-16)
+   -- is one paper panel held
    under the fixed bar, so it stays on screen as the page scrolls; at rest
    every element sits where it sat. Its bottom corners are the bar's. It
    reaches up one corner radius behind the bar, so the bar's rounded bottom
@@ -2218,12 +2219,11 @@ nav.tabs{position:relative}
   </div>
   <div class="page" id="fc-page" data-chain="fc" role="tabpanel" aria-labelledby="tab-forecast" hidden>
     <!-- The date line held under the tab bar (`fcHeadSync`): everything from
-         the bar's bottom edge to the Week card's top edge but the banner,
-         in one panel.
+         the bar's bottom edge to the Week card's top edge but the banner
+         and the stale line, in one panel.
          `#fc-slot` keeps its room in the column; `#fc-head` is the panel. -->
     <div class="fc-slot" id="fc-slot"><div class="fc-head" id="fc-head" data-mode="static"><div
       class="fc-head-in" id="fc-head-in">
-    <p class="stale" id="fc-stale" hidden></p>
 
     <!-- The hour, then earlier / later. The day and the time are each a real
          <select>, laid transparently over its own words, so the native picker
@@ -2258,13 +2258,15 @@ nav.tabs{position:relative}
     <section class="alerts" id="fc-alerts" aria-label="NWS alerts" hidden></section>
     </div></div></div>
 
-    <!-- The banner, the model build's notes, under the date line and outside
-         its panel, so it scrolls away with the cards rather than being held
-         under the tab bar (owner's request, 2026-12-16). -->
+    <!-- The banner, the model build's notes, and the stale line under it:
+         under the date line and outside its panel, so they scroll away with
+         the cards rather than being held under the tab bar (owner's
+         requests, 2026-12-16). -->
     <p class="warn" id="fc-warnings" role="status" hidden><svg viewBox="0 0 24 24" fill="none"
        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
        aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path
        d="M12 9v4"/><path d="M12 17h.01"/></svg><span id="fc-warnings-text"></span></p>
+    <p class="stale" id="fc-stale" hidden></p>
 
     <section id="fc-panel">
       <div class="conditions" id="fc-conditions"></div>

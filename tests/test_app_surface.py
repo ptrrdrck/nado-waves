@@ -6475,19 +6475,20 @@ class TestTheDateLineIsHeldUnderTheTabBar:
 
     def test_the_panel_holds_everything_between_the_bar_and_the_week_card(self):
         page = SOURCE[SOURCE.index('id="fc-page"'):SOURCE.index('<section id="fc-panel">')]
-        order = ['id="fc-slot"', 'id="fc-head"', 'id="fc-head-in"',
-                 'id="fc-stale"', 'id="seek"', 'id="fc-alerts"']
+        order = ['id="fc-slot"', 'id="fc-head"', 'id="fc-head-in"', 'id="seek"', 'id="fc-alerts"']
         at = [page.index(x) for x in order]
         assert at == sorted(at)
-        assert 'id="fc-warnings"' not in page[:page.index("</div></div></div>")]
+        head = page[:page.index("</div></div></div>")]
+        assert 'id="fc-warnings"' not in head and 'id="fc-stale"' not in head
 
-    def test_the_build_notes_sit_under_the_date_line_and_scroll_away(self):
-        # The banner ("... using its swell partitions.") was held in the panel
-        # with the tabs; it sits under it, in the page (owner's request,
-        # 2026-12-16), before the cards.
+    def test_the_build_notes_and_stale_line_sit_under_the_date_line_and_scroll_away(self):
+        # The banner ("... using its swell partitions.") and the stale line
+        # were held in the panel with the tabs; they sit under it, in the page,
+        # banner first, before the cards (owner's requests, 2026-12-16).
         page = SOURCE[SOURCE.index('id="fc-page"'):SOURCE.index('<section id="fc-panel">')]
         head_end = page.index("</div></div></div>")
-        assert page.index('id="fc-alerts"') < head_end < page.index('id="fc-warnings"')
+        assert (page.index('id="fc-alerts"') < head_end
+                < page.index('id="fc-warnings"') < page.index('id="fc-stale"'))
 
     def test_its_bottom_corners_are_the_bars_and_it_stands_behind_the_bar(self):
         rule = SOURCE[SOURCE.index(':root:not([data-layout="console"]) .fc-head{'):]
