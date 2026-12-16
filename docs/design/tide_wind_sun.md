@@ -1339,3 +1339,28 @@ Nothing built. Open, for the owner: whether to measure the land breeze
 bounded by the sun at both ends (sunset, and a morning end fitted on
 2021-23) as its own candidate; and whether the SSE gap, not the offshore
 one, is what "No pattern called" should be looked at for.
+
+### The land breeze bounded by the sun, measured (2026-12-16)
+
+The owner's request. Report only, falsifier committed first (notes
+`evidence/2026-12-16-regime-land-breeze-sun/`, BRIEFING §65 addendum).
+Each end placed where the light-offshore rate (neither tier) crosses
+halfway between night and 1-4 PM; 2021-23 fitted, 2024-26 once.
+
+- **Evening start: the sun.** Winter and summer cross 2 h apart from
+  sunset, 4-5 h apart on the clock. Fitted: sunset + 1 h.
+- **Morning end: not shown.** 1 h apart in both frames (2021-23), the
+  clock closer on 2024-26; sunrise moves about an hour on the local clock.
+  Stays 10 AM.
+- **The candidate for the owner: `land_breeze` from sunset + 1 h to
+  10 AM.** Adds 10 / 9 hours a year (winter evenings, 6-7 PM), attached to
+  the night's land breeze in 100% / 63%; removes 1 / 1. 15 Dec 6 PM would
+  read Land breeze. The 10-11 AM winter hours stay "other".
+
+Nothing built. If the owner takes it: `classify`'s land-breeze window
+from `forecast.daylight` (sun times of the hour's local date), the box's
+evidence line for "other" reworded where it names the hours, the regime
+report and the BRIEFING §65 share table re-run, docs.html's rule line
+("land breeze (8 PM–10 AM, ...)"), and tests pinning the sunset + 1 h
+start. The box's "Night, and a light wind off the land." still reads true
+after sunset + 1 h; the "other" evidence line names no hours.

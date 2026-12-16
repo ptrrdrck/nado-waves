@@ -1338,4 +1338,10 @@ wait for Tests, don't merge." to each.
     its share clause. 88-89% of "other" is SSE-S (131-179°). Nothing built.
     Still the owner's: the land breeze bounded by the sun at both ends as
     its own measurement, and the SSE gap.
+    **The land breeze bounded by the sun (2026-12-16; tide_wind_sun.md
+    "The land breeze bounded by the sun, measured"; BRIEFING §65 addendum;
+    notes `evidence/2026-12-16-regime-land-breeze-sun/`):** the evening
+    start follows the sun (sunset + 1 h), the morning end not shown (stays
+    10 AM). Candidate for the owner, not built: `land_breeze` from sunset
+    + 1 h to 10 AM, adding 9-10 winter-evening hours a year.
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
