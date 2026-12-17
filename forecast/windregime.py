@@ -39,6 +39,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from collector.common import DEFAULT_DATA_DIR
+from . import daylight
 from .briefing import humidity, parse_metar
 
 LOCAL = ZoneInfo("America/Los_Angeles")
@@ -619,7 +620,11 @@ def classify(h: Hour, skip: tuple[str, ...] = ()) -> str:
         # Onshore outside the sea breeze's hours: the Pacific High's flow
         # and the marine layer, light at night.
         return "onshore_flow"
-    if (local >= 20 or local < 10) and _in(OFFSHORE, d) and kt <= 10:
+    if (local < 10 or h.at >= daylight.sunset(h.local.date()) + daylight.LAND_BREEZE_LAG) \
+            and _in(OFFSHORE, d) and kt <= 10:
+        # From sunset + 1 h (BRIEFING §65: it follows the sun, 2 h apart
+        # summer to winter against 4-5 h on the clock) to 10 AM, which the
+        # sun did not move.
         return "land_breeze"
     return "other"
 

@@ -663,7 +663,7 @@ Offshore flow    SAN−TPH ≤ −5 hPa  or  SAN−DAG ≤ −2 hPa
 Pre-frontal      KNZY's pressure down 1 hPa or more in 12 h, and a SE–WSW wind or gust of 12 kt or more
 Tropical         KNZY's dewpoint 18 °C (64 °F) or more, the wind from E to SW
 then KNZY's own  calm (2 kt or less, or variable), sea breeze (10 AM–7 PM, from S to NW),
-                 onshore flow (otherwise from S to N), land breeze (8 PM–10 AM, from NNW to SE, 10 kt or less)
+                 onshore flow (otherwise from S to N), land breeze (sunset + 1 h to 10 AM, from NNW to SE, 10 kt or less)
 ```
 
 **What the box says.** The class, then one sentence for the rule that named it (“The desert is pushing air toward the coast.”), then one line of that rule's evidence at the classified hour: for the two offshore classes the desert's pressures against San Diego's, in hPa whatever the Units setting, the desert minus San Diego so that “+” pushes toward the coast (“Daggett, Mojave +4.7 hPa and Tonopah, Nevada +5.1 hPa”); for the rest KNZY's own reading: the 12-hour fall and the wind for the pre-frontal southerly, the dewpoint for tropical, the wind and the hour for KNZY's own classes. NWS San Diego quotes the same two pressure differences, as “SAN-TPH” and “SAN-DAG”; computed here for the hours its discussions quote them, 81% of SAN−TPH and 85% of SAN−DAG fall within 1 hPa of NWS's own figure. A difference that did not arrive says when it was last in, and is never filled.

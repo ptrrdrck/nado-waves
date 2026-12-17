@@ -1357,7 +1357,16 @@ halfway between night and 1-4 PM; 2021-23 fitted, 2024-26 once.
   the night's land breeze in 100% / 63%; removes 1 / 1. 15 Dec 6 PM would
   read Land breeze. The 10-11 AM winter hours stay "other".
 
-Nothing built. If the owner takes it: `classify`'s land-breeze window
+**Built (2026-12-17, owner's yes).** `classify`'s land breeze runs from
+sunset + 1 h (`daylight.sunset` of the hour's local date, `LAND_BREEZE_LAG`)
+to 10 AM; docs.html's rule line reads "sunset + 1 h to 10 AM"; a test pins
+15 Dec 2026 6 PM, KNZY N 7 kt, as land_breeze (5 PM not, July 8 PM not).
+Re-run over 2021-26: +50 hours called land_breeze (49 in Nov-Feb), -4
+(summer, 8 PM to sunset + 1 h), net +46 of 51,555 hours; the regime
+report's share table is unchanged at whole percent (land_breeze 10 / 6 / 2
+/ 7 / 6, other 6 / 5 / 2 / 4 / 4). The paragraph below was the plan:
+
+Plan, before the build: `classify`'s land-breeze window
 from `forecast.daylight` (sun times of the hour's local date), the box's
 evidence line for "other" reworded where it names the hours, the regime
 report and the BRIEFING §65 share table re-run, docs.html's rule line
@@ -1442,3 +1451,7 @@ of its hours, and nothing else. Open, for the owner: leave the gap as
 "other" (the reading here), or a class or evidence line for a southerly
 with low cloud, scored against nothing; the land breeze from sunset + 1 h
 still awaits the owner's call.
+
+**The owner's call (2026-12-17):** the southerly band stays "other". No
+class or evidence line for a southerly with low cloud: nothing outside
+KNZY's own report would check it. `classify` and the box are unchanged.

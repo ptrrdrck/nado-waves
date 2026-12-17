@@ -1401,8 +1401,8 @@ wait for Tests, don't merge." to each.
     there is nothing to place or score; the first "looks like the sea's
     air" reading was the season, corrected. What it shows: 150-190 is one
     southerly band with low cloud, on both sides of 180. Nothing built.
-    Still the owner's: the land breeze from sunset + 1 h (the build,
-    Sonnet, default effort); whether the 150-190 low-cloud band is worth
+    **Built 2026-12-17** (the land breeze from sunset + 1 h, PR open;
+    tide_wind_sun.md "The land breeze bounded by the sun"). Still the owner's: whether the 150-190 low-cloud band is worth
     its own predeclared measurement (likely the eddy's air), or the gap
     stays "other".
     **The southerly band with low cloud (2026-12-17; tide_wind_sun.md "The
@@ -1411,8 +1411,9 @@ wait for Tests, don't merge." to each.
     not the eddy's air: at night the band's low cloud is +17 / +22 points
     over its months without the coast's southerly (bar 10). The eddy is a
     part (its rule's hours a third; NWS names an eddy in 20-31%). 313-328
-    night hours a year, half "other". Nothing built. Still the owner's:
-    the land breeze from sunset + 1 h (the build, Sonnet, default effort);
-    a name for a southerly with low cloud (no label to score it against)
-    or the gap left as "other".
+    night hours a year, half "other". Nothing built. **Owner's call,
+    2026-12-17: the band stays "other"** (no class or evidence line;
+    nothing outside KNZY's report would check it). Closed. Still the
+    owner's: the land breeze from sunset + 1 h (the build, Sonnet,
+    default effort).
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
