@@ -1322,4 +1322,47 @@ wait for Tests, don't merge." to each.
     for the two offshore classes a strength sentence from two signs at
     KNZY (`windregime.signs`; Santa Ana both / one / neither 7% / 44% /
     49%, offshore flow 1% / 38% / 61%, BRIEFING §65 addendum).
+    **Holding the offshore class over (2026-12-16; tide_wind_sun.md
+    "Holding the offshore class over"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-16-regime-hold/`):** measured on the owner's request
+    after 15 Dec 6 PM read "No pattern called"; killed by its predeclared
+    test (held hours as NWS-backed as the hours left alone, not as the
+    tier). Nothing built. Still the owner's: a word for a light
+    offshore-direction wind from 10 AM to 8 PM, or "other" as it is.
+    **The light offshore wind in daytime hours (2026-12-16; tide_wind_sun.md
+    "The light offshore wind in daytime hours, measured"; BRIEFING §65
+    addendum; notes `evidence/2026-12-16-regime-day-offshore/`):** a wind,
+    not noise, not offshore flow to NWS; mostly the land breeze cut by the
+    clock (10-11 AM in winter, and sunset to 8 PM, where it blows at the
+    land breeze's rate); the predeclared "land breeze from sunset" fails
+    its share clause. 88-89% of "other" is SSE-S (131-179°). Nothing built.
+    Still the owner's: the land breeze bounded by the sun at both ends as
+    its own measurement, and the SSE gap.
+    **The land breeze bounded by the sun (2026-12-16; tide_wind_sun.md
+    "The land breeze bounded by the sun, measured"; BRIEFING §65 addendum;
+    notes `evidence/2026-12-16-regime-land-breeze-sun/`):** the evening
+    start follows the sun (sunset + 1 h), the morning end not shown (stays
+    10 AM). Candidate for the owner, not built: `land_breeze` from sunset
+    + 1 h to 10 AM, adding 9-10 winter-evening hours a year.
+    **The south-southeast gap (2026-12-16; tide_wind_sun.md "The
+    south-southeast gap, read"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-16-regime-sse-gap/`):** 88-89% of "other", no pattern
+    hiding in it: the onshore sector's edge 35-40%, the eddy rule's hours
+    22%, the wind turning 10-12%. Nothing built. Open: the onshore sector
+    below 180° as its own measurement; the land breeze from sunset + 1 h
+    awaits the owner's call.
+    **The onshore sector's lower bound (2026-12-17; tide_wind_sun.md "The
+    onshore sector's lower bound, measured"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-17-regime-onshore-bound/`):** not shown, stays at
+    180: outside the tiers the dew point does not tell the onshore core's
+    air from the offshore core's (2-8 points, bar 20). The owner then
+    picked a ceiling-based bound scored forward: matched by month the
+    ceiling separates the cores no better (5 / 2 points at night), so
+    there is nothing to place or score; the first "looks like the sea's
+    air" reading was the season, corrected. What it shows: 150-190 is one
+    southerly band with low cloud, on both sides of 180. Nothing built.
+    Still the owner's: the land breeze from sunset + 1 h (the build,
+    Sonnet, default effort); whether the 150-190 low-cloud band is worth
+    its own predeclared measurement (likely the eddy's air), or the gap
+    stays "other".
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
