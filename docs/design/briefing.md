@@ -367,8 +367,14 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    break; how often each word fires is NOT measured yet (the beach-wide
    trend it replaced was: holding 67%, peaking 16%, building 11%, fading 4%).
    Metric in brackets by the units rule. Offshore, each 46047 west / north-west swell: FOUND by a
-   ×3 rise (§43's three bands plus 8–10 s, owner's request, whose lag §43
-   did not check) in the last 72 h, its bands the newest rise and each
+   ×3 rise (§43's three bands plus 8–10 s, owner's request; 8–10 s's lag
+   measured 2026-12-17, docs/upstream_lag.md §3c, BRIEFING §43: §3b's joint
+   fit, criteria set before the run, passes for west and north-west with
+   each buoy's wind sea dropped, which by the pre-set rule mattered — W +7.0
+   h, 90% +2.0 to +10.0, against +7.8; NW +2.0 h, +2.0 to +9.0, against
+   +6.2 — so its deep-water time stands, as "around" for west and "from
+   around" for north-west like the other bands, on intervals too wide to
+   earn a measured time) in the last 72 h, its bands the newest rise and each
    LONGER band's newest rise before it within 24 h (`disperse`: long periods
    lead), and SAID only while a band of it is still to reach the breaks
    (owner's calls, 2026-10-24, replacing "arriving since", which read as
