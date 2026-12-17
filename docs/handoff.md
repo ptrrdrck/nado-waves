@@ -1159,9 +1159,9 @@ reload.
     (Numbered 22 / items 43–45 on its branch; renumbered at the merge,
     where master had taken them.)
 
-### Group 27: the update flash cut by the refresh's own redraws -- built, not merged (branch claude/modest-gates-46hkuf)
+### Group 28: the update flash cut by the refresh's own redraws -- PR open (branch claude/modest-gates-46hkuf)
 
-47. **One refresh lands as one update, and its flash runs to the end**
+50. **One refresh lands as one update, and its flash runs to the end**
     (owner's report and pick, 2026-12-17: "the blue flash ... appears
     glitchy depending on the window's state"; rule (a), what changed while
     away flashes on return). Each payload drew as it landed, six redraws a
