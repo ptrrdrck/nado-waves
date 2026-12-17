@@ -1138,6 +1138,21 @@ reload.
     `TestTheDateLineIsHeldUnderTheTabBar`. docs.html not touched. Open: the
     owner's look on the iPhone.
 
+### Group 27: the update flash cut by the refresh's own redraws -- built, not merged (branch claude/modest-gates-46hkuf)
+
+47. **One refresh lands as one update, and its flash runs to the end**
+    (owner's report and pick, 2026-12-17: "the blue flash ... appears
+    glitchy depending on the window's state"; rule (a), what changed while
+    away flashes on return). Each payload drew as it landed, six redraws a
+    refresh, cutting the flash after a few frames (2 of 34 finished,
+    Chromium). Now `refreshTick` fetches together and `landUpdate` draws
+    once, waiting while hidden or under a finger; `writeCards` carries a
+    running flash across any other redraw (36 of 36). app_surface.md
+    "Refresh and redraw" has the measurements; `TestAnUpdateLandsOnce`.
+    docs.html not touched. Open: the owner's look on the iPhone (WebKit
+    not measured here), coming back to the page after a publish and with
+    it open across one.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,

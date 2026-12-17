@@ -278,7 +278,7 @@ class TestTheDrawingIsInteractive:
         assert 'e.key !== "Enter" && e.key !== " "' in self.DRAW
 
     def test_the_pick_survives_a_re_render(self):
-        assert 'pg(CHAIN, "conditions").innerHTML = rows.join("");\n  replate();\n  fitBriefTide();\n  restorePicks();' in SOURCE
+        assert 'writeCards(pg(CHAIN, "conditions"), rows.join(""));\n  replate();\n  fitBriefTide();\n  restorePicks();' in SOURCE
 
     def test_swell_aimed_behind_the_beach_is_the_sand_not_a_shadow(self):
         assert "taken(AWAY)" in self.DRAW and "nothing blocks it" in self.DRAW
@@ -1665,8 +1665,15 @@ class TestThePageRefetchesWhatItShows:
     """
 
     def test_both_payloads_are_refetched_on_a_timer(self):
-        assert "setInterval(refreshNow, NOW_REFRESH_MS)" in SOURCE
-        assert "setInterval(refreshForecast, FORECAST_REFRESH_MS)" in SOURCE
+        """One timer since 2026-12-17 (`refreshTick`): the forecast rides
+        every FORECAST_EVERY-th tick rather than a second timer."""
+
+        assert "setInterval(refreshTick, NOW_REFRESH_MS)" in SOURCE
+        tick = SOURCE[SOURCE.index("function refreshTick()"):]
+        tick = tick[:tick.index("\n}\n")]
+        assert "refreshNow" in tick
+        assert "if (REFRESH_TICKS % FORECAST_EVERY === 0) due.push(refreshSeriesAll, refreshForecast);" in tick
+        assert "const FORECAST_EVERY = Math.round(FORECAST_REFRESH_MS / NOW_REFRESH_MS);" in SOURCE
 
     def test_the_observed_chain_is_refetched_at_least_as_often_as_it_is_collected(self):
         """If the page refreshed more slowly than the collector publishes, the
@@ -1703,7 +1710,7 @@ class TestThePageRefetchesWhatItShows:
         for fn in ("function refreshNow()", "function refreshForecast()"):
             start = SOURCE.index(fn)
             body = SOURCE[start:SOURCE.index("\n}\n", start)]
-            assert ".catch(() => {})" in body, f"{fn} does not swallow a failed fetch"
+            assert ".catch(() => null)" in body, f"{fn} does not swallow a failed fetch"
             assert "r.ok ? r.json() : null" in body, f"{fn} treats a non-200 as data"
 
     def test_an_unchanged_payload_does_not_re_render(self):
@@ -1775,9 +1782,11 @@ class TestAnUpdateAnnouncesItself:
 
     def test_navigation_does_not_flash(self):
         """Stepping the forecast to +48 h re-renders without a refresh. Only
-        the two refresh paths go through `showAndFlash`."""
+        an update's landing goes through `showAndFlash`."""
 
-        assert SOURCE.count("showAndFlash(") == 5          # the definition, and four callers
+        assert SOURCE.count("showAndFlash(") == 1          # the definition
+        assert SOURCE.count("showAndFlash") == 2           # and the landing
+        assert "drawAsks(all.filter((ask) => ask.flash), showAndFlash);" in SOURCE
         for nav in ('$("earlier").onclick', '$("later").onclick', '$("when").onchange',
                     '$("when-hour").onchange'):
             start = SOURCE.index(nav)
@@ -1797,6 +1806,105 @@ class TestAnUpdateAnnouncesItself:
         assert "prefers-reduced-motion: reduce" in SOURCE
         start = SOURCE.index("prefers-reduced-motion: reduce")
         assert "animation: none" in SOURCE[start:start + 200]
+
+
+def _body(name):
+    start = SOURCE.index(f"function {name}(")
+    return SOURCE[start:SOURCE.index("\n}\n", start)]
+
+
+REFRESHERS = ("refreshNow", "refreshMeasured", "refreshSeries", "refreshWindTide", "refreshOrigins",
+              "refreshBuoys", "refreshBriefing", "refreshAlerts", "refreshSeriesAll", "refreshForecast")
+
+
+class TestAnUpdateLandsOnce:
+    """Every collection publishes all of LIVE's payloads at once, and the page
+    drew each as it landed: six redraws of LIVE within a second, two flashing
+    and four not, each rebuilding the cards and so cutting any flash running.
+
+    Measured in Chromium, 2026-12-17 (the published page, twelve refreshes
+    after a publish, payload delays 40-640 ms, 390 and 1400 px): 2 of 34
+    card flashes reached the end of their fade, the median on screen 83 ms
+    of 1800. Hidden, the flash ran out unseen, waited for the window, or was
+    replaced by the minute's redraw, by how the browser treated the window.
+    With the update landing once and a running flash carried across a
+    redraw, measured the same way: see docs/design/app_surface.md, "Refresh
+    and redraw".
+    """
+
+    def test_one_timer_fetches_every_payload(self):
+        assert re.findall(r"setInterval\(refresh\w*", SOURCE) == ["setInterval(refreshTick"]
+        tick = _body("refreshTick")
+        for fn in REFRESHERS:
+            assert fn in tick, f"{fn} is not on the tick"
+        assert "refreshTogether(due);" in tick
+
+    def test_the_forecast_rides_a_whole_number_of_ticks(self):
+        """`FORECAST_EVERY` rounds: a forecast interval that was not a whole
+        number of observation ticks would be silently moved."""
+
+        now_min = int(re.search(r"const NOW_REFRESH_MS = (\d+) \* 60 \* 1000", SOURCE).group(1))
+        fc_min = int(re.search(r"const FORECAST_REFRESH_MS = (\d+) \* 60 \* 1000", SOURCE).group(1))
+        assert fc_min % now_min == 0
+
+    def test_no_refresher_draws(self):
+        """A refresher answers with what it would change; only the landing
+        draws, so what arrives together is drawn together."""
+
+        for fn in REFRESHERS:
+            body = _body(fn)
+            for draw in ("show(", "showAndFlash", "drawPage(", "innerHTML"):
+                assert draw not in body, f"{fn} draws ({draw})"
+            assert "adopt: () =>" in body, f"{fn} adopts outside its ask"
+
+    def test_what_arrives_together_is_drawn_together(self):
+        together = _body("refreshTogether")
+        assert "Promise.race([Promise.all(each), wait])" in together
+        assert "if (open) asks.push(ask); else landUpdate([ask]);" in together
+        assert "const TICK_WAIT_MS = 3000;" in SOURCE
+
+    def test_the_quiet_payloads_land_before_the_cards_are_read(self):
+        """The flash compares the cards either side of one render: the
+        payloads that never flash are drawn first, in the same task, so a
+        change of theirs is never read as one of the flashing payloads'."""
+
+        land = _body("landUpdate")
+        quiet = land.index("drawAsks(all.filter((ask) => !ask.flash), show);")
+        loud = land.index("drawAsks(all.filter((ask) => ask.flash), showAndFlash);")
+        assert quiet < loud
+        draw = _body("drawAsks")
+        assert draw.index("ask.adopt()") < draw.index("draw(chains.size === 1")
+
+    def test_an_update_waits_until_it_can_be_seen(self):
+        """Owner's call, 2026-12-17: what changed while the reader was away
+        flashes when they are back. Hidden, or under a finger, the update
+        waits unadopted and lands the moment it can."""
+
+        assert ('const landable = () => document.visibilityState !== "hidden" '
+                "&& !pagerBusy() && !GESTURE;") in SOURCE
+        land = _body("landUpdate")
+        assert land.index("asks.forEach((ask) => WAITING.set(ask.name, ask));") < land.index("if (!landable())")
+        assert land.index("if (!landable())") < land.index("WAITING.clear();")
+        assert 'document.addEventListener("visibilitychange", () => landUpdate([]));' in SOURCE
+
+    def test_the_first_fill_does_not_flash(self):
+        assert "refreshTogether([refreshOrigins, refreshBuoys, refreshBriefing, refreshAlerts]);" in SOURCE
+        assert "flash: BUOYS != null" in _body("refreshBuoys")
+
+    def test_a_redraw_carries_a_running_flash(self):
+        """A tap, a width change or the minute's redraw can still land inside
+        a flash: the card that replaces a flashing one takes it up where it
+        was. Its progress, not `currentTime`, which a carried flash's negative
+        delay has already moved on (measured: carrying `currentTime` set each
+        carried flash back, to ~2.1 s on screen)."""
+
+        assert 'pg(CHAIN, "conditions").innerHTML' not in SOURCE
+        assert SOURCE.count('writeCards(pg(CHAIN, "conditions"), rows.join(""));') == 2
+        write = _body("writeCards")
+        assert "(a.currentTime || 0) - a.effect.getTiming().delay" in write
+        assert write.index("strip.innerHTML = html;") < write.index("flashCard(el, at)")
+        assert ".cond.fresh, .cond.fresh .val, .cond.fresh .src { animation-delay: var(--fresh-delay, 0ms); }" in SOURCE
+        assert "flashCard(el, 0);" in _body("flashChanged")
 
 
 class TestTheUpdateCountdown:
@@ -3008,7 +3116,7 @@ class TestTheWindAndTideCharts:
                 assert "chart" not in body.lower()
         for at in [i for i in range(len(render)) if render.startswith("rows.push(chartsCard());", i)]:
             after = render[at:]
-            assert after.index('pg(CHAIN, "conditions").innerHTML = rows.join("");') < 200
+            assert after.index('writeCards(pg(CHAIN, "conditions"), rows.join(""));') < 200
             assert "rows.push(" not in after[len("rows.push(chartsCard());"):after.index('pg(CHAIN, "conditions")')]
         local = SOURCE[SOURCE.index("function localWindBlock"):]
         local = local[:local.index("\n}\n")]
