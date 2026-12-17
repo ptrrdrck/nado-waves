@@ -1414,3 +1414,31 @@ Nothing built. The SSE gap stays "other". Open, for the owner: whether a
 southerly band with low cloud (150-190) is worth reading as its own thing
 (likely the eddy's air; its own predeclared measurement), or the gap left
 as it is; the land breeze from sunset + 1 h still awaits the owner's call.
+
+### The southerly band with low cloud, read (2026-12-17)
+
+The owner's request. Report only, the reading and its bar committed first
+(notes `evidence/2026-12-17-regime-southerly-band/`, BRIEFING §65
+addendum). The band: KNZY from 150-190, a ceiling at or under 3,000 ft
+15-25 points more often than its months give. The test: at night, its
+excess with and without the eddy rule's coastal leg alone (2 of KCRQ,
+KSNA, KLAX southerly).
+
+- **KNZY's own southerly, on both periods.** Without the coast's
+  southerly the band's excess is +17 / +22 points (bar 10), with it
+  +27 / +21: a southerly at KNZY carries low cloud whatever the coast to
+  the north does. By day, reported only, the same.
+- The eddy is a part, not the cause: the coast's southerly in 49% / 44%
+  of the band's night hours (onshore core 21% / 17%); the eddy rule's
+  hours 35% / 32% of its night low-cloud hours; NWS names an eddy in
+  31% / 20% (all hours 9% / 6%). Not pre-frontal: pressure falls no more
+  often than in all hours.
+- 328 / 313 night hours a year with low cloud, mostly March-August: half
+  "other" now (150-170), half `onshore_flow` (180-190).
+
+Nothing built. A name for it would be a direction and a cloud with no
+label of its own to agree with: NWS names an eddy in a fifth to a third
+of its hours, and nothing else. Open, for the owner: leave the gap as
+"other" (the reading here), or a class or evidence line for a southerly
+with low cloud, scored against nothing; the land breeze from sunset + 1 h
+still awaits the owner's call.
