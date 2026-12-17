@@ -662,6 +662,12 @@ owner's 52 kept picks as `app/quotes.json`, the quote under the foot line in
 iPhone, and the console rail with real data (measured only on a fixture's
 page). No carryover prompt needed.
 
+**Round 3 (2026-12-17):** 17 candidates from the owner's seeds; the owner's new rule that
+nothing unverifiable is auto-dropped (quotes.md, "Round 3"; `verify.py`).
+Built and merged to master without a PR on the owner's word: eight kept, Latin
+shown first with its English under it. `app/quotes.json` holds 60. Open: the
+owner's look on an iPhone.
+
 ### Group 15: the Charts card's styling and own windows -- merged to master without a PR (owner, 2026-12-01; branch claude/charts-card-styling-5pnmoq)
 
 Owner's request and calls, 2026-12-01 (app_surface.md "One Charts card a

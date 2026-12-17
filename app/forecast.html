@@ -1821,6 +1821,10 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 .quote[hidden]{display:none}
 .quote blockquote{margin:0;font:italic 400 15px/1.5 Archivo,system-ui,sans-serif;color:var(--soft)}
 .quote blockquote span{display:block;padding-left:1.2em;text-indent:-1.2em}
+/* A Latin quote leads with the Latin in the quote's italic; its English
+   follows, upright and a size down (owner's pick, layout 1, 2026-12-17). */
+.quote blockquote .tr{font-style:normal;font-size:14px}
+.quote blockquote .tr1{margin-top:4px}
 .quote figcaption{margin:6px 0 0}
 .quote .qa{font:400 12px/1.4 Archivo,system-ui,sans-serif;color:var(--soft)}
 .quote .qn{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;
@@ -12078,7 +12082,13 @@ function loadQuote() {
         return n;
       };
       const words = document.createElement("blockquote");
-      String(q.text).split("\n").forEach((line) => words.appendChild(el("span", "", line)));
+      // Latin first, then its English (docs/design/quotes.md, "Showing Latin").
+      if (q.original) {
+        String(q.original).split("\n").forEach((line) => words.appendChild(el("span", "", line)));
+        String(q.text).split("\n").forEach((line, i) => words.appendChild(el("span", i ? "tr" : "tr tr1", line)));
+      } else {
+        String(q.text).split("\n").forEach((line) => words.appendChild(el("span", "", line)));
+      }
       const cap = document.createElement("figcaption");
       // One flowing caption: the name, ", role. ", then the work and year (or
       // "Attributed"). `note` is the record's, never shown.
