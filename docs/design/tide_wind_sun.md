@@ -1442,3 +1442,7 @@ of its hours, and nothing else. Open, for the owner: leave the gap as
 "other" (the reading here), or a class or evidence line for a southerly
 with low cloud, scored against nothing; the land breeze from sunset + 1 h
 still awaits the owner's call.
+
+**The owner's call (2026-12-17):** the southerly band stays "other". No
+class or evidence line for a southerly with low cloud: nothing outside
+KNZY's own report would check it. `classify` and the box are unchanged.
