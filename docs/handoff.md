@@ -1137,21 +1137,22 @@ reload.
     bar by an outline" has the options and measurements;
     `TestTheDateLineIsHeldUnderTheTabBar`. docs.html not touched. Open: the
     owner's look on the iPhone.
-### Group 22: south swell in the Offshore box, and the upstream lag re-measured -- branch claude/funny-einstein-7d1mjh (both repos), no PR
+### Group 27: south swell in the Offshore box, and the upstream lag re-measured -- branch claude/funny-einstein-7d1mjh (both repos), merged (owner, 2026-12-17)
 
-43. **South / south-west in the Offshore box** -- answered, not added
+47. **South / south-west in the Offshore box** -- answered, not added
     (2026-12-10). South reaches 46232 within about an hour of 46047;
     230–250° failed a pre-set test and is the west's swell at 46047.
     docs/design/briefing.md has the numbers; BRIEFING §43's 2026-12-10
     update has the rest.
-44. **The box's NW due time** -- open, owner's call. `docs/upstream_lag.md`
+48. **The box's NW due time** -- decided and built (owner's pick,
+    2026-12-10: "from around", briefing.md). `docs/upstream_lag.md`
     §3b (the joint fit): deep water inside the interval on 5 of 6, but NW
     12–14 s late (+7.0 h, 90% +4.5 to +10.5, against +4.3). The box named
     that band in 56 of 711 line-hours (hourly replay to 12-10). Options put
     to the owner: leave it; or say NW's time as the earliest ("from"),
     which changes the box's words and docs.html. Not a measured lag on
     screen: its interval is too wide to earn one.
-45. **8–10 s has no measured lag** -- measured 2026-12-17, passes; two
+49. **8–10 s has no measured lag** -- measured 2026-12-17, passes; two
     calls open (branch claude/gallant-heisenberg-t21e1s, both repos).
     `docs/upstream_lag.md` §3c, BRIEFING §43's 2026-12-17 update, evidence
     in `evidence/2026-12-17-upstream-lag-8-10s/`. §3b's joint fit at 8–10 s
@@ -1173,8 +1174,9 @@ reload.
     8–10 s joins `upstreamlag.BANDS_S` (and the briefing's band pin
     becomes plain equality): proposed not, since BANDS_S also drives §1–2's
     dead methods and 8–10 s passes on far wider intervals than §43's
-    three. Note: this group's numbers (22, items 43–45) clash with
-    master's, which used them meanwhile; renumber on merge.
+    three.
+    (Numbered 22 / items 43–45 on its branch; renumbered at the merge,
+    where master had taken them.)
 
 ### Carryover prompts
 
@@ -1360,4 +1362,57 @@ wait for Tests, don't merge." to each.
     for the two offshore classes a strength sentence from two signs at
     KNZY (`windregime.signs`; Santa Ana both / one / neither 7% / 44% /
     49%, offshore flow 1% / 38% / 61%, BRIEFING §65 addendum).
+    **Holding the offshore class over (2026-12-16; tide_wind_sun.md
+    "Holding the offshore class over"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-16-regime-hold/`):** measured on the owner's request
+    after 15 Dec 6 PM read "No pattern called"; killed by its predeclared
+    test (held hours as NWS-backed as the hours left alone, not as the
+    tier). Nothing built. Still the owner's: a word for a light
+    offshore-direction wind from 10 AM to 8 PM, or "other" as it is.
+    **The light offshore wind in daytime hours (2026-12-16; tide_wind_sun.md
+    "The light offshore wind in daytime hours, measured"; BRIEFING §65
+    addendum; notes `evidence/2026-12-16-regime-day-offshore/`):** a wind,
+    not noise, not offshore flow to NWS; mostly the land breeze cut by the
+    clock (10-11 AM in winter, and sunset to 8 PM, where it blows at the
+    land breeze's rate); the predeclared "land breeze from sunset" fails
+    its share clause. 88-89% of "other" is SSE-S (131-179°). Nothing built.
+    Still the owner's: the land breeze bounded by the sun at both ends as
+    its own measurement, and the SSE gap.
+    **The land breeze bounded by the sun (2026-12-16; tide_wind_sun.md
+    "The land breeze bounded by the sun, measured"; BRIEFING §65 addendum;
+    notes `evidence/2026-12-16-regime-land-breeze-sun/`):** the evening
+    start follows the sun (sunset + 1 h), the morning end not shown (stays
+    10 AM). Candidate for the owner, not built: `land_breeze` from sunset
+    + 1 h to 10 AM, adding 9-10 winter-evening hours a year.
+    **The south-southeast gap (2026-12-16; tide_wind_sun.md "The
+    south-southeast gap, read"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-16-regime-sse-gap/`):** 88-89% of "other", no pattern
+    hiding in it: the onshore sector's edge 35-40%, the eddy rule's hours
+    22%, the wind turning 10-12%. Nothing built. Open: the onshore sector
+    below 180° as its own measurement; the land breeze from sunset + 1 h
+    awaits the owner's call.
+    **The onshore sector's lower bound (2026-12-17; tide_wind_sun.md "The
+    onshore sector's lower bound, measured"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-17-regime-onshore-bound/`):** not shown, stays at
+    180: outside the tiers the dew point does not tell the onshore core's
+    air from the offshore core's (2-8 points, bar 20). The owner then
+    picked a ceiling-based bound scored forward: matched by month the
+    ceiling separates the cores no better (5 / 2 points at night), so
+    there is nothing to place or score; the first "looks like the sea's
+    air" reading was the season, corrected. What it shows: 150-190 is one
+    southerly band with low cloud, on both sides of 180. Nothing built.
+    Still the owner's: the land breeze from sunset + 1 h (the build,
+    Sonnet, default effort); whether the 150-190 low-cloud band is worth
+    its own predeclared measurement (likely the eddy's air), or the gap
+    stays "other".
+    **The southerly band with low cloud (2026-12-17; tide_wind_sun.md "The
+    southerly band with low cloud, read"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-17-regime-southerly-band/`):** KNZY's own southerly,
+    not the eddy's air: at night the band's low cloud is +17 / +22 points
+    over its months without the coast's southerly (bar 10). The eddy is a
+    part (its rule's hours a third; NWS names an eddy in 20-31%). 313-328
+    night hours a year, half "other". Nothing built. Still the owner's:
+    the land breeze from sunset + 1 h (the build, Sonnet, default effort);
+    a name for a southerly with low cloud (no label to score it against)
+    or the gap left as "other".
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.

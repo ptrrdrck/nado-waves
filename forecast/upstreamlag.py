@@ -676,7 +676,7 @@ def joint_section(lags: list[JointLag]) -> list[str]:
 
 # ------------------------------------------------------------------ §3c: 8–10 s
 
-#: §3c (2026-12-17, handoff item 45): 8–10 s, the band the Offshore box names
+#: §3c (2026-12-17, handoff item 49): 8–10 s, the band the Offshore box names
 #: most, measured apart from BANDS_S, which stays §43's measured three (the
 #: briefing pins its bands as 8–10 s plus BANDS_S).
 SHORT_BAND_S = (8.0, 10.0)
