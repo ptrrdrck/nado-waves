@@ -391,9 +391,10 @@ class TestReportParsing:
         assert r.wind_from == 310 and r.slp == 1012.0
 
 
-def _hour(local_hour=3, deg=270, kt=8, dew=10.0, tph=None, dag=None, tend=None, coast=(), rain=False):
+def _hour(local_hour=3, deg=270, kt=8, dew=10.0, tph=None, dag=None, tend=None, coast=(), rain=False,
+          day=(2026, 7, 1)):
     from datetime import timedelta
-    at = datetime(2026, 7, 1, local_hour, tzinfo=wr.LOCAL).astimezone(UTC)
+    at = datetime(*day, local_hour, tzinfo=wr.LOCAL).astimezone(UTC)
     rep = lambda d, k: wr.Report(at, d, k, None, False, 20.0, dew, 1013.0, None, rain)
     h = wr.Hour(at=at, knzy=rep(deg, kt), grad_tph=tph, grad_dag=dag, tendency12=tend,
                 coast={s: rep(d, 6) for s, d in zip(wr.COAST_NORTH, coast)})
@@ -433,6 +434,20 @@ class TestRules:
         assert wr.classify(_hour(local_hour=3, deg=290, kt=5)) == "onshore_flow"
         assert wr.classify(_hour(local_hour=14, deg=200, kt=6)) == "sea_breeze"
         assert wr.classify(_hour(kt=1)) == "calm"
+
+    def test_the_land_breeze_starts_an_hour_after_sunset(self):
+        """Owner's call, 2026-12-17 (BRIEFING §65): the evening start follows
+        the sun, the 10 AM end stays. 15 Dec 2026 sunset is 4:45 PM, so 6 PM
+        is in and 5 PM is not; in July the same wind at 8 PM, which the old
+        8 PM rule called, is before sunset + 1 h (9:00 PM, so 9 PM sharp is not yet in)."""
+        dec, jul = (2026, 12, 15), (2026, 7, 1)
+        assert wr.classify(_hour(local_hour=18, deg=0, kt=7, day=dec)) == "land_breeze"
+        assert wr.classify(_hour(local_hour=17, deg=0, kt=7, day=dec)) == "other"
+        assert wr.classify(_hour(local_hour=20, deg=0, kt=7, day=jul)) == "other"
+        assert wr.classify(_hour(local_hour=22, deg=0, kt=7, day=jul)) == "land_breeze"
+        assert wr.classify(_hour(local_hour=9, deg=0, kt=7, day=dec)) == "land_breeze"
+        assert wr.classify(_hour(local_hour=10, deg=0, kt=7, day=dec)) == "other"
+        assert wr.classify(_hour(local_hour=18, deg=0, kt=11, day=dec)) == "other"
 
     def test_a_report_without_wind_is_no_data_not_calm(self):
         h = _hour()

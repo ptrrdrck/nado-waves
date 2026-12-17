@@ -1291,3 +1291,167 @@ and the headline size rule, (100cqi - 146px) / 8.6, untouched (owner's call,
   percentage the box may show, agreement figures stay banned, and never
   NWS's sentence); the shore box's words, dash and rose; the gust inline;
   `TestTheBox` pins the signs and the payload.
+
+### Holding the offshore class over, measured and killed (2026-12-16)
+
+The owner's request, after LIVE read "No pattern called" at 6 PM on 15 Dec
+(KNZY N 7 kt; SAN-TPH -5.4 at 5 PM, -4.6 at 6 PM, line -5.0; Daggett not
+reporting since 14 Dec 5:50 PM; NWS 3:56 PM "Weak offshore flow continues
+today"). Why it read so: the gradient eased 0.4 hPa past the line, the
+class is called per hour, and nothing names a light offshore-direction wind
+from 10 AM to 8 PM (`land_breeze` runs 8 PM to 10 AM), so the hour fell to
+"other". Daggett's outage did not decide it: with SAN-TPH -5.0 to -4.5,
+SAN-DAG reaches its line in 17% of hours (166 / 960, 2021-26).
+
+Measured, report only, falsifier committed first (notes
+`evidence/2026-12-16-regime-hold/`, BRIEFING §65 addendum): hysteresis,
+staying in `offshore_flow` while SAN-TPH is within d of its line or SAN-DAG
+within d/2, d = 0.5-2.0, and a fixed 3 or 6 h. 42% of exits re-enter within
+6 h now. **Killed**: NWS, in discussions issued after the easing, names
+offshore in 35% / 30% of held hours at d 1.0, against 26% / 22% in the hours
+left alone and 62% / 52% in the tier (train / test); every d below the
+predeclared midpoint. Nothing changes on the page. Open, for the owner:
+naming the light offshore-direction wind outside the land breeze's hours
+(option B of the same day), or leaving "other" as it is.
+
+### The light offshore wind in daytime hours, measured (2026-12-16)
+
+The owner's request, after the hold: KNZY from NNW round to SE, 3-10 kt,
+10 AM to 8 PM, in neither tier, now "other". Report only, falsifier
+committed first (notes `evidence/2026-12-16-regime-day-offshore/`,
+BRIEFING §65 addendum). Train / test:
+
+- A wind, not noise (47% / 46% of its hours in 3 h runs, the land breeze
+  57%), 45 / 49 hours a year, mostly Nov-Feb. Not offshore flow to NWS
+  (named in 19% / 11%, against 8% / 7% and the tier's 56% / 46%).
+- Mostly the land breeze cut by the clock: 49% / 44% at 10-11 AM in
+  winter, 32% / 27% after sunset and before 8 PM. Sunset to 8 PM has the
+  land breeze's rate (20% / 21%, 8-10 PM 15% / 16%, 1-4 PM 1% / 2%), but
+  the predeclared candidate, `land_breeze` from sunset, fails its share
+  clause (under half the hours). The morning end was not tested.
+- Noon to sunset, 9-14 hours a year: no driver; a name would be a
+  direction.
+- Not predeclared: 88-89% of "other" is SSE-S (131-179°), between
+  `OFFSHORE` and `ONSHORE`, about 425 hours a year; a fifth are the eddy
+  hours the box skips.
+
+Nothing built. Open, for the owner: whether to measure the land breeze
+bounded by the sun at both ends (sunset, and a morning end fitted on
+2021-23) as its own candidate; and whether the SSE gap, not the offshore
+one, is what "No pattern called" should be looked at for.
+
+### The land breeze bounded by the sun, measured (2026-12-16)
+
+The owner's request. Report only, falsifier committed first (notes
+`evidence/2026-12-16-regime-land-breeze-sun/`, BRIEFING §65 addendum).
+Each end placed where the light-offshore rate (neither tier) crosses
+halfway between night and 1-4 PM; 2021-23 fitted, 2024-26 once.
+
+- **Evening start: the sun.** Winter and summer cross 2 h apart from
+  sunset, 4-5 h apart on the clock. Fitted: sunset + 1 h.
+- **Morning end: not shown.** 1 h apart in both frames (2021-23), the
+  clock closer on 2024-26; sunrise moves about an hour on the local clock.
+  Stays 10 AM.
+- **The candidate for the owner: `land_breeze` from sunset + 1 h to
+  10 AM.** Adds 10 / 9 hours a year (winter evenings, 6-7 PM), attached to
+  the night's land breeze in 100% / 63%; removes 1 / 1. 15 Dec 6 PM would
+  read Land breeze. The 10-11 AM winter hours stay "other".
+
+**Built (2026-12-17, owner's yes).** `classify`'s land breeze runs from
+sunset + 1 h (`daylight.sunset` of the hour's local date, `LAND_BREEZE_LAG`)
+to 10 AM; docs.html's rule line reads "sunset + 1 h to 10 AM"; a test pins
+15 Dec 2026 6 PM, KNZY N 7 kt, as land_breeze (5 PM not, July 8 PM not).
+Re-run over 2021-26: +50 hours called land_breeze (49 in Nov-Feb), -4
+(summer, 8 PM to sunset + 1 h), net +46 of 51,555 hours; the regime
+report's share table is unchanged at whole percent (land_breeze 10 / 6 / 2
+/ 7 / 6, other 6 / 5 / 2 / 4 / 4). The paragraph below was the plan:
+
+Plan, before the build: `classify`'s land-breeze window
+from `forecast.daylight` (sun times of the hour's local date), the box's
+evidence line for "other" reworded where it names the hours, the regime
+report and the BRIEFING §65 share table re-run, docs.html's rule line
+("land breeze (8 PM–10 AM, ...)"), and tests pinning the sunset + 1 h
+start. The box's "Night, and a light wind off the land." still reads true
+after sunset + 1 h; the "other" evidence line names no hours.
+
+### The south-southeast gap, read (2026-12-16)
+
+The owner's request. Report only, readings and bars committed first
+(notes `evidence/2026-12-16-regime-sse-gap/`, BRIEFING §65 addendum).
+"Other" with KNZY from 131-179°: 429 / 435 hours a year, 88-89% of "No
+pattern called".
+
+- No pattern hiding in it (steady SSE runs not otherwise read, 1% / 0%);
+  no reading reaches its bar.
+- The onshore sector's edge 35% / 40% (mostly night); the eddy rule's
+  hours 22%; a wind turning between land and sea 10% / 12%; next to an
+  offshore wind 7% / 6%. A falling barometer is no more common in the gap
+  than in all hours.
+- NWS names an eddy in 23% / 14% of gap hours (base 9% / 6%), a front or
+  southerly in 18% / 21% (base 7%).
+
+Nothing built. "No pattern called" is the honest reading for most of the
+gap. Open, for the owner: whether the onshore sector should start below
+180° (its own fitted measurement, as the sea breeze's sector was), and the
+eddy skip, unchanged by this.
+
+### The onshore sector's lower bound, measured (2026-12-17)
+
+The owner's question, after the gap was read. Report only, fit and bars
+committed first (notes `evidence/2026-12-17-regime-onshore-bound/`,
+BRIEFING §65 addendum). Day and night apart: the bound placed where the
+share of humid hours (dew point at or over its month's median) crosses
+halfway between the onshore core (200-310) and the offshore core
+(350-110), walked down from 170, among the hours the direction decides,
+only if the cores differ by 20 points.
+
+- **Not shown; `ONSHORE` and `ONSHORE_DAY` stay at 180.** The cores
+  differ by 2.1 / -2.4 points by day and 6.8 / 7.8 at night (train /
+  test): outside the tiers, KNZY's offshore-direction winds are nearly as
+  humid as its onshore ones, so the dew point places nothing.
+- The ceiling, corrected the same day (reported only): first read as
+  marking the night gap like the sea's air, it was mostly the season.
+  Matched by month the cores differ by 5 / 2 points at night and -4 / -8
+  by day, so a ceiling-based bound scored forward, the owner's pick of
+  the two options, has nothing to place. What it shows: winds from
+  150-190, on both sides of 180, have a low ceiling (3,000 ft or under)
+  15-25 points more often than their months give, day and night; the
+  cores -6 to +6. The onshore sector's southern edge goes with the gap,
+  not with its core.
+
+Nothing built. The SSE gap stays "other". Open, for the owner: whether a
+southerly band with low cloud (150-190) is worth reading as its own thing
+(likely the eddy's air; its own predeclared measurement), or the gap left
+as it is; the land breeze from sunset + 1 h still awaits the owner's call.
+
+### The southerly band with low cloud, read (2026-12-17)
+
+The owner's request. Report only, the reading and its bar committed first
+(notes `evidence/2026-12-17-regime-southerly-band/`, BRIEFING §65
+addendum). The band: KNZY from 150-190, a ceiling at or under 3,000 ft
+15-25 points more often than its months give. The test: at night, its
+excess with and without the eddy rule's coastal leg alone (2 of KCRQ,
+KSNA, KLAX southerly).
+
+- **KNZY's own southerly, on both periods.** Without the coast's
+  southerly the band's excess is +17 / +22 points (bar 10), with it
+  +27 / +21: a southerly at KNZY carries low cloud whatever the coast to
+  the north does. By day, reported only, the same.
+- The eddy is a part, not the cause: the coast's southerly in 49% / 44%
+  of the band's night hours (onshore core 21% / 17%); the eddy rule's
+  hours 35% / 32% of its night low-cloud hours; NWS names an eddy in
+  31% / 20% (all hours 9% / 6%). Not pre-frontal: pressure falls no more
+  often than in all hours.
+- 328 / 313 night hours a year with low cloud, mostly March-August: half
+  "other" now (150-170), half `onshore_flow` (180-190).
+
+Nothing built. A name for it would be a direction and a cloud with no
+label of its own to agree with: NWS names an eddy in a fifth to a third
+of its hours, and nothing else. Open, for the owner: leave the gap as
+"other" (the reading here), or a class or evidence line for a southerly
+with low cloud, scored against nothing; the land breeze from sunset + 1 h
+still awaits the owner's call.
+
+**The owner's call (2026-12-17):** the southerly band stays "other". No
+class or evidence line for a southerly with low cloud: nothing outside
+KNZY's own report would check it. `classify` and the box are unchanged.

@@ -14,6 +14,7 @@ clock as it does every other time.
 
 from __future__ import annotations
 
+import functools
 import math
 from datetime import date, datetime, timedelta, timezone
 
@@ -52,6 +53,22 @@ def position(spots=None) -> tuple[float, float]:
 
     spot = next(s for s in (spots or load()[0]) if s.id == BREAK)
     return spot.position
+
+
+LAND_BREEZE_LAG = timedelta(hours=1)
+
+
+@functools.lru_cache(maxsize=None)
+def sunset(day: date) -> datetime:
+    """NOAA's sunset at the Coronado centre break on a local calendar date
+    (the date is passed as the date `_sun` walks, as the wind-regime
+    measurement did), UTC."""
+
+    lat, lon = position()
+    t = _sun(day, lat, lon, False)
+    if t is None:
+        raise ValueError(f"no sunset on {day}")
+    return t
 
 
 def nights(start: datetime, end: datetime, lat: float | None = None,
