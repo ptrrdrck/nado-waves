@@ -322,3 +322,32 @@ Not built yet: the page, `app/quotes.json` and `tests/test_quotes.py` change
 after the owner's picks. The 240-character limit should count `original` and
 `text` together, and the 6-line limit their lines together. Ovid at 213 and
 Lucretius at 195 are the longest.
+
+### Round 3 built (owner's picks, 2026-12-17)
+
+**Latin layout 1** (the Latin first). **Eight kept:**
+- `uscga-scientiae`
+- `usna-tridens`
+- `buffett-naked`
+- `horace-caelum`
+- `pompey-navigare`
+- `bacon-discoverers`
+- `verne-mobilis`
+- `riesenberg-selective`, kept as attributed on its loose evidence
+
+Round 3's undecided quotes are out, as in earlier rounds: Semper paratus,
+the Noah rule, Livy, Virgil, Ovid, Seneca, Lucretius, Maury and the proverb.
+`app/quotes.json` now holds 60.
+
+**Data and page:**
+- `app/quotes.json` gains `original` on every entry, null for all but the
+  three Latin ones.
+- `usna-tridens` is `excerpt` there because its record date is 1958, as
+  `uslss-go-out` was. `candidates.json` is unchanged.
+- `candidates.json` gives Riesenberg `attributed: true` and the owner's reason.
+
+**Tests** (`tests/test_quotes.py`):
+- the attributed set is the four, named
+- the 240-character and 6-line limits count the Latin and the English together
+- `original` must agree with `candidates.json`
+- the renderer must draw the Latin before the English

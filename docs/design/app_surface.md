@@ -1230,9 +1230,14 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      each line its own block with a hanging indent. The credit is one flowing
      caption: the name in Barlow Condensed caps, ", role. " in Archivo 12 px
      `--soft`, then the work and year in Archivo 12 px `--faint` ("Attributed"
-     for the three attributed quotes; no year when it is null). `note` is never
+     for the attributed quotes; no year when it is null). `note` is never
      shown. The italic is the browser's own slant of Archivo's upright:
      the page's font request has no italic axis, and none was added.
+   - A quote with `original` (Latin) draws the Latin first, in the quote's
+     italic, and its English under it upright at 14 px, 4 px apart (owner's
+     pick, layout 1, 2026-12-17; quotes.md, "Showing Latin"). Measured at
+     320, 390 and 560 against the published data: no overflow, the motto's
+     block 105 px tall at 390.
    - `loadQuote()` runs once, after the first draw (chained after `boot`),
      fetching `quotes.json` through `fresh()` with `no-store`. It picks once
      per page load, avoiding the last 10 kept in localStorage through

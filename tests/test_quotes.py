@@ -17,11 +17,13 @@ from test_app_surface import BANNED, SOURCE
 
 ROOT = Path(__file__).resolve().parent.parent
 QUOTES = json.loads((ROOT / "app" / "quotes.json").read_text(encoding="utf-8"))
-FIELDS = ("id", "text", "author", "role", "work", "year", "rights",
+FIELDS = ("id", "text", "original", "author", "role", "work", "year", "rights",
           "verified", "scan", "attributed", "note")
-# The owner's exception to "unverified quotes stay out" (2026-12-01): these
-# three, and no other, may be unverified. Their credit reads "attributed".
-ATTRIBUTED = {"kahanamoku-nothing", "clarke-planet-ocean", "jfk-tied-to-ocean"}
+# The owner's exception to "unverified quotes stay out": these, and no other,
+# may be unverified, each kept by name on its loose evidence (three on
+# 2026-12-01, Riesenberg's on 2026-12-17). Their credit reads "Attributed".
+ATTRIBUTED = {"kahanamoku-nothing", "clarke-planet-ocean", "jfk-tied-to-ocean",
+              "riesenberg-selective"}
 # The foot line as master had it before the quote: the quote sits below it
 # and changes none of it.
 FOOT_LINE_SHA256 = "a11450d6646e164203a75ca179ffcc9b6d66d509e3cc6647c197ee9560663584"
@@ -42,7 +44,7 @@ def test_every_field_is_present():
         assert q["work"], q["id"]
 
 
-def test_verified_with_a_scan_except_exactly_the_three_attributed():
+def test_verified_with_a_scan_except_exactly_the_attributed():
     assert {q["id"] for q in QUOTES if q["attributed"]} == ATTRIBUTED
     for q in QUOTES:
         if q["id"] in ATTRIBUTED:
@@ -52,9 +54,11 @@ def test_verified_with_a_scan_except_exactly_the_three_attributed():
 
 
 def test_at_most_240_characters_and_6_lines():
+    # The Latin and its English are shown together, so they count together.
     for q in QUOTES:
-        assert len(q["text"]) <= 240, q["id"]
-        assert len(q["text"].split("\n")) <= 6, q["id"]
+        shown = [q["text"]] + ([q["original"]] if q["original"] else [])
+        assert sum(len(t) for t in shown) <= 240, q["id"]
+        assert sum(len(t.split("\n")) for t in shown) <= 6, q["id"]
 
 
 def test_no_duplicate_ids_or_texts():
@@ -155,3 +159,12 @@ def test_the_shipped_file_and_the_candidates_agree():
         c = CANDIDATES[q["id"]]
         for f in ("text", "role", "work"):
             assert q[f] == c[f], (q["id"], f)
+        assert q["original"] == c.get("original"), q["id"]
+
+
+def test_the_original_is_latin_text_or_null_and_drawn_first():
+    for q in QUOTES:
+        o = q["original"]
+        assert o is None or (isinstance(o, str) and o.strip() and "'" not in o and '"' not in o), q["id"]
+    block = SOURCE[SOURCE.index("function loadQuote"):SOURCE.index("// Before the data: the foot")]
+    assert block.index("q.original") < block.index('"tr tr1"')
