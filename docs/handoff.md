@@ -1351,4 +1351,14 @@ wait for Tests, don't merge." to each.
     22%, the wind turning 10-12%. Nothing built. Open: the onshore sector
     below 180° as its own measurement; the land breeze from sunset + 1 h
     awaits the owner's call.
+    **The onshore sector's lower bound (2026-12-17; tide_wind_sun.md "The
+    onshore sector's lower bound, measured"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-17-regime-onshore-bound/`):** not shown, stays at
+    180: outside the tiers the dew point does not tell the onshore core's
+    air from the offshore core's (2-8 points, bar 20). Reported only: by
+    its ceiling the night gap looks like the sea's air (58-73% under
+    3,000 ft, onshore core 47-50%, offshore 31-33%); a fit on it could be
+    scored only forward. Nothing built. Still the owner's: the land breeze
+    from sunset + 1 h (the build, Sonnet, default effort), and whether to
+    try the ceiling forward or leave the gap as "other".
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.

@@ -1385,3 +1385,27 @@ Nothing built. "No pattern called" is the honest reading for most of the
 gap. Open, for the owner: whether the onshore sector should start below
 180° (its own fitted measurement, as the sea breeze's sector was), and the
 eddy skip, unchanged by this.
+
+### The onshore sector's lower bound, measured (2026-12-17)
+
+The owner's question, after the gap was read. Report only, fit and bars
+committed first (notes `evidence/2026-12-17-regime-onshore-bound/`,
+BRIEFING §65 addendum). Day and night apart: the bound placed where the
+share of humid hours (dew point at or over its month's median) crosses
+halfway between the onshore core (200-310) and the offshore core
+(350-110), walked down from 170, among the hours the direction decides,
+only if the cores differ by 20 points.
+
+- **Not shown; `ONSHORE` and `ONSHORE_DAY` stay at 180.** The cores
+  differ by 2.1 / -2.4 points by day and 6.8 / 7.8 at night (train /
+  test): outside the tiers, KNZY's offshore-direction winds are nearly as
+  humid as its onshore ones, so the dew point places nothing.
+- Reported only: at night a ceiling at or under 3,000 ft marks 140-170 in
+  58-73% of hours, the onshore core 47-50%, the offshore core 31-33%; the
+  night gap looks like the sea's air by that sign. Both periods have now
+  been seen for it: a fit on it could be scored only on hours from
+  2026-12-17 on.
+
+Nothing built. The SSE gap stays "other". Open, for the owner: a
+ceiling-based bound scored forward only, or the gap left as it is; the
+land breeze from sunset + 1 h still awaits the owner's call.
