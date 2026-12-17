@@ -9,6 +9,21 @@ the index, so wording is checked, punctuation is not.
 
 Writes results.json: per candidate, the scan(s) that matched and the other
 books the first chunk turned up in (anthologies, misattributions).
+
+A quote that is not VERIFIED is NEVER dropped by this script or by the session
+running it (owner's rule, 2026-12-17; docs/design/quotes.md, "Round 3"). It
+gets a status and its LOOSE EVIDENCE, and the owner decides on the review
+page whether that is strong enough to show it as "attributed":
+
+- "verified": the author's own scan carries every chunk.
+- "loose": no scan of theirs does, but other books carry the whole quote
+  (every chunk in one scan) -- `loose` lists them, earliest first, with the
+  creator and the snippet, so the owner can see who repeats it and from when.
+- "untraced": no single scan carries the whole quote; `elsewhere` still lists
+  where the first chunk turned up.
+
+Checking by hand (a primary source the index does not hold) is recorded in
+the candidate's `scan`, as before; this script reports, it never decides.
 """
 import json, re, sys, time, urllib.parse, urllib.request
 
@@ -86,21 +101,29 @@ def main(path, out, k=0, n=1, only=None):
         if not only and c["id"] in results:
             continue
         parts = chunks(c["text"])
-        found, first_other, first_total = None, [], None
+        found, anyw, first_other, first_total = None, None, [], None
         for i, ph in enumerate(parts):
             own, other, total = scan(ph, c)
             if i == 0:
                 first_other, first_total = other[:12], total
-            ids = set(own)
             found = {k: v for k, v in own.items() if found is None or k in found}
-            if not found:
+            # Every scan carrying this chunk, whoever made it: the loose evidence.
+            here = {**{r["id"]: r for r in other}, **own}
+            anyw = {k: v for k, v in here.items() if anyw is None or k in anyw}
+            if not found and not anyw:
                 break
         ok = bool(found)
-        best = min(found.values(), key=lambda r: int(str(r["year"])[:4]) if str(r["year"] or "")[:4].isdigit() else 9999) if ok else None
-        results[c["id"]] = {"verified": ok, "chunks": parts, "scan": best,
+        year = lambda r: int(str(r["year"])[:4]) if str(r["year"] or "")[:4].isdigit() else 9999
+        best = min(found.values(), key=year) if ok else None
+        loose = [] if ok else sorted((anyw or {}).values(), key=year)[:12]
+        status = "verified" if ok else ("loose" if loose else "untraced")
+        results[c["id"]] = {"verified": ok, "status": status, "chunks": parts, "scan": best,
                             "scans": sorted(found)[:6] if found else [],
+                            "loose": loose,
                             "elsewhere_total": first_total, "elsewhere": first_other}
-        print(("OK  " if ok else "--  ") + c["id"], (best or {}).get("id", ""), (best or {}).get("year", ""), flush=True)
+        print({"verified": "OK  ", "loose": "~~  ", "untraced": "--  "}[status] + c["id"],
+              (best or (loose[0] if loose else {})).get("id", ""),
+              (best or (loose[0] if loose else {})).get("year", ""), flush=True)
         json.dump(results, open(out, "w"), indent=1)
         time.sleep(0.5)
 

@@ -662,6 +662,14 @@ owner's 52 kept picks as `app/quotes.json`, the quote under the foot line in
 iPhone, and the console rail with real data (measured only on a fixture's
 page). No carryover prompt needed.
 
+**Round 3 (2026-12-17, branch claude/nice-cerf-1vc5jy):** 17 candidates from the
+owner's seeds (the USCG Academy's Latin motto, Buffett's tide) on the review
+page, with a Latin-and-English layout to pick. Three of them are loose
+evidence for the owner to judge, under the owner's new rule that nothing is
+auto-dropped (quotes.md, "Round 3"; `verify.py`). Open: the owner's picks and
+layout, then build `original` into `app/quotes.json`, the foot's renderer and
+`tests/test_quotes.py`.
+
 ### Group 15: the Charts card's styling and own windows -- merged to master without a PR (owner, 2026-12-01; branch claude/charts-card-styling-5pnmoq)
 
 Owner's request and calls, 2026-12-01 (app_surface.md "One Charts card a

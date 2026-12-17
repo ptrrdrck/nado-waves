@@ -2989,5 +2989,580 @@
    "creator_match": [],
    "title_match": null
   }
+ },
+ {
+  "id": "uscga-scientiae",
+  "author": "U.S. Coast Guard Academy",
+  "role": "its motto",
+  "work": "As recorded in Tide Rips, the Academy’s yearbook",
+  "year": 1930,
+  "text": "The sea yields to knowledge.",
+  "original": "Scientiae cedit mare.",
+  "theme": [
+   "ocean",
+   "lifeguarding"
+  ],
+  "rights": "public domain",
+  "note": "Tide Rips (1930) glosses it “Knowledge rules the Sea”; “The sea yields to knowledge” is the rendering in Coast Guard histories from 1962 on (Bergaust, Coast Guard in Action). The Academy’s motto, not the Coast Guard’s (that is Semper Paratus).",
+  "batch": 3,
+  "chunks": [
+   "The sea yields to knowledge"
+  ],
+  "scan": {
+   "id": "1930tiderips0000unse",
+   "title": "Tide Rips (U.S. Coast Guard Academy, Class of 1930): “Scientiae Cedit Mare — Knowledge rules the Sea”; English as in Bergaust, Coast Guard in Action (1962)",
+   "year": 1930,
+   "leaf": null
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "coast guard academy"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "uscg-semper-paratus",
+  "author": "U.S. Coast Guard",
+  "role": "its motto",
+  "work": "As recorded in Coast Guard in Action",
+  "year": 1962,
+  "text": "Always ready.",
+  "original": "Semper paratus.",
+  "theme": [
+   "lifeguarding"
+  ],
+  "rights": "public domain",
+  "note": "Also the title of the service’s song (Van Boskerck, 1927).",
+  "batch": 3,
+  "chunks": [
+   "Always ready"
+  ],
+  "scan": {
+   "id": "coastguardinacti0000berg",
+   "title": "Coast Guard in Action (Bergaust): “Semper Paratus — Always Ready”",
+   "year": 1962,
+   "leaf": null
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "coast guard"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "usna-tridens",
+  "author": "U.S. Naval Academy",
+  "role": "its motto",
+  "work": "As recorded in The Story of the Naval Academy",
+  "year": 1958,
+  "text": "From knowledge, sea power.",
+  "original": "Ex scientia tridens.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": "Hutchinson (1958) gives it as the Academy seal’s motto; Banning credits it to Park Benjamin.",
+  "batch": 3,
+  "chunks": [
+   "From knowledge sea power"
+  ],
+  "scan": {
+   "id": "bwb_W9-CTV-836",
+   "title": "The Story of the Naval Academy",
+   "year": 1958,
+   "leaf": 214
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "hutchinson",
+    "banning"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "buffett-naked",
+  "author": "Warren Buffett",
+  "role": "investor",
+  "work": "Chairman’s letter, Berkshire Hathaway 1992 Annual Report",
+  "year": 1993,
+  "text": "It’s only when the tide goes out that you learn who’s been swimming naked.",
+  "original": null,
+  "theme": [
+   "tide"
+  ],
+  "rights": "excerpt",
+  "note": "Letter dated 1 March 1993, on Hurricane Andrew and reinsurance. The 2001 letter rewords it (“you only find out who is swimming naked when the tide goes out”), as does 2007. “Only when the tide goes out do you discover…” is a paraphrase.",
+  "batch": 3,
+  "chunks": [
+   "It's only when the tide goes out",
+   "that you learn who's been swimming naked"
+  ],
+  "scan": {
+   "id": "bh-1992",
+   "title": "Berkshire Hathaway, Chairman’s Letter 1992, read at source",
+   "year": 1993,
+   "leaf": null,
+   "url": "https://www.berkshirehathaway.com/letters/1992.html"
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "buffett"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "buffett-noah",
+  "author": "Warren Buffett",
+  "role": "investor",
+  "work": "Chairman’s letter, Berkshire Hathaway 2001 Annual Report",
+  "year": 2002,
+  "text": "…the Noah rule: Predicting rain doesn’t count; building arks does.",
+  "original": null,
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": "Letter dated 28 February 2002; his sentence is “I violated the Noah rule: …”, about insurance risk he saw before 11 September and did not act on. About forecasting: shown at random, it may still read as a comment on the page.",
+  "batch": 3,
+  "chunks": [
+   "the Noah rule Predicting rain",
+   "doesn't count building arks does"
+  ],
+  "scan": {
+   "id": "bh-2001",
+   "title": "Berkshire Hathaway, 2001 Chairman’s Letter (PDF), read at source",
+   "year": 2002,
+   "leaf": null,
+   "url": "https://www.berkshirehathaway.com/letters/2001pdf.pdf"
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "buffett"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "horace-caelum",
+  "author": "Horace",
+  "role": "Roman poet",
+  "work": "Epistles, I.xi (Fairclough translation)",
+  "year": 1926,
+  "text": "They change their clime, not their mind, who rush across the sea.",
+  "original": "Caelum, non animum, mutant qui trans mare currunt.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "batch": 3,
+  "chunks": [
+   "They change their clime not their",
+   "mind who rush across the sea"
+  ],
+  "scan": {
+   "id": "satiresepistlesa0000hora_j5b5",
+   "title": "Satires, Epistles and Ars poetica",
+   "year": 1929,
+   "leaf": 554
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "horace",
+    "horatius"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "livy-helm",
+  "author": "Livy",
+  "role": "Roman historian",
+  "work": "History of Rome, XXIV.8",
+  "year": null,
+  "text": "Anyone can hold the helm when the sea is calm.",
+  "original": "Quilibet nautarum rectorumque tranquillo mari gubernare potest.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": "The Latin is Livy’s, Fabius’s speech before the consular election of 214 BC; it goes on “when a fierce storm has risen…”. The English circulates credited to Publilius Syrus, which is wrong, and is not from a translation found.",
+  "batch": 3,
+  "chunks": [
+   "Anyone can hold the helm",
+   "when the sea is calm"
+  ],
+  "scan": null,
+  "verified": false,
+  "status": "loose",
+  "evidence": [
+   "The Latin is Livy’s, History of Rome XXIV.8: Rollin’s Ancient History (1807) quotes it citing “Liv. l. xxiv. n. 8, 9”, as do Latin readers of 1830–38 and Lamartine (1849).",
+   "The English is found credited to Publilius Syrus from 1946 (a nursery catalogue) and in quotation books since (Teaching with Quotes, 1983; Adair, The Challenge of Innovation, 1990). No translation of Livy or of Publilius carrying it turned up.",
+   "If kept, the honest credit is Livy, History of Rome, XXIV.8, with the English as a plain gloss of the Latin, not as anyone’s translation."
+  ],
+  "check": {
+   "creator_match": [
+    "livy",
+    "livius",
+    "lyman",
+    "syrus",
+    "publi"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "virgil-forsan",
+  "author": "Virgil",
+  "role": "Roman poet",
+  "work": "Aeneid, I.203 (Fairclough translation)",
+  "year": 1916,
+  "text": "Perchance even this distress it will some day be a joy to recall.",
+  "original": "Forsan et haec olim meminisse iuvabit.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": "Aeneas to his crew, just shipwrecked on the coast of Africa.",
+  "batch": 3,
+  "chunks": [
+   "Perchance even this distress it will some",
+   "day be a joy to recall"
+  ],
+  "scan": {
+   "id": "virgilvi01virguoft",
+   "title": "Virgil, vol. I (Loeb, Fairclough)",
+   "year": 1922,
+   "leaf": null
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "virgil",
+    "vergil"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "ovid-hook",
+  "author": "Ovid",
+  "role": "Roman poet",
+  "work": "The Art of Love, III (Riley translation)",
+  "year": 1852,
+  "text": "Chance is powerful everywhere; let your hook be always hanging ready. In waters where you least think it, there will be a fish.",
+  "original": "Casus ubique valet; semper tibi pendeat hamus:\nquo minime credas gurgite, piscis erit.",
+  "theme": [
+   "ocean",
+   "marine life"
+  ],
+  "rights": "public domain",
+  "note": "The advice is about finding a lover, not fishing.",
+  "batch": 3,
+  "chunks": [
+   "Chance is powerful everywhere let your hook be",
+   "always hanging ready In waters where you least",
+   "think it there will be a fish"
+  ],
+  "scan": {
+   "id": "herodesorepistle00ovid",
+   "title": "The Heroïdes … The Art of Love (Bohn, Riley translation)",
+   "year": 1852,
+   "leaf": null
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "ovid"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "seneca-pilot",
+  "author": "Seneca",
+  "role": "Stoic philosopher",
+  "work": "On Providence, IV (Basore translation)",
+  "year": 1928,
+  "text": "You learn to know a pilot in a storm, a soldier in the battle-line.",
+  "original": "Gubernatorem in tempestate, in acie militem intellegas.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "batch": 3,
+  "chunks": [
+   "You learn to know a pilot in a",
+   "storm a soldier in the battle line"
+  ],
+  "scan": {
+   "id": "moralessays0001sene",
+   "title": "Moral essays (Loeb, Basore)",
+   "year": 1963,
+   "leaf": 490
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "seneca"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "lucretius-suave",
+  "author": "Lucretius",
+  "role": "Roman poet",
+  "work": "On the Nature of Things, II (Munro translation)",
+  "year": 1864,
+  "text": "It is sweet, when on the great sea the winds trouble its waters, to behold from land another’s deep distress…",
+  "original": "Suave, mari magno turbantibus aequora ventis,\ne terra magnum alterius spectare laborem",
+  "theme": [
+   "ocean",
+   "beach"
+  ],
+  "rights": "public domain",
+  "note": "He goes on: not that anyone’s trouble is a joy, but because it is sweet to see from what evils you are free.",
+  "batch": 3,
+  "chunks": [
+   "It is sweet when on the great",
+   "sea the winds trouble its waters to",
+   "behold from land another's deep distress"
+  ],
+  "scan": {
+   "id": "tlucreticarider26carugoog",
+   "title": "T. Lucreti Cari De rerum natura, with Munro’s translation",
+   "year": 1900,
+   "leaf": null
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "lucretius",
+    "munro"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "pompey-navigare",
+  "author": "Pompey",
+  "role": "Roman general, sailing with Rome’s grain in a storm",
+  "work": "As recorded in Plutarch, Life of Pompey, 50 (Perrin translation)",
+  "year": 1917,
+  "text": "To sail is necessary; to live is not.",
+  "original": null,
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": "Plutarch wrote it in Greek; the Latin “Navigare necesse est, vivere non est necesse” is a later rendering (the Hanseatic League’s motto), so the Latin is not shown as the original.",
+  "batch": 3,
+  "chunks": [
+   "To sail is necessary to live is not"
+  ],
+  "scan": {
+   "id": "plutarchslives20plutgoog",
+   "title": "Plutarch's lives (Loeb, Perrin)",
+   "year": 1914,
+   "leaf": 563
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "plutarch"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "bacon-discoverers",
+  "author": "Francis Bacon",
+  "role": "philosopher of science",
+  "work": "The Advancement of Learning, II",
+  "year": 1605,
+  "text": "They are ill discoverers that think there is no land, when they can see nothing but sea.",
+  "original": null,
+  "theme": [
+   "ocean",
+   "science"
+  ],
+  "rights": "public domain",
+  "note": null,
+  "batch": 3,
+  "chunks": [
+   "They are ill discoverers that think there is no",
+   "land when they can see nothing but sea"
+  ],
+  "scan": {
+   "id": "advancementoflea0000baco_u9g5",
+   "title": "The advancement of learning : with a brief memoir of the author",
+   "year": 1994,
+   "leaf": 166
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "bacon"
+   ],
+   "title_match": [
+    "advancement"
+   ]
+  }
+ },
+ {
+  "id": "maury-river",
+  "author": "Matthew Fontaine Maury",
+  "role": "oceanographer, “Pathfinder of the Seas”",
+  "work": "The Physical Geography of the Sea",
+  "year": 1855,
+  "text": "There is a river in the ocean. In the severest droughts it never fails, and in the mightiest floods it never overflows.",
+  "original": null,
+  "theme": [
+   "ocean",
+   "science"
+  ],
+  "rights": "public domain",
+  "note": "The Gulf Stream; the opening of his chapter on it.",
+  "batch": 3,
+  "chunks": [
+   "There is a river in the ocean In",
+   "the severest droughts it never fails and in",
+   "the mightiest floods it never overflows"
+  ],
+  "scan": null,
+  "verified": false,
+  "status": "loose",
+  "evidence": [
+   "Quoted under his name from two years after the book: Grandfather Merrie (1857) reads it out as Maury’s; Child, The Great Architect (1867): “Maury says, ‘Its banks and its bottom are of cold water’”; Fortin (1877): “given by Maury”; Beaty’s life of Maury (1966).",
+   "Reading books from 1866 to 1900 print the whole passage. His own Physical Geography of the Sea (1855) is not among the index’s hits, so the words were not seen in his book."
+  ],
+  "check": {
+   "creator_match": [
+    "maury"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "riesenberg-selective",
+  "author": "Felix Riesenberg",
+  "role": "master mariner",
+  "work": "Attributed",
+  "year": null,
+  "text": "The sea is selective, slow at recognition of effort and aptitude, but fast at sinking the unfit.",
+  "original": null,
+  "theme": [
+   "ocean"
+  ],
+  "rights": "excerpt",
+  "note": null,
+  "batch": 3,
+  "chunks": [
+   "The sea is selective slow at recognition of effort",
+   "and aptitude but fast at sinking the unfit"
+  ],
+  "scan": null,
+  "verified": false,
+  "status": "loose",
+  "evidence": [
+   "Only two books in the index carry it: Scott Kelly, Endurance (2017), recalling it from indoctrination at SUNY Maritime as “a shorter, more compelling quotation” he preferred; and Hai-Jew (2019). Neither snippet names an author.",
+   "No indexed book ties it to Riesenberg. The credit is how it circulates online, from memory, not checked. Kelly’s wording is used."
+  ],
+  "check": {
+   "creator_match": [
+    "riesenberg"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "smooth-sea",
+  "author": "Proverb",
+  "role": "a saying in print by 1840",
+  "work": "As recorded in Kelly, A Collection of the Proverbs of All Nations",
+  "year": 1869,
+  "text": "A smooth sea never made a skilful mariner.",
+  "original": null,
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": "A saying, not one person’s words: in print by 1840 (“…a skilful navigator”) and as here by 1856. Often credited to Franklin D. Roosevelt, who was born in 1882.",
+  "batch": 3,
+  "chunks": [
+   "A smooth sea never made a skilful mariner"
+  ],
+  "scan": {
+   "id": "collectionofprov00kelliala",
+   "title": "A collection of the proverbs of all nations",
+   "year": 1869,
+   "leaf": 256
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "edwards",
+    "kelly",
+    "christy"
+   ],
+   "title_match": null
+  }
+ },
+ {
+  "id": "verne-mobilis",
+  "author": "Jules Verne",
+  "role": "novelist",
+  "work": "Twenty Thousand Leagues Under the Sea",
+  "year": 1870,
+  "text": "Moving in the moving element.",
+  "original": "Mobilis in mobili.",
+  "theme": [
+   "ocean"
+  ],
+  "rights": "public domain",
+  "note": "The Nautilus’s motto, and a chapter title. Verne does not translate it; the English is the usual gloss, found in a 2001 edition.",
+  "batch": 3,
+  "chunks": [
+   "Moving in the moving element"
+  ],
+  "scan": {
+   "id": "twentythousandle1875vern",
+   "title": "Twenty Thousand Leagues Under the Seas (1875 English edition): chapter VIII, “Mobilis in Mobili”",
+   "year": 1875,
+   "leaf": null
+  },
+  "verified": true,
+  "status": "verified",
+  "check": {
+   "creator_match": [
+    "verne"
+   ],
+   "title_match": null
+  }
  }
 ]
