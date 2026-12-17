@@ -1400,12 +1400,17 @@ only if the cores differ by 20 points.
   differ by 2.1 / -2.4 points by day and 6.8 / 7.8 at night (train /
   test): outside the tiers, KNZY's offshore-direction winds are nearly as
   humid as its onshore ones, so the dew point places nothing.
-- Reported only: at night a ceiling at or under 3,000 ft marks 140-170 in
-  58-73% of hours, the onshore core 47-50%, the offshore core 31-33%; the
-  night gap looks like the sea's air by that sign. Both periods have now
-  been seen for it: a fit on it could be scored only on hours from
-  2026-12-17 on.
+- The ceiling, corrected the same day (reported only): first read as
+  marking the night gap like the sea's air, it was mostly the season.
+  Matched by month the cores differ by 5 / 2 points at night and -4 / -8
+  by day, so a ceiling-based bound scored forward, the owner's pick of
+  the two options, has nothing to place. What it shows: winds from
+  150-190, on both sides of 180, have a low ceiling (3,000 ft or under)
+  15-25 points more often than their months give, day and night; the
+  cores -6 to +6. The onshore sector's southern edge goes with the gap,
+  not with its core.
 
-Nothing built. The SSE gap stays "other". Open, for the owner: a
-ceiling-based bound scored forward only, or the gap left as it is; the
-land breeze from sunset + 1 h still awaits the owner's call.
+Nothing built. The SSE gap stays "other". Open, for the owner: whether a
+southerly band with low cloud (150-190) is worth reading as its own thing
+(likely the eddy's air; its own predeclared measurement), or the gap left
+as it is; the land breeze from sunset + 1 h still awaits the owner's call.
