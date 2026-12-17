@@ -123,6 +123,10 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 }
 .cond.fresh { animation: freshen 1.8s ease-out; }
 .cond.fresh .val, .cond.fresh .src { animation: freshen-ink 1.8s ease-out; }
+/* Where the flash starts: 0, or where it had got to on the card a redraw
+   replaced (`writeCards`). Set on the card, so its value and provenance
+   line, which inherit it, carry on with it. */
+.cond.fresh, .cond.fresh .val, .cond.fresh .src { animation-delay: var(--fresh-delay, 0ms); }
 
 /* An update is worth noticing, not worth enduring. */
 @media (prefers-reduced-motion: reduce) {
@@ -10527,7 +10531,7 @@ function renderConditions(step, cards) {
         ${seenTide}
       </div>`);
       if (!WIDE()) rows.push(chartsCard());
-      pg(CHAIN, "conditions").innerHTML = rows.join("");
+      writeCards(pg(CHAIN, "conditions"), rows.join(""));
       replate();
       restorePicks();
       tickDue();
@@ -10565,7 +10569,7 @@ function renderConditions(step, cards) {
   // a tablet it closes the main column instead (`swellWide`).
   if (!WIDE()) rows.push(chartsCard());
 
-  pg(CHAIN, "conditions").innerHTML = rows.join("");
+  writeCards(pg(CHAIN, "conditions"), rows.join(""));
   replate();
   fitBriefTide();
   restorePicks();
@@ -11430,9 +11434,45 @@ function flashChanged(before) {
     const key = el.getAttribute("data-card");
     const was = before.get(key), now = after.get(key);
     if (was === undefined || was === now) return;
+    flashCard(el, 0);
+  });
+}
+
+// Flash a card from `at` ms into the fade: 0 for a change, or where a flash
+// had got to on the card a redraw replaced.
+function flashCard(el, at) {
+  el.style.setProperty("--fresh-delay", `${-Math.round(at)}ms`);
+  if (el.classList.contains("fresh")) {
     el.classList.remove("fresh");
     void el.offsetWidth;   // reflow, so a flash still mid-flight restarts
-    el.classList.add("fresh");
+  }
+  el.classList.add("fresh");
+}
+
+// Write a strip's cards, carrying any flash still running.
+//
+// Every draw rebuilds the cards, and a card rebuilt mid-flash lost it: the
+// fade snapped off in one frame. Measured in Chromium, 2026-12-17, twelve
+// refreshes after a publish: 2 of 34 card flashes reached the end of the
+// fade, the median on screen 83 ms of its 1800, because the refresh's other
+// payloads each redrew the cards within a second. The tick now lands once
+// (`landUpdate`), but a tap, a width change or the minute's redraw can still
+// land inside a flash, so the card that replaces a flashing one takes the
+// flash up where it was: its progress, not its `currentTime`, which a
+// carried flash's negative delay has already moved on.
+function writeCards(strip, html) {
+  const running = new Map();
+  // In the path of every draw: without `getAnimations` (Safari before 14)
+  // the flash is not carried, and the draw goes on.
+  if (strip.getAnimations) strip.querySelectorAll(".cond.fresh[data-card]").forEach((el) => {
+    const a = el.getAnimations().find((x) => x.animationName === "freshen");
+    if (!a || a.playState === "finished") return;
+    running.set(el.getAttribute("data-card"), (a.currentTime || 0) - a.effect.getTiming().delay);
+  });
+  strip.innerHTML = html;
+  running.forEach((at, key) => {
+    const el = strip.querySelector(`.cond[data-card="${key}"]`);
+    if (el) flashCard(el, at);
   });
 }
 
@@ -11498,156 +11538,241 @@ function fresh(url) {
   return url + (url.includes("?") ? "&" : "?") + "v=" + Date.now();
 }
 
-// Both keep what is on screen when a fetch fails or returns something
+// Each refresher fetches one payload and draws nothing. It answers with what
+// adopting it would change -- an ask, {name, chain, flash, adopt} -- or null
+// when nothing new came: `chain` is the chain it draws (null for both),
+// `flash` whether a change it makes flashes, and `adopt` makes it the page's
+// own, returning false where there is then nothing to draw. What arrives
+// together is drawn together (`refreshTogether`, `landUpdate`).
+//
+// All keep what is on screen when a fetch fails or returns something
 // unusable. Blanking the page because one request lost would be worse than
 // showing a reading whose own age line already says how old it is -- and on a
 // phone at the beach, a lost request is the normal case, not the exception.
 function refreshNow() {
-  fetch(fresh(NOW_SOURCE), {cache: "no-store"})
+  return fetch(fresh(NOW_SOURCE), {cache: "no-store"})
     .then((r) => (r.ok ? r.json() : null))
     .then((observed) => {
-      if (!observed || !observed.generated_utc) return;
-      if (NOW && observed.generated_utc === NOW.generated_utc) return;
-      NOW = observed;
-      showAndFlash("now");
+      if (!observed || !observed.generated_utc) return null;
+      if (NOW && observed.generated_utc === NOW.generated_utc) return null;
+      return {name: "now", chain: "now", flash: true, adopt: () => { NOW = observed; }};
     })
-    .catch(() => {});
+    .catch(() => null);
 }
 
 // Rebuilt with every collection, so a past hour's measurement lands on the
 // page within one refresh of the spectrum being collected.
 function refreshMeasured() {
-  fetch(fresh(MEASURED_SOURCE), {cache: "no-store"})
+  return fetch(fresh(MEASURED_SOURCE), {cache: "no-store"})
     .then((r) => (r.ok ? r.json() : null))
     .then((got) => {
-      if (!got || !got.generated_utc || !got.steps) return;
-      if (MEASURED && got.generated_utc === MEASURED.generated_utc) return;
-      MEASURED = got;
-      showAndFlash("fc");
+      if (!got || !got.generated_utc || !got.steps) return null;
+      if (MEASURED && got.generated_utc === MEASURED.generated_utc) return null;
+      return {name: "measured", chain: "fc", flash: true, adopt: () => { MEASURED = got; }};
     })
-    .catch(() => {});
+    .catch(() => null);
 }
 
-// Rebuilt with every collection, like measured.json. Redrawn without the
+// Rebuilt with every collection, like measured.json. Drawn without the
 // flash: a new hour on the chart is not a change in the reading above it.
 function refreshSeries() {
-  fetch(fresh(SERIES_SOURCE), {cache: "no-store"})
+  return fetch(fresh(SERIES_SOURCE), {cache: "no-store"})
     .then((r) => (r.ok ? r.json() : null))
     .then((got) => {
-      if (!got || !got.generated_utc || !got.steps) return;
-      if (SERIES && got.generated_utc === SERIES.generated_utc) return;
-      SERIES = got;
-      show("now");
+      if (!got || !got.generated_utc || !got.steps) return null;
+      if (SERIES && got.generated_utc === SERIES.generated_utc) return null;
+      return {name: "series", chain: "now", flash: false, adopt: () => { SERIES = got; }};
     })
-    .catch(() => {});
+    .catch(() => null);
 }
 
 // Rebuilt with every collection, like series.json, and drawn on both tabs:
 // the measured hours under the Now cards and beside the forecast's.
 function refreshWindTide() {
-  fetch(fresh(WINDTIDE_SOURCE), {cache: "no-store"})
+  return fetch(fresh(WINDTIDE_SOURCE), {cache: "no-store"})
     .then((r) => (r.ok ? r.json() : null))
     .then((got) => {
-      if (!got || !got.generated_utc || !got.hours) return;
-      if (WT && got.generated_utc === WT.generated_utc) return;
-      WT = got;
-      show();
+      if (!got || !got.generated_utc || !got.hours) return null;
+      if (WT && got.generated_utc === WT.generated_utc) return null;
+      return {name: "windtide", chain: null, flash: false, adopt: () => { WT = got; }};
     })
-    .catch(() => {});
+    .catch(() => null);
 }
 
 // Rebuilt every collection (its conditions refresh); updated only when its
-// swell or tide words change. Redrawn on either without the flash, as a
+// swell or tide words change. Drawn on either without the flash, as a
 // fold under nobody's finger.
 function refreshBriefing() {
-  fetch(fresh(BRIEFING_SOURCE), {cache: "no-store"})
+  return fetch(fresh(BRIEFING_SOURCE), {cache: "no-store"})
     .then((r) => (r.ok ? r.json() : null))
     .then((got) => {
-      if (!got || !got.key) return;
-      if (BRIEFING && got.built_utc === BRIEFING.built_utc && got.key === BRIEFING.key) return;
-      BRIEFING = got;
-      show("now");
+      if (!got || !got.key) return null;
+      if (BRIEFING && got.built_utc === BRIEFING.built_utc && got.key === BRIEFING.key) return null;
+      return {name: "briefing", chain: "now", flash: false, adopt: () => { BRIEFING = got; }};
     })
-    .catch(() => {});
+    .catch(() => null);
 }
 
 // Rebuilt with every collection from the alerts it archives; drawn on the
 // Forecast tab alone, without the flash, as a line above the cards.
 function refreshAlerts() {
-  fetch(fresh(ALERTS_SOURCE), {cache: "no-store"})
+  return fetch(fresh(ALERTS_SOURCE), {cache: "no-store"})
     .then((r) => (r.ok ? r.json() : null))
     .then((got) => {
-      if (!got || !got.generated_utc || !got.alerts) return;
-      if (ALERTS && got.generated_utc === ALERTS.generated_utc) return;
-      ALERTS = got;
-      show("fc");
+      if (!got || !got.generated_utc || !got.alerts) return null;
+      if (ALERTS && got.generated_utc === ALERTS.generated_utc) return null;
+      return {name: "alerts", chain: "fc", flash: false, adopt: () => { ALERTS = got; }};
     })
-    .catch(() => {});
+    .catch(() => null);
 }
 
 // Rebuilt with every collection from the daily archive and the newest
-// spectra; drawn only by the Origins view, so redrawn without the flash.
+// spectra; drawn only by the Origins view, so drawn without the flash.
 function refreshOrigins() {
-  fetch(fresh(ORIGINS_SOURCE), {cache: "no-store"})
+  return fetch(fresh(ORIGINS_SOURCE), {cache: "no-store"})
     .then((r) => (r.ok ? r.json() : null))
     .then((got) => {
-      if (!got || !got.generated_utc || !got.arrivals) return;
-      if (ORIGINS && got.generated_utc === ORIGINS.generated_utc) return;
-      ORIGINS = got;
-      show("now");
+      if (!got || !got.generated_utc || !got.arrivals) return null;
+      if (ORIGINS && got.generated_utc === ORIGINS.generated_utc) return null;
+      return {name: "origins", chain: "now", flash: false, adopt: () => { ORIGINS = got; }};
     })
-    .catch(() => {});
+    .catch(() => null);
 }
 
 // Rebuilt with every collection, like now.json; a new reading at 46047 is a
 // change in a card's numbers, so it flashes like one. The first fetch, at
 // load, is not an update: it fills the tab without the flash.
 function refreshBuoys() {
-  fetch(fresh(BUOYS_SOURCE), {cache: "no-store"})
+  return fetch(fresh(BUOYS_SOURCE), {cache: "no-store"})
     .then((r) => (r.ok ? r.json() : null))
     .then((got) => {
-      if (!got || !got.generated_utc || !got.buoys) return;
-      if (BUOYS && got.generated_utc === BUOYS.generated_utc) return;
-      const first = !BUOYS;
-      // New spectra mean new trains: a remembered row would light another.
-      // The roses read from buoys.json are LIVE's.
-      const was = BUOYS && BUOYS.roses;
-      inChain("now", () => Object.keys(ROSE_TRAIN).forEach((st) => {
-        if (!was || !was[st] || !got.roses || !got.roses[st]
-            || was[st].trains_from_utc !== got.roses[st].trains_from_utc) ROSE_TRAIN[st] = null;
-      }));
-      BUOYS = got;
-      if (first) show("now"); else showAndFlash("now");
+      if (!got || !got.generated_utc || !got.buoys) return null;
+      if (BUOYS && got.generated_utc === BUOYS.generated_utc) return null;
+      return {name: "buoys", chain: "now", flash: BUOYS != null, adopt: () => {
+        // New spectra mean new trains: a remembered row would light another.
+        // The roses read from buoys.json are LIVE's.
+        const was = BUOYS && BUOYS.roses;
+        inChain("now", () => Object.keys(ROSE_TRAIN).forEach((st) => {
+          if (!was || !was[st] || !got.roses || !got.roses[st]
+              || was[st].trains_from_utc !== got.roses[st].trains_from_utc) ROSE_TRAIN[st] = null;
+        }));
+        BUOYS = got;
+      }};
     })
-    .catch(() => {});
+    .catch(() => null);
 }
 
 // The archive changes once a day; refetched hourly, and only once it has
 // been asked for.
 function refreshSeriesAll() {
-  if (ALL_STATE !== "loaded") return;
-  fetch(fresh(SERIES_ALL_SOURCE), {cache: "no-store"})
+  if (ALL_STATE !== "loaded") return Promise.resolve(null);
+  return fetch(fresh(SERIES_ALL_SOURCE), {cache: "no-store"})
     .then((r) => (r.ok ? r.json() : null))
     .then((got) => {
-      if (!got) return;
+      if (!got) return null;
       if (SERIES_ALL && got.available === SERIES_ALL.available && got.hours === SERIES_ALL.hours
-          && got.start_utc === SERIES_ALL.start_utc) return;
-      SERIES_ALL = got;
-      show("now");
+          && got.start_utc === SERIES_ALL.start_utc) return null;
+      return {name: "series_all", chain: "now", flash: false, adopt: () => { SERIES_ALL = got; }};
     })
-    .catch(() => {});
+    .catch(() => null);
 }
 
 function refreshForecast() {
-  fetch(fresh(SOURCE), {cache: "no-store"})
+  return fetch(fresh(SOURCE), {cache: "no-store"})
     .then((r) => (r.ok ? r.json() : null))
     .then((data) => {
-      if (!data || !data.breaks || !data.generated_utc) return;
-      if (DATA && data.generated_utc === DATA.generated_utc) return;
-      if (!adoptForecast(data, currentHour())) return;
-      showAndFlash("fc");
+      if (!data || !data.breaks || !data.generated_utc) return null;
+      if (DATA && data.generated_utc === DATA.generated_utc) return null;
+      return {name: "forecast", chain: "fc", flash: true, adopt: () => adoptForecast(data, currentHour())};
     })
-    .catch(() => {});
+    .catch(() => null);
+}
+
+// ONE REFRESH, ONE DRAW.
+//
+// Every collection publishes all of LIVE's payloads at once, and the page
+// fetched each on its own timer and drew each as it landed: six redraws of
+// LIVE within a second, two that flashed and four that did not, each
+// rebuilding the cards. Whichever landed last decided whether a reader saw
+// the flash, a blink of a few frames, or nothing. Measured in Chromium,
+// 2026-12-17, twelve refreshes after a publish: 2 of 34 card flashes reached
+// the end of their fade, the median on screen 83 ms of 1800.
+//
+// Now the payloads due are fetched together and drawn once, when all have
+// answered or at TICK_WAIT_MS, past which a straggler lands on its own. Both
+// are correct -- a flash running when a straggler lands is carried
+// (`writeCards`) -- so the wait trades only how late the others are against
+// how many draws; three seconds is long against these files on a working
+// connection, short against the five minutes between refreshes.
+const TICK_WAIT_MS = 3000;
+function refreshTogether(refreshers) {
+  let open = true;
+  const asks = [];
+  const each = refreshers.map((refresh) => refresh().then((ask) => {
+    if (!ask) return;
+    if (open) asks.push(ask); else landUpdate([ask]);
+  }));
+  const wait = new Promise((done) => setTimeout(done, TICK_WAIT_MS));
+  Promise.race([Promise.all(each), wait]).then(() => { open = false; landUpdate(asks); });
+}
+
+// The refresh: every NOW_REFRESH_MS, the payloads rebuilt with every
+// collection; on every FORECAST_EVERY-th, the forecast and the archive too,
+// so an hour's forecast and that collection land as one update rather than
+// on two timers that happened to agree.
+const FORECAST_EVERY = Math.round(FORECAST_REFRESH_MS / NOW_REFRESH_MS);
+let REFRESH_TICKS = 0;
+function refreshTick() {
+  REFRESH_TICKS += 1;
+  const due = [refreshNow, refreshMeasured, refreshSeries, refreshWindTide, refreshOrigins,
+    refreshBuoys, refreshBriefing, refreshAlerts];
+  if (REFRESH_TICKS % FORECAST_EVERY === 0) due.push(refreshSeriesAll, refreshForecast);
+  refreshTogether(due);
+}
+
+// THE LANDING.
+//
+// An update is drawn where the reader can see it arrive, and what changed
+// while they were away flashes when they are back (owner's call,
+// 2026-12-17). While the page is hidden, or a finger moves the pages or a
+// chart, it waits -- the newest of each payload, nothing adopted -- and lands
+// the moment it can: on `visibilitychange`, or within LAND_RETRY_MS of the
+// finger lifting. Adopted under a finger, it was drawn on landing with no
+// flash at all; adopted while hidden, its flash ran out unseen, waited for
+// the window, or was replaced by the minute's redraw, depending on how the
+// browser treated the window.
+//
+// It lands in two draws in one task, so one paint shows it: the payloads
+// that never flash first, then the cards are read, the payloads that flash
+// are drawn, and what changed between those two readings flashes -- the
+// comparison the flash always made, straddling one render.
+const WAITING = new Map();
+const LAND_RETRY_MS = 250;
+let LAND_RETRY = null;
+const landable = () => document.visibilityState !== "hidden" && !pagerBusy() && !GESTURE;
+function landUpdate(asks) {
+  asks.forEach((ask) => WAITING.set(ask.name, ask));
+  if (!WAITING.size) return;
+  if (!landable()) {
+    // Hidden, `visibilitychange` lands it; under a finger, a short retry.
+    if (document.visibilityState !== "hidden" && LAND_RETRY == null) {
+      LAND_RETRY = setTimeout(() => { LAND_RETRY = null; landUpdate([]); }, LAND_RETRY_MS);
+    }
+    return;
+  }
+  const all = [...WAITING.values()];
+  WAITING.clear();
+  drawAsks(all.filter((ask) => !ask.flash), show);
+  drawAsks(all.filter((ask) => ask.flash), showAndFlash);
+}
+// Adopt each, then draw the chains they touch once: one, or both as null.
+function drawAsks(asks, draw) {
+  const chains = new Set();
+  for (const ask of asks) {
+    if (ask.adopt() === false) continue;
+    (ask.chain ? [ask.chain] : PAGE_CHAINS).forEach((chain) => chains.add(chain));
+  }
+  if (chains.size) draw(chains.size === 1 ? [...chains][0] : null);
 }
 
 // The valid_utc the picker is sitting on, or null. Read before adopting a new
@@ -11861,10 +11986,8 @@ function boot(data, observed, measured, series, windtide) {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && CHART_MAX) setChartMax(null); });
 
   if (!adoptForecast(data, null)) return;
-  refreshOrigins();
-  refreshBuoys();
-  refreshBriefing();
-  refreshAlerts();
+  // The payloads the first draw does without, filled as one update.
+  refreshTogether([refreshOrigins, refreshBuoys, refreshBriefing, refreshAlerts]);
 
   $("when").onchange = (e) => { const i = seekDayPick(e.target.value); if (i != null) choose(i); };
   $("when-hour").onchange = (e) => {
@@ -11915,17 +12038,10 @@ function boot(data, observed, measured, series, windtide) {
   setInterval(roseTick, 100);
 
   // And the payloads themselves, which used to be fetched once and never
-  // again. See REFRESH above.
-  setInterval(refreshNow, NOW_REFRESH_MS);
-  setInterval(refreshMeasured, NOW_REFRESH_MS);
-  setInterval(refreshSeries, NOW_REFRESH_MS);
-  setInterval(refreshWindTide, NOW_REFRESH_MS);
-  setInterval(refreshOrigins, NOW_REFRESH_MS);
-  setInterval(refreshBuoys, NOW_REFRESH_MS);
-  setInterval(refreshBriefing, NOW_REFRESH_MS);
-  setInterval(refreshAlerts, NOW_REFRESH_MS);
-  setInterval(refreshSeriesAll, FORECAST_REFRESH_MS);
-  setInterval(refreshForecast, FORECAST_REFRESH_MS);
+  // again: fetched together on one timer and drawn once (REFRESH above).
+  setInterval(refreshTick, NOW_REFRESH_MS);
+  // An update that arrived while the page was hidden lands when it is back.
+  document.addEventListener("visibilitychange", () => landUpdate([]));
 }
 
 // The quote at the foot of the page (docs/design/quotes.md). Fetched once,

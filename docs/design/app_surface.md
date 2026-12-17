@@ -738,6 +738,58 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    page's id is found again on the page in view. The flash compares the
    cards of the page in view only.
 
+   **One refresh lands as one update, and its flash runs to the end**
+   (owner's call, 2026-12-17, after "the blue flash appears glitchy
+   depending on the window's state"). Every collection publishes all of
+   LIVE's payloads at once; the page fetched each on its own timer and drew
+   each as it landed: six redraws of LIVE within a second, two that flashed
+   (`now.json`, `buoys.json`) and four that did not, each rebuilding the
+   cards with `innerHTML` and so throwing away a card mid-flash. Whichever
+   landed last decided whether the reader saw the flash, a blink of a few
+   frames at full blue, or nothing. Measured in Chromium on the published
+   page, twelve refreshes after a publish (payload delays 40-640 ms, 390 and
+   1400 px): 2 of 34 card flashes reached the end of their fade, the median
+   on screen 83 ms of 1800; with `now.json` alone, both of its flashes ran
+   the full 1800 ms. Behind another tab (0-1 frames a second) a flash waits
+   for the first painted frame: back within a second it played late and
+   whole, back after five it had run out unseen, and the minute's redraw
+   replaced it either way.
+   - **One timer, fetched together, drawn once** (`refreshTick`,
+     `refreshTogether`): the eight payloads every `NOW_REFRESH_MS`, the
+     forecast and the archive on every `FORECAST_EVERY`-th tick. A
+     refresher fetches and answers with an ask (what adopting it would
+     change) and draws nothing; the tick draws when every fetch has
+     answered or at `TICK_WAIT_MS` (3 s), past which a straggler lands on
+     its own. The countdown's page leg stays `NOW_REFRESH_MS`: a fetch's
+     own time was never in it, and the wait binds only on a straggler.
+   - **Quiet first, then the flash** (`landUpdate`): the payloads that
+     never flash (series, wind and tide, origins, Briefing, alerts, the
+     archive) are adopted and drawn, the cards read, the flashing ones
+     (`now`, `buoys`, `measured`, the forecast) adopted and drawn, and what
+     changed between the two readings flashes: two draws in one task, one
+     paint. The first fill at load flashes nothing.
+   - **Drawn where it can be seen arrive**: while the page is hidden, or
+     the pages or a chart are under a finger (`landable`), the update
+     waits, the newest of each payload and nothing adopted, and lands on
+     `visibilitychange` or within 250 ms of the finger lifting. What
+     changed while the reader was away flashes when they are back. Under a
+     finger it used to be drawn on landing with no flash at all.
+   - **A redraw carries a running flash** (`writeCards`): a tap, a width
+     change or the minute's redraw can still rebuild the cards inside a
+     flash, so the card that replaces a flashing one takes it up where it
+     was, through `--fresh-delay` (a negative `animation-delay`). Its
+     progress is carried, not `currentTime`: a carried flash's negative
+     delay has already moved that on, and carrying it set each carried
+     flash back (~2.1 s on screen in the prototype).
+   - Measured the same way after: 36 of 36 card flashes ran to the end,
+     1916-2150 ms on screen (1800 plus frames held by the draw); two
+     draws a refresh, not eight. Hidden through a refresh and a minute's
+     redraw, the update waited unadopted and flashed whole on return; under
+     a finger, it landed with the flash when the finger lifted; a straggler
+     at 4.5 s and a redraw 600 ms into the flash each carried it to the end
+     (1966 ms). Not measured on WebKit: the iPhone, which suspends a hidden
+     page outright, is still to be seen by the owner.
+
 ## The page's carets
 
    **Every fold's caret points DOWN while closed and UP while open**
