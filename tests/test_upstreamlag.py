@@ -114,3 +114,33 @@ def test_a_doubling_is_not_a_rise():
 def test_a_rise_of_nothing_much_is_not_a_rise():
     levels = [1e-5] * 10 + [1e-4] * 10
     assert ul.rises(_series(levels)) == []
+
+
+
+def test_the_joint_fit_recovers_two_correlated_sectors_lags():
+    """§3b's method against a known answer: 46047's west and north-west rise
+    together (the north-west series carries 0.8 of the west's swell, as the
+    archive's move together), and 46232 sees the west 6 h after 46047 and
+    the north-west 4 h after, through one series, plus noise."""
+
+    import random
+
+    import numpy as np
+
+    rng = random.Random(7)
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    hours = 24 * 40
+
+    def smooth_noise():
+        raw = [rng.gauss(0.0, 1.0) for _ in range(hours + 12)]
+        return [sum(raw[k:k + 5]) / 5.0 for k in range(hours)]
+
+    w, n = smooth_noise(), smooth_noise()
+    nw = [b + 0.8 * a for a, b in zip(w, n)]
+    at = [start + timedelta(hours=k) for k in range(hours)]
+    anchor = [(at[k], w[k - 6] + nw[k - 4] + rng.gauss(0.0, 0.2)) for k in range(6, hours)]
+
+    lag_w, lag_nw, r2 = ul.joint_best(ul.joint_sums(anchor, list(zip(at, w)), list(zip(at, nw))))
+    assert (lag_w, lag_nw) == (6.0, 4.0)
+    assert r2 > 0.8
+    assert not np.isnan(r2)
