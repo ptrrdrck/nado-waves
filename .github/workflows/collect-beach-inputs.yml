@@ -181,6 +181,38 @@ jobs:
           set -euo pipefail
           python -m collector.wind
 
+      # The wind-regime report's stations (forecast.windregime, BRIEFING §65,
+      # tide_wind_sun.md "Wind regimes"; owner's request, 2026-12-10): San
+      # Diego, Tonopah and Daggett for the Santa Ana gradients NWS San Diego
+      # quotes (SAN-TPH, SAN-DAG), and the Bight's coast north of San Diego
+      # for the Catalina eddy. KNZY's API and format, each file its own
+      # writer; 12 h back, so a slow trigger leaves no hole. Their history
+      # before this is IEM's (collector.metarhistory, data/wind/history).
+      - name: Wind (regime stations)
+        id: regimewind
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          status=0
+          for station in KSAN KTPH KDAG KLAX KSNA KCRQ; do
+            python -m collector.wind --station "${station}" --hours 12 || status=1
+          done
+          exit "${status}"
+
+      # The labels the wind-regime report is scored against, from IEM's NWS
+      # archive: NWS San Diego's forecast discussions (the sentences naming a
+      # regime, by product id) and its wind and fire-weather warnings (what
+      # the wind is doing, in the forecaster's words). One writer each:
+      # data/regime/afd and data/regime/vtec. Last year too, for an event
+      # opened in December and extended into January.
+      - name: Regime labels (NWS San Diego, via IEM)
+        id: regimelabels
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python -m collector.afd --pause 2
+          python -m collector.vtecwind --from-year "$(( $(date -u +%Y) - 1 ))" --pause 2
+
       - name: Tide (9410170)
         id: tide
         continue-on-error: true
@@ -416,19 +448,23 @@ jobs:
           git add data/revisions/46232.csv 2>/dev/null || true
           git add data/revisions/46086.csv 2>/dev/null || true
           git add data/revisions/46047.csv 2>/dev/null || true
+          # Until CO-OPS first corrects a measured tide sample (collector.tide).
+          git add data/revisions/9410170_observed.csv 2>/dev/null || true
           # Likewise: until the first Shark Lab collection.
           git add data/sharklab 2>/dev/null || true
           # Likewise: until the first county water quality collection.
           git add data/beach_water 2>/dev/null || true
           # Likewise: until the first depth is read.
           git add data/station_depth.json 2>/dev/null || true
+          # Likewise: until the first regime labels are collected.
+          git add data/regime 2>/dev/null || true
 
           if git diff --cached --quiet; then
             echo "No new beach inputs to commit."
             exit 0
           fi
 
-          rows=$(git diff --cached --numstat -- data/spectra data/wind data/tide data/besttracks data/nhcforecasts data/alerts data/observations/46232.csv data/observations/46086.csv data/observations/46047.csv data/revisions/46232.csv data/revisions/46086.csv data/revisions/46047.csv data/sharklab data/beach_water data/station_depth.json \
+          rows=$(git diff --cached --numstat -- data/spectra data/wind data/tide data/besttracks data/nhcforecasts data/alerts data/observations/46232.csv data/observations/46086.csv data/observations/46047.csv data/revisions/46232.csv data/revisions/46086.csv data/revisions/46047.csv data/revisions/9410170_observed.csv data/sharklab data/beach_water data/station_depth.json data/regime \
             | awk '{sum += $1} END {print sum + 0}')
 
           git commit \

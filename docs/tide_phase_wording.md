@@ -139,52 +139,52 @@ break point 34–53 m and the breaking height under 2% (BRIEFING §32).
 From the archive as it stood then.
 
 > **Today**  
-> Spring tides. Full moon is 26 Sep and the Moon, as the tide feels it 14 h late, is heading for the equator, so the day's two tides are evening out: lows of 0.9 ft (0.26 m) and 2.0 ft (0.60 m) today.
+> Spring tides. Full moon is Sep 26 and the Moon, as the tide feels it 14 h late, is heading for the equator, so the day's two tides are evening out: lows of 0.9 ft (0.26 m) and 2.0 ft (0.60 m) today.
 >
-> **Around 2 Oct**  
-> Neap tide, coinciding with perigee and maximum declination, so the twice-daily pattern nearly vanishes. The upcoming turns show it: 2 Oct has a high and low only 0.1 ft (0.04 m) apart.
+> **Around Oct 2**  
+> Neap tide, coinciding with perigee and maximum declination, so the twice-daily pattern nearly vanishes. The upcoming turns show it: Oct 2 has a high and low only 0.1 ft (0.04 m) apart.
 >
 > **Early October**  
-> Springs, at new moon (10 Oct) and with declination growing, so extremes similar to this week.
+> Springs, at new moon (Oct 10) and with declination growing, so extremes similar to this week.
 
 ### As of 3 Oct, noon: neap tides, the Moon far north
 
 From the archive as it stood then.
 
 > **Today**  
-> Neap tides. Last quarter moon is 3 Oct and the Moon, as the tide feels it 14 h late, is far north, so one tide of the day is much bigger than the other: lows of 4.5 ft (1.36 m) and 1.4 ft (0.42 m) today.
+> Neap tides. Last quarter moon is Oct 3 and the Moon, as the tide feels it 14 h late, is far north, so one tide of the day is much bigger than the other: lows of 4.5 ft (1.36 m) and 1.4 ft (0.42 m) today.
 >
-> **Around 9 Oct**  
-> Spring tide, coinciding with the Moon over the equator, so big swings, the day's two tides alike. The upcoming turns show it: 10 Oct has a 6.1 ft (1.85 m) swing from high to low, the largest the turns hold.
+> **Around Oct 9**  
+> Spring tide, coinciding with the Moon over the equator, so big swings, the day's two tides alike. The upcoming turns show it: Oct 10 has a 6.1 ft (1.85 m) swing from high to low, the largest the turns hold.
 >
 > **Mid October**  
-> Neaps, at first quarter (18 Oct), near apogee (16 Oct) and with declination falling, so smaller extremes than this week.
+> Neaps, at first quarter (Oct 18), near apogee (Oct 16) and with declination falling, so smaller extremes than this week.
 
 ### As of 7 Oct, noon: spring tides, the turns reaching only to 15 Oct
 
 From the archive as it stood then.
 
 > **Today**  
-> Spring tides. New moon is 10 Oct and the Moon, as the tide feels it 14 h late, is heading for the equator, so the day's two tides are evening out: lows of 1.1 ft (0.32 m) and 2.3 ft (0.71 m) today.
+> Spring tides. New moon is Oct 10 and the Moon, as the tide feels it 14 h late, is heading for the equator, so the day's two tides are evening out: lows of 1.1 ft (0.32 m) and 2.3 ft (0.71 m) today.
 >
-> **Around 17 Oct**  
-> Neap tide, coinciding with apogee and maximum declination, so the twice-daily pattern nearly vanishes. The upcoming turns show it: 15 Oct has a high and low only 0.5 ft (0.15 m) apart.
+> **Around Oct 17**  
+> Neap tide, coinciding with apogee and maximum declination, so the twice-daily pattern nearly vanishes. The upcoming turns show it: Oct 15 has a high and low only 0.5 ft (0.15 m) apart.
 >
 > **Late October**  
-> Springs, at full moon (25 Oct), near perigee (28 Oct) and with declination growing, so larger extremes than this week.
+> Springs, at full moon (Oct 25), near perigee (Oct 28) and with declination growing, so larger extremes than this week.
 
 ### As of 10 Oct, noon: spring tides, the neap a week out
 
 From the archive as it stood then.
 
 > **Today**  
-> Spring tides. New moon is 10 Oct and the Moon, as the tide feels it 14 h late, is heading south, so the day's two tides are growing unequal: highs of 7.5 ft (2.28 m) and 6.3 ft (1.91 m) today.
+> Spring tides. New moon is Oct 10 and the Moon, as the tide feels it 14 h late, is heading south, so the day's two tides are growing unequal: highs of 7.5 ft (2.28 m) and 6.3 ft (1.91 m) today.
 >
-> **Around 17 Oct**  
-> Neap tide, coinciding with apogee and maximum declination, so the twice-daily pattern nearly vanishes. The upcoming turns show it: 15 Oct has a high and low only 0.5 ft (0.15 m) apart; 16–17 Oct have a single high and low each day; 18 Oct has a high and low only 0.1 ft (0.02 m) apart.
+> **Around Oct 17**  
+> Neap tide, coinciding with apogee and maximum declination, so the twice-daily pattern nearly vanishes. The upcoming turns show it: Oct 15 has a high and low only 0.5 ft (0.15 m) apart; Oct 16–17 have a single high and low each day; Oct 18 has a high and low only 0.1 ft (0.02 m) apart.
 >
 > **Late October**  
-> Springs, at full moon (25 Oct), near perigee (28 Oct) and with declination growing, so larger extremes than this week.
+> Springs, at full moon (Oct 25), near perigee (Oct 28) and with declination growing, so larger extremes than this week.
 
 ### easing: easing toward neaps, the Moon heading for the equator, a neap at the equator, an After with no moon or distance slot and similar extremes
 
@@ -193,7 +193,7 @@ Made up, to reach this branch.
 > **Today**  
 > Easing toward neaps. The Moon, as the tide feels it 14 h late, is heading for the equator, so the day's two tides are evening out.
 >
-> **Around 23 Nov**  
+> **Around Nov 23**  
 > Neap tide, coinciding with the Moon over the equator, so small swings, the day's two tides alike.
 >
 > **Late November**  
@@ -204,26 +204,26 @@ Made up, to reach this branch.
 Made up, to reach this branch.
 
 > **Today**  
-> Spring tides. Full moon is 24 Nov and the Moon, as the tide feels it 14 h late, is near the equator, so the day's two tides are alike: lows of 0.7 ft (0.21 m) and 1.1 ft (0.35 m) today.
+> Spring tides. Full moon is Nov 24 and the Moon, as the tide feels it 14 h late, is near the equator, so the day's two tides are alike: lows of 0.7 ft (0.21 m) and 1.1 ft (0.35 m) today.
 >
-> **Around 8 Dec**  
-> Spring tide, coinciding with perigee and maximum declination, so the biggest swings, one tide of the day much bigger than the other. The upcoming turns show it: 8 Dec has a 7.9 ft (2.41 m) swing from high to low, the largest the turns hold.
+> **Around Dec 8**  
+> Spring tide, coinciding with perigee and maximum declination, so the biggest swings, one tide of the day much bigger than the other. The upcoming turns show it: Dec 8 has a 7.9 ft (2.41 m) swing from high to low, the largest the turns hold.
 >
 > **Mid December**  
-> Neaps, at first quarter (16 Dec), near apogee (13 Dec) and with declination growing, so smaller extremes than this week.
+> Neaps, at first quarter (Dec 16), near apogee (Dec 13) and with declination growing, so smaller extremes than this week.
 
 ### far-today: neap tides with the Moon far south and a single day of one high and one low next, a spring between the thresholds
 
 Made up, to reach this branch.
 
 > **Today**  
-> Neap tides. Last quarter moon was 19 Nov and the Moon, as the tide feels it 14 h late, is far south, so one tide of the day is much bigger than the other: highs of 5.0 ft (1.52 m) and 6.4 ft (1.95 m) today.
+> Neap tides. Last quarter moon was Nov 19 and the Moon, as the tide feels it 14 h late, is far south, so one tide of the day is much bigger than the other: highs of 5.0 ft (1.52 m) and 6.4 ft (1.95 m) today.
 >
-> **Around 27 Nov**  
+> **Around Nov 27**  
 > Spring tide, so big swings.
 >
 > **Early December**  
-> Neaps, at last quarter (2 Dec) and with declination falling, so smaller extremes than this week.
+> Neaps, at last quarter (Dec 2) and with declination falling, so smaller extremes than this week.
 
 ### single-day: a neap next whose turns show one day of a single high and low
 
@@ -232,8 +232,8 @@ Made up, to reach this branch.
 > **Today**  
 > Easing toward neaps. The Moon, as the tide feels it 14 h late, is heading for the equator, so the day's two tides are evening out.
 >
-> **Around 23 Nov**  
-> Neap tide, coinciding with maximum declination, so the twice-daily pattern nearly vanishes. The upcoming turns show it: 23 Nov has a single high and low; 30 Nov–1 Dec have a single high and low each day.
+> **Around Nov 23**  
+> Neap tide, coinciding with maximum declination, so the twice-daily pattern nearly vanishes. The upcoming turns show it: Nov 23 has a single high and low; Nov 30–Dec 1 have a single high and low each day.
 >
 > **Late November**  
 > Springs, with declination falling, so extremes similar to this week.

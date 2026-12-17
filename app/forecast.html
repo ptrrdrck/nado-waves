@@ -316,22 +316,21 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;
         stroke-linejoin:round}
 svg.sun.gone{stroke:var(--faint)}
-.brief-sunstrip{display:block;width:100%;height:30px;padding:0;margin:0;border:0;background:none;
+.brief-sunstrip{display:block;width:100%;height:37px;padding:0;margin:0;border:0;background:none;
                 font:inherit;color:inherit;cursor:pointer}
 .brief-sunstrip svg{display:block;overflow:visible}
 .brief-sunstrip .night{fill:var(--ink);opacity:.07}
 .brief-sunstrip .day{fill:none;stroke:var(--line);stroke-width:1}
 .brief-sunstrip .now-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
 .brief-sunstrip text{font-family:inherit}
-.brief-sunstrip .time{font-size:11.5px;font-weight:600;fill:var(--ink)}
+.brief-sunstrip .time{font-size:16px;font-weight:600;fill:var(--ink)}
 .brief-sunstrip .time.gone{font-weight:400;fill:var(--faint)}
 .brief-when.brief-when-sun{padding-left:0;margin-top:2px}
-/* Where each break sees the sun set, under the strip: the break's name in
-   the ledger's key column, the words where the ledger's values start
-   (62 + 21 = 83 px, as a row's 62 + 6 + 9 + 6). */
-.brief-seas{display:flex;flex-direction:column;gap:6px;margin-top:4px}
-.brief-sea{display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:21px;align-items:baseline}
-.brief-sea-next{display:block}
+/* Under the strip, the breaks whose sunset differs from it, left-aligned
+   (owner's call, 2026-12-11; it sat at the strip's right end, under the
+   sunset); tapped, as the strip is. */
+.brief-sundiff{display:block;width:100%;padding:0;margin:4px 0 0;border:0;background:none;
+               font:inherit;color:inherit;text-align:left;cursor:pointer}
 .brief-tide .now-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
 /* The now ring (owner's choices, 2026-10-25): from the dot's own size to
    3x while it fades, easing out like a ripple, then a rest (`ringNow`);
@@ -671,15 +670,16 @@ svg.sun.gone{stroke:var(--faint)}
    loaded, its width is 8.6 px per px of size plus 12.7 px (the 15 px "at"
    and "mph" do not grow), so the size is (room - 14 px) / 8.6, 1.3 px of
    slack. The room is the card's content width (`100cqi`, each card its own
-   container, the two the same width on every layout, measured) less the
-   rose beside the reading on a phone or tablet: 122 px and its 10 px gap,
-   hence 146; wide, the roses sit under the reading and the room is the
-   card's. 18 px at 360 px and 700 px, 21.4 at 390, the cap from about
+   container, the two the same width on every layout, measured) less, on
+   a phone or tablet, the 122 px rose and its 10 px gap that sat beside the
+   reading, hence 146; wide, the card's. The rose went on 2026-12-13 (the
+   shore box) and the size stays as it was (owner's call, 2026-12-13: not
+   grown, not at this time). 18 px at 360 px and 700 px, 21.4 at 390, the cap from about
    400 px on a phone and on every wide layout. A browser without container
    units keeps 18 px. Their small words and metric stay 15 px, the lines
-   15 px. A gust is a line of its own under the reading, always, at the
-   small words' size with its speed in the headline's ink and weight
-   (`gustLine`). The tide's rate stays the height's size, its arrowhead
+   15 px. A gust follows the reading on its line after a comma, "gusting"
+   at the small words' size and its speed in the headline's ink and weight,
+   one piece that wraps whole (`gustLine`, owner's call, by 2026-12-15). The tide's rate stays the height's size, its arrowhead
    the base 9 px. The phase fold's headings and paragraphs keep theirs. */
 .cond:is([data-card="wind"],[data-card="tide"]){container-type:inline-size}
 .cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){
@@ -689,39 +689,67 @@ svg.sun.gone{stroke:var(--faint)}
   font-size:clamp(18px,calc((100cqi - 14px) / 8.6),24px)}
 .cond:is([data-card="wind"],[data-card="tide"]) .val .unit{letter-spacing:0}
 .cond:is([data-card="wind"],[data-card="tide"]) .turn:not(.phase-entry .turn){font-size:15px}
-.cond[data-card="wind"] .val .gust{display:block;font-size:15px;letter-spacing:0;white-space:nowrap}
+.cond[data-card="wind"] .val .gust{white-space:nowrap}
 .cond .keep{white-space:nowrap}
-/* THE WIND ROSE (owner's design, 2026-11-17, mocked as "Wind Card Rose";
-   `windRose`): the ring turned so its top is the break's facing heading, its
-   shore normal, the four 90-degree headings named by compass point, and a
-   fixed-length arrow pointing where the wind blows TO -- up offshore, down
-   onshore, sideways cross-shore. Ticks grey, every point in ink at one
-   weight; the points are the break's own headings, not the reading, so they
-   never grey with it. A light wind's arrow is faint, calm a small circle,
-   a wind with no direction no arrow. On a phone or tablet the open tab's
-   break's rose sits beside the reading, the others hidden as the verdict
-   lines are (`data-wind-for`), none on the buoy's tab; the reading and the
-   rose share one row on every tab, so the headline never moves when the
-   rose comes and goes. Wide, the three in a row, North to South. */
-.wind-read{display:flex;align-items:flex-start;gap:10px}
-.wind-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
-.wind-rose{flex:none;display:flex}
-/* The rose's own top margin lifts its top point toward the headline's line;
-   its right edge is the content edge, where the pills end. */
-.wind-rose > [data-wind-for]{display:block;margin:-6px 0 -2px}
-.wind-three{display:flex;justify-content:space-between;gap:6px;margin:8px 0 4px}
-.wind-three figure{margin:0;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
-.wind-three .wrose{width:100%;max-width:122px;height:auto}
-.wind-three figcaption{font-size:12px;line-height:1.2;color:var(--soft)}
-.wrose{display:block;overflow:visible}
-.wrose .ring{fill:none;stroke:var(--line-strong);stroke-width:1.25}
-.wrose .tick{stroke:var(--line-strong);stroke-width:1.25}
-.wrose text{font-family:Archivo,system-ui,sans-serif;font-size:10.5px;font-weight:500;fill:var(--ink)}
-.wrose .arrow{fill:var(--ink);stroke:var(--ink)}
-.wrose.light .arrow{fill:var(--faint);stroke:var(--faint)}
-.wrose .calm{fill:none;stroke:var(--ink);stroke-width:1.4}
-:is(#now-conditions,#fc-conditions) [data-aged-at].aged .wrose .arrow{fill:var(--faint);stroke:var(--faint)}
-:is(#now-conditions,#fc-conditions) [data-aged-at].aged .wrose .calm{stroke:var(--faint)}
+/* THE SHORE BOX (owner's design, 2026-12-13, mock "Nado Waves mock: the
+   wind-pattern box", rounds 2-4): the wind's side at each break, North,
+   Center, South, in an untitled box drawn as the Swell card's break tabs are,
+   without the tabs: the same border, fill and padding, each break's name in
+   the tabs' type over its side in the tab height's. Under the reading, on
+   LIVE above the Pattern box; on both tabs (owner's call, same day), and it
+   no longer follows the picked swell tab. A compact rose under each side
+   (round 5, below). A side's words
+   stay whole, "light" over "cross-shore", never "cross-" over "shore"; 14 px
+   under 340 px, where "cross-shore" broke at its hyphen at 15 (measured at
+   320 px in Chromium). */
+.shorebox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;margin:10px 0 0;
+          border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.shore-cell{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4.6px 2px 6.4px;
+            text-align:center;min-width:0}
+.shore-name{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;
+            letter-spacing:.06em;font-size:14px;line-height:1.5;color:var(--soft)}
+.shore-side{font:500 15px/1.15 Archivo,sans-serif;color:var(--ink)}
+.shore-side .nw{white-space:nowrap}
+.shore-note{font-size:11.5px;line-height:1.3;color:var(--faint)}
+@media (max-width:340px){ .shore-side{font-size:14px} }
+/* The compact rose under each side (owner's call, mock round 5, variant A,
+   by 2026-12-15): 40 x 52 px, the ring 32 px across in the line-strong grey,
+   the break's seaward heading named above it in Archivo 500 10.5 px soft. */
+.shore-rose{display:block;overflow:visible;margin-top:5px}
+.shore-rose .ring{fill:none;stroke:var(--line-strong);stroke-width:1.25}
+.shore-rose .tick{stroke:var(--line-strong);stroke-width:1.25}
+.shore-rose text{font-family:Archivo,system-ui,sans-serif;font-size:10.5px;font-weight:500;fill:var(--soft)}
+.shore-rose .arrow{fill:var(--ink);stroke:var(--ink)}
+.shore-rose.light .arrow{fill:var(--faint);stroke:var(--faint)}
+.shore-rose .calm{fill:none;stroke:var(--ink);stroke-width:1.4}
+:is(#now-conditions,#fc-conditions) [data-aged-at].aged .shore-rose .arrow{fill:var(--faint);stroke:var(--faint)}
+:is(#now-conditions,#fc-conditions) [data-aged-at].aged .shore-rose .calm{stroke:var(--faint)}
+:is(#now-conditions,#fc-conditions) [data-aged-at].aged .shore-rose text{fill:var(--faint)}
+/* THE PATTERN BOX (owner's design, 2026-12-13, the same mock, round 4;
+   tide_wind_sun.md "Wind regimes"; rounds 5-8, by 2026-12-15): the Offshore
+   box's frame, title "Pattern" and the hour's pills; the class at 15 px
+   600 ink, the first-line style of the Swell card's offshore box and the
+   Tide card's Today box; one "why" sentence, 14 px ink; one evidence line,
+   13 px soft; then, under a rule, NWS San Diego's pills over its word and
+   its mark, and a warning in force under the Briefing's triangle. Every
+   mark in one grey, the parting's too. */
+.offbox.patbox{margin-top:10px}
+.pat-class{font-size:15px;margin-top:6px}
+.pat-class b{font-weight:600;color:var(--ink)}
+.pat-why{font-size:14px;line-height:1.4;color:var(--ink);margin-top:2px}
+.pat-ev{font-size:13px;line-height:1.4;color:var(--soft);margin-top:4px}
+.pat-late{color:var(--faint)}
+.pat-rule{height:1px;background:var(--line);margin:10px 0 8px}
+.pat-nhead{display:flex;justify-content:flex-end;min-height:18px}
+.pat-n{display:flex;align-items:flex-start;gap:10px;margin-top:3px}
+.pat-nw{display:flex;align-items:flex-start;gap:6px;font-size:14px;color:var(--ink);flex:1 1 auto;min-width:0}
+.pat-nw span{line-height:1.3}
+.pat-soft{color:var(--soft);font-size:13px}
+.pat-w{margin-top:5px}
+.pat-mark{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:var(--faint);stroke-width:1.6;
+          stroke-linecap:round;stroke-linejoin:round}
+.pat-mark.pat-tri{stroke-width:2}
+.pat-nws{display:flex;flex-direction:column;gap:6px}
 /* THE TIDE PHASE folds out like Origin, from its own line under a rule of
    its own, right above "Charts" (owner's request, 2026-10-11): the line is
    a fixed title, the fold paragraphs set as Origin's entries are, never
@@ -1082,9 +1110,10 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 
 /* The Forecast tab's hour line, set as LIVE's Briefing line is (owner's
    choice, 2026-10-23): on the backdrop with no box, the day in ink and the
-   date in the count's grey, a small caret beside it saying the hour opens a
+   date in the count's grey, a small caret beside it saying the day opens a
    list, the time apart at the right in the same grey (owner's request,
-   2026-11-02), and earlier / later as the fold carets' chevrons at the
+   2026-11-02) with a caret of its own saying it opens the day's times
+   (owner's request and choice, 2026-12-11), and earlier / later as the fold carets' chevrons at the
    right end where the Briefing's caret sits. The same 24 px row, so the cards start
    at the same height under the tabs on both, and switching does not move
    them. */
@@ -1101,38 +1130,48 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 .seek-when{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:4px;
            border-radius:6px;cursor:pointer}
 .seek-when .count{color:var(--soft);font-weight:400}
+/* The day and the time are two controls (owner's request and choices,
+   2026-12-11, from a mock of three: "A", the time in the date's grey with
+   a caret of its own): the day's takes the row's free middle, so a tap
+   there opens the days as the whole line did; the time's is its words,
+   its caret and the `--when-gap` before them. */
+.seek-time{flex:none}
 /* The time apart at the right end, in the date's grey (owner's request,
-   2026-11-02, replacing 2026-10-24's ink and weight): its ink as far from
-   the earlier chevron's as the Briefing's time (or its dot) is from its
-   caret's -- that chevron's path starts 2 px further into its button than
-   the caret's does, and the row's 4 px gap is in the sum. The select still
-   covers the whole label, the time too. */
-.seek-when .when-time{margin-left:auto;padding-left:var(--when-gap);white-space:nowrap;
+   2026-11-02, replacing 2026-10-24's ink and weight), `--when-gap` at
+   least from the day's caret. Its caret's ink is as far from the earlier
+   chevron's as the time's ink was (17.5 px): the caret's ink ends 2.8 px
+   inside its 13 px box, so the box reaches 3 px into the row's gap. */
+.seek-when .when-time{padding-left:var(--when-gap);white-space:nowrap;
                       margin-right:calc(var(--caret-gap) - 6px)}
+.seek-time .time-chev{margin-right:-3px}
 /* The date as far from the weekday as the Briefing's changes are from its
    name: the space and 2 px (owner's request, 2026-11-02). */
 #when-label .count{margin-left:2px}
 /* One line at every width, or the time runs over the arrows: the widest
    hour of a year, "Wednesday Dec 30 ⌄ 12:00 AM" with the time apart, needs
    224.2 px and the row takes 124 px around it, so up to 348 px the weekday
-   is the short one (measured 2026-11-02; 340 px before the time moved). */
+   is the short one (measured 2026-11-02; 340 px before the time moved).
+   The time's own caret costs 14 px (its 13 px box, the 4 px gap, 3 px
+   back), so since 2026-12-11 the short weekday comes in at 362 px, with
+   the same 5 px to spare (measured in Chromium on the widest hour). */
 #when-label{white-space:nowrap}
 .seek-when .wd-short{display:none}
-@media (max-width:348px){.seek-when .wd-long{display:none}.seek-when .wd-short{display:inline}}
+@media (max-width:362px){.seek-when .wd-long{display:none}.seek-when .wd-short{display:inline}}
 /* The NWS triangle before the weekday, on a phone and the stack, while an
    alert is in force over the hour: in ink, its left edge on the alert
    lines' triangles below and the weekday on their words (16 px and the
    8 px gap), so the row takes 24 px more and the short weekday comes in
-   24 px sooner. Its tap target reaches 6 px left into the row's padding. */
+   24 px sooner: 386 px. Its tap target reaches 6 px left into the row's padding. */
 .seek .seek-alert{width:26px;margin-left:-6px;padding:0 4px 0 6px;color:var(--ink);place-items:center start}
 /* Its box centred on the row read 0.9 px low: a triangle's ink sits low in
    its box, 2.75 px under the weekday's baseline and 1 px over its capitals.
    1 px up centres the ink on them (owner's report, 2026-12-03). The
    Briefing's line does the same. */
 .seek .seek-alert svg{position:relative;top:-1px}
-@media (max-width:372px){.seek.alerting .wd-long{display:none}.seek.alerting .wd-short{display:inline}}
+@media (max-width:386px){.seek.alerting .wd-long{display:none}.seek.alerting .wd-short{display:inline}}
 .seek-when svg{flex:none;width:13px;height:13px;color:var(--soft)}
-/* The real control, invisible but on top, so a tap opens the native list. */
+/* The real controls, invisible but on top, so a tap opens the native list:
+   the day's over the day, the time's over the time. */
 .seek-when select{position:absolute;inset:0;width:100%;height:100%;opacity:0;
                   border:0;padding:0;cursor:pointer;font:inherit}
 .seek-when:focus-within{outline:2px solid var(--surf);outline-offset:2px}
@@ -1859,6 +1898,65 @@ nav.tabs{position:relative}
 :root:not([data-layout="console"]) .tabs button[aria-selected]{background:transparent;box-shadow:none;
   color:var(--soft);font-weight:600}
 :root:not([data-layout="console"]) .tabs button.on{color:var(--surf);font-weight:700}
+/* THE DATE LINE HELD UNDER THE TAB BAR (owner's request and calls,
+   2026-12-11, from two rounds of a mock on the real page). On the Forecast
+   tab, everything from the bar's bottom edge to the Week card's top edge --
+   the hour and its NWS alert lines; not the build's notes or the stale
+   line, which sit under it and scroll away (owner's requests, 2026-12-16)
+   -- is one paper panel held
+   under the fixed bar, so it stays on screen as the page scrolls; at rest
+   every element sits where it sat. Its bottom corners are the bar's. It
+   reaches up one corner radius behind the bar, so the bar's rounded bottom
+   corners stand on paper and nothing shows between the two. No outline: at
+   rest one would touch the Week card's top border. Its room in the column
+   is kept by `#fc-slot`, as tall as what the panel holds (`fcHeadFit`).
+   While the pages move sideways, and while LIVE is in view, it rides in
+   the Forecast page (`data-mode="page"`), placed once where it stood, so the
+   browser slides it with the page; fixed again on landing (`fcHeadSync`).
+   Its foot fades out over `--fc-fade`: at rest the Week card's glow, which
+   reaches 6 px above its top edge (10 px dark), shows through as it does
+   with no panel (measured within 2 levels of the page without it). Scrolled,
+   the foot fills in to opaque over the tab's first `FC_COVER_PX` (owner's
+   call: 6 px, after 12 felt slow), so what slides under is cut clean at the
+   corners. The console has no pager: the three boxes are seen through. */
+:root{--fc-fade:12px}
+:root:not([data-layout="console"]) .fc-slot{position:relative}
+:root:not([data-layout="console"]) .fc-slot.empty{margin-bottom:-18px}
+:root:not([data-layout="console"]) .fc-head{position:fixed;z-index:19;left:0;right:0;
+  top:calc(18px + env(safe-area-inset-top,0px) + var(--tabs-h) - var(--r));
+  width:calc(100% - 32px);max-width:var(--col);margin-inline:auto;
+  padding:calc(18px + var(--r)) 0 18px;border-radius:0 0 var(--r) var(--r);
+  background:linear-gradient(var(--paper) calc(100% - var(--fc-fade)),transparent)}
+:root:not([data-layout="console"]) .fc-head::after{content:"";position:absolute;left:0;right:0;bottom:0;
+  height:var(--fc-fade);z-index:-1;border-radius:0 0 var(--r) var(--r);background:var(--paper);
+  opacity:var(--fc-cover,0);pointer-events:none}
+:root:not([data-layout="console"]) .fc-head[data-mode="page"]{position:absolute;width:auto;max-width:none;margin:0}
+:root:not([data-layout="console"]) .fc-head[data-mode="static"]{position:static;padding:0;background:none;width:auto;margin:0}
+:root:not([data-layout="console"]) .fc-head[data-mode="static"]::after{display:none}
+/* THE PANEL ATTACHED TO THE BAR (owner's pick, 2026-12-15: "A" of five in
+   the mock "Nado Waves mock: date line under the tabs", following the
+   scroll). Scrolled, one hairline in the bar's own line colour fades in
+   round the panel's sides and foot over the tab's first `FC_ATTACH_PX`, its
+   top tucked behind the bar so its sides run on from the bar's; the bar's
+   bottom corners square off with it, so the two edges meet straight, and
+   the bar's foot stays as the divider between tabs and date line. At rest
+   none of it shows, so nothing touches the Week card's top border.
+   `--fc-att` is the panel's (kept as it left while its page carries it),
+   `--bar-att` the bar's, 0 whenever the panel is not held under it; a jump
+   not led by the finger (landing scrolled, leaving for the other page)
+   eases over 220 ms (`fcBarAtt`). */
+:root:not([data-layout="console"]) .fc-head::before{content:"";position:absolute;inset:0;z-index:2;
+  pointer-events:none;border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);
+  opacity:var(--fc-att,0)}
+:root:not([data-layout="console"]) .fc-head[data-mode="static"]::before{display:none}
+:root:not([data-layout="console"]) .wrap > nav.tabs{
+  border-bottom-left-radius:calc(var(--r) * (1 - var(--bar-att,0)));
+  border-bottom-right-radius:calc(var(--r) * (1 - var(--bar-att,0)))}
+:root.bar-ease:not([data-layout="console"]) .wrap > nav.tabs{
+  transition:border-bottom-left-radius .22s ease,border-bottom-right-radius .22s ease}
+:root:not([data-layout="console"]) .fc-slot.empty .fc-head{visibility:hidden}
+.fc-head-in{display:flex;flex-direction:column;gap:18px}
+:root[data-layout="console"] :is(.fc-slot,.fc-head,.fc-head-in){display:contents}
 /* MapLibre's "two fingers" screen never shows while the pages move: a
    one-finger swipe over the map is the pager's. Held clear, not only hidden:
    its own fade out waits a second at full strength, and a swipe let go
@@ -2120,15 +2218,17 @@ nav.tabs{position:relative}
     </section>
   </div>
   <div class="page" id="fc-page" data-chain="fc" role="tabpanel" aria-labelledby="tab-forecast" hidden>
-    <p class="warn" id="fc-warnings" role="status" hidden><svg viewBox="0 0 24 24" fill="none"
-       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-       aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path
-       d="M12 9v4"/><path d="M12 17h.01"/></svg><span id="fc-warnings-text"></span></p>
-    <p class="stale" id="fc-stale" hidden></p>
+    <!-- The date line held under the tab bar (`fcHeadSync`): everything from
+         the bar's bottom edge to the Week card's top edge but the banner
+         and the stale line, in one panel.
+         `#fc-slot` keeps its room in the column; `#fc-head` is the panel. -->
+    <div class="fc-slot" id="fc-slot"><div class="fc-head" id="fc-head" data-mode="static"><div
+      class="fc-head-in" id="fc-head-in">
 
-    <!-- The hour, then earlier / later. The full list is still a real
-         <select>, laid transparently over the label, so the native picker
-         opens on tap and the control stays keyboard-reachable. -->
+    <!-- The hour, then earlier / later. The day and the time are each a real
+         <select>, laid transparently over its own words, so the native picker
+         opens on tap and each stays keyboard-reachable (owner's request,
+         2026-12-11: one picks the day, the other the time). -->
     <nav class="seek" id="seek" aria-label="Forecast hour" hidden>
       <!-- On a phone and the stack, the hour's NWS alerts fold under this
            triangle (`fcAlertsFolded`); shown only while one is in force. -->
@@ -2136,11 +2236,15 @@ nav.tabs{position:relative}
         aria-expanded="false" aria-label="NWS alerts" hidden><svg viewBox="0 0 24 24"
         aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path
         d="M12 9v4"/><path d="M12 17h.01"/></svg></button>
-      <span class="seek-when">
+      <span class="seek-when seek-day">
         <span id="when-label">&hellip;</span><svg viewBox="0 0 16 16"
-          aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg><span class="count when-time"
-          id="when-time"></span>
-        <select id="when" aria-label="Choose forecast hour"></select>
+          aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>
+        <select id="when" aria-label="Choose forecast day"></select>
+      </span>
+      <span class="seek-when seek-time">
+        <span class="count when-time" id="when-time"></span><svg class="time-chev" viewBox="0 0 16 16"
+          aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>
+        <select id="when-hour" aria-label="Choose forecast time"></select>
       </span>
       <button type="button" id="earlier" aria-label="Earlier"><svg viewBox="0 0 16 16"
         aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button>
@@ -2152,6 +2256,17 @@ nav.tabs{position:relative}
          above the Swell card (owner's call, 2026-10-24). LIVE has them in the
          Briefing. -->
     <section class="alerts" id="fc-alerts" aria-label="NWS alerts" hidden></section>
+    </div></div></div>
+
+    <!-- The banner, the model build's notes, and the stale line under it:
+         under the date line and outside its panel, so they scroll away with
+         the cards rather than being held under the tab bar (owner's
+         requests, 2026-12-16). -->
+    <p class="warn" id="fc-warnings" role="status" hidden><svg viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+       aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path
+       d="M12 9v4"/><path d="M12 17h.01"/></svg><span id="fc-warnings-text"></span></p>
+    <p class="stale" id="fc-stale" hidden></p>
 
     <section id="fc-panel">
       <div class="conditions" id="fc-conditions"></div>
@@ -2324,9 +2439,13 @@ const dual = (imp, met, lead = (x) => x) => (UNITS === "imperial" ? lead(imp)
 const dualText = (imp, met) => (UNITS === "imperial" ? imp : UNITS === "metric" ? met : `${imp} (${met})`);
 // A gust beside its wind, one unit as it always was: mph, or knots on metric.
 const gustSpeed = (kt) => (UNITS === "metric" ? `${Math.round(kt)} kt` : `${Math.round(kt * MPH_PER_KT)} mph`);
-// A gust on the Wind card, always on a line of its own under the reading,
-// its speed in the headline's ink and weight (owner's request, 2026-11-30).
-const gustLine = (kt) => (kt ? `<span class="gust"><span class="unit">gusting</span> ${gustSpeed(kt)}</span>` : "");
+// A gust on the Wind card's headline line, both tabs, after a comma: "WNW
+// 300° at 16 mph, gusting 24 mph" (owner's call, mock round 5, by 2026-12-15;
+// it was a line of its own, 2026-11-30). "gusting" in the 15 px unit style,
+// the speed in the headline's ink and weight, the whole gust one piece, so
+// it wraps to a second line only when the line is full. `windVal` puts the
+// comma inside the reading's last piece, so a line never starts with it.
+const gustLine = (kt) => (kt ? ` <span class="gust"><span class="unit">gusting</span> ${gustSpeed(kt)}</span>` : "");
 
 // Beside the units, the layout the screen's width gives (`readLayout`): "phone",
 // "tablet", "stack" or "console". WIDE is the two that draw the breaks side
@@ -2793,14 +2912,15 @@ const COAST_TZ = "America/Los_Angeles";
 const coastDay = (ms) => new Intl.DateTimeFormat("en-CA",
   {timeZone: COAST_TZ, year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date(ms));
 const dayParts = (key) => { const [y, m, d] = key.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
-// "15 Oct", as the owner wrote it.
-const dayText = (key) => `${dayParts(key).getUTCDate()} ${dayParts(key).toLocaleString("en-US", {month: "short", timeZone: "UTC"})}`;
+// "Oct 15", month first: every date on both tabs (owner's call, 2026-12-10;
+// "15 Oct", as the owner first wrote it, until then).
+const dayText = (key) => `${dayParts(key).toLocaleString("en-US", {month: "short", timeZone: "UTC"})} ${dayParts(key).getUTCDate()}`;
 const dayOfUtc = (iso) => dayText(coastDay(Date.parse(iso)));
-// "16–17 Oct", or "31 Oct–1 Nov" across a month.
+// "Oct 16–17", or "Oct 31–Nov 1" across a month.
 function daySpan(a, b) {
   if (a === b) return dayText(a);
   const x = dayParts(a), y = dayParts(b);
-  return x.getUTCMonth() === y.getUTCMonth() ? `${x.getUTCDate()}\u2013${dayText(b)}` : `${dayText(a)}\u2013${dayText(b)}`;
+  return x.getUTCMonth() === y.getUTCMonth() ? `${dayText(a)}\u2013${y.getUTCDate()}` : `${dayText(a)}\u2013${dayText(b)}`;
 }
 // "Late October": the After paragraph's when (owner's call, 2026-10-11).
 function monthPart(iso) {
@@ -2918,33 +3038,6 @@ function phaseFold(payload, key, {tagged = false} = {}) {
   </div>`;
 }
 
-// THE SUN'S SEASON (forecast.sunset, BRIEFING §42): where each break sees
-// the sun set. For most of the year it goes behind the Point Loma peninsula
-// minutes before the sea-horizon time every table gives; through the winter
-// it sets in the sea, left of the point, for as long as the break's own view
-// of the tip allows -- a season that differs by break, as the window does.
-// The Sun card that carried it came off the Forecast tab on 2026-11-30
-// (owner's request); its season line moved to the Briefing, a line a break
-// under the day's strip (`briefSeaLines`), in the card's words.
-const SUN_TABS = (payload) => Object.keys(((payload && payload.sun) || {}).seasons || {});
-function sunSeason(sun, b, key) {
-  const s = (sun.seasons || {})[b];
-  if (!s) return "";
-  if (s.closest) {
-    return `Never clears the point here: closest ${dayText(s.closest.day)}, `
-      + `${s.closest.early_min.toFixed(0)} min early`;
-  }
-  const runs = s.runs || [];
-  const at = runs.findIndex((r) => r.from <= key && key <= r.to);
-  if (at < 0) return "";
-  const open = (i) => i === runs.length - 1;
-  if (runs[at].kind === "sea") return open(at) ? "" : `until ${dayText(runs[at].to)}`;
-  const next = runs.slice(at + 1).findIndex((r) => r.kind === "sea");
-  if (next < 0) return "";
-  const r = runs[at + 1 + next];
-  return open(at + 1 + next) ? `In the sea, left of the point, from ${dayText(r.from)}`
-    : `In the sea, left of the point, ${daySpan(r.from, r.to)}`;
-}
 // Off on LIVE for now (owner's request, 2026-10-20): the Tide card's phase
 // fold stays on the Forecast tab only. The switch brings it back on LIVE as
 // it was.
@@ -3438,7 +3531,7 @@ function briefSuns(T) {
 // Sunrise and sunset as icons (owner's choice, 2026-10-24): the horizon,
 // the half sun on it, and an arrow up for sunrise and down for sunset, in
 // the times' ink, grey once passed.
-const BRIEF_SUN_ICON = 16;
+const BRIEF_SUN_ICON = 20;
 const BRIEF_SUN = {rise: '<path d="M1 21h22M17 21a5 5 0 0 0-10 0M12 3v7M8.5 6.5 12 3l3.5 3.5"/>',
                    set: '<path d="M1 21h22M17 21a5 5 0 0 0-10 0M12 3v7M8.5 6.5 12 10l3.5-3.5"/>'};
 // A label's width as painted, in the page's own font (a canvas measures it;
@@ -3644,84 +3737,121 @@ function tickTurn() {
 
 // The day's sunrise and sunset, which stay in the Briefing when the tide
 // goes to its card (owner's request, 2026-11-29), as a strip (owner's pick
-// of three mocked, over one row and two): the times the curve's shading
-// was drawn from (`forecast.daylight`, the sea horizon at the center
-// break), drawn at its own width (`fitBriefSun`); tapped, what they stand on.
+// of three mocked, over one row and two): the sea horizon at the center
+// break, drawn at its own width (`fitBriefSun`); tapped, what it stands on.
+// Under it, since 2026-12-10 (owner's design, F of six mocked), one line
+// in place of a row a break: only the breaks whose sunset differs from the
+// strip's, by how much; tapped, where each break's sun goes down and until
+// when (`briefSunSeasons`).
 const BRIEF_SUN_WHEN = "Computed · the sea horizon at Center";
-function briefSunBlock(B, sun = NOW && NOW.sun, nowMs = Date.now()) {
-  const suns = briefSuns(B.tide || {});
+function briefSunBlock(B, sun = NOW && NOW.sun) {
+  const suns = briefSunTimes(B, sun);
   if (!suns.length) return "";
   const said = suns.map((u) => `${u.rise ? "sunrise" : "sunset"} ${clock(u.at)}`).join(", ");
-  const open = BRIEF_ROWS.has("sun");
+  const open = BRIEF_ROWS.has("sun"), more = BRIEF_ROWS.has("sunset");
+  const day = briefSunDay(B, sun), diff = day ? briefSunDiff(day.day) : "";
+  const seasons = diff ? briefSunSeasons(sun, day.key) : "";
   return `<button type="button" class="brief-sunstrip" data-brief-row="sun" data-brief-sun`
     + ` aria-expanded="${open}" aria-label="Today's sun: ${said}"></button>`
     + `<div class="brief-when brief-when-sun"${open ? "" : " hidden"}>${BRIEF_SUN_WHEN}</div>`
-    + briefSeaLines(sun, nowMs);
+    + (diff && `<button type="button" class="brief-sundiff" data-brief-row="sunset" aria-expanded="${more}">${diff}</button>`
+      + `<div class="brief-when brief-when-sun"${more ? "" : " hidden"}>${seasons}</div>`);
 }
-// Under the strip, the Sun card's lines for each break (owner's requests,
-// 2026-11-30, when the card went: every break at once, North to South, all
-// year; then, the same day, all of the card's text, not only its season):
-// the break's next sunset, the time alone in bold (owner's call, same day),
-// where it goes down -- "in the sea, left of the
-// point" or "behind Point Loma, 7 min early" -- and when that switches, in
-// the card's words: "until 25 Feb" on the line while it sets in the sea,
-// the next season ("In the sea, left of the point, 9 Nov–1 Feb") or North's
-// "Never clears the point here" on a line under it while it does not. The
-// time is the card's LIVE one: today's until it has passed, then
-// tomorrow's, saying so, its season read on that day. LIVE's own `sun`
-// block, computed as the strip's times are; a break the day has no entry
-// for shows no line, and none at all without the block.
-function briefSeaLines(sun, nowMs = Date.now()) {
-  const key = coastDay(nowMs);
-  const today = sun && sun.days && sun.days[key];
-  if (!today || !sun.seasons) return "";
-  const nextKey = Object.keys(sun.days).find((k) => k > key);
-  const tomorrow = nextKey && sun.days[nextKey];
-  // A time, a date or the minutes never split over a line's end ("until 1 /
-  // Feb", "1 / min early" at 390 px).
-  const keep = (words) => words.replace(/(\d) (?=[A-Z][a-z]{2}\b|AM\b|PM\b|min\b)/g, "$1\u00a0");
-  const lines = [];
-  for (const b of SUN_TABS({sun})) {
-    const seen = (d) => ((d.breaks || {})[b] || {}).seen_utc;
-    if (!seen(today)) continue;
-    const [day, dayKey, when] = tomorrow && seen(tomorrow) && nowMs > Date.parse(seen(today))
-      ? [tomorrow, nextKey, " tomorrow"] : [today, key, ""];
-    const s = day.breaks[b];
-    const season = sunSeason(sun, b, dayKey);
-    const time = `${briefNum(keep(clock(s.seen_utc)))}${when}`;
-    // The minutes are the two clocks' own difference, so they never
-    // disagree with the times they compare.
-    const text = s.kind === "sea"
-      ? `${time} in the sea, left of the point${season ? `, ${season}` : ""}`
-      : `${time} behind Point Loma, `
-        + `${Math.round((Date.parse(day.sunset_utc) - Date.parse(s.seen_utc)) / 60000)} min early`
-        + (season ? `<span class="brief-sea-next">${season}</span>` : "");
-    lines.push(`<div class="brief-sea"><span class="brief-key">${SHORT[b] || b}</span>`
-      + `<span class="brief-val">${keep(text)}</span></div>`);
+// The strip's day in LIVE's own `sun` block (forecast.sunset, BRIEFING §42),
+// by the day the strip draws, not the reader's clock: after sunset the line
+// stays on the sunset the strip shows.
+function briefSunDay(B, sun) {
+  const T = (B && B.tide) || {};
+  if (!T.start_utc || !sun || !sun.days) return null;
+  const key = coastDay(Date.parse(T.start_utc) + 12 * 3600e3);
+  return sun.days[key] ? {key, day: sun.days[key]} : null;
+}
+// The strip's sunrise and sunset: the night's edges (`briefSuns`), at LIVE's
+// own times for them when it has the day. Those are the times every break's
+// sunset is measured from, so the line under the strip is a difference from
+// the time it shows; the briefing's (`forecast.daylight`) is another
+// computation of the same horizon and, by the clock, a minute or two off on
+// over half the year, which would put North's December sunset "0 min" or a
+// break behind the point "1 min later" (measured over a year, 2026-12-10).
+function briefSunTimes(B, sun = NOW && NOW.sun) {
+  const d = briefSunDay(B, sun);
+  return briefSuns((B && B.tide) || {}).map((u) => {
+    const own = d && (u.rise ? d.day.sunrise_utc : d.day.sunset_utc);
+    return own && Math.abs(Date.parse(own) - Date.parse(u.at)) < 10 * 60000 ? {...u, at: own} : u;
+  });
+}
+// "Setting behind Point Loma, 7 min earlier at North, 6 min earlier at
+// Center and South" (owner's words, 2026-12-11, over "North 7, Center and
+// South 6 min earlier"): a break behind Point Loma by its minutes, those
+// with the same minutes named together, in North, Center, South order; two
+// groups a comma apart, three with "and" before the last (owner's four
+// examples). A break that sets in the sea is left out (owner's call, 2026-12-10): its own sea
+// horizon is seconds from Center's, and the clocks' one minute on four days
+// a year would read "earlier" beside "in the sea". The minutes are the two
+// clocks' own difference, so they never disagree with the time on the
+// strip. North never sets in the sea (BRIEFING §42), so the line is there
+// every day.
+function briefSunDiff(day) {
+  const groups = new Map();
+  for (const b of Object.keys(SHORT)) {
+    const s = (day.breaks || {})[b];
+    if (!s || s.kind !== "point_loma" || !s.seen_utc || !day.sunset_utc) continue;
+    const m = Math.round((Date.parse(day.sunset_utc) - Date.parse(s.seen_utc)) / 60000);
+    if (m > 0) groups.set(m, [...(groups.get(m) || []), SHORT[b]]);
   }
-  return lines.length ? `<div class="brief-seas">${lines.join("")}</div>` : "";
+  if (!groups.size) return "";
+  const names = (ns) => (ns.length < 3 ? ns.join(" and ") : `${ns.slice(0, -1).join(", ")}, and ${ns[ns.length - 1]}`);
+  const said = [...groups].map(([m, ns]) => `${briefNum(m)} min earlier at ${names(ns)}`);
+  return "Setting behind Point Loma, "
+    + (said.length < 3 ? said.join(", ") : `${said.slice(0, -1).join(", ")}, and ${said[said.length - 1]}`);
+}
+// Tapped, the line says where each break's sun goes down on the strip's day
+// and until when (owner's words): "North behind Point Loma all year. Center
+// in the sea until Feb 1. South in the sea until Feb 25." -- the season the
+// day is in, from LIVE's own year of them, its date flipping when the season
+// does. A season the payload's year ends in has no date to give.
+function briefSunSeasons(sun, key) {
+  const out = [];
+  for (const b of Object.keys(SHORT)) {
+    const s = ((sun && sun.seasons) || {})[b];
+    if (!s) continue;
+    if (s.closest) { out.push(`${SHORT[b]} behind Point Loma all year.`); continue; }
+    const runs = s.runs || [];
+    const at = runs.findIndex((r) => r.from <= key && key <= r.to);
+    if (at < 0) continue;
+    const where = runs[at].kind === "sea" ? "in the sea" : "behind Point Loma";
+    out.push(at === runs.length - 1 ? `${SHORT[b]} ${where}.`
+      : `${SHORT[b]} ${where} until ${dayText(runs[at].to).replace(" ", " ")}.`);
+  }
+  return out.join(" ");
 }
 // The strip: the day midnight to midnight as a bar, its nights shaded as
 // the curve's were, the sun's icons and times above at their edges as the
 // curve's top row set them (`briefRow`), and now an open dot on the bar.
-const BRIEF_SUNSTRIP_H = 30;
-function briefSunStrip(B, W, nowMs = Date.now()) {
+// Icons 20 px and times 16 px since 2026-12-10 (owner's request: bigger),
+// from 16 and 11.5. Everything 4 px down in a 37 px strip since 2026-12-11
+// (owner's report on an iPhone): first in the fold, the bigger icons' ink
+// began 2.3 px above the fold's clip, its first line's ink (`--brief-ink`),
+// and lost its top; that rule stands, so the strip clears it, by 1.0-1.7 px
+// at 320-430 px wide, measured in painted pixels.
+const BRIEF_SUNSTRIP_H = 37;
+function briefSunStrip(B, W, nowMs = Date.now(), sun = NOW && NOW.sun) {
   const T = B.tide || {};
   if (!T.start_utc || !T.end_utc || W <= 0) return "";
   const t0 = Date.parse(T.start_utc), t1 = Date.parse(T.end_utc);
   const X = (ms) => (ms - t0) / (t1 - t0) * W;
-  const sunBase = 12, barTop = sunBase + BRIEF_TIME_GAP, barH = 8;
+  const sunBase = 21, barTop = sunBase + BRIEF_TIME_GAP, barH = 8;
   let s = `<svg width="${W}" height="${BRIEF_SUNSTRIP_H}" viewBox="0 0 ${W} ${BRIEF_SUNSTRIP_H}" aria-hidden="true">`
     + `<rect class="day" x=".5" y="${barTop + 0.5}" width="${W - 1}" height="${barH - 1}"/>`;
   for (const [a, b] of T.nights || []) {
     const x0 = Math.max(0, X(Date.parse(a))), x1 = Math.min(W, X(Date.parse(b)));
     if (x1 > x0) s += `<rect class="night" x="${x0.toFixed(1)}" y="${barTop}" width="${(x1 - x0).toFixed(1)}" height="${barH}"/>`;
   }
-  const labels = briefSuns(T).map((u) => ({...u, time: clock(u.at), x: X(Date.parse(u.at)),
-    w: BRIEF_SUN_ICON + 4 + 6.6 * clock(u.at).length}));
+  const labels = briefSunTimes(B, sun).map((u) => ({...u, time: clock(u.at), x: X(Date.parse(u.at)),
+    w: BRIEF_SUN_ICON + 4 + briefTextW(clock(u.at), 16, 600)}));
   for (const l of briefRow(labels, W)) {
     const x0 = l.cx - l.w / 2, gone = Date.parse(l.at) < nowMs;
-    s += `<svg class="sun${gone ? " gone" : ""}" x="${x0.toFixed(1)}" y="${sunBase - 14}" width="${BRIEF_SUN_ICON}"`
+    s += `<svg class="sun${gone ? " gone" : ""}" x="${x0.toFixed(1)}" y="${sunBase - 18}" width="${BRIEF_SUN_ICON}"`
       + ` height="${BRIEF_SUN_ICON}" viewBox="0 0 24 24">${BRIEF_SUN[l.rise ? "rise" : "set"]}</svg>`
       + `<text class="time${gone ? " gone" : ""}" x="${(x0 + BRIEF_SUN_ICON + 4).toFixed(1)}" y="${sunBase}">${l.time}</text>`;
   }
@@ -4480,9 +4610,9 @@ function sense(offshore, kt) {
 // capitalised as a compass point is (owner's request, 2026-10-15). At the
 // swell range's size it can wrap on a phone, so it breaks only between the
 // direction and "at": never inside "ESE 110°" or between "5" and "mph".
-const windVal = (from, kt) => (kt === 0 ? "Calm"
+const windVal = (from, kt, gust = null) => (kt === 0 ? `Calm${gust ? "," : ""}`
   : `<span class="keep">${from == null ? "Variable" : compass(from)}</span>`
-    + ` <span class="keep"><span class="unit">at</span> ${speed(kt || 0)}</span>`);
+    + ` <span class="keep"><span class="unit">at</span> ${speed(kt || 0)}${gust ? "," : ""}</span>`) + gustLine(gust);
 // Was a wind reported at all? A variable one has a speed and no direction.
 const windHeard = (w) => !!w && (w.from_deg != null || w.speed_kt != null);
 
@@ -4507,6 +4637,7 @@ function cardsForNow() {
     takenBy: b.taken_by || [],
     windOffshore: b.wind_offshore, windNote: b.wind_note,
     windKt: NOW.wind ? NOW.wind.speed_kt : null,
+    windFrom: NOW.wind ? NOW.wind.from_deg : null,
     windVariable: !!NOW.wind && NOW.wind.from_deg == null && NOW.wind.speed_kt > 0,
     origin: originFor(b.id),
     // Every break's numbers are 46232's spectrum, so they grey on its age.
@@ -4563,6 +4694,7 @@ function cardsForForecast(step) {
         // model's wind at the buoy: offshore is about the wind on the sand.
         windOffshore: h.local_wind_offshore != null ? h.local_wind_offshore : null,
         windKt: h.local_wind_kt != null ? h.local_wind_kt : null,
+        windFrom: h.local_wind_from_deg != null ? h.local_wind_from_deg : null,
         windNote: b.wind_note,
         // The Forecast tab's own charts: the model's hours, with 46232
         // carried in beside the ones that have passed.
@@ -9886,127 +10018,238 @@ function wireWeek(strip) {
   listen(strip, "touchcancel", hold(false), {capture: true, passive: true});
 }
 
-// What the measured wind means at each break, on the Wind card, one line per
-// break and only the one whose swell tab is open. The measurement is hoisted;
-// the interpretation is not, because it is made against each break's own
-// shore normal and those span 27° -- the same wind reads cross-shore at north
-// and onshore at south. So the line names its break ("cross-shore at North",
-// owner's request, 2026-11-30, for "at this break") and changes with the
-// tab; on the buoy's tab there is no shore and no line.
-//
-// Now tab only (owner's decision, 2026-09-26). The forecast's wind is
-// GFS-Wave's at the buoy, 29 km offshore, which is not the wind KNZY measures
-// at the beach, and a verdict against the shore normal needs the local one.
-function windAtBreaks(cards, aged = "") {
-  // On a wide screen no swell tab picks a break, so every break's verdict
-  // is shown, North to South, each naming its break: still one verdict per
-  // break against that break's own normal.
-  if (WIDE()) {
-    return ORDER.map((id) => (cards || []).find((c) => c.id === id)).filter(Boolean).map((c) => {
-      const why = c.windKt === 0 ? "no wind" : c.windVariable ? "no direction" : null;
-      const s = why ? null : sense(c.windOffshore, c.windKt);
-      if (!why && !s) return "";
-      const at = SHORT[c.id] || c.name;
-      return `<span class="turn"${aged}>`
-        + (why ? `<b>${why}</b> at ${at}, so no side set`
-          : `<b>${s}</b> at ${at}` + (c.windNote ? ` <span class="tag">${c.windNote}</span>` : ""))
-        + `</span>`;
-    }).join("");
-  }
-  return (cards || []).map((c) => {
-    // A calm or a variable wind has no side at any break. The line says why
-    // rather than leaving the line out, or repeating the headline's Calm or
-    // Variable under it (owner's wording, 2026-10-15).
-    const why = c.windKt === 0 ? "no wind" : c.windVariable ? "no direction" : null;
-    const s = why ? null : sense(c.windOffshore, c.windKt);
-    if (!why && !s) return "";
-    return `<span class="turn" data-wind-for="${c.id}"${c.id === SWELL_TAB ? "" : " hidden"}${aged}>`
-      + (why ? `<b>${why}</b>, so no side set`
-        : `<b>${s}</b> at ${SHORT[c.id] || c.name}`
-          + (c.windNote ? ` <span class="tag">${c.windNote}</span>` : ""))
-      + `</span>`;
-  }).join("");
+// THE SHORE BOX (owner's design, 2026-12-13, mock "Nado Waves mock: the
+// wind-pattern box", rounds 2-4): what the wind on the sand means at each
+// break, North, Center, South, side by side in an untitled box under the
+// reading, on both tabs (owner's call, same day). The measurement is
+// hoisted; the interpretation is not, because it is made against each
+// break's own shore normal and those span 27 degrees -- the same wind reads
+// cross-shore at north and onshore at south. It does not follow the picked
+// swell tab. LIVE reads KNZY's measured wind, Forecast the local NWS
+// forecast wind, never GFS-Wave's at the buoy. `aged` greys it, roses and
+// all, with the reading it was made from.
+// Rounds 5 and 8 (owner's calls, by 2026-12-15): the side's first word is
+// capitalised ("Cross-shore", "Light onshore"), and a calm or variable wind
+// reads "—", the page's mark for no value, at each break: it has no side.
+// Only the display changes; `sense` keeps its words for the charts and the
+// Briefing. Under each side a compact rose (`shoreRose`), every layout.
+function shoreWords(c) {
+  if (c.windVariable || c.windKt === 0) return "\u2014";
+  const s = sense(c.windOffshore, c.windKt);
+  return s ? s[0].toUpperCase() + s.slice(1) : null;
 }
-
-// The Wind card's rose for one break (owner's design, 2026-11-17, mocked as
-// "Wind Card Rose"): the ring turned so its top is the break's facing
-// heading, its seaward shore normal, the four 90-degree headings named by
-// compass point, and a fixed-length arrow pointing where the wind blows TO.
-// Up is offshore, down onshore, sideways cross-shore -- the picture of the
-// verdict line under the headline, made against the same normal, so it is
-// per break as that line is. The arrow is the same length at any speed (the
-// owner's pick): the words give the speed. A light wind (LIGHT_KT or less)
-// draws it faint; calm (0 kt) draws a small circle, the station-plot
-// convention; a wind with no direction (VRB) draws none.
-//
-// Drawn at 1 unit = 1 px, 122 x 96, the ring 54 px across. A side point
-// starts 6 px off the ring; the widest of the sixteen, WNW (North's right
-// point), measures 27.6 px in Archivo 500 at 10.5 px, so it ends inside 122
-// and the ring sits in the same place for every break (owner's report on
-// the mock: WNW must not reach into the card's margin).
-const WROSE = {w: 122, h: 96, cx: 61, cy: 48, r: 27};
-function windRose(from, kt, normal) {
+// The compact rose (round 5, variant A): a 32 px ring with four grey ticks,
+// its top the break's seaward heading, named above it; an arrow of one
+// length pointing where the wind blows TO, turned against the break's
+// normal, faint at LIGHT_KT or less; a calm a small circle; VRB no arrow.
+function shoreRose(from, kt, normal) {
   if (normal == null) return "";
-  const {w, h, cx, cy, r} = WROSE;
+  const r = 16, lab = 14, w = 2 * r + 8, cx = w / 2, cy = lab + r + 3, h = cy + r + 3;
   const deg = (d) => ((d % 360) + 360) % 360;
-  const heads = [0, 90, 180, 270].map((k) => point(deg(normal + k)));
-  const label = kt === 0 ? "calm" : from == null ? "no direction"
-    : `the wind blows toward ${point(deg(from + 180))}`;
   const light = kt != null && kt > 0 && kt <= LIGHT_KT;
-  let s = `<svg class="wrose${light ? " light" : ""}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"`
-    + ` role="img" aria-label="Facing ${heads[0]}: ${label}">`
-    + `<circle class="ring" cx="${cx}" cy="${cy}" r="${r}"/>`;
+  const say = kt === 0 ? "calm" : from == null ? "no direction" : `the wind blows toward ${point(deg(from + 180))}`;
+  let s = `<svg class="shore-rose${light ? " light" : ""}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"`
+    + ` role="img" aria-label="Facing ${point(deg(normal))}: ${say}"><circle class="ring" cx="${cx}" cy="${cy}" r="${r}"/>`;
   [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([x, y]) => {
-    s += `<line class="tick" x1="${cx + x * (r - 4)}" y1="${cy + y * (r - 4)}" x2="${cx + x * (r + 2)}" y2="${cy + y * (r + 2)}"/>`;
+    s += `<line class="tick" x1="${cx + x * (r - 3)}" y1="${cy + y * (r - 3)}" x2="${cx + x * (r + 2)}" y2="${cy + y * (r + 2)}"/>`;
   });
-  s += `<text x="${cx}" y="${cy - r - 6}" text-anchor="middle">${heads[0]}</text>`
-    + `<text x="${cx + r + 6}" y="${cy + 3.7}" text-anchor="start">${heads[1]}</text>`
-    + `<text x="${cx}" y="${cy + r + 14}" text-anchor="middle">${heads[2]}</text>`
-    + `<text x="${cx - r - 6}" y="${cy + 3.7}" text-anchor="end">${heads[3]}</text>`;
-  if (kt === 0) {
-    s += `<circle class="calm" cx="${cx}" cy="${cy}" r="3.6"/>`;
-  } else if (from != null) {
-    // Drawn pointing up, centred: a filled head, the shaft, two pairs of
-    // feathers at the tail, then turned to the heading it blows toward,
-    // measured clockwise from the break's facing heading.
-    const half = r - 3, head = 9, hw = 4.6;
+  s += `<text x="${cx}" y="${lab - 3}" text-anchor="middle">${point(deg(normal))}</text>`;
+  if (kt === 0) s += `<circle class="calm" cx="${cx}" cy="${cy}" r="3"/>`;
+  else if (from != null) {
+    const half = r - 3, head = 7, hw = 3.6;
     let a = `<path d="M0 ${-half} L${hw} ${-half + head} L${-hw} ${-half + head}Z" stroke="none"/>`
-      + `<line x1="0" y1="${-half + head - 1}" x2="0" y2="${half}" stroke-width="1.7" fill="none"/>`;
-    [0, 5].forEach((k) => {
+      + `<line x1="0" y1="${-half + head - 1}" x2="0" y2="${half}" stroke-width="1.5" fill="none"/>`;
+    [0, 4].forEach((k) => {
       const y = half - 1 - k;
-      a += `<path d="M0 ${y - 4.5} L-4 ${y} M0 ${y - 4.5} L4 ${y}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+      a += `<path d="M0 ${y - 3.5} L-3 ${y} M0 ${y - 3.5} L3 ${y}" stroke-width="1.25" fill="none" stroke-linecap="round"/>`;
     });
     s += `<g class="arrow" transform="translate(${cx} ${cy}) rotate(${deg(from + 180 - normal).toFixed(1)})">${a}</g>`;
   }
   return s + "</svg>";
 }
-
-// Every break's rose for one wind. On a phone or tablet each sits in the
-// side column with the verdict lines' `data-wind-for`, so `selectSwellTab`
-// shows the open tab's and the buoy's tab shows none; wide, where no tab
-// picks a break, the three in a row North to South, each naming its break.
-// `aged` greys the arrow with the reading it was drawn from.
-function windRoses(cards, from, kt, aged = "") {
-  if (from == null && kt == null) return "";
-  if (WIDE()) {
-    return `<div class="wind-three"${aged}>` + ORDER.map((id) => (cards || []).find((c) => c.id === id))
-      .filter((c) => c && c.normal != null)
-      .map((c) => `<figure>${windRose(from, kt, c.normal)}<figcaption>${SHORT[c.id] || c.name}</figcaption></figure>`)
-      .join("") + `</div>`;
-  }
-  return `<div class="wind-rose"${aged}>` + (cards || []).filter((c) => c.normal != null)
-    .map((c) => `<span data-wind-for="${c.id}"${c.id === SWELL_TAB ? "" : " hidden"}>${windRose(from, kt, c.normal)}</span>`)
-    .join("") + `</div>`;
+function windShore(cards, aged = "") {
+  const cells = ORDER.map((id) => (cards || []).find((c) => c.id === id)).filter(Boolean).map((c) => {
+    const s = shoreWords(c);
+    if (!s) return "";
+    const words = s.split(" ").map((w) => `<span class="nw">${w}</span>`).join(" ");
+    return `<div class="shore-cell"><span class="shore-name">${SHORT[c.id] || c.name}</span>`
+      + `<span class="shore-side">${words}</span>`
+      + (c.windNote ? `<span class="shore-note">${c.windNote}</span>` : "")
+      + shoreRose(c.windVariable ? null : c.windFrom, c.windKt, c.normal) + `</div>`;
+  }).join("");
+  return cells ? `<div class="shorebox"${aged}>${cells}</div>` : "";
 }
 
-// The reading and its rose. On a phone or tablet they share one row on
-// EVERY tab, the rose column empty on the buoy's, so the headline sits at
-// the same height whether a rose is shown or not (owner's note, 2026-11-17:
-// in the mock it moved between a break's tab and the buoy's). Wide, the
-// roses go between the headline and the three verdict lines.
-function windReading(val, lines, roses) {
-  if (WIDE()) return `${val}${roses}${lines}`;
-  return `<div class="wind-read"><div class="wind-txt">${val}${lines}</div>${roses}</div>`;
+// THE PATTERN BOX (owner's design, 2026-12-13, the same mock, round 4;
+// tide_wind_sun.md "Wind regimes", `windregime.box`), LIVE only: KNZY's hour
+// classified by the pattern driving it, told as the class, one sentence on
+// why (the check that held), one line of its evidence (rounds 6-8, owner's
+// calls, by 2026-12-15: no questions, no gauges, no "how it's called"), then
+// NWS San Diego's latest discussion in its own word, never NWS's sentence,
+// with a mark saying whether the two agree. CLASSIFIED, never a measurement of the
+// pattern; NWS's words are neither a measurement nor this project's, and
+// agreeing with them is agreement and nothing more. Eight words for the class
+// and no others (`PATTERN_WORDS`; the eddy and post-frontal rules are
+// skipped, their hours read as the next rule).
+const PATTERN_WORDS = {
+  santa_ana: "Santa Ana", offshore_flow: "Offshore flow", prefrontal: "Pre-frontal southerly",
+  tropical: "Tropical", sea_breeze: "Sea breeze", onshore_flow: "Onshore flow",
+  land_breeze: "Land breeze", calm: "Calm", other: "No pattern called",
+};
+// The NWS class the box shows, as a word of its own and inside a sentence.
+const NWS_WORDS = {santa_ana: "Santa Ana", offshore: "Offshore flow", front: "Front",
+  southerly: "Southerly winds", tropical: "Tropical"};
+const NWS_INLINE = {santa_ana: "Santa Ana", offshore: "offshore flow"};
+// The NWS line's words by `comparison` (`windregime.box`); "none" draws no
+// NWS line, as when NWS names nothing the box compares, and as when only the
+// offshore-flow tier holds and NWS is silent (owner's call, 2026-12-13: at
+// 61% / 45% agreement its silence there is not news). A parting needs a
+// discussion issued after the pattern began (or ended); before one, "not
+// yet", whose NWS-named form, "issued before the gradient eased", is the
+// owner's confirmed wording (2026-12-13). With no gradient in, NWS's word is
+// shown unchecked, never parted.
+const PATTERN_NWS = {
+  agree: (w) => ["ok", NWS_WORDS[w] || w],
+  parting_measured: () => ["part", "Not naming it"],
+  parting_nws: (w) => ["part", `Says ${NWS_INLINE[w] || w}; the gradient doesn’t show it`],
+  not_yet: (w, measured) => ["wait", measured ? "No discussion since it began"
+    : `Says ${NWS_INLINE[w] || w}; issued before the gradient eased`],
+  unchecked: (w) => ["wait", `Says ${NWS_INLINE[w] || w}; no gradient to check it`],
+};
+const PATTERN_MARKS = {
+  ok: '<path d="M3 8.5l3.2 3L13 4.5"/>',
+  part: '<path d="M3 6h10M3 10h10M10.5 2.5l-5 11"/>',
+  wait: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.4l2.2 1.4"/>',
+};
+const patMark = (k) => `<svg class="pat-mark" viewBox="0 0 16 16" aria-hidden="true">${PATTERN_MARKS[k]}</svg>`;
+// The warning line's mark: the Briefing's triangle (`ALERT_TRI`), in the
+// marks' grey at their 15 px (owner's call, mock round 5, by 2026-12-15).
+const patWarn = () => `<svg class="pat-mark pat-tri" viewBox="0 0 24 24" aria-hidden="true">`
+  + `${ALERT_TRI.slice(ALERT_TRI.indexOf("<path"), ALERT_TRI.lastIndexOf("</svg>"))}</svg>`;
+// When a missing reading was last in: its time on the hour's own day, else
+// its date, month first.
+const patSince = (iso, hourIso) => (!iso ? ""
+  : new Date(iso).toDateString() === new Date(hourIso).toDateString() ? clock(iso)
+  : new Date(iso).toLocaleDateString(undefined, {month: "short", day: "numeric"}));
+// An hour as the evidence says it: "noon", "midnight", "11 PM".
+function patHour(iso) {
+  const d = new Date(iso), h = d.getHours(), m = d.getMinutes();
+  return m === 0 && h === 12 ? "noon" : m === 0 && h === 0 ? "midnight" : clock(iso).replace(":00", "");
+}
+// A warning's end as NWS writes it: "noon Mon", "7 PM Tue".
+const patUntil = (iso) => `${patHour(iso)} ${new Date(iso).toLocaleString(undefined, {weekday: "short"})}`;
+const PAT_ZONES = {CAZ043: "coast", CAZ050: "valleys"};
+// The "why" sentence for the check that held (round 8's words).
+const PATTERN_WHY = {
+  santa_ana: "The desert is pushing air toward the coast.",
+  offshore_flow: "The desert is pushing air toward the coast, short of a Santa Ana.",
+  prefrontal: "A front is coming: the pressure is falling, and the wind is a strong southerly.",
+  tropical: "Tropical air: humid, on a wind from E round to SW.",
+  sea_breeze: "Daytime, and the wind is off the sea.",
+  onshore_flow: "The sea’s air is flowing in, outside the sea breeze’s hours.",
+  land_breeze: "Night, and a light wind off the land.",
+  calm: "No wind to speak of.",
+  other: "None of the checks holds.",
+};
+// The offshore classes' strength (rounds 7-8): has the desert's push
+// reached North Island? Two signs at KNZY at the classified hour,
+// `windregime.signs`: the wind off the land and dry air (humidity under
+// 30%). Only these two classes can be contradicted by KNZY's wind, every
+// other being named by it. KNZY's air station, never the breaks; a humidity
+// reading, never an agreement figure. No humidity: the wind alone, and the
+// air never called dry.
+const PAT_WIND = {land: "off the land", calm: "calm", sea: "still off the sea", not_land: "not off the land"};
+function patStrength(S, rh) {
+  if (!S || !PAT_WIND[S.wind]) return "";
+  const wind = `the wind there is ${PAT_WIND[S.wind]}`;
+  if (S.dry == null || rh == null) return `At North Island ${wind.replace(" there", "")}; no humidity reading.`;
+  const air = `the air ${S.dry ? "is" : "isn’t"} dry (${Math.round(rh)}% humidity)`;
+  if (S.land && S.dry) return `It has reached North Island: ${wind}, and ${air}.`;
+  if (S.land) return `It has partly reached North Island: ${wind}, but ${air}.`;
+  if (S.dry) return `It has partly reached North Island: ${air}, but ${wind}.`;
+  return `It hasn’t reached North Island: ${wind}, and ${air}.`;
+}
+// The evidence line: the desert's pressures for the offshore classes, in
+// hPa on every Units setting (the number NWS quotes as "mb"; owner's call,
+// 2026-12-13), desert minus San Diego, so "+" pushes toward the coast; KNZY's
+// own reading for the rest, at the classified hour (`knzy`).
+const PAT_STATIONS = [["san_dag_hpa", "dag_last_utc", "Daggett, Mojave"],
+                      ["san_tph_hpa", "tph_last_utc", "Tonopah, Nevada"]];
+function patPressures(R) {
+  const G = R.gradient || {};
+  return "Air pressure (vs. San Diego): " + PAT_STATIONS.map(([key, last, name]) => {
+    if (G[key] == null) {
+      const since = patSince(G[last], R.hour_utc);
+      return `${name} <span class="pat-late">not in${since ? ` since ${since}` : ""}</span>`;
+    }
+    const v = -G[key];
+    return `${name} ${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)} hPa`;
+  }).join(" and ") + ".";
+}
+function patEvidence(R) {
+  const K = R.knzy || {}, M = R.measure || {};
+  const from = K.from_deg != null && !K.variable ? point(K.from_deg) : null;
+  const at = patHour(R.hour_utc);
+  switch (R.regime) {
+    case "santa_ana": case "offshore_flow": return patPressures(R);
+    case "prefrontal":
+      return M.hpa_12h == null ? "" : `Pressure at North Island down ${Math.abs(M.hpa_12h).toFixed(1)} hPa in 12 h`
+        + (from && K.kt != null ? `, the wind from ${from} at ${speed(K.kt)}.` : ".");
+    case "tropical":
+      return M.c == null ? "" : `Dewpoint ${dual(`${Math.round(fahrenheit(M.c))} °F`, `${Math.round(M.c)} °C`)}`
+        + (from ? `, the wind from ${from}.` : ".");
+    case "sea_breeze": case "onshore_flow": return from ? `The wind from ${from} at ${at}.` : "";
+    case "land_breeze": return from && K.kt != null ? `The wind from ${from} at ${speed(K.kt)}, ${at}.` : "";
+    case "calm":
+      return K.kt === 0 ? "North Island reports calm."
+        : K.variable && K.kt != null ? `North Island reports a variable wind at ${speed(K.kt)}.`
+        : from && K.kt != null ? `North Island reports the wind from ${from} at ${speed(K.kt)}.` : "";
+    case "other":
+      return from ? `The wind from ${from} at ${at} fits no pattern’s direction and hours.`
+        : "North Island’s wind fits no pattern’s direction and hours.";
+    default: return "";
+  }
+}
+function patternBox(R) {
+  if (!R || !R.regime || !PATTERN_WORDS[R.regime]) return "";
+  const G = R.gradient || {};
+  const classAged = agedAttr(R.observed_utc);
+  const why = PATTERN_WHY[R.regime]
+    + (R.regime in {santa_ana: 1, offshore_flow: 1} ? ` ${patStrength(R.signs, (R.knzy || {}).rh)}`.trimEnd() : "");
+  const ev = patEvidence(R);
+  let out = `<div class="offbox patbox"><div class="chead"><div class="offbox-title">${tabLetters("Pattern")}</div>`
+    + `${headPills("Classified", clock(R.hour_utc), "", {key: "now-pattern"})}</div>`
+    + `<div class="pat-class"${classAged}><b>${PATTERN_WORDS[R.regime]}</b></div>`
+    + `<div class="pat-why"${classAged}>${why}</div>`
+    + (ev ? `<div class="pat-ev"${classAged}>${ev}</div>` : "");
+  // With neither desert pressure in, a KNZY class cannot rule out offshore
+  // flow, and says so.
+  if (G.san_tph_hpa == null && G.san_dag_hpa == null && !(R.regime in {santa_ana: 1, offshore_flow: 1})) {
+    const last = [G.tph_last_utc, G.dag_last_utc].filter(Boolean).sort().pop();
+    const since = patSince(last, R.hour_utc);
+    out += `<div class="pat-ev pat-late">Desert pressures not in${since ? ` since ${since}` : ""}: `
+      + `offshore flow not checked</div>`;
+  }
+  const nws = R.nws, say = PATTERN_NWS[R.comparison];
+  const warns = (R.warnings || []).filter((w) => Date.parse(w.until_utc) > Date.now());
+  if ((nws && say) || warns.length) out += `<div class="pat-rule"></div>`;
+  if (nws && say) {
+    const [mark, words] = say(R.nws_word, R.regime in {santa_ana: 1, offshore_flow: 1, prefrontal: 1, tropical: 1});
+    const issued = nws.issued_utc;
+    const t = new Date(issued).toDateString() === new Date(R.hour_utc).toDateString() ? clock(issued)
+      : `${new Date(issued).toLocaleDateString(undefined, {month: "short", day: "numeric"})}, ${clock(issued)}`;
+    // Grey past `nws_stale_hours` by the reader's clock, its mark kept
+    // (owner's call, 2026-12-13).
+    const greyAt = new Date(Date.parse(issued) + (R.nws_stale_hours || 12) * 3600000).toISOString();
+    out += `<div class="pat-nws" data-aged-at="${greyAt}"><div class="pat-nhead">${headPills("NWS Discussion", t, "", {key: "now-nws"})}</div>`
+      + `<div class="pat-n"><div class="pat-nw">${patMark(mark)}<span>${words}</span></div></div></div>`;
+  }
+  warns.forEach((w) => {
+    const where = w.zones.map((z) => PAT_ZONES[z]).filter(Boolean).join(" and ");
+    out += `<div class="pat-n pat-w"><div class="pat-nw pat-soft">${patWarn()}`
+      + `<span>NWS ${w.kind}${where ? `, ${where}` : ""}, to ${patUntil(w.until_utc)}</span></div></div>`;
+  });
+  return out + `</div>`;
 }
 
 // Switching tabs flips attributes rather than re-rendering, so focus stays on
@@ -10046,9 +10289,6 @@ function selectSwellTab(id, {focus = false} = {}) {
   remember(KEEP.swell, id);
   document.querySelectorAll(".cond.swell").forEach((card) => { card.dataset.tab = id; });
   chartsFollow(id);
-  document.querySelectorAll("[data-wind-for]").forEach((line) => {
-    line.hidden = line.getAttribute("data-wind-for") !== id;
-  });
   document.querySelectorAll("[data-after-tab]").forEach((block) => {
     block.hidden = block.getAttribute("data-after-tab") !== id;
   });
@@ -10122,11 +10362,9 @@ function wireSwellTabs(strip) {
 function localWindBlock(hour, cards, past, seen = "") {
   const L = (DATA && DATA.local_wind) || {};
   if (hour && hour.local_wind_from_deg != null) {
-    const gust = gustLine(hour.local_gust_kt);
-    // The rose draws this wind, the one the verdict reads, never the
-    // model's at the buoy (owner's confirmation, 2026-11-17).
-    return `${windReading(`<span class="val">${windVal(hour.local_wind_from_deg, hour.local_wind_kt)}${gust}</span>`,
-      windAtBreaks(cards), windRoses(cards, hour.local_wind_from_deg, hour.local_wind_kt))}
+    // The shore box reads this wind, never the model's at the buoy.
+    return `<span class="val">${windVal(hour.local_wind_from_deg, hour.local_wind_kt, hour.local_gust_kt)}</span>
+      ${windShore(cards)}
       ${seen}`;
   }
   const why = past ? "" : L.available === false && L.why ? L.why : "no local forecast for this hour";
@@ -10198,12 +10436,11 @@ function renderConditions(step, cards) {
       <div class="chead"><span class="lbl">Wind</span>${windHeard(wind)
         // Across from the title (owner's design, 2026-11-08), as the swell card's.
         ? feedPills(`METAR ${wind.station}`, wind.observed_utc, due.wind, late.wind) : ""}</div>
-      ${windReading(`<span class="val"${windAged}>${windHeard(wind)
-        ? windVal(wind.from_deg, wind.speed_kt)
-          + gustLine(wind.gust_kt)
-        : '<span class="unit">not collected</span>'}</span>`,
-        windHeard(wind) ? windAtBreaks(cards, windAged) : "",
-        windHeard(wind) ? windRoses(cards, wind.from_deg, wind.speed_kt, windAged) : "")}
+      <span class="val"${windAged}>${windHeard(wind)
+        ? windVal(wind.from_deg, wind.speed_kt, wind.gust_kt)
+        : '<span class="unit">not collected</span>'}</span>
+      ${windHeard(wind) ? windShore(cards, windAged) : ""}
+      ${patternBox(NOW && NOW.wind_regime)}
       ${windHeard(wind)
         ? srcLines([placeWhen(wind.station_name, wind.observed_utc)])
         : srcLines(wind.note)}
@@ -10484,7 +10721,7 @@ function drawForecast() {
   const step = STEPS[CURSOR];
   $("when-label").innerHTML = whenLine(step.valid_utc);
   $("when-time").textContent = whenTime(step.valid_utc);
-  $("when").value = String(CURSOR);
+  seekSync();
   $("earlier").disabled = CURSOR === 0;
   $("later").disabled = CURSOR === STEPS.length - 1;
   renderBreaks(step);
@@ -10710,6 +10947,88 @@ function enterMode(mode, draw = true) {
   return moved;
 }
 
+// THE DATE LINE HELD UNDER THE TAB BAR (owner's request, 2026-12-11; CSS of
+// the same name). Fixed while Forecast is the page in view and nothing moves
+// sideways; in its page while the pages move or LIVE is in view; in the
+// column where there is no pager (the console, the log-first gate).
+const FC_COVER_PX = 6;                        // the foot opaque over this much scroll
+const FC_ATTACH_PX = 24;                      // the outline in, the bar's corners square, over this much
+const fcAt = () => PAGE_CHAINS.indexOf("fc");
+const pagesMoving = () => document.documentElement.classList.contains("paging") || PG.run != null;
+function fcHeadMode() {
+  if (!PG.on) return "static";
+  return !pagesMoving() && PG.at === fcAt() && pagerOff() <= 1 ? "fixed" : "page";
+}
+// The Forecast tab's own place in the document's scroll.
+const fcY = () => (PG.on && PG.at !== fcAt() ? PG.mem[fcAt()] : scrollY);
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+function fcHeadCover() {
+  const head = $("fc-head");
+  if (head.dataset.mode === "page") {         // kept as it left: its page carries it
+    fcBarAtt(0);                              // the bar's corners round again
+    return;
+  }
+  const y = fcY();
+  head.style.setProperty("--fc-cover", String(clamp01(y / FC_COVER_PX)));
+  const att = head.dataset.mode === "static" ? 0 : clamp01(y / FC_ATTACH_PX);
+  head.style.setProperty("--fc-att", String(att));
+  fcBarAtt(att);
+}
+// The bar's half of the attachment (CSS "THE PANEL ATTACHED TO THE BAR"):
+// led by the finger it follows the scroll; a jump of more than half its way
+// in one call is not the finger's, and eases.
+let fcBarEaseTimer = 0;
+function fcBarAtt(att) {
+  const root = document.documentElement;
+  const was = parseFloat(root.style.getPropertyValue("--bar-att")) || 0;
+  if (Math.abs(att - was) > 0.5) {
+    root.classList.add("bar-ease");
+    clearTimeout(fcBarEaseTimer);
+    fcBarEaseTimer = setTimeout(() => root.classList.remove("bar-ease"), 240);
+  }
+  root.style.setProperty("--bar-att", String(att));
+}
+// The panel's room follows what it holds. At the page's top the cards below
+// move with its edge; scrolled at all, they stay where they are and the
+// panel grows over them, shrinking back the same way (owner's report,
+// 2026-12-11: scrolled, an alert opening pushed the Week card down). Held
+// by the first card's place on screen, not by the change, so a browser that
+// anchors the scroll itself is never corrected twice. Run by a
+// ResizeObserver, which runs after layout and before paint: the cards and
+// the panel's edge move in the same frame.
+function fcHeadFit() {
+  const head = $("fc-head"), slot = $("fc-slot"), ref = $("fc-panel");
+  const h = $("fc-head-in").getBoundingClientRect().height;
+  const hold = head.dataset.mode === "fixed" && scrollY > 0;
+  const y0 = hold ? ref.getBoundingClientRect().top : 0;
+  slot.classList.toggle("empty", h < 0.5);
+  slot.style.height = head.dataset.mode === "static" ? "" : `${h}px`;
+  if (hold) {
+    const d = ref.getBoundingClientRect().top - y0;
+    if (Math.abs(d) >= 0.5) scrollBy(0, d);
+  }
+}
+// Placed in its page once, on entering it, where it stands under the bar
+// now: for the page in view, on screen; for the page waiting, where it will
+// land. The waiting page is then held at its own place as the other scrolls
+// (`pagerPlace`), and the panel with it. Placed again on every call, it was
+// placed against a hold not yet moved (the document's scroll lands the
+// pages before it moves the waiting one).
+function fcHeadSync() {
+  const head = $("fc-head"), mode = fcHeadMode();
+  if (mode === "page" && head.dataset.mode !== "page") {
+    const bar = document.querySelector("nav.tabs").getBoundingClientRect();
+    const r = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--r")) || 0;
+    head.dataset.mode = "page";
+    head.style.top = `${bar.bottom - r - $("fc-slot").getBoundingClientRect().top}px`;
+  } else if (mode !== "page") {
+    head.dataset.mode = mode;
+    head.style.top = "";
+  }
+  fcHeadFit();
+  fcHeadCover();
+}
+
 // THE PAGER (handoff item 41, step 2; owner's calls, 2026-12-06). On the
 // phone, the tablet and the stack the two pages sit side by side in the
 // browser's own sideways scroll (`#pager`, CSS "THE PAGER"); a swipe is the
@@ -10795,6 +11114,7 @@ function pagerSync() {
       pagerFoot();
     }
     pagerThumb();
+    fcHeadSync();
     return;
   }
   const v = PAGE_CHAINS.indexOf(viewChain());
@@ -10818,6 +11138,7 @@ function pagerSync() {
   pagerFoot();
   pagerFit();
   pagerThumb();
+  fcHeadSync();
   if (window.swellMapStills) window.swellMapStills();
 }
 // Landed on page p: the offset it arrived with becomes the document's
@@ -10834,6 +11155,7 @@ function pagerSwap(p) {
   pageAt(q).inert = true;
   scrollTo(0, y);
   PG.mem[p] = y;
+  fcHeadSync();
 }
 // The pages have stopped on a page: a new one is entered; what was asked to
 // be drawn meanwhile is drawn.
@@ -10868,6 +11190,7 @@ function pagerLand(p, queued) {
   if (mode === "now" && BRIEF_OPEN && !WIDE() && !$("briefing").hidden) briefSeen();
   pagerFit();
   pagerThumb();
+  fcHeadSync();
   const need = queued === "both" || (queued && moved && queued !== "fc") ? "both" : queued || (moved ? "fc" : null);
   if (need) show(need === "both" ? null : need);
 }
@@ -10907,9 +11230,11 @@ function pagerFootCopy() {
 // under Safari's toolbar). The document grows below the screen, so nothing
 // in view moves; `pagerCalm` takes it back.
 function pagerMoving() {
-  if (document.documentElement.classList.contains("paging")) return;
-  document.documentElement.classList.add("paging");
-  if (PG.on) pagerFit();
+  if (!document.documentElement.classList.contains("paging")) {
+    document.documentElement.classList.add("paging");
+    if (PG.on) pagerFit();
+  }
+  fcHeadSync();
 }
 // MapLibre's "two fingers" screen is kept down while the pages move (CSS
 // `:root.paging`); on landing it is let go already shut, so it never fades in.
@@ -10917,9 +11242,11 @@ function pagerMoving() {
 function pagerCalm() {
   document.querySelectorAll(".maplibregl-cooperative-gesture-screen.maplibregl-show")
     .forEach((el) => el.classList.remove("maplibregl-show"));
-  if (!document.documentElement.classList.contains("paging")) return;
-  document.documentElement.classList.remove("paging");
-  if (PG.on) pagerFit();
+  if (document.documentElement.classList.contains("paging")) {
+    document.documentElement.classList.remove("paging");
+    if (PG.on) pagerFit();
+  }
+  fcHeadSync();
 }
 // A tab tap: the pages stepped a frame at a time on the page's 240 ms ease,
 // the snap off meanwhile; a tap mid-run turns it back from where it is.
@@ -10931,6 +11258,7 @@ function pagerGo(i) {
   if (stillMotion() || Math.abs(target - pager.scrollLeft) < 1) {
     pagerJump(i);
     pagerSettled();
+    fcHeadSync();
     return;
   }
   const from = pager.scrollLeft, dist = Math.abs(target - from);
@@ -10946,8 +11274,10 @@ function pagerGo(i) {
     pager.style.scrollSnapType = "";
     PG.run = null;
     pagerSettled();
+    fcHeadSync();
   };
   run.raf = requestAnimationFrame(step);
+  fcHeadSync();
 }
 // A tap on the page in view may change what both pages share (a fold, the
 // break, a pick): the waiting page is drawn again once the tap's own slide
@@ -11044,6 +11374,16 @@ function wirePager() {
     pagerFit();
     pagerThumb();
   });
+  // The date line held under the tab bar: its room as what it holds
+  // changes, its foot as the page scrolls, its place as the pages settle.
+  if (window.ResizeObserver) new ResizeObserver(fcHeadFit).observe($("fc-head-in"));
+  addEventListener("scroll", () => {
+    if ($("fc-head").dataset.mode !== fcHeadMode()) fcHeadSync();
+    else fcHeadCover();
+  }, {passive: true});
+  addEventListener("touchend", () => requestAnimationFrame(fcHeadSync), {passive: true});
+  addEventListener("resize", fcHeadSync);
+  fcHeadSync();
 }
 
 // What each card currently reads, keyed by `data-card`.
@@ -11358,9 +11698,7 @@ function adoptForecast(data, keep) {
   STEPS = past.concat(cycle.filter((c) => c.valid_utc >= generated || !logged.has(c.valid_utc)))
     .sort((a, b) => (a.valid_utc < b.valid_utc ? -1 : a.valid_utc > b.valid_utc ? 1 : 0));
 
-  $("when").innerHTML = STEPS
-    .map((step, n) => `<option value="${n}">${when(step.valid_utc)}</option>`)
-    .join("");
+  seekDays();
 
   // Only an hour the reader stepped to is kept. The default hour is not a
   // choice, so it is re-derived: kept verbatim it would sit on 11 p.m. long
@@ -11404,6 +11742,58 @@ function advancePastDefault() {
   if (next === CURSOR) return false;
   CURSOR = next;
   return true;
+}
+
+// The day and the time, two controls (owner's request and choices,
+// 2026-12-11). The days are grouped as the line writes them (the reader's
+// own zone, as `whenLine` and `whenTime` do); in Coronado's zone that is
+// the Week strip's day. Every day with an hour the picker offers is a day,
+// and each offers every one of its hours, past ones too, so the two lists
+// hold exactly the hours earlier / later step through -- never
+// `day_before`'s, and never cut to daylight.
+let SEEK_DAYS = [];   // [{key, steps: [index into STEPS]}], oldest first
+const seekDayKey = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const seekMinute = (iso) => { const d = new Date(iso); return d.getHours() * 60 + d.getMinutes(); };
+function seekDays() {
+  SEEK_DAYS = [];
+  STEPS.forEach((step, n) => {
+    const key = seekDayKey(step.valid_utc), last = SEEK_DAYS[SEEK_DAYS.length - 1];
+    if (!last || last.key !== key) SEEK_DAYS.push({key, steps: [n]}); else last.steps.push(n);
+  });
+  $("when").innerHTML = SEEK_DAYS.map((d) => {
+    const t = new Date(STEPS[d.steps[0]].valid_utc);
+    return `<option value="${d.key}">${t.toLocaleString(undefined, {weekday: "long"})} `
+      + `${t.toLocaleString(undefined, {month: "short", day: "numeric"})}</option>`;
+  }).join("");
+  $("when-hour").dataset.steps = "";
+}
+// Both controls on the hour shown; the time's list is the shown day's.
+function seekSync() {
+  const day = SEEK_DAYS.find((d) => d.steps.includes(CURSOR));
+  if (!day) return;
+  const times = $("when-hour"), ids = day.steps.join();
+  $("when").value = day.key;
+  if (times.dataset.steps !== ids) {
+    times.innerHTML = day.steps.map((n) => `<option value="${n}">${whenTime(STEPS[n].valid_utc)}</option>`).join("");
+    times.dataset.steps = ids;
+  }
+  times.value = String(CURSOR);
+}
+// A new day keeps the clock time if it offers it, else takes its nearest,
+// the earlier on a tie (owner's choice, 2026-12-11), so a reader builds a
+// date and a time from the two. A Week strip tap still picks the day's
+// best hour (`weekBest`): that answers "this day at its best", this "this
+// time, another day".
+function seekDayPick(key) {
+  const day = SEEK_DAYS.find((d) => d.key === key);
+  if (!day) return null;
+  const m = seekMinute(STEPS[CURSOR].valid_utc);
+  let best = day.steps[0], gap = Infinity;
+  for (const n of day.steps) {
+    const g = Math.abs(seekMinute(STEPS[n].valid_utc) - m);
+    if (g < gap) { gap = g; best = n; }
+  }
+  return best;
 }
 
 // The reader stepped the picker: that hour is now theirs.
@@ -11476,7 +11866,8 @@ function boot(data, observed, measured, series, windtide) {
   refreshBriefing();
   refreshAlerts();
 
-  $("when").onchange = (e) => {
+  $("when").onchange = (e) => { const i = seekDayPick(e.target.value); if (i != null) choose(i); };
+  $("when-hour").onchange = (e) => {
     choose(Math.max(0, Math.min(STEPS.length - 1, Number(e.target.value))));
   };
   $("earlier").onclick = () => { if (CURSOR > 0) choose(CURSOR - 1); };

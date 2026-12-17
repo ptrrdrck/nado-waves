@@ -171,7 +171,10 @@ def test_a_break_carries_its_buoy_trains_tag():
     from forecast import now as N
     from forecast.transform import load_spectra
 
-    spectra = {s.time: s for s in load_spectra(Path(W.DEFAULT_DATA_DIR) / "spectra" / "46232", limit=200)}
+    # The whole archive, not the newest N: two fixed hours age out of any
+    # count (limit=200 lost 30 Nov 03Z on 8 Dec). `limit` trims after every
+    # row is read, so this costs 0.46 s against 0.27 (2,657 records).
+    spectra = {s.time: s for s in load_spectra(Path(W.DEFAULT_DATA_DIR) / "spectra" / "46232")}
     for hour, let_go in ((3, False), (4, True)):
         t = datetime(2026, 11, 30, hour, tzinfo=timezone.utc)
         r = N.build(now=t, spectrum=spectra[t], as_of=True)

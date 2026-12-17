@@ -1190,3 +1190,170 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      it is the next item in the rail, under the foot line.
    - `forecast/publish.py` ships `app/quotes.json` as `quotes.json` in both
      builds.
+
+## Dates month first (2026-12-10)
+
+Owner's call, 2026-12-10: "dates should be month/day like Feb 25 not
+25 Feb", first for the Briefing's sun lines, then, asked whether every date
+on both tabs should follow, "Yes". `dayText` writes "Oct 15" (it wrote
+"15 Oct", as the owner first wrote it, from 2026-10-11) and `daySpan`
+"Oct 16–17" and "Oct 31–Nov 1". Everything built on them follows: the Tide
+card's phase fold ("Around Oct 17", "New moon is Oct 10"), the Briefing's
+dates, the wind rose's last reading, the sun's seasons ("until Feb 25").
+docs/tide_phase_wording.md is regenerated; docs.html's one quoted heading
+and its sun table follow. The formatters that take the reader's own locale
+(`when`, `whenLine`, `pillWhen`, `onDay`, `dayClock`, `dayOnly`, the charts'
+axis) are unchanged: in US English they already read month first.
+Comments and the design history keep the dates they were written with.
+
+## The Forecast date line held under the tab bar (2026-12-11)
+
+Owner's request: on the Forecast tab, everything from the tab bar's bottom
+edge to the Week card's top edge (the hour, its NWS triangle and alert
+lines; the build's notes and the stale line until 2026-12-16, below) stays where it sits at
+rest, but is "attached" to the tab bar, so it stays on screen as the page
+scrolls; its bottom corners are the bar's (`--r`). Built after two rounds of a mock on the real page and
+its data (the claude.ai artifact "Nado Waves mock: date line under the
+tabs"); CSS "THE DATE LINE HELD UNDER THE TAB BAR", `fcHeadSync`.
+
+- **One paper panel, no outline** (`#fc-head`, inside `#fc-slot`, which
+  keeps its room in the column at the height of what it holds, by a
+  ResizeObserver: after layout, before paint, so the cards and its edge move
+  in one frame). It reaches one radius up behind the bar, so the bar's
+  rounded bottom corners stand on paper and nothing shows between the two.
+  An outline was not drawn: at rest its bottom edge would touch the Week
+  card's top border.
+- **Fixed, or in its page.** Fixed while Forecast is the page in view and
+  nothing moves sideways. From the first sideways move (`pagerMoving`), and
+  while LIVE is in view, it is `position: absolute` in the Forecast page,
+  placed once where it stands, so the browser slides it with the page and
+  the waiting page's hold (`pagerPlace`) keeps it where it will land; fixed
+  again on landing. Placed again on every call, it was placed against a hold
+  not yet moved: the document's scroll lands the pages (`pagerSettled`)
+  before it moves the waiting one. Measured in Chromium (393 px): 0 px from
+  the Forecast page on every frame of tab taps, swipes both ways and an
+  edge bounce, and at 56.5 px whenever the page is on screen. At rest every
+  element is where it was at 360, 393, 800 and 1000 px; the console has no
+  pager and sees through the three boxes.
+- **Scrolled, it grows over the cards** (owner's report on round 1: an
+  alert opening pushed the Week card down while scrolled). With the page
+  scrolled at all, the cards stay put and the panel grows over them,
+  shrinking back the same way; at the page's top they move with its edge.
+  `fcHeadFit` holds `#fc-panel`'s place on screen with `scrollBy`, target to
+  target, so a browser that anchors the scroll itself (Chromium) is never
+  corrected twice: within 1 px on every frame, opening and shutting, with
+  Chromium's anchoring on and off. Opened at the top and shut after a short
+  scroll, the cards move up by what the scroll cannot give back.
+- **Its foot fades** (owner's report on round 1: the panel hid the Week
+  card's glow, which reaches 6 px above its top edge, 10 px dark). It fades
+  to transparent over `--fc-fade` (12 px): at rest the strip above the Week
+  card is within 2 colour levels of the page without the panel (the
+  gradient's dithering), dark within 1. Scrolled, an `::after` fills it in
+  over the tab's first `FC_COVER_PX` of scroll (owner's call: 6 px, after
+  12 felt slow), so what slides under is cut clean at the corners. LIVE in
+  view, it keeps Forecast's own place's value.
+- **Not checked in WebKit by a session.** The owner tried both mock rounds
+  on the iPhone. A diagonal touch the page reads as sideways (`dx > dy` at
+  its start) puts the panel in its page until the document scrolls or the
+  finger lifts; any slip there would show only on the iPhone.
+
+### Scrolled, attached to the bar by an outline (2026-12-15)
+
+Owner's request: once the reader starts scrolling, the date line should feel
+more "attached" to the tabs, "something like an outline that also fades
+in". Five options were mocked on the real page and its data (the same
+artifact, round 3): A, an outline carrying on the bar's sides, the bar's
+foot kept as a divider; B, A with a shadow under the panel; C, A without the
+divider, one plate; D, the shadow alone; E, a rule under the date line. Each
+either followed the scroll or ran timed on the first pixel. **Owner's pick:
+A, following the scroll.**
+
+- **The outline** is the panel's `::before`: 1 px of `--line` (the bar's own
+  border colour) round its sides and foot, no top, the panel's bottom
+  radius, its top tucked behind the bar (z 19 under 20), so its sides run on
+  straight from the bar's. Its opacity is `--fc-att`, 0 to 1 over the tab's
+  first `FC_ATTACH_PX` (24) of scroll, so at rest nothing shows and the
+  original reason for no outline (its foot would touch the Week card's top
+  border) still holds.
+- **The bar's bottom corners square off** by the same amount
+  (`--bar-att` on the root), so its rounded corners do not leave a notch
+  where its sides meet the outline's. Its foot stays: the divider between
+  the tabs and the date line.
+- **Only while the panel is held under the bar.** In its page (sliding,
+  LIVE in view) the panel keeps its outline as it left, and the bar's
+  corners round again. A change of more than half the way in one call is
+  not the finger's (landing on a scrolled Forecast, leaving it) and eases
+  over 220 ms (`fcBarAtt`, `.bar-ease`); a scroll follows the finger. The
+  console has no pager and no outline.
+- Measured in Chromium at 393 px: at 0/6/12/24/400 px of scroll, opacity
+  0/0.25/0.5/1/1 and the bar's bottom radius 10/7.5/5/0/0 px; the panel and
+  the bar both 361 px wide at x 16; LIVE in view, the bar back to 10 px;
+  back on Forecast at 400 px, 0 px. Not checked in WebKit by a session.
+
+### The build's notes and the stale line leave the panel (2026-12-16)
+
+Owner's request: the Forecast banner (`#fc-warnings`, e.g. "No GFS-Wave
+spectrum …; using its swell partitions.") moves below the date line, so it
+is not held in the box with the tabs while scrolling. It sits in the page
+after `#fc-slot`, before the cards, and scrolls away with them. The stale
+line (`#fc-stale`) followed the same day, on the owner's answer to whether
+it should: it sits under the banner, as it did inside the panel. The panel
+holds the hour and the NWS alert lines. On the console, which has no
+panel, both now read after the hour and its alerts rather than before
+them. `TestTheDateLineIsHeldUnderTheTabBar` pins the order.
+
+## The Forecast date line's day and time (2026-12-11)
+
+Owner's request: the date line showed the day/date ("Friday Dec 11 ⌄") and
+the time ("9:00 AM", grey, at the right) as two things, but one native
+<select> of every offered hour (69 on 11 Dec's bundle) lay over both.
+Separate them: one control picks the day, the other the time, so a reader
+browsing builds a date and a time from the two. Built after one round of
+a mock on the real page and its data (the claude.ai artifact "Nado Waves
+mock: day and time, two controls"); CSS `.seek-day` / `.seek-time`,
+`seekDays`, `seekSync`, `seekDayPick`.
+
+- **Two native selects** (owner's yes): `#when`, the days, laid
+  transparently over the weekday, date and caret, and over the row's free
+  middle, so a tap there opens the days as the whole line did;
+  `#when-hour`, the shown day's times, over the time, its caret and the
+  `--when-gap` before them. At 393 px the day's target is 185 px wide, the
+  time's 80 px. Each has its own focus ring.
+- **The time has a caret of its own, in the date's grey** (owner's choice,
+  "A" of three mocked: B was the time in ink with a caret, C in ink with
+  none). The caret's ink stands as far from ‹ as the time's ink did
+  (17.3 px; its box reaches 3 px back into the row's gap). It costs 14 px,
+  so the short weekday comes in 14 px sooner: at 362 px and below (348
+  before), 386 px with the NWS triangle (372 before), keeping the old
+  rules' 5 px to spare. Measured in Chromium on the widest hour of a year,
+  "Wednesday Dec 30 ⌄ 12:00 AM ⌄": the long weekday fits from 357 px, 381
+  with the triangle. A 375 px iPhone shows the long weekday without an
+  alert and the short one with; 390 px and wider, the long one always.
+- **Which times each day offers**: exactly the hours the picker offered,
+  past ones included, grouped by the day as the line writes it (the
+  reader's own zone, as `whenLine` does; in Coronado's zone the Week
+  strip's day). Never `day_before`'s hours, and never cut to daylight: the
+  daylight rule is the Week strip's ranges and best hour, and the lists
+  hold exactly what earlier / later step through. On 11 Dec's bundle: Wed
+  Dec 9 from 4 AM (7 hours), Thursday to Wednesday 1 AM to 10 PM (8 each,
+  `hour_step_h` 3), Thu Dec 17 to 4 PM (6). A day whose offered hours are
+  all after dark is in the list though the Week strip has no column for it.
+- **A new day keeps the clock time** (owner's choice, of the mock's two):
+  the same time if the day offers it, else its nearest, the earlier on a
+  tie, so 10 PM onto a last day ending at 4 PM shows 4 PM and 1 AM onto a
+  first day starting at 4 AM shows 4 AM; across a change of clocks, the
+  nearest. A Week strip tap still picks the day's best hour (`weekBest`):
+  the strip answers "this day at its best", the picker "this time, another
+  day".
+- **Earlier / later** still step through every hour across days, and both
+  selects go through `choose`, so the hour is the reader's, the Week strip
+  follows and its Back chip shows, as before.
+- **Alerts unchanged**: the triangle and the alert lines are what is in
+  force over the hour shown, from either control or the arrows; the fold
+  stays as the reader left it from hour to hour.
+- **Not checked in WebKit by a session.** The mock is the owner's to try on
+  the iPhone; the wheels and the row's spacing there are unmeasured.
+- **docs.html's "The hour picker"** says it (owner's yes, 2026-12-15): tap
+  the day for another day, the time for another hour that day; a new day
+  keeps the time shown, or the nearest it offers.
+

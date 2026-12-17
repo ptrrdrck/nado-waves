@@ -1,7 +1,10 @@
 """Archive tide at NOAA 9410170 (San Diego), the tide station for these beaches.
 
-Run: ``python -m collector.tide`` — on Actions; api.tidesandcurrents.noaa.gov
-is denied at CONNECT from a Claude session (BRIEFING §8, checked 2026-09-18).
+Run: ``python -m collector.tide`` — on Actions. Whether a Claude session can
+reach api.tidesandcurrents.noaa.gov depends on its environment's network
+rules: denied at CONNECT on 2026-09-18 (BRIEFING §8), answered on 2026-12-02
+(§64), denied again on 2026-12-09 until the host was added to the allowlist.
+Check before relying on it.
 
 CLAUDE.md: "Wind and tide are not optional at these beaches." 9410170 is the
 nearest long-record NOAA station; Coronado has no gauge of its own.
@@ -30,6 +33,27 @@ surfer plans around, and `interval=hilo` is CO-OPS computing it from the
 constituents rather than this project interpolating a curve it was handed
 pre-sampled.
 
+CO-OPS corrects its measured water level after first serving it, and those
+corrections are applied here and logged, as NDBC's are (`collector.archive`):
+
+    data/revisions/9410170_observed.csv   every measured sample CO-OPS changed
+
+Every run re-reads the last 24 h; the first collection of each UTC day
+re-reads `DEEP_REREAD_DAYS`. A changed value overwrites the stored one and the
+old one goes to the revisions file. A sample CO-OPS withdraws (it leaves the
+timestamp out of a response that has samples on both sides of it) becomes a
+gap: removed from the archive, logged with an empty `new_value`. That is the
+opposite of NDBC's rule, by the owner's call (2026-12-09): a withdrawn tide
+sample was a sensor fault, not a value to keep. Nothing is inferred or filled.
+
+`first_seen_utc` is when a timestamp first entered the archive and is never
+rewritten. It is not when the stored value was known: the value known at time
+T is the revisions file's `old_value` for any revision observed after T.
+
+The predictions and turns are kept as first served and never revised: they
+record what the forecast used. Measured 2026-12-09, all 2,164 hourly
+predictions and 337 turns matched CO-OPS's current products exactly.
+
 Datum is MLLW throughout, and it is recorded in the file rather than assumed.
 Heights are metres.
 """
@@ -39,6 +63,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import sys
 import urllib.request
 from dataclasses import dataclass, field
@@ -89,6 +114,43 @@ KINDS = {
 
 FIELDS = ["time_utc", "first_seen_utc", "height_m", "kind", "datum"]
 
+#: Beside NDBC's (`collector.archive.REVISION_FIELDS`), plus CO-OPS's quality
+#: flag on the new value: `p` preliminary, `v` verified, empty for a blank.
+REVISION_FIELDS = [
+    "timestamp_utc",
+    "field",
+    "old_value",
+    "new_value",
+    "observed_at_utc",
+    "quality",
+]
+
+#: Every run re-reads a day of the gauge.
+OBSERVED_BACK_HOURS = 24
+
+#: The first collection of each UTC day re-reads three months. Measured
+#: 2026-12-09: CO-OPS had verified 9410170 through 31 Oct, and October was
+#: already verified on 2 Dec, so verification landed within about a month of
+#: the month's end; a sample is at most about two months old when it is
+#: verified. 93 days covers that with margin, and any preliminary correction
+#: younger than three months. A change made later than that is missed.
+#: When 13 Nov's fault was corrected cannot be recovered (every re-read was
+#: discarded until this): only "by 2 Dec".
+DEEP_REREAD_DAYS = 93
+
+#: CO-OPS serves 6-minute water level a month per request.
+REQUEST_DAYS = 31
+
+#: The deep re-read runs in the collection that starts in the first
+#: `DEEP_SLOT_MINUTES` after 00Z: the 00:05Z dispatch
+#: (`forecast.now.EXTERNAL_TRIGGER_CRON`), and the 00:00 cron backstop on the
+#: rare day it fires on time. A missed slot waits for the next day.
+DEEP_SLOT_MINUTES = 10
+
+#: More withdrawn samples than this in one run is refused whole: a truncated
+#: response must not empty the archive. 13 Nov's fault was three samples.
+BLANK_LIMIT = 10
+
 #: `event` is what makes a turns row a turning point rather than a sample that
 #: happens to sit near one. It is a column the other two files do not have, and
 #: they are not widened to match: they are already written, and a reader that
@@ -114,6 +176,9 @@ class TideResult:
     product: str
     fetched: int = 0
     added: int = 0
+    revised: int = 0
+    blanked: int = 0
+    reread_hours: int = 0
     denied: bool = False
     error: str = ""
     newest: str | None = None
@@ -126,6 +191,10 @@ class TideResult:
 
 def tide_path(data_dir: Path, station: str, product: str) -> Path:
     return Path(data_dir) / "tide" / f"{station}_{PRODUCTS[product]}.csv"
+
+
+def revisions_path(data_dir: Path, station: str) -> Path:
+    return Path(data_dir) / "revisions" / f"{station}_observed.csv"
 
 
 def build_url(
@@ -200,6 +269,10 @@ def parse(payload: bytes, product: str) -> list[dict[str, str]]:
             "kind": kind,
             "datum": DATUM,
         }
+        if api_product(product) == "water_level":
+            # Not stored in the archive; it goes to the revisions file with
+            # a changed value. `append` and `merge_observed` ignore it.
+            row["quality"] = (item.get("q") or "").strip()
         if turns:
             label = (item.get("type") or "").strip()
             if not label:
@@ -243,12 +316,169 @@ def append(
     path.parent.mkdir(parents=True, exist_ok=True)
     new_file = not path.exists()
     with path.open("a", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=fields)
+        writer = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
         if new_file:
             writer.writeheader()
         for row in fresh:
             writer.writerow({**row, "first_seen_utc": seen_at})
     return len(fresh)
+
+
+def windows(now: datetime, back_hours: int) -> list[tuple[datetime, datetime]]:
+    """`back_hours` up to `now`, newest first, in requests CO-OPS will serve."""
+
+    start = now - timedelta(hours=back_hours)
+    out, end = [], now
+    while end > start:
+        begin = max(start, end - timedelta(days=REQUEST_DAYS))
+        out.append((begin, end))
+        end = begin
+    return out
+
+
+def is_deep(now: datetime) -> bool:
+    return now.hour == 0 and now.minute < DEEP_SLOT_MINUTES
+
+
+@dataclass
+class Merge:
+    added: int = 0
+    revised: int = 0
+    blanked: int = 0
+
+
+def merge_observed(
+    path: Path,
+    rev_path: Path,
+    rows: list[dict[str, str]],
+    *,
+    spans: list[tuple[str, str]],
+    seen_at: str,
+) -> Merge:
+    """Merge re-read measured samples into the archive: apply and log what
+    CO-OPS changed, remove and log what it withdrew, append what is new.
+
+    `spans` are each response's first and last timestamp. A stored sample
+    strictly inside one and absent from it was withdrawn; outside every span
+    it was simply not asked for. New samples older than the archive's first
+    are not added: a re-read does not extend the record backwards. The file
+    keeps its row order, so a correction rewrites only its own lines.
+    """
+
+    stored: list[dict[str, str]] = []
+    if path.exists():
+        with path.open(newline="", encoding="utf-8") as fh:
+            stored = [r for r in csv.DictReader(fh) if r.get("time_utc")]
+    fetched = {r["time_utc"]: r for r in rows}
+    times = {r["time_utc"] for r in stored}
+    first = min(times) if times else None
+
+    kept: list[dict[str, str]] = []
+    revisions: list[dict[str, str]] = []
+    result = Merge()
+    for row in stored:
+        stamp = row["time_utc"]
+        new = fetched.get(stamp)
+        if new is None:
+            if any(lo < stamp < hi for lo, hi in spans):
+                result.blanked += 1
+                revisions.append({
+                    "timestamp_utc": stamp, "field": "height_m",
+                    "old_value": row["height_m"], "new_value": "",
+                    "observed_at_utc": seen_at, "quality": "",
+                })
+                continue
+        elif new["height_m"] != row["height_m"]:
+            result.revised += 1
+            revisions.append({
+                "timestamp_utc": stamp, "field": "height_m",
+                "old_value": row["height_m"], "new_value": new["height_m"],
+                "observed_at_utc": seen_at, "quality": new.get("quality", ""),
+            })
+            row = {**row, "height_m": new["height_m"]}
+        kept.append(row)
+
+    if result.blanked > BLANK_LIMIT:
+        raise TideError(
+            f"{result.blanked} stored samples are missing from CO-OPS's response "
+            f"(limit {BLANK_LIMIT}); refused whole, nothing changed"
+        )
+
+    fresh = [
+        {**fetched[t], "first_seen_utc": seen_at}
+        for t in sorted(fetched)
+        if t not in times and (first is None or t > first)
+    ]
+    result.added = len(fresh)
+
+    if revisions:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(path.suffix + ".tmp")
+        with tmp.open("w", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(fh, fieldnames=FIELDS, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(kept + fresh)
+        os.replace(tmp, path)
+        rev_path.parent.mkdir(parents=True, exist_ok=True)
+        new_file = not rev_path.exists()
+        with rev_path.open("a", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(fh, fieldnames=REVISION_FIELDS, lineterminator="\n")
+            if new_file:
+                writer.writeheader()
+            writer.writerows(revisions)
+    elif fresh:
+        append(path, fresh, seen_at=seen_at)
+    return result
+
+
+def collect_observed(
+    station: str,
+    data_dir: Path,
+    *,
+    back_hours: int = OBSERVED_BACK_HOURS,
+    now: datetime | None = None,
+) -> TideResult:
+    """Re-read the measured water level over `back_hours` and merge it. Any
+    request that fails fails the whole merge: a partial re-read would read as
+    withdrawn samples."""
+
+    result = TideResult(station=station, product="water_level", reread_hours=back_hours)
+    now = now or utcnow()
+    rows: list[dict[str, str]] = []
+    spans: list[tuple[str, str]] = []
+    for begin, end in windows(now, back_hours):
+        url = build_url(station, "water_level", begin=begin, end=end)
+        try:
+            payload = fetch(url)
+        except Exception as exc:  # noqa: BLE001 — classified below
+            text = f"{exc.__class__.__name__}: {exc}"
+            result.error = text
+            result.denied = "403" in text or "URLError" in text or "CONNECT" in text
+            return result
+        try:
+            part = parse(payload, "water_level")
+        except TideError as exc:
+            result.error = str(exc)
+            return result
+        if part:
+            spans.append((part[0]["time_utc"], part[-1]["time_utc"]))
+        rows += part
+
+    unique = {r["time_utc"]: r for r in rows}
+    rows = [unique[t] for t in sorted(unique)]
+    result.fetched = len(rows)
+    result.rows = rows
+    path = tide_path(data_dir, station, "water_level")
+    try:
+        merged = merge_observed(path, revisions_path(data_dir, station), rows,
+                                spans=spans, seen_at=now.strftime(ISO))
+    except TideError as exc:
+        result.error = str(exc)
+        return result
+    result.added, result.revised, result.blanked = merged.added, merged.revised, merged.blanked
+    stored = read_existing(path)
+    result.newest = max(stored) if stored else None
+    return result
 
 
 def collect_product(
@@ -313,12 +543,17 @@ def collect(
     *,
     ahead_hours: int = PREDICTION_AHEAD_HOURS,
     back_hours: int = PREDICTION_BACK_HOURS,
+    deep: bool | None = None,
 ) -> list[TideResult]:
-    """Measured water level for the last day, predictions across the forecast,
-    and CO-OPS's own high/low turning points across the same window."""
+    """Measured water level for the last day (three months in the day's first
+    collection, or with `deep`), predictions across the forecast, and CO-OPS's
+    own high/low turning points across the same window."""
 
+    if deep is None:
+        deep = is_deep(utcnow())
+    observed_hours = DEEP_REREAD_DAYS * 24 if deep else OBSERVED_BACK_HOURS
     return [
-        collect_product(station, "water_level", data_dir, back_hours=24, ahead_hours=0),
+        collect_observed(station, data_dir, back_hours=observed_hours),
         collect_product(
             station, "predictions", data_dir,
             back_hours=back_hours, ahead_hours=ahead_hours,
@@ -342,6 +577,14 @@ def format_summary(results: list[TideResult]) -> str:
             f"| {r.product} | {PRODUCTS[r.product]} | {r.fetched} | {r.added} | "
             f"{r.newest or '—'} {state} |"
         )
+    for r in results:
+        if r.product == "water_level" and r.reread_hours:
+            span = (f"{r.reread_hours // 24} days" if r.reread_hours > OBSERVED_BACK_HOURS
+                    else f"{r.reread_hours} h")
+            lines.append("")
+            lines.append(f"Measured water level re-read over {span}: "
+                         f"{r.revised} changed by CO-OPS, {r.blanked} withdrawn "
+                         f"(logged in `data/revisions/{r.station}_observed.csv`).")
     lines.append("")
     if any(r.denied for r in results):
         lines.append("**Denied at CONNECT** — policy, not throttling (BRIEFING §8).")
@@ -358,9 +601,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--station", default=STATION)
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
     parser.add_argument("--ahead-hours", type=int, default=PREDICTION_AHEAD_HOURS)
+    parser.add_argument("--deep", action="store_true",
+                        help=f"re-read {DEEP_REREAD_DAYS} days of measured water level "
+                             "now, not only in the day's first collection")
     args = parser.parse_args(argv)
 
-    results = collect(args.station, args.data_dir, ahead_hours=args.ahead_hours)
+    results = collect(args.station, args.data_dir, ahead_hours=args.ahead_hours,
+                      deep=True if args.deep else None)
     summary = format_summary(results)
     print(summary)
     write_step_summary(summary)

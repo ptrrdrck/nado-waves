@@ -644,13 +644,14 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           passed; an open dot on the strip marks now. Those are the times the sun crosses
           the sea horizon at the center break: through most of the year it drops behind Point Loma
           from the beach a few minutes earlier (<a href="#sun">the sun</a>). Tap it to see that
-          they are computed, and where. Under it, a line for each break, North to South: the
-          sunset that break sees, where it goes down, and when that changes. While it sets in the
-          sea, &ldquo;4:44 PM in the sea, left of the point, until 25 Feb&rdquo;; otherwise
-          &ldquo;behind Point Loma&rdquo; and how many minutes before the sea-horizon time, with
-          the break's next run of sea sunsets under it, or, at North, that it never clears the
-          point (<a href="#sun-season">In the sea, left of the point</a>). Once a break's sunset
-          has passed, its line gives tomorrow's and says so.</li>
+          they are computed, and where. Under it, one line names the breaks
+          that see the sun go behind Point Loma and how many minutes before the strip's sunset,
+          breaks with the same minutes together: &ldquo;Setting behind Point Loma, 7 min earlier
+          at North, 6 min earlier at Center and South&rdquo;. A break whose sun sets in the sea is not named. Tap that line for where
+          each break's sun goes down and until when: &ldquo;North behind Point Loma all year.
+          Center in the sea until Feb 1. South in the sea until Feb 25.&rdquo; (<a
+          href="#sun-season">In the sea, left of the point</a>). Both lines are the strip's day:
+          after sunset they stay on the sunset it shows.</li>
         <li><b>Water</b>: first its temperature off Coronado, from the receiver on one of the
           city's shark-monitoring buoys, which the lifeguards keep and the Shark Lab at California
           State University, Long Beach runs, about 3–7 ft (1–2 m) down: Center's buoy, else South's.
@@ -787,7 +788,10 @@ svg text{font-family:Archivo,system-ui,sans-serif}
         in metres, knots, kilometres, &deg;C, hectopascals and millimetres. A metric number is
         never rounded again: it is the same figure Both shows in parentheses. The chart axes and
         the rose's rings step in metres and knots on Metric. Wind stays in knots, as the buoys
-        and the forecast models publish it. This page keeps both units throughout, because its
+        and the forecast models publish it. The Wind card's <a href="#wind-pattern">Pattern box</a>
+        gives its pressure differences in hectopascals on every setting: they are the numbers NWS
+        San Diego quotes (as &ldquo;mb&rdquo;, the same unit), and in inches of mercury the lines
+        between its tiers would be hundredths of an inch. This page keeps both units throughout, because its
         worked numbers are checked against one another.</p>
       <p><b>The theme</b> is the half-lit circle at the end of the line. A tap gives the other
         theme, light or dark; switch back to whichever your phone is set to and the page forgets
@@ -1857,16 +1861,16 @@ t₀ = where the line reaches f = 0    <span class="c">when it blew</span></pre>
     <section id="wind-sense">
       <h3>Offshore, cross-shore, onshore or light</h3>
       <p>Whether a wind is offshore depends on which way the beach faces, and the three breaks
-        face <span data-geo="normals">—</span>. So the line is per break, shown for the break
-        whose tab is open and hidden on the buoy's tab. On a wide screen, with no tabs, every
-        break's line is shown, each naming its break.</p>
+        face <span data-geo="normals">—</span>. So the side is per break, in a box of its own under
+        the reading: North, Center and South side by side, on both tabs and every layout, whichever
+        swell tab is open.</p>
 <pre class="math">offshore component = −cos(wind from − shore normal)     <span class="c">+1 straight off the land, −1 straight off the sea</span>
   &gt; +0.3   offshore          <span class="c">within 72.5° of straight off the land</span>
   &lt; −0.3   onshore           <span class="c">within 72.5° of straight off the sea</span>
   between  cross-shore
   ≤ 3 kt   light offshore, light cross-shore or light onshore
-  0 kt     no wind, so no side set        <span class="c">the headline reads Calm</span>
-  VRB      no direction, so no side set   <span class="c">a reported wind with no direction; the headline reads Variable</span>
+  0 kt     calm                           <span class="c">the headline reads Calm</span>
+  VRB      no direction                   <span class="c">a reported wind with no direction; the headline reads Variable</span>
 
 <span class="c">worked hour: 8 kt from 270°</span>
 North   normal 194.1°   −cos(75.9°) = −0.24   cross-shore
@@ -1882,9 +1886,91 @@ South   normal 220.9°   −cos(49.1°) = −0.66   onshore</pre>
         count it as light or variable, because a direction that faint barely matters and a forecast
         gives it one anyway. A wind of 0 kt is &ldquo;Calm&rdquo;: the airfield reports a calm as
         0&deg; at 0 kt, which is no wind, not a north wind. A calm or a variable wind has no side
-        at any break, so the break's line says why, &ldquo;no wind&rdquo; or &ldquo;no
-        direction&rdquo;, rather than repeating the headline. The rule lives in one place on the page,
-        so the card and both Shore direction charts change together.</p>
+        at any break, so each break reads &ldquo;calm&rdquo; or &ldquo;no direction&rdquo;. The
+        rule lives in one place on the page, so the card and both Shore direction charts change
+        together.</p>
+    </section>
+
+    <section id="wind-pattern">
+      <h3>The Pattern box</h3>
+      <p>On &ldquo;LIVE&rdquo;, under the shore box, the hour's wind is named by the pattern driving
+        it, in one of eight words: Santa Ana, Offshore flow, Pre-frontal southerly, Tropical, Sea
+        breeze, Onshore flow, Land breeze or Calm; an hour no rule fits reads &ldquo;No pattern
+        called&rdquo;. It is <b>classified</b>, not measured: rules run on KNZY's own report and on
+        the sea-level pressures at San Diego (KSAN), Tonopah, Nevada (KTPH) and Daggett, in the
+        Mojave (KDAG). Nothing here forecasts, and nothing here has observed the pattern
+        itself.</p>
+<pre class="math">Santa Ana        SAN−TPH ≤ −8 hPa  or  SAN−DAG ≤ −3 hPa     <span class="c">the desert's air that much higher than San Diego's</span>
+Offshore flow    SAN−TPH ≤ −5 hPa  or  SAN−DAG ≤ −2 hPa
+Pre-frontal      KNZY's pressure down 1 hPa or more in 12 h, and a SE–WSW wind or gust of 12 kt or more
+Tropical         KNZY's dewpoint 18 °C (64 °F) or more, the wind from E to SW
+then KNZY's own  calm (2 kt or less, or variable), sea breeze (10 AM–7 PM, from S to NW),
+                 onshore flow (otherwise from S to N), land breeze (8 PM–10 AM, from NNW to SE, 10 kt or less)</pre>
+      <p><b>What the box says.</b> The class, then one sentence for the rule that named it
+        (&ldquo;The desert is pushing air toward the coast.&rdquo;), then one line of that rule's
+        evidence at the classified hour: for the two offshore classes the desert's pressures against
+        San Diego's, in hPa whatever the Units setting, the desert minus San Diego so that
+        &ldquo;+&rdquo; pushes toward the coast (&ldquo;Daggett, Mojave +4.7 hPa and Tonopah, Nevada
+        +5.1 hPa&rdquo;); for the rest KNZY's own reading: the 12-hour fall and the wind for the
+        pre-frontal southerly, the dewpoint for tropical, the wind and the hour for KNZY's own
+        classes. NWS San Diego quotes the same two pressure differences, as &ldquo;SAN-TPH&rdquo;
+        and &ldquo;SAN-DAG&rdquo;; computed here for the hours its discussions quote them, 81% of
+        SAN−TPH and 85% of SAN−DAG fall within 1 hPa of NWS's own figure. A difference that did not
+        arrive says when it was last in, and is never filled.</p>
+      <p><b>Has it reached North Island?</b> A Santa Ana or offshore flow is called on the desert's
+        pressure, and at North Island it is mostly not an offshore wind, so for those two classes,
+        and only those (every other class is named by KNZY's own wind), a second sentence reads two
+        signs at KNZY at the classified hour: the wind off the land (from NNW round to SE, over
+        2 kt, not variable) and dry air (humidity under 30%). Both: &ldquo;It has reached North
+        Island&rdquo;; one: &ldquo;It has partly reached North Island&rdquo;, naming which; neither:
+        &ldquo;It hasn't reached North Island&rdquo;. With no humidity reading it states the wind
+        alone and never calls the air dry. How often each held at KNZY, 2021–2026 (a measurement
+        of KNZY's air station, not of the breaks, and not a check of the class):</p>
+<pre class="math">                 hours   both   one (wind alone / dry alone)   neither
+Santa Ana        4,614    7%    44%  (34% / 10%)                  49%
+Offshore flow    4,067    1%    38%  (34% /  4%)                  61%</pre>
+      <p><b>Where the two offshore lines sit.</b> Each is where NWS San Diego's forecast
+        discussions use the tier's word on more than half the days at that strength: Santa Ana for
+        the upper tier, offshore flow or Santa Ana for the lower. Fitted on 2021–2023 and checked
+        once on 2024–2026, the two figures below in that order. These are agreement with a
+        forecaster's words, not a check against the wind: NWS's words are a third kind of source,
+        neither a measurement nor this project's.</p>
+<pre class="math">days in the Santa Ana tier         NWS says Santa Ana 78% / 58%   something offshore 94% / 89%
+days in the offshore-flow tier     NWS names something offshore 61% / 45%
+days in neither                    NWS names Santa Ana 4% / 2%
+the rules' pre-frontal days        NWS names a front or a southerly 90% / 84%
+the rules' tropical days           NWS names tropical 57% / 51%</pre>
+      <p>Whether a discussion names a pattern <em>now</em>, rather than for the days ahead, is read
+        sentence by sentence by the time words nearest the pattern's name. On 40 days hand-read
+        after that rule was frozen it was right on 94% of the days it said NWS named one, and
+        found 95% of the days NWS did.</p>
+      <p><b>NWS San Diego's line</b>, under a rule at the box's foot: its latest discussion's issue
+        time and the pattern it names now, in its word alone, never its sentence, and any wind
+        warning in force for San Diego's coast or valleys with its end (&ldquo;NWS Wind Advisory,
+        valleys, to noon Mon&rdquo;). A mark says how the two compare:</p>
+      <dl class="terms">
+        <dt>&#10003;</dt><dd>NWS names a pattern on the class's side: Santa Ana or offshore flow
+          for either offshore tier, a front or a southerly for the pre-frontal southerly, tropical
+          for tropical. The other offshore word on the same side is not a parting; NWS's word is
+          shown.</dd>
+        <dt>&ne;</dt><dd>They part. Either the Santa Ana tier holds and a discussion issued after
+          it began names nothing offshore (&ldquo;Not naming it&rdquo;; about 3 to 5 days a year),
+          a pre-frontal or tropical hour NWS does not name, or NWS names Santa Ana or offshore flow
+          now while neither gauge has reached its offshore line (&ldquo;Says Santa Ana; the
+          gradient doesn't show it&rdquo;). The offshore-flow tier alone draws no parting and no
+          NWS line when NWS is silent: NWS names something offshore on only about half of those
+          days, so its silence there is not news. A front or a southerly NWS names on an hour KNZY
+          shows none is not a parting either, nor is tropical: NWS names them on far more days
+          than the rules call them.</dd>
+        <dt>&#9719;</dt><dd>Not comparable yet: the latest discussion came out before the pattern
+          began (or before the gradient eased), or no pressure difference is in to check NWS's
+          word against.</dd>
+      </dl>
+      <p>Each part greys by its own source: the class with KNZY's report, the gauges with their
+        hour, and NWS's line twelve hours after the discussion was issued (the longest gap
+        measured between two discussions is 11.5 hours). The eddy and the post-frontal wind are
+        in the project's report, not the box: the eddy has no label that is not a cloud forecast,
+        and an hour either would name reads as the next rule that holds.</p>
     </section>
   </section>
 
@@ -1996,7 +2082,7 @@ slack = |rate| under 0.10 m/h (0.33 ft/h), or a predicted high or low inside tho
       <h3>The tide's phase</h3>
       <p>At the foot of the Tide card, a line reads <em>Phase</em>. On &ldquo;LIVE&rdquo; it is
         tagged <em>predicted</em>. Opened, it gives three paragraphs, each under a heading: the day
-        (<em>Today</em>), the next spring or neap (<em>Around 17 Oct</em>) and the one after
+        (<em>Today</em>), the next spring or neap (<em>Around Oct 17</em>) and the one after
         (<em>Late October</em>), set apart by a dot as Origin's entries are. The first says where
         the tide is in its cycles: spring tides, neap tides, building toward springs or easing
         toward neaps. On &ldquo;LIVE&rdquo; the day is the reader's day at Coronado. On Forecast it
@@ -2049,10 +2135,10 @@ declination  (K1 − O1 Greenwich phase) / (K1 − O1 speed) = +14.4 h</pre>
         most of the year: its ridge is 4.5&ndash;8 km away and 90&ndash;130 m high, about 1&deg;
         above the horizon. The sun goes behind it some 5&ndash;8 minutes before the published
         time. The <a href="#briefing">Briefing</a>'s strip gives the published, sea-horizon
-        times at the center break. The line for each break under it gives the sunset that break
-        sees: <em>behind Point Loma</em> and how many minutes before the sea-horizon time, or
-        <em>in the sea</em> (<a href="#sun-season">below</a>). Each time is the next one: once a
-        break's sunset has passed, its line gives tomorrow's and says so.</p>
+        times at the center break. The line under it names each break that sees the sun go
+        <em>behind Point Loma</em> and how many minutes before the strip's sunset, by the two
+        clocks. A break whose sun sets <em>in the sea</em> (<a href="#sun-season">below</a>)
+        sets on its own sea horizon, seconds from the center break's, and is not named.</p>
       <p>Each break has its own skyline, traced from the break over the same USGS CoNED survey the
         seabed comes from: it is a topographic and bathymetric survey, so Point Loma's land is in
         it beside the seabed. Along each bearing, the highest angle any land stands above the
@@ -2063,7 +2149,7 @@ declination  (K1 − O1 Greenwich phase) / (K1 − O1 speed) = +14.4 h</pre>
 <pre class="math">skyline angle = atan((land − eye) / distance) − distance × (1 − 0.13) / 2R
 sunset        = last moment any of the disc is above max(skyline, sea horizon)
 
-<span class="c">16 Oct 2026, center break: sea horizon 6:14 PM, behind Point Loma 6:07 PM</span></pre>
+<span class="c">Oct 16, 2026, center break: sea horizon 6:14 PM, behind Point Loma 6:07 PM</span></pre>
       <p>The sun is computed, not fetched, from Meeus's solar theory. It agrees with an
         independent ephemeris to within 0.03&deg;, about seven seconds of sunset. Refraction is
         Bennett's standard formula. Sunrise is the sea-level time only, the same at every break:
@@ -2076,14 +2162,14 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
       <p>Through the winter the sun sets far enough south to go down in the sea, left of Point
         Loma's tip as you look out from the beach. How much of the winter that lasts depends on
         the break, because the bearing to the tip sweeps 18&deg; along 2.8 km of sand, as the
-        swell window's west edge does. Each break's line in the Briefing says when its next run of
-        sea sunsets is, or, while the sun is setting in the sea, until when:</p>
+        swell window's west edge does. Tapped, the line under the Briefing's strip says where each
+        break's sun goes down and until when, the date moving on when the season changes:</p>
       <div class="tablebox"><table>
         <thead><tr><th>Break</th><th>The tip, from the break</th><th>Sun sets in the sea</th></tr></thead>
         <tbody>
-          <tr><th scope="row">North</th><td>242.0&deg;</td><td>Never. Closest around 19&ndash;23 Dec, still 1 min early</td></tr>
-          <tr><th scope="row">Center</th><td>250.3&deg;</td><td>About 9 Nov to 1 Feb</td></tr>
-          <tr><th scope="row">South</th><td>260.1&deg;</td><td>About 15 Oct to 25 Feb</td></tr>
+          <tr><th scope="row">North</th><td>242.0&deg;</td><td>Never. Closest around Dec 19&ndash;23, still 1 min early</td></tr>
+          <tr><th scope="row">Center</th><td>250.3&deg;</td><td>About Nov 9 to Feb 1</td></tr>
+          <tr><th scope="row">South</th><td>260.1&deg;</td><td>About Oct 15 to Feb 25</td></tr>
         </tbody></table></div>
       <p>Computed for each winter from 2025&ndash;26 to 2029&ndash;30, the dates move by a day at
         most. The tip's
@@ -2109,8 +2195,9 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
 
     <section id="time-picker">
       <h3>The hour picker</h3>
-      <p>On the Forecast tab, the arrows step through the hours three at a time, and tapping the
-        hour beside them opens the full list. It opens on the first hour not yet passed, never one
+      <p>On the Forecast tab, the arrows step through the hours three at a time. Tap the day to
+        pick another day, or the time to pick another hour that day; a new day keeps the time
+        shown, or the nearest it offers. It opens on the first hour not yet passed, never one
         that has.</p>
     </section>
 

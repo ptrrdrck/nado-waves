@@ -33,12 +33,13 @@ def test_three_paragraphs_never_bullets(cases):
 
 
 def test_the_headings_are_the_owners(cases):
-    """"Today", "Around 17 Oct", "Late October" (owner's edit, 2026-10-11)."""
+    """"Today", "Around 17 Oct", "Late October" (owner's edit, 2026-10-11);
+    dates month first since 2026-12-10 (owner's call): "Around Oct 17"."""
 
-    assert [h for h, _ in cases["10 Oct"]] == ["Today", "Around 17 Oct", "Late October"]
-    assert cases["10 Oct"][0][1].startswith("Spring tides. New moon is 10 Oct")
+    assert [h for h, _ in cases["10 Oct"]] == ["Today", "Around Oct 17", "Late October"]
+    assert cases["10 Oct"][0][1].startswith("Spring tides. New moon is Oct 10")
     assert cases["10 Oct"][1][1].startswith("Neap tide, coinciding with apogee")
-    assert cases["10 Oct"][2][1].startswith("Springs, at full moon (25 Oct)")
+    assert cases["10 Oct"][2][1].startswith("Springs, at full moon (Oct 25)")
 
 
 def test_the_constants_are_named_in_the_provenance_not_the_text(cases):
