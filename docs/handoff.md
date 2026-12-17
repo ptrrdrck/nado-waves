@@ -1365,4 +1365,14 @@ wait for Tests, don't merge." to each.
     Sonnet, default effort); whether the 150-190 low-cloud band is worth
     its own predeclared measurement (likely the eddy's air), or the gap
     stays "other".
+    **The southerly band with low cloud (2026-12-17; tide_wind_sun.md "The
+    southerly band with low cloud, read"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-17-regime-southerly-band/`):** KNZY's own southerly,
+    not the eddy's air: at night the band's low cloud is +17 / +22 points
+    over its months without the coast's southerly (bar 10). The eddy is a
+    part (its rule's hours a third; NWS names an eddy in 20-31%). 313-328
+    night hours a year, half "other". Nothing built. Still the owner's:
+    the land breeze from sunset + 1 h (the build, Sonnet, default effort);
+    a name for a southerly with low cloud (no label to score it against)
+    or the gap left as "other".
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
