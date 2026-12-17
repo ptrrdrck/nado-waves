@@ -1,0 +1,91 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.895ade40be3bd95077af42b4ffd056f648270f7d.001.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.895ade40be3bd95077af42b4ffd056f648270f7d.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.895ade40be3bd95077af42b4ffd056f648270f7d.001.1",
+        "areaDesc": "San Diego County Coastal Areas",
+        "geocode": {
+            "SAME": [
+                "006073"
+            ],
+            "UGC": [
+                "CAZ043"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043"
+        ],
+        "references": [
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.aac6c02246bcb7e33b0c4c77eaea7ecfdc5781c9.001.1",
+                "identifier": "urn:oid:2.49.0.1.840.0.aac6c02246bcb7e33b0c4c77eaea7ecfdc5781c9.001.1",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-12-16T12:34:00-08:00"
+            }
+        ],
+        "sent": "2026-12-17T00:47:00-08:00",
+        "effective": "2026-12-17T00:47:00-08:00",
+        "onset": "2026-12-17T21:00:00-08:00",
+        "expires": "2026-12-17T14:15:00-08:00",
+        "ends": "2026-12-20T09:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Minor",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "High Surf Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "High Surf Advisory issued December 17 at 12:47AM PST until December 20 at 9:00AM PST by NWS San Diego CA",
+        "description": "* WHAT...Large breaking waves of 6-8 ft.\n\n* WHERE...San Diego County Coastal Areas.\n\n* WHEN...From 9 PM Thursday to 9 AM PST Sunday.\n\n* IMPACTS...Dangerous swimming and surfing conditions and\nlocalized beach erosion. Minor coastal flooding possible\nSaturday and Sunday morning during the high tide.\n\n* ADDITIONAL DETAILS...A west swell from 280-290 degrees with a\nperiod of 17-19 seconds. High tide on Saturday will be 6.38 ft\nMLLW and 6.88 ft MLLW on Sunday. Tides have been corrected based\non current trends. Surf wanes a bit on Sunday but is expected to\nincrease again Monday and Tuesday.",
+        "instruction": "Inexperienced swimmers should remain out of the water due to\ndangerous surf conditions.",
+        "response": "Avoid",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "CFWSGX"
+            ],
+            "WMOidentifier": [
+                "WHUS46 KSGX 170847"
+            ],
+            "NWSheadline": [
+                "HIGH SURF ADVISORY REMAINS IN EFFECT FROM 9 PM THIS EVENING TO 9 AM PST SUNDAY"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.CON.KSGX.SU.Y.0010.261218T0500Z-261220T1700Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-20T09:00:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "SUY"
+            ]
+        }
+    }
+}
