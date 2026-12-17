@@ -1151,10 +1151,30 @@ reload.
     to the owner: leave it; or say NW's time as the earliest ("from"),
     which changes the box's words and docs.html. Not a measured lag on
     screen: its interval is too wide to earn one.
-45. **8–10 s has no measured lag** -- open. The box names it most (199 of
-    711 line-hours); §43 never checked it. Measuring it means adding the
-    band to `upstreamlag.BANDS_S`, and `tests/test_briefing.py` pins the
-    briefing's bands as 8–10 s plus that tuple.
+45. **8–10 s has no measured lag** -- measured 2026-12-17, passes; two
+    calls open (branch claude/gallant-heisenberg-t21e1s, both repos).
+    `docs/upstream_lag.md` §3c, BRIEFING §43's 2026-12-17 update, evidence
+    in `evidence/2026-12-17-upstream-lag-8-10s/`. §3b's joint fit at 8–10 s
+    with the south control on the same resamples, criteria pushed before
+    the run; synthetic tests first (`tests/test_upstreamlag.py`: the fit
+    recovers 8 h / 6 h; a wind sea at both buoys at once misleads it and
+    dropping its hours recovers them). Wind sea dropped by wave age at each
+    buoy (46047's own wind; 46086's for 46232): it MATTERED by the pre-set
+    rule (NW's point lag +4.0 → +2.0 h, 30% of 46047's NW readings
+    dropped), so the masked run is the answer: W +7.0 h (90% +2.0 to
+    +10.0) against +7.8, NW +2.0 h (+2.0 to +9.0) against +6.2, both above
+    the south control; verdicts held on four more seeds. The deep-water
+    time stands; the intervals are 7–8 h wide, so it is not a measured
+    time. Open, the owner's calls: (a) docs.html still says "The 8–10 s
+    band was added after that check, which covered 10 to 17 s"
+    (`app/docs_wording.md` 142); proposed: "The 8–10 s band was checked
+    later, in December, the same way, with wind-driven hours left out: it
+    agrees too, though too loosely to time it more closely." (b) whether
+    8–10 s joins `upstreamlag.BANDS_S` (and the briefing's band pin
+    becomes plain equality): proposed not, since BANDS_S also drives §1–2's
+    dead methods and 8–10 s passes on far wider intervals than §43's
+    three. Note: this group's numbers (22, items 43–45) clash with
+    master's, which used them meanwhile; renumber on merge.
 
 ### Carryover prompts
 

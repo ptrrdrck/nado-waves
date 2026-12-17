@@ -28,7 +28,11 @@ Two legs, measured apart:
      (the geometry puts its lag 2–3 h shorter than the north-west's);
    - the same, west and north-west fitted together: 46232 reads both through
      one westerly half and at 46047 they rise together, so its series is
-     fitted as west at one lag plus north-west at another (`joint_lags`).
+     fitted as west at one lag plus north-west at another (`joint_lags`);
+   - that joint fit at 8–10 s, the band the briefing names most (`short_band`,
+     §3c, 2026-12-17), with the south control on the same resamples, run on
+     all readings and again with each buoy's wind sea dropped (wave age,
+     `forecast.windsea`), against criteria set before the run.
 
 2. **46232 → each break**, computed along the refracted rays
    (`forecast.raytrace.leg_table` → `data/nearshore/<break>_leg.csv`):
@@ -898,7 +902,7 @@ def report() -> str:
               "- **A time, from physics, labelled as such**: when 46047's west or north-west sector "
               "has risen, the deep-water travel time to 46232 for its period and heading, then the rays' "
               "leg to each break. The archive bears out its direction dependence (§3; §3b fits the "
-              "two sectors together); nothing here can time one "
+              "two sectors together; §3c holds it at 8–10 s too, on wide intervals); nothing here can time one "
               "swell (§1–2), so it is \"due\", never \"arrives at\", and never confirmed at 46232 by "
               "this method.",
               "- **Never a height**: nothing here measures how much of 46047's swell survives the "
