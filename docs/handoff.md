@@ -1361,8 +1361,8 @@ wait for Tests, don't merge." to each.
     there is nothing to place or score; the first "looks like the sea's
     air" reading was the season, corrected. What it shows: 150-190 is one
     southerly band with low cloud, on both sides of 180. Nothing built.
-    Still the owner's: the land breeze from sunset + 1 h (the build,
-    Sonnet, default effort); whether the 150-190 low-cloud band is worth
+    **Built 2026-12-17** (the land breeze from sunset + 1 h, PR open;
+    tide_wind_sun.md "The land breeze bounded by the sun"). Still the owner's: whether the 150-190 low-cloud band is worth
     its own predeclared measurement (likely the eddy's air), or the gap
     stays "other".
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
