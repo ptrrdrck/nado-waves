@@ -89,13 +89,60 @@ def test_the_foot_lines_markup_is_unchanged():
     assert '<figure class="quote" id="quote" hidden></figure>' in SOURCE
 
 
-def test_the_page_fetches_it_fresh_and_picks_once():
+def test_the_page_fetches_it_fresh_and_picks_on_load_and_on_a_tap():
     assert 'fetch(fresh(QUOTES_SOURCE), {cache: "no-store"})' in SOURCE
     assert SOURCE.count("loadQuote") == 2  # its definition, and once in the boot chain
-    # localStorage only inside try/catch, never a tap on the quote.
+    # localStorage only inside try/catch. Since 2026-12-18 a tap on the quote
+    # shows another (owner's call, reversing "no tap for another quote"): the
+    # one listener is its button's click, and nothing else in the page calls
+    # the tap or the pick -- never a refresh, a redraw or the conditions.
     block = SOURCE[SOURCE.index("function loadQuote"):SOURCE.index("// Before the data: the foot")]
     assert "localStorage" not in block and "stored(QUOTE_KEY)" in block and "store(QUOTE_KEY" in block
-    assert "addEventListener" not in block
+    assert block.count("addEventListener") == 1
+    assert 'next.addEventListener("click", (e) => { e.stopPropagation(); quoteNext(); });' in block
+    assert SOURCE.count("quoteNext") == 2  # its definition, and the listener
+    assert SOURCE.count("quotePick(") == 3  # its definition, the load and the tap
+    # Never the quote in view, and the last ten are still skipped.
+    assert "q.id !== QT.id" in block and 'QUOTE_KEEP = 10' in SOURCE
+
+
+def test_a_tap_wipes_the_quote_out_and_swells_the_next_in():
+    # The owner's pick from the options page (2026-12-18): out Wipeout, each
+    # word pitching forward word after word; in Swell, a crest running along
+    # each line lifting the letters. Taps while one moves are ignored; a
+    # reader who asks for less motion gets a 150 ms fade.
+    block = SOURCE[SOURCE.index("function loadQuote"):SOURCE.index("// Before the data: the foot")]
+    assert "quoteWipeout(box, words, cap)" in block and "quoteSwell(box, nw, nc)" in block
+    assert "rotateX(-95deg)" in block and "translateY(14px)" in block
+    assert "if (QT.busy" in block and "QT.busy = true" in block
+    assert "prefers-reduced-motion: reduce" in block and "duration: 150" in block
+
+
+def test_the_moving_quote_is_a_copy_over_the_text():
+    # Splitting the text itself into words or letters lost its kerning and
+    # moved words between lines (3 of 180 quote-widths gained a line). The
+    # pieces are copies laid over the text where the page set it, the text
+    # hidden under them and shown again as they go; a word broken after its
+    # hyphen is a piece on each line, and f's ligatures move as one letter.
+    block = SOURCE[SOURCE.index("function loadQuote"):SOURCE.index("// Before the data: the foot")]
+    assert 'words.style.visibility = "hidden"' in block and 'if (words) words.style.visibility = ""' in block
+    assert "/ff[il]?|f[il]|\\S/gu" in block
+    assert "quoteLand(box, nw)" in block and "quoteLand(box, words)" in block
+    assert '.quote .qfly{position:absolute;inset:0;pointer-events:none}' in SOURCE
+    # The hanging indent belongs to the lines alone.
+    assert ".quote blockquote > span{display:block;padding-left:1.2em;text-indent:-1.2em}" in SOURCE
+    assert ".quote blockquote span{" not in SOURCE
+
+
+def test_the_quote_is_one_button_and_reads_the_new_one_out():
+    block = SOURCE[SOURCE.index("function loadQuote"):SOURCE.index("// Before the data: the foot")]
+    assert 'next.type = "button"' in block and 'next.setAttribute("aria-label", "Another quote")' in block
+    assert 'quoteEl("span", "vh qlive", "")' in block and 'live.setAttribute("aria-live", "polite")' in block
+    # The words stay a blockquote and a figcaption, under one clear button.
+    assert 'document.createElement("blockquote")' in block and 'document.createElement("figcaption")' in block
+    assert ".quote{position:relative}" in SOURCE
+    assert ".quote .qnext{position:absolute;inset:0;" in SOURCE
+    assert ".quote .qnext:focus-visible{outline:2px solid var(--surf)" in SOURCE
 
 
 def test_publish_ships_the_file(tmp_path):

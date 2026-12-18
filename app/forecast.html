@@ -1820,7 +1820,7 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 .quote{margin:18px 0 0;padding:16px 13px 0;color:var(--soft)}
 .quote[hidden]{display:none}
 .quote blockquote{margin:0;font:italic 400 15px/1.5 Archivo,system-ui,sans-serif;color:var(--soft)}
-.quote blockquote span{display:block;padding-left:1.2em;text-indent:-1.2em}
+.quote blockquote > span{display:block;padding-left:1.2em;text-indent:-1.2em}
 /* A Latin quote leads with the Latin in the quote's italic; its English
    follows, upright and a size down (owner's pick, layout 1, 2026-12-17). */
 .quote blockquote .tr{font-style:normal;font-size:14px}
@@ -1830,6 +1830,21 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 .quote .qn{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;
   letter-spacing:.08em;font-size:13px;color:var(--soft)}
 .quote .qw{color:var(--faint)}
+/* Tap for another quote (owner's call, 2026-12-18; quotes.md, "Tap for
+   another quote"). One clear button over the whole block, so a tap on the
+   words or the credit asks for the next, and the words stay a blockquote and
+   a figcaption to a screen reader; the button says what it does, and `.qlive`
+   reads the new quote out. While a quote moves, its words (out) or letters
+   (in) are copies laid over the text in `.qfly`, each where the page set it,
+   and the text under them is hidden, so nothing reflows and the plain text
+   they hand back to is the same text (splitting the text itself lost its
+   kerning and moved words between lines). */
+.quote{position:relative}
+.quote .qnext{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:6px;
+  background:none;cursor:pointer}
+.quote .qnext:focus-visible{outline:2px solid var(--surf);outline-offset:2px}
+.quote .qfly{position:absolute;inset:0;pointer-events:none}
+.quote .qfly span{position:absolute;white-space:pre;text-indent:0;transform-origin:50% 100%}
 :root[data-layout="tablet"] .quote,:root[data-layout="stack"] .quote{max-width:560px}
 
 /* THE PAGER (handoff item 41, step 2; owner's calls, 2026-12-06): on the
@@ -2302,7 +2317,8 @@ nav.tabs{position:relative}
       d="M9 2.25a6.75 6.75 0 0 1 0 13.5z" fill="currentColor"/></svg></button>
   </nav>
   <!-- The quote at the foot (docs/design/quotes.md): empty and hidden until
-       quotes.json arrives; one per page load, never chosen by the data. -->
+       quotes.json arrives; one per page load and one per tap on it, never
+       chosen by the data. -->
   <figure class="quote" id="quote" hidden></figure>
 </div>
 
@@ -12092,13 +12108,15 @@ function boot(data, observed, measured, series, windtide) {
 
 // The quote at the foot of the page (docs/design/quotes.md). Fetched once,
 // after the first draw, with the page's other payloads' ?v= and no-store; a
-// failure shows nothing. Picked once per page load -- never again by a
-// refresh or a redraw, never by the conditions -- avoiding the last
-// QUOTE_KEEP shown, kept in localStorage through `stored` / `store`, which
-// catch a storage that throws.
+// failure shows nothing. Picked when the page loads and again only when the
+// reader taps it (quotes.md, "Tap for another quote") -- never by a refresh
+// or a redraw, never by the conditions -- avoiding the last QUOTE_KEEP shown,
+// kept in localStorage through `stored` / `store`, which catch a storage that
+// throws.
 const QUOTES_SOURCE = PARAM.get("quotes") || "quotes.json";
 const QUOTE_KEY = "nado-waves.quotes", QUOTE_KEEP = 10;
 let QUOTE_DONE = false;
+const QT = {list: null, id: null, busy: false};
 function loadQuote() {
   if (QUOTE_DONE) return;
   QUOTE_DONE = true;
@@ -12106,46 +12124,174 @@ function loadQuote() {
     .then((r) => (r.ok ? r.json() : null))
     .then((list) => {
       const box = document.getElementById("quote");
-      if (!box || !Array.isArray(list) || !list.length) return;
-      let recent = [];
-      try {
-        const got = JSON.parse(stored(QUOTE_KEY));
-        if (Array.isArray(got)) recent = got.slice(-QUOTE_KEEP);
-      } catch (e) { /* none kept */ }
-      const pool = list.filter((q) => q && q.text && q.author && !recent.includes(q.id));
-      const from = pool.length ? pool : list.filter((q) => q && q.text && q.author);
-      if (!from.length) return;
-      const q = from[Math.floor(Math.random() * from.length)];
-      store(QUOTE_KEY, JSON.stringify(recent.filter((id) => id !== q.id).concat(q.id).slice(-QUOTE_KEEP)));
-      const el = (tag, cls, text) => {
-        const n = document.createElement(tag);
-        if (cls) n.className = cls;
-        n.textContent = text;
-        return n;
-      };
-      const words = document.createElement("blockquote");
-      // Latin first, then its English (docs/design/quotes.md, "Showing Latin").
-      if (q.original) {
-        String(q.original).split("\n").forEach((line) => words.appendChild(el("span", "", line)));
-        String(q.text).split("\n").forEach((line, i) => words.appendChild(el("span", i ? "tr" : "tr tr1", line)));
-      } else {
-        String(q.text).split("\n").forEach((line) => words.appendChild(el("span", "", line)));
-      }
-      const cap = document.createElement("figcaption");
-      // One flowing caption: the name, ", role. ", then the work and year (or
-      // "Attributed"). `note` is the record's, never shown.
-      const line = document.createElement("div");
-      line.className = "qa";
-      line.appendChild(el("span", "qn", q.author));
-      line.appendChild(el("span", "qr", ", " + (q.role || "") + ". "));
-      const credit = q.attributed ? "Attributed"
-        : [q.work, q.year].filter((x) => x !== null && x !== undefined && x !== "").join(", ");
-      if (credit) line.appendChild(el("span", "qw", credit));
-      cap.appendChild(line);
-      box.replaceChildren(words, cap);
+      if (!box || !Array.isArray(list)) return;
+      QT.list = list.filter((q) => q && q.text && q.author);
+      const q = quotePick();
+      if (!q) return;
+      const next = quoteEl("button", "qnext", "");
+      next.type = "button";
+      next.setAttribute("aria-label", "Another quote");
+      const live = quoteEl("span", "vh qlive", "");
+      live.setAttribute("aria-live", "polite");
+      box.replaceChildren(...quoteParts(q), next, live);
       box.hidden = false;
+      // The tap stops here: the page's own tap handlers (the waiting page
+      // drawn again, the roses) have nothing to do for a quote, and the
+      // redraw would land in the middle of the Wipeout. The copy of the foot
+      // follows the quote by itself.
+      next.addEventListener("click", (e) => { e.stopPropagation(); quoteNext(); });
     })
     .catch(() => {});
+}
+// One pick: not one of the last QUOTE_KEEP shown, and never the one in view.
+function quotePick() {
+  const list = QT.list;
+  if (!list || !list.length) return null;
+  let recent = [];
+  try {
+    const got = JSON.parse(stored(QUOTE_KEY));
+    if (Array.isArray(got)) recent = got.slice(-QUOTE_KEEP);
+  } catch (e) { /* none kept */ }
+  const pool = list.filter((q) => !recent.includes(q.id) && q.id !== QT.id);
+  const from = pool.length ? pool : list.length > 1 ? list.filter((q) => q.id !== QT.id) : list;
+  const q = from[Math.floor(Math.random() * from.length)];
+  store(QUOTE_KEY, JSON.stringify(recent.filter((id) => id !== q.id).concat(q.id).slice(-QUOTE_KEEP)));
+  QT.id = q.id;
+  return q;
+}
+function quoteEl(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  n.textContent = text;
+  return n;
+}
+// The words and the credit of one quote, as [blockquote, figcaption].
+function quoteParts(q) {
+  const words = document.createElement("blockquote");
+  // Latin first, then its English (docs/design/quotes.md, "Showing Latin").
+  if (q.original) {
+    String(q.original).split("\n").forEach((line) => words.appendChild(quoteEl("span", "", line)));
+    String(q.text).split("\n").forEach((line, i) => words.appendChild(quoteEl("span", i ? "tr" : "tr tr1", line)));
+  } else {
+    String(q.text).split("\n").forEach((line) => words.appendChild(quoteEl("span", "", line)));
+  }
+  const cap = document.createElement("figcaption");
+  // One flowing caption: the name, ", role. ", then the work and year (or
+  // "Attributed"). `note` is the record's, never shown.
+  const line = document.createElement("div");
+  line.className = "qa";
+  line.appendChild(quoteEl("span", "qn", q.author));
+  line.appendChild(quoteEl("span", "qr", ", " + (q.role || "") + ". "));
+  const credit = q.attributed ? "Attributed"
+    : [q.work, q.year].filter((x) => x !== null && x !== undefined && x !== "").join(", ");
+  if (credit) line.appendChild(quoteEl("span", "qw", credit));
+  cap.appendChild(line);
+  return [words, cap];
+}
+// A tap: the quote in view goes out as Wipeout and the next comes in as Swell
+// (the owner's pick, 2026-12-18, from the options page; quotes.md). Taps while
+// one is moving are ignored. The block's height eases between the two, and a
+// reader who asks for less motion gets a 150 ms fade instead.
+function quoteNext() {
+  const box = document.getElementById("quote");
+  if (QT.busy || !box || box.hidden) return;
+  const words = box.querySelector("blockquote"), cap = box.querySelector("figcaption");
+  if (!words || !cap) return;
+  const q = quotePick();
+  if (!q) return;
+  QT.busy = true;
+  const moves = typeof box.animate === "function";
+  const still = !moves || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const fade = (n, from, to) => n.animate([{opacity: from}, {opacity: to}], {duration: 150, fill: from ? "forwards" : "backwards"});
+  const h0 = box.getBoundingClientRect().height;
+  const outs = !moves ? [] : still ? [fade(words, 1, 0), fade(cap, 1, 0)] : quoteWipeout(box, words, cap);
+  Promise.all(outs.map((a) => a.finished))
+    .then(() => new Promise((ok) => setTimeout(ok, still ? 0 : 80)))
+    .then(() => {
+      const [nw, nc] = quoteParts(q);
+      quoteLand(box, words);
+      words.replaceWith(nw);
+      cap.replaceWith(nc);
+      const live = box.querySelector(".qlive");
+      if (live) live.textContent = [q.original, q.text, "— " + q.author].filter(Boolean).join(" ").replace(/\s+/g, " ");
+      if (!moves) return null;
+      const h1 = box.getBoundingClientRect().height;
+      const ins = still ? [fade(nw, 0, 1), fade(nc, 0, 1)] : quoteSwell(box, nw, nc);
+      if (!still && Math.abs(h1 - h0) > 1) {
+        box.animate([{height: h0 + "px"}, {height: h1 + "px"}], {duration: 320, easing: "cubic-bezier(.3,.6,.3,1)"});
+      }
+      return Promise.all(ins.map((a) => a.finished)).then(() => quoteLand(box, nw));
+    })
+    .catch(() => quoteLand(box, box.querySelector("blockquote")))
+    .then(() => { QT.busy = false; });
+}
+// The words (out) or letters (in) of the quote as copies laid over its text,
+// each at the place the page set it (a Range's box: its left, its top and its
+// height as the line height, so the copy's baseline is the text's), and the
+// text hidden under them. A word the line breaks (after a hyphen) is a piece
+// on each line, and f's ligatures (fi, fl, ff, ffi, ffl) are one letter, as
+// the text draws them. Returns the pieces, each with its line and how far
+// along its line it sits; `quoteLand` takes them away and shows the text.
+function quoteFly(box, words, letters) {
+  const fly = quoteEl("div", "qfly", "");
+  fly.setAttribute("aria-hidden", "true");
+  const at = box.getBoundingClientRect(), rg = document.createRange(), bits = [];
+  const rect = (txt, i, j) => { rg.setStart(txt, i); rg.setEnd(txt, j); return rg.getBoundingClientRect(); };
+  Array.from(words.children).forEach((line, li) => {
+    const txt = line.firstChild;
+    if (!txt || txt.nodeType !== 3) return;
+    const str = txt.nodeValue;
+    const cs = getComputedStyle(line), lb = line.getBoundingClientRect();
+    const font = [cs.fontStyle, cs.fontWeight, cs.fontSize, cs.fontFamily].join(" ");
+    const put = (i, j) => {
+      const r = rect(txt, i, j), n = quoteEl("span", "", str.slice(i, j));
+      n.style.font = font;
+      n.style.lineHeight = r.height + "px";
+      n.style.left = (r.left - at.left) + "px";
+      n.style.top = (r.top - at.top) + "px";
+      fly.appendChild(n);
+      bits.push({n, li, lpx: (r.left - lb.left) / Math.max(1, lb.width)});
+    };
+    for (const m of str.matchAll(letters ? /ff[il]?|f[il]|\S/gu : /\S+/g)) {
+      let i = m.index;
+      const end = i + m[0].length;
+      if (!letters) {
+        // Where the line breaks inside the word, a piece ends.
+        for (let j = i + 1; j < end; j++) {
+          if (Math.abs(rect(txt, j, j + 1).top - rect(txt, i, i + 1).top) > 1) { put(i, j); i = j; }
+        }
+      }
+      put(i, end);
+    }
+  });
+  words.style.visibility = "hidden";
+  box.appendChild(fly);
+  return bits;
+}
+function quoteLand(box, words) {
+  box.querySelectorAll(".qfly").forEach((n) => n.remove());
+  if (words) words.style.visibility = "";
+}
+// Wipeout: each word pitches forward over its own base, word after word.
+function quoteWipeout(box, words, cap) {
+  const ws = quoteFly(box, words, false), step = Math.min(55, 900 / Math.max(1, ws.length));
+  const a = ws.map((w, i) => w.n.animate([
+    {transform: "perspective(240px) rotateX(0deg)", opacity: 1}, {offset: 0.55, opacity: 1},
+    {transform: "perspective(240px) rotateX(-95deg) translateY(4px)", opacity: 0},
+  ], {duration: 520, delay: i * step, easing: "cubic-bezier(.5,0,.9,.6)", fill: "forwards"}));
+  a.push(cap.animate([{opacity: 1, filter: "blur(0px)"}, {opacity: 0, filter: "blur(2px)"}],
+    {duration: 350, delay: 150, fill: "forwards"}));
+  return a;
+}
+// Swell: a crest runs along each line, lifting the letters into place.
+function quoteSwell(box, words, cap) {
+  const a = quoteFly(box, words, true).map((c) => c.n.animate([
+    {opacity: 0, transform: "translateY(14px)"}, {offset: 0.55, opacity: 1, transform: "translateY(-3px)"},
+    {opacity: 1, transform: "none"},
+  ], {duration: 640, delay: c.lpx * 480 + c.li * 240, easing: "cubic-bezier(.3,.5,.4,1)", fill: "backwards"}));
+  a.push(cap.animate([{opacity: 0, transform: "translateY(4px)"}, {opacity: 1, transform: "none"}],
+    {duration: 450, delay: 550, easing: "ease-out", fill: "backwards"}));
+  return a;
 }
 
 // Before the data: the foot of the page works whether or not it loads, and
