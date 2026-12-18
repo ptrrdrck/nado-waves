@@ -1078,6 +1078,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      box's edge to the title's ink, 11.5 to the first line, 12.5 under the
      last; 18.0 between the two boxes and 17.0 to the Charts rule, the
      card's 17.5 by where they snap; 17.5 between two swells (layout).
+     Superseded 2026-12-18 by "The card spacing" (12 / 12 / 12 inside,
+     17.5 between the boxes and to the card's edge).
    - Wider, the box moved with the headline on 2026-11-28 (next section).
 
 ## The Offshore box's status
@@ -1170,7 +1172,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      the columns' names 17.5-18.5 by where they snap (`.main-col
      .swell-brief` -2 px of margin, Forecast's -4.5, its last line having
      no descender); the columns' foot to the box 18.0; the box to the
-     card's edge 12, as from the columns when there is no box.
+     card's edge 12, as from the columns when there is no box. Superseded
+     2026-12-18 by "The card spacing" (18.5, 17.5 and 17.5).
 
 ## The Forecast tab's Swell card (phone)
 
@@ -1445,3 +1448,65 @@ mock: day and time, two controls"); CSS `.seek-day` / `.seek-time`,
   the day for another day, the time for another hour that day; a new day
   keeps the time shown, or the nearest it offers.
 
+## The card spacing (2026-12-18)
+
+   **Since 2026-12-18 every card on both tabs and every layout is spaced
+   by one set of painted gaps** (owner's call: preset A, "Evened", of the
+   artifact "Nado Waves mock: spacing", which showed the page of that
+   morning's bundle with a slider a gap; "wide layouts included"). Painted
+   pixels, as the owner measures: ink to ink and ink to edge, descenders
+   left out.
+
+   | Gap | Before (390 px) | Now |
+   |---|---|---|
+   | Card's edge to its first ink | 16.5 (17 Week, 18.5 Charts) | 16 |
+   | Last ink or box to the card's edge | 18.5 under a box, 11 Forecast Wind, 8 Week, 18.4 under a shut Phase, 20 under an open Charts | 17.5 |
+   | Title to headline | 18-19 (15.6 Week's dates) | 18.5 |
+   | Headline to first box | 17.7-21.7 | 18.5 |
+   | Box to box | 18 Swell, 12 Wind | 17.5 |
+   | Either side of a rule | 17.5 above, 16.6 below | 17.5 |
+   | Inside a box: edge to title, title to first line, last line to edge | 12, 12-12.6 (Pattern 18.6), 10.3-13 | 12, 12, 12 |
+
+   Left as they were: the page's top line to the first card, the space
+   between cards, the cards' and boxes' sides, the headline's own lines,
+   the Swell tray, the Briefing. Every box keeps 6.5 px under it, so a
+   card's last box sits 17.5 from its edge and the next box's margin sets
+   the gap between two.
+
+   - **Measured to the words and edges.** The countdown ring in a title
+     row's pills, the swell headline's sparkline and the Offshore box's
+     signal mark hang beside the words and are left out: the ring drains,
+     and the sparkline's peak moves with the data (LIVE's sat 2.4 px over
+     the range that morning, Forecast's 0.8). The mock's ruler counted them,
+     which read LIVE's title rows 1 px apart from Forecast's; counted to the
+     words, the two tabs are one rule.
+   - **The Wind and Tide reading grows with its card** (18 px at 320 and
+     on a tablet, 21.4 at 390, 24 on a wide layout): its margins take back
+     the line box's .24 em over the ink and .29 em under the baseline, zero
+     at 21.4, so the gaps either side hold at every size.
+   - **The Phase fold shut** ends on "Phase", whose words sit higher in
+     the 24 px row than the Charts title does: the row gives back .875 px
+     under them and the fold's gap puts it back, so the open fold, and its
+     slide, are unchanged. **The Charts card open** ends on "+ Add a chart":
+     its foot gives back 2.5 px, the button's size kept.
+   - **Wide layouts**: the break columns stand where the phone's tabs box
+     does, so 18.5 under the headline's last ink, 17.5 from the columns'
+     last plate to the Offshore box, and 17.5 from the box, or the columns,
+     to the card's edge (a map's 11 px margin no longer trails the column);
+     the Buoys card's title 18.5 over its columns, its last line 17.5 over
+     its foot.
+   - **Superseded**: the Offshore box's rhythm (2026-11-28), the wide
+     headline's (2026-11-28), the Forecast Swell card's margin for a line
+     with no descender (2026-11-27) and the Tide card's per-tab gap under
+     the reading (2026-12-03).
+   - **Measured** in Chromium with the page's own fonts, on the bundle of
+     2026-12-18 05:29Z with the clock pinned, at 320, 390, 720, 1000 and
+     1280 px, 390 at 3x and 1280 at 2x; each break tab, the tray, Charts,
+     Phase and Briefing open, and an Offshore swell put in by hand (none
+     was on its way). At 390, 1x and 3x, all 480 readings within 0.25 px;
+     at every other width within 0.5 but Wind's "Calm" on a tablet, 19.0
+     (the ruler reads glyph heights in whole pixels; Tide's "2.5 ft" reads
+     18.0 on the same rule). Nothing outside the cards moved: the Briefing's
+     gaps, the tray's and the boxes' insides, the foot.
+   - **Not checked in WebKit by a session.** The owner's iPhone is the
+     check.

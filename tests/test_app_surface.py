@@ -2383,9 +2383,10 @@ class TestTheNextTurnCountedDown:
         line = SOURCE[SOURCE.index("function turnCountdownLine() {"):]
         line = line[:line.index("\n}\n")]
         assert '`<div class="off-swell tide-turn" data-tide-turn>${said}</div>`' in line
-        # 12 px painted under the title's ink as Offshore's line, and the
+        # 12 px painted under the title's ink as Offshore's line, set by the
+        # box's title row since 2026-12-18 (no nudge of its own), and the
         # curve 12 px under the line's (measured 320-1920 px).
-        assert ".tide-box > .tide-turn{margin-top:-.5px}" in SOURCE
+        assert ".tide-box > .tide-turn{" not in SOURCE
         assert ".tide-box > .tide-turn + .tide-day{margin-top:-.5px}" in SOURCE
 
     def test_it_counts_on_the_readers_clock_and_ticks(self):
@@ -3098,7 +3099,7 @@ class TestTheWindAndTideCharts:
         as the chart has above the divider below (the card's 2 px gap + 8)."""
 
         css = SOURCE[:SOURCE.index("</style>")]
-        assert "cursor:pointer" in css[css.index(".chart-head{"):css.index("}", css.index(".chart-head{"))]
+        assert "cursor:pointer" in css[css.index("\n.chart-head{"):css.index("}", css.index("\n.chart-head{"))]
         assert (".cond > .chart{border-top:1px solid var(--line);padding-top:9px;margin-top:8px}"
                 in css)
         assert ".cond.swell > .chart{margin-top:2px}" in css
@@ -3542,7 +3543,8 @@ class TestTheChartsCard:
         assert ("padding-top:17.5px;margin-top:11.5px}" in
                 css[css.index(".charts-card .chart-body + .chart-body{"):])
         foot = css[css.index(".charts-foot{"):]
-        assert "margin-top:11.5px" in foot[:foot.index("}")]
+        # 17.5 px from "+ Add a chart" to the card's edge (2026-12-18).
+        assert "margin:11.5px 0 -2.5px" in foot[:foot.index("}")]
         # The title's words 10 px over the first menu, as over a headline.
         # The title's ink 17.5 px over the first menu's border, as the
         # Swell card's title over its headline's ink (measured in pixels).
@@ -5065,9 +5067,10 @@ class TestTheBriefing:
         assert '<rect class="day" x="0" y="${shadeTop}" width="${W}" height="${shadeBot - shadeTop}"/>' in SOURCE
         assert "${day}${shade}" in SOURCE and ".brief-tide .day{fill:var(--card)}" in SOURCE
         assert "const BRIEF_TIDE_INSET = 5;" in SOURCE
-        # Its gap under the reading the Swell card's under its headline,
-        # painted, on each tab.
-        assert ".offbox.tide-box{margin-top:9px}\n.tide-val + .tide-box{margin-top:13px}" in SOURCE
+        # Its gap under the reading the card's 18.5 px on both tabs since
+        # 2026-12-18 (owner's call), so no LIVE-only margin.
+        assert ".offbox.tide-box{margin-top:9.75px;padding-bottom:7px}" in SOURCE
+        assert ".tide-val + .tide-box" not in SOURCE
         # No tap is left to wire.
         assert '$("conditions").addEventListener("click"' not in SOURCE
         # The sun: a strip, drawn at its own width, tapped for what it stands on.
@@ -5951,9 +5954,64 @@ class TestTheTitleRowPills:
         assert ".cond > .chart{border-top:1px solid var(--line);padding-top:9px;margin-top:8px}" in SOURCE
         assert ".cond.swell > .chart{margin-top:2px}" in SOURCE
         assert "column-gap:12px;row-gap:4px;min-height:18px;margin-bottom:8px}" in SOURCE
-        assert ".cond.swell > .chead{margin-bottom:2px}" in SOURCE
+        # A card's own title row on the card spacing since 2026-12-18.
+        assert ".cond > .chead{margin-bottom:7.5px}" in SOURCE
+        assert ".cond.swell > .chead{margin-bottom:2.5px}" in SOURCE
         # In a buoy's pane, whose gap is 11.
         assert ".pane > .chead{margin-bottom:-1px}" in SOURCE
+
+
+class TestTheCardSpacing:
+    """Owner's call, 2026-12-18 (preset A, "Evened", of the spacing mock;
+    app_surface.md "The card spacing"): painted pixels on every card of both
+    tabs and every layout -- 16 to the first ink, 17.5 from the last, 18.5
+    title to headline and headline to box, 17.5 between boxes and either side
+    of a rule, 12 inside a box. Measured in Chromium at 320-1280 px; these
+    pin the rules that carry it."""
+
+    CSS = SOURCE[:SOURCE.index("</style>")]
+
+    def test_the_card_edges(self):
+        assert ".cond{display:flex;flex-direction:column;gap:2px;padding:10.5px 13px 11px;" in self.CSS
+        assert ".cond.charts-card{padding-top:8.5px}" in self.CSS
+        assert ".cond:is(.week,.buoys-card){padding-top:10px}" in self.CSS
+        # Every box keeps 6.5 below it, so the last sits 17.5 from the edge.
+        assert ".tabbox{margin-bottom:6.5px}" in self.CSS
+        assert "padding:9px 11px 5.5px;margin:3px 0 6.5px;" in self.CSS
+        assert "padding:3px;margin:9.75px 0 6.5px;" in self.CSS
+        assert ".cond.swell > .break-cols{margin-bottom:6.5px}" in self.CSS
+        assert "margin:11.5px 0 -2.5px" in self.CSS[self.CSS.index(".charts-foot{"):][:120]
+
+    def test_the_reading_keeps_its_gaps_as_it_grows(self):
+        # Zero at 390 px's 21.4 px reading, the line box's .24 em over the
+        # ink and .29 em under the baseline taken back at any other size.
+        rule = ('.cond:is([data-card="wind"],[data-card="tide"]) > .val'
+                "{margin:calc(5.13px - .24em) 0 calc(6.2px - .29em)}")
+        assert rule in self.CSS
+        assert round(.24 * 21.3953, 2) == 5.13 and round(.29 * 21.3953, 1) == 6.2
+        assert ".cond > .chead{margin-bottom:7.5px}" in self.CSS
+
+    def test_inside_a_box(self):
+        assert ".offbox > .chead{margin:-1px 0 -3px;column-gap:10px}" in self.CSS
+        assert ".offbox.patbox{margin-top:9px;padding-bottom:8.25px}" in self.CSS
+        assert ".pat-class{font-size:15px}" in self.CSS
+        assert ".offbox.tide-box{margin-top:9.75px;padding-bottom:7px}" in self.CSS
+
+    def test_a_rule_and_a_fold(self):
+        # 17.5 either side of the Phase rule, and under "Phase" shut: the
+        # row gives back .875 px and the gap puts it back, so the open fold
+        # and its slide are unchanged.
+        fold = self.CSS[self.CSS.index(".cond > .phase-fold{"):][:200]
+        assert "gap:6.875px;" in fold and "padding-top:9.875px;margin-top:9px}" in fold
+        assert ".phase-fold > .chart-head{margin-bottom:-.875px}" in self.CSS
+        assert 6.875 - .875 == 6
+
+    def test_the_wide_swell_and_buoys_cards(self):
+        assert ".main-col .swell-brief{margin-bottom:-4px}" in self.CSS
+        assert ".main-col .offbox{margin" not in self.CSS
+        assert ".break-cols .sm-face:last-child{margin-bottom:0}" in self.CSS
+        assert ".cond.buoys-card > .break-cols{margin:-2.5px 0 .625px}" in self.CSS
+        assert ".week-strip.row{margin-bottom:6.5px}" in self.CSS
 
 
 class TestTheBalancedTitleRow:
@@ -6149,7 +6207,7 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert "|true>" in self._offshore([], B, 3.5) and "swell rising." in self._offshore([], B, 3.5)
         # 46232 dark: the build read no swell at all, so no box.
         assert self._offshore([], {"swell": {"dark": True, "upstream": self.UPSTREAM}}) == ""
-        assert ".offbox > .chead{margin:-1px 0 -2.5px;column-gap:10px}" in SOURCE
+        assert ".offbox > .chead{margin:-1px 0 -3px;column-gap:10px}" in SOURCE
 
     OFF_ROW = {"kind": "off", "from": 305, "point": "NW", "band": "14\u201317\u00a0s", "trend": "building",
                "buoy": "Point Loma South", "when": "from around", "due": "9:50\u00a0PM", "legs": "30\u201340",
@@ -6203,7 +6261,7 @@ class TestTheSwellCardsTabsBoxAndTray:
 
     def test_the_offshore_box_is_the_tabs_boxs_kind(self):
         assert (".offbox{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;\n"
-                "        background:var(--paper);padding:9px 11px 6.5px;margin:2.5px 0 7.5px;") in SOURCE
+                "        background:var(--paper);padding:9px 11px 5.5px;margin:3px 0 6.5px;") in SOURCE
         assert 'font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;' in (
             SOURCE[SOURCE.index(".offbox-title{"):][:200])
         assert ".off-leg{display:inline-block}" in SOURCE
@@ -6595,11 +6653,13 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert toggle.index('toggleAttribute("data-tray-open", open)') < toggle.index("slideFolds(")
 
     def test_the_box_sits_as_far_from_its_neighbours_as_the_range_from_the_title(self):
-        # 17.5 px painted at 390 each (owner's call, 2026-11-27): title ink to
-        # range ink, the headline's last ink to the box (8 px card gap + 6),
-        # the box's foot to the Origin rule (8 + 7.5 + the fold's own 2).
-        assert ".swell-brief{margin-bottom:6px}" in SOURCE
-        assert ".tabbox{margin-bottom:7.5px}" in SOURCE
+        # Since 2026-12-18 (owner's call, preset A of the spacing mock):
+        # 18.5 px painted from the headline's last ink to the box on both
+        # tabs (8 px card gap + 4; the ruler leaves descenders out, so
+        # Forecast's line needs no margin of its own), 6.5 under every box.
+        assert ".swell-brief{margin-bottom:4px}" in SOURCE
+        assert ".swell-brief.fc{" not in SOURCE
+        assert ".tabbox{margin-bottom:6.5px}" in SOURCE
         assert ".cond.swell{gap:8px}" in SOURCE
 
 
@@ -7009,7 +7069,7 @@ class TestThePatternBox:
         card's offshore box and the Tide card's Today box), the why 14 px
         ink, the evidence 13 px soft."""
         css = SOURCE[:SOURCE.index("</style>")]
-        assert ".pat-class{font-size:15px;margin-top:6px}" in css
+        assert ".pat-class{font-size:15px}" in css
         assert ".pat-class b{font-weight:600;color:var(--ink)}" in css
         assert ".pat-why{font-size:14px;line-height:1.4;color:var(--ink);" in css
         assert ".pat-ev{font-size:13px;line-height:1.4;color:var(--soft);" in css
