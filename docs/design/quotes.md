@@ -13,7 +13,8 @@ well regarded in their field, shown at random at the foot of the page.
   it apart. The foot line itself is unchanged (app_surface.md, "The foot of
   the page").
 - **Unverified quotes stay out.** None are shown as "attributed".
-- **No tap for another quote.**
+- **No tap for another quote.** Reversed by the owner on 2026-12-18: a tap
+  on the quote shows another ("Tap for another quote", below).
 - The owner picks from the candidates on a private review page (below).
 
 Proposed in the same session and not overruled, so they stand until the owner
@@ -351,3 +352,98 @@ the Noah rule, Livy, Virgil, Ovid, Seneca, Lucretius, Maury and the proverb.
 - the 240-character and 6-line limits count the Latin and the English together
 - `original` must agree with `candidates.json`
 - the renderer must draw the Latin before the English
+
+## Tap for another quote (owner's call, 2026-12-18)
+
+The owner reversed "no tap for another quote": a tap on the quote shows a new
+one. They asked for options for the transition, with the out and the in as two
+styles and at least one where the letters disintegrate.
+
+**The options page** was a private design canvas ("Quote transitions"): a
+390 px mock of the foot in the page's tokens. It offered five outs and five
+ins to mix: Blown sand, Cliff fall, Foam, Ebb and Wipeout out; Settle, Swell,
+Surface, Wet line and Swash in. It also had five suggested pairs, light and
+dark themes, and a slow-motion speed.
+
+**Blown sand stuttered** for the owner ("starts, pauses, then finishes
+quickly"). Measured in headless Chromium:
+- It animated four blurred, recoloured shards per letter: 580 animations for
+  a 145-character quote and 1,010 for a long one.
+- It ran at 20 to 30 frames a second and froze for up to 400 ms on the long
+  one, while its clock ran on.
+- Redrawn as grains on one canvas, it held 60 frames a second, and stayed
+  near 60 with the CPU slowed four times.
+- Cliff fall used the same shards. It was smooth at full speed but dropped
+  frames at four times slower.
+- The other eight held 60 frames a second at four times slower.
+
+The owner picked neither disintegration.
+
+**The pick: out Wipeout, in Swell.**
+- **Wipeout:** each word pitches forward over its own base (`rotateX` to
+  -95 degrees, fading after 55%), word after word, 520 ms each, at most 55 ms
+  apart and 900 ms in all. The credit fades with a 2 px blur.
+- **Swell:** a crest runs along each line, lifting the letters (from 14 px
+  below, overshooting 3 px, 640 ms), 480 ms across a line, each line 240 ms
+  after the one before. The credit rises 4 px into place at 550 ms.
+- 80 ms pass between the two. The block's height eases between the two
+  quotes over 320 ms.
+
+### Built (2026-12-18)
+
+- **One clear button over the whole quote** (`.qnext`, labelled "Another
+  quote"), so a tap on the words or the credit asks for the next.
+  - The words stay a blockquote and the credit a figcaption to a screen
+    reader. `.qlive`, a polite live region, reads the new quote out.
+  - The focus ring is the page's, `--surf`. The tap flash is already off
+    page-wide.
+  - Text in the quote can no longer be selected with a pointer.
+- **A pick on a tap** skips the last ten shown, as at load, and is never the
+  quote in view. Nothing else in the page calls it: the data, a refresh and a
+  redraw still never change the quote.
+- **Taps while a quote moves are ignored.** A reader who asks for less motion
+  gets a 150 ms fade out and in, with no Wipeout or Swell.
+- **The moving quote is a copy laid over the text.** Splitting the text
+  itself into word and letter spans lost its kerning and moved words between
+  lines. Measured over all 60 quotes at 320, 390 and 560: 3 of 180 gained a
+  line while split, so the text would have jumped when joined back.
+  - Each piece is placed from a Range's box: its left, its top, and its
+    height as the line height, so its baseline is the text's.
+  - The text is hidden under the copies and shown again as they go.
+  - A word the line breaks after its hyphen ("surf-bathing" at 390) is a
+    piece on each line.
+  - f's ligatures (fi, fl, ff, ffi, ffl) move as one letter, as the text draws
+    them.
+  - Screenshots of the copy against the text, all 60 quotes:
+    - letters: identical at 320 and 560; under 0.7 grey levels mean
+      difference at 390 (three times density)
+    - words: under 1.1 grey levels everywhere
+    - no pixel more than 80 levels apart in either
+- **The tap stops at the button.** Every tap on the page in view schedules
+  the waiting page's redraw about 300 ms later. For a quote that redraw does
+  nothing (the foot's copy follows the quote by itself), and it cost an 83 ms
+  frame in the middle of the Wipeout, with the CPU slowed four times. The
+  page's own handlers are unchanged.
+- **Measured in Chromium** at 390, three times density, on the four longest
+  quotes:
+  - At full speed: 60 frames a second, no frame over 17 ms.
+  - With the CPU slowed four times: one frame of 67 to 84 ms at the hand-over
+    from Wipeout to Swell, when nothing is moving.
+  - Not measured: an iPhone (WebKit).
+- **In the browser** (320, 390, 560 and the console):
+  - the button covers the block exactly
+  - a second tap during a transition is ignored
+  - Enter on the focused button works
+  - the live region reads the new quote
+  - the foot's copy on the waiting page matches
+  - nothing overflows the screen
+  - with less motion, a tap takes about 400 ms
+- **Tests** (`tests/test_quotes.py`):
+  - the one listener is the button's click
+  - nothing else calls the tap or the pick
+  - the transition is Wipeout and Swell, with the busy guard and the
+    reduced-motion fade
+  - the moving quote is a copy over the text, with the ligature rule
+  - the hanging indent belongs to the lines alone
+  - the button, its label and the live region
+

@@ -668,6 +668,13 @@ Built and merged to master without a PR on the owner's word: eight kept, Latin
 shown first with its English under it. `app/quotes.json` holds 60. Open: the
 owner's look on an iPhone.
 
+**Tap for another quote (2026-12-18):** the owner reversed "no tap". They
+picked out Wipeout, in Swell from ten options on a private canvas. Built with
+the moving quote as copies laid over the text (quotes.md, "Tap for another
+quote"), then a PR merged after CI. Measured in Chromium only. Open: the
+owner's look on an iPhone (WebKit), where the frame rate and the hand-off
+between copy and text are unmeasured.
+
 ### Group 15: the Charts card's styling and own windows -- merged to master without a PR (owner, 2026-12-01; branch claude/charts-card-styling-5pnmoq)
 
 Owner's request and calls, 2026-12-01 (app_surface.md "One Charts card a

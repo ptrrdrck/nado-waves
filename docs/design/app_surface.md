@@ -1258,8 +1258,22 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    - `loadQuote()` runs once, after the first draw (chained after `boot`),
      fetching `quotes.json` through `fresh()` with `no-store`. It picks once
      per page load, avoiding the last 10 kept in localStorage through
-     `stored` / `store`; refreshes and redraws never reach it, the data
-     never chooses it, and it has no tap behaviour.
+     `stored` / `store`; refreshes and redraws never reach it, and the data
+     never chooses it.
+   - A tap on the quote shows another (owner's call, 2026-12-18, reversing
+     "no tap"; quotes.md, "Tap for another quote"). One clear button
+     (`.qnext`, "Another quote") lies over the whole block, and a polite live
+     region reads the new quote out. The pick skips the last 10 and the quote
+     in view. The old quote goes out as Wipeout, words pitching forward one
+     after another, and the new one comes in as Swell, a crest lifting each
+     line's letters; the height eases between them. With less motion asked
+     for, it is a 150 ms fade.
+   - While a quote moves, its words or letters are copies laid over the text
+     (`.qfly`) and the text is hidden, so nothing reflows. Splitting the text
+     itself moved words between lines. Measured over all 60 quotes at 320,
+     390 and 560: the copies match the text to within about one grey level.
+   - The button's click stops there, so the page's own tap handlers (the
+     waiting page's redraw) do not run for a quote.
    - On tablet and stack it takes the foot line's 560 px cap; in the console
      it is the next item in the rail, under the foot line.
    - `forecast/publish.py` ships `app/quotes.json` as `quotes.json` in both
