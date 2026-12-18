@@ -1901,10 +1901,33 @@ class TestAnUpdateLandsOnce:
         assert 'pg(CHAIN, "conditions").innerHTML' not in SOURCE
         assert SOURCE.count('writeCards(pg(CHAIN, "conditions"), rows.join(""));') == 2
         write = _body("writeCards")
-        assert "(a.currentTime || 0) - a.effect.getTiming().delay" in write
+        assert "const at = flashAt(el);" in write
+        assert "return (a.currentTime || 0) - a.effect.getTiming().delay;" in _body("flashAt")
         assert write.index("strip.innerHTML = html;") < write.index("flashCard(el, at)")
         assert ".cond.fresh, .cond.fresh .val, .cond.fresh .src { animation-delay: var(--fresh-delay, 0ms); }" in SOURCE
         assert "flashCard(el, 0);" in _body("flashChanged")
+
+    def test_a_flash_ends_where_it_ends(self):
+        """Owner's report, 2026-12-18: with the Swell tray open, every break
+        tab switched to replayed the flash on its number for up to a minute.
+        The card kept `.fresh` until the next redraw, and a CSS animation in
+        a hidden pane starts when the pane is shown. Measured in Chromium:
+        switches 3, 20 and 45 s after an update each began a new flash, and
+        one 600 ms in began the number's at 33 ms with the card at 717; with
+        this, none after the fade, and 667 against 717 during it."""
+
+        assert "    wireFlash(strip);\n" in SOURCE
+        wire = _body("wireFlash")
+        # Gone when the card's fade ends or is cut short...
+        assert 'strip.addEventListener("animationend", over);' in wire
+        assert 'strip.addEventListener("animationcancel", over);' in wire
+        # ...but not when a restart cancels the fade it replaces.
+        over = wire[wire.index("const over"):wire.index('strip.addEventListener("animationend"')]
+        assert 'e.animationName !== "freshen"' in over
+        assert over.index("if (flashAt(card) != null) return;") < over.index('card.classList.remove("fresh");')
+        # A part of the card shown during the fade joins it where it is.
+        assert 'attributeFilter: ["hidden"]' in wire
+        assert 'target.style.setProperty("--fresh-delay", `${-Math.round(at)}ms`);' in wire
 
 
 class TestTheUpdateCountdown:

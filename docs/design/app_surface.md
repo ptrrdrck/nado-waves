@@ -781,6 +781,23 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      progress is carried, not `currentTime`: a carried flash's negative
      delay has already moved that on, and carrying it set each carried
      flash back (~2.1 s on screen in the prototype).
+   - **A flash ends where it ends** (`wireFlash`; owner's report,
+     2026-12-18: "the headline breaking height number on each break tab
+     continues to flash blue for some time after an update, when toggling
+     between tabs"). The card kept `.fresh` after its fade until the next
+     redraw, up to a minute, and a CSS animation inside a hidden element
+     starts only when it is shown: with the Swell tray open, each break's
+     pane shown by a tab switch began the number's flash anew. Measured in
+     Chromium: switches 3, 20 and 45 s after an update each began a new
+     one; a switch 600 ms in began the number's at 33 ms with the card at
+     717. Now the class goes when the card's fade ends or is cut short
+     (`animationend` / `animationcancel`, unless a restart replaced it),
+     and anything in the card un-hidden during the fade (a pane, the tray,
+     a fold) gets `--fresh-delay` where the card has got to: none after
+     the fade, and 667 ms against the card's 717 during it (the number
+     starts on the next frame). With the tray shut the phone shows the
+     tabs' own figures (`.tab-h`), which never flashed; switching LIVE and
+     Forecast redraws, and replayed nothing before or after.
    - Measured the same way after: 36 of 36 card flashes ran to the end,
      1916-2150 ms on screen (1800 plus frames held by the draw); two
      draws a refresh, not eight. Hidden through a refresh and a minute's
