@@ -373,3 +373,4 @@ time_utc,first_seen_utc,height_m,kind,datum,event
 2026-12-26T00:36:00Z,2026-12-18T00:45:57Z,-0.520,predicted,MLLW,low
 2026-12-26T07:05:00Z,2026-12-18T07:06:23Z,1.298,predicted,MLLW,high
 2026-12-26T11:53:00Z,2026-12-18T11:55:48Z,0.612,predicted,MLLW,low
+2026-12-26T18:06:00Z,2026-12-18T18:16:19Z,2.123,predicted,MLLW,high
