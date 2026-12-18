@@ -1194,6 +1194,17 @@ reload.
     when the card's fade ends and puts a part shown during the fade where
     it has got to. `test_a_flash_ends_where_it_ends`; app_surface.md
     "Refresh and redraw".
+52. **The card spacing** (owner's call, 2026-12-18: preset A, "Evened",
+    of the artifact "Nado Waves mock: spacing", wide layouts included) --
+    built on the branch: 16 px from a card's edge to its first ink, 17.5
+    from its last; 18.5 title to headline and headline to box; 17.5 between
+    boxes and either side of a rule; 12 inside a box. Measured to words and
+    edges (the countdown ring, sparkline and signal mark left out); the Wind
+    and Tide reading's margins scale with its size. Within 0.25 px at 390
+    (1x and 3x) and 0.5 at 320-1280 in Chromium; `TestTheCardSpacing`;
+    app_surface.md "The card spacing". Open: the owner's look on the iPhone
+    (WebKit unmeasured), and the mock still counts the marks the page now
+    leaves out, so its "today" labels read the old way.
 
 ### Carryover prompts
 
