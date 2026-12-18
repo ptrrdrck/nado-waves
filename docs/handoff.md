@@ -1196,7 +1196,8 @@ reload.
     "Refresh and redraw".
 52. **The card spacing** (owner's call, 2026-12-18: preset A, "Evened",
     of the artifact "Nado Waves mock: spacing", wide layouts included) --
-    built on the branch: 16 px from a card's edge to its first ink, 17.5
+    done (PR #298, merged after Tests at the owner's word): 16 px from a
+    card's edge to its first ink, 17.5
     from its last; 18.5 title to headline and headline to box; 17.5 between
     boxes and either side of a rule; 12 inside a box. Measured to words and
     edges (the countdown ring, sparkline and signal mark left out); the Wind
