@@ -11453,6 +11453,50 @@ function flashCard(el, at) {
   el.classList.add("fresh");
 }
 
+// How far into its flash a card is, in ms, or null when it is not flashing.
+// In the path of every draw: without `getAnimations` (Safari before 14) a
+// card reads as not flashing, and the draw goes on.
+function flashAt(el) {
+  const a = el.getAnimations && el.getAnimations().find((x) => x.animationName === "freshen");
+  if (!a || a.playState === "finished") return null;
+  return (a.currentTime || 0) - a.effect.getTiming().delay;
+}
+
+// A flash ends where it ends, and a part of the card shown meanwhile joins it.
+//
+// The card kept `.fresh` after its fade until the next redraw, up to a
+// minute, and a CSS animation inside a hidden element starts only when it is
+// shown: with the Swell tray open, every break tab switched to replayed the
+// flash on its number for that minute (owner's report, 2026-12-18; measured
+// in Chromium, switches 3, 20 and 45 s after an update each began a new
+// one). A switch during the fade began the number's from the start, running
+// on past the card's. So the class goes when the card's fade ends or is cut
+// short, and anything in the card un-hidden while it runs -- a break's pane,
+// the tray, a fold -- is set where the fade has got to.
+function wireFlash(strip) {
+  const over = (e) => {
+    const card = e.target;
+    if (e.animationName !== "freshen" || !card.classList.contains("fresh")) return;
+    // A restart (`flashCard`) cancels the fade it replaces: that one is
+    // over, the card's is not.
+    if (flashAt(card) != null) return;
+    card.classList.remove("fresh");
+    card.style.removeProperty("--fresh-delay");
+    card.querySelectorAll("[style*='--fresh-delay']").forEach((el) => el.style.removeProperty("--fresh-delay"));
+  };
+  strip.addEventListener("animationend", over);
+  strip.addEventListener("animationcancel", over);
+  if (!window.MutationObserver) return;
+  new MutationObserver((changes) => {
+    for (const {target} of changes) {
+      if (target.hidden) continue;
+      const card = target.closest(".cond.fresh");
+      const at = card && card !== target ? flashAt(card) : null;
+      if (at != null) target.style.setProperty("--fresh-delay", `${-Math.round(at)}ms`);
+    }
+  }).observe(strip, {subtree: true, attributes: true, attributeFilter: ["hidden"]});
+}
+
 // Write a strip's cards, carrying any flash still running.
 //
 // Every draw rebuilds the cards, and a card rebuilt mid-flash lost it: the
@@ -11466,12 +11510,9 @@ function flashCard(el, at) {
 // carried flash's negative delay has already moved on.
 function writeCards(strip, html) {
   const running = new Map();
-  // In the path of every draw: without `getAnimations` (Safari before 14)
-  // the flash is not carried, and the draw goes on.
-  if (strip.getAnimations) strip.querySelectorAll(".cond.fresh[data-card]").forEach((el) => {
-    const a = el.getAnimations().find((x) => x.animationName === "freshen");
-    if (!a || a.playState === "finished") return;
-    running.set(el.getAttribute("data-card"), (a.currentTime || 0) - a.effect.getTiming().delay);
+  strip.querySelectorAll(".cond.fresh[data-card]").forEach((el) => {
+    const at = flashAt(el);
+    if (at != null) running.set(el.getAttribute("data-card"), at);
   });
   strip.innerHTML = html;
   running.forEach((at, key) => {
@@ -11956,6 +11997,7 @@ function boot(data, observed, measured, series, windtide) {
     wireOriginRows(strip);
     wireDrawings(strip);
     wireCharts(strip);
+    wireFlash(strip);
   }
 
   wireGate();

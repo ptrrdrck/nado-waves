@@ -1165,7 +1165,7 @@ reload.
     (Numbered 22 / items 43–45 on its branch; renumbered at the merge,
     where master had taken them.)
 
-### Group 28: the update flash cut by the refresh's own redraws -- PR open (branch claude/modest-gates-46hkuf)
+### Group 28: the update flash cut by the refresh's own redraws -- merged (PR #295, 2026-12-17; the follow-up, PR #296; branch claude/modest-gates-46hkuf)
 
 50. **One refresh lands as one update, and its flash runs to the end**
     (owner's report and pick, 2026-12-17: "the blue flash ... appears
@@ -1179,6 +1179,14 @@ reload.
     docs.html not touched. Open: the owner's look on the iPhone (WebKit
     not measured here), coming back to the page after a publish and with
     it open across one.
+51. **A flash ends where it ends** (owner's report, 2026-12-18: the
+    headline number on each break tab flashed again for some time after
+    an update when switching tabs). With the Swell tray open, a switch
+    shows a hidden pane, whose number started the flash anew while the
+    card kept `.fresh`, up to a minute. `wireFlash` takes the class off
+    when the card's fade ends and puts a part shown during the fade where
+    it has got to. `test_a_flash_ends_where_it_ends`; app_surface.md
+    "Refresh and redraw".
 
 ### Carryover prompts
 
