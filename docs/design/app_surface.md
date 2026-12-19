@@ -1071,20 +1071,30 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      and with no rays' legs the buoy's time ends the line. Each arrow's
      words wrap as one (`.off-leg`, inline-block), so at 390 the line breaks
      before the second arrow, never inside "beach 30–40 min later".
-     **Since 2026-12-19 in plain sentences, no arrows** (owner's request,
-     from the 18 Dec 8:08 PM bundle's W 12–14 s swell): "At Point Loma
-     South around 8:49 PM and at the beach around 9:17 PM–9:34 PM." The
-     beach's times are clock times, the buoy's plus the rays' fastest and
-     slowest legs (`briefSpan`: each with its AM / PM, the date once when
-     both fall on another day, on each when the span crosses midnight);
-     with no legs, "At Point Loma South around 8:49 PM." Each leg still
-     wraps as one (`.off-leg`), the beach's two times never part
-     (`.off-span`): two lines at 390, four at 320 (three if it could break
-     anywhere). NW says "from around" at the beach too. The Briefing's own
-     sentence ("…and at the breaks 28–45 min later.") is unchanged.
-     Mocked in the claude.ai artifact "Nado Waves mock: Offshore box in
-     plain sentences"; open there, the owner's picks on NW's beach word,
-     the 320 break and the en dash.
+     **Since 2026-12-19 one plain sentence, no arrows** (owner's request
+     and picks, two rounds of the claude.ai mock "Nado Waves mock:
+     Offshore box in plain sentences", on the 18 Dec 8:08 PM bundle's
+     W 12–14 s swell): "At Point Loma South around 8:49 PM and at the
+     beach around 9:17 PM–9:34 PM." The beach's times are clock times,
+     the buoy's plus the rays' fastest and slowest legs, with an en dash;
+     "around" there for NW too, its "from around" the buoy's alone; with
+     no legs, "At Point Loma South around 8:49 PM."
+     - **Another day** (owner's pick): "around 6:15 AM tomorrow", over
+       midnight "around 11:48 PM–12:05 AM tomorrow", the day said once
+       with the time it belongs to (`offAt`, `offSpan`); any other day
+       its date, "Dec 18, 11:48 PM–12:05 AM". "Tomorrow" is by the
+       READER's clock (BRIEFING §18), the build's day no longer: LIVE
+       redraws each minute, so a page open past midnight drops it.
+     - **No forced break** (owner's pick; the arrows' words wrapped as
+       one before): the line wraps where it falls, but the two clocks
+       never part (`.off-span`) and "around" stays with them, so
+       "tomorrow" is what wraps. Measured: two lines at 390 (box 330 px),
+       three at 320 (260 px), four at 320 for a next-day or over-midnight
+       swell; wide (318 px) two or three. Round 1 held "11:48 PM–12:05 AM
+       tomorrow" whole, which left "around" alone on a line at 320.
+     - **The Briefing no longer shows this sentence** (the box's since
+       2026-11-28); its record keeps "…and at the breaks 28–45 min
+       later." unchanged.
    - **The Briefing's grey signal mark** (a dot sending two arcs, turned the
      way the swell travels) hangs beside each swell's two lines (owner's
      pick from the mock's switch, same day).

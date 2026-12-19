@@ -562,10 +562,8 @@ svg.sun.gone{stroke:var(--faint)}
               letter-spacing:.06em;font-size:14px;line-height:1.15;color:var(--soft);margin-bottom:-1.5px}
 .off-words{display:flex;flex-direction:column;gap:2px;min-width:0}
 .off-due{font-size:14.5px}
-/* Each leg's words wrap as one, so a phone's line breaks before "and at
-   the beach", never inside it (owner's design, 2026-11-28; plain sentences
-   since 2026-12-19), and the beach's two times never part. */
-.off-leg{display:inline-block}
+/* The line wraps where it falls (owner's pick, 2026-12-19; each arrow's
+   words wrapped as one before), but the beach's two times never part. */
 .off-span{white-space:nowrap}
 .off-swell + .off-swell{margin-top:1px}
 .off-swell{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start}
@@ -3139,14 +3137,6 @@ const briefNum = (s) => `<b class="brief-num">${s}</b>`;
 const briefAt = (iso, B) => (coastDay(Date.parse(iso)) === coastDay(Date.parse(B.built_utc))
   ? clock(iso) : `${onDay(iso)}, ${clock(iso)}`).replace(/ (AM|PM)$/, "\u00a0$1");
 const briefWhen = (iso, B) => briefNum(briefAt(iso, B));
-// Two times as one span, each with its AM / PM, "9:17 PM–9:34 PM": the
-// date once, on the first, when both fall on another day than the build's,
-// and on the second too when the span crosses midnight. One time if equal.
-const briefSpan = (a, b, B) => {
-  if (a === b) return briefAt(a, B);
-  const day = coastDay(Date.parse(a)) === coastDay(Date.parse(b));
-  return `${briefAt(a, B)}\u2013${day ? clock(b).replace(/ (AM|PM)$/, "\u00a0$1") : briefAt(b, B)}`;
-};
 // Temperatures, Fahrenheit first in whole degrees; the water's Celsius to
 // the tenth its buoy reports.
 const briefTemp = (c, tenths = false) =>
@@ -3264,11 +3254,11 @@ function briefSwell(B) {
       + (legs.length ? `, and at the breaks ${lo}–${hi} min later` : "") + ".",
       // Its parts, for the Swell card's Offshore box (`offshoreBox`).
       point: BRIEF_SECTOR[c.sector] || c.sector, band: `${c.band_s[0]}–${c.band_s[1]}\u00a0s`,
-      trend: c.trend || "", buoy: briefBuoy(B, B.station || "46232"), when, due: briefAt(c.due_buoy_utc, B),
+      trend: c.trend || "", buoy: briefBuoy(B, B.station || "46232"), when, due_utc: c.due_buoy_utc,
       // The beach's times, the buoy's plus the rays' fastest and slowest
-      // legs, said as clock times (owner's request, 2026-12-19).
-      beach: legs.length ? briefSpan(...[lo, hi].map((m) => new Date(Date.parse(c.due_buoy_utc) + m * 60000)
-        .toISOString()), B) : ""});
+      // legs (owner's request, 2026-12-19), said by the box (`offSpan`).
+      beach_utc: legs.length ? [lo, hi].map((m) => new Date(Date.parse(c.due_buoy_utc) + m * 60000)
+        .toISOString()) : null});
   }
   return out;
 }
@@ -9599,13 +9589,15 @@ function swellBrief(B) {
 // their own under the tabs box (owner's design, 2026-11-28): one "Offshore"
 // title over them all, and two lines a swell, its point and band set as a
 // train's line above them ("NW at 14–17 s · building") and when it is due
-// at 46232 and the beach, in plain sentences since 2026-12-19 (owner's
-// request; arrows before): "At Point Loma South around 8:49 PM and at the
-// beach around 9:17 PM–9:34 PM.", the beach's times the buoy's plus the
-// rays' legs. The Briefing's grey signal mark hung beside them (owner's
-// pick from the mock, 2026-11-28). The Briefing's own sentence
-// (`briefSwellText`) and its record are unchanged. Wider, under the break
-// columns (`swellWide`).
+// at 46232 and the beach, in one plain sentence since 2026-12-19 (owner's
+// request and picks from the mock; arrows before): "At Point Loma South
+// around 8:49 PM and at the beach around 9:17 PM–9:34 PM.", the beach's
+// times the buoy's plus the rays' legs, "around" there for NW too (its
+// "from around" is the buoy's alone), wrapping where it falls. The
+// Briefing's grey signal mark hung beside them (owner's pick from the
+// mock, 2026-11-28). The Briefing no longer shows its own sentence
+// (`briefSwellText`), which its record keeps unchanged. Wider, under the
+// break columns (`swellWide`).
 // SHOWN WHETHER OR NOT ONE IS ON ITS WAY (owner's pick, 2026-11-29: A of
 // four mocked): the title row carries 46047's pills as every card's does --
 // its age, a tap for its countdown, NDBC 46047 in its ring -- from the
@@ -9614,7 +9606,36 @@ function swellBrief(B) {
 // or NW swell rising.": the box times only those (BRIEFING §43), so never
 // "no swell". Past the build's three hours, which spectrum it last had. None
 // while 46232 is dark: the build reads no swell then, Tanner Bank's included.
-function offshoreBox(B) {
+// A time in the box by the READER's clock (BRIEFING §18; LIVE redraws each
+// minute): "8:49 PM" today, "6:15 AM tomorrow" (owner's pick, 2026-12-19),
+// else with its date as `briefAt`'s, "Dec 18, 11:58 PM". Its clock never
+// parts from its AM / PM, nor from "tomorrow".
+function offDay(iso, nowMs) {
+  const day = coastDay(Date.parse(iso)), today = coastDay(nowMs);
+  const [y, m, d] = today.split("-").map(Number);
+  return day === today ? "" : day === new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)
+    ? "tomorrow" : onDay(iso);
+}
+const offClock = (iso) => clock(iso).replace(/ (AM|PM)$/, "\u00a0$1");
+function offAt(iso, nowMs) {
+  const day = offDay(iso, nowMs);
+  return day === "tomorrow" ? `${offClock(iso)}\u00a0tomorrow` : day ? `${day}, ${offClock(iso)}` : offClock(iso);
+}
+// The beach's two times, "9:17 PM–9:34 PM", "6:43 AM–7:00 AM tomorrow",
+// over midnight "11:48 PM–12:05 AM tomorrow" (owner's pick): the day said
+// once, "tomorrow" at the end or a date at the start, with the time it
+// belongs to. One time if equal. The two clocks never part (`.off-span`);
+// "tomorrow" may wrap under them, so at 320 px no line holds a lone
+// "around" (measured on the mock, 2026-12-19).
+function offSpan([a, b], nowMs) {
+  if (a === b) return offAt(a, nowMs);
+  const da = offDay(a, nowMs), db = offDay(b, nowMs);
+  const pair = (x, y) => `<span class="off-span">${x}\u2013${y}</span>`;
+  if ((da === db || !db) && da !== "tomorrow") return `${da ? `${da}, ` : ""}${pair(offClock(a), offClock(b))}`;
+  if (db === "tomorrow" && (da === db || !da)) return `${pair(offClock(a), offClock(b))} tomorrow`;
+  return pair(offAt(a, nowMs), offAt(b, nowMs));
+}
+function offshoreBox(B, nowMs = Date.now()) {
   const parts = briefingParts(B);
   const rows = parts ? parts.swell.filter((r) => r.kind === "off") : [];
   const s = (B && B.swell) || {};
@@ -9634,8 +9655,8 @@ function offshoreBox(B) {
     + (rows.length ? rows.map((r) => `<div class="off-swell">${briefSignal(r.from)}`
       + `<div class="off-words"><div class="off-head">${briefNum(r.point)} at ${briefNum(r.band)}`
       + `${r.trend ? `<span class="brief-sep">·</span>${r.trend}` : ""}</div>`
-      + `<div class="off-due"><span class="off-leg">At ${r.buoy} ${r.when || "around"} ${r.due}${r.beach ? "" : "."}</span>`
-      + `${r.beach ? ` <span class="off-leg">and at the beach ${r.when || "around"} <span class="off-span">${r.beach}</span>.</span>` : ""}`
+      + `<div class="off-due">At ${r.buoy} ${r.when || "around"} ${offAt(r.due_utc, nowMs)}`
+      + `${r.beach_utc ? ` and at the beach around\u00a0${offSpan(r.beach_utc, nowMs)}` : ""}.`
       + `</div></div></div>`).join("")
       : `<div class="off-none">${none}</div>`)
     + `</div>`;
