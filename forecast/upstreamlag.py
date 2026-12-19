@@ -28,7 +28,11 @@ Two legs, measured apart:
      (the geometry puts its lag 2–3 h shorter than the north-west's);
    - the same, west and north-west fitted together: 46232 reads both through
      one westerly half and at 46047 they rise together, so its series is
-     fitted as west at one lag plus north-west at another (`joint_lags`).
+     fitted as west at one lag plus north-west at another (`joint_lags`);
+   - that joint fit at 8–10 s, the band the briefing names most (`short_band`,
+     §3c, 2026-12-17), with the south control on the same resamples, run on
+     all readings and again with each buoy's wind sea dropped (wave age,
+     `forecast.windsea`), against criteria set before the run.
 
 2. **46232 → each break**, computed along the refracted rays
    (`forecast.raytrace.leg_table` → `data/nearshore/<break>_leg.csv`):
@@ -434,14 +438,15 @@ def onset_section(s47, s232) -> list[str]:
     return lines
 
 
-def _xcorr_arrays(a, b):
-    """For each lag, (block, x, y): 46047's value at t − lag and 46232's at t."""
+def _xcorr_arrays(a, b, start=None):
+    """For each lag, (block, x, y): 46047's value at t − lag and 46232's at t.
+    Blocks count from `start`, by default 46232's first stamp."""
 
     import numpy as np
 
     b_map = dict(b)
     b_times = sorted(b_map)
-    start = min(t for t, _ in a)
+    start = start or min(t for t, _ in a)
     out = {}
     for lag in LAGS_H:
         rows = []
@@ -562,16 +567,17 @@ def _lagged(anchor, ser, lag_h):
                      else np.nan for t, _ in anchor])
 
 
-def joint_sums(anchor, a_ser, b_ser, lags=JOINT_LAGS_H):
+def joint_sums(anchor, a_ser, b_ser, lags=JOINT_LAGS_H, start=None, n_blocks=None):
     """Per (lag_a, lag_b) and block, the sums for y ~ c + α·a(t − lag_a) +
-    β·b(t − lag_b), y the anchor: shape (len(lags)², blocks, 10)."""
+    β·b(t − lag_b), y the anchor: shape (len(lags)², blocks, 10). Blocks
+    count from `start`, by default the anchor's first stamp."""
 
     import numpy as np
 
     y = np.array([v for _, v in anchor])
-    start = anchor[0][0]
+    start = start or anchor[0][0]
     block = np.array([(t - start).days // BLOCK_DAYS for t, _ in anchor])
-    n_blocks = int(block.max()) + 1
+    n_blocks = n_blocks or int(block.max()) + 1
     la = {lag: _lagged(anchor, a_ser, lag) for lag in lags}
     lb = {lag: _lagged(anchor, b_ser, lag) for lag in lags}
     out = np.zeros((len(lags) ** 2, n_blocks, len(_SUMS)))
@@ -668,6 +674,193 @@ def joint_section(lags: list[JointLag]) -> list[str]:
               "intervals are wider than §3's.", ""]
     return lines
 
+# ------------------------------------------------------------------ §3c: 8–10 s
+
+#: §3c (2026-12-17, handoff item 49): 8–10 s, the band the Offshore box names
+#: most, measured apart from BANDS_S, which stays §43's measured three (the
+#: briefing pins its bands as 8–10 s plus BANDS_S).
+SHORT_BAND_S = (8.0, 10.0)
+
+#: At 8–10 s either buoy's energy may be wind sea, and wind sea is the wind's
+#: call (`forecast.windsea`), never the period's. A reading is dropped from
+#: the masked run when its buoy's wind outruns an 8 s train, the band's most
+#: easily driven, at LIVE_BETA: at 46047 its own anemometer along the
+#: sector's middle; at 46232, which has none, 46086's (the LIVE label's
+#: choice) from anywhere in the anchor sector. A reading with no wind to
+#: read is dropped too: it cannot be shown not driven. Its let-go (a sea
+#: outliving its wind) is not traced.
+WIND_SEA_PERIOD_S = 8.0
+WIND_AT = {UPSTREAM: UPSTREAM, ANCHOR: "46086"}
+
+#: The criteria, set before the first run (2026-12-17), per timed sector:
+#: C1 the deep-water prediction inside the joint fit's 90% interval; C2 the
+#: joint lag minus the south control's, on the same resamples, 90% interval
+#: above zero; C3 the point lag off the grid's edge. Pass: all three. Late:
+#: the interval wholly above the prediction, C2 and C3 holding (the
+#: deep-water time is then the earliest, as north-west's already is).
+#: Anything else fails. Wind sea MATTERS when masking changes a verdict or
+#: moves a point lag by more than MATTERS_H; the masked run is then the answer.
+MATTERS_H = 1.0
+
+#: Neither buoy's stamp is known to mark its record's start or end, so any
+#: offset is bounded by one record (under an hour): a miss closer than this
+#: is reported as inside that bound, and still a miss.
+STAMP_BOUND_H = 1.0
+
+
+def drop_times(ser, flagged) -> list:
+    """`ser` without the readings stamped in `flagged`: a gap stays a gap."""
+
+    return [(t, v) for t, v in ser if t not in flagged]
+
+
+def wind_sea_times(spectra, station: str, sector: tuple[float, float], middle_only: bool,
+                   data_dir: Path | None = None) -> tuple[set, int]:
+    """Stamps of `station`'s spectra whose wind (WIND_AT) could drive an 8 s
+    train from `sector` (its middle alone, or anywhere in it), and how many of
+    them had no wind to read."""
+
+    from . import windsea as ws
+
+    data_dir = data_dir or ROOT / "data"
+    lo, hi = sector
+    headings = [(lo + hi) / 2.0] if middle_only else [lo + k for k in range(int(hi - lo) + 1)]
+    flagged, no_wind = set(), 0
+    for s in spectra:
+        wind = ws.stdmet_at(WIND_AT[station], s.time, data_dir)
+        if wind is None or wind.from_deg is None:
+            flagged.add(s.time)
+            no_wind += 1
+        elif any(ws.driven(WIND_SEA_PERIOD_S, h, wind, ws.LIVE_BETA) for h in headings):
+            flagged.add(s.time)
+    return flagged, no_wind
+
+
+def short_band_verdict(predicted_h: float, lag_h: float, ci_h: tuple[float, float],
+                       minus_south_ci_h: tuple[float, float]) -> str:
+    """'pass', 'late' or 'fail', by the criteria above."""
+
+    c2 = minus_south_ci_h[0] > 0
+    c3 = JOINT_LAGS_H[0] < lag_h < JOINT_LAGS_H[-1]
+    if c2 and c3 and ci_h[0] <= predicted_h <= ci_h[1]:
+        return "pass"
+    if c2 and c3 and ci_h[0] > predicted_h:
+        return "late"
+    return "fail"
+
+
+@dataclass(frozen=True)
+class ShortBand:
+    masked: bool
+    predicted_h: tuple[float, float]          # west, north-west
+    lag_h: tuple[float, float]
+    ci_h: tuple[tuple[float, float], tuple[float, float]]
+    south_lag_h: float
+    minus_south_ci_h: tuple[tuple[float, float], tuple[float, float]]
+    r2: float
+    kept: dict                                # series name -> (readings kept, of)
+    no_wind: dict                             # station -> readings with no wind
+    verdicts: tuple[str, str]
+
+
+def short_band(s47, s232, masked: bool, seed: int = 1, data_dir: Path | None = None) -> ShortBand:
+    """§3b's joint fit at SHORT_BAND_S, with §3's south control on the same
+    block resamples (one block origin for both), all hours or with wind sea
+    dropped from every series by its own sector."""
+
+    import numpy as np
+
+    band = SHORT_BAND_S
+    raw = {"anchor_west": series(s232, band, ANCHOR_SECTORS["west"]),
+           "anchor_south": series(s232, band, ANCHOR_SECTORS["south"]),
+           "west": series(s47, band, SECTORS["west"]),
+           "north-west": series(s47, band, SECTORS["north-west"]),
+           "south": series(s47, band, SECTORS["south"])}
+    kept, no_wind = {k: (len(v), len(v)) for k, v in raw.items()}, {}
+    if masked:
+        flags = {}
+        for key, spectra, station, sector, middle in (
+                ("anchor_west", s232, ANCHOR, ANCHOR_SECTORS["west"], False),
+                ("anchor_south", s232, ANCHOR, ANCHOR_SECTORS["south"], False),
+                ("west", s47, UPSTREAM, SECTORS["west"], True),
+                ("north-west", s47, UPSTREAM, SECTORS["north-west"], True),
+                ("south", s47, UPSTREAM, SECTORS["south"], True)):
+            flags[key], gone = wind_sea_times(spectra, station, sector, middle, data_dir)
+            no_wind[station] = gone
+        for key in raw:
+            before = len(raw[key])
+            raw[key] = drop_times(raw[key], flags[key])
+            kept[key] = (len(raw[key]), before)
+    ser = {k: highpass(smooth_log(v, SMOOTH_SERIES_H)) for k, v in raw.items()}
+    start = min(ser["anchor_west"][0][0], ser["anchor_south"][0][0])
+    end = max(ser["anchor_west"][-1][0], ser["anchor_south"][-1][0])
+    n_blocks = (end - start).days // BLOCK_DAYS + 1
+    sums = joint_sums(ser["anchor_west"], ser["west"], ser["north-west"], start=start, n_blocks=n_blocks)
+    south = _xcorr_arrays(ser["anchor_south"], ser["south"], start=start)
+
+    rng = np.random.default_rng(seed)
+    boots, diffs = [], ([], [])
+    for _ in range(BOOTSTRAP):
+        wts = np.bincount(rng.integers(0, n_blocks, n_blocks), minlength=n_blocks).astype(float)
+        jw, jn, _ = joint_best(sums, wts)
+        boots.append((jw, jn))
+        sp = _peak(south, wts)
+        if sp:
+            diffs[0].append(jw - sp[0])
+            diffs[1].append(jn - sp[0])
+    lag_w, lag_nw, r2 = joint_best(sums)
+    south_lag = _peak(south)[0]
+    pred = tuple(deep_water_lag_h(sum(band) / 2.0, sum(SECTORS[n]) / 2.0) for n in TIMED)
+    ci = tuple((_pct([b[i] for b in boots], .05), _pct([b[i] for b in boots], .95)) for i in (0, 1))
+    dci = tuple((_pct(d, .05), _pct(d, .95)) for d in diffs)
+    lags = (lag_w, lag_nw)
+    verdicts = tuple(short_band_verdict(pred[i], lags[i], ci[i], dci[i]) for i in (0, 1))
+    return ShortBand(masked, pred, lags, ci, south_lag, dci, r2, kept, no_wind, verdicts)
+
+
+def short_band_matters(a: ShortBand, b: ShortBand) -> bool:
+    return a.verdicts != b.verdicts or any(abs(x - y) > MATTERS_H for x, y in zip(a.lag_h, b.lag_h))
+
+
+def short_band_section(runs: list[ShortBand]) -> list[str]:
+    lines = [f"## 3c. {SHORT_BAND_S[0]:g}–{SHORT_BAND_S[1]:g} s, the band the Offshore box names most", "",
+             "§3b's joint fit at 8–10 s, with §3's south control fitted on the same block resamples. "
+             "Criteria set before the run, per sector: (C1) the deep-water prediction inside the 90% "
+             "interval; (C2) the lag above the south control's (their difference's 90% interval above "
+             "zero); (C3) the point lag off the grid's edge. **Pass**: all three. **Late**: the interval "
+             "wholly above the prediction, C2 and C3 holding. Otherwise **fail**.", "",
+             "At 8–10 s either buoy's energy may be wind sea. The masked run drops each reading whose "
+             f"wind could drive an {WIND_SEA_PERIOD_S:g} s train from its sector (`forecast.windsea`, "
+             "LIVE_BETA): 46047's own anemometer along the sector's middle, 46086's for 46232 from "
+             "anywhere in the anchor sector; a reading with no wind is dropped too. Wind sea "
+             f"matters if masking changes a verdict or moves a point lag by more than {MATTERS_H:g} h.", "",
+             "| run | sector | predicted | measured | 90% | − south, 90% | verdict | R² |",
+             "|---|---|---|---|---|---|---|---|"]
+    for r in runs:
+        for i, name in enumerate(TIMED):
+            lines.append(f"| {'wind sea dropped' if r.masked else 'all readings'} | {name} | "
+                         f"{r.predicted_h[i]:+.1f} h | {r.lag_h[i]:+.1f} h | "
+                         f"{r.ci_h[i][0]:+.1f} to {r.ci_h[i][1]:+.1f} | "
+                         f"{r.minus_south_ci_h[i][0]:+.1f} to {r.minus_south_ci_h[i][1]:+.1f} | "
+                         f"{r.verdicts[i]} | {r.r2:.2f} |")
+    lines.append("")
+    for r in runs:
+        kept = ", ".join(f"{k} {a} of {b}" for k, a, b in ((k, *v) for k, v in r.kept.items()))
+        lines.append(f"- {'Wind sea dropped' if r.masked else 'All readings'}: south control "
+                     f"{r.south_lag_h:+.1f} h; readings kept: {kept}"
+                     + (f"; with no wind to read: " + ", ".join(f"{s} {n}" for s, n in r.no_wind.items())
+                        if r.no_wind else "") + ".")
+        for i, name in enumerate(TIMED):
+            lo, hi = r.ci_h[i]
+            miss = max(lo - r.predicted_h[i], r.predicted_h[i] - hi, 0.0)
+            if 0 < miss < STAMP_BOUND_H:
+                lines.append(f"  - {name}: the interval misses the prediction by {miss:.1f} h, "
+                             "inside the unresolved timestamp offset; still a miss.")
+    if len(runs) == 2:
+        lines += ["", f"Wind sea {'**matters**: the masked run is the answer' if short_band_matters(*runs) else 'does not matter by the criterion: the runs agree'}.", ""]
+    return lines
+
+
 def leg_section() -> list[str]:
     from .nearshore import BREAKS  # the same three; raytrace loads numpy, nearshore does not
 
@@ -703,12 +896,13 @@ def report() -> str:
     lines += onset_section(s47, s232)
     lines += series_section(series_lags(s47, s232))
     lines += joint_section(joint_lags(s47, s232))
+    lines += short_band_section([short_band(s47, s232, masked=False), short_band(s47, s232, masked=True)])
     lines += leg_section()
     lines += ["## What the briefing may say", "",
               "- **A time, from physics, labelled as such**: when 46047's west or north-west sector "
               "has risen, the deep-water travel time to 46232 for its period and heading, then the rays' "
               "leg to each break. The archive bears out its direction dependence (§3; §3b fits the "
-              "two sectors together); nothing here can time one "
+              "two sectors together; §3c holds it at 8–10 s too, on wide intervals); nothing here can time one "
               "swell (§1–2), so it is \"due\", never \"arrives at\", and never confirmed at 46232 by "
               "this method.",
               "- **Never a height**: nothing here measures how much of 46047's swell survives the "

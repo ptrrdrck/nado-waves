@@ -144,3 +144,91 @@ def test_the_joint_fit_recovers_two_correlated_sectors_lags():
     assert (lag_w, lag_nw) == (6.0, 4.0)
     assert r2 > 0.8
     assert not np.isnan(r2)
+
+
+def _two_sectors(seed, hours, lag_w, lag_nw):
+    """46047's west and north-west series, the north-west carrying 0.8 of the
+    west's swell, and 46232's one westerly series: west at `lag_w`, north-west
+    at `lag_nw`, plus noise. Hourly stamps from 2026-01-01."""
+
+    import random
+
+    rng = random.Random(seed)
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+    def smooth_noise():
+        raw = [rng.gauss(0.0, 1.0) for _ in range(hours + 12)]
+        return [sum(raw[k:k + 5]) / 5.0 for k in range(hours)]
+
+    w, n = smooth_noise(), smooth_noise()
+    nw = [b + 0.8 * a for a, b in zip(w, n)]
+    at = [start + timedelta(hours=k) for k in range(hours)]
+    lead = int(max(lag_w, lag_nw))
+    anchor = [w[k - int(lag_w)] + nw[k - int(lag_nw)] + rng.gauss(0.0, 0.2) for k in range(hours)]
+    return rng, at, w, nw, anchor, lead
+
+
+def test_the_joint_fit_recovers_the_8_to_10_s_bands_predicted_lags():
+    """§3c, S1: the joint fit at the lags deep water gives 8–10 s (west
+    +7.8 h, north-west +6.2 h, to the grid's half hour: 8 and 6)."""
+
+    _, at, w, nw, anchor, lead = _two_sectors(11, 24 * 40, 8, 6)
+    y = list(zip(at[lead:], anchor[lead:]))
+    lag_w, lag_nw, r2 = ul.joint_best(ul.joint_sums(y, list(zip(at, w)), list(zip(at, nw))))
+    assert (lag_w, lag_nw) == (8.0, 6.0)
+    assert r2 > 0.8
+
+
+def test_a_wind_sea_at_both_buoys_at_once_misleads_the_fit_and_dropping_it_does_not():
+    """§3c, S2, the test that could falsify the masking: a wind sea grown at
+    both buoys in the same hours (one weather system over both) is a
+    lag-zero signal laid over the swell's. Unmasked, it pulls the fit off the
+    known lags; with its hours dropped from every series (`drop_times`, a gap
+    left a gap), the fit must recover them, or masking cannot answer §3c."""
+
+    hours = 24 * 40
+    rng, at, w, nw, anchor, lead = _two_sectors(13, hours, 8, 6)
+    flagged = set()
+    k = 0
+    while k < hours:                                   # episodes of 6–18 h, ~30% of hours
+        if rng.random() < 0.3 / 12:
+            span = rng.randint(6, 18)
+            raw = [rng.gauss(0.0, 1.0) for _ in range(span + 4)]
+            for j in range(span):
+                if k + j < hours:
+                    sea = 3.0 * sum(raw[j:j + 5]) / 5.0 + 2.0
+                    w[k + j] += sea
+                    nw[k + j] += sea
+                    anchor[k + j] += sea
+                    flagged.add(at[k + j])
+            k += span
+        k += 1
+    share = len(flagged) / hours
+    assert 0.15 < share < 0.5
+
+    y, a, b = list(zip(at[lead:], anchor[lead:])), list(zip(at, w)), list(zip(at, nw))
+    assert ul.joint_best(ul.joint_sums(y, a, b))[:2] != (8.0, 6.0)
+
+    y, a, b = (ul.drop_times(s, flagged) for s in (y, a, b))
+    assert ul.joint_best(ul.joint_sums(y, a, b))[:2] == (8.0, 6.0)
+
+
+def test_drop_times_leaves_a_gap_and_fills_nothing():
+    t0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    ser = [(t0 + timedelta(hours=k), float(k)) for k in range(5)]
+    got = ul.drop_times(ser, {t0 + timedelta(hours=2)})
+    assert got == [s for s in ser if s[0] != t0 + timedelta(hours=2)]
+
+
+def test_the_8_to_10_s_verdicts_follow_the_criteria_set_before_the_run():
+    """Pass: the prediction inside the 90% interval, the lag above the south
+    control's (its difference's 90% interval above zero), the point lag off
+    the grid's edge. Late: the interval wholly above the prediction, the rest
+    holding. Anything else fails."""
+
+    edge = ul.JOINT_LAGS_H[-1]
+    assert ul.short_band_verdict(7.8, 8.0, (6.0, 10.0), (1.0, 6.0)) == "pass"
+    assert ul.short_band_verdict(6.2, 9.0, (7.0, 11.0), (1.0, 6.0)) == "late"
+    assert ul.short_band_verdict(7.8, 8.0, (6.0, 10.0), (-1.0, 6.0)) == "fail"
+    assert ul.short_band_verdict(7.8, 4.0, (2.0, 7.0), (1.0, 6.0)) == "fail"
+    assert ul.short_band_verdict(7.8, edge, (6.0, edge), (1.0, 6.0)) == "fail"
