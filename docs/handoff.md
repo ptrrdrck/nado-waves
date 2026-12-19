@@ -681,9 +681,9 @@ found two causes. WebKit's Range boxes are whole pixels, so the copies sat up
 to 1 px off the text. And WebKit's slanted upright Archivo was cut at each
 moving copy's box. The owner picked "Exact + room": canvas placement where
 the boxes are whole pixels, and .3em of room on each copy (quotes.md, "Fixed
-on the iPhone"). Merged to master without a PR on the owner's word. Keep
-`lab/quote.html` until the owner says. Open: the owner's look at the live
-page once it is published.
+on the iPhone"). Merged to master without a PR on the owner's word. The
+owner found it smooth on the live page, and `lab/quote.html` was removed
+(2026-12-19). Nothing open.
 
 ### Group 15: the Charts card's styling and own windows -- merged to master without a PR (owner, 2026-12-01; branch claude/charts-card-styling-5pnmoq)
 
