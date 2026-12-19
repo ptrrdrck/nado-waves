@@ -1488,7 +1488,8 @@ wait for Tests, don't merge." to each.
     title gap left as built. On all 16 hours at 288 and 358 every foot and
     rule gap is within 0.02 px of its rule. Round 9 had been uneven, not
     uniformly tight: the triangle 10.7 off the foot, the last lines 13.1 to
-    15.4. Waiting on the owner: symbols read centred, the foot reads right,
-    and the go-ahead to build (patternBox, `TestThePatternBox` and
-    `TestTheCardSpacing`'s pins, docs.html's "The Pattern box").
+    15.4. **Owner's answers (same day): the symbols read centred, the foot
+    reads right; build it** (patternBox, `TestThePatternBox` and
+    `TestTheCardSpacing`'s pins, docs.html's "The Pattern box"), in a
+    fresh session (Opus 5.5, default effort).
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
