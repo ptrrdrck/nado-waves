@@ -6296,10 +6296,12 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert "<b>W</b> at <b>14\u201317\u00a0s</b></div>" in html
         # Then when it is due, in one plain sentence (owner's request and
         # picks, 2026-12-19; arrows before): NW's "from around" is the
-        # buoy's alone, the beach says "around"; the line wraps where it
-        # falls, but the beach's two times never part.
-        assert ('<div class="off-due">At Point Loma South from around 9:50\u00a0PM and at the beach around\u00a0'
-                '<span class="off-span">10:20\u00a0PM\u201310:30\u00a0PM</span>.</div>') in html
+        # buoy's alone, the beach says "around"; each line fills before it
+        # wraps, nothing held together but a clock and its AM / PM (owner's
+        # call, 2026-12-19: held, it broke early at "beach" / "around").
+        assert ('<div class="off-due">At Point Loma South from around 9:50\u00a0PM and at the beach around '
+                '10:20\u00a0PM\u201310:30\u00a0PM.</div>') in html
+        assert "off-span" not in SOURCE and "around\\u00a0" not in self.fn("offshoreBox")
         assert "\u2192" not in html and "off-leg" not in SOURCE
         # With no rays' legs, the buoy's time ends the line.
         html = self._offshore([{**self.OFF_ROW, "beach_utc": None}])
@@ -6322,9 +6324,9 @@ class TestTheSwellCardsTabsBoxAndTray:
               f"process.stdout.write(JSON.stringify([say(Date.parse('{self.OFF_NOW}')),"
               " say(Date.parse('2026-12-19T08:10:00Z'))]));")
         evening, past_midnight = json.loads(self._node(js))
-        # The two clocks never part; "tomorrow" may wrap under them.
-        span = lambda x, y: f'<span class="off-span">{x}\u2013{y}</span>'
-        assert evening == ["8:49\u00a0PM", "6:15\u00a0AM\u00a0tomorrow", "Dec 17, 11:58\u00a0PM",
+        # Nothing holds the two clocks, or a clock and "tomorrow", together.
+        span = lambda x, y: f"{x}\u2013{y}"
+        assert evening == ["8:49\u00a0PM", "6:15\u00a0AM tomorrow", "Dec 17, 11:58\u00a0PM",
                            span("9:17\u00a0PM", "9:34\u00a0PM"), span("11:48\u00a0PM", "12:05\u00a0AM") + " tomorrow",
                            span("6:43\u00a0AM", "7:00\u00a0AM") + " tomorrow", "Dec 20, " + span("6:43\u00a0AM", "7:00\u00a0AM"),
                            "9:17\u00a0PM"]
@@ -6339,7 +6341,6 @@ class TestTheSwellCardsTabsBoxAndTray:
                 "        background:var(--paper);padding:9px 11px 5.5px;margin:3px 0 6.5px;") in SOURCE
         assert 'font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;' in (
             SOURCE[SOURCE.index(".offbox-title{"):][:200])
-        assert ".off-span{white-space:nowrap}" in SOURCE
         assert ".off-swell + .off-swell{margin-top:1px}" in SOURCE
         assert ".off-swell{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;" in SOURCE
 
