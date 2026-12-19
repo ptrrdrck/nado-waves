@@ -1471,4 +1471,24 @@ wait for Tests, don't merge." to each.
     the gradient eased", the warning line, fold memory, indent). At the
     build: `TestThePatternBox`'s NWS vocabulary and docs.html's "The
     Pattern box" change too.
+    **Owner's calls on round 9 (2026-12-19):** set C, each symbol optically
+    centred on its line; NWS's sentence after the evidence (A, not the
+    recommended B); the wording as drawn ("came out before the desert's
+    air pressure eased"); the warning outside the fold; the fold
+    remembered through the visit (sessionStorage, one state for every
+    hour); the words in the text column, 24 px in. The box's foot looked
+    tight to the owner: follow the card-spacing rules (app_surface.md).
+    **Round 10 (same day, at the mock's top; nothing built):** each
+    symbol's painted ink middle (measured drawn alone at 32x, caps and
+    fills included; getBBox missed the pre-frontal's fills by 0.34 px) on
+    the class name's cap middle, the drop 0.4 px over as an optical call;
+    12 px from the last line to the foot shut or open, a one-line warning's
+    triangle counted as the last mark (it reserves its own room, so a
+    wrapped warning ends on its words), 17.5 either side of the rule; the
+    title gap left as built. On all 16 hours at 288 and 358 every foot and
+    rule gap is within 0.02 px of its rule. Round 9 had been uneven, not
+    uniformly tight: the triangle 10.7 off the foot, the last lines 13.1 to
+    15.4. Waiting on the owner: symbols read centred, the foot reads right,
+    and the go-ahead to build (patternBox, `TestThePatternBox` and
+    `TestTheCardSpacing`'s pins, docs.html's "The Pattern box").
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
