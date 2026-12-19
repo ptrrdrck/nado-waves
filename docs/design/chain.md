@@ -748,6 +748,25 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   `trace(step_xy=True)` records each wet step's position, `madsen_losses`
   takes a per-step roughness, and `table(madsen_k_n=)` a function of
   position; every default is unchanged.
+- **Through a model that refracts and diffracts together (2026-12-19,
+  BRIEFING §66, `docs/wrap_wave.md`, `python -m forecast.wrapwave`)**: a
+  one-way wide-angle parabolic mild-slope model (`forecast/parabolic.py`,
+  rotated Padé, energy-flux variable, marched back from each start point by
+  its exact adjoint) on the chain's own seabed and islands, its transfer
+  swapped for the rays' with Madsen held cell by cell. Known answers met
+  (Sommerfeld's breakwater in median, a planar beach to 0.44%); at Imperial
+  Beach against CDIP 155 the model-fed chain scored 1.02 on W-WNW ≥ 2 m
+  (shipped 1.03), so the gate stated before running passed. On 269
+  big-westerly hours the headline, model over rays, is Center 0.955 and
+  South 0.943 (0.951 / 0.918 with the frames whose start line fails the
+  deep-water criterion handed back to the rays): **not decided**. The
+  model takes about a fifth from the wrap (0.81 / 0.83) and gives more in
+  the straight-line window (1.17 / 1.06), flat with size. The method is a
+  few per cent against the factor of about two; model against model, and
+  nothing shipped. The 85°-axis frames (287.5-325°, the deep shadow, 8% of
+  the shipped 5 m energy) are its least controlled part. Precompute-side
+  only (scipy, `requirements-precompute.txt`); its cached runs are
+  `data/live/mildslope/`.
 
 ## Bottom friction is Madsen's, tabulated
 
