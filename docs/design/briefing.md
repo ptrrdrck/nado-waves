@@ -296,7 +296,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    4 Nov: 2.999 / 3.809 / 4.022 ft, shown 3.0 / 3.8 / 4.0, read "2–5 ft",
    now "3–4"); over the record to 5 Nov it changes 62 of 568
    ranges, each a break within 0.05 ft of a whole foot; the week strip's
-   cells the same), the biggest
+   cells the same; **the highest to the NEAREST foot since 2026-12-19, a
+   "+" after it when that rounded it down**, below), the biggest
    breaking height each hour over 24 h a sparkline beside it (`beach_spark`,
    `swell.spark`, kept out of the record by `unsparked`); then A LINE A
    TRAIN, "SSW at 13.3 s · building" (its words "SSW at 13.3 s, building."),
@@ -770,3 +771,98 @@ three rounds:
   line changes. docs.html's `#briefing-alerts` adds "One issued but not
   yet in force shows only in the open Briefing, under a clock, saying when
   it starts." (owner's yes, same day).
+
+## The headline's top to the nearest foot, a "+" when rounded down (2026-12-19)
+
+- **The rule** (owner's proposal and call, 2026-12-19, after "4–7 ft" over
+  North 4.3, Center 5.7 and South 6.1 ft at the 06:28Z build: "it feels
+  strange to see 4-7 ft when the biggest break is South at 6.1"; now
+  "4–6+ ft (1.2–1.8+ m)"). `feetRange`: the lowest still floored; the
+  highest to the NEAREST whole foot, with a "+" after it when that rounded
+  it down, so 6.1–6.4 reads "6+", 6.5–7.0 "7" and 6.0 "6"; still at least
+  a foot apart, so three cards inside one foot (4.2 / 4.3 / 4.6) stay
+  "4–5", never a "+", and the 2026-11-05 example (3.0 / 3.8 / 4.0) still
+  reads "3–4". The metric in brackets carries the "+" too. Both tabs' Swell
+  headlines (`briefSwell`, `fcSwellBrief`) and the week strip's cells
+  (below). docs.html says so under `#briefing-swell` and `#time-week`
+  (owner's yes, same day).
+- **Measured before building** (the owner asked for the "+" only where it
+  makes sense; over the hourly LIVE series, data/series/46232, Sep 17 to
+  Dec 18, 2,204 hours; every Briefing kept since October, 2,418; and every
+  step of every Forecast build in forecast_log/46232_shown, 8,400). The
+  biggest card sits evenly through its foot, about 10% on each tenth.
+  Ceiled, the top stood 0.45 ft over the biggest card on average, half a
+  foot or more about half the time, up to 0.9. To the nearest foot it is
+  never more than 0.5 over (0.23 on average, the foot-apart cases aside),
+  and the "+" shows on 32% of LIVE hours, 36% of kept Briefings and 36%
+  of Forecast steps, each 0.1–0.4 ft over its number. A cut at .3 made the
+  "+" rarer (16–22%) and left a plain top up to 0.7 ft over; half a foot is
+  the one cut where neither form is ever more than half a foot from a card.
+  The range's words change hour to hour on 61% of LIVE hours (50% ceiled),
+  but the Briefing was kept on 98% of hours from Oct 23 anyway: about two
+  more updates over the record.
+- **The Briefing reads the "+"** (`briefing._RANGE`, `_swell_changes`).
+  The old pattern, "(\d+)–(\d+) ft", found no range in "4–6+ ft", and every
+  such update would have been `swell.dark`, said "buoy dark". A "+" counts
+  half a foot over its number, 6 < 6+ < 7: "4–6" to "4–6+" is `surf.up`,
+  "3–7" to "4–6+" `surf.range`; the change keeps `from` / `to` as whole
+  feet and adds `from_plus` / `to_plus` where a "+" stood. The wording
+  catalogue's B1 (2.4 / 3.3 / 4.3 ft) now reads "2–4+ ft (0.6–1.2+ m)."
+- **Measured on the page** (Chromium, the 19 Dec 07:37Z bundle, the
+  Briefing's heights replaced, old page against new; 320, 360, 375, 390,
+  430, 820 and 1280 px, each unit). No headline overflows anywhere. The "+"
+  widens the range by 17–27 px, so `fitSwellSpark` takes the small
+  sparkline a little sooner: "4–6+" in Both at 375 px (big before, still
+  big at 390), "9–11+" in Both from 390 down; "9–11+" in Both wraps to two
+  lines at 320 px and in the console's column, as "10–13" already did.
+  Metric on the console takes the small sparkline. Nothing else moved.
+- **The week strip's cells too, their words sized to fit** (owner's yes to
+  keeping the cells in step, and, when the first build failed the fit,
+  to "a smaller cell font where space is tight"). On a phone the "+" fits
+  at 320 px in every unit, with no room to spare in metric ("0.6–0.9+ m",
+  74.1 px in a 74 px cell). On a tablet's row it did not: in metric at
+  700–940 px a cell with a "+" grew to 82 px in a 70 px day and
+  overlapped the next (15 at 820 px); in Both at 744–940 it spilled out
+  of its day. Ceiled, metric already overlapped at 700–768 px (24 at
+  744) and Both at 700. Now `fitWeek` (after each draw, `weekPlace`; on a
+  new width, `weekResize`; once the fonts are in): every cell's words at
+  one size, the strip's, the widest cell's words measured against ITS
+  DAY's width (a cell grows past its day to hold them, so its own width
+  never shows the squeeze), the carousel's scaled days undone; `--wk-fit`
+  on the strip scales the cell's 14.5 px and its bracket's 11.5 px alike,
+  floored at 0.75 and half a pixel's slack. Measured (Chromium, the 19
+  Dec 07:37Z bundle, 320–1280 px, each unit): no cell over its neighbour
+  anywhere; a phone keeps 14.5 px in every unit; metric 0.75 at 700 px
+  (cells 2 px a side into the 6 px gap, the floor), 0.77 at 744, 0.81 at
+  768, 0.83 at 834–940; Both 0.78 at 700, 0.86 at 744, 0.93 at 834–940;
+  imperial and 1000 px up untouched. It follows a resize both ways
+  without a draw (1000 → 744 → 1000 px: 1 → 0.77 → 1).
+
+## Alerts in force longest first, through every reissue (2026-12-19)
+
+- **Why the order changed** (owner's question, 2026-12-19, after the 12:28Z
+  update moved the Coastal Flood Advisory above the High Surf Advisory).
+  NWS's 12:23Z reissue sent both again, ends unchanged. `alerts.segments`
+  starts each version when it is sent, and `in_force` sorted by that start,
+  then the event's name: both started at 12:23Z, and "Coastal" sorts before
+  "High". The High Surf Advisory had been in force without a break since
+  05:00Z on 18 Dec, through four versions; the Coastal Flood Advisory since
+  12:00Z on 19 Dec. The Forecast tab sorted the same way, by the earliest
+  version over the hour, and for hours after the reissue fell back to the
+  file's order on the tie.
+- **The rule** (owner's call, same day: "The high surf advisory is
+  expiring first and was in force first so I think it should stay on top
+  until it expires"): in force longest first, then the one ending first.
+  `segments` gives each version `since_utc`, the start of its event's
+  unbroken run of versions (each starting by the time an earlier one
+  stops); one that ends and is issued again later starts a new run.
+  `in_force` sorts by it, then `ends_utc`, then the name; `fcAlerts` takes
+  the earliest `since_utc` of the hour's versions (its start for an older
+  alerts.json) and sorts the same way. Alerts issued for later stay below
+  those in force, earliest start first. Replayed on the archive: the High
+  Surf Advisory on top at 12:18Z, 12:28Z and 18:30Z on 19 Dec.
+- **`alert.order`**: the same alert lines in a new order, kept and never
+  said, as `swell.order` is. The 12:28Z update read `alert.other` and broke
+  the record test (`test_every_kept_update_names_its_changes...`, red on
+  master from that update); it now reads `alert.order`, and so will the
+  first build after the merge, which moves the High Surf Advisory back.

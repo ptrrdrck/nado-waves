@@ -18,7 +18,8 @@ NWS's alerts do:
 - **Swell** (owner's wording and calls, 2026-10-23), a summary of two
   sources that are never matched to each other. The beach, from 46232's
   chain: "3–4 ft (0.9–1.2 m)", the breaking height at the three breaks,
-  lowest to highest in whole feet; then, a line each, the swell trains
+  lowest to highest in whole feet, "4–6+ ft" when the biggest is under
+  half a foot over its top (`_RANGE`); then, a line each, the swell trains
   of all three breaks at ≥ `MIX_SHARE` of the biggest one anywhere, one a
   train at 46232, so one swell read at two breaks is one line
   (`listed_trains`, `forecast.trainmatch`; owner's call, 2026-10-24) --
@@ -271,7 +272,10 @@ def announced(got: list[dict]) -> bool:
 #: status that held (`water.lift`), an offshore line's due time (`offshore.changed.due`),
 #: the day's turn times (`tide.turns`), the same trains in a new order
 #: (`swell.order`), an alert still to start that has started
-#: (`alert.started`), a wind sea the wind let go of or took up again
+#: (`alert.started`), the same alerts in a new order (`alert.order`: NWS's
+#: reissue at 12:23Z on 19 Dec moved one, and the order kept since 2026-12-19,
+#: in force longest first through every reissue, `alerts.in_force`, moved it
+#: back), a wind sea the wind let go of or took up again
 #: (`swell.driven`, also when it moved: the shift is said, the italic on its
 #: own line shows the rest), the same trains in the page's new words
 #: (`swell.wording`: a let-go wind sea's " (no longer driven)" became
@@ -299,7 +303,11 @@ SHIFT_STEPS, SHIFT_HZ = 1, 0.0051
 BANDS_46232_HZ = (tuple(round(0.025 + 0.005 * k, 3) for k in range(15)) + (0.101,)
                   + tuple(round(0.11 + 0.01 * k, 2) for k in range(48)))
 
-_RANGE = re.compile(r"(\d+)–(\d+) ft")
+#: The headline's range, its top with the page's "+" when the biggest card
+#: is under half a foot over it (`feetRange`, owner's call, 2026-12-19):
+#: "4–6+ ft". Read without it, a "+" headline would be no range at all and
+#: every one a `swell.dark`.
+_RANGE = re.compile(r"(\d+)–(\d+)(\+?) ft")
 _TRAIN = re.compile(r"^(?:([NESW]{1,3}) )?[Aa]t ([\d.]+) s(?:, (\w+))?\.$")
 _OFF = re.compile(r"^([NESW]{1,3}) ([\d–]+) s, (?:(\w+) )?offshore; (due at .*)$")
 #: A wind sea's line, driven or let go (`forecast.windsea`; the page's
@@ -326,8 +334,11 @@ def changes(kept: dict | None, built: dict) -> list[dict]:
     a, b = kept.get("text") or {}, built.get("text") or {}
     out = []
     if a.get("alerts") != b.get("alerts"):
-        out += _alert_changes(kept.get("alerts") or [], built.get("alerts") or [],
-                              kept.get("built_utc"), built.get("built_utc")) or [{"kind": "alert.other"}]
+        named = _alert_changes(kept.get("alerts") or [], built.get("alerts") or [],
+                               kept.get("built_utc"), built.get("built_utc"))
+        if not named and sorted(a.get("alerts") or []) == sorted(b.get("alerts") or []):
+            named = [{"kind": "alert.order"}]   # the same alerts' lines in a new order
+        out += named or [{"kind": "alert.other"}]
     if a.get("water_quality") != b.get("water_quality"):
         out += _water_changes(kept.get("water_quality") or {}, built.get("water_quality") or {},
                               kept.get("built_utc"), built.get("built_utc")) or [{"kind": "water.other"}]
@@ -405,9 +416,13 @@ def _swell_changes(old: list[str], new: list[str]) -> list[dict]:
     out = []
     lo, hi = int(ra[1]), int(ra[2])
     lo2, hi2 = int(rb[1]), int(rb[2])
-    if (lo, hi) != (lo2, hi2):
-        kind = "surf.up" if lo2 >= lo and hi2 >= hi else "surf.down" if lo2 <= lo and hi2 <= hi else "surf.range"
-        out.append({"kind": kind, "from": [lo, hi], "to": [lo2, hi2]})
+    # A "+" sits half a foot over its number, so 6 < 6+ < 7: "4–6 ft" to
+    # "4–6+ ft" is the surf up, and the record says which end had one.
+    top, top2 = hi + 0.5 * bool(ra[3]), hi2 + 0.5 * bool(rb[3])
+    if (lo, top) != (lo2, top2):
+        kind = "surf.up" if lo2 >= lo and top2 >= top else "surf.down" if lo2 <= lo and top2 <= top else "surf.range"
+        out.append({"kind": kind, "from": [lo, hi], "to": [lo2, hi2],
+                    **({"from_plus": True} if ra[3] else {}), **({"to_plus": True} if rb[3] else {})})
     trains = [_trains(lines[1:]) for lines in (old, new)]
     out += _train_changes(*trains)
     out += _offshore_changes([m.groups() for m in map(_OFF.match, old[1:]) if m],

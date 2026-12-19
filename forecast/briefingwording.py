@@ -145,7 +145,7 @@ def _water(**per_break):
 #: (id, what it is, the briefing.json). One per branch the page can take.
 CASES = [
     ("Q1", "a quiet morning: one range, nothing coming, no rain", QUIET),
-    ("B1", "west swell rising at Tanner Bank, waves spread over three feet, rain in the last hour",
+    ("B1", "west swell rising at Tanner Bank, waves spread over two feet and the biggest just over the top one (a \"+\"), rain in the last hour",
      _case(swell__breaks=[{"id": N, "hs_m": 0.74}, {"id": C, "hs_m": 1.00}, {"id": S, "hs_m": 1.31}],
            swell__trains=[{"period_s": 18.2, "from_deg": 188, "hs_m": 1.31, "trend": "building"}],
            swell__coming=[WEST],

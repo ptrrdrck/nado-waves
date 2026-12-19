@@ -606,9 +606,11 @@ svg text{font-family:Archivo,system-ui,sans-serif}
         order: the sun, water and conditions. Its read of the swell is drawn at the head of the Swell
         card instead, above the breaks, and the day's tide on the <a href="#tide-day">Tide card</a>.</p>
       <p id="briefing-swell"><b>The swell</b>, at the head of the Swell card: two sources, never matched to each other. First the beach, from NDBC
-          46232: the breaking height at the three breaks as one range in whole feet, the lowest
-          rounded down and the highest rounded up from each card's height as the card shows it, to
-          the tenth of a foot, so a card reading 4.0 ft never makes the range 5 ft: the cards' own
+          46232: the breaking height at the three breaks as one range in whole feet, from each
+          card's height as the card shows it, to the tenth of a foot: the lowest rounded down, and
+          the highest to the nearest foot, with a &ldquo;+&rdquo; when that rounds it down, so a
+          biggest card of 6.1 to 6.4 ft reads &ldquo;6+&rdquo;, 6.5 to 7.0 ft reads &ldquo;7&rdquo;,
+          and a card reading 4.0 ft never makes the range 5 ft: the cards' own
           numbers, a significant height, not
           a face height. It is set as a headline, beside it a line of the biggest breaking height
           each hour over the last 24 hours, broken where an hour is missing. Under it, a line for
@@ -2222,9 +2224,10 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
       <h3>The week strip</h3>
       <p>Above the Swell card on the Forecast tab, the <b>Week</b> card gives every day the run
         covers a cell for each break: the range of its breaking heights over that day's daylight
-        hours, sunrise to sunset at the center break. The range is floored and ceiled to whole
-        feet from the heights as the cards show them, at least a foot apart, as the <a href="#briefing">Briefing's</a> headline range
-        is. Days already gone are faded, and a break with no daylight figure that day shows a
+        hours, sunrise to sunset at the center break. The range is in whole feet from the heights
+        as the cards show them, at least a foot apart, as the <a href="#briefing">Briefing's</a> headline range
+        is: the lowest rounded down, and the highest to the nearest foot, with a &ldquo;+&rdquo;
+        when that rounds it down. Days already gone are faded, and a break with no daylight figure that day shows a
         dash. The tab reaches 48 hours back, which usually starts part-way through a day; that
         day keeps the range the page showed for it, from the forecasts that were on screen for
         its earlier hours, though those hours are no longer offered. If none of its daylight

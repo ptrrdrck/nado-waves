@@ -118,7 +118,9 @@ def test_a_mix_is_a_line_a_train_each_with_its_own_status(cases):
 
 
 def test_the_range_spans_all_three_breaks_and_the_heading_and_period_are_the_biggest_breaks(cases):
-    assert cases["B1"]["swell"][:2] == ["2–5 ft (0.6–1.5 m).", "S at 18.2 s, building."]
+    # 2.4 / 3.3 / 4.3 ft: the top to the nearest foot, a "+" when that
+    # rounded it down (`feetRange`, owner's call, 2026-12-19; "2–5" before).
+    assert cases["B1"]["swell"][:2] == ["2–4+ ft (0.6–1.2+ m).", "S at 18.2 s, building."]
 
 
 def test_a_lead_train_with_no_heading_drops_its_slot(cases):
