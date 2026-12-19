@@ -968,12 +968,15 @@ def coronado_transfer() -> dict:
     return out
 
 
-def coronado_run(data_dir: Path = ROOT / "data") -> dict:
+def coronado_run(data_dir: Path = ROOT / "data", skip_flagged: bool = False) -> dict:
     """§60's big-westerly hours through the shipped chain, each with the
     rays' transfer (as shipped) and with the model's swapped in over the bins
     and headings it carries, friction held cell by cell (`swap_energy`); the
     headline broken at each 5 m height with period and heading held, as
-    `forecast.reefbound` does."""
+    `forecast.reefbound` does. `skip_flagged`: not over the frames whose
+    start line failed the deep-water criterion. Each break's row also gives
+    the share of its shipped 5 m energy (after friction) in those frames'
+    headings."""
 
     import bisect
 
@@ -990,10 +993,11 @@ def coronado_run(data_dir: Path = ROOT / "data") -> dict:
     fine = {}
     for b in BREAKS:
         for f, lo, hi in bins():
-            got = model_fine("coronado", b, f)
+            got = model_fine("coronado", b, f, skip_flagged=skip_flagged)
             if got is None:
                 raise SystemExit(f"coronado {b} {f} Hz: model jobs missing (run --coronado)")
             fine[(b, f)] = got
+    flagged_cells = {f: flagged_mask("coronado", f) for f, _, _ in bins()}
     # Each fine heading's and each 1° cell's part of the straight-line view,
     # per break (the same for every bin), and which cells the model reads.
     labels = {}
@@ -1039,7 +1043,7 @@ def coronado_run(data_dir: Path = ROOT / "data") -> dict:
             cells = ray_cells(tables[b], sp, grids, near.ray_friction)
             e_ship = sum(a.sum() * widths[i] for i, (_, a) in cells.items())
             worst_sum = max(worst_sum, abs(4.0 * math.sqrt(e_ship) / near.hs_ref - 1.0))
-            e_ms = 0.0
+            e_ms = e_flag = 0.0
             pm = {"direct": 0.0, "wrap": 0.0}
             pr = {"direct": 0.0, "wrap": 0.0}
             for i, (bef, aft) in cells.items():
@@ -1048,6 +1052,7 @@ def coronado_run(data_dir: Path = ROOT / "data") -> dict:
                 if key is None:
                     e_ms += aft.sum() * widths[i]
                     continue
+                e_flag += float(aft[flagged_cells[key]].sum()) * widths[i]
                 e, _, _ = swap_energy(i, f, sp, grids[i], (bef, aft), fine[(b, key)])
                 e_ms += e * widths[i]
                 # Before friction, by part, over the cells the model reads.
@@ -1065,9 +1070,63 @@ def coronado_run(data_dir: Path = ROOT / "data") -> dict:
                       "hs5_ratio": hs5 / near.hs_ref, "head_ratio": hb / head if hb and head else None,
                       "wrap_ratio": pm["wrap"] / pr["wrap"] if pr["wrap"] > 0 else None,
                       "direct_ratio": pm["direct"] / pr["direct"] if pr["direct"] > 0 else None,
-                      "wrap_share_rays": pr["wrap"] / (pr["wrap"] + pr["direct"]) if pr["wrap"] + pr["direct"] > 0 else None}
+                      "wrap_share_rays": pr["wrap"] / (pr["wrap"] + pr["direct"]) if pr["wrap"] + pr["direct"] > 0 else None,
+                      "flagged_share": e_flag / e_ship if e_ship > 0 else None}
         rows.append(row)
     return {"rows": rows, "worst_sum": worst_sum}
+
+
+def flagged_mask(site: str, f: float) -> np.ndarray:
+    """The 1° offshore cells (by centre) used from frames whose start line
+    failed the deep-water criterion, at one bin."""
+
+    mask = np.zeros(360, bool)
+    for a, ax in enumerate(AXES[site]):
+        path = CACHE / job_name(site, a, f, {})
+        if path.exists() and load_job(path)["meta"]["flags"]:
+            c = np.arange(360) + 0.5
+            mask |= (c >= ax[3]) & (c < ax[4])
+    return mask
+
+
+def controls_worst() -> tuple[float, float]:
+    """Step 1's real-seabed controls: the largest change any of them made to
+    Center's or South's transfer over the full sector, and over any
+    sub-sector."""
+
+    full = sub = 0.0
+    for row in control_summary().values():
+        for b in ("coronado_center", "coronado_south"):
+            for v in row.get(b, {}).get("variants", {}).values():
+                full = max(full, abs(v[CONTROL_SECTORS[-1]] - 1.0))
+                sub = max(sub, max(abs(v[x] - 1.0) for x in CONTROL_SECTORS))
+    return full, sub
+
+
+def coronado_verdict(run: dict) -> dict:
+    """The falsifier stated before running (see CLEARS), applied to one carry."""
+
+    med = {}
+    for b in ("coronado_center", "coronado_south"):
+        vals = [r[b] for r in run["rows"] if b in r]
+        med[b] = {k: _q([v[f"{k}_ratio"] for v in vals])[0] for k in ("head", "wrap", "direct")}
+    c, so = med["coronado_center"], med["coronado_south"]
+    ib = json.loads(IB_RESULT.read_text())["summary"]["gate"] if IB_RESULT.exists() else None
+    worst_full, worst_sub = controls_worst()
+    cond = {"Imperial Beach passed": bool(ib and ib["passes"]),
+            f"model over chain there within ±{GATE_BASE}": bool(ib and abs(ib["baseline"] - 1.0) <= GATE_BASE),
+            f"controls under {CONTROL_TOL}": worst_full < CONTROL_TOL,
+            f"wrap energy <= {WRAP_NAMES} at both": c["wrap"] <= WRAP_NAMES and so["wrap"] <= WRAP_NAMES,
+            f"direct window within ±{DIRECT_TOL}": abs(c["direct"] - 1.0) <= DIRECT_TOL and abs(so["direct"] - 1.0) <= DIRECT_TOL}
+    if not cond["Imperial Beach passed"]:
+        verdict = "not decided (Imperial Beach failed its gate)"
+    elif c["head"] >= CLEARS and so["head"] >= CLEARS:
+        verdict = "clears" + (" (the rays under-deliver)" if c["head"] >= 1.05 and so["head"] >= 1.05 else "")
+    elif c["head"] <= NAMES and so["head"] <= NAMES and all(cond.values()):
+        verdict = "names"
+    else:
+        verdict = "not decided"
+    return {"verdict": verdict, "medians": med, "conditions": cond, "controls": (worst_full, worst_sub)}
 
 
 # ------------------------------------------------------------------ the chain's transfer per heading
@@ -1325,7 +1384,7 @@ def report_ib(res: dict, summ: dict) -> list[str]:
     return L
 
 
-def report_coronado(tr: dict, run: dict) -> list[str]:
+def report_coronado(tr: dict, run: dict, run_flagged: dict | None = None) -> list[str]:
     import datetime as dt
 
     L = ["## Step 3: Center and South", ""]
@@ -1377,19 +1436,15 @@ def report_coronado(tr: dict, run: dict) -> list[str]:
           "with the model the 5 m energy is rebuilt from its transfer over the bins and headings it carries, "
           "friction held cell by cell, and broken at the new 5 m height with period and heading held. Control: the "
           f"per-cell sum gives `carry`'s 5 m height to {run['worst_sum']:.1e} (worst).", "",
-          "| break | hours | **headline, model / rays** | 5 m height | wrap energy (before friction) | direct window | the rays' wrap share |",
-          "|---|---:|---|---|---|---|---|"]
-    verdict = {}
+          "| break | hours | **headline, model / rays** | 5 m height | wrap energy (before friction) | direct window | the rays' wrap share | shipped 5 m energy in flagged frames |",
+          "|---|---:|---|---|---|---|---|---|"]
     for b in BREAKS:
         for label, sel in (("all", rows), ("§60's", [r for r in rows if str(r["time"]) < SECTION_60_END])):
             vals = [r[b] for r in sel if b in r]
             q_head = _q([v["head_ratio"] for v in vals])
             L.append(f"| {b} ({label}) | {len(vals)} | **{_qs(q_head)}** | {_qs(_q([v['hs5_ratio'] for v in vals]))} | "
                      f"{_qs(_q([v['wrap_ratio'] for v in vals]))} | {_qs(_q([v['direct_ratio'] for v in vals]))} | "
-                     f"{_qs(_q([v['wrap_share_rays'] for v in vals]))} |")
-            if label == "all":
-                verdict[b] = {"head": q_head[0], "wrap": _q([v["wrap_ratio"] for v in vals])[0],
-                              "direct": _q([v["direct_ratio"] for v in vals])[0]}
+                     f"{_qs(_q([v['wrap_share_rays'] for v in vals]))} | {_qs(_q([v.get('flagged_share') for v in vals]))} |")
     L.append("")
     L += ["By 46232's Hs (headline, model / rays, median):", "", "| 46232 Hs | n | " + " | ".join(BREAKS) + " |",
           "|---|---:|" + "---|" * len(BREAKS)]
@@ -1406,16 +1461,32 @@ def report_coronado(tr: dict, run: dict) -> list[str]:
                 f"{r[b]['head']:.2f} → {r[b]['head_model']:.2f}" if b in r and r[b]["head"] and r[b]["head_model"] else "—"
                 for b in BREAKS) + " |")
     L.append("")
-    c, so = verdict.get("coronado_center", {}), verdict.get("coronado_south", {})
+    v1 = coronado_verdict(run)
+    v2 = coronado_verdict(run_flagged) if run_flagged else None
+
+    def said(v, label):
+        c, so = v["medians"]["coronado_center"], v["medians"]["coronado_south"]
+        return (f"- **{label}**: headline Center {_f(c['head'])}, South {_f(so['head'])}; wrap energy "
+                f"{_f(c['wrap'], 2)} / {_f(so['wrap'], 2)}; direct window {_f(c['direct'], 2)} / "
+                f"{_f(so['direct'], 2)}: **{v['verdict']}**.")
+
+    final = v1["verdict"] if v2 is None or v2["verdict"] == v1["verdict"] else "not decided (the flagged frames decide it)"
     L += ["### The falsifier, stated before running", "",
           f"Clears the ray method: the median headline ratio >= {CLEARS} at both Center and South (or >= 1.05: the rays "
           f"under-deliver the wrap). Names it: <= {NAMES} at both, with the shortfall in the wrap (wrap energy "
           f"<= {WRAP_NAMES}, the direct window within ±{DIRECT_TOL:.2f}), Imperial Beach passed with model/chain there "
           f"within ±{GATE_BASE}, and the model's own controls moving Center and South by less than {CONTROL_TOL}. "
           "Anything else: not decided by this test.", "",
-          f"Measured: Center {_f(c.get('head'))}, South {_f(so.get('head'))} (wrap {_f(c.get('wrap'), 2)} / "
-          f"{_f(so.get('wrap'), 2)}, direct {_f(c.get('direct'), 2)} / {_f(so.get('direct'), 2)}). "
-          "The verdict, with the gate and the controls it depends on, is stated in BRIEFING §64.", ""]
+          "It is read twice: as run, and with the frames whose start line failed the deep-water criterion handed "
+          "back to the rays. If the two disagree, the test does not decide (owner's rule, 2026-12-19, before step 3 "
+          "ran).", "",
+          said(v1, "As run")] + ([said(v2, "Flagged frames on the rays")] if v2 else []) + [
+          "",
+          "Conditions for naming: " + "; ".join(f"{k}: {'yes' if ok else 'NO'}" for k, ok in v1["conditions"].items())
+          + f" (step 1's largest control change over the full sector {100 * v1['controls'][0]:.1f}%, any sub-sector "
+          f"{100 * v1['controls'][1]:.1f}%).", "",
+          f"**Verdict: {final}.** What it does and does not say is in BRIEFING §66; only the beach log can judge "
+          "the headline itself.", ""]
     return L
 
 
@@ -1423,6 +1494,9 @@ IB_RESULT = CACHE / "imperial_beach_result.json"
 IB_ROWS = CACHE / "imperial_beach_rows.pkl"
 IB_ROWS_FLAGGED = CACHE / "imperial_beach_rows_flagged_on_rays.pkl"
 CORONADO_RESULT = CACHE / "coronado_result.json"
+CORONADO_TRANSFER = CACHE / "coronado_transfer.pkl"
+CORONADO_ROWS = CACHE / "coronado_rows.pkl"
+CORONADO_ROWS_FLAGGED = CACHE / "coronado_rows_flagged_on_rays.pkl"
 
 
 def _jsonable(x):
@@ -1469,7 +1543,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--coronado", action="store_true", help="step 3: Center and South, transfer and carry")
     ap.add_argument("--write", action="store_true", help="write docs/wrap_wave.md from what has run")
     ap.add_argument("--jobs", type=int, default=None, help="worker processes (default: all cores)")
-    ap.add_argument("--reuse", action="store_true", help="--ib: re-read the saved hours instead of carrying the year again")
+    ap.add_argument("--reuse", action="store_true", help="--ib, --coronado: re-read the saved transfer and hours instead of carrying them again")
     args = ap.parse_args(argv)
     if not (args.controls or args.ib or args.coronado or args.write):
         ap.print_help()
@@ -1500,10 +1574,22 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(report_ib(res, summ)))
     if args.coronado:
         run_jobs(coronado_jobs(), args.jobs)
-        tr = coronado_transfer()
-        run = coronado_run()
-        CORONADO_RESULT.write_text(json.dumps(_jsonable({"report": report_coronado(tr, run)}), indent=1))
-        print("\n".join(report_coronado(tr, run)))
+        if args.reuse and CORONADO_TRANSFER.exists():
+            tr = pickle.loads(CORONADO_TRANSFER.read_bytes())
+        else:
+            tr = coronado_transfer()
+            CORONADO_TRANSFER.write_bytes(pickle.dumps(tr))
+        runs = {}
+        for path, skip in ((CORONADO_ROWS, False), (CORONADO_ROWS_FLAGGED, True)):
+            if args.reuse and path.exists():
+                runs[skip] = pickle.loads(path.read_bytes())
+            else:
+                runs[skip] = coronado_run(skip_flagged=skip)
+                path.write_bytes(pickle.dumps(runs[skip]))
+        rep = report_coronado(tr, runs[False], runs[True])
+        CORONADO_RESULT.write_text(json.dumps(_jsonable({"report": rep, "verdict": coronado_verdict(runs[False]),
+                                                         "verdict_flagged": coronado_verdict(runs[True])}), indent=1))
+        print("\n".join(rep))
     if args.write:
         print(f"wrote {write_report().relative_to(ROOT)}")
     return 0
