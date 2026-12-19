@@ -1095,12 +1095,15 @@ def controls_worst() -> tuple[float, float]:
     sub-sector."""
 
     full = sub = 0.0
+    n = 0
     for row in control_summary().values():
         for b in ("coronado_center", "coronado_south"):
             for v in row.get(b, {}).get("variants", {}).values():
                 full = max(full, abs(v[CONTROL_SECTORS[-1]] - 1.0))
                 sub = max(sub, max(abs(v[x] - 1.0) for x in CONTROL_SECTORS))
-    return full, sub
+                n += 1
+    # No control read is no evidence: NaN fails every condition on it.
+    return (full, sub) if n else (float("nan"), float("nan"))
 
 
 def coronado_verdict(run: dict) -> dict:
