@@ -5993,9 +5993,26 @@ class TestTheCardSpacing:
 
     def test_inside_a_box(self):
         assert ".offbox > .chead{margin:-1px 0 -3px;column-gap:10px}" in self.CSS
-        assert ".offbox.patbox{margin-top:9px;padding-bottom:8.25px}" in self.CSS
-        assert ".pat-class{font-size:15px}" in self.CSS
         assert ".offbox.tide-box{margin-top:9.75px;padding-bottom:7px}" in self.CSS
+
+    def test_the_pattern_box(self):
+        """Round 10 (owner's answer, 2026-12-19: "the foot reads right"):
+        the class line's words 12 under the title's ink; 12 from the last
+        line's words to the foot, shut or open; a one-line warning's
+        triangle 12 from the foot (it reserves its room, so a wrapped
+        warning ends on its words); 17.5 either side of the rule, to the
+        words. Measured in the built page at 320-1280 px, every class, shut
+        and open: within 0.02 px."""
+        css = self.CSS
+        assert ".offbox.patbox{margin-top:9px;padding-bottom:6.41px}" in css
+        assert "min-height:24px;margin-top:-.875px;" in css[css.index(".pat-head{"):][:220]
+        assert ".patbox:has(> .pat-body[hidden]) > .pat-head{margin-bottom:-1.54px}" in css
+        assert ".pat-body{padding-left:24px;margin-top:1.375px}" in css
+        assert ".pat-body > .pat-ev:last-child{margin-bottom:.4px}" in css
+        assert ".pat-rule{height:1px;background:var(--line);margin:5.91px 0 8.44px}" in css
+        assert ".pat-rule + .pat-w{margin-top:0}" in css
+        assert ".pat-w:last-child{margin-bottom:.72px}" in css
+        assert ".pat-w:last-child .pat-tri{margin-bottom:3.63px}" in css
 
     def test_a_rule_and_a_fold(self):
         # 17.5 either side of the Phase rule, and under "Phase" shut: the
@@ -6844,20 +6861,22 @@ class TestThePagerTurnsOn:
 class TestThePatternBox:
     """The LIVE Wind card's Pattern box (owner's design, 2026-12-13, mock
     "Nado Waves mock: the wind-pattern box", round 4; rounds 5-8,
-    by 2026-12-15; `windregime.box`): the class in eight words, one "why"
-    sentence and one evidence line in this project's own words, the
-    desert's pressures in hPa on every Units setting, NWS San Diego's word
-    under its own pills, never NWS's sentence, and the partings' words
-    pinned."""
+    by 2026-12-15; rounds 9-10, 2026-12-19; `windregime.box`): the class
+    in eight words by its symbol, and in a fold shut by default one "why"
+    sentence, one evidence line and NWS San Diego's sentence, all in this
+    project's own words, never NWS's text; the desert's pressures in hPa on
+    every Units setting; a warning outside the fold; the sentences pinned."""
 
     REGIMES = ("santa_ana", "offshore_flow", "prefrontal", "tropical", "sea_breeze",
                "onshore_flow", "land_breeze", "calm", "other")
-    LIFT = ("TAB_KERN", "headPills", "speed", "point", "ALERT_TRI", "PATTERN_WORDS", "NWS_WORDS", "NWS_INLINE",
-            "PATTERN_NWS", "PATTERN_MARKS", "patMark", "patWarn", "patSince", "patHour", "patUntil",
+    LIFT = ("TAB_KERN", "headPills", "speed", "point", "ALERT_TRI", "PATTERN_WORDS", "NWS_NAME", "NWS_SAYS",
+            "NWS_NOT_NAMED", "nwsSentence", "patWarn", "patSince", "patHour", "patUntil",
             "PAT_ZONES", "PATTERN_WHY", "PAT_WIND", "patStrength", "PAT_STATIONS", "patPressures",
             "patEvidence", "patternBox")
+    # The symbols' drawing, one block (its helpers span lines).
+    SYMS = SOURCE[SOURCE.index("const PAT_WAVE = "):SOURCE.index("// NWS SAN DIEGO AS A SENTENCE")]
 
-    def _box(self, payloads, units="imperial"):
+    def _box(self, payloads, units="imperial", open=False):
         kern = SOURCE[SOURCE.index("const tabLetters = "):]
         kern = kern[:kern.index('}).join("");\n') + len('}).join("");\n')]
         js = ("process.env.TZ = 'America/Los_Angeles';\n"
@@ -6866,7 +6885,9 @@ class TestThePatternBox:
               + kern + "const fahrenheit = (c) => c * 9 / 5 + 32;\n"
               "const clock = (iso) => new Date(iso).toLocaleString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles'});\n"
               "const agedAttr = (iso) => (iso ? ` data-aged-at=\"${iso}\"` : '');\n"
-              + "".join(_lift(n) for n in self.LIFT)
+              "const CHAIN = 'now'; const pid = (id) => `${CHAIN}-${id}`;\n"
+              f"let PAT_OPEN = {'true' if open else 'false'};\n"
+              + self.SYMS + "".join(_lift(n) for n in self.LIFT)
               + "".join(f"console.log(JSON.stringify(patternBox({json.dumps(p)})));\n" for p in payloads))
         return [json.loads(line) for line in _node_run(js).splitlines()]
 
@@ -6895,7 +6916,8 @@ class TestThePatternBox:
         import re
         out = []
         for html in self._box(payloads, units):
-            parts = {k: re.search(rf'<div class="pat-{k}[^"]*"[^>]*>(.*?)</div>', html) for k in ("class", "why", "ev")}
+            parts = {k: re.search(rf'<(?:div|span) class="pat-{k}[^"]*"[^>]*>(.*?)</(?:div|span)>', html)
+                     for k in ("class", "why", "ev")}
             out.append({k: self._text(m.group(1)) if m else None for k, m in parts.items()})
         return out
 
@@ -6986,56 +7008,140 @@ class TestThePatternBox:
         assert got[6] == sa + "At North Island the wind is off the land; no humidity reading."
         assert got[7] == "Daytime, and the wind is off the sea."
 
-    def test_the_partings_words(self):
+    def test_nws_as_a_sentence(self):
+        """Round 9's wording (owner's call, 2026-12-19, "as drawn"): the
+        product's full name and issue time, the agreement said in words
+        where the marks were; "none" says nothing."""
+        P = self._payload
         got = [self._text(h) for h in self._box([
-            self._payload(),
-            self._payload(comparison="parting_measured", nws_word=None),
-            self._payload(comparison="not_yet", nws_word=None),
-            self._payload(regime="other", comparison="parting_nws"),
-            self._payload(regime="calm", comparison="unchecked", nws_word="offshore",
-                          gradient={"san_tph_hpa": None, "san_dag_hpa": None, "hour_utc": None,
-                                    "tph_last_utc": "2026-12-13T21:00:00Z", "dag_last_utc": None}),
-            self._payload(regime="offshore_flow", comparison="none", nws_word=None),
-            self._payload(regime="sea_breeze", comparison="not_yet"),
+            P(),
+            P(comparison="parting_measured", nws_word=None),
+            P(comparison="not_yet", nws_word=None),
+            P(regime="other", comparison="parting_nws"),
+            P(regime="calm", comparison="unchecked", nws_word="offshore",
+              gradient={"san_tph_hpa": None, "san_dag_hpa": None, "hour_utc": None,
+                        "tph_last_utc": "2026-12-13T21:00:00Z", "dag_last_utc": None}),
+            P(regime="offshore_flow", comparison="none", nws_word=None),
+            P(regime="sea_breeze", comparison="not_yet", nws_word="offshore",
+              nws={"product_id": "x", "issued_utc": "2026-12-12T23:56:00Z", "named": ["offshore"]}),
+            P(regime="offshore_flow"),
+            P(nws_word="offshore"),
+            P(regime="prefrontal", nws_word="southerly", signs=None),
+            P(regime="tropical", comparison="parting_measured", nws_word=None, signs=None),
+            P(regime="prefrontal", comparison="parting_measured", nws_word=None, signs=None),
+            P(regime="onshore_flow", comparison="parting_nws", nws_word="offshore", signs=None),
         ])]
-        assert got[0].endswith("12:52 PM NWS Discussion Santa Ana")   # NWS's word alone
-        assert got[1].endswith("NWS Discussion Not naming it")
-        assert got[2].endswith("NWS Discussion No discussion since it began")
-        assert got[3].endswith("NWS Discussion Says Santa Ana; the gradient doesn’t show it")
+        name = "NWS San Diego’s latest Area Forecast Discussion"
+        assert got[0].endswith(f"{name} (12:52 PM) also calls it a Santa Ana.")
+        assert got[1].endswith(f"{name} (12:52 PM), issued after it began, names nothing offshore.")
+        assert got[2].endswith("NWS San Diego hasn’t issued an Area Forecast Discussion since it began; "
+                               "the latest is from 12:52 PM.")
+        assert got[3].endswith(f"{name} (12:52 PM) calls it a Santa Ana, but the desert’s air pressure doesn’t show one.")
         assert "Desert pressures not in since 1:00 PM: offshore flow not checked" in got[4]
-        assert got[4].endswith("NWS Discussion Says offshore flow; no gradient to check it")
-        assert "NWS" not in got[5]                        # offshore flow alone, NWS silent: no line
-        # NWS's word from a discussion issued while a tier held, the gradient
-        # since out of both: the owner's confirmed wording (2026-12-13).
-        assert got[6].endswith("Says Santa Ana; issued before the gradient eased")
+        assert got[4].endswith(f"{name} (12:52 PM) names offshore flow; with no desert pressure in, that can’t be checked.")
+        assert "NWS" not in got[5]                        # offshore flow alone, NWS silent: nothing
+        # The owner's confirmed "issued before the gradient eased" (2026-12-13), as a sentence.
+        assert got[6].endswith(f"{name} (Dec 12, 3:56 PM) names offshore flow, "
+                               "but came out before the desert’s air pressure eased.")
+        assert got[7].endswith(f"{name} (12:52 PM) goes further and calls it a Santa Ana.")
+        assert got[8].endswith(f"{name} (12:52 PM) calls it offshore flow, short of a Santa Ana.")
+        assert got[9].endswith(f"{name} (12:52 PM) also names southerly winds.")
+        assert got[10].endswith("issued after it began, doesn’t call the air tropical.")
+        assert got[11].endswith("issued after it began, names no front or southerly winds.")
+        assert got[12].endswith(f"{name} (12:52 PM) names offshore flow, but the desert’s air pressure doesn’t show it.")
+        for gone in ("NWS Discussion", "Not naming it", "No discussion since it began", "; the gradient doesn",
+                     "no gradient to check it", "issued before the gradient eased"):
+            assert not any(gone in g for g in got), gone
 
-    def test_every_nws_line_is_under_its_own_label_and_never_nws_sentence(self):
+    def test_nws_after_the_evidence_and_never_nws_own_text(self):
+        """Owner's call on round 9: NWS's sentence on its own line after the
+        evidence, inside the fold; greyed on its own clock; never the
+        discussion's own words, pills or marks."""
         box = _lift("patternBox")
-        assert "sentence" not in box and "nws.text" not in box
-        assert 'headPills("NWS Discussion", t, "", {key: "now-nws"})' in box
-        assert "`<span>NWS ${w.kind}" in box
+        assert "nws.text" not in box and 'headPills("NWS' not in box
+        for gone in ("PATTERN_MARKS", "patMark", "PATTERN_NWS", "NWS_WORDS", "NWS_INLINE", "pat-nhead"):
+            assert gone not in SOURCE, gone
+        html = self._box([self._payload()])[0]
+        body = html[html.index('<div class="pat-body"'):]
+        assert body.index('class="pat-why"') < body.index('class="pat-ev"') < body.index('class="pat-nws"')
+        # The NWS sentence greys on its own clock, twelve hours after issue.
+        assert '<div class="pat-nws" data-aged-at="2026-12-14T08:52:00.000Z">' in html
+
+    def test_the_warning_stays_outside_the_fold(self):
+        """Owner's call on round 9: a shut box still shows a warning in
+        force, under its rule; one past its end is gone."""
         html = self._box([self._payload(warnings=[{"kind": "Wind Advisory", "zones": ["CAZ050"],
                                                    "until_utc": "2099-12-14T20:00:00Z"},
                                                   {"kind": "Wind Advisory", "zones": ["CAZ043", "CAZ050"],
                                                    "until_utc": "2000-01-01T00:00:00Z"}])])[0]
-        text = self._text(html)
+        assert "<span>NWS ${w.kind}" in _lift("patternBox")
+        tail = html[html.index('<div class="pat-rule">'):]
+        assert html.index('<div class="pat-body"') < html.index('<div class="pat-rule">')
+        assert tail.startswith('<div class="pat-rule"></div><div class="pat-w">')
+        assert "pat-why" not in tail and "pat-nws" not in tail
+        text = self._text(tail)
         assert "NWS Wind Advisory, valleys, to noon " in text
         assert text.count("Wind Advisory") == 1           # one past its end is gone
-        # The NWS line greys on its own clock, twelve hours after issue.
-        assert 'class="pat-nws" data-aged-at="2026-12-14T08:52:00.000Z"' in html
+        assert "pat-rule" not in self._box([self._payload()])[0]       # no warning, no rule
 
     def test_the_warning_mark_is_the_briefings_triangle_in_the_marks_grey(self):
         """Owner's call, mock round 5: ALERT_TRI's shape, stroke var(--faint),
-        at the marks' 15 px; PATTERN_MARKS has no triangle of its own."""
+        at 15 px."""
         html = self._box([self._payload(warnings=[{"kind": "Wind Advisory", "zones": ["CAZ050"],
                                                    "until_utc": "2099-12-14T20:00:00Z"}])])[0]
-        tri = html[html.index('<svg class="pat-mark pat-tri" viewBox="0 0 24 24"'):]
+        tri = html[html.index('<svg class="pat-tri" viewBox="0 0 24 24"'):]
         assert '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>' in tri
-        assert "warn" not in _lift("PATTERN_MARKS")
         css = SOURCE[:SOURCE.index("</style>")]
-        assert ".pat-mark{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:var(--faint);" in css
-        assert ".pat-mark.pat-tri{stroke-width:2}" in css
-        assert ".pat-mark.part" not in css and "dot-over" not in _lift("patternBox")
+        assert (".pat-tri{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:var(--faint);"
+                "stroke-width:2;") in css
+
+    def test_the_fold(self):
+        """Owner's calls on round 9: shut by default to its class line, the
+        page's caret, one state for every hour kept through the visit in
+        sessionStorage as the page's other folds are; the whole line a tap."""
+        shut, opened = self._box([self._payload()])[0], self._box([self._payload()], open=True)[0]
+        assert '<div class="pat-body" id="now-pat-fold" hidden>' in shut
+        assert '<div class="pat-body" id="now-pat-fold">' in opened
+        head = shut[shut.index('<div class="pat-head" data-pat-head>'):shut.index('<div class="pat-body"')]
+        assert ('<button type="button" class="calc-toggle" data-pat-toggle aria-controls="now-pat-fold" '
+                'aria-expanded="false" aria-label="Why: Santa Ana">') in head
+        assert '<path d="M3.5 10 8 5.5 12.5 10"/></svg></button>' in head
+        assert 'aria-expanded="true"' in opened
+        assert 'patOpen: "nado-waves.pattern-open"' in SOURCE
+        assert 'PAT_OPEN = recall(KEEP.patOpen) === "open";' in SOURCE
+        assert 'if (e.target.closest("[data-pat-head]")) setPatOpen(!PAT_OPEN);' in _lift("wireSwellTabs")
+        toggle = _lift("setPatOpen")
+        assert 'remember(KEEP.patOpen, open ? "open" : "closed");' in toggle and "slideFolds(folds, open);" in toggle
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert ".pat-head:hover .calc-toggle{color:var(--ink)}" in css
+        assert "cursor:pointer;-webkit-user-select:none;user-select:none}" in css[css.index(".pat-head{"):][:260]
+
+    def test_a_symbol_a_class_centred_on_the_cap_middle(self):
+        """Round 10 (owner's answer, 2026-12-19: "the symbols read centred"):
+        set C at 16 px in the class line's first column, 8 px from the
+        words; each drawn with its painted ink's middle at y = 8, one rule
+        setting it on the cap middle of Archivo 600 at 15 px. Measured in
+        the built page at 8x: every symbol's ink middle within 0.06 px of
+        the cap middle, the drop 0.4 over by design."""
+        keys, dy, svgs = json.loads(_node_run(
+            self.SYMS + "console.log(JSON.stringify([Object.keys(PAT_SYM), PAT_SYM_DY, "
+            "Object.keys(PAT_SYM).map(patSym)]));"))
+        assert keys == list(self.REGIMES)
+        assert dy == {"santa_ana": 0.65, "offshore_flow": 0.45, "prefrontal": -2.54, "tropical": 0.07,
+                      "sea_breeze": 0, "onshore_flow": -0.3, "land_breeze": 0, "calm": 0, "other": 0}
+        assert svgs[0].startswith('<svg class="pat-sym" viewBox="0 0 16 16" aria-hidden="true">'
+                                  '<g transform="translate(0 0.65)">')
+        assert "<g " not in svgs[4]                       # no offset, no group
+        assert len(set(svgs)) == 9
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert (".pat-head{display:grid;grid-template-columns:16px minmax(0,1fr) auto;column-gap:8px;"
+                "align-items:center;") in css
+        sym = css[css.index(".pat-sym{"):][:260]
+        assert "stroke:var(--faint);stroke-width:1.3;" in sym and "transform:translateY(-.28px)}" in sym
+        assert ".pat-sym .f{fill:var(--faint);stroke:none}" in css
+        html = self._box([self._payload(regime=r, comparison="none", signs=None) for r in self.REGIMES])
+        for r, h, svg in zip(self.REGIMES, html, svgs):
+            assert f'<div class="pat-head" data-pat-head>{svg}<span class="pat-class"' in h, r
 
     def test_hpa_in_every_units_setting(self):
         """The stated exception to `dual` (owner's call, 2026-12-13): the
@@ -7067,11 +7173,12 @@ class TestThePatternBox:
     def test_the_story_lines_styles(self):
         """Round 8: the class at 15 px 600 ink (the first line of the Swell
         card's offshore box and the Tide card's Today box), the why 14 px
-        ink, the evidence 13 px soft."""
+        ink, the evidence 13 px soft; round 9, NWS's sentence 14 px ink."""
         css = SOURCE[:SOURCE.index("</style>")]
-        assert ".pat-class{font-size:15px}" in css
-        assert ".pat-class b{font-weight:600;color:var(--ink)}" in css
-        assert ".pat-why{font-size:14px;line-height:1.4;color:var(--ink);" in css
+        assert ".pat-class{font-size:15px;font-weight:600;color:var(--ink);line-height:1.35}" in css
+        assert ".pat-why{font-size:14px;line-height:1.4;color:var(--ink)}" in css
+        # Round 9: NWS's sentence in the why's type, on its own line.
+        assert ".pat-nws{font-size:14px;line-height:1.4;color:var(--ink);margin-top:4px}" in css
         assert ".pat-ev{font-size:13px;line-height:1.4;color:var(--soft);" in css
         for gone in (".pat-track", ".pat-gauges", ".pat-zl", ".pat-how"):
             assert gone not in css, gone

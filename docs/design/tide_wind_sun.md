@@ -1455,3 +1455,65 @@ still awaits the owner's call.
 **The owner's call (2026-12-17):** the southerly band stays "other". No
 class or evidence line for a southerly with low cloud: nothing outside
 KNZY's own report would check it. `classify` and the box are unchanged.
+
+### Rounds 9 and 10, and the build (2026-12-19)
+
+Two more rounds of the mock "Nado Waves mock: the wind-pattern box" (its
+files `r9/round10.js` and `r9/round10.css`), then built. The Pattern box
+only, LIVE; the shore box, the roses and the Tide card untouched.
+
+**The owner's calls:**
+
+- **Round 9:** a 16 px symbol for each class, the Offshore signal's size
+  and grey: set C, weather-map marks (isobars for the offshore pair, which
+  draw the pressure difference rather than a wind North Island mostly
+  lacks; a front's line with pips; a drop; a sun; two waves; a moon; a calm
+  circle; a dotted ring for "No pattern called"). The box shut by default
+  to its class line, the page's caret, the why, evidence and NWS inside the
+  fold, one open state for every hour kept through the visit
+  (sessionStorage, as the page's other folds). NWS as a plain sentence
+  naming "NWS San Diego's latest Area Forecast Discussion" and its time, no
+  rule, pills or marks, on its own line after the evidence (A, not the
+  recommended B, inside the why); the wording as drawn, the confirmed
+  "issued before the gradient eased" becoming "came out before the desert's
+  air pressure eased". The warning outside the fold, under its rule. The
+  fold's words in the text column, 24 px in. The foot looked tight: follow
+  the card-spacing rules (app_surface.md "The card spacing").
+- **Round 10:** each symbol's painted ink middle (measured drawn alone at
+  32x, caps and fills included) on the class name's cap middle, the drop
+  0.4 px over as an optical call; 12 px from the last line to the foot shut
+  or open, a one-line warning's triangle counted as the last mark; 17.5
+  either side of the rule. **Owner's answers: "the symbols read centred,
+  the foot reads right; build it."**
+
+**As built** (`patternBox`): the class line a grid (16 px symbol, 8 px,
+words, caret), the whole line a tap (`data-pat-head`, `setPatOpen`,
+`KEEP.patOpen`, `slideFolds`); `PAT_SYM` and `PAT_SYM_DY` the mock's set C
+and offsets, `.pat-sym` lifted .28 px so y = 8 sits on the cap middle;
+`nwsSentence` the mock's wording, greyed by `data-aged-at` twelve hours
+after issue as the NWS line was. `PATTERN_NWS`, `PATTERN_MARKS`, `patMark`,
+`NWS_WORDS`, `NWS_INLINE` and the NWS pills are gone. The spacing is the
+mock's ROUND 10 block (`padding-bottom:6.41px`, the head's -.875 / -1.54
+shut, the rule's 5.91 / 8.44, the last line's .4 / .72, the triangle's
+3.63).
+
+**Measured in the built page** (Chromium, the page's own fonts, a staged
+now.json a mock hour with the clock pinned to it; the mock's 16 hours plus
+a wrapped two-warning one, shut and open, at 320, 390, 1000 and 1280 px):
+
+- Foot, from the last line's words (baseline) or a one-line warning's
+  triangle to the box's inner edge: 11.98-12.02 px in all 136 boxes; a
+  wrapped warning ends on its words at 12.02.
+- The rule: 17.50 above (to the class line's or the fold's last words) and
+  17.50 below (to the warning's cap top) everywhere. The triangle's apex
+  hangs 0.84 px above its words, 16.66 from the rule, a hung mark left out
+  as the card spacing does.
+- Symbols, rastered at 8x on each class line: ink middle against the cap
+  middle (baseline less half of 10.31 px) -0.03 to +0.03 px for eight, the
+  drop -0.41 (by design); against a flat-topped capital's own raster ink
+  (P, T, L, N) -0.06.
+
+Not checked in WebKit by a session. Tests: `TestThePatternBox` (the NWS
+sentences, the fold, the symbols, the warning outside the fold),
+`TestTheCardSpacing.test_the_pattern_box`; docs.html "The Pattern box"
+rewritten for the symbol, the fold and the sentence.

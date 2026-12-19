@@ -1492,4 +1492,12 @@ wait for Tests, don't merge." to each.
     reads right; build it** (patternBox, `TestThePatternBox` and
     `TestTheCardSpacing`'s pins, docs.html's "The Pattern box"), in a
     fresh session (Opus 5.5, default effort).
+    **Round 10, built (2026-12-19, claude/loving-einstein-dpwp64;
+    tide_wind_sun.md "Rounds 9 and 10, and the build"):** set C's symbols
+    and offsets, the fold (shut by default, the page's caret, one state
+    kept in sessionStorage), NWS's sentence after the evidence, the warning
+    outside the fold, the ROUND 10 spacing. Measured in the built page at
+    320-1280 px, 17 hours shut and open: foot 11.98-12.02, the rule 17.50
+    both sides, every symbol's ink middle within 0.06 px of the cap middle
+    (the drop 0.41 over by design). Not yet seen on the owner's iPhone.
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
