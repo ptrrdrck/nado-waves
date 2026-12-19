@@ -2038,7 +2038,8 @@ nav.tabs{position:relative}
 /* THE WEEK STRIP (owner's request, 2026-10-30, version C of the mock), on
    the Forecast tab only: a cell a day and a break, the range of breaking
    heights over the day's daylight steps, floored and ceiled to whole feet
-   as the Briefing's headline is; one outline round the picked day's three.
+   (`feetRange`, the Briefing's headline's own, its "+" read as the next
+   foot); one outline round the picked day's three.
    On a phone the days are a carousel that snaps a day at a time under a
    fixed outline, and the day that settles there is picked; wider, every
    day sits in a row and the outline moves. */
@@ -2531,15 +2532,23 @@ const gustLine = (kt) => (kt ? ` <span class="gust"><span class="unit">gusting</
 let LAYOUT = "phone";
 const WIDE = () => LAYOUT === "stack" || LAYOUT === "console";
 const height = (m) => (m == null ? "\u2014" : dual(`${(m * FT_PER_M).toFixed(1)} ft`, `${m.toFixed(2)} m`));
-// Breaking heights as one range in whole feet: the lowest rounded down and
-// the highest up, at least a foot apart, from each height AS ITS CARD SHOWS
-// IT, to the tenth of a foot (owner's call, 2026-11-05: 2.999 / 3.809 /
-// 4.022 ft, shown 3.0 / 3.8 / 4.0, made a 2-5 ft range). The
-// Briefing's headline and the week strip's cells.
+// Breaking heights as one range in whole feet, from each height AS ITS CARD
+// SHOWS IT, to the tenth of a foot (owner's call, 2026-11-05: 2.999 / 3.809
+// / 4.022 ft, shown 3.0 / 3.8 / 4.0, made a 2-5 ft range): the lowest
+// rounded down; the highest to the NEAREST foot, with a "+" when that
+// rounded it down (owner's call, 2026-12-19, after "4-7 ft" over 4.3 / 5.7
+// / 6.1: now "4-6+"), so 6.1-6.4 is "6+", 6.5-7.0 "7" and 6.0 "6", and the
+// top is never more than half a foot over the biggest card (ceiled, 0.9);
+// at least a foot apart, which keeps three cards inside one foot "4-5",
+// never a "+". [lo, hi, "+" or ""]. The Swell card's headline on both
+// tabs (the Briefing's swell block, whose `_RANGE` reads the "+"); the
+// week strip's cells read a "+" as the next foot, ceiled as before.
 const feetRange = (ms) => {
   const ft = ms.map((m) => Number((m * FT_PER_M).toFixed(1)));
-  const lo = Math.floor(Math.min(...ft));
-  return [lo, Math.max(lo + 1, Math.ceil(Math.max(...ft)))];
+  const lo = Math.floor(Math.min(...ft)), top = Math.max(...ft);
+  const whole = Math.floor(top), tenth = Math.round((top - whole) * 10);
+  if (whole <= lo) return [lo, lo + 1, ""];
+  return tenth >= 5 ? [lo, whole + 1, ""] : [lo, whole, tenth ? "+" : ""];
 };
 const speed = (kt) => (kt == null ? "\u2014" : dual(`${Math.round(kt * MPH_PER_KT)} mph`, `${Math.round(kt)} kt`));
 
@@ -3257,9 +3266,9 @@ function briefSwell(B) {
   const out = [];
   const rows = (s.breaks || []).filter((r) => r.hs_m != null);
   if (rows.length) {
-    const [lo, hi] = feetRange(rows.map((r) => r.hs_m));
-    out.push({kind: "beach", range: dual(`${lo}–${hi}\u00a0ft`,
-      `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)}\u00a0m`, briefNum),
+    const [lo, hi, plus] = feetRange(rows.map((r) => r.hs_m));
+    out.push({kind: "beach", range: dual(`${lo}–${hi}${plus}\u00a0ft`,
+      `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)}${plus}\u00a0m`, briefNum),
       spark: briefSpark(s.spark, s.window_h || 24),
       window: s.spark && s.spark.length > 1 ? briefWindow(s.window_h || 24) : ""});
     for (const tn of s.trains || []) {
@@ -9765,13 +9774,13 @@ function fcSwellTrains(cards) {
 function fcSwellBrief(step, cards) {
   const hs = cards.map((c) => c.hsWindow).filter((v) => v != null);
   if (!step || !hs.length) return "";
-  const [lo, hi] = feetRange(hs);
+  const [lo, hi, plus] = feetRange(hs);
   const at = Date.parse(step.valid_utc) / 1000, pts = fcBeachSpark();
   // Model steps are 3 h apart: a gap is a missing step, not a missing hour.
   const opts = {start: at, dot: at, gapH: 4.5};
   const spark = briefSpark(pts, FC_SPARK_H, {...opts, w: 112, h: 28, cls: "big"}) + briefSpark(pts, FC_SPARK_H, opts);
-  const rows = [{kind: "beach", range: dual(`${lo}–${hi}\u00a0ft`,
-    `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)}\u00a0m`, briefNum),
+  const rows = [{kind: "beach", range: dual(`${lo}–${hi}${plus}\u00a0ft`,
+    `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)}${plus}\u00a0m`, briefNum),
     spark, window: spark ? `next ${briefWindow(FC_SPARK_H)}` : ""}];
   for (const tn of fcSwellTrains(cards)) {
     const dir = fcHeading(tn);
@@ -10008,7 +10017,9 @@ function weekCard(step) {
     const cells = ORDER.map((id) => {
       const ms = d.hours.map((h) => h.hs[id]).filter((m) => m != null);
       if (!ms.length) return `<span class="week-cell none">&mdash;</span>`;
-      const [lo, hi] = feetRange(ms);
+      // The top still CEILED, never a "+" (2026-12-19): a "+" in metric
+      // pushed cells into their neighbours on a tablet's row, 700-940 px.
+      const [lo, top, plus] = feetRange(ms), hi = plus ? top + 1 : top;
       const range = [`${lo}–${hi} ft`, `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)} m`];
       return `<button type="button" class="week-cell heat" style="--cell-bg:${weekHeat(ms)}"`
         + ` data-week-pick="${d.key}" data-week-break="${id}"`

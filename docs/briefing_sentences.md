@@ -80,7 +80,7 @@ SW1. 3–4 ft (0.9–1.2 m).  (Q1, C1, M1, WS1, WS2, H1, W1, W2, K1, A1, A2, R1,
 
 SW2. SSW at 13.3 s, holding.  (Q1, W1, W2, K1, A1, A2, R1, Z1, S1, Y1)
 
-SW3. 2–5 ft (0.6–1.5 m).  (B1)
+SW3. 2–4+ ft (0.6–1.2+ m).  (B1)
 
 SW4. S at 18.2 s, building.  (B1)
 
@@ -170,7 +170,7 @@ WQ12. South Status not read since 2:35 AM; <195 copies/100 mL on Oct 22, down  (
 ## The cases
 
 - **Q1**: a quiet morning: one range, nothing coming, no rain
-- **B1**: west swell rising at Tanner Bank, waves spread over three feet, rain in the last hour
+- **B1**: west swell rising at Tanner Bank, waves spread over two feet and the biggest just over the top one (a "+"), rain in the last hour
 - **C1**: two sectors offshore, each still to reach the breaks; rain earlier in the day only
 - **M1**: a mix: every swell train at the breaks at half the biggest's height or more, a line each, one a train at the buoy
 - **WS1**: a wind sea at half the biggest's height or more: the wind still driving it, said after its point (forecast.windsea, owner's call 2026-11-08); a short train the wind is not driving is a train like any other

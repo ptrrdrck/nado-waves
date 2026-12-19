@@ -4904,7 +4904,7 @@ class TestTheBriefing:
             SOURCE.index(".brief-block{"):SOURCE.index("}", SOURCE.index(".brief-block{"))]
         # A unit pair leads with `briefNum` through `dual`, which keeps the
         # bracket grey; on Imperial or Metric the one value shown is the ink.
-        for made in ("dual(`${lo}–${hi}\\u00a0ft`,", "briefNum(`${tn.period_s.toFixed(1)}\\u00a0s`)",
+        for made in ("dual(`${lo}–${hi}${plus}\\u00a0ft`,", "briefNum(`${tn.period_s.toFixed(1)}\\u00a0s`)",
                      "briefNum(`${Math.round(w.humidity_pct)}%`)",
                      '<tspan class="ft">${ft}</tspan>${m ? ` <tspan class="m">${m}</tspan>` : ""}',
                      "dual(`${inches.toFixed(2)} in`, `${(inches * MM_PER_IN).toFixed(1)} mm`, briefNum)",
@@ -5682,10 +5682,18 @@ class TestTheWeekStrip:
 
     def test_its_range_is_the_briefings_range(self):
         card = self.fn("weekCard")
-        assert "const [lo, hi] = feetRange(ms);" in card
+        # The cells keep the ceiled top (2026-12-19): the "+" overlapped
+        # neighbouring cells in metric on a tablet's row, 700-940 px.
+        assert "const [lo, top, plus] = feetRange(ms), hi = plus ? top + 1 : top;" in card
+        assert "${plus}" not in card
         assert "dual(...range)" in card and "dualText(...range)" in card
         brief = SOURCE[SOURCE.index("function briefSwell"):]
-        assert "const [lo, hi] = feetRange(rows.map((r) => r.hs_m));" in brief[:brief.index("\n}\n")]
+        brief = brief[:brief.index("\n}\n")]
+        assert "const [lo, hi, plus] = feetRange(rows.map((r) => r.hs_m));" in brief
+        assert "${hi}${plus}\\u00a0ft" in brief and "${plus}\\u00a0m" in brief
+        fc = self.fn("fcSwellBrief")
+        assert "const [lo, hi, plus] = feetRange(hs);" in fc
+        assert "${hi}${plus}\\u00a0ft" in fc and "${plus}\\u00a0m" in fc
 
     def test_a_range_is_rounded_from_the_heights_the_cards_show(self):
         """Owner's call, 2026-11-05, after "3-5 ft" over cards that never
@@ -5696,9 +5704,28 @@ class TestTheWeekStrip:
         fn = SOURCE[start:SOURCE.index("};\n", start) + 3]
         got = self._node(fn + "console.log(JSON.stringify([feetRange([0.914, 1.161, 1.226]),"
                          " feetRange([0.979, 1.197, 1.237]), feetRange([0.31, 0.32])]));")
-        # 3.0 / 3.8 / 4.0 shown; 3.2 / 3.9 / 4.1 shown, a card over 4.0 still makes a 5;
-        # 1.0 / 1.0 shown, at least a foot apart.
-        assert json.loads(got) == [[3, 4], [3, 5], [1, 2]]
+        # 3.0 / 3.8 / 4.0 shown; 3.2 / 3.9 / 4.1 shown, a card just over 4.0 is
+        # a "+", never a 5 (2026-12-19); 1.0 / 1.0 shown, at least a foot apart.
+        assert json.loads(got) == [[3, 4, ""], [3, 4, "+"], [1, 2, ""]]
+
+    def test_the_top_is_the_biggest_card_to_the_nearest_foot_a_plus_when_rounded_down(self):
+        """Owner's call, 2026-12-19, after "4-7 ft" over North 4.3, Center
+        5.7 and South 6.1 (the 06:28Z build): "4-6+". Measured over every
+        Briefing kept since October, the hourly LIVE series and every
+        Forecast step (docs/design/briefing.md): ceiled, the top sat up to
+        0.9 ft over the biggest card, 0.45 on average; to the nearest foot,
+        never more than half a foot, the "+" on about a third of headlines.
+        A cut at .3 made the "+" rarer and left a plain top up to 0.7 ft
+        over. Three cards inside one foot keep the foot-apart rule."""
+        start = SOURCE.index("const feetRange = ")
+        fn = SOURCE[start:SOURCE.index("};\n", start) + 3]
+        ft = [[4.3, 5.7, 6.1], [4.3, 6.0], [4.3, 6.4], [4.3, 6.5], [4.3, 6.9], [4.3, 7.0],
+              [4.2, 4.3, 4.6], [4.2, 4.4], [4.0, 4.0], [4.2, 5.0], [4.2, 5.1], [4.8, 5.2], [0.4, 0.6]]
+        got = self._node(fn + f"console.log(JSON.stringify({json.dumps(ft)}"
+                         ".map((f) => feetRange(f.map((x) => x / FT_PER_M)))));")
+        assert json.loads(got) == [
+            [4, 6, "+"], [4, 6, ""], [4, 6, "+"], [4, 7, ""], [4, 7, ""], [4, 7, ""],
+            [4, 5, ""], [4, 5, ""], [4, 5, ""], [4, 5, ""], [4, 5, "+"], [4, 5, "+"], [0, 1, ""]]
 
     def test_a_cell_is_coloured_by_its_daylight_peak_on_a_fixed_scale(self):
         """Owner's request and ramp, 2026-11-21 (smooth by peak, no key):
@@ -6566,8 +6593,13 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert lines == ["<b>W</b> at <b>19.0\u00a0s</b>", "<b>W</b> at <b>12.7\u00a0s</b>"]
         assert "LINE_PERIOD_RATIO = 1.25, LINE_HEADING_DEG = 45;" in SOURCE   # briefing's numbers
         assert "brief-sep" not in html                 # no trend word (owner's pick)
-        # The range as the cards show it, the Briefing's rounding.
+        # The range as the cards show it, the Briefing's rounding: 2.2 /
+        # 3.0 / 3.5 ft, the top to the nearest foot; 4.3 / 5.7 / 6.1 a "+"
+        # in both units (owner's call, 2026-12-19).
         assert "2–4\u00a0ft" in html
+        plus = [{**c, "hsWindow": ft / 3.28084} for c, ft in zip(self.FC_CARDS, (4.3, 5.7, 6.1))]
+        assert "4–6+\u00a0ft" in self._fc(plus)
+        assert "1.2–1.8+\u00a0m" in self._fc(plus, setup="UNITS = 'metric';")
         # The window is the 24 h from the hour, its dot on the hour.
         assert "next 24 h" in html and 'class="brief-spark big"' in html
         assert 'cx="1.0"' in html

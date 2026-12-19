@@ -123,6 +123,19 @@ def test_the_surf_range_is_up_down_or_only_wider():
     assert _kinds(old, _built("t", swell=_sw(head="2–5 ft (0.6–1.5 m)."))) == ["surf.range"]
 
 
+def test_a_plus_is_half_a_foot_over_its_number():
+    """Owner's call, 2026-12-19 (`feetRange`): the top to the nearest foot,
+    "+" when that rounded it down. Read without the "+", "4–6+ ft" was no
+    range at all, a `swell.dark` on every such update; 6 < 6+ < 7."""
+    head = lambda r: _built("t", swell=_sw(head=f"{r}."))  # noqa: E731
+    six, plus, seven = head("4–6 ft (1.2–1.8 m)"), head("4–6+ ft (1.2–1.8+ m)"), head("4–7 ft (1.2–2.1 m)")
+    assert bf.changes(six, plus) == [{"kind": "surf.up", "from": [4, 6], "to": [4, 6], "to_plus": True}]
+    assert _kinds(plus, seven) == ["surf.up"] and _kinds(plus, six) == _kinds(seven, plus) == ["surf.down"]
+    assert _kinds(plus, plus) == []
+    assert _kinds(head("3–6 ft (0.9–1.8 m)"), plus) == ["surf.up"]       # 05:58Z to 06:28Z, 19 Dec
+    assert _kinds(head("3–7 ft (0.9–2.1 m)"), plus) == ["surf.range"]
+
+
 def test_trains_pair_by_point_then_one_point_and_one_bin_else_dropped_and_new():
     old = _built("t", swell=_sw("SW at 13.3 s, holding.", "W at 9.1 s, holding."))
     got = bf.changes(old, _built("t", swell=_sw("SW at 14.3 s, building.", "WSW at 9.1 s, holding.")))
