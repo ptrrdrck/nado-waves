@@ -1455,4 +1455,49 @@ wait for Tests, don't merge." to each.
     nothing outside KNZY's report would check it). Closed. Still the
     owner's: the land breeze from sunset + 1 h (the build, Sonnet,
     default effort).
+    **Round 9 of the mock (2026-12-19; the claude.ai artifact "Nado Waves
+    mock: the wind-pattern box", round 9 at the top; nothing built):** the
+    owner's notes on the built box: a 16 px symbol for each class, the
+    Offshore signal's size and grey, three sets (A the cause, B one coast,
+    C weather-map marks; C recommended, since for the offshore pair it draws
+    the pressure difference, not a wind North Island mostly lacks); the box
+    shut by default to its class line, the why, evidence and NWS inside
+    the fold; NWS as a plain sentence naming "NWS San Diego's latest Area
+    Forecast Discussion" with its time, no rule, pills or marks, drawn
+    after the evidence (A) or in the why (B, recommended). Every card
+    re-run through `windregime.box` with the history; Dec 15 6 PM added as
+    the real "issued before the easing" hour. Waiting on the owner's six
+    questions (set, placement, wording incl. the confirmed "issued before
+    the gradient eased", the warning line, fold memory, indent). At the
+    build: `TestThePatternBox`'s NWS vocabulary and docs.html's "The
+    Pattern box" change too.
+    **Owner's calls on round 9 (2026-12-19):** set C, each symbol optically
+    centred on its line; NWS's sentence after the evidence (A, not the
+    recommended B); the wording as drawn ("came out before the desert's
+    air pressure eased"); the warning outside the fold; the fold
+    remembered through the visit (sessionStorage, one state for every
+    hour); the words in the text column, 24 px in. The box's foot looked
+    tight to the owner: follow the card-spacing rules (app_surface.md).
+    **Round 10 (same day, at the mock's top; nothing built):** each
+    symbol's painted ink middle (measured drawn alone at 32x, caps and
+    fills included; getBBox missed the pre-frontal's fills by 0.34 px) on
+    the class name's cap middle, the drop 0.4 px over as an optical call;
+    12 px from the last line to the foot shut or open, a one-line warning's
+    triangle counted as the last mark (it reserves its own room, so a
+    wrapped warning ends on its words), 17.5 either side of the rule; the
+    title gap left as built. On all 16 hours at 288 and 358 every foot and
+    rule gap is within 0.02 px of its rule. Round 9 had been uneven, not
+    uniformly tight: the triangle 10.7 off the foot, the last lines 13.1 to
+    15.4. **Owner's answers (same day): the symbols read centred, the foot
+    reads right; build it** (patternBox, `TestThePatternBox` and
+    `TestTheCardSpacing`'s pins, docs.html's "The Pattern box"), in a
+    fresh session (Opus 5.5, default effort).
+    **Round 10, built (2026-12-19, claude/loving-einstein-dpwp64;
+    tide_wind_sun.md "Rounds 9 and 10, and the build"):** set C's symbols
+    and offsets, the fold (shut by default, the page's caret, one state
+    kept in sessionStorage), NWS's sentence after the evidence, the warning
+    outside the fold, the ROUND 10 spacing. Measured in the built page at
+    320-1280 px, 17 hours shut and open: foot 11.98-12.02, the rule 17.50
+    both sides, every symbol's ink middle within 0.06 px of the cap middle
+    (the drop 0.41 over by design). Not yet seen on the owner's iPhone.
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.

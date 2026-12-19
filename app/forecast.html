@@ -743,32 +743,46 @@ svg.sun.gone{stroke:var(--faint)}
 :is(#now-conditions,#fc-conditions) [data-aged-at].aged .shore-rose .calm{stroke:var(--faint)}
 :is(#now-conditions,#fc-conditions) [data-aged-at].aged .shore-rose text{fill:var(--faint)}
 /* THE PATTERN BOX (owner's design, 2026-12-13, the same mock, round 4;
-   tide_wind_sun.md "Wind regimes"; rounds 5-8, by 2026-12-15): the Offshore
-   box's frame, title "Pattern" and the hour's pills; the class at 15 px
-   600 ink, the first-line style of the Swell card's offshore box and the
-   Tide card's Today box; one "why" sentence, 14 px ink; one evidence line,
-   13 px soft; then, under a rule, NWS San Diego's pills over its word and
-   its mark, and a warning in force under the Briefing's triangle. Every
-   mark in one grey, the parting's too. */
-/* On the card spacing (2026-12-18): 17.5 under the shore box, its class
-   12 under its title, its last mark 12 over its foot. */
-.offbox.patbox{margin-top:9px;padding-bottom:8.25px}
-.pat-class{font-size:15px}
-.pat-class b{font-weight:600;color:var(--ink)}
-.pat-why{font-size:14px;line-height:1.4;color:var(--ink);margin-top:2px}
+   tide_wind_sun.md "Wind regimes"; rounds 5-8, by 2026-12-15; rounds 9-10,
+   2026-12-19): the Offshore box's frame, title "Pattern" and the hour's
+   pills; the class line, its 16 px symbol (set C, weather-map marks) in the
+   Offshore box's signal column, 8 px from the words, at 15 px 600 ink, the
+   page's caret at its end and the whole line a tap. Shut by default; the
+   fold holds one "why" sentence, 14 px ink, one evidence line, 13 px soft,
+   and NWS San Diego's sentence, 14 px ink, all in the words' column, 24 px
+   in. A warning in force stays outside the fold, under its rule, by the
+   Briefing's triangle. Every mark in one grey. */
+/* On the card spacing (2026-12-18; round 10): 17.5 under the shore box, the
+   class line's words 12 under the title's ink; 12 from the last line's
+   words to the foot, shut or open; a one-line warning's triangle, which
+   hangs below its words, 12 from the foot too (it reserves its own room,
+   so a wrapped warning ends on its words); 17.5 either side of the rule. */
+.offbox.patbox{margin-top:9px;padding-bottom:6.41px}
+.pat-head{display:grid;grid-template-columns:16px minmax(0,1fr) auto;column-gap:8px;align-items:center;
+          min-height:24px;margin-top:-.875px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.pat-head:hover .calc-toggle{color:var(--ink)}
+.patbox:has(> .pat-body[hidden]) > .pat-head{margin-bottom:-1.54px}
+/* Each symbol drawn with its painted ink's middle at y = 8 (`PAT_SYM_DY`),
+   so one rule sets them all on the class name's cap middle: Archivo 600 at
+   15 px, caps 10.31 px tall. */
+.pat-sym{display:block;width:16px;height:16px;overflow:visible;fill:none;stroke:var(--faint);stroke-width:1.3;
+         stroke-linecap:round;stroke-linejoin:round;transform:translateY(-.28px)}
+.pat-sym .f{fill:var(--faint);stroke:none}
+.pat-class{font-size:15px;font-weight:600;color:var(--ink);line-height:1.35}
+.pat-body{padding-left:24px;margin-top:1.375px}
+.pat-why{font-size:14px;line-height:1.4;color:var(--ink)}
 .pat-ev{font-size:13px;line-height:1.4;color:var(--soft);margin-top:4px}
+.pat-body > .pat-ev:last-child{margin-bottom:.4px}
 .pat-late{color:var(--faint)}
-.pat-rule{height:1px;background:var(--line);margin:10px 0 8px}
-.pat-nhead{display:flex;justify-content:flex-end;min-height:18px}
-.pat-n{display:flex;align-items:flex-start;gap:10px;margin-top:3px}
-.pat-nw{display:flex;align-items:flex-start;gap:6px;font-size:14px;color:var(--ink);flex:1 1 auto;min-width:0}
-.pat-nw span{line-height:1.3}
-.pat-soft{color:var(--soft);font-size:13px}
-.pat-w{margin-top:5px}
-.pat-mark{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:var(--faint);stroke-width:1.6;
-          stroke-linecap:round;stroke-linejoin:round}
-.pat-mark.pat-tri{stroke-width:2}
-.pat-nws{display:flex;flex-direction:column;gap:6px}
+.pat-nws{font-size:14px;line-height:1.4;color:var(--ink);margin-top:4px}
+.pat-rule{height:1px;background:var(--line);margin:5.91px 0 8.44px}
+.pat-w{display:flex;align-items:flex-start;gap:6px;font-size:13px;color:var(--soft);margin-top:5px}
+.pat-rule + .pat-w{margin-top:0}
+.pat-w span{line-height:1.3}
+.pat-tri{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:var(--faint);stroke-width:2;
+         stroke-linecap:round;stroke-linejoin:round}
+.pat-w:last-child{margin-bottom:.72px}
+.pat-w:last-child .pat-tri{margin-bottom:3.63px}
 /* THE TIDE PHASE folds out like Origin, from its own line under a rule of
    its own, right above "Charts" (owner's request, 2026-10-11): the line is
    a fixed title, the fold paragraphs set as Origin's entries are, never
@@ -4635,6 +4649,7 @@ const KEEP = {mode: "nado-waves.mode", swell: "nado-waves.swell-tab",
               charts: "nado-waves.charts", chartList: "nado-waves.chart-list",
               chartOpen: "nado-waves.chart-open",
               roseMode: "nado-waves.rose-mode", phaseOpen: "nado-waves.phase-open",
+              patOpen: "nado-waves.pattern-open",
               buoyOpen: "nado-waves.buoy-open", briefOpen: "nado-waves.brief-open"};
 function recall(key) {
   try { return sessionStorage.getItem(key); } catch (e) { return null; }
@@ -10143,49 +10158,97 @@ function windShore(cards, aged = "") {
 
 // THE PATTERN BOX (owner's design, 2026-12-13, the same mock, round 4;
 // tide_wind_sun.md "Wind regimes", `windregime.box`), LIVE only: KNZY's hour
-// classified by the pattern driving it, told as the class, one sentence on
-// why (the check that held), one line of its evidence (rounds 6-8, owner's
-// calls, by 2026-12-15: no questions, no gauges, no "how it's called"), then
-// NWS San Diego's latest discussion in its own word, never NWS's sentence,
-// with a mark saying whether the two agree. CLASSIFIED, never a measurement of the
-// pattern; NWS's words are neither a measurement nor this project's, and
-// agreeing with them is agreement and nothing more. Eight words for the class
-// and no others (`PATTERN_WORDS`; the eddy and post-frontal rules are
-// skipped, their hours read as the next rule).
+// classified by the pattern driving it, told as the class by its symbol,
+// then, in a fold shut by default (rounds 9-10, owner's calls, 2026-12-19),
+// one sentence on why (the check that held), one line of its evidence
+// (rounds 6-8, by 2026-12-15: no questions, no gauges, no "how it's
+// called"), and NWS San Diego's latest discussion as a sentence in this
+// project's words, never NWS's own text, saying whether the two agree.
+// CLASSIFIED, never a measurement of the pattern; NWS's words are neither a
+// measurement nor this project's, and agreeing with them is agreement and
+// nothing more. Eight words for the class and no others (`PATTERN_WORDS`;
+// the eddy and post-frontal rules are skipped, their hours read as the next
+// rule).
 const PATTERN_WORDS = {
   santa_ana: "Santa Ana", offshore_flow: "Offshore flow", prefrontal: "Pre-frontal southerly",
   tropical: "Tropical", sea_breeze: "Sea breeze", onshore_flow: "Onshore flow",
   land_breeze: "Land breeze", calm: "Calm", other: "No pattern called",
 };
-// The NWS class the box shows, as a word of its own and inside a sentence.
-const NWS_WORDS = {santa_ana: "Santa Ana", offshore: "Offshore flow", front: "Front",
-  southerly: "Southerly winds", tropical: "Tropical"};
-const NWS_INLINE = {santa_ana: "Santa Ana", offshore: "offshore flow"};
-// The NWS line's words by `comparison` (`windregime.box`); "none" draws no
-// NWS line, as when NWS names nothing the box compares, and as when only the
-// offshore-flow tier holds and NWS is silent (owner's call, 2026-12-13: at
-// 61% / 45% agreement its silence there is not news). A parting needs a
-// discussion issued after the pattern began (or ended); before one, "not
-// yet", whose NWS-named form, "issued before the gradient eased", is the
-// owner's confirmed wording (2026-12-13). With no gradient in, NWS's word is
-// shown unchecked, never parted.
-const PATTERN_NWS = {
-  agree: (w) => ["ok", NWS_WORDS[w] || w],
-  parting_measured: () => ["part", "Not naming it"],
-  parting_nws: (w) => ["part", `Says ${NWS_INLINE[w] || w}; the gradient doesn’t show it`],
-  not_yet: (w, measured) => ["wait", measured ? "No discussion since it began"
-    : `Says ${NWS_INLINE[w] || w}; issued before the gradient eased`],
-  unchecked: (w) => ["wait", `Says ${NWS_INLINE[w] || w}; no gradient to check it`],
+// Each class's symbol (owner's pick, round 9: set C, weather-map marks;
+// round 10's drawing): 16 x 16, the Offshore signal's faint grey and 1.3
+// stroke, `.f` filled. The offshore pair draws the pressure difference, not
+// a wind North Island mostly lacks.
+const PAT_WAVE = (y, x0 = 2, n = 4) => `M${x0} ${y}` + "q1.5-1.5 3 0" + "t3 0".repeat(n - 1);
+const PAT_SUN = (cx, cy, r, ray) => `<circle cx="${cx}" cy="${cy}" r="${r}"/>`
+  + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
+    const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), r1 = r + 1.5, r2 = r + 1.5 + ray;
+    return `<path d="M${(cx + c * r1).toFixed(2)} ${(cy + s * r1).toFixed(2)}L${(cx + c * r2).toFixed(2)} ${(cy + s * r2).toFixed(2)}"/>`;
+  }).join("");
+const PAT_MOON = (cx, cy, r) => {
+  const a = `${(cx + r * 0.2).toFixed(2)} ${(cy - r * 0.98).toFixed(2)}`, b = `${(cx + r * 0.98).toFixed(2)} ${(cy + r * 0.2).toFixed(2)}`;
+  return `<path d="M${a}A${r} ${r} 0 1 0 ${b}A${(r * 0.78).toFixed(2)} ${(r * 0.78).toFixed(2)} 0 0 1 ${a}z"/>`;
 };
-const PATTERN_MARKS = {
-  ok: '<path d="M3 8.5l3.2 3L13 4.5"/>',
-  part: '<path d="M3 6h10M3 10h10M10.5 2.5l-5 11"/>',
-  wait: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.4l2.2 1.4"/>',
+const PAT_DROP = (cx, top, w, h) => `<path d="M${cx} ${top}C${cx - w * 0.15} ${top + h * 0.25} ${cx - w / 2} ${top + h * 0.48} ${cx - w / 2} ${top + h * 0.68}`
+  + `a${w / 2} ${w / 2} 0 0 0 ${w} 0C${cx + w / 2} ${top + h * 0.48} ${cx + w * 0.15} ${top + h * 0.25} ${cx} ${top}z"/>`;
+const PAT_PIP = (x, y, w = 3.2, h = 2.8) => `<path class="f" d="M${x} ${y}l${w / 2} ${-h} ${w / 2} ${h}z"/>`;
+const PAT_SYM = {
+  santa_ana: '<path d="M1.8 4.6c4.1-2 8.3-2 12.4 0M1.8 8.1c4.1-2 8.3-2 12.4 0M1.8 11.6c4.1-2 8.3-2 12.4 0"/>',
+  offshore_flow: '<path d="M1.8 5.2c4.1-2 8.3-2 12.4 0M1.8 11.4c4.1-2 8.3-2 12.4 0"/>',
+  prefrontal: '<path d="M1.6 11.6h12.8"/>' + PAT_PIP(2.4, 11.6) + PAT_PIP(6.4, 11.6) + PAT_PIP(10.4, 11.6),
+  tropical: PAT_DROP(8, 1.8, 7.4, 11.4),
+  sea_breeze: PAT_SUN(8, 8, 2.6, 1.6),
+  onshore_flow: `<path d="${PAT_WAVE(6, 2, 4)}M2 10.6q1.5-1.5 3 0t3 0 3 0 3 0"/>`,
+  land_breeze: PAT_MOON(8, 8, 5.4),
+  calm: '<circle cx="8" cy="8" r="2.1"/><circle cx="8" cy="8" r="5.4"/>',
+  other: '<circle cx="8" cy="8" r="5.4" stroke-dasharray="0 2.83"/>',
 };
-const patMark = (k) => `<svg class="pat-mark" viewBox="0 0 16 16" aria-hidden="true">${PATTERN_MARKS[k]}</svg>`;
+// Each symbol moved so its painted ink's middle (measured drawn alone at
+// 32x, round caps and fills included) is at y = 8; the drop 0.4 higher, its
+// weight being in its round foot (round 10, owner's answer: "read centred").
+const PAT_SYM_DY = {santa_ana: 0.65, offshore_flow: 0.45, prefrontal: -2.54, tropical: 0.07, sea_breeze: 0,
+  onshore_flow: -0.3, land_breeze: 0, calm: 0, other: 0};
+const patSym = (cls) => `<svg class="pat-sym" viewBox="0 0 16 16" aria-hidden="true">`
+  + (PAT_SYM_DY[cls] ? `<g transform="translate(0 ${PAT_SYM_DY[cls]})">${PAT_SYM[cls]}</g>` : PAT_SYM[cls]) + `</svg>`;
+// NWS SAN DIEGO AS A SENTENCE (round 9; owner's calls, 2026-12-19: after the
+// evidence, on its own line, the wording as drawn): the product's full name,
+// its issue time in brackets, and the agreement said in words where the
+// marks were. One sentence a state of `comparison` (`windregime.box`);
+// "none" says nothing, as when NWS names nothing the box compares, and as
+// when only the offshore-flow tier holds and NWS is silent (owner's call,
+// 2026-12-13: at 61% / 45% agreement its silence there is not news). A
+// parting needs a discussion issued after the pattern began (or ended);
+// before one, "not yet", whose NWS-named form is the owner's confirmed
+// "issued before the gradient eased", worded as a sentence. With no
+// gradient in, NWS's word is shown unchecked, never parted.
+const NWS_NAME = "NWS San Diego’s latest Area Forecast Discussion";
+const NWS_SAYS = {santa_ana: "calls it a Santa Ana", offshore: "names offshore flow", front: "names a front",
+  southerly: "names southerly winds", tropical: "calls the air tropical"};
+const NWS_NOT_NAMED = {santa_ana: "names nothing offshore", prefrontal: "names no front or southerly winds",
+  tropical: "doesn’t call the air tropical"};
+function nwsSentence(R) {
+  const N = R.nws, w = R.nws_word, c = R.comparison;
+  if (!N || !c || c === "none") return "";
+  const issued = N.issued_utc;
+  const t = new Date(issued).toDateString() === new Date(R.hour_utc).toDateString() ? clock(issued)
+    : `${new Date(issued).toLocaleDateString(undefined, {month: "short", day: "numeric"})}, ${clock(issued)}`;
+  const measured = R.regime in {santa_ana: 1, offshore_flow: 1, prefrontal: 1, tropical: 1};
+  const says = NWS_SAYS[w];
+  if (c === "parting_measured") return `${NWS_NAME} (${t}), issued after it began, ${NWS_NOT_NAMED[R.regime] || "doesn’t name it"}.`;
+  if (c === "not_yet" && measured) return `NWS San Diego hasn’t issued an Area Forecast Discussion since it began; the latest is from ${t}.`;
+  if (!says) return "";
+  if (c === "agree") {
+    if (R.regime === "offshore_flow" && w === "santa_ana") return `${NWS_NAME} (${t}) goes further and calls it a Santa Ana.`;
+    if (R.regime === "santa_ana" && w === "offshore") return `${NWS_NAME} (${t}) calls it offshore flow, short of a Santa Ana.`;
+    return `${NWS_NAME} (${t}) also ${says}.`;
+  }
+  if (c === "not_yet") return `${NWS_NAME} (${t}) ${says}, but came out before the desert’s air pressure eased.`;
+  if (c === "parting_nws") return `${NWS_NAME} (${t}) ${says}, but the desert’s air pressure doesn’t show ${w === "santa_ana" ? "one" : "it"}.`;
+  if (c === "unchecked") return `${NWS_NAME} (${t}) ${says}; with no desert pressure in, that can’t be checked.`;
+  return "";
+}
 // The warning line's mark: the Briefing's triangle (`ALERT_TRI`), in the
-// marks' grey at their 15 px (owner's call, mock round 5, by 2026-12-15).
-const patWarn = () => `<svg class="pat-mark pat-tri" viewBox="0 0 24 24" aria-hidden="true">`
+// marks' grey at 15 px (owner's call, mock round 5, by 2026-12-15).
+const patWarn = () => `<svg class="pat-tri" viewBox="0 0 24 24" aria-hidden="true">`
   + `${ALERT_TRI.slice(ALERT_TRI.indexOf("<path"), ALERT_TRI.lastIndexOf("</svg>"))}</svg>`;
 // When a missing reading was last in: its time on the hour's own day, else
 // its date, month first.
@@ -10271,45 +10334,57 @@ function patEvidence(R) {
     default: return "";
   }
 }
+// Whether the Pattern box's fold is open: one state for every hour, shut by
+// default and kept through the visit, as the page's other folds are
+// (owner's call on round 9, 2026-12-19).
+let PAT_OPEN = false;
+function setPatOpen(open) {
+  PAT_OPEN = open;
+  remember(KEEP.patOpen, open ? "open" : "closed");
+  const folds = [...document.querySelectorAll("[data-pat-toggle]")].map((btn) => {
+    btn.setAttribute("aria-expanded", String(open));
+    return $(btn.getAttribute("aria-controls"));
+  });
+  slideFolds(folds, open);
+}
 function patternBox(R) {
   if (!R || !R.regime || !PATTERN_WORDS[R.regime]) return "";
   const G = R.gradient || {};
   const classAged = agedAttr(R.observed_utc);
-  const why = PATTERN_WHY[R.regime]
-    + (R.regime in {santa_ana: 1, offshore_flow: 1} ? ` ${patStrength(R.signs, (R.knzy || {}).rh)}`.trimEnd() : "");
+  const strong = R.regime in {santa_ana: 1, offshore_flow: 1};
+  const why = PATTERN_WHY[R.regime] + (strong ? ` ${patStrength(R.signs, (R.knzy || {}).rh)}`.trimEnd() : "");
   const ev = patEvidence(R);
-  let out = `<div class="offbox patbox"><div class="chead"><div class="offbox-title">${tabLetters("Pattern")}</div>`
-    + `${headPills("Classified", clock(R.hour_utc), "", {key: "now-pattern"})}</div>`
-    + `<div class="pat-class"${classAged}><b>${PATTERN_WORDS[R.regime]}</b></div>`
-    + `<div class="pat-why"${classAged}>${why}</div>`
-    + (ev ? `<div class="pat-ev"${classAged}>${ev}</div>` : "");
+  let body = `<div class="pat-why"${classAged}>${why}</div>` + (ev ? `<div class="pat-ev"${classAged}>${ev}</div>` : "");
   // With neither desert pressure in, a KNZY class cannot rule out offshore
   // flow, and says so.
-  if (G.san_tph_hpa == null && G.san_dag_hpa == null && !(R.regime in {santa_ana: 1, offshore_flow: 1})) {
+  if (G.san_tph_hpa == null && G.san_dag_hpa == null && !strong) {
     const last = [G.tph_last_utc, G.dag_last_utc].filter(Boolean).sort().pop();
     const since = patSince(last, R.hour_utc);
-    out += `<div class="pat-ev pat-late">Desert pressures not in${since ? ` since ${since}` : ""}: `
+    body += `<div class="pat-ev pat-late">Desert pressures not in${since ? ` since ${since}` : ""}: `
       + `offshore flow not checked</div>`;
   }
-  const nws = R.nws, say = PATTERN_NWS[R.comparison];
-  const warns = (R.warnings || []).filter((w) => Date.parse(w.until_utc) > Date.now());
-  if ((nws && say) || warns.length) out += `<div class="pat-rule"></div>`;
-  if (nws && say) {
-    const [mark, words] = say(R.nws_word, R.regime in {santa_ana: 1, offshore_flow: 1, prefrontal: 1, tropical: 1});
-    const issued = nws.issued_utc;
-    const t = new Date(issued).toDateString() === new Date(R.hour_utc).toDateString() ? clock(issued)
-      : `${new Date(issued).toLocaleDateString(undefined, {month: "short", day: "numeric"})}, ${clock(issued)}`;
-    // Grey past `nws_stale_hours` by the reader's clock, its mark kept
-    // (owner's call, 2026-12-13).
-    const greyAt = new Date(Date.parse(issued) + (R.nws_stale_hours || 12) * 3600000).toISOString();
-    out += `<div class="pat-nws" data-aged-at="${greyAt}"><div class="pat-nhead">${headPills("NWS Discussion", t, "", {key: "now-nws"})}</div>`
-      + `<div class="pat-n"><div class="pat-nw">${patMark(mark)}<span>${words}</span></div></div></div>`;
+  const nws = nwsSentence(R);
+  // Grey past `nws_stale_hours` by the reader's clock (owner's call,
+  // 2026-12-13).
+  if (nws) {
+    const greyAt = new Date(Date.parse(R.nws.issued_utc) + (R.nws_stale_hours || 12) * 3600000).toISOString();
+    body += `<div class="pat-nws" data-aged-at="${greyAt}">${nws}</div>`;
   }
-  warns.forEach((w) => {
+  const id = pid("pat-fold");
+  let out = `<div class="offbox patbox"><div class="chead"><div class="offbox-title">${tabLetters("Pattern")}</div>`
+    + `${headPills("Classified", clock(R.hour_utc), "", {key: "now-pattern"})}</div>`
+    + `<div class="pat-head" data-pat-head>${patSym(R.regime)}<span class="pat-class"${classAged}>${PATTERN_WORDS[R.regime]}</span>`
+    + `<button type="button" class="calc-toggle" data-pat-toggle aria-controls="${id}" aria-expanded="${PAT_OPEN}"`
+    + ` aria-label="Why: ${PATTERN_WORDS[R.regime]}"><svg viewBox="0 0 16 16" aria-hidden="true">`
+    + `<path d="M3.5 10 8 5.5 12.5 10"/></svg></button></div>`
+    + `<div class="pat-body" id="${id}"${PAT_OPEN ? "" : " hidden"}>${body}</div>`;
+  // A warning in force stays outside the fold, under its rule, so a shut
+  // box still shows it (owner's call on round 9).
+  const warns = (R.warnings || []).filter((w) => Date.parse(w.until_utc) > Date.now());
+  if (warns.length) out += `<div class="pat-rule"></div>` + warns.map((w) => {
     const where = w.zones.map((z) => PAT_ZONES[z]).filter(Boolean).join(" and ");
-    out += `<div class="pat-n pat-w"><div class="pat-nw pat-soft">${patWarn()}`
-      + `<span>NWS ${w.kind}${where ? `, ${where}` : ""}, to ${patUntil(w.until_utc)}</span></div></div>`;
-  });
+    return `<div class="pat-w">${patWarn()}<span>NWS ${w.kind}${where ? `, ${where}` : ""}, to ${patUntil(w.until_utc)}</span></div>`;
+  }).join("");
   return out + `</div>`;
 }
 
@@ -10389,6 +10464,8 @@ function wireSwellTabs(strip) {
     }
     // The tide phase's caret, or anywhere else on its line.
     if (e.target.closest("[data-phase-head]")) setPhaseOpen(!PHASE_OPEN);
+    // The Pattern box's caret, or anywhere else on its class line.
+    if (e.target.closest("[data-pat-head]")) setPatOpen(!PAT_OPEN);
   });
   listen(strip, "keydown", (e) => {
     const btn = e.target.closest("[data-swell-tab]");
@@ -12116,6 +12193,7 @@ function boot(data, observed, measured, series, windtide) {
   // Folded away until the reader opens it, as the calculation is.
   CHART_OPEN = recall(KEEP.chartOpen) === "open";
   PHASE_OPEN = recall(KEEP.phaseOpen) === "open";
+  PAT_OPEN = recall(KEEP.patOpen) === "open";
   BRIEF_OPEN = recall(KEEP.briefOpen) === "open";
   setMode(recall(KEEP.mode) === "forecast" ? "forecast" : "now");
 
