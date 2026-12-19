@@ -1137,6 +1137,16 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      never timed from 46047 (BRIEFING §43), so never "no swell" and never
      "no readable swell". The record, 23 Oct to 29 Nov: a swell on its way
      212 h of 892 (24%), in 72 stretches; the rest is this line.
+   - **The quiet line's mark** (owner's pick, 2026-12-19, A of four
+     mocked in round 3 of "Nado Waves mock: Offshore box in plain
+     sentences": the mark with its arcs faded, its dot alone, its arcs
+     flattened, a level dash): "No W or NW swell rising." with the swell
+     mark at rest beside it (`QUIET_SIGNAL`), upright since nothing is
+     travelling, its arcs at 35% opacity, in the swell lines' grey,
+     stroke and 16 px column (`.off-swell`). Measured at 390 and 320:
+     the mark's middle on the line's, the words where a swell's start.
+     The stale line below has none (owner's call). A flat-sea wave was
+     not offered: it reads as "no swell".
    - **Past the build's three hours** the build reads no swell from 46047
      (`upstream_story`), so the line says which spectrum it last had: "No
      spectrum from NDBC 46047 since 10:50 PM.", the ring red. Before this,

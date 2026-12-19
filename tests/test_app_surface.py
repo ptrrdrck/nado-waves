@@ -6173,6 +6173,7 @@ class TestTheSwellCardsTabsBoxAndTray:
         letters = SOURCE[start:SOURCE.index('}).join("");', SOURCE.index("const tabLetters = ")) + 12]
         js = (letters + "\nconst briefNum = (s) => `<b>${s}</b>`;\n"
               "const briefSignal = (d) => `<svg class='brief-signal' data-from='${d}'></svg>`;\n"
+              "const QUIET_SIGNAL = '<svg quiet></svg>';\n"
               "const briefWhen = (iso) => `<b>${iso}</b>`;\n"
               "const feedName = (s) => `NDBC ${s}`;\n"
               f"const ageHours = () => {age_h};\n"
@@ -6195,15 +6196,24 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert ('<div class="chead"><div class="offbox-title">' in html
                 and "<pills NDBC 46047|2026-11-29T18:20:00Z|2026-11-29T19:15:00Z|2026-11-29T20:15:00Z|false>" in html)
         # Only W and NW are timed from Tanner Banks (BRIEFING §43): never "no swell".
-        assert '<div class="off-none">No <b>W</b> or <b>NW</b> swell rising.</div>' in html
+        assert ('<div class="off-swell off-none"><svg quiet></svg><div>No <b>W</b> or <b>NW</b> swell rising.</div></div>'
+                in html)
         assert "readable" not in html and "No swell" not in html
+        # Its mark (owner's pick, 2026-12-19, A of four mocked): the swell
+        # mark at rest, upright, its arcs faded, in the swell lines' column.
+        quiet = SOURCE[SOURCE.index("const QUIET_SIGNAL = "):SOURCE.index("const BRIEF_SEEN = ")]
+        assert 'class="brief-signal quiet-signal" viewBox="-7 -5.5 14 14"' in quiet and "rotate" not in quiet
+        assert '<circle cx="0" cy="4.5" r="1.6"/>' in quiet and SOURCE.count("M-5.75 -0.32A7.5 7.5 0 0 1 5.75 -0.32") == 2
+        assert ".quiet-signal path{opacity:.35}" in SOURCE
         # With a swell on its way, the pills over its lines and no empty line.
         html = self._offshore([self.OFF_ROW], B)
         assert "<pills NDBC 46047|" in html and 'class="off-swell"' in html and "off-none" not in html
         # Past its three hours, the build reads no swell from it: which spectrum it last had, in red.
         html = self._offshore([], {"swell": {"dark": False, "upstream": {**self.UPSTREAM, "stale": True}}}, 3.5)
         assert "|true>" in html
-        assert "No spectrum from NDBC 46047 since <b>2026-11-29T18:20:00Z</b>." in html
+        assert '<div class="off-none">No spectrum from NDBC 46047 since <b>2026-11-29T18:20:00Z</b>.</div>' in html
+        # The stale line has no mark (owner's call, 2026-12-19).
+        assert "quiet" not in html
         # Aged past three hours on the reader's clock: red, its lines the build's.
         assert "|true>" in self._offshore([], B, 3.5) and "swell rising." in self._offshore([], B, 3.5)
         # 46232 dark: the build read no swell at all, so no box.

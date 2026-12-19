@@ -263,6 +263,7 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-signal{display:block;width:16px;height:16px;margin-top:3px;overflow:visible}
 .brief-signal circle{fill:var(--faint)}
 .brief-signal path{fill:none;stroke:var(--faint);stroke-width:1.3;stroke-linecap:round}
+.quiet-signal path{opacity:.35}
 /* The spacing (owner's settings, 2026-10-31, from a mock of options): 18 px
    above each section's rule and 16 px below it, rows 6 px apart at a line
    height of 1.4, and 4 px more between the water breaks' two-line rows. */
@@ -3127,6 +3128,11 @@ const BRIEF_SECTOR = {west: "W", "north-west": "NW"};
 const briefSignal = (fromDeg) => `<svg class="brief-signal" viewBox="-7 -5.5 14 14" aria-hidden="true">`
   + `<g transform="rotate(${(fromDeg + 180) % 360} 0 1.5)"><circle cx="0" cy="4.5" r="1.6"/>`
   + `<path d="M-3.06 1.93A4 4 0 0 1 3.06 1.93M-5.75 -0.32A7.5 7.5 0 0 1 5.75 -0.32"/></g></svg>`;
+// The Offshore box's "No W or NW swell rising." (owner's pick, 2026-12-19,
+// A of four mocked): the swell mark at rest, upright, its arcs faded, in
+// the swell lines' column. The stale line has none (owner's call).
+const QUIET_SIGNAL = '<svg class="brief-signal quiet-signal" viewBox="-7 -5.5 14 14" aria-hidden="true">'
+  + '<circle cx="0" cy="4.5" r="1.6"/><path d="M-3.06 1.93A4 4 0 0 1 3.06 1.93M-5.75 -0.32A7.5 7.5 0 0 1 5.75 -0.32"/></svg>';
 const BRIEF_SEEN = "nado-waves.brief-seen";
 // A number that says something, with its unit: ink, heavier than the words
 // round it; its metric stays outside, grey.
@@ -9604,7 +9610,9 @@ function swellBrief(B) {
 // Briefing's own build (`briefing.upstream_status`), so waiting, due and
 // overdue are the ring's and the pills' words. With none on its way, "No W
 // or NW swell rising.": the box times only those (BRIEFING §43), so never
-// "no swell". Past the build's three hours, which spectrum it last had. None
+// "no swell"; beside it the swell mark at rest (`QUIET_SIGNAL`, owner's
+// pick, 2026-12-19). Past the build's three hours, which spectrum it last
+// had, with no mark (owner's call). None
 // while 46232 is dark: the build reads no swell then, Tanner Bank's included.
 // A time in the box by the READER's clock (BRIEFING §18; LIVE redraws each
 // minute): "8:49 PM" today, "6:15 AM tomorrow" (owner's pick, 2026-12-19),
@@ -9648,9 +9656,11 @@ function offshoreBox(B, nowMs = Date.now()) {
     && (up.stale || (ageHours(up.observed_utc) || 0) > (up.stale_hours || 3));
   const head = up ? `<div class="chead">${title}${feedPills(feedName(up.station), up.observed_utc,
     up.observed_utc ? up.next_expected : null, up.overdue_after, {forceOver: !!old || !up.observed_utc})}</div>` : title;
-  const none = !up ? "" : up.stale || !up.observed_utc
-    ? `No spectrum from ${feedName(up.station)}${up.observed_utc ? ` since ${briefWhen(up.observed_utc, B)}` : ""}.`
-    : `No ${briefNum("W")} or ${briefNum("NW")} swell rising.`;
+  const stale = up && (up.stale || !up.observed_utc);
+  const none = !up ? "" : stale
+    ? `<div class="off-none">No spectrum from ${feedName(up.station)}${up.observed_utc
+      ? ` since ${briefWhen(up.observed_utc, B)}` : ""}.</div>`
+    : `<div class="off-swell off-none">${QUIET_SIGNAL}<div>No ${briefNum("W")} or ${briefNum("NW")} swell rising.</div></div>`;
   return `<div class="offbox">${head}`
     + (rows.length ? rows.map((r) => `<div class="off-swell">${briefSignal(r.from)}`
       + `<div class="off-words"><div class="off-head">${briefNum(r.point)} at ${briefNum(r.band)}`
@@ -9658,7 +9668,7 @@ function offshoreBox(B, nowMs = Date.now()) {
       + `<div class="off-due">At ${r.buoy} ${r.when || "around"} ${offAt(r.due_utc, nowMs)}`
       + `${r.beach_utc ? ` and at the beach around\u00a0${offSpan(r.beach_utc, nowMs)}` : ""}.`
       + `</div></div></div>`).join("")
-      : `<div class="off-none">${none}</div>`)
+      : none)
     + `</div>`;
 }
 // The Forecast tab's swell headline (owner's design and picks, 2026-11-27,
