@@ -4,6 +4,8 @@ Written by `python -m forecast.wrapwave --write` (handoff item 27f). **Report on
 
 The model: `forecast.parabolic`, Berkhoff's mild-slope equation one way along a march axis, the square root by a 16-term rotated Padé approximant exact in the local depth, energy-flux variable, run backward from each start point by its exact adjoint; on the chain's own seabed and islands, read at the chain's own start points (module docstrings for the full design).
 
+**Result.** At Imperial Beach, against CDIP 155, the model-fed chain is 1.018 of observed on big W-WNW hours (shipped 1.03) and 1.040 on all (1.06): the gate passed, and model over shipped there is 0.996. At Center and South the median headline, model over rays, is 0.955 and 0.943 (0.951 and 0.918 with the flagged frames on the rays); wrap energy 0.81 / 0.83, direct window 1.17 / 1.06. **The falsifier: not decided.**
+
 ## Step 1: the model's own controls
 
 ### Known answers
@@ -116,4 +118,116 @@ The transfer itself, before friction (descriptive, not part of the gate): the mo
 | 8-10 s | 1.06 | 0.76 | 1.05 | 1.01 | 0.94 |
 | 6.7-8 s | 0.88 | 0.92 | 1.02 | 0.99 | 0.96 |
 | 5-6.7 s | 0.93 | 1.06 | 0.99 | 1.00 | 0.98 |
+
+## Step 3: Center and South
+
+### The transfer per period band and offshore sector, before friction
+
+∫K²dθ0 over each sector, summed over the band's bins, model over the chain's rays. A uniform unit offshore density over the sector: the share of it each method delivers to the start point.
+
+**coronado_center**
+
+| band | 200-230° | 230-250° | 250-270° | 270-290° | 290-305° | 305-325° | direct | wrap | arrival at 5 m: model / rays |
+|---|---|---|---|---|---|---|---|---|---|
+| 16.7-26.7 s | 1.29 | 0.90 | 0.98 | 0.65 | 1.36 | 0.71 | 1.07 | 0.89 | 211° / 211° |
+| 13-16.7 s | 0.47 | 1.54 | 0.66 | 0.74 | 0.71 | 1.90 | 1.14 | 0.73 | 211° / 212° |
+| 10-13 s | 0.69 | 1.29 | 0.54 | 1.22 | 0.85 | 2.04 | 1.15 | 0.75 | 211° / 212° |
+| 8-10 s | 0.69 | 1.36 | 0.79 | 0.74 | 0.54 | 0.16 | 1.13 | 0.69 | 212° / 213° |
+| 6.7-8 s | 0.94 | 1.10 | 1.03 | 0.48 | 0.81 | — | 1.01 | 0.92 | 213° / 213° |
+| 5-6.7 s | 1.07 | 1.00 | 0.73 | 1.02 | 2.04 | 0.38 | 1.03 | 0.77 | 215° / 216° |
+
+**coronado_south**
+
+| band | 200-230° | 230-250° | 250-270° | 270-290° | 290-305° | 305-325° | direct | wrap | arrival at 5 m: model / rays |
+|---|---|---|---|---|---|---|---|---|---|
+| 16.7-26.7 s | 0.79 | 2.04 | 0.88 | 0.49 | 2.51 | 1.60 | 1.17 | 0.86 | 219° / 221° |
+| 13-16.7 s | 0.97 | 1.28 | 0.94 | 0.76 | 1.76 | 0.59 | 1.15 | 0.87 | 222° / 223° |
+| 10-13 s | 1.46 | 1.30 | 0.81 | 0.99 | 0.89 | 0.51 | 1.02 | 0.92 | 223° / 224° |
+| 8-10 s | 1.25 | 1.05 | 0.82 | 0.98 | 0.51 | 1.83 | 1.06 | 0.85 | 223° / 224° |
+| 6.7-8 s | 0.95 | 1.02 | 1.03 | 0.75 | 0.44 | 0.09 | 1.05 | 0.75 | 223° / 224° |
+| 5-6.7 s | 1.07 | 1.01 | 0.90 | 0.62 | 0.73 | 0.72 | 1.02 | 0.72 | 224° / 225° |
+
+**coronado_north**
+
+| band | 200-230° | 230-250° | 250-270° | 270-290° | 290-305° | 305-325° | direct | wrap | arrival at 5 m: model / rays |
+|---|---|---|---|---|---|---|---|---|---|
+| 16.7-26.7 s | 0.83 | 1.17 | 0.95 | 0.86 | 0.17 | — | 0.96 | 0.83 | 193° / 197° |
+| 13-16.7 s | 1.03 | 0.78 | 0.31 | 4.56 | — | 0.18 | 0.97 | 0.58 | 193° / 197° |
+| 10-13 s | 0.99 | 0.89 | 0.37 | 0.58 | 1.33 | — | 0.96 | 0.62 | 195° / 197° |
+| 8-10 s | 1.03 | 0.93 | 0.23 | 1.62 | — | — | 1.06 | 0.43 | 196° / 197° |
+| 6.7-8 s | 1.05 | 0.75 | 0.19 | — | — | — | 1.00 | 0.54 | 197° / 199° |
+| 5-6.7 s | 1.09 | 0.67 | 0.50 | 0.76 | 0.50 | 0.16 | 1.01 | 0.39 | 202° / 204° |
+
+Axis rotation at every bin, Center and South: where two axes 20° apart read the same headings (245-260°, 280-295°), the second's transfer over the first's: median 0.999, 10th-90th 0.962-1.023 (96 pairs).
+
+### The carry: the big-westerly hours through the shipped chain
+
+269 hours (`westerlygap.selected` on the archive, 8 Nov - 19 Dec 2026; §60's own were the 116 to 21 Nov). Each hour as shipped (Madsen at the measured tide, surf zone from `SURF_START_M`, no chop); with the model the 5 m energy is rebuilt from its transfer over the bins and headings it carries, friction held cell by cell, and broken at the new 5 m height with period and heading held. Control: the per-cell sum gives `carry`'s 5 m height to 1.3e-14 (worst).
+
+| break | hours | **headline, model / rays** | 5 m height | wrap energy (before friction) | direct window | the rays' wrap share | shipped 5 m energy in flagged frames |
+|---|---:|---|---|---|---|---|---|
+| coronado_north (all) | 269 | **0.96 [0.89, 1.02]** | 0.96 [0.87, 1.03] | 0.82 [0.55, 1.16] | 0.96 [0.91, 1.01] | 0.52 [0.37, 0.66] | 0.01 [0.00, 0.03] |
+| coronado_north (§60's) | 116 | **0.98 [0.91, 1.03]** | 0.97 [0.89, 1.04] | 0.85 [0.56, 1.23] | 0.96 [0.92, 1.01] | 0.47 [0.35, 0.60] | 0.01 [0.00, 0.03] |
+| coronado_center (all) | 269 | **0.95 [0.90, 1.01]** | 0.94 [0.87, 1.01] | 0.81 [0.70, 0.98] | 1.17 [1.11, 1.27] | 0.85 [0.76, 0.93] | 0.08 [0.01, 0.21] |
+| coronado_center (§60's) | 116 | **0.96 [0.91, 1.03]** | 0.95 [0.88, 1.03] | 0.82 [0.71, 1.05] | 1.16 [1.11, 1.24] | 0.85 [0.77, 0.91] | 0.12 [0.04, 0.26] |
+| coronado_south (all) | 269 | **0.94 [0.84, 1.05]** | 0.93 [0.81, 1.06] | 0.83 [0.60, 1.15] | 1.06 [0.99, 1.14] | 0.90 [0.85, 0.94] | 0.08 [0.02, 0.21] |
+| coronado_south (§60's) | 116 | **0.96 [0.85, 1.07]** | 0.95 [0.81, 1.09] | 0.88 [0.62, 1.24] | 1.06 [1.02, 1.13] | 0.90 [0.85, 0.94] | 0.11 [0.05, 0.26] |
+
+By 46232's Hs (headline, model / rays, median):
+
+| 46232 Hs | n | coronado_north | coronado_center | coronado_south |
+|---|---:|---|---|---|
+| 2-2.5 m | 157 | 0.97 | 0.95 | 0.95 |
+| 2.5-3 m | 73 | 0.95 | 0.96 | 0.94 |
+| 3-99 m | 39 | 0.96 | 0.95 | 0.93 |
+
+17 Nov, hour by hour (headline m, rays → model):
+
+| hour | 46232 | coronado_north | coronado_center | coronado_south |
+|---|---|---|---|---|
+| 00Z | 2.54 m, 272° | 1.50 → 1.39 | 1.90 → 1.94 | 1.88 → 1.67 |
+| 01Z | 2.61 m, 273° | 1.10 → 1.07 | 1.57 → 1.65 | 1.83 → 1.63 |
+| 02Z | 2.66 m, 272° | 1.26 → 1.03 | 2.01 → 1.67 | 2.18 → 1.72 |
+| 03Z | 2.27 m, 274° | 0.94 → 0.95 | 1.64 → 1.50 | 1.80 → 1.51 |
+| 04Z | 2.70 m, 268° | 1.54 → 1.42 | 2.03 → 1.84 | 2.12 → 1.99 |
+| 05Z | 2.49 m, 274° | 1.10 → 1.06 | 1.74 → 1.63 | 1.96 → 1.76 |
+| 06Z | 2.45 m, 276° | 1.03 → 1.00 | 1.70 → 1.54 | 1.88 → 1.65 |
+| 07Z | 2.97 m, 272° | 1.39 → 1.21 | 1.91 → 1.82 | 2.09 → 1.98 |
+| 08Z | 3.13 m, 277° | 1.17 → 1.10 | 1.74 → 1.67 | 2.00 → 1.90 |
+| 09Z | 3.48 m, 274° | 1.20 → 1.11 | 1.82 → 1.73 | 2.04 → 1.99 |
+| 10Z | 3.54 m, 280° | 1.12 → 1.10 | 1.63 → 1.73 | 1.77 → 1.87 |
+| 11Z | 3.55 m, 283° | 1.32 → 1.25 | 1.89 → 1.84 | 2.10 → 2.03 |
+| 12Z | 3.61 m, 282° | 1.37 → 1.33 | 1.90 → 1.75 | 2.00 → 1.92 |
+| 13Z | 3.60 m, 282° | 1.18 → 1.13 | 1.88 → 1.78 | 2.11 → 1.93 |
+| 14Z | 3.51 m, 281° | 1.25 → 1.22 | 1.74 → 1.70 | 1.87 → 1.84 |
+| 15Z | 3.57 m, 283° | 1.19 → 1.14 | 1.73 → 1.59 | 1.99 → 2.09 |
+| 16Z | 3.51 m, 284° | 1.13 → 1.17 | 1.65 → 1.57 | 2.07 → 1.77 |
+| 17Z | 3.48 m, 289° | 1.12 → 1.06 | 1.62 → 1.56 | 1.83 → 1.99 |
+| 18Z | 3.64 m, 283° | 1.28 → 1.26 | 1.80 → 1.72 | 2.00 → 1.94 |
+| 19Z | 3.30 m, 288° | 1.06 → 1.01 | 1.60 → 1.51 | 1.98 → 2.00 |
+| 20Z | 3.57 m, 284° | 1.06 → 1.03 | 1.74 → 1.65 | 1.90 → 1.91 |
+| 21Z | 3.34 m, 284° | 1.10 → 1.10 | 1.68 → 1.64 | 1.90 → 1.79 |
+| 22Z | 3.10 m, 284° | 1.05 → 1.03 | 1.71 → 1.52 | 1.93 → 1.75 |
+| 23Z | 3.03 m, 283° | 0.93 → 0.96 | 1.65 → 1.45 | 1.84 → 1.69 |
+
+### What step 3 says
+
+- **Not decided.** As run the median headline, model over rays, is 0.955 at Center and 0.943 at South, against the clearing line 0.95 and the naming line 0.90; with the flagged frames on the rays 0.951 and 0.918.
+- **The model moves the wrap's energy more than it removes it**: wrap energy before friction 0.81 of the rays' at Center and 0.83 at South, the direct window 1.17 and 1.06; the headline moves far less than the wrap.
+- **Flat with size**: Center 0.95-0.96, South 0.93-0.95 across 46232 at 2-2.5, 2.5-3 and >= 3 m.
+- **Where it arrives agrees**: the arrival direction at 5 m within 6° of the rays' at every bin; where two frames read the same headings they agree (median 0.999, 10th-90th 0.962-1.023).
+- **The flagged frames** (12 of 72; start lines that fail the deep-water criterion) carry 8% and 8% of Center's and South's shipped 5 m energy (median). In their headings the model gives more than the rays: handed back to the rays, the wrap energy falls to 0.78 / 0.72. They are the least controlled part of the run: up to 51% of the receivers' sensitivity sits in their start lines' taper and sides and up to 30% over water shallower than the criterion, and step 1's controls read the 65° frame only.
+
+### The falsifier, stated before running
+
+Clears the ray method: the median headline ratio >= 0.95 at both Center and South (or >= 1.05: the rays under-deliver the wrap). Names it: <= 0.9 at both, with the shortfall in the wrap (wrap energy <= 0.85, the direct window within ±0.10), Imperial Beach passed with model/chain there within ±0.03, and the model's own controls moving Center and South by less than 0.03. Anything else: not decided by this test.
+
+It is read twice: as run, and with the frames whose start line failed the deep-water criterion handed back to the rays. If the two disagree, the test does not decide (owner's rule, 2026-12-19, before step 3 ran).
+
+- **As run**: headline Center 0.955, South 0.943; wrap energy 0.81 / 0.83; direct window 1.17 / 1.06: **not decided**.
+- **Flagged frames on the rays**: headline Center 0.951, South 0.918; wrap energy 0.78 / 0.72; direct window 1.17 / 1.06: **not decided**.
+
+Conditions for naming: Imperial Beach passed: yes; model over chain there within ±0.03: yes; controls under 0.03: yes; wrap energy <= 0.85 at both: yes; direct window within ±0.1: NO (step 1's largest control change over the full sector 2.2%, any sub-sector 4.2%).
+
+**Verdict: not decided.** What it does and does not say is in BRIEFING §66; only the beach log can judge the headline itself.
 

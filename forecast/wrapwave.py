@@ -1387,6 +1387,50 @@ def report_ib(res: dict, summ: dict) -> list[str]:
     return L
 
 
+def says_coronado(tr: dict, run: dict, v1: dict, v2: dict | None, final: str) -> list[str]:
+    """'What step 3 says', every number computed."""
+
+    rows = run["rows"]
+    cs = ("coronado_center", "coronado_south")
+    m1 = v1["medians"]
+    sizes = {b: [_q([r[b]["head_ratio"] for r in rows if b in r and lo <= r["buoy"] < hi])[0]
+                 for lo, hi in ((2.0, 2.5), (2.5, 3.0), (3.0, 99.0))] for b in cs}
+    share = {b: _q([r[b].get("flagged_share") for r in rows if b in r])[0] for b in cs}
+    dev = max(abs(((row["arrive"][0] - row["arrive"][1] + 180.0) % 360.0) - 180.0)
+              for b in cs for row in tr.get(b, {}).values())
+    metas = [load_job(CACHE / job_name("coronado", a, f, {}))["meta"]
+             for a in range(len(AXES["coronado"])) for f, _, _ in bins()]
+    flagged = [m for m in metas if m["flags"]]
+    rot = [s2 / s1 for b in cs for row in tr.get(b, {}).values() for _, s1, s2 in row["rotation"] if s1 > 0 and s2 > 0]
+    L = ["### What step 3 says", "",
+         f"- **{final[0].upper() + final[1:]}.** As run the median headline, model over rays, is "
+         f"{m1['coronado_center']['head']:.3f} at Center and {m1['coronado_south']['head']:.3f} at South, against "
+         f"the clearing line {CLEARS:.2f} and the naming line {NAMES:.2f}"
+         + (f"; with the flagged frames on the rays {v2['medians']['coronado_center']['head']:.3f} and "
+            f"{v2['medians']['coronado_south']['head']:.3f}." if v2 else "."),
+         f"- **The model moves the wrap's energy more than it removes it**: wrap energy before friction "
+         f"{m1['coronado_center']['wrap']:.2f} of the rays' at Center and {m1['coronado_south']['wrap']:.2f} at "
+         f"South, the direct window {m1['coronado_center']['direct']:.2f} and {m1['coronado_south']['direct']:.2f}; "
+         "the headline moves far less than the wrap.",
+         f"- **Flat with size**: Center {min(sizes[cs[0]]):.2f}-{max(sizes[cs[0]]):.2f}, South "
+         f"{min(sizes[cs[1]]):.2f}-{max(sizes[cs[1]]):.2f} across 46232 at 2-2.5, 2.5-3 and >= 3 m.",
+         f"- **Where it arrives agrees**: the arrival direction at 5 m within {dev:.0f}° of the rays' at every "
+         f"bin; where two frames read the same headings they agree (median {np.median(rot):.3f}, 10th-90th "
+         f"{np.percentile(rot, 10):.3f}-{np.percentile(rot, 90):.3f})."]
+    if flagged and v2:
+        L.append(
+            f"- **The flagged frames** ({len(flagged)} of {len(metas)}; start lines that fail the deep-water "
+            f"criterion) carry {100 * share[cs[0]]:.0f}% and {100 * share[cs[1]]:.0f}% of Center's and South's "
+            "shipped 5 m energy (median). In their headings the model gives more than the rays: handed back to the "
+            f"rays, the wrap energy falls to {v2['medians']['coronado_center']['wrap']:.2f} / "
+            f"{v2['medians']['coronado_south']['wrap']:.2f}. They are the least controlled part of the run: up to "
+            f"{100 * max(m['edge_share'] for m in flagged):.0f}% of the receivers' sensitivity sits in their "
+            f"start lines' taper and sides and up to {100 * max(m['shallow_share'] for m in flagged):.0f}% over "
+            "water shallower than the criterion, and step 1's controls read the 65° frame only.")
+    L.append("")
+    return L
+
+
 def report_coronado(tr: dict, run: dict, run_flagged: dict | None = None) -> list[str]:
     import datetime as dt
 
@@ -1433,9 +1477,10 @@ def report_coronado(tr: dict, run: dict, run_flagged: dict | None = None) -> lis
               f"(245-260°, 280-295°), the second's transfer over the first's: median {np.median(rot):.3f}, "
               f"10th-90th {np.percentile(rot, 10):.3f}-{np.percentile(rot, 90):.3f} ({len(rot)} pairs).", ""]
     rows = run["rows"]
-    L += ["### The carry: §60's big-westerly hours through the shipped chain", "",
-          f"{len(rows)} hours (`westerlygap.selected` on today's archive; §60's own were the {sum(1 for r in rows if str(r['time']) < SECTION_60_END)} "
-          f"to 21 Nov). Each hour as shipped (Madsen at the measured tide, surf zone from `SURF_START_M`, no chop); "
+    first, last = min(r["time"] for r in rows), max(r["time"] for r in rows)
+    L += ["### The carry: the big-westerly hours through the shipped chain", "",
+          f"{len(rows)} hours (`westerlygap.selected` on the archive, {first:%-d %b} - {last:%-d %b %Y}; §60's own were the "
+          f"{sum(1 for r in rows if str(r['time']) < SECTION_60_END)} to 21 Nov). Each hour as shipped (Madsen at the measured tide, surf zone from `SURF_START_M`, no chop); "
           "with the model the 5 m energy is rebuilt from its transfer over the bins and headings it carries, "
           "friction held cell by cell, and broken at the new 5 m height with period and heading held. Control: the "
           f"per-cell sum gives `carry`'s 5 m height to {run['worst_sum']:.1e} (worst).", "",
@@ -1474,6 +1519,7 @@ def report_coronado(tr: dict, run: dict, run_flagged: dict | None = None) -> lis
                 f"{_f(so['direct'], 2)}: **{v['verdict']}**.")
 
     final = v1["verdict"] if v2 is None or v2["verdict"] == v1["verdict"] else "not decided (the flagged frames decide it)"
+    L += says_coronado(tr, run, v1, v2, final)
     L += ["### The falsifier, stated before running", "",
           f"Clears the ray method: the median headline ratio >= {CLEARS} at both Center and South (or >= 1.05: the rays "
           f"under-deliver the wrap). Names it: <= {NAMES} at both, with the shortfall in the wrap (wrap energy "
@@ -1529,6 +1575,21 @@ def write_report(path: Path = OUT) -> Path:
          f"root by a {pb.N_PADE}-term rotated Padé approximant exact in the local depth, energy-flux variable, run "
          "backward from each start point by its exact adjoint; on the chain's own seabed and islands, read at the "
          "chain's own start points (module docstrings for the full design).", ""]
+    if IB_RESULT.exists() and CORONADO_RESULT.exists():
+        g = json.loads(IB_RESULT.read_text())["summary"]["gate"]
+        res = json.loads(CORONADO_RESULT.read_text())
+        v1, v2 = res["verdict"], res.get("verdict_flagged")
+        med = lambda v, b, k: v["medians"][b][k]
+        final = v1["verdict"] if not v2 or v2["verdict"] == v1["verdict"] else "not decided (the flagged frames decide it)"
+        L += [f"**Result.** At Imperial Beach, against CDIP 155, the model-fed chain is {g['big_wwnw']:.3f} of observed on "
+              f"big W-WNW hours (shipped 1.03) and {g['all']:.3f} on all (1.06): the gate passed, and model over shipped "
+              f"there is {g['baseline']:.3f}. At Center and South the median headline, model over rays, is "
+              f"{med(v1, 'coronado_center', 'head'):.3f} and {med(v1, 'coronado_south', 'head'):.3f}"
+              + (f" ({med(v2, 'coronado_center', 'head'):.3f} and {med(v2, 'coronado_south', 'head'):.3f} with the "
+                 "flagged frames on the rays)" if v2 else "")
+              + f"; wrap energy {med(v1, 'coronado_center', 'wrap'):.2f} / {med(v1, 'coronado_south', 'wrap'):.2f}, "
+              f"direct window {med(v1, 'coronado_center', 'direct'):.2f} / {med(v1, 'coronado_south', 'direct'):.2f}. "
+              f"**The falsifier: {final}.**", ""]
     if KNOWN.exists():
         L += report_controls(known_answers(), control_summary())
     if IB_RESULT.exists():
