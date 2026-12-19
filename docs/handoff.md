@@ -1241,7 +1241,7 @@ reload.
     its mark (docs_wording.md regenerated). Open: the owner's look on
     the iPhone.
 
-### Group 30: an alert issued for later, in the open Briefing only -- built (branch claude/gallant-johnson-z69eoj)
+### Group 30: an alert issued for later, in the open Briefing only -- merged without a PR (owner's word, 2026-12-19, after Tests passed on PR #301; branch claude/gallant-johnson-z69eoj)
 
 56. **The line's triangle only while an alert is in force; one issued for
     later under a clock** (owner's request and pick, 2026-12-19: C of four
@@ -1249,8 +1249,9 @@ reload.
     force", the clock in the triangle's ink, white at night). "new alert"
     kept and the Forecast tab untouched (owner's calls). briefing.md "An
     alert issued for later: in the open Briefing only, under a clock".
-    Open: docs.html's `#briefing-alerts` names no alert issued for later
-    (the owner's word on wording); the owner's look on the iPhone.
+    docs.html's `#briefing-alerts` adds "One issued but not yet in force
+    shows only in the open Briefing, under a clock, saying when it starts."
+    (owner's yes, same day). Open: the owner's look on the iPhone.
 
 ### Carryover prompts
 

@@ -767,6 +767,6 @@ three rounds:
   issued for later, now with no triangle on the line; the Forecast tab's
   alerts and their "from" lines. The record's words are the alerts' text
   (`briefingwording` reads `alertText`), never their marks, so no kept
-  line changes. docs.html's `#briefing-alerts` says only "a line each
-  while one is in force" and names none issued for later: left for the
-  owner's word.
+  line changes. docs.html's `#briefing-alerts` adds "One issued but not
+  yet in force shows only in the open Briefing, under a clock, saying when
+  it starts." (owner's yes, same day).
