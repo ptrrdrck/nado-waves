@@ -16,6 +16,13 @@ Two rules make this archive trustworthy for baseline-relative scoring:
   lost). A previously published value is never replaced by a missing one — the
   blanking is logged instead. Nothing is ever inferred, interpolated, or
   substituted.
+* The revisions file logs transitions, once each. The stored cell keeps a
+  withdrawn value, so it cannot say the value was withdrawn: the log's newest
+  row for that cell does, and a run that sees the same blank again adds
+  nothing. A withdrawn value that NDBC publishes again is logged too (``""``
+  to the value), so a second withdrawal is a new transition and is logged.
+  Logging every sighting instead took 46047's file past GitHub's 100 MB limit
+  on 2026-12-19: 2,010,081 rows, 3,957 of them distinct.
 """
 
 from __future__ import annotations
@@ -97,6 +104,28 @@ def _write_csv(path: Path, fieldnames: list[str], rows: list[dict[str, str]]) ->
     os.replace(temporary, path)
 
 
+def newest_revisions(path: Path, timestamps: set[str]) -> dict[tuple[str, str], tuple[str, str]]:
+    """The newest logged ``(old_value, new_value)`` per ``(timestamp, field)``.
+
+    Only cells whose timestamp is in ``timestamps`` are kept: a merge needs the
+    fetched window's, not the whole log's.
+    """
+
+    newest: dict[tuple[str, str], tuple[str, str]] = {}
+    if not path.exists():
+        return newest
+
+    with path.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            key = row.get("timestamp_utc") or ""
+            if key in timestamps:
+                newest[(key, row.get("field") or "")] = (
+                    row.get("old_value") or "",
+                    row.get("new_value") or "",
+                )
+    return newest
+
+
 def append_revisions(path: Path, revisions: list[dict[str, str]]) -> None:
     if not revisions:
         return
@@ -128,6 +157,7 @@ def merge_station(
     rev_path = revisions_path(data_dir, station_id)
 
     stored = read_rows(obs_path)
+    logged = newest_revisions(rev_path, {o.timestamp_utc for o in observations})
     result = MergeResult(station_id=station_id)
     revisions: list[dict[str, str]] = []
 
@@ -147,11 +177,30 @@ def merge_station(
             name = column.lower()
             old_value = existing.get(name, "")
             new_value = observation.get(column)
+            # The log's newest row for this cell is the stored value's
+            # withdrawal: NDBC was last seen publishing it blank.
+            withdrawn = old_value != "" and logged.get((key, name)) == (old_value, "")
 
             if old_value == new_value:
+                if withdrawn:
+                    # NDBC published the withdrawn value again. Log its return,
+                    # or a second withdrawal would read as the first one.
+                    result.revised += 1
+                    revisions.append(
+                        {
+                            "timestamp_utc": key,
+                            "field": name,
+                            "old_value": "",
+                            "new_value": new_value,
+                            "observed_at_utc": now,
+                        }
+                    )
                 continue
 
             if new_value == "":
+                if withdrawn:
+                    # Still blank, and already logged by an earlier run.
+                    continue
                 # NDBC dropped a value it had already published. Keep what we
                 # captured and log the blanking; never discard observed data.
                 result.blanked += 1

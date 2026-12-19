@@ -280,6 +280,23 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   (`windtide.tide_slots`, `departure_slots`) and `data/series` redraw with
   the corrected values; `tidephasewording.turns_seen` replays the turns as
   first seen but the departure on current values.
+- **NDBC's revisions are logged once per transition, never per sighting.**
+  `collector.archive` keeps a withdrawn value in the observations file (a
+  published value is never replaced by a blank), so the stored cell cannot
+  say it was withdrawn. Until 2026-12-19 every run that re-fetched the
+  45-day window logged every withdrawn cell again: 46047's log reached
+  2,010,081 rows, 3,957 of them distinct, grew about 37 KB a run, and at
+  100.01 MB GitHub refused the push (from about 13:05Z that day, so
+  collect-beach-inputs.yml went red every run and the site went stale).
+  Fixed the same day: the log's newest row for a cell is its state; a blank
+  already logged is not logged again, and a withdrawn value NDBC publishes
+  again is logged (`""` to the value), so a second withdrawal is a new row.
+  The three logs collect-beach-inputs.yml writes (46047, 46086, 46232) were
+  collapsed to each transition's first sighting: every dropped row repeated
+  its cell's previous row in the very next run that logged anything, so no
+  return-and-withdraw was hidden, and the newest row per cell is unchanged.
+  The full logs are in git history at b5647be. collect.yml's stations were
+  left as they were (another writer; owner's call).
 - **`data/series/` is derived and tracked, and that is not a breach either.**
   The chart's zoomed-out views need every archived hour through today's chain;
   at 0.18 s an hour a year is ~26 minutes, so a collection cannot rebuild it
