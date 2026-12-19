@@ -212,6 +212,69 @@ class TestWhatIsShown:
         assert alerts.in_force(segs, _t("2026-10-24T12:00:00Z"))[0]["id"] == first["id"]
         assert alerts.in_force(segs, _t("2026-10-24T17:00:00Z"))[0]["id"] == update["id"]
 
+    def test_in_force_longest_first_through_every_reissue_then_ending_first(self, tmp_path):
+        """Owner's call, 2026-12-19: NWS's 12:23Z reissue that day sent the
+        High Surf Advisory (in force since 05:00Z on 18 Dec, four versions)
+        and the Coastal Flood Advisory (since 12:00Z) again, ends unchanged;
+        each version starts when it is sent, so both started at 12:23Z and
+        the alphabet put the flood advisory on top. "It should stay on top
+        until it expires": in force longest first, through every reissue
+        (`since_utc`), then the one ending first."""
+        surf = props(1, "High Surf Advisory", sent="2026-12-17T10:29:00-08:00",
+                     onset="2026-12-17T21:00:00-08:00", ends="2026-12-20T09:00:00-08:00")
+        flood = props(2, "Coastal Flood Advisory", sent="2026-12-18T19:35:00-08:00",
+                      onset="2026-12-19T04:00:00-08:00", ends="2026-12-22T04:00:00-08:00")
+        surf2 = props(3, "High Surf Advisory", sent="2026-12-19T04:23:00-08:00", onset="2026-12-17T21:00:00-08:00",
+                      ends="2026-12-20T09:00:00-08:00", vtec="CON", message="Update", refs=(surf["id"],))
+        flood2 = props(4, "Coastal Flood Advisory", sent="2026-12-19T04:23:00-08:00", onset="2026-12-19T04:00:00-08:00",
+                       ends="2026-12-22T04:00:00-08:00", vtec="CON", message="Update", refs=(flood["id"],))
+        segs = alerts.segments(alerts.load(keep(tmp_path, surf, flood, surf2, flood2)))
+        assert {(s["event"], s["start_utc"], s["since_utc"]) for s in segs if s["id"] in (surf2["id"], flood2["id"])} == {
+            ("High Surf Advisory", "2026-12-19T12:23:00Z", "2026-12-18T05:00:00Z"),
+            ("Coastal Flood Advisory", "2026-12-19T12:23:00Z", "2026-12-19T12:00:00Z")}
+        for at in ("2026-12-19T12:18:00Z", "2026-12-19T12:28:00Z", "2026-12-20T16:59:00Z"):
+            assert [a["event"] for a in alerts.briefing(tmp_path, _t(at))] == [
+                "High Surf Advisory", "Coastal Flood Advisory"], at
+        assert [a["event"] for a in alerts.briefing(tmp_path, _t("2026-12-20T17:00:00Z"))] == ["Coastal Flood Advisory"]
+        # One that ends and is issued again later starts a new run.
+        again = props(5, "High Surf Advisory", sent="2026-12-21T08:00:00-08:00", onset="2026-12-21T08:00:00-08:00",
+                      ends="2026-12-23T08:00:00-08:00", vtec="NEW")
+        segs = alerts.segments(alerts.load(keep(tmp_path, again)))
+        assert next(s["since_utc"] for s in segs if s["id"] == again["id"]) == "2026-12-21T16:00:00Z"
+        assert [a["event"] for a in alerts.briefing(tmp_path, _t("2026-12-21T17:00:00Z"))] == [
+            "Coastal Flood Advisory", "High Surf Advisory"]
+        # Started together: the one ending first on top.
+        segs = [{"event": "B", "start_utc": "t1", "since_utc": "t1", "ends_utc": "t5", "stop_utc": "t5", "sent_utc": "t0"},
+                {"event": "A", "start_utc": "t1", "since_utc": "t1", "ends_utc": "t9", "stop_utc": "t9", "sent_utc": "t0"}]
+        assert [s["event"] for s in sorted(segs, key=lambda s: (s["since_utc"], s["ends_utc"], s["event"]))] == ["B", "A"]
+        assert 'key=lambda s: (s.get("since_utc") or s["start_utc"], s["ends_utc"] or s["stop_utc"] or "~", s["event"])' in \
+            Path(alerts.__file__).read_text(encoding="utf-8")
+
+    def test_the_forecast_tab_orders_them_as_the_briefing_does(self):
+        """Owner's call, 2026-12-19: the hour's alerts in force longest first
+        (`since_utc`, the earliest of the hour's versions'), then ending
+        first; an older alerts.json with no `since_utc` reads its start."""
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("node is not available")
+        fn = PAGE[PAGE.index("const alertSince = "):PAGE.index("\n// On a phone and the stack the hour's alerts fold")]
+        rows = [
+            {"event": "Coastal Flood Advisory", "start_utc": "2026-12-19T12:23:00Z", "since_utc": "2026-12-19T12:00:00Z",
+             "stop_utc": "2026-12-22T12:00:00Z", "ends_utc": "2026-12-22T12:00:00Z"},
+            {"event": "High Surf Advisory", "start_utc": "2026-12-19T12:23:00Z", "since_utc": "2026-12-18T05:00:00Z",
+             "stop_utc": "2026-12-20T17:00:00Z", "ends_utc": "2026-12-20T17:00:00Z"},
+            {"event": "Coastal Flood Watch", "start_utc": "2026-12-19T15:00:00Z",
+             "stop_utc": "2026-12-23T23:00:00Z", "ends_utc": "2026-12-23T23:00:00Z"},
+            {"event": "Rip Current Statement", "start_utc": "2026-12-19T15:00:00Z",
+             "stop_utc": "2026-12-20T03:00:00Z", "ends_utc": "2026-12-20T03:00:00Z"}]
+        script = (f"let ALERTS = {{alerts: {json.dumps(rows)}}}; const DATA = {{hour_step_h: 3}};\n"
+                  "const fcAlertsFolded = () => false, fcAlertTri = () => '', ALERT_TRI = '';\n"
+                  "const alertRow = (a) => a.event + '|';\n" + fn
+                  + "\nconsole.log(fcAlerts({valid_utc: '2026-12-19T15:00:00Z'}));")
+        out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
+        assert out.stdout.strip().split("|")[:-1] == [
+            "High Surf Advisory", "Coastal Flood Advisory", "Rip Current Statement", "Coastal Flood Watch"]
+
     def test_a_cancel_ends_it_and_is_never_shown(self, tmp_path):
         first = props(1)
         for cancel in (props(2, sent="2026-10-24T09:00:00-07:00", vtec="CAN", message="Update", refs=(first["id"],)),

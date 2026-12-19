@@ -272,7 +272,10 @@ def announced(got: list[dict]) -> bool:
 #: status that held (`water.lift`), an offshore line's due time (`offshore.changed.due`),
 #: the day's turn times (`tide.turns`), the same trains in a new order
 #: (`swell.order`), an alert still to start that has started
-#: (`alert.started`), a wind sea the wind let go of or took up again
+#: (`alert.started`), the same alerts in a new order (`alert.order`: NWS's
+#: reissue at 12:23Z on 19 Dec moved one, and the order kept since 2026-12-19,
+#: in force longest first through every reissue, `alerts.in_force`, moved it
+#: back), a wind sea the wind let go of or took up again
 #: (`swell.driven`, also when it moved: the shift is said, the italic on its
 #: own line shows the rest), the same trains in the page's new words
 #: (`swell.wording`: a let-go wind sea's " (no longer driven)" became
@@ -331,8 +334,11 @@ def changes(kept: dict | None, built: dict) -> list[dict]:
     a, b = kept.get("text") or {}, built.get("text") or {}
     out = []
     if a.get("alerts") != b.get("alerts"):
-        out += _alert_changes(kept.get("alerts") or [], built.get("alerts") or [],
-                              kept.get("built_utc"), built.get("built_utc")) or [{"kind": "alert.other"}]
+        named = _alert_changes(kept.get("alerts") or [], built.get("alerts") or [],
+                               kept.get("built_utc"), built.get("built_utc"))
+        if not named and sorted(a.get("alerts") or []) == sorted(b.get("alerts") or []):
+            named = [{"kind": "alert.order"}]   # the same alerts' lines in a new order
+        out += named or [{"kind": "alert.other"}]
     if a.get("water_quality") != b.get("water_quality"):
         out += _water_changes(kept.get("water_quality") or {}, built.get("water_quality") or {},
                               kept.get("built_utc"), built.get("built_utc")) or [{"kind": "water.other"}]

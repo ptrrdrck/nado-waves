@@ -325,6 +325,21 @@ def test_the_shown_kinds_come_first_in_the_lines_order():
     assert bf.SHOWN.index("alert.new") < bf.SHOWN.index("water.status") < bf.SHOWN.index("surf.up")
 
 
+def test_the_same_alerts_in_a_new_order_are_kept_and_never_said():
+    """NWS's 12:23Z reissue on 19 Dec moved the High Surf Advisory under
+    the Coastal Flood Advisory; the order kept since (owner's call, same
+    day: in force longest first through every reissue) moves it back. The
+    same lines in a new order are `alert.order`, kept, never said."""
+    surf, flood = "High Surf Advisory until 9 AM Sun", "Coastal Flood Advisory until 4 AM Tue"
+    old = {**_built("t"), "text": {"alerts": [surf, flood]}, "alerts": [{"event": "High Surf Advisory"},
+                                                                         {"event": "Coastal Flood Advisory"}]}
+    new = {**old, "text": {"alerts": [flood, surf]}, "alerts": old["alerts"][::-1]}
+    assert bf.changes(old, new) == [{"kind": "alert.order"}]
+    assert "alert.order" not in bf.SHOWN
+    changed = {**new, "text": {"alerts": [flood, surf.replace("Sun", "Mon")]}}
+    assert _kinds(old, changed) == ["alert.other"]       # not only the order
+
+
 def test_every_kept_update_names_its_changes_and_none_is_unexplained_since_the_wording_settled():
     """Recomputed over the record (the record is never rewritten): from 25
     Oct, when the swell's wording reached its present shape, every update's

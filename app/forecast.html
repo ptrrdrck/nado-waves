@@ -11037,7 +11037,11 @@ function drawLive() {
 // NWS's coast and ocean alerts over the hour shown (owner's call,
 // 2026-10-24): every version in force at some moment from the hour to the
 // next one the picker offers, a line an event -- the version ending last,
-// said "from" only when the event had not started by the hour.
+// said "from" only when the event had not started by the hour. In force
+// longest first, through every reissue (`since_utc`, `alerts.segments`),
+// then the one ending first, as the Briefing's (owner's call, 2026-12-19:
+// a reissue had made every version's start its send time).
+const alertSince = (a) => Date.parse(a.since_utc || a.start_utc);
 function fcAlerts(step) {
   if (!ALERTS || !step) return "";
   const t = Date.parse(step.valid_utc), span = ((DATA && DATA.hour_step_h) || 3) * 3600000;
@@ -11048,9 +11052,12 @@ function fcAlerts(step) {
     const have = byEvent.get(a.event);
     byEvent.set(a.event, !have ? {...a, stop}
       : {...(stop >= have.stop ? {...a, stop} : have),
-         start_utc: start < Date.parse(have.start_utc) ? a.start_utc : have.start_utc});
+         start_utc: start < Date.parse(have.start_utc) ? a.start_utc : have.start_utc,
+         since_utc: alertSince(a) < alertSince(have) ? a.since_utc || a.start_utc : have.since_utc || have.start_utc});
   }
-  const rows = [...byEvent.values()].sort((x, y) => Date.parse(x.start_utc) - Date.parse(y.start_utc));
+  const ends = (a) => (a.ends_utc ? Date.parse(a.ends_utc) : a.stop);
+  const rows = [...byEvent.values()].sort((x, y) => alertSince(x) - alertSince(y)
+    || (ends(x) === ends(y) ? 0 : ends(x) < ends(y) ? -1 : 1) || (x.event < y.event ? -1 : 1));
   const tri = fcAlertsFolded() ? fcAlertTri() : ALERT_TRI;
   return rows.map((a) => alertRow(a, step.valid_utc, tri)).join("");
 }

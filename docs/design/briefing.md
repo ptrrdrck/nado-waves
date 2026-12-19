@@ -837,3 +837,32 @@ three rounds:
   768, 0.83 at 834–940; Both 0.78 at 700, 0.86 at 744, 0.93 at 834–940;
   imperial and 1000 px up untouched. It follows a resize both ways
   without a draw (1000 → 744 → 1000 px: 1 → 0.77 → 1).
+
+## Alerts in force longest first, through every reissue (2026-12-19)
+
+- **Why the order changed** (owner's question, 2026-12-19, after the 12:28Z
+  update moved the Coastal Flood Advisory above the High Surf Advisory).
+  NWS's 12:23Z reissue sent both again, ends unchanged. `alerts.segments`
+  starts each version when it is sent, and `in_force` sorted by that start,
+  then the event's name: both started at 12:23Z, and "Coastal" sorts before
+  "High". The High Surf Advisory had been in force without a break since
+  05:00Z on 18 Dec, through four versions; the Coastal Flood Advisory since
+  12:00Z on 19 Dec. The Forecast tab sorted the same way, by the earliest
+  version over the hour, and for hours after the reissue fell back to the
+  file's order on the tie.
+- **The rule** (owner's call, same day: "The high surf advisory is
+  expiring first and was in force first so I think it should stay on top
+  until it expires"): in force longest first, then the one ending first.
+  `segments` gives each version `since_utc`, the start of its event's
+  unbroken run of versions (each starting by the time an earlier one
+  stops); one that ends and is issued again later starts a new run.
+  `in_force` sorts by it, then `ends_utc`, then the name; `fcAlerts` takes
+  the earliest `since_utc` of the hour's versions (its start for an older
+  alerts.json) and sorts the same way. Alerts issued for later stay below
+  those in force, earliest start first. Replayed on the archive: the High
+  Surf Advisory on top at 12:18Z, 12:28Z and 18:30Z on 19 Dec.
+- **`alert.order`**: the same alert lines in a new order, kept and never
+  said, as `swell.order` is. The 12:28Z update read `alert.other` and broke
+  the record test (`test_every_kept_update_names_its_changes...`, red on
+  master from that update); it now reads `alert.order`, and so will the
+  first build after the merge, which moves the High Surf Advisory back.

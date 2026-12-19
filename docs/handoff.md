@@ -1297,6 +1297,13 @@ reload.
     owner's look on the iPhone and an iPad; a one-off "surf down" at the
     first update after the merge if the top then stands 0.1–0.4 ft over a
     whole foot (the kept words ceiled, the new ones not).
+59. **Alerts in force longest first, through every reissue** (owner's
+    question and call, 2026-12-19, after NWS's 12:23Z reissue put the
+    Coastal Flood Advisory above the High Surf Advisory; briefing.md
+    "Alerts in force longest first, through every reissue") -- built,
+    both tabs (`alerts.segments`' `since_utc`, `in_force`, `fcAlerts`),
+    with a pure reorder named `alert.order`, kept and never said, which
+    turned the record test green again (red on master from that update).
 
 ### Carryover prompts
 
