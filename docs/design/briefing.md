@@ -837,6 +837,31 @@ three rounds:
   768, 0.83 at 834–940; Both 0.78 at 700, 0.86 at 744, 0.93 at 834–940;
   imperial and 1000 px up untouched. It follows a resize both ways
   without a draw (1000 → 744 → 1000 px: 1 → 0.77 → 1).
+- **The "+" on the dash's line** (owner's report, same day: "the plus
+  sign seems to be sitting a pixel low. It should be exactly even with the
+  range's dash"). Archivo draws the plus's bar 0.015 em under the en dash's
+  middle, at 600 and at 400 alike (canvas, 400 px: dash 0.270 em over the
+  baseline, plus bar 0.255): 0.4 px in the 27 px headline, 1.2 device px
+  on a 3x phone. `plusTop` draws the "+" in a `.plus` span, raised
+  0.015 em by `transform`, the number and its "+" held in a
+  `white-space:nowrap` span (an inline-block may break from its number);
+  the words, tags stripped, keep a bare "6+", and the record's wording is
+  unchanged. Tried and dropped: `position:relative; top` (snapped to a
+  whole CSS pixel, 0.5 px high), `vertical-align` (grew the line box, the
+  headline 0.4 px lower), `vertical-align` with `line-height:0`
+  (overshot). In the week strip each drawn line is one span, because the
+  cell is a flex column and an element of its own would stand on a line
+  of its own (the first try split "3–4+ ft" over three). Measured
+  (Chromium, 834 px, Both, the painted pixels, the plus's stroke taken
+  out), the plus's bar against the dash's middle, in device px: at 3x the
+  headline 1.26 low → 0.26 low, its bracket 0.66 low → 0.34 high, the
+  week cell 0.70 low → 0.30 high, its bracket 0.34 low (unmoved); at 2x
+  the headline 0.81 low → 0.19 high, the rest unmoved (0.37–0.54 low).
+  Chromium sets text on whole device pixels vertically, so a raise under
+  half a pixel moves nothing and one over moves a whole one: every "+" now
+  sits on the pixel row nearest its dash's middle, the closest a screen
+  can draw it. Layout unchanged (the headline's box, 29.7 px, and the
+  next row's top to the hundredth; a week cell 42 px). WebKit unmeasured.
 
 ## Alerts in force longest first, through every reissue (2026-12-19)
 

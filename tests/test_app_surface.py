@@ -4904,7 +4904,7 @@ class TestTheBriefing:
             SOURCE.index(".brief-block{"):SOURCE.index("}", SOURCE.index(".brief-block{"))]
         # A unit pair leads with `briefNum` through `dual`, which keeps the
         # bracket grey; on Imperial or Metric the one value shown is the ink.
-        for made in ("dual(`${lo}–${hi}${plus}\\u00a0ft`,", "briefNum(`${tn.period_s.toFixed(1)}\\u00a0s`)",
+        for made in ("dual(`${lo}–${plusTop(hi, plus)}\\u00a0ft`,", "briefNum(`${tn.period_s.toFixed(1)}\\u00a0s`)",
                      "briefNum(`${Math.round(w.humidity_pct)}%`)",
                      '<tspan class="ft">${ft}</tspan>${m ? ` <tspan class="m">${m}</tspan>` : ""}',
                      "dual(`${inches.toFixed(2)} in`, `${(inches * MM_PER_IN).toFixed(1)} mm`, briefNum)",
@@ -5683,15 +5683,33 @@ class TestTheWeekStrip:
     def test_its_range_is_the_briefings_range(self):
         card = self.fn("weekCard")
         assert "const [lo, hi, plus] = feetRange(ms);" in card
+        # Its label the bare "+", its cell the "+" drawn on the dash's line,
+        # each line one span (the cell is a flex column).
         assert "${hi}${plus}\u00a0ft" in card and "${plus}\u00a0m" in card
-        assert "dual(...range)" in card and "dualText(...range)" in card
+        assert "<span>${lo}–${plusTop(hi, plus)}\u00a0ft</span>" in card
+        assert "${plusTop((hi / FT_PER_M).toFixed(1), plus)}\u00a0m</span>" in card
+        assert "dual(...drawn)" in card and "dualText(...range)" in card
         brief = SOURCE[SOURCE.index("function briefSwell"):]
         brief = brief[:brief.index("\n}\n")]
         assert "const [lo, hi, plus] = feetRange(rows.map((r) => r.hs_m));" in brief
-        assert "${hi}${plus}\\u00a0ft" in brief and "${plus}\\u00a0m" in brief
+        assert "${plusTop(hi, plus)}\\u00a0ft" in brief
+        assert "${plusTop((hi / FT_PER_M).toFixed(1), plus)}\\u00a0m" in brief
         fc = self.fn("fcSwellBrief")
         assert "const [lo, hi, plus] = feetRange(hs);" in fc
-        assert "${hi}${plus}\\u00a0ft" in fc and "${plus}\\u00a0m" in fc
+        assert "${plusTop(hi, plus)}\\u00a0ft" in fc
+        assert "${plusTop((hi / FT_PER_M).toFixed(1), plus)}\\u00a0m" in fc
+
+    def test_a_ranges_plus_sits_on_its_dashs_line(self):
+        """Owner's report, 2026-12-19: the "+" sat a pixel low. Archivo draws
+        the plus's bar 0.015 em under the en dash's middle; a transform
+        raises it and moves nothing else, and the number keeps its "+"."""
+        assert ".plus{display:inline-block;transform:translateY(-.015em)}" in SOURCE
+        assert ".plus-top{white-space:nowrap}" in SOURCE
+        start = SOURCE.index("const plusTop = ")
+        got = _node_run(SOURCE[start:SOURCE.index("\n", start) + 1]
+                        + "console.log(JSON.stringify([plusTop(6, '+'), plusTop(7, ''), plusTop('1.8', '+')]));\n")
+        assert json.loads(got) == ['<span class="plus-top">6<span class="plus">+</span></span>', "7",
+                                   '<span class="plus-top">1.8<span class="plus">+</span></span>']
 
     def test_a_range_is_rounded_from_the_heights_the_cards_show(self):
         """Owner's call, 2026-11-05, after "3-5 ft" over cards that never
@@ -6582,7 +6600,7 @@ class TestTheSwellCardsTabsBoxAndTray:
     ]
 
     def _fc(self, cards, setup=""):
-        js = (UNITS_JS + "const FT_PER_M = 3.28084;\n" + SOURCE[SOURCE.index("const feetRange = "):SOURCE.index("\nconst speed = ")] + "\n"
+        js = (UNITS_JS + "const FT_PER_M = 3.28084;\n" + SOURCE[SOURCE.index("const plusTop = "):SOURCE.index("\nconst speed = ")] + "\n"
               + self.fn("point") + self.fn("briefSpark") + self.fn("briefSwellRow")
               + "const briefNum = (s) => `<b>${s}</b>`;\n"
               + "const briefWindow = (h) => (h >= 48 ? `${Math.round(h / 24)} d` : `${h} h`);\n"
@@ -6616,8 +6634,9 @@ class TestTheSwellCardsTabsBoxAndTray:
         # in both units (owner's call, 2026-12-19).
         assert "2–4\u00a0ft" in html
         plus = [{**c, "hsWindow": ft / 3.28084} for c, ft in zip(self.FC_CARDS, (4.3, 5.7, 6.1))]
-        assert "4–6+\u00a0ft" in self._fc(plus)
-        assert "1.2–1.8+\u00a0m" in self._fc(plus, setup="UNITS = 'metric';")
+        top = '<span class="plus-top">{}<span class="plus">+</span></span>'
+        assert "4–" + top.format(6) + "\u00a0ft" in self._fc(plus)
+        assert "1.2–" + top.format("1.8") + "\u00a0m" in self._fc(plus, setup="UNITS = 'metric';")
         # The window is the 24 h from the hour, its dot on the hour.
         assert "next 24 h" in html and 'class="brief-spark big"' in html
         assert 'cx="1.0"' in html

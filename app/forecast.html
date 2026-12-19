@@ -253,6 +253,15 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-block.brief-swell{gap:6px}
 .brief-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brief-big{font-size:27px;line-height:1.1;letter-spacing:-.01em;min-width:0}
+/* A range's "+" (`plusTop`) on its dash's line (owner's report,
+   2026-12-19: "a pixel low"): Archivo draws the plus's bar 0.015 em under
+   the en dash's middle, at 600 and at 400 (0.4 px in the 27 px headline,
+   a device pixel on a 3x phone). Raised by a transform, which moves
+   nothing else: `top` snapped to a whole pixel and overshot (0.5 px high),
+   and `vertical-align` grew the line box (the headline 0.4 px lower). An
+   inline-block may break from its number, so the two are held together. */
+.plus{display:inline-block;transform:translateY(-.015em)}
+.plus-top{white-space:nowrap}
 .brief-big .unit{font-size:15px;letter-spacing:0;white-space:nowrap}
 .brief-sub{margin-top:-3px}
 .brief-sep{color:var(--faint);margin:0 6px}
@@ -2543,6 +2552,9 @@ const height = (m) => (m == null ? "\u2014" : dual(`${(m * FT_PER_M).toFixed(1)}
 // never a "+". [lo, hi, "+" or ""]. The Swell card's headline on both
 // tabs (the Briefing's swell block, whose `_RANGE` reads the "+") and the
 // week strip's cells (their words sized to fit, `fitWeek`).
+// A range's top as drawn, its "+" on the dash's line (`.plus`) and held
+// to its number; the words, tags stripped, keep a bare "6+".
+const plusTop = (top, plus) => (plus ? `<span class="plus-top">${top}<span class="plus">+</span></span>` : `${top}`);
 const feetRange = (ms) => {
   const ft = ms.map((m) => Number((m * FT_PER_M).toFixed(1)));
   const lo = Math.floor(Math.min(...ft)), top = Math.max(...ft);
@@ -3267,8 +3279,8 @@ function briefSwell(B) {
   const rows = (s.breaks || []).filter((r) => r.hs_m != null);
   if (rows.length) {
     const [lo, hi, plus] = feetRange(rows.map((r) => r.hs_m));
-    out.push({kind: "beach", range: dual(`${lo}–${hi}${plus}\u00a0ft`,
-      `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)}${plus}\u00a0m`, briefNum),
+    out.push({kind: "beach", range: dual(`${lo}–${plusTop(hi, plus)}\u00a0ft`,
+      `${(lo / FT_PER_M).toFixed(1)}–${plusTop((hi / FT_PER_M).toFixed(1), plus)}\u00a0m`, briefNum),
       spark: briefSpark(s.spark, s.window_h || 24),
       window: s.spark && s.spark.length > 1 ? briefWindow(s.window_h || 24) : ""});
     for (const tn of s.trains || []) {
@@ -9779,8 +9791,8 @@ function fcSwellBrief(step, cards) {
   // Model steps are 3 h apart: a gap is a missing step, not a missing hour.
   const opts = {start: at, dot: at, gapH: 4.5};
   const spark = briefSpark(pts, FC_SPARK_H, {...opts, w: 112, h: 28, cls: "big"}) + briefSpark(pts, FC_SPARK_H, opts);
-  const rows = [{kind: "beach", range: dual(`${lo}–${hi}${plus}\u00a0ft`,
-    `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)}${plus}\u00a0m`, briefNum),
+  const rows = [{kind: "beach", range: dual(`${lo}–${plusTop(hi, plus)}\u00a0ft`,
+    `${(lo / FT_PER_M).toFixed(1)}–${plusTop((hi / FT_PER_M).toFixed(1), plus)}\u00a0m`, briefNum),
     spark, window: spark ? `next ${briefWindow(FC_SPARK_H)}` : ""}];
   for (const tn of fcSwellTrains(cards)) {
     const dir = fcHeading(tn);
@@ -10018,11 +10030,16 @@ function weekCard(step) {
       const ms = d.hours.map((h) => h.hs[id]).filter((m) => m != null);
       if (!ms.length) return `<span class="week-cell none">&mdash;</span>`;
       const [lo, hi, plus] = feetRange(ms);
+      // Its label the bare "+", its cell the "+" drawn (`plusTop`), each
+      // line one span: the cell is a flex column, so an element of its own
+      // would stand on a line of its own.
       const range = [`${lo}–${hi}${plus} ft`, `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)}${plus} m`];
+      const drawn = [`<span>${lo}–${plusTop(hi, plus)} ft</span>`,
+        `<span>${(lo / FT_PER_M).toFixed(1)}–${plusTop((hi / FT_PER_M).toFixed(1), plus)} m</span>`];
       return `<button type="button" class="week-cell heat" style="--cell-bg:${weekHeat(ms)}"`
         + ` data-week-pick="${d.key}" data-week-break="${id}"`
         + ` aria-label="${name}, ${SHORT[id]}: ${dualText(...range)} in daylight. Shows its biggest hour.">`
-        + `${dual(...range)}</button>`;
+        + `${dual(...drawn)}</button>`;
     }).join("");
     const past = d.hours.every((h) => h.ms < now);
     return `<div class="week-day${d.key === on ? " on" : ""}${past ? " past" : ""}" data-week-day="${d.key}"`

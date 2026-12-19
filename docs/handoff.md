@@ -1304,6 +1304,12 @@ reload.
     both tabs (`alerts.segments`' `since_utc`, `in_force`, `fcAlerts`),
     with a pure reorder named `alert.order`, kept and never said, which
     turned the record test green again (red on master from that update).
+60. **The range's "+" on its dash's line** (owner's report, 2026-12-19:
+    "a pixel low"; briefing.md, the headline's "+" section, last bullet)
+    -- built and merged to master without a PR (owner's call): `plusTop`,
+    `.plus` raised 0.015 em by a transform; in Chromium every "+" now on
+    the device-pixel row nearest the dash's middle (3x headline 1.26 low
+    → 0.26 low). Open: the owner's look on the iPhone (WebKit unmeasured).
 
 ### Carryover prompts
 
