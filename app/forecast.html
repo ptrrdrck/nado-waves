@@ -2037,8 +2037,9 @@ nav.tabs{position:relative}
 
 /* THE WEEK STRIP (owner's request, 2026-10-30, version C of the mock), on
    the Forecast tab only: a cell a day and a break, the range of breaking
-   heights over the day's daylight steps, floored and ceiled to whole feet
-   as the Briefing's headline is; one outline round the picked day's three.
+   heights over the day's daylight steps, in whole feet as the Briefing's
+   headline is, "4–6+" and all (`feetRange`), at one size the strip's
+   widest cell sets (`fitWeek`); one outline round the picked day's three.
    On a phone the days are a carousel that snaps a day at a time under a
    fixed outline, and the day that settles there is picked; wider, every
    day sits in a row and the outline moves. */
@@ -2058,9 +2059,9 @@ nav.tabs{position:relative}
 .week-date{background:none;padding:0;font-size:12.5px;font-weight:600;color:var(--soft);white-space:nowrap}
 .week-day.on .week-date{color:var(--ink)}
 .week-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:7px;
-  background:var(--paper);padding:2px 4px;font-size:14.5px;font-weight:600;line-height:1.15;
+  background:var(--paper);padding:2px 4px;font-size:calc(14.5px * var(--wk-fit, 1));font-weight:600;line-height:1.15;
   font-variant-numeric:tabular-nums;white-space:nowrap}
-.week-cell .unit{display:block;font-size:11.5px}
+.week-cell .unit{display:block;font-size:calc(11.5px * var(--wk-fit, 1))}
 .week-cell.none{color:var(--faint);font-weight:400;cursor:default}
 /* Heat (owner's request, 2026-11-21): the cell's colour from `weekHeat`,
    its words in the ramp's dark ink; a past day's mixed toward the paper,
@@ -2531,15 +2532,23 @@ const gustLine = (kt) => (kt ? ` <span class="gust"><span class="unit">gusting</
 let LAYOUT = "phone";
 const WIDE = () => LAYOUT === "stack" || LAYOUT === "console";
 const height = (m) => (m == null ? "\u2014" : dual(`${(m * FT_PER_M).toFixed(1)} ft`, `${m.toFixed(2)} m`));
-// Breaking heights as one range in whole feet: the lowest rounded down and
-// the highest up, at least a foot apart, from each height AS ITS CARD SHOWS
-// IT, to the tenth of a foot (owner's call, 2026-11-05: 2.999 / 3.809 /
-// 4.022 ft, shown 3.0 / 3.8 / 4.0, made a 2-5 ft range). The
-// Briefing's headline and the week strip's cells.
+// Breaking heights as one range in whole feet, from each height AS ITS CARD
+// SHOWS IT, to the tenth of a foot (owner's call, 2026-11-05: 2.999 / 3.809
+// / 4.022 ft, shown 3.0 / 3.8 / 4.0, made a 2-5 ft range): the lowest
+// rounded down; the highest to the NEAREST foot, with a "+" when that
+// rounded it down (owner's call, 2026-12-19, after "4-7 ft" over 4.3 / 5.7
+// / 6.1: now "4-6+"), so 6.1-6.4 is "6+", 6.5-7.0 "7" and 6.0 "6", and the
+// top is never more than half a foot over the biggest card (ceiled, 0.9);
+// at least a foot apart, which keeps three cards inside one foot "4-5",
+// never a "+". [lo, hi, "+" or ""]. The Swell card's headline on both
+// tabs (the Briefing's swell block, whose `_RANGE` reads the "+") and the
+// week strip's cells (their words sized to fit, `fitWeek`).
 const feetRange = (ms) => {
   const ft = ms.map((m) => Number((m * FT_PER_M).toFixed(1)));
-  const lo = Math.floor(Math.min(...ft));
-  return [lo, Math.max(lo + 1, Math.ceil(Math.max(...ft)))];
+  const lo = Math.floor(Math.min(...ft)), top = Math.max(...ft);
+  const whole = Math.floor(top), tenth = Math.round((top - whole) * 10);
+  if (whole <= lo) return [lo, lo + 1, ""];
+  return tenth >= 5 ? [lo, whole + 1, ""] : [lo, whole, tenth ? "+" : ""];
 };
 const speed = (kt) => (kt == null ? "\u2014" : dual(`${Math.round(kt * MPH_PER_KT)} mph`, `${Math.round(kt)} kt`));
 
@@ -3257,9 +3266,9 @@ function briefSwell(B) {
   const out = [];
   const rows = (s.breaks || []).filter((r) => r.hs_m != null);
   if (rows.length) {
-    const [lo, hi] = feetRange(rows.map((r) => r.hs_m));
-    out.push({kind: "beach", range: dual(`${lo}–${hi}\u00a0ft`,
-      `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)}\u00a0m`, briefNum),
+    const [lo, hi, plus] = feetRange(rows.map((r) => r.hs_m));
+    out.push({kind: "beach", range: dual(`${lo}–${hi}${plus}\u00a0ft`,
+      `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)}${plus}\u00a0m`, briefNum),
       spark: briefSpark(s.spark, s.window_h || 24),
       window: s.spark && s.spark.length > 1 ? briefWindow(s.window_h || 24) : ""});
     for (const tn of s.trains || []) {
@@ -9765,13 +9774,13 @@ function fcSwellTrains(cards) {
 function fcSwellBrief(step, cards) {
   const hs = cards.map((c) => c.hsWindow).filter((v) => v != null);
   if (!step || !hs.length) return "";
-  const [lo, hi] = feetRange(hs);
+  const [lo, hi, plus] = feetRange(hs);
   const at = Date.parse(step.valid_utc) / 1000, pts = fcBeachSpark();
   // Model steps are 3 h apart: a gap is a missing step, not a missing hour.
   const opts = {start: at, dot: at, gapH: 4.5};
   const spark = briefSpark(pts, FC_SPARK_H, {...opts, w: 112, h: 28, cls: "big"}) + briefSpark(pts, FC_SPARK_H, opts);
-  const rows = [{kind: "beach", range: dual(`${lo}–${hi}\u00a0ft`,
-    `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)}\u00a0m`, briefNum),
+  const rows = [{kind: "beach", range: dual(`${lo}–${hi}${plus}\u00a0ft`,
+    `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)}${plus}\u00a0m`, briefNum),
     spark, window: spark ? `next ${briefWindow(FC_SPARK_H)}` : ""}];
   for (const tn of fcSwellTrains(cards)) {
     const dir = fcHeading(tn);
@@ -10008,8 +10017,8 @@ function weekCard(step) {
     const cells = ORDER.map((id) => {
       const ms = d.hours.map((h) => h.hs[id]).filter((m) => m != null);
       if (!ms.length) return `<span class="week-cell none">&mdash;</span>`;
-      const [lo, hi] = feetRange(ms);
-      const range = [`${lo}–${hi} ft`, `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)} m`];
+      const [lo, hi, plus] = feetRange(ms);
+      const range = [`${lo}–${hi}${plus} ft`, `${(lo / FT_PER_M).toFixed(1)}–${(hi / FT_PER_M).toFixed(1)}${plus} m`];
       return `<button type="button" class="week-cell heat" style="--cell-bg:${weekHeat(ms)}"`
         + ` data-week-pick="${d.key}" data-week-break="${id}"`
         + ` aria-label="${name}, ${SHORT[id]}: ${dualText(...range)} in daylight. Shows its biggest hour.">`
@@ -10060,11 +10069,47 @@ function weekFade(sc) {
     d.style.transform = `scale(${(1 - 0.1 * k).toFixed(3)})`;
   });
 }
+// Every cell's words at one size, the strip's (owner's yes, 2026-12-19):
+// the "+" in metric grew cells past their day on a tablet's row (700-940
+// px) and into the next, and "0.6–0.9 m" already spilled at 700-768. The
+// widest cell's words, as laid out, set the size for them all (`--wk-fit`
+// on the strip, scaling the cell's 14.5 px and its bracket's 11.5 px
+// alike), never under three quarters; a strip whose cells fit keeps its
+// own size. Again on a new width, and once the fonts are in.
+const WEEK_FIT_MIN = 0.75, WEEK_FIT_SLACK = 0.5;
+const WEEK_WIDTH = new WeakMap();
+const weekResize = typeof ResizeObserver === "undefined" ? null
+  : new ResizeObserver((entries) => entries.forEach(({target, contentRect}) => {
+    const width = Math.round(contentRect.width);
+    if (width && WEEK_WIDTH.get(target) !== width) { WEEK_WIDTH.set(target, width); fitWeek(target); }
+  }));
+function fitWeek(strip) {
+  strip.style.removeProperty("--wk-fit");
+  let fit = 1;
+  const pad = (el) => { const css = getComputedStyle(el); return parseFloat(css.paddingLeft) + parseFloat(css.paddingRight); };
+  strip.querySelectorAll(".week-cell.heat").forEach((c) => {
+    // Its day's width, not its own: a cell grows past its day to hold its words.
+    const room = c.parentElement.clientWidth - pad(c.parentElement) - pad(c);
+    const words = document.createRange();
+    words.selectNodeContents(c);
+    // The carousel scales the days off the outline (`weekFade`): undone.
+    const scale = c.getBoundingClientRect().width / (c.offsetWidth || 1) || 1;
+    const width = words.getBoundingClientRect().width / scale;
+    if (width > room + WEEK_FIT_SLACK) fit = Math.min(fit, room / width);
+  });
+  if (fit < 1) strip.style.setProperty("--wk-fit", String(Math.max(WEEK_FIT_MIN, Math.floor(fit * 100) / 100)));
+  if (weekResize && !WEEK_WIDTH.has(strip)) { WEEK_WIDTH.set(strip, Math.round(strip.clientWidth)); weekResize.observe(strip); }
+}
+if (typeof document !== "undefined" && document.fonts && document.fonts.addEventListener) {
+  document.fonts.addEventListener("loadingdone", () => document.querySelectorAll(".week-strip").forEach(fitWeek));
+}
 // After a render: the picked day under the outline, at once -- or, back
 // from the button, slid there from where the strip was.
 let WEEK_FROM = null, WEEK_SLIDING = false, WEEK_SLIDE_END = null;
 function weekPlace() {
   const card = pg("fc", "conditions").querySelector(".cond.week");
+  const strip = card && card.querySelector(".week-strip");
+  if (strip) fitWeek(strip);
   const sc = card && card.querySelector("[data-week-scroll]");
   if (sc) {
     const on = sc.querySelector(".week-day.on");
@@ -10992,7 +11037,11 @@ function drawLive() {
 // NWS's coast and ocean alerts over the hour shown (owner's call,
 // 2026-10-24): every version in force at some moment from the hour to the
 // next one the picker offers, a line an event -- the version ending last,
-// said "from" only when the event had not started by the hour.
+// said "from" only when the event had not started by the hour. In force
+// longest first, through every reissue (`since_utc`, `alerts.segments`),
+// then the one ending first, as the Briefing's (owner's call, 2026-12-19:
+// a reissue had made every version's start its send time).
+const alertSince = (a) => Date.parse(a.since_utc || a.start_utc);
 function fcAlerts(step) {
   if (!ALERTS || !step) return "";
   const t = Date.parse(step.valid_utc), span = ((DATA && DATA.hour_step_h) || 3) * 3600000;
@@ -11003,9 +11052,12 @@ function fcAlerts(step) {
     const have = byEvent.get(a.event);
     byEvent.set(a.event, !have ? {...a, stop}
       : {...(stop >= have.stop ? {...a, stop} : have),
-         start_utc: start < Date.parse(have.start_utc) ? a.start_utc : have.start_utc});
+         start_utc: start < Date.parse(have.start_utc) ? a.start_utc : have.start_utc,
+         since_utc: alertSince(a) < alertSince(have) ? a.since_utc || a.start_utc : have.since_utc || have.start_utc});
   }
-  const rows = [...byEvent.values()].sort((x, y) => Date.parse(x.start_utc) - Date.parse(y.start_utc));
+  const ends = (a) => (a.ends_utc ? Date.parse(a.ends_utc) : a.stop);
+  const rows = [...byEvent.values()].sort((x, y) => alertSince(x) - alertSince(y)
+    || (ends(x) === ends(y) ? 0 : ends(x) < ends(y) ? -1 : 1) || (x.event < y.event ? -1 : 1));
   const tri = fcAlertsFolded() ? fcAlertTri() : ALERT_TRI;
   return rows.map((a) => alertRow(a, step.valid_utc, tri)).join("");
 }

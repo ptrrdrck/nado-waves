@@ -196,6 +196,23 @@ def segments(alerts: list[dict]) -> list[dict]:
                     "url": url(props), "severity": props.get("severity"), "marine": marine(props),
                     "sent_utc": _iso(sent), "start_utc": _iso(start), "stop_utc": _iso(stop),
                     "ends_utc": _iso(ends)})
+    # Each version's event in force SINCE: the start of its unbroken run of
+    # versions (owner's call, 2026-12-19). A version starts when it is sent,
+    # so NWS's reissue at 12:23Z on 19 Dec gave the High Surf Advisory, in
+    # force since 05:00Z on 18 Dec, and the Coastal Flood Advisory, since
+    # 12:00Z that day, one start, and the tie's alphabet put the Coastal
+    # Flood Advisory on top. A run is versions of one event each starting by
+    # the time an earlier one stops; an event that ends and is issued again
+    # later starts a new run.
+    for seg in out:
+        since, moved = seg["start_utc"], True
+        while moved:
+            moved = False
+            for other in out:
+                if (other["event"] == seg["event"] and other["start_utc"] < since
+                        and (other["stop_utc"] is None or other["stop_utc"] >= since)):
+                    since, moved = other["start_utc"], True
+        seg["since_utc"] = since
     return out
 
 
@@ -206,7 +223,10 @@ def _covers(seg: dict, a: datetime, b: datetime) -> bool:
 
 def in_force(segs: list[dict], at: datetime) -> list[dict]:
     """The alerts in force at `at`, a line an event: when two are in force
-    for one event (the land's and the waters'), the one ending last."""
+    for one event (the land's and the waters'), the one ending last. In
+    force longest first, through every reissue (`since_utc`), then the one
+    ending first (owner's call, 2026-12-19: "it should stay on top until it
+    expires")."""
 
     best: dict[str, dict] = {}
     for seg in segs:
@@ -214,7 +234,7 @@ def in_force(segs: list[dict], at: datetime) -> list[dict]:
             have = best.get(seg["event"])
             if have is None or (seg["stop_utc"] or "~") > (have["stop_utc"] or "~"):
                 best[seg["event"]] = seg
-    return sorted(best.values(), key=lambda s: (s["start_utc"], s["event"]))
+    return sorted(best.values(), key=lambda s: (s.get("since_utc") or s["start_utc"], s["ends_utc"] or s["stop_utc"] or "~", s["event"]))
 
 
 def upcoming(segs: list[dict], at: datetime) -> list[dict]:
