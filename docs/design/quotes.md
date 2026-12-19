@@ -407,8 +407,10 @@ The owner picked neither disintegration.
   itself into word and letter spans lost its kerning and moved words between
   lines. Measured over all 60 quotes at 320, 390 and 560: 3 of 180 gained a
   line while split, so the text would have jumped when joined back.
-  - Each piece is placed from a Range's box: its left, its top, and its
-    height as the line height, so its baseline is the text's.
+  - Each piece was placed from a Range's box: its left, its top, and its
+    height as the line height. WebKit rounds that box to whole pixels, so
+    since 2026-12-19 the place is worked out exactly ("Fixed on the
+    iPhone", below).
   - The text is hidden under the copies and shown again as they go.
   - A word the line breaks after its hyphen ("surf-bathing" at 390) is a
     piece on each line.
@@ -429,7 +431,8 @@ The owner picked neither disintegration.
   - At full speed: 60 frames a second, no frame over 17 ms.
   - With the CPU slowed four times: one frame of 67 to 84 ms at the hand-over
     from Wipeout to Swell, when nothing is moving.
-  - Not measured: an iPhone (WebKit).
+  - Not measured here: an iPhone (WebKit). See "Fixed on the iPhone",
+    below.
 - **In the browser** (320, 390, 560 and the console):
   - the button covers the block exactly
   - a second tap during a transition is ignored
@@ -447,3 +450,72 @@ The owner picked neither disintegration.
   - the hanging indent belongs to the lines alone
   - the button, its label and the live region
 
+### Fixed on the iPhone (owner's call, 2026-12-19)
+
+The owner found the transition jumpy at the start and end of the moves on
+their iPhone. CLAUDE.md asks for a diagnostic before code for a bug seen only
+on the phone, so one was built: `lab/quote.html` on the forecast repo, the
+published page plus a lab panel. It showed two causes, and the owner picked
+"Exact + room" as the fix.
+
+**1. The copies sat up to a pixel off the text.**
+- WebKit gives a Range's box in whole CSS pixels. On the owner's iPhone, all
+  96 letters of a quote started on a whole pixel, 0 to 1.07 px left of
+  where canvas measures the letter. That is up to 3 device pixels.
+- So the words hopped as the Wipeout took over from the text, and the letters
+  hopped back as the Swell gave the text back. Chromium gives fractional
+  boxes, which is why the screenshot checks above passed.
+- **The fix.** Where all of a line's Range boxes are whole pixels (WebKit),
+  a piece now sits at its line's content edge (with the hanging indent on
+  the first row), plus the canvas width of its row up to the piece's end,
+  less the piece's own width.
+  - Measuring to the piece's end counts the kerning with the letter before.
+    The first try measured only to the piece's start, and "Yo" and "f." still
+    showed red and cyan on the phone.
+  - Its top is its row's, at the line's own line height, so its baseline is
+    the text's.
+  - Where the boxes are not whole pixels (Chromium), the Range's box is the
+    place, as before. There the canvas puts the space after "k" half a pixel
+    to the right of where the text has it, so the canvas placement cost
+    Chromium a mean of 2.0 grey levels at 320. WebKit's canvas agreed with
+    its text to the pixel.
+  - The Range finds the rows, comparing its tops with each other. It stands
+    in for any piece where the canvas strays more than 1.5 px from it (a
+    font not yet loaded, say).
+- **Measured** in Playwright WebKit and Chromium: all 60 quotes at 320, 390
+  and 560, three times density, words and letters. The copies were
+  screenshotted against the text.
+  - WebKit: worst mean difference 0.15 grey levels, no pixel more than 80
+    levels apart. As shipped it was 2.9 to 6.6, with thousands of such pixels
+    in a quote.
+  - Chromium: the same, worst mean 0.15 and no pixel more than 80 levels
+    apart.
+
+**2. The moving letters were cut on their right.**
+- The page loads Archivo upright only, at four weights and no italic. WebKit
+  slants the upright letters itself, and the slant reaches past each letter's
+  box.
+- A moving copy is a layer of its own, and on the iPhone it was cut at its
+  box. The right edges filled in when the layer went at the end of the Swell.
+- The lab held the copies as moving layers, still, for 8 s: the edges were
+  cut without room and whole with it. Linux WebKit never cuts them, so this
+  is confirmed on the phone only.
+- **The fix.** Each copy (`.qfly span`) is padded .3em either side and moved
+  back by as much, so its letters stay put and the slant fits in its box.
+- A test pins that the fonts still load no italic. If an italic Archivo is
+  ever added, the room may no longer be needed.
+
+**Not the cause: the pager's refit.** The 320 ms height ease resizes the
+page every frame, and the pager's ResizeObserver refits the pager every
+frame.
+- In Linux WebKit that doubled the frame time.
+- On the owner's iPhone every variant had the same two ~45 ms frames at the
+  Swell's start, with the refit or without. That is the frame that builds the
+  letters. The refit is unchanged.
+
+**Tests** (`tests/test_quotes.py`) pin:
+- the canvas placement for whole-pixel boxes, with its kerning
+- the Range's box otherwise, and the Range standing in when the canvas strays
+- the row's line height
+- the room
+- the fonts without italic

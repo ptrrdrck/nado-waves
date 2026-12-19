@@ -675,6 +675,16 @@ quote"), then a PR merged after CI. Measured in Chromium only. Open: the
 owner's look on an iPhone (WebKit), where the frame rate and the hand-off
 between copy and text are unmeasured.
 
+**Fixed on the iPhone (2026-12-19):** the owner found it jumpy at the start
+and end of the moves. A lab page, `lab/quote.html` on the forecast repo,
+found two causes. WebKit's Range boxes are whole pixels, so the copies sat up
+to 1 px off the text. And WebKit's slanted upright Archivo was cut at each
+moving copy's box. The owner picked "Exact + room": canvas placement where
+the boxes are whole pixels, and .3em of room on each copy (quotes.md, "Fixed
+on the iPhone"). Merged to master without a PR on the owner's word. Keep
+`lab/quote.html` until the owner says. Open: the owner's look at the live
+page once it is published.
+
 ### Group 15: the Charts card's styling and own windows -- merged to master without a PR (owner, 2026-12-01; branch claude/charts-card-styling-5pnmoq)
 
 Owner's request and calls, 2026-12-01 (app_surface.md "One Charts card a

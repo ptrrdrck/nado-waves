@@ -134,6 +134,28 @@ def test_the_moving_quote_is_a_copy_over_the_text():
     assert ".quote blockquote span{" not in SOURCE
 
 
+def test_the_copies_sit_exactly_on_the_text_with_room_for_the_slant():
+    # Owner's iPhone, 2026-12-19 (quotes.md, "Fixed on the iPhone"): WebKit
+    # gives a Range's box in whole pixels, up to a pixel left of the letter,
+    # so the copies hopped as they took over and gave back. A piece is placed
+    # from its line's box and the canvas width of its row up to its end less
+    # its own (the kerning with the letter before counted), where the line's
+    # Range boxes are all whole pixels; where they are not (Chromium) the
+    # Range's box is the place, as there the canvas puts a space half a pixel
+    # off. The Range stands in when the canvas strays. And WebKit slants
+    # the upright Archivo past each letter's box, so a moving copy, a layer of
+    # its own, was cut at it: each copy has room either side.
+    block = SOURCE[SOURCE.index("function quoteFly"):SOURCE.index("function quoteLand")]
+    assert 'document.createElement("canvas").getContext("2d")' in block
+    assert "whole ? x0 + (k ? 0 : indent) + wide(rowStart[k], j) - wide(i, j) : left[i]" in block
+    assert "if (!(Math.abs(x - left[i]) <= 1.5)) x = left[i];" in block
+    assert 'n.style.lineHeight = lh + "px"' in block and "y0 + k * lh - at.top" in block
+    assert "r.height" not in block
+    assert ("transform-origin:50% 100%;\n  padding:0 .3em;margin-left:-.3em}") in SOURCE
+    # The fonts still load no italic: if one is ever added, the room may go.
+    assert "family=Archivo:wght@400;500;600;700&" in SOURCE
+
+
 def test_the_quote_is_one_button_and_reads_the_new_one_out():
     block = SOURCE[SOURCE.index("function loadQuote"):SOURCE.index("// Before the data: the foot")]
     assert 'next.type = "button"' in block and 'next.setAttribute("aria-label", "Another quote")' in block

@@ -1869,7 +1869,13 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
   background:none;cursor:pointer}
 .quote .qnext:focus-visible{outline:2px solid var(--surf);outline-offset:2px}
 .quote .qfly{position:absolute;inset:0;pointer-events:none}
-.quote .qfly span{position:absolute;white-space:pre;text-indent:0;transform-origin:50% 100%}
+/* Room (owner's call, 2026-12-19, from the lab on their iPhone): each copy
+   padded .3em both sides and moved back as much, so its letters stay put and
+   the slant fits in its own box. The page loads no italic Archivo, so WebKit
+   slants the upright letters past their box, and a moving copy, a layer of
+   its own, was cut at it: the right edges filled in late. */
+.quote .qfly span{position:absolute;white-space:pre;text-indent:0;transform-origin:50% 100%;
+  padding:0 .3em;margin-left:-.3em}
 :root[data-layout="tablet"] .quote,:root[data-layout="stack"] .quote{max-width:560px}
 
 /* THE PAGER (handoff item 41, step 2; owner's calls, 2026-12-06): on the
@@ -12257,16 +12263,26 @@ function quoteNext() {
     .then(() => { QT.busy = false; });
 }
 // The words (out) or letters (in) of the quote as copies laid over its text,
-// each at the place the page set it (a Range's box: its left, its top and its
-// height as the line height, so the copy's baseline is the text's), and the
-// text hidden under them. A word the line breaks (after a hyphen) is a piece
-// on each line, and f's ligatures (fi, fl, ff, ffi, ffl) are one letter, as
-// the text draws them. Returns the pieces, each with its line and how far
-// along its line it sits; `quoteLand` takes them away and shows the text.
+// each at the place the page set it, and the text hidden under them. A word
+// the line breaks (after a hyphen) is a piece on each row, and f's ligatures
+// (fi, fl, ff, ffi, ffl) are one letter, as the text draws them. Returns the
+// pieces, each with its line and how far along its line it sits; `quoteLand`
+// takes them away and shows the text.
+// The place is exact (owner's iPhone, 2026-12-19; quotes.md): WebKit gives a
+// Range's box in whole pixels, up to a pixel left of the letter, so the copies
+// hopped when they took over and when they gave back. Where a line's boxes
+// are all whole pixels, a piece sits at the line's content edge (the hanging
+// indent on the first row), plus the canvas width of its row up to the
+// piece's end less the piece's own, which counts the kerning with the letter
+// before ("Yo", "f."); the Range stands in if that strays more than 1.5 px
+// from it. Where they are not (Chromium), the Range's box is the place: there
+// the canvas puts a space half a pixel off the text. Either way the top is the
+// row's, at the line's own line height, so the baseline is the text's.
 function quoteFly(box, words, letters) {
   const fly = quoteEl("div", "qfly", "");
   fly.setAttribute("aria-hidden", "true");
   const at = box.getBoundingClientRect(), rg = document.createRange(), bits = [];
+  const cx = document.createElement("canvas").getContext("2d");
   const rect = (txt, i, j) => { rg.setStart(txt, i); rg.setEnd(txt, j); return rg.getBoundingClientRect(); };
   Array.from(words.children).forEach((line, li) => {
     const txt = line.firstChild;
@@ -12274,24 +12290,40 @@ function quoteFly(box, words, letters) {
     const str = txt.nodeValue;
     const cs = getComputedStyle(line), lb = line.getBoundingClientRect();
     const font = [cs.fontStyle, cs.fontWeight, cs.fontSize, cs.fontFamily].join(" ");
+    cx.font = font;
+    const lh = parseFloat(cs.lineHeight), indent = parseFloat(cs.textIndent) || 0;
+    const x0 = lb.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
+    const y0 = lb.top + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop);
+    // Each letter's row, and where each row starts.
+    const rowOf = [], rowStart = [0], left = [];
+    let row = 0, prev = null;
+    for (let i = 0; i < str.length; i++) {
+      if (/\s/.test(str[i])) { rowOf[i] = row; continue; }
+      const r = rect(txt, i, i + 1);
+      if (prev !== null && Math.abs(r.top - prev) > 1) { row++; rowStart.push(i); }
+      prev = r.top;
+      rowOf[i] = row;
+      left[i] = r.left;
+    }
+    const whole = left.every((v) => v === undefined || Math.abs(v - Math.round(v)) < 0.01);
+    const wide = (i, j) => cx.measureText(str.slice(i, j)).width;
     const put = (i, j) => {
-      const r = rect(txt, i, j), n = quoteEl("span", "", str.slice(i, j));
+      const k = rowOf[i];
+      let x = whole ? x0 + (k ? 0 : indent) + wide(rowStart[k], j) - wide(i, j) : left[i];
+      if (!(Math.abs(x - left[i]) <= 1.5)) x = left[i];
+      const n = quoteEl("span", "", str.slice(i, j));
       n.style.font = font;
-      n.style.lineHeight = r.height + "px";
-      n.style.left = (r.left - at.left) + "px";
-      n.style.top = (r.top - at.top) + "px";
+      n.style.lineHeight = lh + "px";
+      n.style.left = (x - at.left) + "px";
+      n.style.top = (y0 + k * lh - at.top) + "px";
       fly.appendChild(n);
-      bits.push({n, li, lpx: (r.left - lb.left) / Math.max(1, lb.width)});
+      bits.push({n, li, lpx: (x - lb.left) / Math.max(1, lb.width)});
     };
     for (const m of str.matchAll(letters ? /ff[il]?|f[il]|\S/gu : /\S+/g)) {
       let i = m.index;
       const end = i + m[0].length;
-      if (!letters) {
-        // Where the line breaks inside the word, a piece ends.
-        for (let j = i + 1; j < end; j++) {
-          if (Math.abs(rect(txt, j, j + 1).top - rect(txt, i, i + 1).top) > 1) { put(i, j); i = j; }
-        }
-      }
+      // Where the row breaks inside the word, a piece ends.
+      if (!letters) for (let j = i + 1; j < end; j++) if (rowOf[j] !== rowOf[i]) { put(i, j); i = j; }
       put(i, end);
     }
   });
