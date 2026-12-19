@@ -1257,15 +1257,15 @@ reload.
 
 57. **"4–6+ ft", not "4–7", over a biggest card of 6.1** (owner's proposal
     and call, 2026-12-19; briefing.md "The headline's top to the nearest
-    foot, a "+" when rounded down") -- built on both tabs' Swell headlines,
-    with the Briefing's change reader taught the "+" (it read "4–6+" as no
-    range: "buoy dark"). Open: (a) the week strip keeps the ceiled top,
-    because the "+" overlapped cells in metric on a tablet's row, 700–940
-    px; whether to fit it (a smaller cell font where tight, or the "+" in
-    feet only) is the owner's call, and the strip already overlaps in
-    metric at 700–768 px without it; (b) docs.html's `#briefing-swell` still
-    says "the highest rounded up", awaiting the owner's yes to change it;
-    (c) the owner's look on the iPhone.
+    foot, a "+" when rounded down") -- built on both tabs' Swell headlines
+    and the week strip's cells, with the Briefing's change reader taught
+    the "+" (it read "4–6+" as no range: "buoy dark"), the cells' words at
+    one size the strip's widest sets (`fitWeek`: a "+" in metric had
+    overlapped cells on a tablet's row, 700–940 px), and docs.html's
+    `#briefing-swell` and `#time-week` saying so (owner's yes). Open: the
+    owner's look on the iPhone and an iPad; a one-off "surf down" at the
+    first update after the merge if the top then stands 0.1–0.4 ft over a
+    whole foot (the kept words ceiled, the new ones not).
 
 ### Carryover prompts
 

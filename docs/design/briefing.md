@@ -783,8 +783,9 @@ three rounds:
   a foot apart, so three cards inside one foot (4.2 / 4.3 / 4.6) stay
   "4–5", never a "+", and the 2026-11-05 example (3.0 / 3.8 / 4.0) still
   reads "3–4". The metric in brackets carries the "+" too. Both tabs' Swell
-  headlines (`briefSwell`, `fcSwellBrief`); the week strip's cells keep the
-  ceiled top (below).
+  headlines (`briefSwell`, `fcSwellBrief`) and the week strip's cells
+  (below). docs.html says so under `#briefing-swell` and `#time-week`
+  (owner's yes, same day).
 - **Measured before building** (the owner asked for the "+" only where it
   makes sense; over the hourly LIVE series, data/series/46232, Sep 17 to
   Dec 18, 2,204 hours; every Briefing kept since October, 2,418; and every
@@ -815,13 +816,24 @@ three rounds:
   big at 390), "9–11+" in Both from 390 down; "9–11+" in Both wraps to two
   lines at 320 px and in the console's column, as "10–13" already did.
   Metric on the console takes the small sparkline. Nothing else moved.
-- **The week strip keeps the ceiled top** (owner's yes to keeping it in
-  step, on the condition that a cell fits; it did not). On a phone the
-  "+" fits at 320 px in every unit, with no room to spare in metric
-  ("0.6–0.9+ m" 74.1 px in a 74 px cell). On a tablet's row it does not:
-  in metric, 700–940 px, cells with a "+" grew to 82 px in 70 px days and
-  overlapped their neighbours (15 at 820 px); in Both, 744–940 px, they
-  spilled out of their day. So a cell reads its "+" as the next foot
-  (`hi = plus ? top + 1 : top`), its words as before. Already there before
-  this change: ceiled, metric overlaps at 700–768 px (24 at 744) and Both
-  at 700.
+- **The week strip's cells too, their words sized to fit** (owner's yes to
+  keeping the cells in step, and, when the first build failed the fit,
+  to "a smaller cell font where space is tight"). On a phone the "+" fits
+  at 320 px in every unit, with no room to spare in metric ("0.6–0.9+ m",
+  74.1 px in a 74 px cell). On a tablet's row it did not: in metric at
+  700–940 px a cell with a "+" grew to 82 px in a 70 px day and
+  overlapped the next (15 at 820 px); in Both at 744–940 it spilled out
+  of its day. Ceiled, metric already overlapped at 700–768 px (24 at
+  744) and Both at 700. Now `fitWeek` (after each draw, `weekPlace`; on a
+  new width, `weekResize`; once the fonts are in): every cell's words at
+  one size, the strip's, the widest cell's words measured against ITS
+  DAY's width (a cell grows past its day to hold them, so its own width
+  never shows the squeeze), the carousel's scaled days undone; `--wk-fit`
+  on the strip scales the cell's 14.5 px and its bracket's 11.5 px alike,
+  floored at 0.75 and half a pixel's slack. Measured (Chromium, the 19
+  Dec 07:37Z bundle, 320–1280 px, each unit): no cell over its neighbour
+  anywhere; a phone keeps 14.5 px in every unit; metric 0.75 at 700 px
+  (cells 2 px a side into the 6 px gap, the floor), 0.77 at 744, 0.81 at
+  768, 0.83 at 834–940; Both 0.78 at 700, 0.86 at 744, 0.93 at 834–940;
+  imperial and 1000 px up untouched. It follows a resize both ways
+  without a draw (1000 → 744 → 1000 px: 1 → 0.77 → 1).

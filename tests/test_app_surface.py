@@ -5682,10 +5682,8 @@ class TestTheWeekStrip:
 
     def test_its_range_is_the_briefings_range(self):
         card = self.fn("weekCard")
-        # The cells keep the ceiled top (2026-12-19): the "+" overlapped
-        # neighbouring cells in metric on a tablet's row, 700-940 px.
-        assert "const [lo, top, plus] = feetRange(ms), hi = plus ? top + 1 : top;" in card
-        assert "${plus}" not in card
+        assert "const [lo, hi, plus] = feetRange(ms);" in card
+        assert "${hi}${plus}\u00a0ft" in card and "${plus}\u00a0m" in card
         assert "dual(...range)" in card and "dualText(...range)" in card
         brief = SOURCE[SOURCE.index("function briefSwell"):]
         brief = brief[:brief.index("\n}\n")]
@@ -5726,6 +5724,26 @@ class TestTheWeekStrip:
         assert json.loads(got) == [
             [4, 6, "+"], [4, 6, ""], [4, 6, "+"], [4, 7, ""], [4, 7, ""], [4, 7, ""],
             [4, 5, ""], [4, 5, ""], [4, 5, ""], [4, 5, ""], [4, 5, "+"], [4, 5, "+"], [0, 1, ""]]
+
+    def test_a_cells_words_fit_its_day_at_the_strips_one_size(self):
+        """Owner's yes, 2026-12-19: the "+" in metric grew cells past their
+        day on a tablet's row (700-940 px) and into the next, and "0.6-0.9 m"
+        already spilled at 700-768. Measured in Chromium after the fit: no
+        cell over its neighbour at 320-1280 px in any unit; metric 0.77 at
+        744 px, 0.83 at 834; the floor, 0.75, only at 700 px in metric."""
+        fit = self.fn("fitWeek")
+        # Against the DAY's width: the cell itself grows to hold its words.
+        assert "c.parentElement.clientWidth - pad(c.parentElement) - pad(c)" in fit
+        assert "/ scale" in fit                      # the carousel's scaled days, undone
+        assert 'strip.style.removeProperty("--wk-fit")' in fit
+        assert "const WEEK_FIT_MIN = 0.75, WEEK_FIT_SLACK = 0.5;" in SOURCE
+        assert "Math.max(WEEK_FIT_MIN, Math.floor(fit * 100) / 100)" in fit
+        assert "weekResize.observe(strip)" in fit    # again on a new width
+        assert "fitWeek(strip)" in self.fn("weekPlace")
+        assert 'addEventListener("loadingdone", () => document.querySelectorAll(".week-strip").forEach(fitWeek))' in SOURCE
+        # One size scales both lines alike.
+        assert "font-size:calc(14.5px * var(--wk-fit, 1))" in SOURCE
+        assert ".week-cell .unit{display:block;font-size:calc(11.5px * var(--wk-fit, 1))}" in SOURCE
 
     def test_a_cell_is_coloured_by_its_daylight_peak_on_a_fixed_scale(self):
         """Owner's request and ramp, 2026-11-21 (smooth by peak, no key):

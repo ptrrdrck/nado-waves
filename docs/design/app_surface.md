@@ -544,9 +544,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    forecast.json's `sun` (6 AM–6 PM only for a day without it; the mock
    said 6–6, and the 5 PM step is after dark in winter) -- floored and
    ceiled to whole feet as the Briefing's headline range was (`feetRange`,
-   from the heights as the cards show them; the headline's top to the
-   nearest foot with a "+" since 2026-12-19, the cells still ceiled, the
-   "+" read as the next foot: briefing.md), the cards' own
+   from the heights as the cards show them; the top to the nearest foot
+   with a "+" since 2026-12-19, the words at one size the strip's widest
+   cell sets, `fitWeek`: briefing.md), the cards' own
    heights (`cardsForForecast`), past hours as shown then. A day picks its
    biggest break's biggest daylight hour, a cell its own break's
    (`weekBest`, the earlier on a tie), through the picker's `choose`, and
