@@ -378,6 +378,11 @@ svg.sun.gone{stroke:var(--faint)}
    sat it 0.9 px high on LIVE and the Forecast tablet and console; the
    folded Forecast's button centred it 1 px lower, which looked right). */
 .alert-tri{display:block;width:16px;height:16px;margin-top:3px;color:var(--ink)}
+/* An alert issued but not yet in force, in the open Briefing: a clock in
+   the triangle's place and ink, white at night (owner's pick, 2026-12-19,
+   C of four mocked, "C in white"). Its ink centred where the triangle's
+   is, so the same 3 px puts it on its capitals. */
+.alert-clock{display:block;width:16px;height:16px;margin-top:3px;color:var(--ink)}
 .alert-line a{font-weight:600}
 /* In the folded layout (a phone, the stack) the line's triangle is the
    control that shuts the fold again (owner's request, 2026-12-02): the
@@ -3178,6 +3183,13 @@ const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g,
 const ALERT_TRI = '<svg class="alert-tri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"'
   + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2'
   + ' 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+// An alert issued but not yet in force, in the Briefing: a clock where the
+// triangle stands (owner's request and pick, 2026-12-19). Never
+// `.alert-tri`, so the line's triangle hands over to the lines in force
+// only (`swapBriefTri`).
+const ALERT_CLOCK = '<svg class="alert-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"'
+  + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12.8" r="9.2"/>'
+  + '<path d="M12 7.8v5l3.2 2"/></svg>';
 // "2 PM Sun", "2:30 PM Sun": always with its weekday, so a line reads the
 // same on every day it runs and a new day is no update.
 const alertClock = (iso) => `${clock(iso).replace(/:00(?= )/, "")} `
@@ -3203,6 +3215,12 @@ const alertRow = (a, fromIso, tri = ALERT_TRI) => {
 // The Briefing's: in force at its build, and not ended by the reader's clock.
 const briefAlerts = (B, nowMs) => (B.alerts || [])
   .filter((a) => a.event && (!a.ends_utc || Date.parse(a.ends_utc) > nowMs));
+// In force by the reader's clock: started. Only an alert in force puts the
+// triangle on the Briefing's line and its own line in the fold; one issued
+// for later is seen only in the open Briefing, under its clock (owner's
+// request, 2026-12-19). LIVE redraws each minute, so the triangle comes
+// within a minute of the start, before the next build says so.
+const alertLive = (a, nowMs) => !a.start_utc || Date.parse(a.start_utc) <= nowMs;
 
 // The swell (owner's wording and calls, 2026-10-23): two sources, never
 // matched to each other. The beach: the breaking heights at the three
@@ -4468,7 +4486,8 @@ function briefSeen() {
   if (dot) dot.remove();
 }
 function briefingFold(B) {
-  const parts = briefingParts(B);
+  const nowMs = Date.now();
+  const parts = briefingParts(B, nowMs);
   if (!parts) return "";
   // NWS's alerts the top line (owner's call, 2026-10-24); the tide above
   // the conditions (owner's call, 2026-10-23); then the water, its
@@ -4479,7 +4498,8 @@ function briefingFold(B) {
   const otherRows = parts.conditions.filter((r) => r.key !== "water");
   const blocks = [
     parts.alerts.length
-      && `<div class="brief-block brief-alerts">${parts.alerts.map((a) => alertRow(a, B.built_utc)).join("")}</div>`,
+      && `<div class="brief-block brief-alerts">${parts.alerts.map((a) =>
+        alertRow(a, B.built_utc, alertLive(a, nowMs) ? ALERT_TRI : ALERT_CLOCK)).join("")}</div>`,
     // The swell block is the Swell card's headline on every layout (owner's
     // design, 2026-11-27 on a phone, 2026-11-28 wider), and the day's tide
     // the Tide card's (owner's request, 2026-11-29), so the Briefing goes
@@ -4498,7 +4518,7 @@ function briefingFold(B) {
   const wide = WIDE();
   const open = wide || BRIEF_OPEN;
   const dot = (BRIEF_OPEN && !wide) || !briefUnseen(B) ? "" : briefDot;
-  const tri = wide || !parts.alerts.length ? ""
+  const tri = wide || !parts.alerts.some((a) => alertLive(a, nowMs)) ? ""
     : `<span class="brief-tri" aria-hidden="true"${BRIEF_OPEN ? " hidden" : ""}>${ALERT_TRI}</span>`;
   return `<div class="chart-head" data-brief-head>${tri}<span data-brief-line>${briefLine(B, Date.now(), null, dot)}</span>${wide ? "" : `<button
       type="button" class="calc-toggle" data-brief-toggle aria-controls="brief-body"

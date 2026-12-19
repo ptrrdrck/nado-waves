@@ -5,6 +5,8 @@ these are built on the API's documented shape, never a live response."""
 from __future__ import annotations
 
 import json
+import shutil
+import subprocess
 import urllib.error
 import urllib.parse
 from datetime import datetime, timezone
@@ -381,7 +383,8 @@ class TestThePage:
                      'aria-label="Hide NWS alerts"'):
             assert part in button
         assert "const tri = fcAlertsFolded() ? fcAlertTri() : ALERT_TRI;" in PAGE
-        # only #fc-alerts passes a mark; the Briefing's call does not
+        # only #fc-alerts passes its button; the Briefing passes the plain
+        # triangle, or the clock for one issued for later
         assert PAGE.count("alertRow(a, step.valid_utc, tri)") == 1
         assert "alertRow(a, step.valid_utc)" not in PAGE
         # a tap on it is its own click, never the headline's
@@ -403,7 +406,7 @@ class TestThePage:
         The line is fitted once before it moves, never on each frame."""
         fold = PAGE[PAGE.index("function briefingFold(B)"):]
         fold = fold[:fold.index("\n// End of the briefing.")]
-        assert "const tri = wide || !parts.alerts.length ? \"\"" in fold
+        assert "const tri = wide || !parts.alerts.some((a) => alertLive(a, nowMs)) ? \"\"" in fold
         assert '<span class="brief-tri" aria-hidden="true"${BRIEF_OPEN ? " hidden" : ""}>${ALERT_TRI}</span>' in fold
         assert fold.index("${tri}<span data-brief-line>") > 0
         # the line opens and shuts the fold, wherever it is tapped, as before
@@ -427,6 +430,45 @@ class TestThePage:
         # its left edge on the lines' triangles, "Briefing" on their words
         assert ".chart-head[data-brief-head] .brief-tri{flex:none;display:grid;place-items:center start;width:18px;" in PAGE
         assert ".brief-tri-fly{position:fixed;" in PAGE
+
+    def test_only_an_alert_in_force_puts_the_triangle_on_the_briefing_line(self):
+        """Owner's request, 2026-12-19, after the 17 Dec 10:38 AM build: all
+        three alerts issued, none yet in force (the High Surf Advisory from
+        9 PM Thu), and the line carried the triangle all the same. The
+        triangle stands on the line only while an alert is in force by the
+        reader's clock; one issued for later is seen only in the open
+        Briefing, its line under a clock in the triangle's place and ink,
+        white at night (C of four mocked; owner's pick, same day). "new
+        alert" still says it was issued, and the Forecast tab is unchanged."""
+        fold = PAGE[PAGE.index("function briefingFold(B)"):]
+        fold = fold[:fold.index("\n// End of the briefing.")]
+        assert "const nowMs = Date.now();\n  const parts = briefingParts(B, nowMs);" in fold
+        assert "const tri = wide || !parts.alerts.some((a) => alertLive(a, nowMs)) ? \"\"" in fold
+        assert "alertRow(a, B.built_utc, alertLive(a, nowMs) ? ALERT_TRI : ALERT_CLOCK)" in fold
+        # the clock is never the triangle's class, so the line's triangle
+        # hands over to the lines in force only
+        clock = PAGE[PAGE.index("const ALERT_CLOCK = "):]
+        clock = clock[:clock.index("</svg>';") + 8]
+        assert 'class="alert-clock"' in clock and "alert-tri" not in clock
+        assert '[...body.querySelectorAll(".brief-alerts .alert-tri")]' in PAGE
+        # in the triangle's place, ink and 3 px
+        assert ".alert-clock{display:block;width:16px;height:16px;margin-top:3px;color:var(--ink)}" in PAGE
+        # the Briefing's alone: the definition and its one use
+        assert PAGE.count("ALERT_CLOCK") == 2
+        # in force from its start, by the reader's clock
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("node is not available")
+        live = PAGE[PAGE.index("const alertLive = "):]
+        live = live[:live.index(";\n") + 2]
+        at = "Date.parse('2026-12-19T12:00:00Z')"
+        script = live + "\n".join(f"console.log(alertLive({a}, {at} + ({d})));" for a, d in (
+            ("{start_utc: '2026-12-19T12:00:00Z'}", "-1"),
+            ("{start_utc: '2026-12-19T12:00:00Z'}", "0"),
+            ("{start_utc: '2026-12-19T12:00:00Z'}", "60000"),
+            ("{}", "0")))
+        out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
+        assert out.stdout.split() == ["false", "true", "true", "true"]
 
     def test_every_triangle_sits_centred_on_its_capitals(self):
         """Owner's report, 2026-12-03, measured in painted pixels: the plain

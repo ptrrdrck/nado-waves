@@ -724,3 +724,49 @@ three rounds:
     "Setting behind Point Loma, 3 min earlier at North". Left-aligned
     (`.brief-sundiff`), no longer under the strip's end. docs.html
     `#briefing` follows.
+
+## An alert issued for later: in the open Briefing only, under a clock (2026-12-19)
+
+- **The line's triangle only while an alert is in force** (owner's
+  request, 2026-12-19). Since 2026-11-25 the Briefing has carried an alert
+  issued for later ("Coastal Flood Advisory from 4 AM Sat until 4 AM
+  Tue"), and the line's triangle stood whenever the fold held any alert:
+  at the 10:38 AM build on 17 Dec all three alerts were issued and none in
+  force (the High Surf Advisory from 9 PM Thu), and the line carried the
+  triangle all the same. Now `alertLive` decides, by the reader's clock:
+  in force from its start (the build already dropped any ended or
+  replaced; `briefAlerts` drops any ended since). The line's triangle needs
+  one in force; the fold draws each in force under the triangle and each
+  issued for later under a clock. LIVE redraws each minute (`show("now")`),
+  so at the start the triangle comes within a minute, before the next build
+  says so: replayed on 19 Dec 06:08Z's bundle at 4:00 AM Sat, the Coastal
+  Flood Advisory took the triangle and the hand-over flew to two lines; its
+  words keep "from 4 AM Sat" until the next build drops it
+  (`alert.started`, kept and not announced, as before).
+- **The clock** (owner's pick, same day, from the claude.ai mock "Nado
+  Waves mock: alerts issued, not yet in force"; four styles: A the
+  triangle dashed, B the line grey, C a clock, D no mark under a "Not yet
+  in effect" label; C recommended for keeping the triangle one meaning, in
+  force, on the line and in the fold). Then "C in white": the clock
+  outlined in the triangle's own ink, white at night and dark by day (a
+  white stroke on the light page all but vanishes; a white-filled face was
+  mocked beside it and not picked). `ALERT_CLOCK`, `.alert-clock`: the
+  triangle's 16 px, column and 3 px, never `.alert-tri`, so the line's
+  triangle hands over to the lines in force only (`swapBriefTri`'s
+  selector unchanged). The words are as before.
+- **Measured** (Chromium, 393 px, the 19 Dec 06:08Z bundle with the clock
+  pinned at 10:10 PM Fri): the clock at x 29 and its words at 53, the
+  triangle's own columns; one copy flies, to the High Surf Advisory. With
+  that advisory taken out, nothing in force: no triangle on the line,
+  "Briefing" at x 29 (the no-alert row's), nothing flies, two clocks. The
+  clock's painted ink, at 4x: 13.5 px tall and its middle 8.5 px down its
+  box, the triangle's exactly; at `cy` 12.4 it read 0.25 px high, so the
+  circle and hands sit 0.4 units lower (`cy` 12.8). Its capital was not
+  measured directly: the event's underline pulls a link's ink low.
+- **Unchanged** (owner's calls, same day): "new alert" still announces one
+  issued for later, now with no triangle on the line; the Forecast tab's
+  alerts and their "from" lines. The record's words are the alerts' text
+  (`briefingwording` reads `alertText`), never their marks, so no kept
+  line changes. docs.html's `#briefing-alerts` says only "a line each
+  while one is in force" and names none issued for later: left for the
+  owner's word.
