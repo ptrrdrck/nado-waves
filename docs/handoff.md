@@ -662,6 +662,29 @@ owner's 52 kept picks as `app/quotes.json`, the quote under the foot line in
 iPhone, and the console rail with real data (measured only on a fixture's
 page). No carryover prompt needed.
 
+**Round 3 (2026-12-17):** 17 candidates from the owner's seeds; the owner's new rule that
+nothing unverifiable is auto-dropped (quotes.md, "Round 3"; `verify.py`).
+Built and merged to master without a PR on the owner's word: eight kept, Latin
+shown first with its English under it. `app/quotes.json` holds 60. Open: the
+owner's look on an iPhone.
+
+**Tap for another quote (2026-12-18):** the owner reversed "no tap". They
+picked out Wipeout, in Swell from ten options on a private canvas. Built with
+the moving quote as copies laid over the text (quotes.md, "Tap for another
+quote"), then a PR merged after CI. Measured in Chromium only. Open: the
+owner's look on an iPhone (WebKit), where the frame rate and the hand-off
+between copy and text are unmeasured.
+
+**Fixed on the iPhone (2026-12-19):** the owner found it jumpy at the start
+and end of the moves. A lab page, `lab/quote.html` on the forecast repo,
+found two causes. WebKit's Range boxes are whole pixels, so the copies sat up
+to 1 px off the text. And WebKit's slanted upright Archivo was cut at each
+moving copy's box. The owner picked "Exact + room": canvas placement where
+the boxes are whole pixels, and .3em of room on each copy (quotes.md, "Fixed
+on the iPhone"). Merged to master without a PR on the owner's word. The
+owner found it smooth on the live page, and `lab/quote.html` was removed
+(2026-12-19). Nothing open.
+
 ### Group 15: the Charts card's styling and own windows -- merged to master without a PR (owner, 2026-12-01; branch claude/charts-card-styling-5pnmoq)
 
 Owner's request and calls, 2026-12-01 (app_surface.md "One Charts card a
@@ -1113,6 +1136,123 @@ reload.
     docs.html not touched. Open: the owner's look on the iPhone after the
     publish.
 
+### Group 25: the Forecast date line's day and time, two controls -- merged (owner, 2026-12-15; branch claude/busy-davinci-b24xh5)
+
+45. **One control picks the day, the other the time** (owner's request,
+    2026-12-11: "Friday Dec 11 ⌄" and "9:00 AM" were one native <select>
+    of every offered hour, 69 on 11 Dec's bundle; separate them so a
+    reader can build a date and a time from the two). Owner's choices from
+    the claude.ai mock "Nado Waves mock: day and time, two controls": two
+    native selects; the time in the date's grey with a caret of its own
+    ("A" of three); a new day keeps the clock time, else the nearest
+    ("Its time", not the Week strip's `weekBest`). app_surface.md "The
+    Forecast date line's day and time" has the design and measurements.
+    docs.html's "The hour picker" reworded (owner's yes, 2026-12-15).
+    Open: the owner's look on the iPhone.
+
+### Group 26: the Forecast date line attached to the tabs by an outline -- merged without a PR (owner, 2026-12-15; branch claude/festive-ptolemy-u7snjd)
+
+46. **Scrolled, an outline attaches the date line to the tab bar** (owner's
+    request and pick, 2026-12-15: "A" of five in the claude.ai mock "Nado
+    Waves mock: date line under the tabs", following the scroll): a hairline
+    fades in round the panel over 24 px of scroll and the bar's bottom
+    corners square off with it. app_surface.md "Scrolled, attached to the
+    bar by an outline" has the options and measurements;
+    `TestTheDateLineIsHeldUnderTheTabBar`. docs.html not touched. Open: the
+    owner's look on the iPhone.
+### Group 27: south swell in the Offshore box, and the upstream lag re-measured -- branch claude/funny-einstein-7d1mjh (both repos), merged (owner, 2026-12-17)
+
+47. **South / south-west in the Offshore box** -- answered, not added
+    (2026-12-10). South reaches 46232 within about an hour of 46047;
+    230–250° failed a pre-set test and is the west's swell at 46047.
+    docs/design/briefing.md has the numbers; BRIEFING §43's 2026-12-10
+    update has the rest.
+48. **The box's NW due time** -- decided and built (owner's pick,
+    2026-12-10: "from around", briefing.md). `docs/upstream_lag.md`
+    §3b (the joint fit): deep water inside the interval on 5 of 6, but NW
+    12–14 s late (+7.0 h, 90% +4.5 to +10.5, against +4.3). The box named
+    that band in 56 of 711 line-hours (hourly replay to 12-10). Options put
+    to the owner: leave it; or say NW's time as the earliest ("from"),
+    which changes the box's words and docs.html. Not a measured lag on
+    screen: its interval is too wide to earn one.
+49. **8–10 s has no measured lag** -- open. The box names it most (199 of
+    711 line-hours); §43 never checked it. Measuring it means adding the
+    band to `upstreamlag.BANDS_S`, and `tests/test_briefing.py` pins the
+    briefing's bands as 8–10 s plus that tuple.
+    (Numbered 22 / items 43–45 on its branch; renumbered at the merge,
+    where master had taken them.)
+
+### Group 28: the update flash cut by the refresh's own redraws -- merged (PR #295, 2026-12-17; the follow-up, PR #296; branch claude/modest-gates-46hkuf)
+
+50. **One refresh lands as one update, and its flash runs to the end**
+    (owner's report and pick, 2026-12-17: "the blue flash ... appears
+    glitchy depending on the window's state"; rule (a), what changed while
+    away flashes on return). Each payload drew as it landed, six redraws a
+    refresh, cutting the flash after a few frames (2 of 34 finished,
+    Chromium). Now `refreshTick` fetches together and `landUpdate` draws
+    once, waiting while hidden or under a finger; `writeCards` carries a
+    running flash across any other redraw (36 of 36). app_surface.md
+    "Refresh and redraw" has the measurements; `TestAnUpdateLandsOnce`.
+    docs.html not touched. Open: the owner's look on the iPhone (WebKit
+    not measured here), coming back to the page after a publish and with
+    it open across one.
+51. **A flash ends where it ends** (owner's report, 2026-12-18: the
+    headline number on each break tab flashed again for some time after
+    an update when switching tabs). With the Swell tray open, a switch
+    shows a hidden pane, whose number started the flash anew while the
+    card kept `.fresh`, up to a minute. `wireFlash` takes the class off
+    when the card's fade ends and puts a part shown during the fade where
+    it has got to. `test_a_flash_ends_where_it_ends`; app_surface.md
+    "Refresh and redraw".
+52. **The card spacing** (owner's call, 2026-12-18: preset A, "Evened",
+    of the artifact "Nado Waves mock: spacing", wide layouts included) --
+    done (PR #298, merged after Tests at the owner's word): 16 px from a
+    card's edge to its first ink, 17.5
+    from its last; 18.5 title to headline and headline to box; 17.5 between
+    boxes and either side of a rule; 12 inside a box. Measured to words and
+    edges (the countdown ring, sparkline and signal mark left out); the Wind
+    and Tide reading's margins scale with its size. Within 0.25 px at 390
+    (1x and 3x) and 0.5 at 320-1280 in Chromium; `TestTheCardSpacing`;
+    app_surface.md "The card spacing". Open: the owner's look on the iPhone
+    (WebKit unmeasured), and the mock still counts the marks the page now
+    leaves out, so its "today" labels read the old way.
+
+### Group 29: the Offshore box's line in plain sentences, and a mark for the quiet line -- merged (PR #299, 2026-12-19, after Tests at the owner's word; the wrap fix merged without a PR, owner's word; branch claude/clever-rubin-fbzje0)
+
+53. **When a swell is due, in one plain sentence** (owner's request and
+    picks, 2026-12-19, three rounds of the claude.ai mock "Nado Waves
+    mock: Offshore box in plain sentences"): "At Point Loma South around
+    8:49 PM and at the beach around 9:17 PM–9:34 PM.", the arrows gone;
+    the beach's clock times the buoy's plus the rays' legs; NW's "from
+    around" the buoy's alone; "6:43 AM–7:00 AM tomorrow" by the reader's
+    clock (`offAt`, `offSpan`); each line filled before it wraps (item
+    55). app_surface.md "The Offshore box (LIVE, phone)".
+54. **The quiet line's mark** (owner's pick, A of four mocked): "No W or
+    NW swell rising." with the swell mark at rest, upright, arcs faded
+    (`QUIET_SIGNAL`); the stale line none (owner's call). app_surface.md
+    "The Offshore box's status".
+55. **The line fills before it wraps** (owner's report, 2026-12-19: it
+    broke at "beach" / "around", read as the break taken out): PR #299
+    held the two clocks and "around" as one, which broke early at
+    320-375 px. Now only a clock and its AM / PM hold together
+    (app_surface.md, "No forced break"). docs.html's Offshore box and
+    Tanner Bank paragraphs now say the sentence, the clock times,
+    "tomorrow", NW's "from around" at the buoy, and the quiet line with
+    its mark (docs_wording.md regenerated). Open: the owner's look on
+    the iPhone.
+
+### Group 30: an alert issued for later, in the open Briefing only -- merged without a PR (owner's word, 2026-12-19, after Tests passed on PR #301; branch claude/gallant-johnson-z69eoj)
+
+56. **The line's triangle only while an alert is in force; one issued for
+    later under a clock** (owner's request and pick, 2026-12-19: C of four
+    in the claude.ai mock "Nado Waves mock: alerts issued, not yet in
+    force", the clock in the triangle's ink, white at night). "new alert"
+    kept and the Forecast tab untouched (owner's calls). briefing.md "An
+    alert issued for later: in the open Briefing only, under a clock".
+    docs.html's `#briefing-alerts` adds "One issued but not yet in force
+    shows only in the open Briefing, under a clock, saying when it starts."
+    (owner's yes, same day). Open: the owner's look on the iPhone.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
@@ -1205,9 +1345,11 @@ wait for Tests, don't merge." to each.
 - Measure rendering; one screenshot at the end. `app/forecast.html` is
   ~10,500 lines: grep it, never read it whole.
 
-### Group 22: wind regimes, classified and scored -- built, not merged (branch claude/wind-pattern-classification-jlub17; no PR yet)
+### Group 24: wind regimes, classified and scored -- collectors, report, staleness and the label fix merged (PR #283, 2026-12-12); the "now" label fixed, the tiers refitted and the classifier on the tiers (claude/hopeful-archimedes-hyv1u2); the box open
 
-43. **Classify the wind by the pattern driving it** (owner's question,
+(Numbered 22 / item 43 on its branch; renumbered at the merge, where master had taken both.)
+
+44. **Classify the wind by the pattern driving it** (owner's question,
     2026-12-02; go-ahead with collectors, the eddy's included, 2026-12-10):
     built as a report that never edits, nothing on the page.
     `forecast/windregime.py` -> `docs/wind_regime.md`; BRIEFING §65;
@@ -1239,6 +1381,159 @@ wait for Tests, don't merge." to each.
     zone "Santa Ana Mountains and Foothills" counted as NWS naming a Santa
     Ana (30% of the discussions' days; 21 of 23 warnings); struck, report
     regenerated, §65 corrected. The threshold and 58/58 held.
-    **Open:** the two-tier fit (report first; WIP on
-    claude/hopeful-archimedes-hyv1u2, its lines refitted on the fixed label); the box's design, with the
-    owner; a better eddy label (sounding or profiler) and pre-frontal one.
+    **Two tiers, measured (branch claude/hopeful-archimedes-hyv1u2, report
+    only):** Santa Ana at SAN-TPH -8 / SAN-DAG -3, NWS names it on 79% / 66%
+    of its days; offshore flow at -5 / -1, NWS names something offshore on
+    60% / 49% (short of a majority on the test years). tide_wind_sun.md
+    "The two tiers, measured".
+    **The 49% looked at, and the box proposed (2026-12-12, same branch,
+    docs only; mock: the claude.ai artifact "Nado Waves mock: the
+    wind-pattern box"):** the pooled six-year fit puts every line where the
+    train years did; the drop is the -5 to -6 hPa band year to year. But
+    the "now" filter passes NWS's forecast sentences, and a crude check
+    says they make most of the "NWS names one the measurements don't show"
+    days and half the lower tier's agreement. tide_wind_sun.md "The lower
+    tier's 49%, looked at" and "The box, proposed".
+    **Owner's calls (2026-12-13; tide_wind_sun.md "The owner's calls on
+    the proposal, and round 2"):** fix the label first; NWS inside the box,
+    its word only; score "front or southerly"; eddy / post-frontal read as
+    the next rule. Round 2 of the mock: breaks in their own row, no rose,
+    the gradient as two desert gauges.
+    Units: hPa in every setting (owner's call, 2026-12-13).
+    **The "now" label fixed, tiers refitted (2026-12-13, same branch,
+    report only; tide_wind_sun.md "The 'now' label fixed, and the tiers
+    refitted"; BRIEFING §65; evidence in the notes'
+    `evidence/2026-12-13-regime-now-label/`):** `windregime.about_now`
+    replaces `PRESENT` (nearest time expression to the class word, bullets
+    read apart, the day's own weekday not "today", hedged "continue" not
+    now) and `names_wind` strikes more places and flow aloft. Days NWS names
+    Santa Ana or offshore now, on 40 held-out hand-read days: precision 94%,
+    recall 95% (old rule 87% / 95%). Lines on 2021-23: Santa Ana -8 / -3
+    (unchanged), offshore flow -5 / -2 (was -5 / -1); the lower tier's
+    test-year agreement 45% (was 49%). Pre-frontal against front or
+    southerly: 90% / 84% of its days named, 14% / 16% of the named days
+    called.
+    **The owner's calls (2026-12-13; tide_wind_sun.md "The owner's calls
+    on the refit"):** (a) both tiers kept at -8 / -3 and -5 / -2; no
+    "measured, not named" parting for the offshore-flow tier alone (the
+    Santa Ana tier keeps it: 3 / 5 days a year); (b) pre-frontal against
+    "front or southerly", measured -> named only; (c) the classifier's
+    offshore classes are the tiers (`santa_ana`, `offshore_flow`), its F1
+    threshold retired.
+    **Styles, rounds 3-4, and the build (2026-12-13; tide_wind_sun.md
+    "Rounds 3 and 4" and "The box, built"):** the shore direction in its
+    own untitled box above the Pattern box, on both tabs, the rose gone from
+    both; the Pattern box on LIVE (`windregime.box` -> now.json
+    `wind_regime`); docs.html "The Pattern box" with the agreement figures.
+    **The owner's calls on the build (2026-12-13; tide_wind_sun.md "The
+    owner's calls on the build"):** (1) "Says Santa Ana; issued before the
+    gradient eased" kept as worded; (2) the Wind and Tide headlines not
+    grown, not at this time. Closed.
+    **Rounds 5-8, built (2026-12-15; tide_wind_sun.md "Rounds 5–8, and
+    the build"; mock rounds 5-8):** the gust on the headline's line; a
+    compact rose (A) under each break's side, both tabs; "—" for calm or
+    variable and capitalised sides; the warning under the Briefing's
+    triangle; the Pattern box as class, why, evidence (gauges gone), and
+    for the two offshore classes a strength sentence from two signs at
+    KNZY (`windregime.signs`; Santa Ana both / one / neither 7% / 44% /
+    49%, offshore flow 1% / 38% / 61%, BRIEFING §65 addendum).
+    **Holding the offshore class over (2026-12-16; tide_wind_sun.md
+    "Holding the offshore class over"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-16-regime-hold/`):** measured on the owner's request
+    after 15 Dec 6 PM read "No pattern called"; killed by its predeclared
+    test (held hours as NWS-backed as the hours left alone, not as the
+    tier). Nothing built. Still the owner's: a word for a light
+    offshore-direction wind from 10 AM to 8 PM, or "other" as it is.
+    **The light offshore wind in daytime hours (2026-12-16; tide_wind_sun.md
+    "The light offshore wind in daytime hours, measured"; BRIEFING §65
+    addendum; notes `evidence/2026-12-16-regime-day-offshore/`):** a wind,
+    not noise, not offshore flow to NWS; mostly the land breeze cut by the
+    clock (10-11 AM in winter, and sunset to 8 PM, where it blows at the
+    land breeze's rate); the predeclared "land breeze from sunset" fails
+    its share clause. 88-89% of "other" is SSE-S (131-179°). Nothing built.
+    Still the owner's: the land breeze bounded by the sun at both ends as
+    its own measurement, and the SSE gap.
+    **The land breeze bounded by the sun (2026-12-16; tide_wind_sun.md
+    "The land breeze bounded by the sun, measured"; BRIEFING §65 addendum;
+    notes `evidence/2026-12-16-regime-land-breeze-sun/`):** the evening
+    start follows the sun (sunset + 1 h), the morning end not shown (stays
+    10 AM). Candidate for the owner, not built: `land_breeze` from sunset
+    + 1 h to 10 AM, adding 9-10 winter-evening hours a year.
+    **The south-southeast gap (2026-12-16; tide_wind_sun.md "The
+    south-southeast gap, read"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-16-regime-sse-gap/`):** 88-89% of "other", no pattern
+    hiding in it: the onshore sector's edge 35-40%, the eddy rule's hours
+    22%, the wind turning 10-12%. Nothing built. Open: the onshore sector
+    below 180° as its own measurement; the land breeze from sunset + 1 h
+    awaits the owner's call.
+    **The onshore sector's lower bound (2026-12-17; tide_wind_sun.md "The
+    onshore sector's lower bound, measured"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-17-regime-onshore-bound/`):** not shown, stays at
+    180: outside the tiers the dew point does not tell the onshore core's
+    air from the offshore core's (2-8 points, bar 20). The owner then
+    picked a ceiling-based bound scored forward: matched by month the
+    ceiling separates the cores no better (5 / 2 points at night), so
+    there is nothing to place or score; the first "looks like the sea's
+    air" reading was the season, corrected. What it shows: 150-190 is one
+    southerly band with low cloud, on both sides of 180. Nothing built.
+    **Built 2026-12-17** (the land breeze from sunset + 1 h, PR open;
+    tide_wind_sun.md "The land breeze bounded by the sun"). Still the owner's: whether the 150-190 low-cloud band is worth
+    its own predeclared measurement (likely the eddy's air), or the gap
+    stays "other".
+    **The southerly band with low cloud (2026-12-17; tide_wind_sun.md "The
+    southerly band with low cloud, read"; BRIEFING §65 addendum; notes
+    `evidence/2026-12-17-regime-southerly-band/`):** KNZY's own southerly,
+    not the eddy's air: at night the band's low cloud is +17 / +22 points
+    over its months without the coast's southerly (bar 10). The eddy is a
+    part (its rule's hours a third; NWS names an eddy in 20-31%). 313-328
+    night hours a year, half "other". Nothing built. **Owner's call,
+    2026-12-17: the band stays "other"** (no class or evidence line;
+    nothing outside KNZY's report would check it). Closed. Still the
+    owner's: the land breeze from sunset + 1 h (the build, Sonnet,
+    default effort).
+    **Round 9 of the mock (2026-12-19; the claude.ai artifact "Nado Waves
+    mock: the wind-pattern box", round 9 at the top; nothing built):** the
+    owner's notes on the built box: a 16 px symbol for each class, the
+    Offshore signal's size and grey, three sets (A the cause, B one coast,
+    C weather-map marks; C recommended, since for the offshore pair it draws
+    the pressure difference, not a wind North Island mostly lacks); the box
+    shut by default to its class line, the why, evidence and NWS inside
+    the fold; NWS as a plain sentence naming "NWS San Diego's latest Area
+    Forecast Discussion" with its time, no rule, pills or marks, drawn
+    after the evidence (A) or in the why (B, recommended). Every card
+    re-run through `windregime.box` with the history; Dec 15 6 PM added as
+    the real "issued before the easing" hour. Waiting on the owner's six
+    questions (set, placement, wording incl. the confirmed "issued before
+    the gradient eased", the warning line, fold memory, indent). At the
+    build: `TestThePatternBox`'s NWS vocabulary and docs.html's "The
+    Pattern box" change too.
+    **Owner's calls on round 9 (2026-12-19):** set C, each symbol optically
+    centred on its line; NWS's sentence after the evidence (A, not the
+    recommended B); the wording as drawn ("came out before the desert's
+    air pressure eased"); the warning outside the fold; the fold
+    remembered through the visit (sessionStorage, one state for every
+    hour); the words in the text column, 24 px in. The box's foot looked
+    tight to the owner: follow the card-spacing rules (app_surface.md).
+    **Round 10 (same day, at the mock's top; nothing built):** each
+    symbol's painted ink middle (measured drawn alone at 32x, caps and
+    fills included; getBBox missed the pre-frontal's fills by 0.34 px) on
+    the class name's cap middle, the drop 0.4 px over as an optical call;
+    12 px from the last line to the foot shut or open, a one-line warning's
+    triangle counted as the last mark (it reserves its own room, so a
+    wrapped warning ends on its words), 17.5 either side of the rule; the
+    title gap left as built. On all 16 hours at 288 and 358 every foot and
+    rule gap is within 0.02 px of its rule. Round 9 had been uneven, not
+    uniformly tight: the triangle 10.7 off the foot, the last lines 13.1 to
+    15.4. **Owner's answers (same day): the symbols read centred, the foot
+    reads right; build it** (patternBox, `TestThePatternBox` and
+    `TestTheCardSpacing`'s pins, docs.html's "The Pattern box"), in a
+    fresh session (Opus 5.5, default effort).
+    **Round 10, built (2026-12-19, claude/loving-einstein-dpwp64;
+    tide_wind_sun.md "Rounds 9 and 10, and the build"):** set C's symbols
+    and offsets, the fold (shut by default, the page's caret, one state
+    kept in sessionStorage), NWS's sentence after the evidence, the warning
+    outside the fold, the ROUND 10 spacing. Measured in the built page at
+    320-1280 px, 17 hours shut and open: foot 11.98-12.02, the rule 17.50
+    both sides, every symbol's ink middle within 0.06 px of the cap middle
+    (the drop 0.41 over by design). Not yet seen on the owner's iPhone.
+    **Open:** a better eddy label (sounding or profiler) and pre-frontal one.

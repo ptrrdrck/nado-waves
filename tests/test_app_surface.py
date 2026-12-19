@@ -278,7 +278,7 @@ class TestTheDrawingIsInteractive:
         assert 'e.key !== "Enter" && e.key !== " "' in self.DRAW
 
     def test_the_pick_survives_a_re_render(self):
-        assert 'pg(CHAIN, "conditions").innerHTML = rows.join("");\n  replate();\n  fitBriefTide();\n  restorePicks();' in SOURCE
+        assert 'writeCards(pg(CHAIN, "conditions"), rows.join(""));\n  replate();\n  fitBriefTide();\n  restorePicks();' in SOURCE
 
     def test_swell_aimed_behind_the_beach_is_the_sand_not_a_shadow(self):
         assert "taken(AWAY)" in self.DRAW and "nothing blocks it" in self.DRAW
@@ -438,17 +438,20 @@ class TestTheSeekBar:
         fns = ""
         for name in ("currentHour", "adoptForecast", "note", "firstUpcoming", "advancePastDefault",
                      "measuredAt", "measuredLine", "pastNearshore", "depthLabel", "depthText",
-                     "compass"):
+                     "compass", "seekDays", "seekSync", "seekDayPick"):
             start = SOURCE.index(f"function {name}(")
             fns += SOURCE[start:SOURCE.index("\n}\n", start) + 2]
+        for name in ("let SEEK_DAYS", "const seekDayKey", "const seekMinute"):
+            start = SOURCE.index(name)
+            fns = SOURCE[start:SOURCE.index("\n", start) + 1] + fns
         prelude = (
             "let DATA = null, TIDE_BY_TIME = {}, STEPS = [], CURSOR = 0, CHOSEN = null;\n"
             "let MEASURED = null, NOTE = null, VIEW = \"now\"; const FT_PER_M = 3.28084;\n"
             + CLOCK +
             "const height = (m) => m.toFixed(2) + ' m';\n"
 
-            "const el = {textContent: '', innerHTML: '', hidden: true};\n"
-            "const $ = () => el; const when = (v) => v;\n"
+            "const el = {textContent: '', innerHTML: '', hidden: true, value: '', dataset: {}};\n"
+            "const $ = () => el; const when = (v) => v; const whenTime = (v) => v;\n"
             "const PAGE_CHAINS = ['now', 'fc']; const pg = () => el;\n"
             # Friday 2026-09-25 22:00 PDT onward, 3-hourly; "now" is Saturday
             # 00:20 PDT, 07:20Z. Nearest-now would pick 06:00Z (Fri 11 p.m.).
@@ -462,6 +465,32 @@ class TestTheSeekBar:
         out = subprocess.run([node, "-e", prelude + fns + script],
                              capture_output=True, text=True, check=True).stdout
         return [line for line in out.splitlines() if line.strip()]
+
+    def test_a_new_day_keeps_the_clock_time_or_takes_its_nearest(self):
+        """Owner's choice, 2026-12-11. Three days in the reader's zone: a
+        partial first day from 4 a.m., a full one, a last one ending at 4 p.m.
+        From 1 p.m. on the full day, the last keeps 1 p.m.; from 10 p.m.,
+        the last takes 4 p.m.; from 1 a.m., the first takes 4 a.m.; a tie
+        takes the earlier."""
+
+        script = (
+            "const at = (d, h) => new Date(2026, 11, d, h).toISOString();\n"
+            "STEPS = [];\n"
+            "for (const [d, hs] of [[9, [4, 7, 10, 13, 16, 19, 22]], [10, [1, 4, 7, 10, 13, 16, 19, 22]],"
+            " [11, [1, 4, 7, 10, 13, 16]]]) for (const h of hs) STEPS.push({valid_utc: at(d, h)});\n"
+            "seekDays();\n"
+            "const k = (d) => SEEK_DAYS[d].key;\n"
+            "const say = (i) => { const t = new Date(STEPS[i].valid_utc); return t.getDate() + ' ' + t.getHours(); };\n"
+            "console.log(SEEK_DAYS.map((d) => d.steps.length).join(','));\n"
+            "CURSOR = STEPS.findIndex((s) => s.valid_utc === at(10, 13)); console.log(say(seekDayPick(k(2))));\n"
+            "CURSOR = STEPS.findIndex((s) => s.valid_utc === at(10, 22)); console.log(say(seekDayPick(k(2))));\n"
+            "CURSOR = STEPS.findIndex((s) => s.valid_utc === at(10, 1)); console.log(say(seekDayPick(k(0))));\n"
+            # 5:30 a.m. is 1.5 h from both 4 and 7: the earlier.
+            "STEPS.push({valid_utc: new Date(2026, 11, 12, 5, 30).toISOString()}); seekDays();\n"
+            "CURSOR = STEPS.length - 1; console.log(say(seekDayPick(k(1))));\n"
+            "CURSOR = 3; seekSync(); console.log(el.dataset.steps);\n"
+        )
+        assert self._run(script) == ["7,8,6", "11 13", "11 16", "9 4", "10 4", "0,1,2,3,4,5,6"]
 
     def test_it_opens_on_the_first_hour_not_yet_passed(self):
         """Friday 11 p.m. is nearer 0:20 Saturday than 2 a.m. is, and it has
@@ -579,31 +608,60 @@ class TestTheSeekBar:
         assert '$("earlier").onclick' in SOURCE and '$("later").onclick' in SOURCE
         assert "choose(CURSOR - 1)" in SOURCE and "choose(CURSOR + 1)" in SOURCE
 
-    def test_the_full_list_is_still_a_real_select(self):
-        """Laid transparently over the label, so the native picker opens on tap
-        and the control stays keyboard-reachable."""
+    def test_the_day_and_the_time_are_each_a_real_select(self):
+        """Owner's request, 2026-12-11: one control picks the day, the other
+        the time. Each is a native <select> laid transparently over its own
+        words, so the picker opens on tap and stays keyboard-reachable."""
 
-        assert '<select id="when"' in SOURCE
-        assert ".seek-when select" in SOURCE and "opacity:0" in SOURCE
+        assert '<select id="when" aria-label="Choose forecast day"' in SOURCE
+        assert '<select id="when-hour" aria-label="Choose forecast time"' in SOURCE
+        assert ".seek-when select{position:absolute;inset:0;" in SOURCE and "opacity:0" in SOURCE
 
-    def test_the_time_sits_apart_by_the_arrows_and_the_select_covers_it(self):
+    def test_the_time_sits_apart_by_the_arrows_with_its_own_caret(self):
         """Owner's request, 2026-11-02: the date and its caret, no comma, then
         the time in the date's grey at the right, as far from ‹ as the
-        Briefing's time (or dot) is from its caret, ink to ink; the select
-        still lies over all of it."""
+        Briefing's time (or dot) is from its caret. Since 2026-12-11 (owner's
+        choice "A" of three mocked) the time is a control of its own, still
+        in the grey, with a caret of its own; the day's select covers the
+        day, the time's the time."""
 
-        when = SOURCE[SOURCE.index('<span class="seek-when">'):SOURCE.index("</nav>", SOURCE.index('id="seek"'))]
-        assert when.index('id="when-label"') < when.index("<svg") < when.index('id="when-time"') < when.index("<select")
+        nav = SOURCE[SOURCE.index('<nav class="seek"'):SOURCE.index("</nav>", SOURCE.index('id="seek"'))]
+        day = nav[nav.index('<span class="seek-when seek-day">'):nav.index('<span class="seek-when seek-time">')]
+        time = nav[nav.index('<span class="seek-when seek-time">'):nav.index('id="earlier"')]
+        assert day.index('id="when-label"') < day.index("<svg") < day.index('<select id="when"')
+        assert "when-time" not in day and "when-hour" not in day
+        assert time.index('id="when-time"') < time.index('<svg class="time-chev"') < time.index('<select id="when-hour"')
         line = SOURCE[SOURCE.index("function whenLine"):SOURCE.index("\n}\n", SOURCE.index("function whenLine"))]
         assert "+ ` <span class=\"count\">${date}</span>`;" in line and ", <b" not in line
         assert '$("when-time").textContent = whenTime(step.valid_utc);' in SOURCE
         # The ‹ chevron's path starts 2 px further into its button than the
-        # caret's, and the row's gap is 4 px: 6 px in all.
+        # caret's, and the row's gap is 4 px: 6 px in all; the time's caret
+        # reaches 3 px back so its ink sits where the time's did.
         assert "margin-right:calc(var(--caret-gap) - 6px)" in SOURCE
+        assert ".seek-time .time-chev{margin-right:-3px}" in SOURCE
         assert ".seek-when .when-time{color:var(--ink)" not in SOURCE
         # The date as far from the weekday as the changes from "Briefing".
         assert "#when-label .count{margin-left:2px}" in SOURCE
         assert ".chart-head .count{margin-left:2px;" in SOURCE
+        # The time's caret costs 14 px: the short weekday comes in 14 px sooner.
+        assert "@media (max-width:362px){.seek-when .wd-long{display:none}" in SOURCE
+        assert "@media (max-width:386px){.seek.alerting .wd-long{display:none}" in SOURCE
+
+    def test_a_new_day_keeps_the_clock_time_or_its_nearest(self):
+        """Owner's choice, 2026-12-11: so a reader builds a date and a time
+        from the two, a new day keeps the time shown if it offers it, else its
+        nearest, the earlier on a tie -- not the Week strip's best hour. Each
+        day offers every hour the picker does, so the lists hold exactly what
+        earlier / later step through."""
+
+        pick = SOURCE[SOURCE.index("function seekDayPick"):SOURCE.index("\n}\n", SOURCE.index("function seekDayPick"))]
+        assert "weekBest" not in pick
+        assert "Math.abs(seekMinute(STEPS[n].valid_utc) - m)" in pick and "if (g < gap)" in pick
+        days = SOURCE[SOURCE.index("function seekDays"):SOURCE.index("\n}\n", SOURCE.index("function seekDays"))]
+        assert "STEPS.forEach" in days and "lit(" not in days and "day_before" not in days
+        assert '$("when").onchange = (e) => { const i = seekDayPick(e.target.value); if (i != null) choose(i); };' in SOURCE
+        assert '$("when-hour").onchange' in SOURCE
+        assert "  seekSync();\n" in SOURCE[SOURCE.index("function drawForecast"):]
 
     def test_the_ends_disable_rather_than_wrap(self):
         assert '$("earlier").disabled' in SOURCE and '$("later").disabled' in SOURCE
@@ -682,31 +740,85 @@ class TestWindAndTideAreHoisted:
 
     def test_the_per_break_offshore_reading_stays_per_break(self):
         """One station, so one wind — but the three shore normals span 27°, so
-        what that wind MEANS is per break. It sits on the Wind card as one
-        line per break, shown only for the break whose swell tab is open, and
-        names it ("cross-shore at North", owner's request, 2026-11-30)."""
+        what that wind MEANS is per break. It sits on the Wind card in the
+        shore box, every break named, North to South, and no longer follows
+        the picked swell tab (owner's design, 2026-12-13, mock "the
+        wind-pattern box")."""
 
-        fn = SOURCE[SOURCE.index("function windAtBreaks"):]
+        fn = SOURCE[SOURCE.index("function windShore"):]
         fn = fn[:fn.index("\n}\n")]
-        assert "c.windOffshore" in fn
-        assert '<b>${s}</b> at ${SHORT[c.id] || c.name}' in fn and "this break" not in fn
-        assert 'data-wind-for="${c.id}"' in fn and "c.id === SWELL_TAB" in fn
-        select = SOURCE[SOURCE.index("function selectSwellTab"):]
-        select = select[:select.index("\n}\n")]
-        assert "[data-wind-for]" in select        # it follows the tab
+        assert "shoreWords(c)" in fn and "c.windOffshore" in _lift("shoreWords") and "ORDER.map" in fn
+        assert '<span class="shore-name">${SHORT[c.id] || c.name}</span>' in fn
+        assert "data-wind-for" not in SOURCE and "SWELL_TAB" not in fn
 
-    def test_the_verdict_is_on_the_observed_tab_only(self):
-        """The forecast's wind is GFS-Wave's at the buoy, not KNZY's at the
-        beach, and a verdict against the shore normal needs the local wind."""
+    def test_the_shore_box_is_on_both_tabs_from_the_wind_on_the_sand(self):
+        """LIVE reads KNZY's measured wind, Forecast the local NWS forecast
+        wind (owner's call, 2026-12-13), never GFS-Wave's at the buoy."""
 
-        assert SOURCE.count("? windAtBreaks(cards, windAged) :") == 1      # one call, not the definition
+        assert SOURCE.count("? windShore(cards, windAged) :") == 1      # one call, not the definition
         now = SOURCE[SOURCE.index('if (CHAIN === "now") {'):]
         now = now[:now.index("  } else {")]
-        assert "windAtBreaks(cards, windAged)" in now
+        assert "windShore(cards, windAged)" in now
+        local = SOURCE[SOURCE.index("function localWindBlock"):]
+        local = local[:local.index("\n}\n")]
+        assert "windShore(cards)" in local and "hour.wind_from_deg" not in local
 
-    def test_it_is_styled_as_the_tides_next_turn(self):
-        fn = SOURCE[SOURCE.index("function windAtBreaks"):]
-        assert '<span class="turn"' in fn[:800]
+    def test_a_compact_rose_under_each_side(self):
+        """Mock round 5, variant A (owner's call, by 2026-12-15): a 32 px ring,
+        four grey ticks, the break's seaward heading named above it, 40 x 52
+        px; a fixed-length arrow pointing where the wind blows TO, turned
+        (from + 180 - normal); faint at LIGHT_KT or less; calm a small
+        circle; VRB no arrow. Both tabs, every layout: no separate row."""
+        js = ("const LIGHT_KT = 3;\n" + _lift("point") + _lift("shoreRose")
+              + "console.log(JSON.stringify([shoreRose(300, 14, 214), shoreRose(300, 2, 214),"
+              " shoreRose(null, 0, 194), shoreRose(null, 4, 221), shoreRose(300, 14, null)]));")
+        full, light, calm, vrb, none = json.loads(_node_run(js))
+        assert full.startswith('<svg class="shore-rose" width="40" height="52" viewBox="0 0 40 52"')
+        assert '<circle class="ring" cx="20" cy="33" r="16"/>' in full and full.count('class="tick"') == 4
+        assert '<text x="20" y="11" text-anchor="middle">SW</text>' in full          # 214: SW
+        assert 'aria-label="Facing SW: the wind blows toward ESE"' in full
+        assert 'rotate(266.0)' in full                                              # 300 + 180 - 214
+        assert '<svg class="shore-rose light"' in light
+        assert '<circle class="calm" cx="20" cy="33" r="3"/>' in calm and 'class="arrow"' not in calm
+        assert ">SSW</text>" in calm and "Facing SSW: calm" in calm
+        assert 'class="arrow"' not in vrb and "calm" not in vrb and "no direction" in vrb
+        assert none == ""
+        fn = _lift("windShore")
+        assert "shoreRose(c.windVariable ? null : c.windFrom, c.windKt, c.normal)" in fn
+        assert "LAYOUT" not in fn and "WIDE" not in fn
+        assert "windFrom: NOW.wind ? NOW.wind.from_deg : null," in SOURCE
+        assert "windFrom: h.local_wind_from_deg != null ? h.local_wind_from_deg : null," in SOURCE
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert ".shore-rose .ring{fill:none;stroke:var(--line-strong);stroke-width:1.25}" in css
+        assert ".shore-rose text{font-family:Archivo,system-ui,sans-serif;font-size:10.5px;font-weight:500;fill:var(--soft)}" in css
+        assert ".shore-rose.light .arrow{fill:var(--faint);stroke:var(--faint)}" in css
+        # It greys with an aged reading.
+        assert "[data-aged-at].aged .shore-rose .arrow{fill:var(--faint);stroke:var(--faint)}" in css
+
+    def test_the_sides_words_capitalised_and_a_dash_for_no_side(self):
+        """Mock round 8 (owner's calls, 2026-12-15): the first word
+        capitalised; calm or variable "—" at each break, on both tabs. Only
+        the display: `sense` keeps its words for the charts and Briefing."""
+        js = ("const LIGHT_KT = 3;\n" + _lift("sense") + _lift("shoreWords")
+              + "console.log(JSON.stringify([{windOffshore: 0.9, windKt: 9}, {windOffshore: 0, windKt: 9},"
+              " {windOffshore: -0.9, windKt: 2}, {windOffshore: 0.9, windKt: 0},"
+              " {windOffshore: null, windKt: 4, windVariable: true}, {windOffshore: null, windKt: 5}].map(shoreWords)));")
+        assert json.loads(_node_run(js)) == ["Offshore", "Cross-shore", "Light onshore", "\u2014", "\u2014", None]
+        assert 'if (kt === 0) return "calm";' in _lift("sense")
+
+    def test_it_is_styled_as_the_swell_cards_break_tabs(self):
+        """An untitled box drawn as the Swell card's tabs box is, without the
+        tabs (owner's note on round 3): its border, fill and the tabs'
+        padding; the break's name in the tabs' type, its side in the tab
+        height's."""
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert ".shorebox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;" in css
+        assert "border:1px solid var(--line);border-radius:8px;background:var(--paper)}" in css
+        assert ".tabbox{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;" in css
+        assert "padding:4.6px 2px 6.4px" in css[css.index(".shore-cell{"):][:200]
+        assert ".shore-side{font:500 15px/1.15 Archivo,sans-serif;color:var(--ink)}" in css
+        assert ".tabbox .tab-h{font:500 15px/1.15 Archivo,sans-serif;" in css
+        assert ".shore-side .nw{white-space:nowrap}" in css     # never "cross-" over "shore"
 
 
 class TestTheTwoChains:
@@ -1553,8 +1665,15 @@ class TestThePageRefetchesWhatItShows:
     """
 
     def test_both_payloads_are_refetched_on_a_timer(self):
-        assert "setInterval(refreshNow, NOW_REFRESH_MS)" in SOURCE
-        assert "setInterval(refreshForecast, FORECAST_REFRESH_MS)" in SOURCE
+        """One timer since 2026-12-17 (`refreshTick`): the forecast rides
+        every FORECAST_EVERY-th tick rather than a second timer."""
+
+        assert "setInterval(refreshTick, NOW_REFRESH_MS)" in SOURCE
+        tick = SOURCE[SOURCE.index("function refreshTick()"):]
+        tick = tick[:tick.index("\n}\n")]
+        assert "refreshNow" in tick
+        assert "if (REFRESH_TICKS % FORECAST_EVERY === 0) due.push(refreshSeriesAll, refreshForecast);" in tick
+        assert "const FORECAST_EVERY = Math.round(FORECAST_REFRESH_MS / NOW_REFRESH_MS);" in SOURCE
 
     def test_the_observed_chain_is_refetched_at_least_as_often_as_it_is_collected(self):
         """If the page refreshed more slowly than the collector publishes, the
@@ -1591,7 +1710,7 @@ class TestThePageRefetchesWhatItShows:
         for fn in ("function refreshNow()", "function refreshForecast()"):
             start = SOURCE.index(fn)
             body = SOURCE[start:SOURCE.index("\n}\n", start)]
-            assert ".catch(() => {})" in body, f"{fn} does not swallow a failed fetch"
+            assert ".catch(() => null)" in body, f"{fn} does not swallow a failed fetch"
             assert "r.ok ? r.json() : null" in body, f"{fn} treats a non-200 as data"
 
     def test_an_unchanged_payload_does_not_re_render(self):
@@ -1663,10 +1782,13 @@ class TestAnUpdateAnnouncesItself:
 
     def test_navigation_does_not_flash(self):
         """Stepping the forecast to +48 h re-renders without a refresh. Only
-        the two refresh paths go through `showAndFlash`."""
+        an update's landing goes through `showAndFlash`."""
 
-        assert SOURCE.count("showAndFlash(") == 5          # the definition, and four callers
-        for nav in ('$("earlier").onclick', '$("later").onclick', '$("when").onchange'):
+        assert SOURCE.count("showAndFlash(") == 1          # the definition
+        assert SOURCE.count("showAndFlash") == 2           # and the landing
+        assert "drawAsks(all.filter((ask) => ask.flash), showAndFlash);" in SOURCE
+        for nav in ('$("earlier").onclick', '$("later").onclick', '$("when").onchange',
+                    '$("when-hour").onchange'):
             start = SOURCE.index(nav)
             assert "showAndFlash" not in SOURCE[start:start + 200], f"{nav} flashes"
 
@@ -1684,6 +1806,128 @@ class TestAnUpdateAnnouncesItself:
         assert "prefers-reduced-motion: reduce" in SOURCE
         start = SOURCE.index("prefers-reduced-motion: reduce")
         assert "animation: none" in SOURCE[start:start + 200]
+
+
+def _body(name):
+    start = SOURCE.index(f"function {name}(")
+    return SOURCE[start:SOURCE.index("\n}\n", start)]
+
+
+REFRESHERS = ("refreshNow", "refreshMeasured", "refreshSeries", "refreshWindTide", "refreshOrigins",
+              "refreshBuoys", "refreshBriefing", "refreshAlerts", "refreshSeriesAll", "refreshForecast")
+
+
+class TestAnUpdateLandsOnce:
+    """Every collection publishes all of LIVE's payloads at once, and the page
+    drew each as it landed: six redraws of LIVE within a second, two flashing
+    and four not, each rebuilding the cards and so cutting any flash running.
+
+    Measured in Chromium, 2026-12-17 (the published page, twelve refreshes
+    after a publish, payload delays 40-640 ms, 390 and 1400 px): 2 of 34
+    card flashes reached the end of their fade, the median on screen 83 ms
+    of 1800. Hidden, the flash ran out unseen, waited for the window, or was
+    replaced by the minute's redraw, by how the browser treated the window.
+    With the update landing once and a running flash carried across a
+    redraw, measured the same way: see docs/design/app_surface.md, "Refresh
+    and redraw".
+    """
+
+    def test_one_timer_fetches_every_payload(self):
+        assert re.findall(r"setInterval\(refresh\w*", SOURCE) == ["setInterval(refreshTick"]
+        tick = _body("refreshTick")
+        for fn in REFRESHERS:
+            assert fn in tick, f"{fn} is not on the tick"
+        assert "refreshTogether(due);" in tick
+
+    def test_the_forecast_rides_a_whole_number_of_ticks(self):
+        """`FORECAST_EVERY` rounds: a forecast interval that was not a whole
+        number of observation ticks would be silently moved."""
+
+        now_min = int(re.search(r"const NOW_REFRESH_MS = (\d+) \* 60 \* 1000", SOURCE).group(1))
+        fc_min = int(re.search(r"const FORECAST_REFRESH_MS = (\d+) \* 60 \* 1000", SOURCE).group(1))
+        assert fc_min % now_min == 0
+
+    def test_no_refresher_draws(self):
+        """A refresher answers with what it would change; only the landing
+        draws, so what arrives together is drawn together."""
+
+        for fn in REFRESHERS:
+            body = _body(fn)
+            for draw in ("show(", "showAndFlash", "drawPage(", "innerHTML"):
+                assert draw not in body, f"{fn} draws ({draw})"
+            assert "adopt: () =>" in body, f"{fn} adopts outside its ask"
+
+    def test_what_arrives_together_is_drawn_together(self):
+        together = _body("refreshTogether")
+        assert "Promise.race([Promise.all(each), wait])" in together
+        assert "if (open) asks.push(ask); else landUpdate([ask]);" in together
+        assert "const TICK_WAIT_MS = 3000;" in SOURCE
+
+    def test_the_quiet_payloads_land_before_the_cards_are_read(self):
+        """The flash compares the cards either side of one render: the
+        payloads that never flash are drawn first, in the same task, so a
+        change of theirs is never read as one of the flashing payloads'."""
+
+        land = _body("landUpdate")
+        quiet = land.index("drawAsks(all.filter((ask) => !ask.flash), show);")
+        loud = land.index("drawAsks(all.filter((ask) => ask.flash), showAndFlash);")
+        assert quiet < loud
+        draw = _body("drawAsks")
+        assert draw.index("ask.adopt()") < draw.index("draw(chains.size === 1")
+
+    def test_an_update_waits_until_it_can_be_seen(self):
+        """Owner's call, 2026-12-17: what changed while the reader was away
+        flashes when they are back. Hidden, or under a finger, the update
+        waits unadopted and lands the moment it can."""
+
+        assert ('const landable = () => document.visibilityState !== "hidden" '
+                "&& !pagerBusy() && !GESTURE;") in SOURCE
+        land = _body("landUpdate")
+        assert land.index("asks.forEach((ask) => WAITING.set(ask.name, ask));") < land.index("if (!landable())")
+        assert land.index("if (!landable())") < land.index("WAITING.clear();")
+        assert 'document.addEventListener("visibilitychange", () => landUpdate([]));' in SOURCE
+
+    def test_the_first_fill_does_not_flash(self):
+        assert "refreshTogether([refreshOrigins, refreshBuoys, refreshBriefing, refreshAlerts]);" in SOURCE
+        assert "flash: BUOYS != null" in _body("refreshBuoys")
+
+    def test_a_redraw_carries_a_running_flash(self):
+        """A tap, a width change or the minute's redraw can still land inside
+        a flash: the card that replaces a flashing one takes it up where it
+        was. Its progress, not `currentTime`, which a carried flash's negative
+        delay has already moved on (measured: carrying `currentTime` set each
+        carried flash back, to ~2.1 s on screen)."""
+
+        assert 'pg(CHAIN, "conditions").innerHTML' not in SOURCE
+        assert SOURCE.count('writeCards(pg(CHAIN, "conditions"), rows.join(""));') == 2
+        write = _body("writeCards")
+        assert "const at = flashAt(el);" in write
+        assert "return (a.currentTime || 0) - a.effect.getTiming().delay;" in _body("flashAt")
+        assert write.index("strip.innerHTML = html;") < write.index("flashCard(el, at)")
+        assert ".cond.fresh, .cond.fresh .val, .cond.fresh .src { animation-delay: var(--fresh-delay, 0ms); }" in SOURCE
+        assert "flashCard(el, 0);" in _body("flashChanged")
+
+    def test_a_flash_ends_where_it_ends(self):
+        """Owner's report, 2026-12-18: with the Swell tray open, every break
+        tab switched to replayed the flash on its number for up to a minute.
+        The card kept `.fresh` until the next redraw, and a CSS animation in
+        a hidden pane starts when the pane is shown. Measured in Chromium:
+        switches 3, 20 and 45 s after an update each began a new flash, and
+        one 600 ms in began the number's at 33 ms with the card at 717; with
+        this, none after the fade, and 667 against 717 during it."""
+
+        assert "    wireFlash(strip);\n" in SOURCE
+        wire = _body("wireFlash")
+        # Gone when the card's fade ends or is cut short...
+        assert 'strip.addEventListener("animationend", over);' in wire
+        assert 'strip.addEventListener("animationcancel", over);' in wire
+        # ...but not when a restart cancels the fade it replaces.
+        over = wire[wire.index("const over"):wire.index('strip.addEventListener("animationend"')]
+        assert 'e.animationName !== "freshen"' in over
+        assert over.index("if (flashAt(card) != null) return;") < over.index('card.classList.remove("fresh");')
+        # A part of the card shown during the fade joins it where it is.
+        assert 'attributeFilter: ["hidden"]' in wire
+        assert 'target.style.setProperty("--fresh-delay", `${-Math.round(at)}ms`);' in wire
 
 
 class TestTheUpdateCountdown:
@@ -2139,9 +2383,10 @@ class TestTheNextTurnCountedDown:
         line = SOURCE[SOURCE.index("function turnCountdownLine() {"):]
         line = line[:line.index("\n}\n")]
         assert '`<div class="off-swell tide-turn" data-tide-turn>${said}</div>`' in line
-        # 12 px painted under the title's ink as Offshore's line, and the
+        # 12 px painted under the title's ink as Offshore's line, set by the
+        # box's title row since 2026-12-18 (no nudge of its own), and the
         # curve 12 px under the line's (measured 320-1920 px).
-        assert ".tide-box > .tide-turn{margin-top:-.5px}" in SOURCE
+        assert ".tide-box > .tide-turn{" not in SOURCE
         assert ".tide-box > .tide-turn + .tide-day{margin-top:-.5px}" in SOURCE
 
     def test_it_counts_on_the_readers_clock_and_ticks(self):
@@ -2854,7 +3099,7 @@ class TestTheWindAndTideCharts:
         as the chart has above the divider below (the card's 2 px gap + 8)."""
 
         css = SOURCE[:SOURCE.index("</style>")]
-        assert "cursor:pointer" in css[css.index(".chart-head{"):css.index("}", css.index(".chart-head{"))]
+        assert "cursor:pointer" in css[css.index("\n.chart-head{"):css.index("}", css.index("\n.chart-head{"))]
         assert (".cond > .chart{border-top:1px solid var(--line);padding-top:9px;margin-top:8px}"
                 in css)
         assert ".cond.swell > .chart{margin-top:2px}" in css
@@ -2895,7 +3140,7 @@ class TestTheWindAndTideCharts:
                 assert "chart" not in body.lower()
         for at in [i for i in range(len(render)) if render.startswith("rows.push(chartsCard());", i)]:
             after = render[at:]
-            assert after.index('pg(CHAIN, "conditions").innerHTML = rows.join("");') < 200
+            assert after.index('writeCards(pg(CHAIN, "conditions"), rows.join(""));') < 200
             assert "rows.push(" not in after[len("rows.push(chartsCard());"):after.index('pg(CHAIN, "conditions")')]
         local = SOURCE[SOURCE.index("function localWindBlock"):]
         local = local[:local.index("\n}\n")]
@@ -3063,8 +3308,7 @@ class TestTheWindAndTideCharts:
         assert got[0] == ("light offshore|offshore|offshore|calm|"
                           "|light cross-shore|light onshore|calm")
         assert got[1] == "still off still null still still"
-        cards = SOURCE[SOURCE.index("function windAtBreaks"):]
-        assert "sense(c.windOffshore, c.windKt)" in cards
+        assert "sense(c.windOffshore, c.windKt)" in _lift("shoreWords")
         assert "windKt: NOW.wind ? NOW.wind.speed_kt : null," in SOURCE
         assert "windKt: h.local_wind_kt != null ? h.local_wind_kt : null," in SOURCE
 
@@ -3299,7 +3543,8 @@ class TestTheChartsCard:
         assert ("padding-top:17.5px;margin-top:11.5px}" in
                 css[css.index(".charts-card .chart-body + .chart-body{"):])
         foot = css[css.index(".charts-foot{"):]
-        assert "margin-top:11.5px" in foot[:foot.index("}")]
+        # 17.5 px from "+ Add a chart" to the card's edge (2026-12-18).
+        assert "margin:11.5px 0 -2.5px" in foot[:foot.index("}")]
         # The title's words 10 px over the first menu, as over a headline.
         # The title's ink 17.5 px over the first menu's border, as the
         # Swell card's title over its headline's ink (measured in pixels).
@@ -3588,7 +3833,7 @@ class TestTheProvenanceDivider:
 
         local = SOURCE[SOURCE.index("function localWindBlock"):]
         local = local[:local.index("\n}\n")]
-        assert local.index("windAtBreaks(cards)") < local.index("${seen}")
+        assert local.index("windShore(cards)") < local.index("${seen}")
         render = SOURCE[SOURCE.index("function renderConditions"):]
         assert "localWindBlock(hour, cards, past, seenWind)" in render
 
@@ -3678,11 +3923,10 @@ class TestTheLocalWindOnTheForecastTab:
             "let DATA = {local_wind: {available: true, office: 'SGX', grid_x: 55, grid_y: 12,"
             " updated_utc: '2026-09-30T04:00:00Z'}};\n"
         )
-        body = "".join(fn(n) for n in ("compass", "point", "sense", "windAtBreaks", "localWindBlock",
-                                       "localWindPills", "modelPills", "headPills",
-                                       "windRose", "windRoses", "windReading"))
-        body += (SOURCE[SOURCE.index("const ORDER = "):SOURCE.index("\n", SOURCE.index("const SHORT = ")) + 1]
-                 + SOURCE[SOURCE.index("const WROSE = "):SOURCE.index("\n", SOURCE.index("const WROSE = ")) + 1])
+        body = "".join(fn(n) for n in ("compass", "point", "sense", "shoreWords", "shoreRose", "windShore",
+                                       "localWindBlock",
+                                       "localWindPills", "modelPills", "headPills"))
+        body += SOURCE[SOURCE.index("const ORDER = "):SOURCE.index("\n", SOURCE.index("const SHORT = ")) + 1]
         start = SOURCE.index("const windVal")
         body += "const LIGHT_KT = 3;\n" + SOURCE[start:SOURCE.index(";\n", start) + 2]
         start = SOURCE.index("const windHeard")
@@ -3700,9 +3944,14 @@ class TestTheLocalWindOnTheForecastTab:
         )
         got, pill = got.splitlines()
         assert "sublbl" not in got and "NNE 30°" in got and "9 mph (8 kt)" in got
-        # The gust a line of its own, its speed in the headline's weight.
-        assert '<span class="gust"><span class="unit">gusting</span> 16 mph</span></span>' in got
-        assert "<b>offshore</b> at North" in got and "<b>onshore</b> at South" in got
+        # The gust on the reading's line after a comma, one piece, its speed in
+        # the headline's weight (owner's call, mock round 5, by 2026-12-15).
+        assert ('9 mph (8 kt),</span> <span class="gust"><span class="unit">gusting</span> 16 mph</span></span>'
+                in got)
+        assert ('<span class="shore-name">North</span><span class="shore-side"><span class="nw">Offshore</span>'
+                in got)
+        assert ('<span class="shore-name">South</span><span class="shore-side"><span class="nw">Onshore</span>'
+                in got)
         # Its pills, without a dot (owner's request, 2026-10-15), in the
         # card's title row (2026-11-08): the service at the right, its grid
         # cell beside it, and a tap for when it was last updated.
@@ -3730,31 +3979,31 @@ class TestTheLocalWindOnTheForecastTab:
 
     def test_a_calm_hour_reads_calm_not_north(self):
         """A calm is archived as 0° at 0 kt; the card says Calm, never "N 0°"
-        (owner's request, 2026-10-07), and each break's line says why it has
-        no side rather than repeating it (owner's wording, 2026-10-15)."""
+        (owner's request, 2026-10-07), and each break in the shore box reads
+        "—", no side (owner's call, mock round 8, 2026-12-15; it read "calm")."""
         got = self._run(
             "const hour = {local_wind_from_deg: 0, local_wind_kt: 0};\n"
             "const cards = [{id: 'coronado_north', windOffshore: 0.97, windKt: 0}];\n"
             "console.log(localWindBlock(hour, cards, false).replace(/\\s+/g, ' '));"
         )
         assert '<span class="val">Calm</span>' in got and "N 0°" not in got
-        assert "<b>no wind</b>, so no side set" in got
-        assert "calm</b>" not in got and "at this break" not in got
+        assert '<span class="shore-side"><span class="nw">—</span></span>' in got
+        assert "no side set" not in got and "at this break" not in got
 
     def test_a_variable_wind_reads_variable_not_not_collected(self):
         """KNZY's VRB03KT has a speed and no direction: the card shows it as
         "Variable at", never "not collected" (owner's request, 2026-10-07),
-        and each break's line says why it has no side, at any speed, rather
-        than repeating it (owner's wording, 2026-10-15)."""
+        and each break in the shore box reads "—", no side, at any speed
+        (owner's call, mock round 8, 2026-12-15; it read "no direction")."""
         got = self._run(
             "console.log(windVal(null, 3).replace(/<[^>]+>/g, ''), '|', windHeard({from_deg: null, speed_kt: 3}),"
             " windHeard({from_deg: null, speed_kt: null}), windHeard(null));\n"
-            "console.log(windAtBreaks([{id: 'coronado_north', windOffshore: null, windKt: 3, windVariable: true},"
+            "console.log(windShore([{id: 'coronado_north', windOffshore: null, windKt: 3, windVariable: true},"
             " {id: 'coronado_south', windOffshore: null, windKt: 6, windVariable: true}]));"
         )
         first, second = got.splitlines()
         assert first == "Variable at 3 mph (3 kt) | true false false"
-        assert second.count("<b>no direction</b>, so no side set") == 2
+        assert second.count('<span class="shore-side"><span class="nw">—</span></span>') == 2
         assert "variable" not in second.lower() and "at this break" not in second
 
     def test_an_hour_without_it_says_so_and_a_past_hour_borrows_nothing(self):
@@ -3776,115 +4025,6 @@ class TestTheLocalWindOnTheForecastTab:
         cards = cards[:cards.index("\n}\n")]
         assert "windOffshore: h.local_wind_offshore" in cards
         assert "windOffshore: b.wind_offshore" not in cards
-
-
-class TestTheWindRose:
-    """The Wind card's rose (owner's design, 2026-11-17, mocked as "Wind Card
-    Rose"): its top is the break's facing heading, the four 90-degree
-    headings named by compass point, and a fixed-length arrow pointing where
-    the wind blows TO, so up is offshore and down onshore -- the verdict
-    line's picture, per break as that line is."""
-
-    _run = TestTheLocalWindOnTheForecastTab._run
-
-    @staticmethod
-    def _parts(svg):
-        import re
-        labels = re.findall(r">([A-Z]+)</text>", svg)
-        turn = re.findall(r"rotate\(([\d.]+)\)", svg)
-        return labels, (float(turn[0]) if turn else None)
-
-    def test_its_top_faces_the_sea_and_the_arrow_points_downwind(self):
-        got = self._run(
-            "console.log(windRose(210, 4, 194.1));\n"
-            "console.log(windRose(14.1, 10, 194.1));\n"
-            "console.log(windRose(194.1, 10, 194.1));\n"
-            "console.log(windRose(290, 10, 213.9));"
-        ).splitlines()
-        labels, turn = self._parts(got[0])
-        # North faces 194.1: SSW at the top, then clockwise WNW, NNE, ESE.
-        assert labels == ["SSW", "WNW", "NNE", "ESE"]
-        assert turn == 195.9                          # from 210 blows toward 30
-        assert self._parts(got[1])[1] == 0.0           # straight off the land: up
-        assert self._parts(got[2])[1] == 180.0         # straight off the sea: down
-        labels, turn = self._parts(got[3])
-        assert labels == ["SW", "NW", "NE", "SE"] and turn == 256.1   # sideways
-        assert 'aria-label="Facing SSW: the wind blows toward NNE"' in got[0]
-
-    def test_light_calm_and_no_direction(self):
-        """A light wind's arrow is faint, calm a small circle (the station-plot
-        convention) and a wind with no direction no arrow; the arrow is the
-        same length at any speed (owner's pick, 2026-11-17)."""
-        light, calm, vrb, strong, slow = self._run(
-            "console.log(windRose(30, 3, 213.9));\n"
-            "console.log(windRose(0, 0, 213.9));\n"
-            "console.log(windRose(null, 6, 213.9));\n"
-            "console.log(windRose(30, 23, 213.9));\n"
-            "console.log(windRose(30, 8, 213.9));"
-        ).splitlines()
-        assert 'class="wrose light"' in light and 'class="arrow"' in light
-        assert 'class="calm"' in calm and 'class="arrow"' not in calm and "Facing SW: calm" in calm
-        assert 'class="arrow"' not in vrb and 'class="calm"' not in vrb and "no direction" in vrb
-        assert 'class="wrose"' in strong
-        assert strong.split('class="arrow"')[1] == slow.split('class="arrow"')[1]   # fixed length
-
-    def test_the_points_are_ink_and_the_ticks_grey(self):
-        """Owner's call, 2026-11-17: every point in ink at one weight, every
-        tick grey. The points are the break's headings, not the reading, so
-        an old reading greys the arrow and never them."""
-        css = SOURCE[:SOURCE.index("</style>")]
-        assert ".wrose text{font-family:Archivo,system-ui,sans-serif;font-size:10.5px;font-weight:500;fill:var(--ink)}" in css
-        assert ".wrose .tick{stroke:var(--line-strong);" in css
-        assert ":is(#now-conditions,#fc-conditions) [data-aged-at].aged .wrose .arrow{fill:var(--faint);stroke:var(--faint)}" in css
-        assert ".wrose text.face" not in css and "aged .wrose text" not in css
-
-    def test_the_widest_point_fits_inside_the_rose(self):
-        """WNW (North's right point) measures 27.6 px in Archivo 500 at 10.5 px,
-        the widest of the sixteen (measured in Chromium, 2026-11-17). The
-        rose's box must hold it on both sides, so it never reaches the card's
-        margin (owner's report on the mock) and the ring stays put across
-        breaks."""
-        import re
-        line = SOURCE[SOURCE.index("const WROSE = "):]
-        line = line[:line.index("\n")]
-        v = {k: float(x) for k, x in re.findall(r"(\w+): ([\d.]+)", line)}
-        assert v["w"] - (v["cx"] + v["r"] + 6) >= 27.6
-        assert v["cx"] - v["r"] - 6 >= 27.6
-
-    def test_one_rose_per_break_follows_the_tab_and_wide_shows_three(self):
-        cards = ("[{id: 'coronado_north', normal: 194.1}, {id: 'coronado_center', normal: 213.9},"
-                 " {id: 'coronado_south', normal: 220.9}]")
-        phone, buoy, read, wide, none = self._run(
-            f"const cards = {cards};\n"
-            "console.log(windRoses(cards, 210, 4));\n"
-            "SWELL_TAB = 'buoy'; console.log(windRoses(cards, 210, 4));\n"
-            "console.log(windReading('<v>', '<l>', windRoses(cards, 210, 4)).slice(0, 60));\n"
-            "LAYOUT = 'console'; console.log(windRoses(cards, 210, 4));\n"
-            "console.log(JSON.stringify(windRoses(cards, null, null)));"
-        ).splitlines()
-        assert phone.count("data-wind-for=") == 3 and phone.count(" hidden>") == 2
-        assert 'data-wind-for="coronado_north">' in phone          # the open tab's
-        assert buoy.count(" hidden>") == 3                          # none on the buoy's
-        # The reading and the rose share one row on every tab, so the
-        # headline never moves when the rose comes and goes (owner's note,
-        # 2026-11-17).
-        assert read.startswith('<div class="wind-read"><div class="wind-txt"><v><l></div>')
-        assert "data-wind-for" not in wide and wide.startswith('<div class="wind-three">')
-        assert [x.split("</figcaption>")[0] for x in wide.split("<figcaption>")[1:]] == ["North", "Center", "South"]
-        assert none == '""'
-
-    def test_it_draws_the_wind_the_verdict_reads(self):
-        """KNZY's on "LIVE"; on Forecast the NWS wind on the sand, never the
-        model's wind at the buoy (owner's confirmation, 2026-11-17)."""
-        local = SOURCE[SOURCE.index("function localWindBlock"):]
-        local = local[:local.index("\n}\n")]
-        assert "windRoses(cards, hour.local_wind_from_deg, hour.local_wind_kt)" in local
-        assert "hour.wind_from_deg" not in local
-        now = SOURCE[SOURCE.index('if (CHAIN === "now") {'):]
-        now = now[:now.index("  } else {")]
-        assert "windRoses(cards, wind.from_deg, wind.speed_kt, windAged)" in now
-        select = SOURCE[SOURCE.index("function selectSwellTab"):]
-        assert "[data-wind-for]" in select[:select.index("\n}\n")]
 
 
 def _lift(name: str) -> str:
@@ -4927,9 +5067,10 @@ class TestTheBriefing:
         assert '<rect class="day" x="0" y="${shadeTop}" width="${W}" height="${shadeBot - shadeTop}"/>' in SOURCE
         assert "${day}${shade}" in SOURCE and ".brief-tide .day{fill:var(--card)}" in SOURCE
         assert "const BRIEF_TIDE_INSET = 5;" in SOURCE
-        # Its gap under the reading the Swell card's under its headline,
-        # painted, on each tab.
-        assert ".offbox.tide-box{margin-top:9px}\n.tide-val + .tide-box{margin-top:13px}" in SOURCE
+        # Its gap under the reading the card's 18.5 px on both tabs since
+        # 2026-12-18 (owner's call), so no LIVE-only margin.
+        assert ".offbox.tide-box{margin-top:9.75px;padding-bottom:7px}" in SOURCE
+        assert ".tide-val + .tide-box" not in SOURCE
         # No tap is left to wire.
         assert '$("conditions").addEventListener("click"' not in SOURCE
         # The sun: a strip, drawn at its own width, tapped for what it stands on.
@@ -5384,46 +5525,47 @@ class TestTheWideLayouts:
         assert "originFold" not in wide
 
     def test_the_wind_card_names_each_breaks_verdict(self):
-        """Still one verdict per break, against its own normal: on a wide
-        screen no tab picks one, so every break's is shown and named."""
+        """Still one verdict per break, against its own normal, North to
+        South, and the same box on every layout (owner's design,
+        2026-12-13): no tab picks one any more."""
         script = (UNITS_JS
                   + "const ORDER = ['coronado_north', 'coronado_center', 'coronado_south'];\n"
                   "const SHORT = {coronado_north: 'North', coronado_center: 'Center', coronado_south: 'South'};\n"
                   "const LIGHT_KT = 3; let SWELL_TAB = 'coronado_north';\n"
-                  + self.fn("sense") + self.fn("windAtBreaks")
+                  + self.fn("point") + self.fn("sense") + self.fn("shoreWords") + self.fn("shoreRose")
+                  + self.fn("windShore")
                   + "const cards = [{id: 'coronado_south', windOffshore: -0.6, windKt: 9},"
                   " {id: 'coronado_north', windOffshore: 0.1, windKt: 9},"
                   " {id: 'coronado_center', windKt: 0}];\n"
-                  "LAYOUT = 'console'; console.log(windAtBreaks(cards));\n"
-                  "LAYOUT = 'tablet'; console.log(windAtBreaks(cards));\n")
+                  "LAYOUT = 'console'; console.log(windShore(cards));\n"
+                  "LAYOUT = 'tablet'; console.log(windShore(cards));\n")
         wide, tablet = self._node(script).splitlines()
-        assert wide.index("at North") < wide.index("at Center") < wide.index("at South")
-        assert "<b>cross-shore</b> at North" in wide and "<b>onshore</b> at South" in wide
-        assert "<b>no wind</b> at Center, so no side set" in wide
-        assert "hidden" not in wide and "data-wind-for" not in wide
-        # A tablet keeps the tabs, and so the phone's lines.
-        assert "<b>cross-shore</b> at North" in tablet and "this break" not in tablet
-        assert 'data-wind-for="coronado_center" hidden' in tablet
+        assert wide == tablet
+        assert wide.index(">North<") < wide.index(">Center<") < wide.index(">South<")
+        assert '>North</span><span class="shore-side"><span class="nw">Cross-shore</span>' in wide
+        assert '>South</span><span class="shore-side"><span class="nw">Onshore</span>' in wide
+        assert '>Center</span><span class="shore-side"><span class="nw">—</span>' in wide
+        assert "hidden" not in wide
 
     def test_the_wind_and_tide_headlines_fit_the_widest_reading(self):
         """The size grows with the Wind card's room, 18 px to the owner's
         24 px cap (owner's request, 2026-11-30): (room - 14) / 8.6, the
         largest at which "WNW 284° at 44 mph" stays on one line (measured
-        in Chromium). The room on a phone or tablet is the card less the
-        122 px rose and its 10 px gap; the tide's at the same size. A gust is
-        always a line of its own, on both tabs."""
+        in Chromium). The room on a phone or tablet is the card less 146 px,
+        the rose's 122 px and its 10 px gap when the rose was beside it (the
+        rose went 2026-12-13 and the size stays: owner's call, same day, not
+        grown at this time); the tide's at the same size. A gust follows the
+        reading on its line, one piece, on both tabs (owner's call, mock
+        round 5, by 2026-12-15)."""
         css = SOURCE[:SOURCE.index("</style>")]
         assert '.cond:is([data-card="wind"],[data-card="tide"]){container-type:inline-size}' in css
         assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){\n'
                 '  font-size:18px;font-size:clamp(18px,calc((100cqi - 146px) / 8.6),24px);') in css
         assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){\n'
                 '  font-size:clamp(18px,calc((100cqi - 14px) / 8.6),24px)}') in css
-        # The 146 is the rose's 122 px and its 10 px gap: a rose resized
-        # must move it.
-        assert "const WROSE = {w: 122," in SOURCE
-        assert ".wind-read{display:flex;align-items:flex-start;gap:10px}" in css
-        assert '.cond[data-card="wind"] .val .gust{display:block;' in css
-        assert SOURCE.count("gustLine(") == 2 and "unit\">gusting ${" not in SOURCE
+        assert '.cond[data-card="wind"] .val .gust{white-space:nowrap}' in css
+        assert SOURCE.count("gustLine(") == 1 and "unit\">gusting ${" not in SOURCE      # windVal's alone
+        assert "+ gustLine(gust);" in _lift("windVal")
 
     def test_the_briefing_stays_open_and_its_dot_waits_for_the_reader(self):
         """Owner's call, 2026-10-29: open on a wide screen, no caret, and its
@@ -5812,9 +5954,81 @@ class TestTheTitleRowPills:
         assert ".cond > .chart{border-top:1px solid var(--line);padding-top:9px;margin-top:8px}" in SOURCE
         assert ".cond.swell > .chart{margin-top:2px}" in SOURCE
         assert "column-gap:12px;row-gap:4px;min-height:18px;margin-bottom:8px}" in SOURCE
-        assert ".cond.swell > .chead{margin-bottom:2px}" in SOURCE
+        # A card's own title row on the card spacing since 2026-12-18.
+        assert ".cond > .chead{margin-bottom:7.5px}" in SOURCE
+        assert ".cond.swell > .chead{margin-bottom:2.5px}" in SOURCE
         # In a buoy's pane, whose gap is 11.
         assert ".pane > .chead{margin-bottom:-1px}" in SOURCE
+
+
+class TestTheCardSpacing:
+    """Owner's call, 2026-12-18 (preset A, "Evened", of the spacing mock;
+    app_surface.md "The card spacing"): painted pixels on every card of both
+    tabs and every layout -- 16 to the first ink, 17.5 from the last, 18.5
+    title to headline and headline to box, 17.5 between boxes and either side
+    of a rule, 12 inside a box. Measured in Chromium at 320-1280 px; these
+    pin the rules that carry it."""
+
+    CSS = SOURCE[:SOURCE.index("</style>")]
+
+    def test_the_card_edges(self):
+        assert ".cond{display:flex;flex-direction:column;gap:2px;padding:10.5px 13px 11px;" in self.CSS
+        assert ".cond.charts-card{padding-top:8.5px}" in self.CSS
+        assert ".cond:is(.week,.buoys-card){padding-top:10px}" in self.CSS
+        # Every box keeps 6.5 below it, so the last sits 17.5 from the edge.
+        assert ".tabbox{margin-bottom:6.5px}" in self.CSS
+        assert "padding:9px 11px 5.5px;margin:3px 0 6.5px;" in self.CSS
+        assert "padding:3px;margin:9.75px 0 6.5px;" in self.CSS
+        assert ".cond.swell > .break-cols{margin-bottom:6.5px}" in self.CSS
+        assert "margin:11.5px 0 -2.5px" in self.CSS[self.CSS.index(".charts-foot{"):][:120]
+
+    def test_the_reading_keeps_its_gaps_as_it_grows(self):
+        # Zero at 390 px's 21.4 px reading, the line box's .24 em over the
+        # ink and .29 em under the baseline taken back at any other size.
+        rule = ('.cond:is([data-card="wind"],[data-card="tide"]) > .val'
+                "{margin:calc(5.13px - .24em) 0 calc(6.2px - .29em)}")
+        assert rule in self.CSS
+        assert round(.24 * 21.3953, 2) == 5.13 and round(.29 * 21.3953, 1) == 6.2
+        assert ".cond > .chead{margin-bottom:7.5px}" in self.CSS
+
+    def test_inside_a_box(self):
+        assert ".offbox > .chead{margin:-1px 0 -3px;column-gap:10px}" in self.CSS
+        assert ".offbox.tide-box{margin-top:9.75px;padding-bottom:7px}" in self.CSS
+
+    def test_the_pattern_box(self):
+        """Round 10 (owner's answer, 2026-12-19: "the foot reads right"):
+        the class line's words 12 under the title's ink; 12 from the last
+        line's words to the foot, shut or open; a one-line warning's
+        triangle 12 from the foot (it reserves its room, so a wrapped
+        warning ends on its words); 17.5 either side of the rule, to the
+        words. Measured in the built page at 320-1280 px, every class, shut
+        and open: within 0.02 px."""
+        css = self.CSS
+        assert ".offbox.patbox{margin-top:9px;padding-bottom:6.41px}" in css
+        assert "min-height:24px;margin-top:-.875px;" in css[css.index(".pat-head{"):][:220]
+        assert ".patbox:has(> .pat-body[hidden]) > .pat-head{margin-bottom:-1.54px}" in css
+        assert ".pat-body{padding-left:24px;margin-top:1.375px}" in css
+        assert ".pat-body > .pat-ev:last-child{margin-bottom:.4px}" in css
+        assert ".pat-rule{height:1px;background:var(--line);margin:5.91px 0 8.44px}" in css
+        assert ".pat-rule + .pat-w{margin-top:0}" in css
+        assert ".pat-w:last-child{margin-bottom:.72px}" in css
+        assert ".pat-w:last-child .pat-tri{margin-bottom:3.63px}" in css
+
+    def test_a_rule_and_a_fold(self):
+        # 17.5 either side of the Phase rule, and under "Phase" shut: the
+        # row gives back .875 px and the gap puts it back, so the open fold
+        # and its slide are unchanged.
+        fold = self.CSS[self.CSS.index(".cond > .phase-fold{"):][:200]
+        assert "gap:6.875px;" in fold and "padding-top:9.875px;margin-top:9px}" in fold
+        assert ".phase-fold > .chart-head{margin-bottom:-.875px}" in self.CSS
+        assert 6.875 - .875 == 6
+
+    def test_the_wide_swell_and_buoys_cards(self):
+        assert ".main-col .swell-brief{margin-bottom:-4px}" in self.CSS
+        assert ".main-col .offbox{margin" not in self.CSS
+        assert ".break-cols .sm-face:last-child{margin-bottom:0}" in self.CSS
+        assert ".cond.buoys-card > .break-cols{margin:-2.5px 0 .625px}" in self.CSS
+        assert ".week-strip.row{margin-bottom:6.5px}" in self.CSS
 
 
 class TestTheBalancedTitleRow:
@@ -5976,14 +6190,16 @@ class TestTheSwellCardsTabsBoxAndTray:
         letters = SOURCE[start:SOURCE.index('}).join("");', SOURCE.index("const tabLetters = ")) + 12]
         js = (letters + "\nconst briefNum = (s) => `<b>${s}</b>`;\n"
               "const briefSignal = (d) => `<svg class='brief-signal' data-from='${d}'></svg>`;\n"
+              "const QUIET_SIGNAL = '<svg quiet></svg>';\n"
               "const briefWhen = (iso) => `<b>${iso}</b>`;\n"
               "const feedName = (s) => `NDBC ${s}`;\n"
               f"const ageHours = () => {age_h};\n"
               "const feedPills = (label, obs, due, late, o) => "
               "`<pills ${label}|${obs}|${due}|${late}|${o.forceOver}>`;\n"
               f"const briefingParts = () => ({{swell: {json.dumps(rows)}}});\n"
+              + self.OFF_TIMES
               + self.fn("offshoreBox")
-              + f"\nprocess.stdout.write(offshoreBox({json.dumps(B or {})}));")
+              + f"\nprocess.stdout.write(offshoreBox({json.dumps(B or {})}, Date.parse('{self.OFF_NOW}')));")
         return self._node(js)
 
     UPSTREAM = {"station": "46047", "observed_utc": "2026-11-29T18:20:00Z", "next_expected": "2026-11-29T19:15:00Z",
@@ -5997,23 +6213,48 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert ('<div class="chead"><div class="offbox-title">' in html
                 and "<pills NDBC 46047|2026-11-29T18:20:00Z|2026-11-29T19:15:00Z|2026-11-29T20:15:00Z|false>" in html)
         # Only W and NW are timed from Tanner Banks (BRIEFING §43): never "no swell".
-        assert '<div class="off-none">No <b>W</b> or <b>NW</b> swell rising.</div>' in html
+        assert ('<div class="off-swell off-none"><svg quiet></svg><div>No <b>W</b> or <b>NW</b> swell rising.</div></div>'
+                in html)
         assert "readable" not in html and "No swell" not in html
+        # Its mark (owner's pick, 2026-12-19, A of four mocked): the swell
+        # mark at rest, upright, its arcs faded, in the swell lines' column.
+        quiet = SOURCE[SOURCE.index("const QUIET_SIGNAL = "):SOURCE.index("const BRIEF_SEEN = ")]
+        assert 'class="brief-signal quiet-signal" viewBox="-7 -5.5 14 14"' in quiet and "rotate" not in quiet
+        assert '<circle cx="0" cy="4.5" r="1.6"/>' in quiet and SOURCE.count("M-5.75 -0.32A7.5 7.5 0 0 1 5.75 -0.32") == 2
+        assert ".quiet-signal path{opacity:.35}" in SOURCE
         # With a swell on its way, the pills over its lines and no empty line.
         html = self._offshore([self.OFF_ROW], B)
         assert "<pills NDBC 46047|" in html and 'class="off-swell"' in html and "off-none" not in html
         # Past its three hours, the build reads no swell from it: which spectrum it last had, in red.
         html = self._offshore([], {"swell": {"dark": False, "upstream": {**self.UPSTREAM, "stale": True}}}, 3.5)
         assert "|true>" in html
-        assert "No spectrum from NDBC 46047 since <b>2026-11-29T18:20:00Z</b>." in html
+        assert '<div class="off-none">No spectrum from NDBC 46047 since <b>2026-11-29T18:20:00Z</b>.</div>' in html
+        # The stale line has no mark (owner's call, 2026-12-19).
+        assert "quiet" not in html
         # Aged past three hours on the reader's clock: red, its lines the build's.
         assert "|true>" in self._offshore([], B, 3.5) and "swell rising." in self._offshore([], B, 3.5)
         # 46232 dark: the build read no swell at all, so no box.
         assert self._offshore([], {"swell": {"dark": True, "upstream": self.UPSTREAM}}) == ""
-        assert ".offbox > .chead{margin:-1px 0 -2.5px;column-gap:10px}" in SOURCE
+        assert ".offbox > .chead{margin:-1px 0 -3px;column-gap:10px}" in SOURCE
 
     OFF_ROW = {"kind": "off", "from": 305, "point": "NW", "band": "14\u201317\u00a0s", "trend": "building",
-               "buoy": "Point Loma South", "due": "9:50\u00a0PM", "legs": "30\u201340", "body": "the Briefing's"}
+               "buoy": "Point Loma South", "when": "from around", "due_utc": "2026-12-19T05:50:00Z",
+               "beach_utc": ["2026-12-19T06:20:00Z", "2026-12-19T06:30:00Z"], "body": "the Briefing's"}
+    # The reader's clock, 8:08 PM on 18 Dec at the coast, and the box's
+    # time words as the page has them, in the coast's zone and en-US.
+    OFF_NOW = "2026-12-19T04:08:00Z"
+
+    @property
+    def OFF_TIMES(self):
+        start = SOURCE.index("const COAST_TZ = ")
+        return (SOURCE[start:SOURCE.index("const dayParts = ", start)]
+                + "const clock = (iso) => new Date(iso).toLocaleString('en-US', {timeZone: COAST_TZ, "
+                "hour: 'numeric', minute: '2-digit'});\n"
+                "const onDay = (iso) => new Date(iso).toLocaleString('en-US', {timeZone: COAST_TZ, "
+                "month: 'short', day: 'numeric'});\n"
+                + self.fn("offDay") + "\n"
+                + SOURCE[SOURCE.index("const offClock = "):SOURCE.index("function offAt(")]
+                + self.fn("offAt") + "\n" + self.fn("offSpan") + "\n")
 
     def test_tanner_banks_lines_leave_the_headline_for_the_offshore_box(self):
         # Owner's design, 2026-11-28: under the tabs box, above Charts, on
@@ -6027,15 +6268,21 @@ class TestTheSwellCardsTabsBoxAndTray:
         ret = card[card.index('return `<div class="cond swell"'):]
         assert ret.index("${box}") < ret.index("${below}") and "seriesChart(" not in SOURCE
         swell = self.fn("briefSwell")
-        assert "due at ${briefBuoy(B, B.station || \"46232\")} around ${briefAt(c.due_buoy_utc, B)}" in swell
+        assert "due at ${briefBuoy(B, B.station || \"46232\")} ${when} ${briefAt(c.due_buoy_utc, B)}" in swell
+        # North-west's deep-water time is its earliest; west's stands
+        # (owner's call, 2026-12-10; docs/upstream_lag.md §3b).
+        assert 'const when = c.sector === "north-west" ? "from around" : "around";' in swell
         assert "point: BRIEF_SECTOR[c.sector] || c.sector" in swell
         # No swell on its way and no Tanner Banks status (a build before
         # 2026-11-29's), no box.
         assert self._offshore([{"kind": "beach"}]) == ""
 
     def test_the_offshore_box_says_each_swell_in_two_lines_under_one_title(self):
-        html = self._offshore([{"kind": "beach"}, self.OFF_ROW, {**self.OFF_ROW, "point": "W", "trend": ""}])
+        html = self._offshore([{"kind": "beach"}, self.OFF_ROW,
+                               {**self.OFF_ROW, "point": "W", "trend": "", "when": "around"}])
         assert html.count('class="offbox-title"') == 1
+        # North-west's time is its earliest, west's stands (2026-12-10).
+        assert html.count("Point Loma South from around") == 1 and html.count("Point Loma South around") == 1
         assert html.count('class="off-swell"') == 2
         # The Briefing's signal mark beside each, turned by its swell (owner's
         # pick from the mock, 2026-11-28).
@@ -6047,20 +6294,53 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert "<b>NW</b> at <b>14\u201317\u00a0s</b><span class=\"brief-sep\">\u00b7</span>building" in html
         # The trendless one drops its dot with its word.
         assert "<b>W</b> at <b>14\u201317\u00a0s</b></div>" in html
-        # Then when it is due, each arrow's words wrapping as one.
-        assert ('<span class="off-leg">\u2192 Point Loma South around 9:50\u00a0PM</span> '
-                '<span class="off-leg">\u2192 beach 30\u201340 min later.</span>') in html
+        # Then when it is due, in one plain sentence (owner's request and
+        # picks, 2026-12-19; arrows before): NW's "from around" is the
+        # buoy's alone, the beach says "around"; each line fills before it
+        # wraps, nothing held together but a clock and its AM / PM (owner's
+        # call, 2026-12-19: held, it broke early at "beach" / "around").
+        assert ('<div class="off-due">At Point Loma South from around 9:50\u00a0PM and at the beach around '
+                '10:20\u00a0PM\u201310:30\u00a0PM.</div>') in html
+        assert "off-span" not in SOURCE and "around\\u00a0" not in self.fn("offshoreBox")
+        assert "\u2192" not in html and "off-leg" not in SOURCE
         # With no rays' legs, the buoy's time ends the line.
-        html = self._offshore([{**self.OFF_ROW, "legs": ""}])
-        assert '<span class="off-leg">\u2192 Point Loma South around 9:50\u00a0PM.</span></div>' in html
+        html = self._offshore([{**self.OFF_ROW, "beach_utc": None}])
+        assert '<div class="off-due">At Point Loma South from around 9:50\u00a0PM.</div>' in html
         assert "beach" not in html
+
+    def test_the_boxs_times_say_tomorrow_by_the_readers_clock(self):
+        # Owner's picks, 2026-12-19: "6:15 AM tomorrow", over midnight
+        # "11:48 PM–12:05 AM tomorrow", the day said once at the end; by the
+        # reader's clock (BRIEFING §18), so the same time reads as today
+        # once midnight has passed; any other day with its date.
+        cases = [("at", "2026-12-19T04:49:00Z"), ("at", "2026-12-19T14:15:00Z"), ("at", "2026-12-18T07:58:00Z"),
+                 ("span", ["2026-12-19T05:17:00Z", "2026-12-19T05:34:00Z"]),
+                 ("span", ["2026-12-19T07:48:00Z", "2026-12-19T08:05:00Z"]),
+                 ("span", ["2026-12-19T14:43:00Z", "2026-12-19T15:00:00Z"]),
+                 ("span", ["2026-12-20T14:43:00Z", "2026-12-20T15:00:00Z"]),
+                 ("span", ["2026-12-19T05:17:00Z", "2026-12-19T05:17:00Z"])]
+        js = (self.OFF_TIMES + f"const cases = {json.dumps(cases)};\n"
+              "const say = (now) => cases.map(([k, v]) => (k === 'at' ? offAt(v, now) : offSpan(v, now)));\n"
+              f"process.stdout.write(JSON.stringify([say(Date.parse('{self.OFF_NOW}')),"
+              " say(Date.parse('2026-12-19T08:10:00Z'))]));")
+        evening, past_midnight = json.loads(self._node(js))
+        # Nothing holds the two clocks, or a clock and "tomorrow", together.
+        span = lambda x, y: f"{x}\u2013{y}"
+        assert evening == ["8:49\u00a0PM", "6:15\u00a0AM tomorrow", "Dec 17, 11:58\u00a0PM",
+                           span("9:17\u00a0PM", "9:34\u00a0PM"), span("11:48\u00a0PM", "12:05\u00a0AM") + " tomorrow",
+                           span("6:43\u00a0AM", "7:00\u00a0AM") + " tomorrow", "Dec 20, " + span("6:43\u00a0AM", "7:00\u00a0AM"),
+                           "9:17\u00a0PM"]
+        assert past_midnight[1] == "6:15\u00a0AM" and past_midnight[6] == span("6:43\u00a0AM", "7:00\u00a0AM") + " tomorrow"
+        assert past_midnight[4] == "Dec 18, " + span("11:48\u00a0PM", "12:05\u00a0AM")
+        swell = self.fn("briefSwell")
+        assert "beach_utc: legs.length ? [lo, hi].map((m) => new Date(Date.parse(c.due_buoy_utc) + m * 60000)" in swell
+        assert "function offshoreBox(B, nowMs = Date.now())" in SOURCE
 
     def test_the_offshore_box_is_the_tabs_boxs_kind(self):
         assert (".offbox{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;\n"
-                "        background:var(--paper);padding:9px 11px 6.5px;margin:2.5px 0 7.5px;") in SOURCE
+                "        background:var(--paper);padding:9px 11px 5.5px;margin:3px 0 6.5px;") in SOURCE
         assert 'font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;' in (
             SOURCE[SOURCE.index(".offbox-title{"):][:200])
-        assert ".off-leg{display:inline-block}" in SOURCE
         assert ".off-swell + .off-swell{margin-top:1px}" in SOURCE
         assert ".off-swell{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;" in SOURCE
 
@@ -6449,11 +6729,13 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert toggle.index('toggleAttribute("data-tray-open", open)') < toggle.index("slideFolds(")
 
     def test_the_box_sits_as_far_from_its_neighbours_as_the_range_from_the_title(self):
-        # 17.5 px painted at 390 each (owner's call, 2026-11-27): title ink to
-        # range ink, the headline's last ink to the box (8 px card gap + 6),
-        # the box's foot to the Origin rule (8 + 7.5 + the fold's own 2).
-        assert ".swell-brief{margin-bottom:6px}" in SOURCE
-        assert ".tabbox{margin-bottom:7.5px}" in SOURCE
+        # Since 2026-12-18 (owner's call, preset A of the spacing mock):
+        # 18.5 px painted from the headline's last ink to the box on both
+        # tabs (8 px card gap + 4; the ruler leaves descenders out, so
+        # Forecast's line needs no margin of its own), 6.5 under every box.
+        assert ".swell-brief{margin-bottom:4px}" in SOURCE
+        assert ".swell-brief.fc{" not in SOURCE
+        assert ".tabbox{margin-bottom:6.5px}" in SOURCE
         assert ".cond.swell{gap:8px}" in SOURCE
 
 
@@ -6467,11 +6749,20 @@ class TestTheDateLineIsHeldUnderTheTabBar:
 
     def test_the_panel_holds_everything_between_the_bar_and_the_week_card(self):
         page = SOURCE[SOURCE.index('id="fc-page"'):SOURCE.index('<section id="fc-panel">')]
-        order = ['id="fc-slot"', 'id="fc-head"', 'id="fc-head-in"', 'id="fc-warnings"',
-                 'id="fc-stale"', 'id="seek"', 'id="fc-alerts"']
+        order = ['id="fc-slot"', 'id="fc-head"', 'id="fc-head-in"', 'id="seek"', 'id="fc-alerts"']
         at = [page.index(x) for x in order]
         assert at == sorted(at)
-        assert page.rstrip().endswith("</div></div></div>")
+        head = page[:page.index("</div></div></div>")]
+        assert 'id="fc-warnings"' not in head and 'id="fc-stale"' not in head
+
+    def test_the_build_notes_and_stale_line_sit_under_the_date_line_and_scroll_away(self):
+        # The banner ("... using its swell partitions.") and the stale line
+        # were held in the panel with the tabs; they sit under it, in the page,
+        # banner first, before the cards (owner's requests, 2026-12-16).
+        page = SOURCE[SOURCE.index('id="fc-page"'):SOURCE.index('<section id="fc-panel">')]
+        head_end = page.index("</div></div></div>")
+        assert (page.index('id="fc-alerts"') < head_end
+                < page.index('id="fc-warnings"') < page.index('id="fc-stale"'))
 
     def test_its_bottom_corners_are_the_bars_and_it_stands_behind_the_bar(self):
         rule = SOURCE[SOURCE.index(':root:not([data-layout="console"]) .fc-head{'):]
@@ -6491,10 +6782,43 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         assert "background:linear-gradient(var(--paper) calc(100% - var(--fc-fade)),transparent)" in SOURCE
         assert "const FC_COVER_PX = 6;" in SOURCE
         got = self._run("const out = [];\n"
-                        "for (const y of [0, 3, 6, 40]) { scrollY = y; fcHeadCover(); out.push(+els['fc-head'].cover); }\n"
-                        "PG.on = true; PG.at = 0; PG.mem = [500, 3]; scrollY = 500; fcHeadCover(); out.push(+els['fc-head'].cover);\n"
+                        "for (const y of [0, 3, 6, 40]) { scrollY = y; fcHeadCover(); out.push(+els['fc-head']['--fc-cover']); }\n"
+                        "PG.on = true; PG.at = 0; PG.mem = [500, 3]; scrollY = 500; fcHeadCover(); out.push(+els['fc-head']['--fc-cover']);\n"
                         "console.log(JSON.stringify(out));")
         assert got == [0, 0.5, 1, 1, 0.5]   # last: LIVE in view, Forecast's own place
+
+    def test_scrolled_an_outline_attaches_it_to_the_bar(self):
+        # Owner's pick, 2026-12-15 ("A" of five, following the scroll): the
+        # bar's line colour round the panel's sides and foot, its top behind
+        # the bar; the bar's bottom corners square off with it.
+        rule = SOURCE[SOURCE.index(':root:not([data-layout="console"]) .fc-head::before{'):]
+        rule = rule[:rule.index("}") + 1]
+        for part in ("border:1px solid var(--line)", "border-top:0", "inset:0",
+                     "border-radius:0 0 var(--r) var(--r)", "opacity:var(--fc-att,0)"):
+            assert part in rule
+        assert "border-bottom-left-radius:calc(var(--r) * (1 - var(--bar-att,0)))" in SOURCE
+        assert "const FC_ATTACH_PX = 24;" in SOURCE
+        got = self._run("els['fc-head'].dataset.mode = 'fixed'; const out = [];\n"
+                        "for (const y of [0, 6, 12, 24, 300]) { scrollY = y; fcHeadCover();"
+                        " out.push([+els['fc-head']['--fc-att'], +rootVars['--bar-att']]); }\n"
+                        "console.log(JSON.stringify(out));")
+        assert got == [[0, 0], [0.25, 0.25], [0.5, 0.5], [1, 1], [1, 1]]
+
+    def test_the_bar_lets_go_when_the_page_carries_the_panel(self):
+        # In its page the panel keeps its outline as it left; the bar's
+        # corners round again, eased (a jump the finger did not lead).
+        got = self._run("els['fc-head'].dataset.mode = 'fixed'; scrollY = 300; fcHeadCover();\n"
+                        "const ease0 = rootClass.has('bar-ease'); rootClass.clear();\n"
+                        "els['fc-head'].dataset.mode = 'page'; fcHeadCover();\n"
+                        "console.log(JSON.stringify([ease0, +els['fc-head']['--fc-att'], +rootVars['--bar-att'],"
+                        " rootClass.has('bar-ease')]));")
+        assert got == [True, 1, 0, True]
+
+    def test_without_a_pager_nothing_attaches(self):
+        got = self._run("els['fc-head'].dataset.mode = 'static'; scrollY = 300; fcHeadCover();\n"
+                        "console.log(JSON.stringify([+els['fc-head']['--fc-att'], +rootVars['--bar-att']]));")
+        assert got == [0, 0]
+        assert ':root:not([data-layout="console"]) .fc-head[data-mode="static"]::before{display:none}' in SOURCE
 
     def test_it_is_fixed_only_while_forecast_is_in_view_and_still(self):
         got = self._run("const out = [fcHeadMode()]; PG.on = true;\n"
@@ -6523,9 +6847,14 @@ class TestTheDateLineIsHeldUnderTheTabBar:
             "const PAGE_CHAINS = ['now', 'fc'];\n"
             "const PG = {on: false, at: 1, mem: [0, 0], run: null};\n"
             "const pagerOff = () => 0, scrollBy = (x, y) => { scrolled += y; };\n"
-            "const document = {documentElement: {classList: {contains: () => paging}}};\n"
+            "const rootVars = {}, rootClass = new Set();\n"
+            "const document = {documentElement: {\n"
+            "  classList: {contains: (c) => c === 'paging' ? paging : rootClass.has(c),\n"
+            "              add: (c) => rootClass.add(c), remove: (c) => rootClass.delete(c)},\n"
+            "  style: {setProperty(k, v) { rootVars[k] = v; }, getPropertyValue: (k) => rootVars[k] || ''}}};\n"
+            "const setTimeout = () => 0, clearTimeout = () => {};\n"
             "const els = {\n"
-            "  'fc-head': {dataset: {}, style: {setProperty(k, v) { els['fc-head'].cover = v; }}},\n"
+            "  'fc-head': {dataset: {}, style: {setProperty(k, v) { els['fc-head'][k] = v; }}},\n"
             "  'fc-slot': {style: {}, classList: {toggle() {}}},\n"
             "  // The alert line opened: the panel holds 87 px where its slot keeps 24.\n"
             "  'fc-head-in': {getBoundingClientRect: () => ({height: 87})},\n"
@@ -6586,3 +6915,335 @@ class TestThePagerTurnsOn:
         # the pages where the finger has them.
         got = self._run("pagerSync(); els.pager.scrollLeft = 200; pagerSync();" + self.REPORT)
         assert got == {"at": 0, "left": 200, "busy": True, "inert": [False, True]}
+
+
+class TestThePatternBox:
+    """The LIVE Wind card's Pattern box (owner's design, 2026-12-13, mock
+    "Nado Waves mock: the wind-pattern box", round 4; rounds 5-8,
+    by 2026-12-15; rounds 9-10, 2026-12-19; `windregime.box`): the class
+    in eight words by its symbol, and in a fold shut by default one "why"
+    sentence, one evidence line and NWS San Diego's sentence, all in this
+    project's own words, never NWS's text; the desert's pressures in hPa on
+    every Units setting; a warning outside the fold; the sentences pinned."""
+
+    REGIMES = ("santa_ana", "offshore_flow", "prefrontal", "tropical", "sea_breeze",
+               "onshore_flow", "land_breeze", "calm", "other")
+    LIFT = ("TAB_KERN", "headPills", "speed", "point", "ALERT_TRI", "PATTERN_WORDS", "NWS_NAME", "NWS_SAYS",
+            "NWS_NOT_NAMED", "nwsSentence", "patWarn", "patSince", "patHour", "patUntil",
+            "PAT_ZONES", "PATTERN_WHY", "PAT_WIND", "patStrength", "PAT_STATIONS", "patPressures",
+            "patEvidence", "patternBox")
+    # The symbols' drawing, one block (its helpers span lines).
+    SYMS = SOURCE[SOURCE.index("const PAT_WAVE = "):SOURCE.index("// NWS SAN DIEGO AS A SENTENCE")]
+
+    def _box(self, payloads, units="imperial", open=False):
+        kern = SOURCE[SOURCE.index("const tabLetters = "):]
+        kern = kern[:kern.index('}).join("");\n') + len('}).join("");\n')]
+        js = ("process.env.TZ = 'America/Los_Angeles';\n"
+              + SOURCE[SOURCE.index("const MPH_PER_KT = "):SOURCE.index("\n", SOURCE.index("const MPH_PER_KT = ")) + 1]
+              + UNITS_JS.replace('let UNITS = "both";', f'let UNITS = "{units}";')
+              + kern + "const fahrenheit = (c) => c * 9 / 5 + 32;\n"
+              "const clock = (iso) => new Date(iso).toLocaleString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles'});\n"
+              "const agedAttr = (iso) => (iso ? ` data-aged-at=\"${iso}\"` : '');\n"
+              "const CHAIN = 'now'; const pid = (id) => `${CHAIN}-${id}`;\n"
+              f"let PAT_OPEN = {'true' if open else 'false'};\n"
+              + self.SYMS + "".join(_lift(n) for n in self.LIFT)
+              + "".join(f"console.log(JSON.stringify(patternBox({json.dumps(p)})));\n" for p in payloads))
+        return [json.loads(line) for line in _node_run(js).splitlines()]
+
+    @staticmethod
+    def _payload(**over):
+        p = {"hour_utc": "2026-12-13T22:00:00Z", "observed_utc": "2026-12-13T21:52:00Z", "regime": "santa_ana",
+             "since_utc": "2026-12-13T12:00:00Z", "measure": None,
+             "gradient": {"san_tph_hpa": -5.1, "san_dag_hpa": -4.7, "hour_utc": "2026-12-13T22:00:00Z",
+                          "tph_last_utc": "2026-12-13T22:00:00Z", "dag_last_utc": "2026-12-13T22:00:00Z"},
+             "lines": {"santa_ana": [-8.0, -3.0], "offshore_flow": [-5.0, -2.0]},
+             "nws": {"product_id": "x", "issued_utc": "2026-12-13T20:52:00Z", "named": ["santa_ana"]},
+             "nws_word": "santa_ana", "nws_stale_hours": 12, "warnings": [], "comparison": "agree",
+             "knzy": {"observed_utc": "2026-12-13T21:52:00Z", "from_deg": 300, "kt": 14, "gust_kt": None,
+                      "variable": False, "rh": 30, "dew_c": 2.0},
+             "signs": {"land": False, "dry": False, "wind": "sea"}}
+        p.update(over)
+        return p
+
+    @staticmethod
+    def _text(html):
+        import re
+        return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
+
+    def _story(self, payloads, units="imperial"):
+        """Each box's class, why and evidence lines, as text."""
+        import re
+        out = []
+        for html in self._box(payloads, units):
+            parts = {k: re.search(rf'<(?:div|span) class="pat-{k}[^"]*"[^>]*>(.*?)</(?:div|span)>', html)
+                     for k in ("class", "why", "ev")}
+            out.append({k: self._text(m.group(1)) if m else None for k, m in parts.items()})
+        return out
+
+    def test_eight_words_and_no_others(self):
+        words = _lift("PATTERN_WORDS")
+        assert all(f'"{w}"' in words for w in ("Santa Ana", "Offshore flow", "Pre-frontal southerly", "Tropical",
+                                                "Sea breeze", "Onshore flow", "Land breeze", "Calm",
+                                                "No pattern called"))
+        got = self._box([self._payload(regime=r, comparison="none") for r in self.REGIMES]
+                        + [self._payload(regime="eddy"), self._payload(regime="postfrontal")])
+        import re
+        for html in got[:9]:
+            text = self._text(html).lower()
+            assert "eddy" not in text and "trade" not in text and "post-frontal" not in text
+            # A humidity reading is the one percentage the box may show; the
+            # agreement figures live on docs.html.
+            assert "%" not in re.sub(r"\(\d+% humidity\)", "", text)
+        assert got[9:] == ["", ""]                       # never drawn as a class
+
+    def test_the_story_for_every_class(self):
+        """Round 8's words (owner's calls, 2026-12-15): the class, one
+        sentence for the check that held, one line of its evidence; no
+        questions, no gauges, no "how it's called", no "usually"."""
+        K = lambda **k: {"observed_utc": "x", "from_deg": None, "kt": None, "gust_kt": None, "variable": False,
+                         "rh": None, "dew_c": None, **k}
+        P = self._payload
+        got = self._story([
+            P(regime="prefrontal", measure={"kind": "tendency", "hpa_12h": -9.3}, knzy=K(from_deg=170, kt=24.3),
+              hour_utc="2026-12-01T21:00:00Z", signs=None),
+            P(regime="tropical", measure={"kind": "dewpoint", "c": 18.3}, knzy=K(from_deg=180, kt=12), signs=None),
+            P(regime="sea_breeze", knzy=K(from_deg=190, kt=5), hour_utc="2026-12-05T20:00:00Z", signs=None),
+            P(regime="onshore_flow", knzy=K(from_deg=220, kt=5), hour_utc="2026-12-12T07:00:00Z", signs=None),
+            P(regime="land_breeze", knzy=K(from_deg=80, kt=5.2), hour_utc="2026-12-06T09:00:00Z", signs=None),
+            P(regime="calm", knzy=K(kt=0), signs=None),
+            P(regime="calm", knzy=K(kt=3.5, variable=True), signs=None),
+            P(regime="other", knzy=K(from_deg=160, kt=6), hour_utc="2026-12-12T11:00:00Z", signs=None),
+            P(regime="other", knzy=K(kt=6), signs=None),
+        ])
+        assert got[0] == {"class": "Pre-frontal southerly",
+                          "why": "A front is coming: the pressure is falling, and the wind is a strong southerly.",
+                          "ev": "Pressure at North Island down 9.3 hPa in 12 h, the wind from S at 28 mph."}
+        assert got[1]["why"] == "Tropical air: humid, on a wind from E round to SW."
+        assert got[1]["ev"] == "Dewpoint 65 °F, the wind from S."
+        assert got[2]["why"] == "Daytime, and the wind is off the sea." and got[2]["ev"] == "The wind from S at noon."
+        assert got[3]["why"] == "The sea’s air is flowing in, outside the sea breeze’s hours."
+        assert got[3]["ev"] == "The wind from SW at 11 PM."
+        assert got[4]["why"] == "Night, and a light wind off the land."
+        assert got[4]["ev"] == "The wind from E at 6 mph, 1 AM."
+        assert got[5]["why"] == "No wind to speak of." and got[5]["ev"] == "North Island reports calm."
+        assert got[6]["ev"] == "North Island reports a variable wind at 4 mph."
+        assert got[7]["why"] == "None of the checks holds."
+        assert got[7]["ev"] == "The wind from SSE at 3 AM fits no pattern’s direction and hours."
+        assert got[8]["ev"] == "North Island’s wind fits no pattern’s direction and hours."
+        box = SOURCE[SOURCE.index("function patternBox("):]
+        box = box[:box.index("\n}\n")]
+        for gone in ("pat-g", "pat-track", "pat-zl", "patGauge", "how it", "Usually"):
+            assert gone not in box, gone
+        assert not any("?" in v for g in got for v in g.values() if v)     # no questions
+
+    def test_the_strength_sentence(self):
+        """Both offshore classes say whether the desert's push has reached
+        North Island, from `windregime.signs` (owner's calls, rounds 7-8);
+        no other class does."""
+        P = self._payload
+        S = lambda land, dry, wind: {"land": land, "dry": dry, "wind": wind}
+        K = lambda rh: {**P()["knzy"], "rh": rh}
+        got = [g["why"] for g in self._story([
+            P(signs=S(True, True, "land"), knzy=K(28)),
+            P(signs=S(False, True, "sea"), knzy=K(15)),
+            P(signs=S(True, False, "land"), knzy=K(68)),
+            P(signs=S(False, False, "sea"), knzy=K(30)),
+            P(regime="offshore_flow", signs=S(False, True, "calm"), knzy=K(25)),
+            P(regime="offshore_flow", signs=S(False, False, "not_land"), knzy=K(50)),
+            P(signs=S(True, None, "land"), knzy=K(None)),
+            P(regime="sea_breeze", signs=None),
+        ])]
+        sa = "The desert is pushing air toward the coast. "
+        assert got[0] == sa + "It has reached North Island: the wind there is off the land, and the air is dry (28% humidity)."
+        assert got[1] == sa + ("It has partly reached North Island: the air is dry (15% humidity), "
+                               "but the wind there is still off the sea.")
+        assert got[2] == sa + ("It has partly reached North Island: the wind there is off the land, "
+                               "but the air isn’t dry (68% humidity).")
+        assert got[3] == sa + "It hasn’t reached North Island: the wind there is still off the sea, and the air isn’t dry (30% humidity)."
+        off = "The desert is pushing air toward the coast, short of a Santa Ana. "
+        assert got[4] == off + "It has partly reached North Island: the air is dry (25% humidity), but the wind there is calm."
+        assert got[5] == off + "It hasn’t reached North Island: the wind there is not off the land, and the air isn’t dry (50% humidity)."
+        # No humidity: the wind alone, and the air never called dry.
+        assert got[6] == sa + "At North Island the wind is off the land; no humidity reading."
+        assert got[7] == "Daytime, and the wind is off the sea."
+
+    def test_nws_as_a_sentence(self):
+        """Round 9's wording (owner's call, 2026-12-19, "as drawn"): the
+        product's full name and issue time, the agreement said in words
+        where the marks were; "none" says nothing."""
+        P = self._payload
+        got = [self._text(h) for h in self._box([
+            P(),
+            P(comparison="parting_measured", nws_word=None),
+            P(comparison="not_yet", nws_word=None),
+            P(regime="other", comparison="parting_nws"),
+            P(regime="calm", comparison="unchecked", nws_word="offshore",
+              gradient={"san_tph_hpa": None, "san_dag_hpa": None, "hour_utc": None,
+                        "tph_last_utc": "2026-12-13T21:00:00Z", "dag_last_utc": None}),
+            P(regime="offshore_flow", comparison="none", nws_word=None),
+            P(regime="sea_breeze", comparison="not_yet", nws_word="offshore",
+              nws={"product_id": "x", "issued_utc": "2026-12-12T23:56:00Z", "named": ["offshore"]}),
+            P(regime="offshore_flow"),
+            P(nws_word="offshore"),
+            P(regime="prefrontal", nws_word="southerly", signs=None),
+            P(regime="tropical", comparison="parting_measured", nws_word=None, signs=None),
+            P(regime="prefrontal", comparison="parting_measured", nws_word=None, signs=None),
+            P(regime="onshore_flow", comparison="parting_nws", nws_word="offshore", signs=None),
+        ])]
+        name = "NWS San Diego’s latest Area Forecast Discussion"
+        assert got[0].endswith(f"{name} (12:52 PM) also calls it a Santa Ana.")
+        assert got[1].endswith(f"{name} (12:52 PM), issued after it began, names nothing offshore.")
+        assert got[2].endswith("NWS San Diego hasn’t issued an Area Forecast Discussion since it began; "
+                               "the latest is from 12:52 PM.")
+        assert got[3].endswith(f"{name} (12:52 PM) calls it a Santa Ana, but the desert’s air pressure doesn’t show one.")
+        assert "Desert pressures not in since 1:00 PM: offshore flow not checked" in got[4]
+        assert got[4].endswith(f"{name} (12:52 PM) names offshore flow; with no desert pressure in, that can’t be checked.")
+        assert "NWS" not in got[5]                        # offshore flow alone, NWS silent: nothing
+        # The owner's confirmed "issued before the gradient eased" (2026-12-13), as a sentence.
+        assert got[6].endswith(f"{name} (Dec 12, 3:56 PM) names offshore flow, "
+                               "but came out before the desert’s air pressure eased.")
+        assert got[7].endswith(f"{name} (12:52 PM) goes further and calls it a Santa Ana.")
+        assert got[8].endswith(f"{name} (12:52 PM) calls it offshore flow, short of a Santa Ana.")
+        assert got[9].endswith(f"{name} (12:52 PM) also names southerly winds.")
+        assert got[10].endswith("issued after it began, doesn’t call the air tropical.")
+        assert got[11].endswith("issued after it began, names no front or southerly winds.")
+        assert got[12].endswith(f"{name} (12:52 PM) names offshore flow, but the desert’s air pressure doesn’t show it.")
+        for gone in ("NWS Discussion", "Not naming it", "No discussion since it began", "; the gradient doesn",
+                     "no gradient to check it", "issued before the gradient eased"):
+            assert not any(gone in g for g in got), gone
+
+    def test_nws_after_the_evidence_and_never_nws_own_text(self):
+        """Owner's call on round 9: NWS's sentence on its own line after the
+        evidence, inside the fold; greyed on its own clock; never the
+        discussion's own words, pills or marks."""
+        box = _lift("patternBox")
+        assert "nws.text" not in box and 'headPills("NWS' not in box
+        for gone in ("PATTERN_MARKS", "patMark", "PATTERN_NWS", "NWS_WORDS", "NWS_INLINE", "pat-nhead"):
+            assert gone not in SOURCE, gone
+        html = self._box([self._payload()])[0]
+        body = html[html.index('<div class="pat-body"'):]
+        assert body.index('class="pat-why"') < body.index('class="pat-ev"') < body.index('class="pat-nws"')
+        # The NWS sentence greys on its own clock, twelve hours after issue.
+        assert '<div class="pat-nws" data-aged-at="2026-12-14T08:52:00.000Z">' in html
+
+    def test_the_warning_stays_outside_the_fold(self):
+        """Owner's call on round 9: a shut box still shows a warning in
+        force, under its rule; one past its end is gone."""
+        html = self._box([self._payload(warnings=[{"kind": "Wind Advisory", "zones": ["CAZ050"],
+                                                   "until_utc": "2099-12-14T20:00:00Z"},
+                                                  {"kind": "Wind Advisory", "zones": ["CAZ043", "CAZ050"],
+                                                   "until_utc": "2000-01-01T00:00:00Z"}])])[0]
+        assert "<span>NWS ${w.kind}" in _lift("patternBox")
+        tail = html[html.index('<div class="pat-rule">'):]
+        assert html.index('<div class="pat-body"') < html.index('<div class="pat-rule">')
+        assert tail.startswith('<div class="pat-rule"></div><div class="pat-w">')
+        assert "pat-why" not in tail and "pat-nws" not in tail
+        text = self._text(tail)
+        assert "NWS Wind Advisory, valleys, to noon " in text
+        assert text.count("Wind Advisory") == 1           # one past its end is gone
+        assert "pat-rule" not in self._box([self._payload()])[0]       # no warning, no rule
+
+    def test_the_warning_mark_is_the_briefings_triangle_in_the_marks_grey(self):
+        """Owner's call, mock round 5: ALERT_TRI's shape, stroke var(--faint),
+        at 15 px."""
+        html = self._box([self._payload(warnings=[{"kind": "Wind Advisory", "zones": ["CAZ050"],
+                                                   "until_utc": "2099-12-14T20:00:00Z"}])])[0]
+        tri = html[html.index('<svg class="pat-tri" viewBox="0 0 24 24"'):]
+        assert '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>' in tri
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert (".pat-tri{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:var(--faint);"
+                "stroke-width:2;") in css
+
+    def test_the_fold(self):
+        """Owner's calls on round 9: shut by default to its class line, the
+        page's caret, one state for every hour kept through the visit in
+        sessionStorage as the page's other folds are; the whole line a tap."""
+        shut, opened = self._box([self._payload()])[0], self._box([self._payload()], open=True)[0]
+        assert '<div class="pat-body" id="now-pat-fold" hidden>' in shut
+        assert '<div class="pat-body" id="now-pat-fold">' in opened
+        head = shut[shut.index('<div class="pat-head" data-pat-head>'):shut.index('<div class="pat-body"')]
+        assert ('<button type="button" class="calc-toggle" data-pat-toggle aria-controls="now-pat-fold" '
+                'aria-expanded="false" aria-label="Why: Santa Ana">') in head
+        assert '<path d="M3.5 10 8 5.5 12.5 10"/></svg></button>' in head
+        assert 'aria-expanded="true"' in opened
+        assert 'patOpen: "nado-waves.pattern-open"' in SOURCE
+        assert 'PAT_OPEN = recall(KEEP.patOpen) === "open";' in SOURCE
+        assert 'if (e.target.closest("[data-pat-head]")) setPatOpen(!PAT_OPEN);' in _lift("wireSwellTabs")
+        toggle = _lift("setPatOpen")
+        assert 'remember(KEEP.patOpen, open ? "open" : "closed");' in toggle and "slideFolds(folds, open);" in toggle
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert ".pat-head:hover .calc-toggle{color:var(--ink)}" in css
+        assert "cursor:pointer;-webkit-user-select:none;user-select:none}" in css[css.index(".pat-head{"):][:260]
+
+    def test_a_symbol_a_class_centred_on_the_cap_middle(self):
+        """Round 10 (owner's answer, 2026-12-19: "the symbols read centred"):
+        set C at 16 px in the class line's first column, 8 px from the
+        words; each drawn with its painted ink's middle at y = 8, one rule
+        setting it on the cap middle of Archivo 600 at 15 px. Measured in
+        the built page at 8x: every symbol's ink middle within 0.06 px of
+        the cap middle, the drop 0.4 over by design."""
+        keys, dy, svgs = json.loads(_node_run(
+            self.SYMS + "console.log(JSON.stringify([Object.keys(PAT_SYM), PAT_SYM_DY, "
+            "Object.keys(PAT_SYM).map(patSym)]));"))
+        assert keys == list(self.REGIMES)
+        assert dy == {"santa_ana": 0.65, "offshore_flow": 0.45, "prefrontal": -2.54, "tropical": 0.07,
+                      "sea_breeze": 0, "onshore_flow": -0.3, "land_breeze": 0, "calm": 0, "other": 0}
+        assert svgs[0].startswith('<svg class="pat-sym" viewBox="0 0 16 16" aria-hidden="true">'
+                                  '<g transform="translate(0 0.65)">')
+        assert "<g " not in svgs[4]                       # no offset, no group
+        assert len(set(svgs)) == 9
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert (".pat-head{display:grid;grid-template-columns:16px minmax(0,1fr) auto;column-gap:8px;"
+                "align-items:center;") in css
+        sym = css[css.index(".pat-sym{"):][:260]
+        assert "stroke:var(--faint);stroke-width:1.3;" in sym and "transform:translateY(-.28px)}" in sym
+        assert ".pat-sym .f{fill:var(--faint);stroke:none}" in css
+        html = self._box([self._payload(regime=r, comparison="none", signs=None) for r in self.REGIMES])
+        for r, h, svg in zip(self.REGIMES, html, svgs):
+            assert f'<div class="pat-head" data-pat-head>{svg}<span class="pat-class"' in h, r
+
+    def test_hpa_in_every_units_setting(self):
+        """The stated exception to `dual` (owner's call, 2026-12-13): the
+        number NWS quotes as "mb"; in inHg the lines would be hundredths.
+        Desert minus San Diego, so "+" pushes toward the coast."""
+        line = "Air pressure (vs. San Diego): Daggett, Mojave +4.7 hPa and Tonopah, Nevada +5.1 hPa."
+        for units in ("imperial", "metric", "both"):
+            got = self._story([self._payload()], units)[0]
+            assert got["ev"] == line, units
+            assert "inHg" not in self._text(self._box([self._payload()], units)[0])
+        other = self._payload(regime="offshore_flow", gradient={
+            "san_tph_hpa": -6.2, "san_dag_hpa": 2.6, "hour_utc": "2026-12-13T22:00:00Z",
+            "tph_last_utc": None, "dag_last_utc": None})
+        assert self._story([other])[0]["ev"] == ("Air pressure (vs. San Diego): Daggett, Mojave −2.6 hPa "
+                                                 "and Tonopah, Nevada +6.2 hPa.")
+        prefrontal = self._payload(regime="prefrontal", measure={"kind": "tendency", "hpa_12h": -6.1}, signs=None)
+        assert "down 6.1 hPa in 12 h" in self._story([prefrontal], "metric")[0]["ev"]
+        tropical = self._payload(regime="tropical", measure={"kind": "dewpoint", "c": 18.9}, signs=None)
+        assert self._story([tropical])[0]["ev"].startswith("Dewpoint 66 °F")
+        assert self._story([tropical], "metric")[0]["ev"].startswith("Dewpoint 19 °C")
+
+    def test_a_missing_station_says_since_when(self):
+        p = self._payload(regime="offshore_flow", gradient={
+            "san_tph_hpa": -6.6, "san_dag_hpa": None, "hour_utc": "2026-12-13T22:00:00Z",
+            "tph_last_utc": "2026-12-13T22:00:00Z", "dag_last_utc": "2026-12-13T21:00:00Z"})
+        html = self._box([p])[0]
+        assert 'Daggett, Mojave <span class="pat-late">not in since 1:00 PM</span> and Tonopah, Nevada +6.6 hPa.' in html
+
+    def test_the_story_lines_styles(self):
+        """Round 8: the class at 15 px 600 ink (the first line of the Swell
+        card's offshore box and the Tide card's Today box), the why 14 px
+        ink, the evidence 13 px soft; round 9, NWS's sentence 14 px ink."""
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert ".pat-class{font-size:15px;font-weight:600;color:var(--ink);line-height:1.35}" in css
+        assert ".pat-why{font-size:14px;line-height:1.4;color:var(--ink)}" in css
+        # Round 9: NWS's sentence in the why's type, on its own line.
+        assert ".pat-nws{font-size:14px;line-height:1.4;color:var(--ink);margin-top:4px}" in css
+        assert ".pat-ev{font-size:13px;line-height:1.4;color:var(--soft);" in css
+        for gone in (".pat-track", ".pat-gauges", ".pat-zl", ".pat-how"):
+            assert gone not in css, gone
+
+    def test_it_sits_on_live_under_the_shore_box(self):
+        now = SOURCE[SOURCE.index('if (CHAIN === "now") {'):]
+        now = now[:now.index("  } else {")]
+        assert now.index("windShore(cards, windAged)") < now.index("patternBox(NOW && NOW.wind_regime)")
+        assert SOURCE.count("patternBox(") == 2           # LIVE only, and its definition

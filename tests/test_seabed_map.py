@@ -332,9 +332,9 @@ def test_the_plates_go_back_before_anything_reads_the_layout():
     scroll anchoring, clamped a reader near the foot up by that much. So every
     rewrite of the cards puts them back first."""
 
-    writes = PAGE.count('pg(CHAIN, "conditions").innerHTML = rows.join("");')
-    assert writes == PAGE.count('pg(CHAIN, "conditions").innerHTML = rows.join("");\n      replate();') + PAGE.count(
-        'pg(CHAIN, "conditions").innerHTML = rows.join("");\n  replate();')
+    writes = PAGE.count('writeCards(pg(CHAIN, "conditions"), rows.join(""));')
+    assert writes == PAGE.count('writeCards(pg(CHAIN, "conditions"), rows.join(""));\n      replate();') + PAGE.count(
+        'writeCards(pg(CHAIN, "conditions"), rows.join(""));\n  replate();')
     assert writes == 2
     assert "window.swellMapAttach = attach;" in PAGE
 

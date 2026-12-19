@@ -761,3 +761,22 @@ def test_origins_reading_of_each_train_is_handed_to_the_storm_gate():
                        "buoy": {"current": [], "last": 0}}}
     assert now_mod.origin_readings(block) == {"coronado_north": [(16.7, 14811)], "buoy": []}
     assert now_mod.origin_readings({}) == {}
+
+
+class TestTheWindPattern:
+    """The Wind card's Pattern box reaches now.json as `wind_regime`
+    (`windregime.box`), with what it stands on said in two rows of its own."""
+
+    def test_it_says_what_it_stands_on(self, tmp_path):
+        got = now_mod.build(data_dir=tmp_path, now=MOMENT, spectrum=spectrum(MOMENT))
+        assert got.standing_on["wind pattern"].startswith("CLASSIFIED")
+        assert "agreement with NWS" in got.standing_on["wind pattern"]
+        assert got.standing_on["NWS San Diego"].startswith("THEIR WORDS")
+        assert got.wind_regime is None              # no KNZY collected, no box
+
+    def test_a_rebuilt_past_hour_carries_none(self, tmp_path, monkeypatch):
+        called = []
+        monkeypatch.setattr(now_mod.windregime, "box", lambda *a, **k: called.append(1) or {"regime": "calm"})
+        assert now_mod.build(data_dir=tmp_path, now=MOMENT, spectrum=spectrum(MOMENT)).wind_regime == {"regime": "calm"}
+        got = now_mod.build(data_dir=tmp_path, now=MOMENT, spectrum=spectrum(MOMENT), as_of=True)
+        assert got.wind_regime is None and called == [1]

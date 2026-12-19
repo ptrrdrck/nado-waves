@@ -1,7 +1,27 @@
 [
  {
+  "id": "bacon-discoverers",
+  "text": "They are ill discoverers that think there is no land, when they can see nothing but sea.",
+  "original": null,
+  "author": "Francis Bacon",
+  "role": "philosopher of science",
+  "work": "The Advancement of Learning, II",
+  "year": 1605,
+  "rights": "public domain",
+  "verified": true,
+  "scan": {
+   "id": "advancementoflea0000baco_u9g5",
+   "title": "The advancement of learning : with a brief memoir of the author",
+   "year": 1994,
+   "leaf": 166
+  },
+  "attributed": false,
+  "note": null
+ },
+ {
   "id": "baum-sea-fairies",
   "text": "“Nobody,” said Cap’n Bill solemnly, “ever sawr a mermaid an’ lived.”",
+  "original": null,
   "author": "L. Frank Baum",
   "role": "writer, who wrote it in Coronado",
   "work": "The Sea Fairies",
@@ -20,6 +40,7 @@
  {
   "id": "beston-three-sounds",
   "text": "The three great elemental sounds in nature are the sound of rain, the sound of wind in a primeval wood, and the sound of outer ocean on a beach.",
+  "original": null,
   "author": "Henry Beston",
   "role": "naturalist",
   "work": "The Outermost House",
@@ -38,6 +59,7 @@
  {
   "id": "bishop-fishhouses",
   "text": "It is like what we imagine knowledge to be:\ndark, salt, clear, moving, utterly free…",
+  "original": null,
   "author": "Elizabeth Bishop",
   "role": "poet",
   "work": "“At the Fishhouses”",
@@ -56,6 +78,7 @@
  {
   "id": "blake-grain-of-sand",
   "text": "To see a World in a Grain of Sand\nAnd a Heaven in a Wild Flower,\nHold Infinity in the palm of your hand\nAnd Eternity in an hour.",
+  "original": null,
   "author": "William Blake",
   "role": "poet and painter",
   "work": "“Auguries of Innocence”",
@@ -72,8 +95,29 @@
   "note": null
  },
  {
+  "id": "buffett-naked",
+  "text": "It’s only when the tide goes out that you learn who’s been swimming naked.",
+  "original": null,
+  "author": "Warren Buffett",
+  "role": "investor",
+  "work": "Chairman’s letter, Berkshire Hathaway 1992 Annual Report",
+  "year": 1993,
+  "rights": "excerpt",
+  "verified": true,
+  "scan": {
+   "id": "bh-1992",
+   "title": "Berkshire Hathaway, Chairman’s Letter 1992, read at source",
+   "year": 1993,
+   "leaf": null,
+   "url": "https://www.berkshirehathaway.com/letters/1992.html"
+  },
+  "attributed": false,
+  "note": "Letter dated 1 March 1993, on Hurricane Andrew and reinsurance. The 2001 letter rewords it (“you only find out who is swimming naked when the tide goes out”), as does 2007. “Only when the tide goes out do you discover…” is a paraphrase."
+ },
+ {
   "id": "carroll-walrus-sun",
   "text": "The sun was shining on the sea,\nShining with all his might:\nHe did his very best to make\nThe billows smooth and bright…",
+  "original": null,
   "author": "Lewis Carroll",
   "role": "writer",
   "work": "“The Walrus and the Carpenter”, Through the Looking-Glass",
@@ -92,6 +136,7 @@
  {
   "id": "clarke-planet-ocean",
   "text": "How inappropriate to call this planet Earth when it is quite clearly Ocean.",
+  "original": null,
   "author": "Arthur C. Clarke",
   "role": "writer",
   "work": "Attributed",
@@ -105,6 +150,7 @@
  {
   "id": "coleridge-water",
   "text": "Water, water, every where,\nNor any drop to drink.",
+  "original": null,
   "author": "Samuel Taylor Coleridge",
   "role": "poet",
   "work": "The Rime of the Ancient Mariner",
@@ -123,6 +169,7 @@
  {
   "id": "conrad-mirror",
   "text": "The sea has never been friendly to man. At most it has been the accomplice of human restlessness…",
+  "original": null,
   "author": "Joseph Conrad",
   "role": "novelist and sailor",
   "work": "The Mirror of the Sea",
@@ -141,6 +188,7 @@
  {
   "id": "cook-king-surfing",
   "text": "…the boldness and address, with which we saw them perform these difficult and dangerous manoeuvres, was altogether astonishing, and is scarcely to be credited.",
+  "original": null,
   "author": "James King",
   "role": "officer on Cook’s third voyage",
   "work": "A Voyage to the Pacific Ocean, vol. III",
@@ -159,6 +207,7 @@
  {
   "id": "cousteau-spell",
   "text": "The sea, once it casts its spell, holds one in its net of wonder forever.",
+  "original": null,
   "author": "Jacques-Yves Cousteau",
   "role": "oceanographer",
   "work": "Life and Death in a Coral Sea (with Philippe Diolé)",
@@ -177,6 +226,7 @@
  {
   "id": "cummings-maggie",
   "text": "For whatever we lose (like a you or a me)\nit’s always ourselves we find in the sea",
+  "original": null,
   "author": "E. E. Cummings",
   "role": "poet",
   "work": "“maggie and milly and molly and may”",
@@ -195,6 +245,7 @@
  {
   "id": "dickinson-started-early",
   "text": "I started early, took my dog,\nAnd visited the sea;\nThe mermaids in the basement\nCame out to look at me.",
+  "original": null,
   "author": "Emily Dickinson",
   "role": "poet",
   "work": "Poems, Second Series",
@@ -213,6 +264,7 @@
  {
   "id": "dinesen-salt-water",
   "text": "I know of a cure for everything: salt water.",
+  "original": null,
   "author": "Isak Dinesen",
   "role": "writer",
   "work": "“The Deluge at Norderney”, Seven Gothic Tales",
@@ -231,6 +283,7 @@
  {
   "id": "earle-no-blue",
   "text": "No water, no life. No blue, no green.",
+  "original": null,
   "author": "Sylvia Earle",
   "role": "oceanographer",
   "work": "The World Is Blue",
@@ -249,6 +302,7 @@
  {
   "id": "earle-touches",
   "text": "Even if you never have the chance to see or touch the ocean, the ocean touches you with every breath you take, every drop of water you drink, every bite you consume.",
+  "original": null,
   "author": "Sylvia Earle",
   "role": "oceanographer",
   "work": "The World Is Blue",
@@ -267,6 +321,7 @@
  {
   "id": "eiseley-magic",
   "text": "If there is magic on this planet, it is contained in water.",
+  "original": null,
   "author": "Loren Eiseley",
   "role": "anthropologist",
   "work": "The Immense Journey",
@@ -285,6 +340,7 @@
  {
   "id": "eliot-river-within",
   "text": "The river is within us, the sea is all about us…",
+  "original": null,
   "author": "T. S. Eliot",
   "role": "poet",
   "work": "“The Dry Salvages”, Four Quartets",
@@ -303,6 +359,7 @@
  {
   "id": "emerson-seashore",
   "text": "I heard or seemed to hear the chiding Sea\nSay, Pilgrim, why so late and slow to come?",
+  "original": null,
   "author": "Ralph Waldo Emerson",
   "role": "essayist and poet",
   "work": "“Seashore”",
@@ -321,6 +378,7 @@
  {
   "id": "feynman-surf",
   "text": "There are the rushing waves\nmountains of molecules\neach stupidly minding its own business\ntrillions apart\nyet forming white surf in unison.",
+  "original": null,
   "author": "Richard Feynman",
   "role": "physicist",
   "work": "“The Value of Science”",
@@ -339,6 +397,7 @@
  {
   "id": "foo-ultimate-price",
   "text": "If you want the ultimate thrill, you’ve got to be willing to pay the ultimate price.",
+  "original": null,
   "author": "Mark Foo",
   "role": "big-wave surfer",
   "work": "As quoted in Andy Martin, Stealing the Wave",
@@ -357,6 +416,7 @@
  {
   "id": "frost-once-by-pacific",
   "text": "The shattered water made a misty din.\nGreat waves looked over others coming in,\nAnd thought of doing something to the shore\nThat water never did to land before.",
+  "original": null,
   "author": "Robert Frost",
   "role": "poet",
   "work": "“Once by the Pacific”, West-Running Brook",
@@ -375,6 +435,7 @@
  {
   "id": "hamilton-two-ears",
   "text": "Make sure your worst enemy doesn’t live between your own two ears.",
+  "original": null,
   "author": "Laird Hamilton",
   "role": "big-wave surfer",
   "work": "Force of Nature",
@@ -393,6 +454,7 @@
  {
   "id": "hemingway-la-mar",
   "text": "He always thought of the sea as la mar which is what people call her in Spanish when they love her.",
+  "original": null,
   "author": "Ernest Hemingway",
   "role": "novelist",
   "work": "The Old Man and the Sea",
@@ -409,8 +471,28 @@
   "note": null
  },
  {
+  "id": "horace-caelum",
+  "text": "They change their clime, not their mind, who rush across the sea.",
+  "original": "Caelum, non animum, mutant qui trans mare currunt.",
+  "author": "Horace",
+  "role": "Roman poet",
+  "work": "Epistles, I.xi (Fairclough translation)",
+  "year": 1926,
+  "rights": "public domain",
+  "verified": true,
+  "scan": {
+   "id": "satiresepistlesa0000hora_j5b5",
+   "title": "Satires, Epistles and Ars poetica",
+   "year": 1929,
+   "leaf": 554
+  },
+  "attributed": false,
+  "note": null
+ },
+ {
   "id": "jeffers-continents-end",
   "text": "The ocean swelled for a far storm and beat its boundary, the ground-swell shook the beds of granite.",
+  "original": null,
   "author": "Robinson Jeffers",
   "role": "poet of the California coast",
   "work": "“Continent’s End”, Tamar",
@@ -429,6 +511,7 @@
  {
   "id": "jfk-tied-to-ocean",
   "text": "We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch it, we are going back from whence we came.",
+  "original": null,
   "author": "John F. Kennedy",
   "role": "president",
   "work": "Attributed",
@@ -447,6 +530,7 @@
  {
   "id": "kabat-zinn-surf",
   "text": "You can’t stop the waves, but you can learn to surf.",
+  "original": null,
   "author": "Jon Kabat-Zinn",
   "role": "writer and teacher",
   "work": "Wherever You Go, There You Are",
@@ -465,6 +549,7 @@
  {
   "id": "kahanamoku-nothing",
   "text": "Out of the water, I am nothing.",
+  "original": null,
   "author": "Duke Kahanamoku",
   "role": "surfer, swimmer, lifeguard",
   "work": "Attributed",
@@ -478,6 +563,7 @@
  {
   "id": "lindbergh-anxious",
   "text": "The sea does not reward those who are too anxious, too greedy, or too impatient.",
+  "original": null,
   "author": "Anne Morrow Lindbergh",
   "role": "writer and aviator",
   "work": "Gift from the Sea",
@@ -496,6 +582,7 @@
  {
   "id": "lindbergh-patience",
   "text": "Patience, patience, patience, is what the sea teaches.",
+  "original": null,
   "author": "Anne Morrow Lindbergh",
   "role": "writer and aviator",
   "work": "Gift from the Sea",
@@ -514,6 +601,7 @@
  {
   "id": "longfellow-secret",
   "text": "Only those who brave its dangers\nComprehend its mystery!",
+  "original": null,
   "author": "Henry Wadsworth Longfellow",
   "role": "poet",
   "work": "“The Secret of the Sea”",
@@ -532,6 +620,7 @@
  {
   "id": "longfellow-tide",
   "text": "The tide rises, the tide falls,\nThe twilight darkens, the curlew calls;\nAlong the sea-sands damp and brown\nThe traveller hastens toward the town,\nAnd the tide rises, the tide falls.",
+  "original": null,
   "author": "Henry Wadsworth Longfellow",
   "role": "poet",
   "work": "“The Tide Rises, the Tide Falls”, Ultima Thule",
@@ -550,6 +639,7 @@
  {
   "id": "lopez-where-you-find-it",
   "text": "Surf is where you find it, but it’s always there, if not in the ocean or the mountain on a particular day then always in the mind and spirit.",
+  "original": null,
   "author": "Gerry Lopez",
   "role": "surfer and shaper, known as Mr. Pipeline",
   "work": "Surf Is Where You Find It",
@@ -568,6 +658,7 @@
  {
   "id": "mctavish-funland",
   "text": "It’s a miracle that we can play in this “funland.” The way that waves peel down the sand or reef – it’s a wonderful gift and I love to indulge in it.",
+  "original": null,
   "author": "Bob McTavish",
   "role": "surfboard shaper, of the shortboard revolution",
   "work": "Interview with Liquid Salt",
@@ -587,6 +678,7 @@
  {
   "id": "melville-meditation",
   "text": "Yes, as every one knows, meditation and water are wedded for ever.",
+  "original": null,
   "author": "Herman Melville",
   "role": "novelist",
   "work": "Moby-Dick, ch. 1",
@@ -605,6 +697,7 @@
  {
   "id": "melville-pacific",
   "text": "There is, one knows not what sweet mystery about this sea, whose gently awful stirrings seem to speak of some hidden soul beneath…",
+  "original": null,
   "author": "Herman Melville",
   "role": "novelist",
   "work": "Moby-Dick, ch. 111, “The Pacific”",
@@ -623,6 +716,7 @@
  {
   "id": "melville-subtleness",
   "text": "Consider the subtleness of the sea; how its most dreaded creatures glide under water, unapparent for the most part, and treacherously hidden beneath the loveliest tints of azure.",
+  "original": null,
   "author": "Herman Melville",
   "role": "novelist",
   "work": "Moby-Dick, ch. 58, “Brit”",
@@ -641,6 +735,7 @@
  {
   "id": "newton-seashore",
   "text": "I seem to have been only like a boy playing on the sea-shore, and diverting myself in now and then finding a smoother pebble or a prettier shell than ordinary, whilst the great ocean of truth lay all undiscovered before me.",
+  "original": null,
   "author": "Isaac Newton",
   "role": "physicist",
   "work": "As recorded in Brewster’s Memoirs of Sir Isaac Newton, vol. II",
@@ -657,8 +752,42 @@
   "note": "Reported speech: Newton never wrote it; Spence recorded it after his death."
  },
  {
+  "id": "pompey-navigare",
+  "text": "To sail is necessary; to live is not.",
+  "original": null,
+  "author": "Pompey",
+  "role": "Roman general, sailing with Rome’s grain in a storm",
+  "work": "As recorded in Plutarch, Life of Pompey, 50 (Perrin translation)",
+  "year": 1917,
+  "rights": "public domain",
+  "verified": true,
+  "scan": {
+   "id": "plutarchslives20plutgoog",
+   "title": "Plutarch's lives (Loeb, Perrin)",
+   "year": 1914,
+   "leaf": 563
+  },
+  "attributed": false,
+  "note": "Plutarch wrote it in Greek; the Latin “Navigare necesse est, vivere non est necesse” is a later rendering (the Hanseatic League’s motto), so the Latin is not shown as the original."
+ },
+ {
+  "id": "riesenberg-selective",
+  "text": "The sea is selective, slow at recognition of effort and aptitude, but fast at sinking the unfit.",
+  "original": null,
+  "author": "Felix Riesenberg",
+  "role": "master mariner",
+  "work": "Attributed",
+  "year": null,
+  "rights": "excerpt",
+  "verified": false,
+  "scan": null,
+  "attributed": true,
+  "note": null
+ },
+ {
   "id": "sandburg-young-sea",
   "text": "The sea is never still.\nIt pounds on the shore\nRestless as a young heart,\nHunting.",
+  "original": null,
   "author": "Carl Sandburg",
   "role": "poet",
   "work": "“Young Sea”, Chicago Poems",
@@ -677,6 +806,7 @@
  {
   "id": "seal-easy-day",
   "text": "The only easy day was yesterday.",
+  "original": null,
   "author": "Navy SEAL training",
   "role": "BUD/S, at NAB Coronado beside Gator Beach",
   "work": "The instructors’ saying, as recorded in U.S. Special Forces",
@@ -695,6 +825,7 @@
  {
   "id": "seneca-harbour",
   "text": "When a man does not know what harbour he is making for, no wind is the right wind.",
+  "original": null,
   "author": "Seneca",
   "role": "Stoic philosopher",
   "work": "Moral Letters to Lucilius, LXXI (Gummere translation)",
@@ -713,6 +844,7 @@
  {
   "id": "seuss-fish",
   "text": "One fish two fish red fish blue fish",
+  "original": null,
   "author": "Dr. Seuss",
   "role": "writer, of La Jolla",
   "work": "One Fish Two Fish Red Fish Blue Fish",
@@ -731,6 +863,7 @@
  {
   "id": "shakespeare-tide",
   "text": "There is a tide in the affairs of men,\nWhich, taken at the flood, leads on to fortune…",
+  "original": null,
   "author": "William Shakespeare",
   "role": "playwright",
   "work": "Julius Caesar, IV.iii",
@@ -750,6 +883,7 @@
  {
   "id": "slater-religion",
   "text": "Surfing is my religion, if I have one.",
+  "original": null,
   "author": "Kelly Slater",
   "role": "world champion surfer",
   "work": "Interview with CNN",
@@ -769,6 +903,7 @@
  {
   "id": "slocum-go",
   "text": "To young men contemplating a voyage I would say go.",
+  "original": null,
   "author": "Joshua Slocum",
   "role": "first to sail alone around the world",
   "work": "Sailing Alone Around the World",
@@ -787,6 +922,7 @@
  {
   "id": "steinbeck-tide-pool",
   "text": "It is advisable to look from the tide pool to the stars and then back to the tide pool again.",
+  "original": null,
   "author": "John Steinbeck and Ed Ricketts",
   "role": "novelist; marine biologist",
   "work": "Sea of Cortez",
@@ -805,6 +941,7 @@
  {
   "id": "tennyson-break",
   "text": "Break, break, break,\nOn thy cold gray stones, O Sea!\nAnd I would that my tongue could utter\nThe thoughts that arise in me.",
+  "original": null,
   "author": "Alfred, Lord Tennyson",
   "role": "poet",
   "work": "“Break, Break, Break”",
@@ -823,6 +960,7 @@
  {
   "id": "thoreau-neutral-ground",
   "text": "The sea-shore is a sort of neutral ground, a most advantageous point from which to contemplate this world.",
+  "original": null,
   "author": "Henry David Thoreau",
   "role": "writer and naturalist",
   "work": "Cape Cod",
@@ -841,6 +979,7 @@
  {
   "id": "thoreau-wilderness",
   "text": "The ocean is a wilderness reaching round the globe, wilder than a Bengal jungle, and fuller of monsters…",
+  "original": null,
   "author": "Henry David Thoreau",
   "role": "writer and naturalist",
   "work": "Cape Cod",
@@ -859,6 +998,7 @@
  {
   "id": "tomson-another-wave",
   "text": "There will always be another wave; there will always be another surf session.",
+  "original": null,
   "author": "Shaun Tomson",
   "role": "1977 world champion surfer",
   "work": "The Code: The Power of “I Will”",
@@ -877,6 +1017,7 @@
  {
   "id": "twain-natives",
   "text": "None but natives ever master the art of surf-bathing thoroughly.",
+  "original": null,
   "author": "Mark Twain",
   "role": "writer",
   "work": "Roughing It, ch. LXXIII",
@@ -893,8 +1034,28 @@
   "note": null
  },
  {
+  "id": "uscga-scientiae",
+  "text": "The sea yields to knowledge.",
+  "original": "Scientiae cedit mare.",
+  "author": "U.S. Coast Guard Academy",
+  "role": "its motto",
+  "work": "As recorded in Tide Rips, the Academy’s yearbook",
+  "year": 1930,
+  "rights": "public domain",
+  "verified": true,
+  "scan": {
+   "id": "1930tiderips0000unse",
+   "title": "Tide Rips (U.S. Coast Guard Academy, Class of 1930): “Scientiae Cedit Mare — Knowledge rules the Sea”; English as in Bergaust, Coast Guard in Action (1962)",
+   "year": 1930,
+   "leaf": null
+  },
+  "attributed": false,
+  "note": "Tide Rips (1930) glosses it “Knowledge rules the Sea”; “The sea yields to knowledge” is the rendering in Coast Guard histories from 1962 on (Bergaust, Coast Guard in Action). The Academy’s motto, not the Coast Guard’s (that is Semper Paratus)."
+ },
+ {
   "id": "uslss-go-out",
   "text": "You have to go out, but you don’t have to come back.",
+  "original": null,
   "author": "U.S. Life-Saving Service",
   "role": "the surfmen’s unofficial motto",
   "work": "As recorded in The Story of the U.S. Coast Guard",
@@ -911,8 +1072,28 @@
   "note": "A saying, not one person’s words; later the Coast Guard’s unofficial motto."
  },
  {
+  "id": "usna-tridens",
+  "text": "From knowledge, sea power.",
+  "original": "Ex scientia tridens.",
+  "author": "U.S. Naval Academy",
+  "role": "its motto",
+  "work": "As recorded in The Story of the Naval Academy",
+  "year": 1958,
+  "rights": "excerpt",
+  "verified": true,
+  "scan": {
+   "id": "bwb_W9-CTV-836",
+   "title": "The Story of the Naval Academy",
+   "year": 1958,
+   "leaf": 214
+  },
+  "attributed": false,
+  "note": "Hutchinson (1958) gives it as the Academy seal’s motto; Banning credits it to Park Benjamin."
+ },
+ {
   "id": "verne-living-infinite",
   "text": "It is an immense desert, where man is never lonely, for he feels life stirring on all sides.",
+  "original": null,
   "author": "Jules Verne",
   "role": "novelist",
   "work": "Twenty Thousand Leagues Under the Sea (Mercier Lewis translation)",
@@ -927,5 +1108,24 @@
   },
   "attributed": false,
   "note": null
+ },
+ {
+  "id": "verne-mobilis",
+  "text": "Moving in the moving element.",
+  "original": "Mobilis in mobili.",
+  "author": "Jules Verne",
+  "role": "novelist",
+  "work": "Twenty Thousand Leagues Under the Sea",
+  "year": 1870,
+  "rights": "public domain",
+  "verified": true,
+  "scan": {
+   "id": "twentythousandle1875vern",
+   "title": "Twenty Thousand Leagues Under the Seas (1875 English edition): chapter VIII, “Mobilis in Mobili”",
+   "year": 1875,
+   "leaf": null
+  },
+  "attributed": false,
+  "note": "The Nautilus’s motto, and a chapter title. Verne does not translate it; the English is the usual gloss, found in a 2001 edition."
  }
 ]

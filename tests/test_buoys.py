@@ -278,7 +278,8 @@ class TestOnThePage:
     def test_the_page_fetches_its_own_file(self):
         assert 'const BUOYS_SOURCE = PARAM.get("buoys") || "../data/live/buoys.json";' in PAGE
         assert "fetch(fresh(BUOYS_SOURCE), {cache: \"no-store\"})" in PAGE
-        assert "setInterval(refreshBuoys, NOW_REFRESH_MS)" in PAGE
+        tick = PAGE[PAGE.index("function refreshTick()"):]
+        assert "refreshBuoys" in tick[:tick.index("\n}\n")]
 
     def test_only_the_live_chain_carries_it(self):
         """GFS-Wave's run is at 46232 alone: the Forecast tab's Buoys pane

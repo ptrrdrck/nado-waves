@@ -25,7 +25,7 @@ once is a dead spectra collector.
 
 The WIND STATIONS' live files (KNZY and the wind-regime stations) and NWS San
 Diego's DISCUSSIONS are checked the same way since 2026-12-11 (owner's call,
-handoff item 43): KNZY was never watched, and the wind-regime box will stand
+handoff item 44): KNZY was never watched, and the wind-regime box will stand
 on all seven stations and the latest discussion. The warnings are not: they
 are issued only when there is weather to warn of, so weeks without one are
 normal and an age says nothing about the collector. The IEM history files in

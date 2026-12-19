@@ -188,6 +188,92 @@ class TestDiscussions:
         assert d.named["santa_ana"] == {date(2025, 12, 3), date(2025, 12, 4)}
 
 
+def _local(y, m, d, h=9):
+    return datetime(y, m, d, h, 0, tzinfo=wr.LOCAL)
+
+
+class TestAboutNow:
+    """The discussions' "now" rule (2026-12-13, handoff item 44). The first
+    rule passed a sentence with "continue", "today" or "currently" anywhere,
+    so forecasts counted as NWS naming a pattern now. Sentences are real ones
+    from the hand-read samples (evidence 2026-12-13-regime-now-label)."""
+
+    def test_the_two_forecasts_that_started_it_are_not_now(self):
+        s1 = ("This initiates what looks like a prolonged period of offshore flow that will "
+              "continue into next week at least.")
+        s2 = ("A robust surface high is currently forecast to develop over the Great Basin on "
+              "Saturday which would turn the pressure gradient offshore bringing periods of Santa Ana winds.")
+        assert wr.PRESENT.search(s1) and wr.PRESENT.search(s2)       # what the first rule did
+        assert not wr.about_now(s2, _local(2026, 1, 4, 10), "santa_ana")
+        assert not wr.about_now(s1, _local(2026, 1, 6, 13), "offshore")     # "initiates": not yet begun
+
+    def test_santa_ana_winds_expected_today_is_now(self):
+        """What the crude future-word strike got wrong."""
+        assert wr.about_now("Santa Ana winds expected today.", _local(2024, 3, 14), "santa_ana")
+        assert wr.about_now("This will bring very strong and potentially damaging northerly Santa Ana "
+                            "winds today.", _local(2024, 3, 14, 4), "santa_ana")
+
+    def test_the_time_nearest_the_class_word_decides(self):
+        mixed = ("Increased onshore flow and below average temperatures today will transition to hot "
+                 "with Santa Ana winds Wednesday through the end of the week.")
+        assert not wr.about_now(mixed, _local(2021, 11, 9), "santa_ana")
+        assert wr.about_now("Today and Monday will be warmer on weak Santa Ana winds.",
+                            _local(2021, 12, 5, 4), "santa_ana")
+
+    def test_a_span_that_only_ends_later_is_still_now(self):
+        assert wr.about_now("Periods of north to northeast Santa Ana winds will continue through Friday.",
+                            _local(2025, 1, 8), "santa_ana")
+        assert wr.about_now("Weak offshore flow persists into Tuesday.", _local(2025, 12, 14, 2), "offshore")
+
+    def test_the_issuing_days_own_name_is_not_today(self):
+        """"Thursday" in a Thursday discussion is most often next week's."""
+        assert not wr.about_now("That would bring greater warming on Thursday along with a possible return "
+                                "of gusty Santa Ana winds.", _local(2021, 11, 18), "santa_ana")
+
+    def test_each_bullet_has_its_own_time(self):
+        s = ("Key Points: *Cooler conditions expected tomorrow, with a small chance of light rain in the "
+             "mountains today. *Hot, dry conditions with gusty Santa Ana winds creating critical fire "
+             "weather conditions Wed-Fri.")
+        assert not wr.about_now(s, _local(2021, 11, 22, 13), "santa_ana")
+
+    def test_currently_about_the_forecast_and_hedges_are_not_now(self):
+        assert not wr.about_now("Currently, numerical model guidance indicates about a 30-35 percent chance "
+                                "for a moderate Santa Ana event next Wednesday.", _local(2024, 12, 27), "santa_ana")
+        assert not wr.about_now("There remains a lot of spread in potential solutions, with the EPS showing "
+                                "a much stronger offshore pressure gradient.", _local(2026, 11, 29, 1), "offshore")
+        assert not wr.about_now("Offshore flow is not expected to reach the coast, leading to a continuation "
+                                "of night and morning low clouds.", _local(2022, 5, 28, 2), "offshore")
+        assert wr.about_now("The cold front is currently moving through San Diego County with mostly light "
+                            "showers.", _local(2021, 3, 15, 13), "front")
+
+    def test_the_morning_is_the_issuing_days_only_before_noon(self):
+        s = "Clearing through the morning as weak offshore flow develops."
+        assert wr.about_now(s, _local(2025, 12, 18, 3), "offshore")
+        assert not wr.about_now(s, _local(2025, 12, 18, 20), "offshore")
+
+    def test_a_class_word_that_is_not_its_wind_is_struck(self):
+        assert not wr.names_wind("Drier southwest flow aloft will put an end to any convection threat.",
+                                 "southerly")
+        assert wr.names_wind("Gusty south winds tonight ahead of the cold front.", "southerly")
+        assert not wr.names_wind("A large south swell from Tropical Storm Marie will continue to produce "
+                                 "large surf.", "tropical")
+        assert not wr.names_wind("The stratus decks retreat overnight due to the offshore flow aloft.",
+                                 "offshore")
+
+    def test_santa_ana_in_a_list_of_places_is_struck_and_the_wind_is_not(self):
+        """Found 2026-12-13 in the hand-read sample: 21 distinct sentences."""
+        for place in ("Gusts up to 65 mph possible in passes in the Santa Ana, San Bernardino, Riverside, "
+                      "and San Diego county mountains.",
+                      "across the San Bernardino, Santa Ana and Riverside County mountains",
+                      "Key climate locations such as Santa Ana and Riverside",
+                      "rainfall has begun to accumulate along the San Bernardino and Santa Ana Mts."):
+            assert not wr.names_santa_ana(place), place
+        for wind in ("Weak Santa Ana winds will develop on the slopes of the Santa Ana and San Bernardino "
+                     "mountains", "gusty, Santa Ana winds in the mountains",
+                     "Offshore flow, Santa Ana winds, and dry air will impact the mountains"):
+            assert wr.names_santa_ana(wind), wind
+
+
 # ------------------------------------------------------------ warnings
 
 PRODUCT = """
@@ -305,9 +391,10 @@ class TestReportParsing:
         assert r.wind_from == 310 and r.slp == 1012.0
 
 
-def _hour(local_hour=3, deg=270, kt=8, dew=10.0, tph=None, dag=None, tend=None, coast=(), rain=False):
+def _hour(local_hour=3, deg=270, kt=8, dew=10.0, tph=None, dag=None, tend=None, coast=(), rain=False,
+          day=(2026, 7, 1)):
     from datetime import timedelta
-    at = datetime(2026, 7, 1, local_hour, tzinfo=wr.LOCAL).astimezone(UTC)
+    at = datetime(*day, local_hour, tzinfo=wr.LOCAL).astimezone(UTC)
     rep = lambda d, k: wr.Report(at, d, k, None, False, 20.0, dew, 1013.0, None, rain)
     h = wr.Hour(at=at, knzy=rep(deg, kt), grad_tph=tph, grad_dag=dag, tendency12=tend,
                 coast={s: rep(d, 6) for s, d in zip(wr.COAST_NORTH, coast)})
@@ -317,8 +404,19 @@ def _hour(local_hour=3, deg=270, kt=8, dew=10.0, tph=None, dag=None, tend=None, 
 class TestRules:
     def test_a_missing_gradient_is_not_an_onshore_one(self):
         assert wr.offshore_gradient(_hour()) is None
-        assert wr.offshore_gradient(_hour(tph=wr.SA_TPH)) is True
+        assert wr.offshore_gradient(_hour(tph=wr.TIER_OFF_TPH)) is True
         assert wr.offshore_gradient(_hour(tph=0.0, dag=None)) is False
+
+    def test_the_offshore_classes_are_the_tiers(self):
+        # Owner's call, 2026-12-13: no F1 threshold of the classifier's own.
+        assert wr.classify(_hour(tph=wr.TIER_SA_TPH)) == "santa_ana"
+        assert wr.classify(_hour(tph=0.0, dag=wr.TIER_SA_DAG)) == "santa_ana"
+        assert wr.classify(_hour(tph=wr.TIER_OFF_TPH)) == "offshore_flow"
+        assert wr.classify(_hour(tph=0.0, dag=wr.TIER_OFF_DAG)) == "offshore_flow"
+        assert wr.classify(_hour(tph=wr.TIER_OFF_TPH + 0.1, dag=wr.TIER_OFF_DAG + 0.1)) != "offshore_flow"
+        assert not hasattr(wr, "SA_TPH") and "santa_ana" not in wr.SWEEPS
+        for t in wr.TIERS:
+            assert t in wr.REGIMES
 
     def test_each_rule_on_its_own_case(self):
         assert wr.classify(_hour(tph=-12.0)) == "santa_ana"
@@ -337,6 +435,20 @@ class TestRules:
         assert wr.classify(_hour(local_hour=14, deg=200, kt=6)) == "sea_breeze"
         assert wr.classify(_hour(kt=1)) == "calm"
 
+    def test_the_land_breeze_starts_an_hour_after_sunset(self):
+        """Owner's call, 2026-12-17 (BRIEFING §65): the evening start follows
+        the sun, the 10 AM end stays. 15 Dec 2026 sunset is 4:45 PM, so 6 PM
+        is in and 5 PM is not; in July the same wind at 8 PM, which the old
+        8 PM rule called, is before sunset + 1 h (9:00 PM, so 9 PM sharp is not yet in)."""
+        dec, jul = (2026, 12, 15), (2026, 7, 1)
+        assert wr.classify(_hour(local_hour=18, deg=0, kt=7, day=dec)) == "land_breeze"
+        assert wr.classify(_hour(local_hour=17, deg=0, kt=7, day=dec)) == "other"
+        assert wr.classify(_hour(local_hour=20, deg=0, kt=7, day=jul)) == "other"
+        assert wr.classify(_hour(local_hour=22, deg=0, kt=7, day=jul)) == "land_breeze"
+        assert wr.classify(_hour(local_hour=9, deg=0, kt=7, day=dec)) == "land_breeze"
+        assert wr.classify(_hour(local_hour=10, deg=0, kt=7, day=dec)) == "other"
+        assert wr.classify(_hour(local_hour=18, deg=0, kt=11, day=dec)) == "other"
+
     def test_a_report_without_wind_is_no_data_not_calm(self):
         h = _hour()
         h.knzy.wind_kt = None
@@ -348,3 +460,239 @@ class TestRules:
                      {date(2024, 1, 1), date(2024, 1, 2)}, wr.TEST_YEARS)
         assert (s.days, s.predicted, s.labelled, s.both) == (2, 2, 1, 1)
         assert s.precision == 0.5 and s.recall == 1.0
+
+
+# ------------------------------------------------------------ the two tiers
+
+class TestTiers:
+    """The Santa Ana in two tiers (owner's calls, 2026-12-11): the measured
+    gradient makes the call; each line sits where NWS uses the tier's word
+    more often than not, fitted on the train years."""
+
+    def test_either_gradient_past_its_line_puts_the_hour_in_the_tier(self):
+        sa, off = (-8.0, -3.0), (-5.0, -1.0)
+        assert wr.tier(_hour(tph=-8.0), sa, off) == "santa_ana"
+        assert wr.tier(_hour(tph=-2.0, dag=-3.5), sa, off) == "santa_ana"
+        assert wr.tier(_hour(tph=-6.0), sa, off) == "offshore_flow"
+        assert wr.tier(_hour(dag=-1.0), sa, off) == "offshore_flow"
+        assert wr.tier(_hour(tph=-4.9, dag=-0.9), sa, off) == "none"
+        assert wr.tier(_hour(), sa, off) is None        # neither known: a gap, not "none"
+
+    def test_a_day_holds_the_strength_it_kept_for_three_hours(self):
+        hours = [_hour(local_hour=h, tph=v) for h, v in zip(range(5), (-12.0, -9.0, -6.0, -1.0, None))]
+        assert wr.held(hours, "grad_tph") == {date(2026, 7, 1): -6.0}
+        assert wr.held(hours[:2], "grad_tph") == {}     # two hours known: absent, not weak
+
+    def test_the_line_stops_at_the_first_band_short_of_a_majority(self):
+        bands = [(-99.0, -10.0, 20, 20), (-10.0, -9.0, 12, 9), (-9.0, -8.0, 30, 16),
+                 (-8.0, -7.0, 30, 14), (-7.0, -6.0, 30, 20)]
+        assert wr.majority_line(bands) == -8.0          # -8 to -7 at 47% stops it; -6 is not reached
+
+    def test_a_thin_band_neither_stops_nor_extends_the_line(self):
+        bands = [(-99.0, -10.0, 20, 20), (-10.0, -9.0, 4, 0), (-9.0, -8.0, 30, 20), (-8.0, -7.0, 6, 6),
+                 (-7.0, -6.0, 30, 10)]
+        assert wr.majority_line(bands) == -8.0
+        assert wr.majority_line([(-99.0, -10.0, 20, 5)]) is None
+
+    def test_tier_days_are_exclusive_and_need_three_hours(self):
+        sa, off = (-8.0, -3.0), (-5.0, -1.0)
+        day = [_hour(local_hour=h, tph=v) for h, v in zip(range(4), (-9.0, -9.0, -6.0, -6.0))]
+        days = wr.tier_days(day, sa=sa, off=off)
+        assert days == {"santa_ana": set(), "offshore_flow": {date(2026, 7, 1)}}
+        day.append(_hour(local_hour=5, tph=-8.5))
+        days = wr.tier_days(day, sa=sa, off=off)
+        assert days == {"santa_ana": {date(2026, 7, 1)}, "offshore_flow": set()}
+
+
+# ------------------------------------------------------------ the LIVE box
+
+BOX_AT = datetime(2026, 12, 12, 20, 10, tzinfo=UTC)     # 12:10 PM local
+
+
+def _metar(station: str, at: datetime, deg: int, kt: int, slp: float | None) -> dict:
+    code = f" SLP{round(slp * 10) % 1000:03d}" if slp is not None else ""
+    return {"observed_utc": at.strftime(wr.ISO), "first_seen_utc": at.strftime(wr.ISO),
+            "wind_from_deg": str(deg), "wind_kt": str(kt), "gust_kt": "", "variable": "",
+            "raw": f"METAR {station} {at:%d%H%M}Z {deg:03d}{kt:02d}KT 10SM CLR 15/08 A3000 RMK AO2{code}"}
+
+
+def _write_box_data(root, *, hours=16, tph=lambda i: 1015.0, dag=lambda i: 1015.0,
+                    knzy=lambda i: (270, 8), disc=(), warn=()):
+    """`hours` routine reports at :52 up to BOX_AT for KNZY and the three
+    pressure stations (SAN at 1015 hPa), `tph(i)` / `dag(i)` the desert's
+    pressure in hour i (0 the oldest; None: no pressure), and discussions as
+    (issued, classes, sentence)."""
+
+    from datetime import timedelta
+    wind = root / "wind"
+    wind.mkdir(parents=True)
+    last = BOX_AT.replace(minute=52) - timedelta(hours=1)
+    times = [last - timedelta(hours=hours - 1 - i) for i in range(hours)]
+    for station, slp in (("KNZY", lambda i: 1015.0), ("KSAN", lambda i: 1015.0),
+                         ("KTPH", tph), ("KDAG", dag)):
+        rows = [_metar(station, t, *(knzy(i) if station == "KNZY" else (0, 3)), slp(i))
+                for i, t in enumerate(times)]
+        with (wind / f"{station}.csv").open("w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+    afd_dir = root / "regime" / "afd"
+    afd_dir.mkdir(parents=True)
+    with (afd_dir / "2026_products.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["product_id", "issued_utc", "sections", "sentences_kept", "first_seen_utc"])
+        for issued, _, _ in disc:
+            w.writerow([f"{issued:%Y%m%d%H%M}-KSGX-FXUS66-AFDSGX", issued.strftime(wr.ISO), "DISCUSSION", 1, ""])
+    with (afd_dir / "2026_sentences.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["product_id", "issued_utc", "section", "classes", "sentence"])
+        for issued, classes, sentence in disc:
+            if classes:
+                w.writerow([f"{issued:%Y%m%d%H%M}-KSGX-FXUS66-AFDSGX", issued.strftime(wr.ISO),
+                            "DISCUSSION", classes, sentence])
+    vtec = root / "regime" / "vtec"
+    vtec.mkdir(parents=True)
+    with (vtec / "2026.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["year", "phenomena", "significance", "eventid", "issue_utc", "expire_utc", "zones",
+                    "product_id", "headline", "what"])
+        for n, (start, end, zones) in enumerate(warn):
+            w.writerow([2026, "WI", "Y", n + 1, start.strftime(wr.ISO), end.strftime(wr.ISO), zones,
+                        "x", "WIND ADVISORY", "North winds 20 to 30 mph."])
+
+
+def _utc(h, m=0):
+    return datetime(2026, 12, 12, h, m, tzinfo=UTC)
+
+
+SA_NOW = (_utc(19, 0), "santa_ana", "Santa Ana winds continue today across the valleys.")
+NOTHING = (_utc(19, 0), "", "")
+
+
+class TestTheBox:
+    """`windregime.box`, the LIVE Wind card's Pattern box (tide_wind_sun.md
+    "Wind regimes", the owner's calls of 2026-12-13)."""
+
+    def test_the_lines_and_a_missing_difference_is_null_never_zero(self, tmp_path):
+        _write_box_data(tmp_path, tph=lambda i: 1024.0, dag=lambda i: None, disc=[SA_NOW])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert got["lines"] == {"santa_ana": [-8.0, -3.0], "offshore_flow": [-5.0, -2.0]}
+        assert got["regime"] == "santa_ana"
+        assert got["gradient"]["san_tph_hpa"] == -9.0
+        assert got["gradient"]["san_dag_hpa"] is None and got["gradient"]["dag_last_utc"] is None
+        assert json.loads(json.dumps(got))["gradient"]["san_dag_hpa"] is None
+
+    def test_a_santa_ana_nws_names_agrees(self, tmp_path):
+        _write_box_data(tmp_path, tph=lambda i: 1024.0, disc=[SA_NOW])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert (got["comparison"], got["nws_word"]) == ("agree", "santa_ana")
+        assert got["nws"]["issued_utc"] == "2026-12-12T19:00:00Z" and got["nws"]["named"] == ["santa_ana"]
+
+    def test_measured_not_named_needs_a_discussion_after_it_began(self, tmp_path):
+        # The Santa Ana tier from hour 8 (about 12:52Z on): a discussion at
+        # 19Z naming nothing parts; one at 10Z, before it began, cannot yet.
+        tph = lambda i: 1024.0 if i >= 8 else 1012.0
+        _write_box_data(tmp_path, tph=tph, disc=[NOTHING])
+        assert wr.box(tmp_path, at=BOX_AT)["comparison"] == "parting_measured"
+        (tmp_path / "regime").rename(tmp_path / "old")
+        (tmp_path / "wind").rename(tmp_path / "old_wind")
+        _write_box_data(tmp_path, tph=tph, disc=[(_utc(10, 0), "", "")])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert got["comparison"] == "not_yet" and got["since_utc"] == "2026-12-12T13:00:00Z"
+
+    def test_offshore_flow_alone_with_nws_silent_draws_no_nws_line(self, tmp_path):
+        """Owner's call (a), 2026-12-13: no "measured, not named" parting
+        from the offshore-flow tier alone."""
+        _write_box_data(tmp_path, tph=lambda i: 1021.0, disc=[NOTHING])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert got["regime"] == "offshore_flow" and got["comparison"] == "none"
+
+    def test_named_not_measured_and_unchecked_without_a_gradient(self, tmp_path):
+        _write_box_data(tmp_path, tph=lambda i: 1012.0, dag=lambda i: 1013.0, disc=[SA_NOW])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert (got["comparison"], got["nws_word"]) == ("parting_nws", "santa_ana")
+        (tmp_path / "regime").rename(tmp_path / "old")
+        (tmp_path / "wind").rename(tmp_path / "old_wind")
+        _write_box_data(tmp_path, tph=lambda i: None, dag=lambda i: None, disc=[SA_NOW])
+        assert wr.box(tmp_path, at=BOX_AT)["comparison"] == "unchecked"
+
+    def test_named_not_measured_needs_a_discussion_after_the_gradient_eased(self, tmp_path):
+        tph = lambda i: 1024.0 if i < 14 else 1012.0      # eased about 18:52Z
+        _write_box_data(tmp_path, tph=tph, dag=lambda i: 1013.0,
+                        disc=[(_utc(17, 30), "santa_ana", SA_NOW[2])])
+        assert wr.box(tmp_path, at=BOX_AT)["comparison"] == "not_yet"
+
+    def test_pre_frontal_and_tropical_are_compared_one_way_only(self, tmp_path):
+        """A front or a southerly NWS names while KNZY shows no pre-frontal
+        southerly is never a parting (owner's calls, 2026-12-13)."""
+        _write_box_data(tmp_path, tph=lambda i: 1012.0, dag=lambda i: 1013.0,
+                        disc=[(_utc(19, 0), "front", "A cold front moves through today.")])
+        assert wr.box(tmp_path, at=BOX_AT)["comparison"] == "none"
+        assert set(wr.ONE_WAY) == {"prefrontal", "tropical"}
+
+    def test_eddy_and_post_frontal_hours_read_as_the_next_rule(self):
+        post = _hour(local_hour=14, deg=300, kt=15, tend=3.0)
+        assert wr.classify(post) == "postfrontal"
+        assert wr.box_class(post) == "sea_breeze"
+        eddy = _hour(local_hour=3, deg=200, kt=5, coast=(180, 190, 200))
+        assert wr.classify(eddy) == "eddy" and wr.box_class(eddy) not in ("eddy", "postfrontal")
+
+    def test_a_warning_in_force_for_the_coast_or_valleys_and_no_other(self, tmp_path):
+        _write_box_data(tmp_path, tph=lambda i: 1024.0, disc=[SA_NOW], warn=[
+            (_utc(15), _utc(23), "CAZ048;CAZ050;CAZ055"),
+            (_utc(15), _utc(23), "CAZ055;CAZ056"),
+            (_utc(10), _utc(12), "CAZ043")])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert got["warnings"] == [{"kind": "Wind Advisory", "zones": ["CAZ050"],
+                                    "until_utc": "2026-12-12T23:00:00Z"}]
+
+    @staticmethod
+    def _knzy(deg, kt, rh=None, variable=False):
+        """An hour at KNZY with the humidity given (air 20 C, the dewpoint
+        that makes it), or none when `rh` is None."""
+        import math
+        at = datetime(2026, 12, 12, 14, tzinfo=wr.LOCAL).astimezone(UTC)
+        dew = None
+        if rh is not None:
+            g = math.log(rh / 100) + 17.625 * 20 / (243.04 + 20)
+            dew = 243.04 * g / (17.625 - g)
+        return wr.Hour(at=at, knzy=wr.Report(at, deg, kt, None, variable, 20.0, dew, 1013.0, None, False))
+
+    def test_the_two_signs_and_the_wind_clause(self):
+        """The strength sentence's signs (owner's calls, mock rounds 7-8):
+        the wind off the land is from NNW round to SE, over 2 kt, not
+        variable; dry air is humidity under 30%."""
+        s = wr.signs
+        assert s(self._knzy(330, 7, rh=28)) == {"land": True, "dry": True, "wind": "land"}
+        assert s(self._knzy(130, 3, rh=68)) == {"land": True, "dry": False, "wind": "land"}
+        assert s(self._knzy(210, 3, rh=15)) == {"land": False, "dry": True, "wind": "sea"}
+        assert s(self._knzy(300, 14, rh=30)) == {"land": False, "dry": False, "wind": "sea"}
+        assert s(self._knzy(90, 2, rh=20))["wind"] == "calm"           # 2 kt is not over 2
+        assert s(self._knzy(None, 4, rh=20, variable=True))["wind"] == "calm"
+        assert s(self._knzy(160, 7, rh=50)) == {"land": False, "dry": False, "wind": "not_land"}
+        # 330-350 is both sectors: off the land wins, as the sign is checked first.
+        assert s(self._knzy(340, 8, rh=50))["wind"] == "land"
+        # No humidity: never called dry.
+        assert s(self._knzy(30, 8))["dry"] is None
+
+    def test_dry_is_judged_on_the_whole_percent_shown(self):
+        r = self._knzy(30, 8, rh=29.6)
+        assert wr.knzy_reading(r)["rh"] == 30 and wr.signs(r)["dry"] is False
+        r = self._knzy(30, 8, rh=29.4)
+        assert wr.knzy_reading(r)["rh"] == 29 and wr.signs(r)["dry"] is True
+
+    def test_the_box_carries_knzys_reading_and_signs_for_the_offshore_classes_only(self, tmp_path):
+        _write_box_data(tmp_path, tph=lambda i: 1024.0, disc=[SA_NOW])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert got["regime"] == "santa_ana"
+        assert set(got["knzy"]) == {"observed_utc", "from_deg", "kt", "gust_kt", "variable", "rh", "dew_c"}
+        assert got["knzy"]["observed_utc"] == got["observed_utc"]
+        assert set(got["signs"]) == {"land", "dry", "wind"}
+        (tmp_path / "regime").rename(tmp_path / "old")
+        (tmp_path / "wind").rename(tmp_path / "old_wind")
+        _write_box_data(tmp_path, tph=lambda i: 1012.0, dag=lambda i: 1013.0, disc=[NOTHING])
+        got = wr.box(tmp_path, at=BOX_AT)
+        assert got["regime"] not in wr.TIERS and got["signs"] is None and got["knzy"] is not None
+
+    def test_nothing_collected_is_no_box(self, tmp_path):
+        assert wr.box(tmp_path, at=BOX_AT) is None         # nothing collected, no box

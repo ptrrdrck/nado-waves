@@ -738,6 +738,75 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    page's id is found again on the page in view. The flash compares the
    cards of the page in view only.
 
+   **One refresh lands as one update, and its flash runs to the end**
+   (owner's call, 2026-12-17, after "the blue flash appears glitchy
+   depending on the window's state"). Every collection publishes all of
+   LIVE's payloads at once; the page fetched each on its own timer and drew
+   each as it landed: six redraws of LIVE within a second, two that flashed
+   (`now.json`, `buoys.json`) and four that did not, each rebuilding the
+   cards with `innerHTML` and so throwing away a card mid-flash. Whichever
+   landed last decided whether the reader saw the flash, a blink of a few
+   frames at full blue, or nothing. Measured in Chromium on the published
+   page, twelve refreshes after a publish (payload delays 40-640 ms, 390 and
+   1400 px): 2 of 34 card flashes reached the end of their fade, the median
+   on screen 83 ms of 1800; with `now.json` alone, both of its flashes ran
+   the full 1800 ms. Behind another tab (0-1 frames a second) a flash waits
+   for the first painted frame: back within a second it played late and
+   whole, back after five it had run out unseen, and the minute's redraw
+   replaced it either way.
+   - **One timer, fetched together, drawn once** (`refreshTick`,
+     `refreshTogether`): the eight payloads every `NOW_REFRESH_MS`, the
+     forecast and the archive on every `FORECAST_EVERY`-th tick. A
+     refresher fetches and answers with an ask (what adopting it would
+     change) and draws nothing; the tick draws when every fetch has
+     answered or at `TICK_WAIT_MS` (3 s), past which a straggler lands on
+     its own. The countdown's page leg stays `NOW_REFRESH_MS`: a fetch's
+     own time was never in it, and the wait binds only on a straggler.
+   - **Quiet first, then the flash** (`landUpdate`): the payloads that
+     never flash (series, wind and tide, origins, Briefing, alerts, the
+     archive) are adopted and drawn, the cards read, the flashing ones
+     (`now`, `buoys`, `measured`, the forecast) adopted and drawn, and what
+     changed between the two readings flashes: two draws in one task, one
+     paint. The first fill at load flashes nothing.
+   - **Drawn where it can be seen arrive**: while the page is hidden, or
+     the pages or a chart are under a finger (`landable`), the update
+     waits, the newest of each payload and nothing adopted, and lands on
+     `visibilitychange` or within 250 ms of the finger lifting. What
+     changed while the reader was away flashes when they are back. Under a
+     finger it used to be drawn on landing with no flash at all.
+   - **A redraw carries a running flash** (`writeCards`): a tap, a width
+     change or the minute's redraw can still rebuild the cards inside a
+     flash, so the card that replaces a flashing one takes it up where it
+     was, through `--fresh-delay` (a negative `animation-delay`). Its
+     progress is carried, not `currentTime`: a carried flash's negative
+     delay has already moved that on, and carrying it set each carried
+     flash back (~2.1 s on screen in the prototype).
+   - **A flash ends where it ends** (`wireFlash`; owner's report,
+     2026-12-18: "the headline breaking height number on each break tab
+     continues to flash blue for some time after an update, when toggling
+     between tabs"). The card kept `.fresh` after its fade until the next
+     redraw, up to a minute, and a CSS animation inside a hidden element
+     starts only when it is shown: with the Swell tray open, each break's
+     pane shown by a tab switch began the number's flash anew. Measured in
+     Chromium: switches 3, 20 and 45 s after an update each began a new
+     one; a switch 600 ms in began the number's at 33 ms with the card at
+     717. Now the class goes when the card's fade ends or is cut short
+     (`animationend` / `animationcancel`, unless a restart replaced it),
+     and anything in the card un-hidden during the fade (a pane, the tray,
+     a fold) gets `--fresh-delay` where the card has got to: none after
+     the fade, and 667 ms against the card's 717 during it (the number
+     starts on the next frame). With the tray shut the phone shows the
+     tabs' own figures (`.tab-h`), which never flashed; switching LIVE and
+     Forecast redraws, and replayed nothing before or after.
+   - Measured the same way after: 36 of 36 card flashes ran to the end,
+     1916-2150 ms on screen (1800 plus frames held by the draw); two
+     draws a refresh, not eight. Hidden through a refresh and a minute's
+     redraw, the update waited unadopted and flashed whole on return; under
+     a finger, it landed with the flash when the finger lifted; a straggler
+     at 4.5 s and a redraw 600 ms into the flash each carried it to the end
+     (1966 ms). Not measured on WebKit: the iPhone, which suspends a hidden
+     page outright, is still to be seen by the owner.
+
 ## The page's carets
 
    **Every fold's caret points DOWN while closed and UP while open**
@@ -1002,6 +1071,34 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      and with no rays' legs the buoy's time ends the line. Each arrow's
      words wrap as one (`.off-leg`, inline-block), so at 390 the line breaks
      before the second arrow, never inside "beach 30–40 min later".
+     **Since 2026-12-19 one plain sentence, no arrows** (owner's request
+     and picks, two rounds of the claude.ai mock "Nado Waves mock:
+     Offshore box in plain sentences", on the 18 Dec 8:08 PM bundle's
+     W 12–14 s swell): "At Point Loma South around 8:49 PM and at the
+     beach around 9:17 PM–9:34 PM." The beach's times are clock times,
+     the buoy's plus the rays' fastest and slowest legs, with an en dash;
+     "around" there for NW too, its "from around" the buoy's alone; with
+     no legs, "At Point Loma South around 8:49 PM."
+     - **Another day** (owner's pick): "around 6:15 AM tomorrow", over
+       midnight "around 11:48 PM–12:05 AM tomorrow", the day said once
+       with the time it belongs to (`offAt`, `offSpan`); any other day
+       its date, "Dec 18, 11:48 PM–12:05 AM". "Tomorrow" is by the
+       READER's clock (BRIEFING §18), the build's day no longer: LIVE
+       redraws each minute, so a page open past midnight drops it.
+     - **No forced break** (owner's pick and call; the arrows' words
+       wrapped as one before): every line fills before it wraps, and
+       nothing is held together but a clock and its AM / PM, the page's
+       rule; a span parts after its en dash where a line ends. Shipped
+       first (PR #299) with the two clocks held whole and "around" bound
+       to them, which broke the line early at "beach" / "around" at
+       320-375 px (at 375, "and at the beach" alone on the middle line);
+       the owner read it as the old break, and it went the same day.
+       Measured with four-digit times: two lines at 390-430, three at
+       320-375; three at 390 for NW or a span over midnight, four at 320.
+       At 320 a line can still end at "beach", where it is full.
+     - **The Briefing no longer shows this sentence** (the box's since
+       2026-11-28); its record keeps "…and at the breaks 28–45 min
+       later." unchanged.
    - **The Briefing's grey signal mark** (a dot sending two arcs, turned the
      way the swell travels) hangs beside each swell's two lines (owner's
      pick from the mock's switch, same day).
@@ -1009,6 +1106,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      box's edge to the title's ink, 11.5 to the first line, 12.5 under the
      last; 18.0 between the two boxes and 17.0 to the Charts rule, the
      card's 17.5 by where they snap; 17.5 between two swells (layout).
+     Superseded 2026-12-18 by "The card spacing" (12 / 12 / 12 inside,
+     17.5 between the boxes and to the card's edge).
    - Wider, the box moved with the headline on 2026-11-28 (next section).
 
 ## The Offshore box's status
@@ -1042,6 +1141,16 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      never timed from 46047 (BRIEFING §43), so never "no swell" and never
      "no readable swell". The record, 23 Oct to 29 Nov: a swell on its way
      212 h of 892 (24%), in 72 stretches; the rest is this line.
+   - **The quiet line's mark** (owner's pick, 2026-12-19, A of four
+     mocked in round 3 of "Nado Waves mock: Offshore box in plain
+     sentences": the mark with its arcs faded, its dot alone, its arcs
+     flattened, a level dash): "No W or NW swell rising." with the swell
+     mark at rest beside it (`QUIET_SIGNAL`), upright since nothing is
+     travelling, its arcs at 35% opacity, in the swell lines' grey,
+     stroke and 16 px column (`.off-swell`). Measured at 390 and 320:
+     the mark's middle on the line's, the words where a swell's start.
+     The stale line below has none (owner's call). A flat-sea wave was
+     not offered: it reads as "no swell".
    - **Past the build's three hours** the build reads no swell from 46047
      (`upstream_story`), so the line says which spectrum it last had: "No
      spectrum from NDBC 46047 since 10:50 PM.", the ring red. Before this,
@@ -1101,7 +1210,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      the columns' names 17.5-18.5 by where they snap (`.main-col
      .swell-brief` -2 px of margin, Forecast's -4.5, its last line having
      no descender); the columns' foot to the box 18.0; the box to the
-     card's edge 12, as from the columns when there is no box.
+     card's edge 12, as from the columns when there is no box. Superseded
+     2026-12-18 by "The card spacing" (18.5, 17.5 and 17.5).
 
 ## The Forecast tab's Swell card (phone)
 
@@ -1178,14 +1288,33 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      each line its own block with a hanging indent. The credit is one flowing
      caption: the name in Barlow Condensed caps, ", role. " in Archivo 12 px
      `--soft`, then the work and year in Archivo 12 px `--faint` ("Attributed"
-     for the three attributed quotes; no year when it is null). `note` is never
+     for the attributed quotes; no year when it is null). `note` is never
      shown. The italic is the browser's own slant of Archivo's upright:
      the page's font request has no italic axis, and none was added.
+   - A quote with `original` (Latin) draws the Latin first, in the quote's
+     italic, and its English under it upright at 14 px, 4 px apart (owner's
+     pick, layout 1, 2026-12-17; quotes.md, "Showing Latin"). Measured at
+     320, 390 and 560 against the published data: no overflow, the motto's
+     block 105 px tall at 390.
    - `loadQuote()` runs once, after the first draw (chained after `boot`),
      fetching `quotes.json` through `fresh()` with `no-store`. It picks once
      per page load, avoiding the last 10 kept in localStorage through
-     `stored` / `store`; refreshes and redraws never reach it, the data
-     never chooses it, and it has no tap behaviour.
+     `stored` / `store`; refreshes and redraws never reach it, and the data
+     never chooses it.
+   - A tap on the quote shows another (owner's call, 2026-12-18, reversing
+     "no tap"; quotes.md, "Tap for another quote"). One clear button
+     (`.qnext`, "Another quote") lies over the whole block, and a polite live
+     region reads the new quote out. The pick skips the last 10 and the quote
+     in view. The old quote goes out as Wipeout, words pitching forward one
+     after another, and the new one comes in as Swell, a crest lifting each
+     line's letters; the height eases between them. With less motion asked
+     for, it is a 150 ms fade.
+   - While a quote moves, its words or letters are copies laid over the text
+     (`.qfly`) and the text is hidden, so nothing reflows. Splitting the text
+     itself moved words between lines. Measured over all 60 quotes at 320,
+     390 and 560: the copies match the text to within about one grey level.
+   - The button's click stops there, so the page's own tap handlers (the
+     waiting page's redraw) do not run for a quote.
    - On tablet and stack it takes the foot line's 560 px cap; in the console
      it is the next item in the rail, under the foot line.
    - `forecast/publish.py` ships `app/quotes.json` as `quotes.json` in both
@@ -1209,10 +1338,10 @@ Comments and the design history keep the dates they were written with.
 ## The Forecast date line held under the tab bar (2026-12-11)
 
 Owner's request: on the Forecast tab, everything from the tab bar's bottom
-edge to the Week card's top edge (the banners if they show, the hour, its
-NWS triangle and alert lines) stays where it sits at rest, but is "attached"
-to the tab bar, so it stays on screen as the page scrolls; its bottom corners
-are the bar's (`--r`). Built after two rounds of a mock on the real page and
+edge to the Week card's top edge (the hour, its NWS triangle and alert
+lines; the build's notes and the stale line until 2026-12-16, below) stays where it sits at
+rest, but is "attached" to the tab bar, so it stays on screen as the page
+scrolls; its bottom corners are the bar's (`--r`). Built after two rounds of a mock on the real page and
 its data (the claude.ai artifact "Nado Waves mock: date line under the
 tabs"); CSS "THE DATE LINE HELD UNDER THE TAB BAR", `fcHeadSync`.
 
@@ -1256,3 +1385,166 @@ tabs"); CSS "THE DATE LINE HELD UNDER THE TAB BAR", `fcHeadSync`.
   on the iPhone. A diagonal touch the page reads as sideways (`dx > dy` at
   its start) puts the panel in its page until the document scrolls or the
   finger lifts; any slip there would show only on the iPhone.
+
+### Scrolled, attached to the bar by an outline (2026-12-15)
+
+Owner's request: once the reader starts scrolling, the date line should feel
+more "attached" to the tabs, "something like an outline that also fades
+in". Five options were mocked on the real page and its data (the same
+artifact, round 3): A, an outline carrying on the bar's sides, the bar's
+foot kept as a divider; B, A with a shadow under the panel; C, A without the
+divider, one plate; D, the shadow alone; E, a rule under the date line. Each
+either followed the scroll or ran timed on the first pixel. **Owner's pick:
+A, following the scroll.**
+
+- **The outline** is the panel's `::before`: 1 px of `--line` (the bar's own
+  border colour) round its sides and foot, no top, the panel's bottom
+  radius, its top tucked behind the bar (z 19 under 20), so its sides run on
+  straight from the bar's. Its opacity is `--fc-att`, 0 to 1 over the tab's
+  first `FC_ATTACH_PX` (24) of scroll, so at rest nothing shows and the
+  original reason for no outline (its foot would touch the Week card's top
+  border) still holds.
+- **The bar's bottom corners square off** by the same amount
+  (`--bar-att` on the root), so its rounded corners do not leave a notch
+  where its sides meet the outline's. Its foot stays: the divider between
+  the tabs and the date line.
+- **Only while the panel is held under the bar.** In its page (sliding,
+  LIVE in view) the panel keeps its outline as it left, and the bar's
+  corners round again. A change of more than half the way in one call is
+  not the finger's (landing on a scrolled Forecast, leaving it) and eases
+  over 220 ms (`fcBarAtt`, `.bar-ease`); a scroll follows the finger. The
+  console has no pager and no outline.
+- Measured in Chromium at 393 px: at 0/6/12/24/400 px of scroll, opacity
+  0/0.25/0.5/1/1 and the bar's bottom radius 10/7.5/5/0/0 px; the panel and
+  the bar both 361 px wide at x 16; LIVE in view, the bar back to 10 px;
+  back on Forecast at 400 px, 0 px. Not checked in WebKit by a session.
+
+### The build's notes and the stale line leave the panel (2026-12-16)
+
+Owner's request: the Forecast banner (`#fc-warnings`, e.g. "No GFS-Wave
+spectrum …; using its swell partitions.") moves below the date line, so it
+is not held in the box with the tabs while scrolling. It sits in the page
+after `#fc-slot`, before the cards, and scrolls away with them. The stale
+line (`#fc-stale`) followed the same day, on the owner's answer to whether
+it should: it sits under the banner, as it did inside the panel. The panel
+holds the hour and the NWS alert lines. On the console, which has no
+panel, both now read after the hour and its alerts rather than before
+them. `TestTheDateLineIsHeldUnderTheTabBar` pins the order.
+
+## The Forecast date line's day and time (2026-12-11)
+
+Owner's request: the date line showed the day/date ("Friday Dec 11 ⌄") and
+the time ("9:00 AM", grey, at the right) as two things, but one native
+<select> of every offered hour (69 on 11 Dec's bundle) lay over both.
+Separate them: one control picks the day, the other the time, so a reader
+browsing builds a date and a time from the two. Built after one round of
+a mock on the real page and its data (the claude.ai artifact "Nado Waves
+mock: day and time, two controls"); CSS `.seek-day` / `.seek-time`,
+`seekDays`, `seekSync`, `seekDayPick`.
+
+- **Two native selects** (owner's yes): `#when`, the days, laid
+  transparently over the weekday, date and caret, and over the row's free
+  middle, so a tap there opens the days as the whole line did;
+  `#when-hour`, the shown day's times, over the time, its caret and the
+  `--when-gap` before them. At 393 px the day's target is 185 px wide, the
+  time's 80 px. Each has its own focus ring.
+- **The time has a caret of its own, in the date's grey** (owner's choice,
+  "A" of three mocked: B was the time in ink with a caret, C in ink with
+  none). The caret's ink stands as far from ‹ as the time's ink did
+  (17.3 px; its box reaches 3 px back into the row's gap). It costs 14 px,
+  so the short weekday comes in 14 px sooner: at 362 px and below (348
+  before), 386 px with the NWS triangle (372 before), keeping the old
+  rules' 5 px to spare. Measured in Chromium on the widest hour of a year,
+  "Wednesday Dec 30 ⌄ 12:00 AM ⌄": the long weekday fits from 357 px, 381
+  with the triangle. A 375 px iPhone shows the long weekday without an
+  alert and the short one with; 390 px and wider, the long one always.
+- **Which times each day offers**: exactly the hours the picker offered,
+  past ones included, grouped by the day as the line writes it (the
+  reader's own zone, as `whenLine` does; in Coronado's zone the Week
+  strip's day). Never `day_before`'s hours, and never cut to daylight: the
+  daylight rule is the Week strip's ranges and best hour, and the lists
+  hold exactly what earlier / later step through. On 11 Dec's bundle: Wed
+  Dec 9 from 4 AM (7 hours), Thursday to Wednesday 1 AM to 10 PM (8 each,
+  `hour_step_h` 3), Thu Dec 17 to 4 PM (6). A day whose offered hours are
+  all after dark is in the list though the Week strip has no column for it.
+- **A new day keeps the clock time** (owner's choice, of the mock's two):
+  the same time if the day offers it, else its nearest, the earlier on a
+  tie, so 10 PM onto a last day ending at 4 PM shows 4 PM and 1 AM onto a
+  first day starting at 4 AM shows 4 AM; across a change of clocks, the
+  nearest. A Week strip tap still picks the day's best hour (`weekBest`):
+  the strip answers "this day at its best", the picker "this time, another
+  day".
+- **Earlier / later** still step through every hour across days, and both
+  selects go through `choose`, so the hour is the reader's, the Week strip
+  follows and its Back chip shows, as before.
+- **Alerts unchanged**: the triangle and the alert lines are what is in
+  force over the hour shown, from either control or the arrows; the fold
+  stays as the reader left it from hour to hour.
+- **Not checked in WebKit by a session.** The mock is the owner's to try on
+  the iPhone; the wheels and the row's spacing there are unmeasured.
+- **docs.html's "The hour picker"** says it (owner's yes, 2026-12-15): tap
+  the day for another day, the time for another hour that day; a new day
+  keeps the time shown, or the nearest it offers.
+
+## The card spacing (2026-12-18)
+
+   **Since 2026-12-18 every card on both tabs and every layout is spaced
+   by one set of painted gaps** (owner's call: preset A, "Evened", of the
+   artifact "Nado Waves mock: spacing", which showed the page of that
+   morning's bundle with a slider a gap; "wide layouts included"). Painted
+   pixels, as the owner measures: ink to ink and ink to edge, descenders
+   left out.
+
+   | Gap | Before (390 px) | Now |
+   |---|---|---|
+   | Card's edge to its first ink | 16.5 (17 Week, 18.5 Charts) | 16 |
+   | Last ink or box to the card's edge | 18.5 under a box, 11 Forecast Wind, 8 Week, 18.4 under a shut Phase, 20 under an open Charts | 17.5 |
+   | Title to headline | 18-19 (15.6 Week's dates) | 18.5 |
+   | Headline to first box | 17.7-21.7 | 18.5 |
+   | Box to box | 18 Swell, 12 Wind | 17.5 |
+   | Either side of a rule | 17.5 above, 16.6 below | 17.5 |
+   | Inside a box: edge to title, title to first line, last line to edge | 12, 12-12.6 (Pattern 18.6), 10.3-13 | 12, 12, 12 |
+
+   Left as they were: the page's top line to the first card, the space
+   between cards, the cards' and boxes' sides, the headline's own lines,
+   the Swell tray, the Briefing. Every box keeps 6.5 px under it, so a
+   card's last box sits 17.5 from its edge and the next box's margin sets
+   the gap between two.
+
+   - **Measured to the words and edges.** The countdown ring in a title
+     row's pills, the swell headline's sparkline and the Offshore box's
+     signal mark hang beside the words and are left out: the ring drains,
+     and the sparkline's peak moves with the data (LIVE's sat 2.4 px over
+     the range that morning, Forecast's 0.8). The mock's ruler counted them,
+     which read LIVE's title rows 1 px apart from Forecast's; counted to the
+     words, the two tabs are one rule.
+   - **The Wind and Tide reading grows with its card** (18 px at 320 and
+     on a tablet, 21.4 at 390, 24 on a wide layout): its margins take back
+     the line box's .24 em over the ink and .29 em under the baseline, zero
+     at 21.4, so the gaps either side hold at every size.
+   - **The Phase fold shut** ends on "Phase", whose words sit higher in
+     the 24 px row than the Charts title does: the row gives back .875 px
+     under them and the fold's gap puts it back, so the open fold, and its
+     slide, are unchanged. **The Charts card open** ends on "+ Add a chart":
+     its foot gives back 2.5 px, the button's size kept.
+   - **Wide layouts**: the break columns stand where the phone's tabs box
+     does, so 18.5 under the headline's last ink, 17.5 from the columns'
+     last plate to the Offshore box, and 17.5 from the box, or the columns,
+     to the card's edge (a map's 11 px margin no longer trails the column);
+     the Buoys card's title 18.5 over its columns, its last line 17.5 over
+     its foot.
+   - **Superseded**: the Offshore box's rhythm (2026-11-28), the wide
+     headline's (2026-11-28), the Forecast Swell card's margin for a line
+     with no descender (2026-11-27) and the Tide card's per-tab gap under
+     the reading (2026-12-03).
+   - **Measured** in Chromium with the page's own fonts, on the bundle of
+     2026-12-18 05:29Z with the clock pinned, at 320, 390, 720, 1000 and
+     1280 px, 390 at 3x and 1280 at 2x; each break tab, the tray, Charts,
+     Phase and Briefing open, and an Offshore swell put in by hand (none
+     was on its way). At 390, 1x and 3x, all 480 readings within 0.25 px;
+     at every other width within 0.5 but Wind's "Calm" on a tablet, 19.0
+     (the ruler reads glyph heights in whole pixels; Tide's "2.5 ft" reads
+     18.0 on the same rule). Nothing outside the cards moved: the Briefing's
+     gaps, the tray's and the boxes' insides, the foot.
+   - **Not checked in WebKit by a session.** The owner's iPhone is the
+     check.

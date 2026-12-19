@@ -260,8 +260,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
       windregime.py     which wind regime is blowing at KNZY (Santa Ana,
                         pre-frontal, eddy, sea breeze, ...): rules over six
                         years of METARs, fitted on 2021-23 and scored on
-                        2024-26 against NWS San Diego's words; reports,
-                        read by no page (§65)                       [built]
+                        2024-26 against NWS San Diego's words; its box()
+                        is now.json's wind_regime, LIVE's Pattern box
+                        (§65)                                       [built]
       trainmerge.py     a break's row that is two buoy trains: how often,
                         and what dividing it at 20% / a third does, on the
                         archive and a known-answer control (BRIEFING §49);

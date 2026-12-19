@@ -64,7 +64,7 @@ from .live import (
 )
 from .tideturns import read_turns, turns_between
 from . import filememo, origin
-from . import sunset, tidephase, tiderate
+from . import sunset, tidephase, tiderate, windregime
 from .windsea import TRACE_H, hour_of, label_live, offshore_wind
 from .nearshore import (buoy_offset, buoy_split, carry, density_grids, load_tables, local_sea,
                         summarise, train_dicts)
@@ -455,6 +455,14 @@ class Now:
     #: much the geometry changed the answer.
     buoy: dict = field(default_factory=dict)
     wind: WindAtTime = field(default_factory=WindAtTime)
+    #: The Wind card's Pattern box (`windregime.box`): KNZY's hour classified
+    #: by the pattern driving it, the SAN-TPH / SAN-DAG gradient that made or
+    #: ruled out the offshore call, NWS San Diego's latest discussion and
+    #: wind warnings in their own words, and whether the two part. CLASSIFIED,
+    #: never a measurement of the pattern; NWS's words are neither a
+    #: measurement nor this project's. A missing difference is null, never 0.
+    #: None on a rebuilt past hour and when KNZY has no recent report.
+    wind_regime: dict | None = None
     tide: NowTide = field(default_factory=NowTide)
     tide_station: str = TIDE_STATION
     tide_station_name: str = TIDE_STATION_NAME
@@ -652,6 +660,13 @@ def build(
                      f"measured r1/r2, no assumed spread; directions rebuilt from "
                      f"them by maximum entropy",
             "wind": f"OBSERVED — {WIND_STATION} METAR",
+            "wind pattern": f"CLASSIFIED — {WIND_STATION}'s hour by rules on its own report and "
+                            f"the KSAN / KTPH / KDAG sea-level pressures; the two offshore tiers "
+                            f"placed where NWS San Diego's discussions use their words more often "
+                            f"than not (2021-23); agreement with NWS, never accuracy",
+            "NWS San Diego": "THEIR WORDS — the latest Area Forecast Discussion's pattern named "
+                             "for now, and wind warnings in force for San Diego's coast and "
+                             "valleys; neither a measurement nor this project's",
             # Rewritten below once the turn is known: the card carries a measured
         # level AND a predicted turn, and a row claiming the whole thing was
         # observed would be the exact confusion this block exists to prevent.
@@ -777,6 +792,12 @@ def build(
     }
     reading.next_expected = {k: next_expected(v, k) for k, v in stamps.items()}
     reading.overdue_after = {k: overdue_after(v, k) for k, v in stamps.items()}
+
+    if not as_of:
+        try:
+            reading.wind_regime = windregime.box(Path(data_dir), at=moment)
+        except Exception as exc:  # noqa: BLE001 -- a warning, never a lost reading
+            reading.warnings.append(f"no wind pattern: {type(exc).__name__}: {exc}")
 
     reading.standing_on["tide"] = (
         f"OBSERVED — measured water level at {TIDE_STATION}, inside San Diego Bay, "
