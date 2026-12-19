@@ -1217,7 +1217,7 @@ reload.
     (WebKit unmeasured), and the mock still counts the marks the page now
     leaves out, so its "today" labels read the old way.
 
-### Group 29: the Offshore box's line in plain sentences, and a mark for the quiet line -- PR open (2026-12-19; branch claude/clever-rubin-fbzje0)
+### Group 29: the Offshore box's line in plain sentences, and a mark for the quiet line -- merged (PR #299, 2026-12-19, after Tests at the owner's word; the wrap fix merged without a PR, owner's word; branch claude/clever-rubin-fbzje0)
 
 53. **When a swell is due, in one plain sentence** (owner's request and
     picks, 2026-12-19, three rounds of the claude.ai mock "Nado Waves
@@ -1225,14 +1225,21 @@ reload.
     8:49 PM and at the beach around 9:17 PM–9:34 PM.", the arrows gone;
     the beach's clock times the buoy's plus the rays' legs; NW's "from
     around" the buoy's alone; "6:43 AM–7:00 AM tomorrow" by the reader's
-    clock (`offAt`, `offSpan`); wraps where it falls, the two clocks
-    together. app_surface.md "The Offshore box (LIVE, phone)".
+    clock (`offAt`, `offSpan`); each line filled before it wraps (item
+    55). app_surface.md "The Offshore box (LIVE, phone)".
 54. **The quiet line's mark** (owner's pick, A of four mocked): "No W or
     NW swell rising." with the swell mark at rest, upright, arcs faded
     (`QUIET_SIGNAL`); the stale line none (owner's call). app_surface.md
-    "The Offshore box's status". docs.html not touched (it does not
-    describe the box's words). Open: merge once Tests is green (owner's
-    word: build, open the PR, merge); the owner's look on the iPhone.
+    "The Offshore box's status".
+55. **The line fills before it wraps** (owner's report, 2026-12-19: it
+    broke at "beach" / "around", read as the break taken out): PR #299
+    held the two clocks and "around" as one, which broke early at
+    320-375 px. Now only a clock and its AM / PM hold together
+    (app_surface.md, "No forced break"). docs.html's Offshore box and
+    Tanner Bank paragraphs now say the sentence, the clock times,
+    "tomorrow", NW's "from around" at the buoy, and the quiet line with
+    its mark (docs_wording.md regenerated). Open: the owner's look on
+    the iPhone.
 
 ### Carryover prompts
 

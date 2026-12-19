@@ -1085,13 +1085,17 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
        its date, "Dec 18, 11:48 PM–12:05 AM". "Tomorrow" is by the
        READER's clock (BRIEFING §18), the build's day no longer: LIVE
        redraws each minute, so a page open past midnight drops it.
-     - **No forced break** (owner's pick; the arrows' words wrapped as
-       one before): the line wraps where it falls, but the two clocks
-       never part (`.off-span`) and "around" stays with them, so
-       "tomorrow" is what wraps. Measured: two lines at 390 (box 330 px),
-       three at 320 (260 px), four at 320 for a next-day or over-midnight
-       swell; wide (318 px) two or three. Round 1 held "11:48 PM–12:05 AM
-       tomorrow" whole, which left "around" alone on a line at 320.
+     - **No forced break** (owner's pick and call; the arrows' words
+       wrapped as one before): every line fills before it wraps, and
+       nothing is held together but a clock and its AM / PM, the page's
+       rule; a span parts after its en dash where a line ends. Shipped
+       first (PR #299) with the two clocks held whole and "around" bound
+       to them, which broke the line early at "beach" / "around" at
+       320-375 px (at 375, "and at the beach" alone on the middle line);
+       the owner read it as the old break, and it went the same day.
+       Measured with four-digit times: two lines at 390-430, three at
+       320-375; three at 390 for NW or a span over midnight, four at 320.
+       At 320 a line can still end at "beach", where it is full.
      - **The Briefing no longer shows this sentence** (the box's since
        2026-11-28); its record keeps "…and at the breaks 28–45 min
        later." unchanged.
