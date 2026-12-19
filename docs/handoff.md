@@ -1455,4 +1455,20 @@ wait for Tests, don't merge." to each.
     nothing outside KNZY's report would check it). Closed. Still the
     owner's: the land breeze from sunset + 1 h (the build, Sonnet,
     default effort).
+    **Round 9 of the mock (2026-12-19; the claude.ai artifact "Nado Waves
+    mock: the wind-pattern box", round 9 at the top; nothing built):** the
+    owner's notes on the built box: a 16 px symbol for each class, the
+    Offshore signal's size and grey, three sets (A the cause, B one coast,
+    C weather-map marks; C recommended, since for the offshore pair it draws
+    the pressure difference, not a wind North Island mostly lacks); the box
+    shut by default to its class line, the why, evidence and NWS inside
+    the fold; NWS as a plain sentence naming "NWS San Diego's latest Area
+    Forecast Discussion" with its time, no rule, pills or marks, drawn
+    after the evidence (A) or in the why (B, recommended). Every card
+    re-run through `windregime.box` with the history; Dec 15 6 PM added as
+    the real "issued before the easing" hour. Waiting on the owner's six
+    questions (set, placement, wording incl. the confirmed "issued before
+    the gradient eased", the warning line, fold memory, indent). At the
+    build: `TestThePatternBox`'s NWS vocabulary and docs.html's "The
+    Pattern box" change too.
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
