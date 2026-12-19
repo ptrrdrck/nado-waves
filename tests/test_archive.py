@@ -115,6 +115,59 @@ def test_a_published_value_is_never_replaced_by_a_missing_one(tmp_path):
     assert log[0]["old_value"] == "20.1"
 
 
+def test_a_blanking_is_logged_once_however_many_runs_see_it(tmp_path):
+    # Every run re-fetches NDBC's 45-day window. Logging each sighting of the
+    # same blank took 46047's log past GitHub's 100 MB file limit (2026-12-19).
+    merge_station(tmp_path, "46222", observations(), now="2026-09-12T21:00:00Z")
+    blanked = parse_realtime2(sample("46222_sample.txt").replace("  20.1  ", "    MM  "))
+    merge_station(tmp_path, "46222", blanked, now="2026-09-13T03:00:00Z")
+    log_path = revisions_path(tmp_path, "46222")
+    before = log_path.read_text()
+
+    for now in ("2026-09-13T03:10:00Z", "2026-09-13T03:20:00Z"):
+        result = merge_station(tmp_path, "46222", blanked, now=now)
+        assert result.blanked == 0
+        assert not result.changed
+
+    assert log_path.read_text() == before
+    assert len(read_csv_rows(log_path)) == 1
+    rows = {r["timestamp_utc"]: r for r in read_csv_rows(observations_path(tmp_path, "46222"))}
+    assert rows["2026-09-12T20:26:00Z"]["wtmp"] == "20.1"
+
+
+def test_a_withdrawn_value_that_returns_is_logged_and_so_is_a_second_withdrawal(tmp_path):
+    merge_station(tmp_path, "46222", observations(), now="2026-09-12T21:00:00Z")
+    blanked = parse_realtime2(sample("46222_sample.txt").replace("  20.1  ", "    MM  "))
+    merge_station(tmp_path, "46222", blanked, now="2026-09-13T03:00:00Z")
+
+    result = merge_station(tmp_path, "46222", observations(), now="2026-09-13T04:00:00Z")
+    assert result.revised == 1
+    # Seen again, unchanged: nothing more to log.
+    assert not merge_station(tmp_path, "46222", observations(), now="2026-09-13T04:10:00Z").changed
+    assert merge_station(tmp_path, "46222", blanked, now="2026-09-13T05:00:00Z").blanked == 1
+
+    log = read_csv_rows(revisions_path(tmp_path, "46222"))
+    assert [(r["old_value"], r["new_value"], r["observed_at_utc"]) for r in log] == [
+        ("20.1", "", "2026-09-13T03:00:00Z"),
+        ("", "20.1", "2026-09-13T04:00:00Z"),
+        ("20.1", "", "2026-09-13T05:00:00Z"),
+    ]
+
+
+def test_a_log_written_before_the_fix_is_read_as_already_logged(tmp_path):
+    # The tracked logs carried each blank many times; the newest row decides.
+    merge_station(tmp_path, "46222", observations(), now="2026-09-12T21:00:00Z")
+    blanked = parse_realtime2(sample("46222_sample.txt").replace("  20.1  ", "    MM  "))
+    merge_station(tmp_path, "46222", blanked, now="2026-09-13T03:00:00Z")
+    log_path = revisions_path(tmp_path, "46222")
+    line = log_path.read_text().splitlines()[1]
+    with log_path.open("a", encoding="utf-8") as handle:
+        handle.write(line.replace("03:00:00Z", "03:10:00Z") + "\n")
+
+    assert not merge_station(tmp_path, "46222", blanked, now="2026-09-13T03:20:00Z").changed
+    assert len(read_csv_rows(log_path)) == 2
+
+
 def test_missing_values_are_stored_empty_not_interpolated(tmp_path):
     merge_station(tmp_path, "46222", observations(), now="2026-09-12T21:00:00Z")
     rows = {r["timestamp_utc"]: r for r in read_csv_rows(observations_path(tmp_path, "46222"))}

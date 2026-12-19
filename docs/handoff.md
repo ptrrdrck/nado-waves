@@ -1253,9 +1253,34 @@ reload.
     shows only in the open Briefing, under a clock, saying when it starts."
     (owner's yes, same day). Open: the owner's look on the iPhone.
 
-### Group 31: the swell headline's top to the nearest foot, a "+" when rounded down -- branch claude/sleepy-ramanujan-v4i6u6
+### Group 31: Collect beach inputs red on every run, NDBC revisions past 100 MB -- built, not merged (branch claude/relaxed-albattani-ywbmg6)
 
-57. **"4–6+ ft", not "4–7", over a biggest card of 6.1** (owner's proposal
+57. **The NDBC revisions log logged every sighting of a blank, not the
+    blanking** (2026-12-19; infrastructure.md "NDBC's revisions are logged
+    once per transition"). From about 13:05Z, every push was refused:
+    `data/revisions/46047.csv` was 100.01 MB, over GitHub's file limit, so
+    nothing new reached the site. `collector.archive` now reads the log's
+    newest row per cell and logs a withdrawal once, and a value's return;
+    46047, 46086 and 46232's logs collapsed to their first sightings
+    (2,010,081 to 3,957 rows; 1,358,963 to 3,275). **Open:**
+    - collect.yml's own stations' logs (46001, 46005, 46006, 46059, 51002,
+      51101; under 0.7 MB each) still hold their old repeats. Harmless to
+      the fix (it reads the newest row), not collapsed: another writer's
+      files, owner's call.
+    - Why NDBC blanks: 46047 at 2026-12-19T06:50Z lost wdir, wspd, gst,
+      dpd, atmp and dewp one run after first publication, while wvht, apd,
+      mwd, pres and wtmp stayed. That looks like a second row for the same
+      timestamp, which `parse_realtime2` would resolve to the file's later
+      (older) line, not like a withdrawal. Unchecked: ndbc.noaa.gov is not
+      reachable from a session, so read a raw realtime2 file on Actions.
+    - The rebase loop in collect-beach-inputs.yml's push: a conflicting
+      rebase leaves HEAD at the remote tip, so the next `git push` "succeeds"
+      with nothing and the run goes green without publishing. Seen in code,
+      not in a run.
+
+### Group 32: the swell headline's top to the nearest foot, a "+" when rounded down -- branch claude/sleepy-ramanujan-v4i6u6
+
+58. **"4–6+ ft", not "4–7", over a biggest card of 6.1** (owner's proposal
     and call, 2026-12-19; briefing.md "The headline's top to the nearest
     foot, a "+" when rounded down") -- built on both tabs' Swell headlines
     and the week strip's cells, with the Briefing's change reader taught
