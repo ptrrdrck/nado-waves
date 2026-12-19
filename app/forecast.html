@@ -263,6 +263,7 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-signal{display:block;width:16px;height:16px;margin-top:3px;overflow:visible}
 .brief-signal circle{fill:var(--faint)}
 .brief-signal path{fill:none;stroke:var(--faint);stroke-width:1.3;stroke-linecap:round}
+.quiet-signal path{opacity:.35}
 /* The spacing (owner's settings, 2026-10-31, from a mock of options): 18 px
    above each section's rule and 16 px below it, rows 6 px apart at a line
    height of 1.4, and 4 px more between the water breaks' two-line rows. */
@@ -562,9 +563,9 @@ svg.sun.gone{stroke:var(--faint)}
               letter-spacing:.06em;font-size:14px;line-height:1.15;color:var(--soft);margin-bottom:-1.5px}
 .off-words{display:flex;flex-direction:column;gap:2px;min-width:0}
 .off-due{font-size:14.5px}
-/* Each arrow's words wrap as one, so a phone's line breaks before an arrow,
-   never inside "beach 30–40 min later" (owner's design, 2026-11-28). */
-.off-leg{display:inline-block}
+/* The line wraps where it falls (owner's pick, 2026-12-19; each arrow's
+   words wrapped as one before), but the beach's two times never part. */
+.off-span{white-space:nowrap}
 .off-swell + .off-swell{margin-top:1px}
 .off-swell{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start}
 /* The title row with 46047's pills (owner's pick, 2026-11-29): a card's
@@ -3141,6 +3142,11 @@ const BRIEF_SECTOR = {west: "W", "north-west": "NW"};
 const briefSignal = (fromDeg) => `<svg class="brief-signal" viewBox="-7 -5.5 14 14" aria-hidden="true">`
   + `<g transform="rotate(${(fromDeg + 180) % 360} 0 1.5)"><circle cx="0" cy="4.5" r="1.6"/>`
   + `<path d="M-3.06 1.93A4 4 0 0 1 3.06 1.93M-5.75 -0.32A7.5 7.5 0 0 1 5.75 -0.32"/></g></svg>`;
+// The Offshore box's "No W or NW swell rising." (owner's pick, 2026-12-19,
+// A of four mocked): the swell mark at rest, upright, its arcs faded, in
+// the swell lines' column. The stale line has none (owner's call).
+const QUIET_SIGNAL = '<svg class="brief-signal quiet-signal" viewBox="-7 -5.5 14 14" aria-hidden="true">'
+  + '<circle cx="0" cy="4.5" r="1.6"/><path d="M-3.06 1.93A4 4 0 0 1 3.06 1.93M-5.75 -0.32A7.5 7.5 0 0 1 5.75 -0.32"/></svg>';
 const BRIEF_SEEN = "nado-waves.brief-seen";
 // A number that says something, with its unit: ink, heavier than the words
 // round it; its metric stays outside, grey.
@@ -3268,8 +3274,11 @@ function briefSwell(B) {
       + (legs.length ? `, and at the breaks ${lo}–${hi} min later` : "") + ".",
       // Its parts, for the Swell card's Offshore box (`offshoreBox`).
       point: BRIEF_SECTOR[c.sector] || c.sector, band: `${c.band_s[0]}–${c.band_s[1]}\u00a0s`,
-      trend: c.trend || "", buoy: briefBuoy(B, B.station || "46232"), when, due: briefAt(c.due_buoy_utc, B),
-      legs: legs.length ? `${lo}–${hi}` : ""});
+      trend: c.trend || "", buoy: briefBuoy(B, B.station || "46232"), when, due_utc: c.due_buoy_utc,
+      // The beach's times, the buoy's plus the rays' fastest and slowest
+      // legs (owner's request, 2026-12-19), said by the box (`offSpan`).
+      beach_utc: legs.length ? [lo, hi].map((m) => new Date(Date.parse(c.due_buoy_utc) + m * 60000)
+        .toISOString()) : null});
   }
   return out;
 }
@@ -9601,20 +9610,55 @@ function swellBrief(B) {
 // their own under the tabs box (owner's design, 2026-11-28): one "Offshore"
 // title over them all, and two lines a swell, its point and band set as a
 // train's line above them ("NW at 14–17 s · building") and when it is due
-// at 46232 and the beach ("→ Point Loma South around 9:50 PM → beach 30–40
-// min later."), the Briefing's grey signal mark hung beside them (owner's
-// pick from the mock, same day). The Briefing's own sentence
-// (`briefSwellText`) and its record are unchanged. Wider, under the break
-// columns (`swellWide`).
+// at 46232 and the beach, in one plain sentence since 2026-12-19 (owner's
+// request and picks from the mock; arrows before): "At Point Loma South
+// around 8:49 PM and at the beach around 9:17 PM–9:34 PM.", the beach's
+// times the buoy's plus the rays' legs, "around" there for NW too (its
+// "from around" is the buoy's alone), wrapping where it falls. The
+// Briefing's grey signal mark hung beside them (owner's pick from the
+// mock, 2026-11-28). The Briefing no longer shows its own sentence
+// (`briefSwellText`), which its record keeps unchanged. Wider, under the
+// break columns (`swellWide`).
 // SHOWN WHETHER OR NOT ONE IS ON ITS WAY (owner's pick, 2026-11-29: A of
 // four mocked): the title row carries 46047's pills as every card's does --
 // its age, a tap for its countdown, NDBC 46047 in its ring -- from the
 // Briefing's own build (`briefing.upstream_status`), so waiting, due and
 // overdue are the ring's and the pills' words. With none on its way, "No W
 // or NW swell rising.": the box times only those (BRIEFING §43), so never
-// "no swell". Past the build's three hours, which spectrum it last had. None
+// "no swell"; beside it the swell mark at rest (`QUIET_SIGNAL`, owner's
+// pick, 2026-12-19). Past the build's three hours, which spectrum it last
+// had, with no mark (owner's call). None
 // while 46232 is dark: the build reads no swell then, Tanner Bank's included.
-function offshoreBox(B) {
+// A time in the box by the READER's clock (BRIEFING §18; LIVE redraws each
+// minute): "8:49 PM" today, "6:15 AM tomorrow" (owner's pick, 2026-12-19),
+// else with its date as `briefAt`'s, "Dec 18, 11:58 PM". Its clock never
+// parts from its AM / PM, nor from "tomorrow".
+function offDay(iso, nowMs) {
+  const day = coastDay(Date.parse(iso)), today = coastDay(nowMs);
+  const [y, m, d] = today.split("-").map(Number);
+  return day === today ? "" : day === new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)
+    ? "tomorrow" : onDay(iso);
+}
+const offClock = (iso) => clock(iso).replace(/ (AM|PM)$/, "\u00a0$1");
+function offAt(iso, nowMs) {
+  const day = offDay(iso, nowMs);
+  return day === "tomorrow" ? `${offClock(iso)}\u00a0tomorrow` : day ? `${day}, ${offClock(iso)}` : offClock(iso);
+}
+// The beach's two times, "9:17 PM–9:34 PM", "6:43 AM–7:00 AM tomorrow",
+// over midnight "11:48 PM–12:05 AM tomorrow" (owner's pick): the day said
+// once, "tomorrow" at the end or a date at the start, with the time it
+// belongs to. One time if equal. The two clocks never part (`.off-span`);
+// "tomorrow" may wrap under them, so at 320 px no line holds a lone
+// "around" (measured on the mock, 2026-12-19).
+function offSpan([a, b], nowMs) {
+  if (a === b) return offAt(a, nowMs);
+  const da = offDay(a, nowMs), db = offDay(b, nowMs);
+  const pair = (x, y) => `<span class="off-span">${x}\u2013${y}</span>`;
+  if ((da === db || !db) && da !== "tomorrow") return `${da ? `${da}, ` : ""}${pair(offClock(a), offClock(b))}`;
+  if (db === "tomorrow" && (da === db || !da)) return `${pair(offClock(a), offClock(b))} tomorrow`;
+  return pair(offAt(a, nowMs), offAt(b, nowMs));
+}
+function offshoreBox(B, nowMs = Date.now()) {
   const parts = briefingParts(B);
   const rows = parts ? parts.swell.filter((r) => r.kind === "off") : [];
   const s = (B && B.swell) || {};
@@ -9627,16 +9671,19 @@ function offshoreBox(B) {
     && (up.stale || (ageHours(up.observed_utc) || 0) > (up.stale_hours || 3));
   const head = up ? `<div class="chead">${title}${feedPills(feedName(up.station), up.observed_utc,
     up.observed_utc ? up.next_expected : null, up.overdue_after, {forceOver: !!old || !up.observed_utc})}</div>` : title;
-  const none = !up ? "" : up.stale || !up.observed_utc
-    ? `No spectrum from ${feedName(up.station)}${up.observed_utc ? ` since ${briefWhen(up.observed_utc, B)}` : ""}.`
-    : `No ${briefNum("W")} or ${briefNum("NW")} swell rising.`;
+  const stale = up && (up.stale || !up.observed_utc);
+  const none = !up ? "" : stale
+    ? `<div class="off-none">No spectrum from ${feedName(up.station)}${up.observed_utc
+      ? ` since ${briefWhen(up.observed_utc, B)}` : ""}.</div>`
+    : `<div class="off-swell off-none">${QUIET_SIGNAL}<div>No ${briefNum("W")} or ${briefNum("NW")} swell rising.</div></div>`;
   return `<div class="offbox">${head}`
     + (rows.length ? rows.map((r) => `<div class="off-swell">${briefSignal(r.from)}`
       + `<div class="off-words"><div class="off-head">${briefNum(r.point)} at ${briefNum(r.band)}`
       + `${r.trend ? `<span class="brief-sep">·</span>${r.trend}` : ""}</div>`
-      + `<div class="off-due"><span class="off-leg">\u2192 ${r.buoy} ${r.when || "around"} ${r.due}${r.legs ? "" : "."}</span>`
-      + `${r.legs ? ` <span class="off-leg">\u2192 beach ${r.legs} min later.</span>` : ""}</div></div></div>`).join("")
-      : `<div class="off-none">${none}</div>`)
+      + `<div class="off-due">At ${r.buoy} ${r.when || "around"} ${offAt(r.due_utc, nowMs)}`
+      + `${r.beach_utc ? ` and at the beach around\u00a0${offSpan(r.beach_utc, nowMs)}` : ""}.`
+      + `</div></div></div>`).join("")
+      : none)
     + `</div>`;
 }
 // The Forecast tab's swell headline (owner's design and picks, 2026-11-27,

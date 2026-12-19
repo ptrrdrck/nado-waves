@@ -6190,14 +6190,16 @@ class TestTheSwellCardsTabsBoxAndTray:
         letters = SOURCE[start:SOURCE.index('}).join("");', SOURCE.index("const tabLetters = ")) + 12]
         js = (letters + "\nconst briefNum = (s) => `<b>${s}</b>`;\n"
               "const briefSignal = (d) => `<svg class='brief-signal' data-from='${d}'></svg>`;\n"
+              "const QUIET_SIGNAL = '<svg quiet></svg>';\n"
               "const briefWhen = (iso) => `<b>${iso}</b>`;\n"
               "const feedName = (s) => `NDBC ${s}`;\n"
               f"const ageHours = () => {age_h};\n"
               "const feedPills = (label, obs, due, late, o) => "
               "`<pills ${label}|${obs}|${due}|${late}|${o.forceOver}>`;\n"
               f"const briefingParts = () => ({{swell: {json.dumps(rows)}}});\n"
+              + self.OFF_TIMES
               + self.fn("offshoreBox")
-              + f"\nprocess.stdout.write(offshoreBox({json.dumps(B or {})}));")
+              + f"\nprocess.stdout.write(offshoreBox({json.dumps(B or {})}, Date.parse('{self.OFF_NOW}')));")
         return self._node(js)
 
     UPSTREAM = {"station": "46047", "observed_utc": "2026-11-29T18:20:00Z", "next_expected": "2026-11-29T19:15:00Z",
@@ -6211,15 +6213,24 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert ('<div class="chead"><div class="offbox-title">' in html
                 and "<pills NDBC 46047|2026-11-29T18:20:00Z|2026-11-29T19:15:00Z|2026-11-29T20:15:00Z|false>" in html)
         # Only W and NW are timed from Tanner Banks (BRIEFING §43): never "no swell".
-        assert '<div class="off-none">No <b>W</b> or <b>NW</b> swell rising.</div>' in html
+        assert ('<div class="off-swell off-none"><svg quiet></svg><div>No <b>W</b> or <b>NW</b> swell rising.</div></div>'
+                in html)
         assert "readable" not in html and "No swell" not in html
+        # Its mark (owner's pick, 2026-12-19, A of four mocked): the swell
+        # mark at rest, upright, its arcs faded, in the swell lines' column.
+        quiet = SOURCE[SOURCE.index("const QUIET_SIGNAL = "):SOURCE.index("const BRIEF_SEEN = ")]
+        assert 'class="brief-signal quiet-signal" viewBox="-7 -5.5 14 14"' in quiet and "rotate" not in quiet
+        assert '<circle cx="0" cy="4.5" r="1.6"/>' in quiet and SOURCE.count("M-5.75 -0.32A7.5 7.5 0 0 1 5.75 -0.32") == 2
+        assert ".quiet-signal path{opacity:.35}" in SOURCE
         # With a swell on its way, the pills over its lines and no empty line.
         html = self._offshore([self.OFF_ROW], B)
         assert "<pills NDBC 46047|" in html and 'class="off-swell"' in html and "off-none" not in html
         # Past its three hours, the build reads no swell from it: which spectrum it last had, in red.
         html = self._offshore([], {"swell": {"dark": False, "upstream": {**self.UPSTREAM, "stale": True}}}, 3.5)
         assert "|true>" in html
-        assert "No spectrum from NDBC 46047 since <b>2026-11-29T18:20:00Z</b>." in html
+        assert '<div class="off-none">No spectrum from NDBC 46047 since <b>2026-11-29T18:20:00Z</b>.</div>' in html
+        # The stale line has no mark (owner's call, 2026-12-19).
+        assert "quiet" not in html
         # Aged past three hours on the reader's clock: red, its lines the build's.
         assert "|true>" in self._offshore([], B, 3.5) and "swell rising." in self._offshore([], B, 3.5)
         # 46232 dark: the build read no swell at all, so no box.
@@ -6227,8 +6238,23 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert ".offbox > .chead{margin:-1px 0 -3px;column-gap:10px}" in SOURCE
 
     OFF_ROW = {"kind": "off", "from": 305, "point": "NW", "band": "14\u201317\u00a0s", "trend": "building",
-               "buoy": "Point Loma South", "when": "from around", "due": "9:50\u00a0PM", "legs": "30\u201340",
-               "body": "the Briefing's"}
+               "buoy": "Point Loma South", "when": "from around", "due_utc": "2026-12-19T05:50:00Z",
+               "beach_utc": ["2026-12-19T06:20:00Z", "2026-12-19T06:30:00Z"], "body": "the Briefing's"}
+    # The reader's clock, 8:08 PM on 18 Dec at the coast, and the box's
+    # time words as the page has them, in the coast's zone and en-US.
+    OFF_NOW = "2026-12-19T04:08:00Z"
+
+    @property
+    def OFF_TIMES(self):
+        start = SOURCE.index("const COAST_TZ = ")
+        return (SOURCE[start:SOURCE.index("const dayParts = ", start)]
+                + "const clock = (iso) => new Date(iso).toLocaleString('en-US', {timeZone: COAST_TZ, "
+                "hour: 'numeric', minute: '2-digit'});\n"
+                "const onDay = (iso) => new Date(iso).toLocaleString('en-US', {timeZone: COAST_TZ, "
+                "month: 'short', day: 'numeric'});\n"
+                + self.fn("offDay") + "\n"
+                + SOURCE[SOURCE.index("const offClock = "):SOURCE.index("function offAt(")]
+                + self.fn("offAt") + "\n" + self.fn("offSpan") + "\n")
 
     def test_tanner_banks_lines_leave_the_headline_for_the_offshore_box(self):
         # Owner's design, 2026-11-28: under the tabs box, above Charts, on
@@ -6268,20 +6294,52 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert "<b>NW</b> at <b>14\u201317\u00a0s</b><span class=\"brief-sep\">\u00b7</span>building" in html
         # The trendless one drops its dot with its word.
         assert "<b>W</b> at <b>14\u201317\u00a0s</b></div>" in html
-        # Then when it is due, each arrow's words wrapping as one.
-        assert ('<span class="off-leg">\u2192 Point Loma South from around 9:50\u00a0PM</span> '
-                '<span class="off-leg">\u2192 beach 30\u201340 min later.</span>') in html
+        # Then when it is due, in one plain sentence (owner's request and
+        # picks, 2026-12-19; arrows before): NW's "from around" is the
+        # buoy's alone, the beach says "around"; the line wraps where it
+        # falls, but the beach's two times never part.
+        assert ('<div class="off-due">At Point Loma South from around 9:50\u00a0PM and at the beach around\u00a0'
+                '<span class="off-span">10:20\u00a0PM\u201310:30\u00a0PM</span>.</div>') in html
+        assert "\u2192" not in html and "off-leg" not in SOURCE
         # With no rays' legs, the buoy's time ends the line.
-        html = self._offshore([{**self.OFF_ROW, "legs": ""}])
-        assert '<span class="off-leg">\u2192 Point Loma South from around 9:50\u00a0PM.</span></div>' in html
+        html = self._offshore([{**self.OFF_ROW, "beach_utc": None}])
+        assert '<div class="off-due">At Point Loma South from around 9:50\u00a0PM.</div>' in html
         assert "beach" not in html
+
+    def test_the_boxs_times_say_tomorrow_by_the_readers_clock(self):
+        # Owner's picks, 2026-12-19: "6:15 AM tomorrow", over midnight
+        # "11:48 PM–12:05 AM tomorrow", the day said once at the end; by the
+        # reader's clock (BRIEFING §18), so the same time reads as today
+        # once midnight has passed; any other day with its date.
+        cases = [("at", "2026-12-19T04:49:00Z"), ("at", "2026-12-19T14:15:00Z"), ("at", "2026-12-18T07:58:00Z"),
+                 ("span", ["2026-12-19T05:17:00Z", "2026-12-19T05:34:00Z"]),
+                 ("span", ["2026-12-19T07:48:00Z", "2026-12-19T08:05:00Z"]),
+                 ("span", ["2026-12-19T14:43:00Z", "2026-12-19T15:00:00Z"]),
+                 ("span", ["2026-12-20T14:43:00Z", "2026-12-20T15:00:00Z"]),
+                 ("span", ["2026-12-19T05:17:00Z", "2026-12-19T05:17:00Z"])]
+        js = (self.OFF_TIMES + f"const cases = {json.dumps(cases)};\n"
+              "const say = (now) => cases.map(([k, v]) => (k === 'at' ? offAt(v, now) : offSpan(v, now)));\n"
+              f"process.stdout.write(JSON.stringify([say(Date.parse('{self.OFF_NOW}')),"
+              " say(Date.parse('2026-12-19T08:10:00Z'))]));")
+        evening, past_midnight = json.loads(self._node(js))
+        # The two clocks never part; "tomorrow" may wrap under them.
+        span = lambda x, y: f'<span class="off-span">{x}\u2013{y}</span>'
+        assert evening == ["8:49\u00a0PM", "6:15\u00a0AM\u00a0tomorrow", "Dec 17, 11:58\u00a0PM",
+                           span("9:17\u00a0PM", "9:34\u00a0PM"), span("11:48\u00a0PM", "12:05\u00a0AM") + " tomorrow",
+                           span("6:43\u00a0AM", "7:00\u00a0AM") + " tomorrow", "Dec 20, " + span("6:43\u00a0AM", "7:00\u00a0AM"),
+                           "9:17\u00a0PM"]
+        assert past_midnight[1] == "6:15\u00a0AM" and past_midnight[6] == span("6:43\u00a0AM", "7:00\u00a0AM") + " tomorrow"
+        assert past_midnight[4] == "Dec 18, " + span("11:48\u00a0PM", "12:05\u00a0AM")
+        swell = self.fn("briefSwell")
+        assert "beach_utc: legs.length ? [lo, hi].map((m) => new Date(Date.parse(c.due_buoy_utc) + m * 60000)" in swell
+        assert "function offshoreBox(B, nowMs = Date.now())" in SOURCE
 
     def test_the_offshore_box_is_the_tabs_boxs_kind(self):
         assert (".offbox{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;\n"
                 "        background:var(--paper);padding:9px 11px 5.5px;margin:3px 0 6.5px;") in SOURCE
         assert 'font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;' in (
             SOURCE[SOURCE.index(".offbox-title{"):][:200])
-        assert ".off-leg{display:inline-block}" in SOURCE
+        assert ".off-span{white-space:nowrap}" in SOURCE
         assert ".off-swell + .off-swell{margin-top:1px}" in SOURCE
         assert ".off-swell{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;" in SOURCE
 
