@@ -562,9 +562,11 @@ svg.sun.gone{stroke:var(--faint)}
               letter-spacing:.06em;font-size:14px;line-height:1.15;color:var(--soft);margin-bottom:-1.5px}
 .off-words{display:flex;flex-direction:column;gap:2px;min-width:0}
 .off-due{font-size:14.5px}
-/* Each arrow's words wrap as one, so a phone's line breaks before an arrow,
-   never inside "beach 30–40 min later" (owner's design, 2026-11-28). */
+/* Each leg's words wrap as one, so a phone's line breaks before "and at
+   the beach", never inside it (owner's design, 2026-11-28; plain sentences
+   since 2026-12-19), and the beach's two times never part. */
 .off-leg{display:inline-block}
+.off-span{white-space:nowrap}
 .off-swell + .off-swell{margin-top:1px}
 .off-swell{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start}
 /* The title row with 46047's pills (owner's pick, 2026-11-29): a card's
@@ -3137,6 +3139,14 @@ const briefNum = (s) => `<b class="brief-num">${s}</b>`;
 const briefAt = (iso, B) => (coastDay(Date.parse(iso)) === coastDay(Date.parse(B.built_utc))
   ? clock(iso) : `${onDay(iso)}, ${clock(iso)}`).replace(/ (AM|PM)$/, "\u00a0$1");
 const briefWhen = (iso, B) => briefNum(briefAt(iso, B));
+// Two times as one span, each with its AM / PM, "9:17 PM–9:34 PM": the
+// date once, on the first, when both fall on another day than the build's,
+// and on the second too when the span crosses midnight. One time if equal.
+const briefSpan = (a, b, B) => {
+  if (a === b) return briefAt(a, B);
+  const day = coastDay(Date.parse(a)) === coastDay(Date.parse(b));
+  return `${briefAt(a, B)}\u2013${day ? clock(b).replace(/ (AM|PM)$/, "\u00a0$1") : briefAt(b, B)}`;
+};
 // Temperatures, Fahrenheit first in whole degrees; the water's Celsius to
 // the tenth its buoy reports.
 const briefTemp = (c, tenths = false) =>
@@ -3255,7 +3265,10 @@ function briefSwell(B) {
       // Its parts, for the Swell card's Offshore box (`offshoreBox`).
       point: BRIEF_SECTOR[c.sector] || c.sector, band: `${c.band_s[0]}–${c.band_s[1]}\u00a0s`,
       trend: c.trend || "", buoy: briefBuoy(B, B.station || "46232"), when, due: briefAt(c.due_buoy_utc, B),
-      legs: legs.length ? `${lo}–${hi}` : ""});
+      // The beach's times, the buoy's plus the rays' fastest and slowest
+      // legs, said as clock times (owner's request, 2026-12-19).
+      beach: legs.length ? briefSpan(...[lo, hi].map((m) => new Date(Date.parse(c.due_buoy_utc) + m * 60000)
+        .toISOString()), B) : ""});
   }
   return out;
 }
@@ -9586,9 +9599,11 @@ function swellBrief(B) {
 // their own under the tabs box (owner's design, 2026-11-28): one "Offshore"
 // title over them all, and two lines a swell, its point and band set as a
 // train's line above them ("NW at 14–17 s · building") and when it is due
-// at 46232 and the beach ("→ Point Loma South around 9:50 PM → beach 30–40
-// min later."), the Briefing's grey signal mark hung beside them (owner's
-// pick from the mock, same day). The Briefing's own sentence
+// at 46232 and the beach, in plain sentences since 2026-12-19 (owner's
+// request; arrows before): "At Point Loma South around 8:49 PM and at the
+// beach around 9:17 PM–9:34 PM.", the beach's times the buoy's plus the
+// rays' legs. The Briefing's grey signal mark hung beside them (owner's
+// pick from the mock, 2026-11-28). The Briefing's own sentence
 // (`briefSwellText`) and its record are unchanged. Wider, under the break
 // columns (`swellWide`).
 // SHOWN WHETHER OR NOT ONE IS ON ITS WAY (owner's pick, 2026-11-29: A of
@@ -9619,8 +9634,9 @@ function offshoreBox(B) {
     + (rows.length ? rows.map((r) => `<div class="off-swell">${briefSignal(r.from)}`
       + `<div class="off-words"><div class="off-head">${briefNum(r.point)} at ${briefNum(r.band)}`
       + `${r.trend ? `<span class="brief-sep">·</span>${r.trend}` : ""}</div>`
-      + `<div class="off-due"><span class="off-leg">\u2192 ${r.buoy} ${r.when || "around"} ${r.due}${r.legs ? "" : "."}</span>`
-      + `${r.legs ? ` <span class="off-leg">\u2192 beach ${r.legs} min later.</span>` : ""}</div></div></div>`).join("")
+      + `<div class="off-due"><span class="off-leg">At ${r.buoy} ${r.when || "around"} ${r.due}${r.beach ? "" : "."}</span>`
+      + `${r.beach ? ` <span class="off-leg">and at the beach ${r.when || "around"} <span class="off-span">${r.beach}</span>.</span>` : ""}`
+      + `</div></div></div>`).join("")
       : `<div class="off-none">${none}</div>`)
     + `</div>`;
 }

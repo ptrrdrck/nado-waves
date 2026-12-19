@@ -1071,6 +1071,20 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      and with no rays' legs the buoy's time ends the line. Each arrow's
      words wrap as one (`.off-leg`, inline-block), so at 390 the line breaks
      before the second arrow, never inside "beach 30–40 min later".
+     **Since 2026-12-19 in plain sentences, no arrows** (owner's request,
+     from the 18 Dec 8:08 PM bundle's W 12–14 s swell): "At Point Loma
+     South around 8:49 PM and at the beach around 9:17 PM–9:34 PM." The
+     beach's times are clock times, the buoy's plus the rays' fastest and
+     slowest legs (`briefSpan`: each with its AM / PM, the date once when
+     both fall on another day, on each when the span crosses midnight);
+     with no legs, "At Point Loma South around 8:49 PM." Each leg still
+     wraps as one (`.off-leg`), the beach's two times never part
+     (`.off-span`): two lines at 390, four at 320 (three if it could break
+     anywhere). NW says "from around" at the beach too. The Briefing's own
+     sentence ("…and at the breaks 28–45 min later.") is unchanged.
+     Mocked in the claude.ai artifact "Nado Waves mock: Offshore box in
+     plain sentences"; open there, the owner's picks on NW's beach word,
+     the 320 break and the en dash.
    - **The Briefing's grey signal mark** (a dot sending two arcs, turned the
      way the swell travels) hangs beside each swell's two lines (owner's
      pick from the mock's switch, same day).

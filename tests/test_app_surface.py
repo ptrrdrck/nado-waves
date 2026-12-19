@@ -6210,8 +6210,8 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert ".offbox > .chead{margin:-1px 0 -3px;column-gap:10px}" in SOURCE
 
     OFF_ROW = {"kind": "off", "from": 305, "point": "NW", "band": "14\u201317\u00a0s", "trend": "building",
-               "buoy": "Point Loma South", "when": "from around", "due": "9:50\u00a0PM", "legs": "30\u201340",
-               "body": "the Briefing's"}
+               "buoy": "Point Loma South", "when": "from around", "due": "9:50\u00a0PM",
+               "beach": "10:20\u00a0PM\u201310:30\u00a0PM", "body": "the Briefing's"}
 
     def test_tanner_banks_lines_leave_the_headline_for_the_offshore_box(self):
         # Owner's design, 2026-11-28: under the tabs box, above Charts, on
@@ -6251,20 +6251,44 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert "<b>NW</b> at <b>14\u201317\u00a0s</b><span class=\"brief-sep\">\u00b7</span>building" in html
         # The trendless one drops its dot with its word.
         assert "<b>W</b> at <b>14\u201317\u00a0s</b></div>" in html
-        # Then when it is due, each arrow's words wrapping as one.
-        assert ('<span class="off-leg">\u2192 Point Loma South from around 9:50\u00a0PM</span> '
-                '<span class="off-leg">\u2192 beach 30\u201340 min later.</span>') in html
+        # Then when it is due, in plain sentences (owner's request,
+        # 2026-12-19; arrows before), each leg's words wrapping as one and
+        # the beach's two times never parting.
+        assert ('<span class="off-leg">At Point Loma South from around 9:50\u00a0PM</span> '
+                '<span class="off-leg">and at the beach from around '
+                '<span class="off-span">10:20\u00a0PM\u201310:30\u00a0PM</span>.</span>') in html
+        assert "\u2192" not in html
         # With no rays' legs, the buoy's time ends the line.
-        html = self._offshore([{**self.OFF_ROW, "legs": ""}])
-        assert '<span class="off-leg">\u2192 Point Loma South from around 9:50\u00a0PM.</span></div>' in html
+        html = self._offshore([{**self.OFF_ROW, "beach": ""}])
+        assert '<span class="off-leg">At Point Loma South from around 9:50\u00a0PM.</span></div>' in html
         assert "beach" not in html
+
+    def test_the_beachs_times_are_the_buoys_plus_the_rays_legs(self):
+        # Clock times, each with its AM / PM: the date once when both fall
+        # on another day, on each when the span crosses midnight.
+        js = ("const coastDay = (ms) => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Los_Angeles'})"
+              ".format(new Date(ms));\n"
+              "const clock = (iso) => new Date(iso).toLocaleString('en-US', {timeZone: 'America/Los_Angeles', "
+              "hour: 'numeric', minute: '2-digit'});\n"
+              "const onDay = (iso) => new Date(iso).toLocaleString('en-US', {timeZone: 'America/Los_Angeles', "
+              "month: 'short', day: 'numeric'});\n"
+              + SOURCE[SOURCE.index("const briefAt = "):SOURCE.index("const briefWhen = ")]
+              + SOURCE[SOURCE.index("const briefSpan = "):SOURCE.index("// Temperatures, Fahrenheit first")]
+              + "const B = {built_utc: '2026-12-19T04:08:00Z'};\n"
+              "process.stdout.write([['2026-12-19T05:17:00Z', '2026-12-19T05:34:00Z'],"
+              " ['2026-12-19T07:48:00Z', '2026-12-19T08:05:00Z'], ['2026-12-19T14:43:00Z', '2026-12-19T15:00:00Z'],"
+              " ['2026-12-19T05:17:00Z', '2026-12-19T05:17:00Z']].map(([a, b]) => briefSpan(a, b, B)).join('|'));")
+        assert self._node(js).split("|") == ["9:17\u00a0PM\u20139:34\u00a0PM", "11:48\u00a0PM\u2013Dec 19, 12:05\u00a0AM",
+                                             "Dec 19, 6:43\u00a0AM\u20137:00\u00a0AM", "9:17\u00a0PM"]
+        swell = self.fn("briefSwell")
+        assert "beach: legs.length ? briefSpan(...[lo, hi].map((m) => new Date(Date.parse(c.due_buoy_utc) + m * 60000)" in swell
 
     def test_the_offshore_box_is_the_tabs_boxs_kind(self):
         assert (".offbox{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;\n"
                 "        background:var(--paper);padding:9px 11px 5.5px;margin:3px 0 6.5px;") in SOURCE
         assert 'font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;' in (
             SOURCE[SOURCE.index(".offbox-title{"):][:200])
-        assert ".off-leg{display:inline-block}" in SOURCE
+        assert ".off-leg{display:inline-block}" in SOURCE and ".off-span{white-space:nowrap}" in SOURCE
         assert ".off-swell + .off-swell{margin-top:1px}" in SOURCE
         assert ".off-swell{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;" in SOURCE
 
