@@ -1253,7 +1253,7 @@ reload.
     shows only in the open Briefing, under a clock, saying when it starts."
     (owner's yes, same day). Open: the owner's look on the iPhone.
 
-### Group 31: Collect beach inputs red on every run, NDBC revisions past 100 MB -- built, not merged (branch claude/relaxed-albattani-ywbmg6)
+### Group 31: Collect beach inputs red on every run, NDBC revisions past 100 MB -- merged without a PR (owner's word, 2026-12-19, after Tests failed only on the briefing test already red on master; branch claude/relaxed-albattani-ywbmg6)
 
 57. **The NDBC revisions log logged every sighting of a blank, not the
     blanking** (2026-12-19; infrastructure.md "NDBC's revisions are logged
@@ -1262,7 +1262,13 @@ reload.
     nothing new reached the site. `collector.archive` now reads the log's
     newest row per cell and logs a withdrawal once, and a value's return;
     46047, 46086 and 46232's logs collapsed to their first sightings
-    (2,010,081 to 3,957 rows; 1,358,963 to 3,275). **Open:**
+    (2,010,081 to 3,957 rows; 1,358,963 to 3,275). The first collection on
+    the fix (16:05Z) pushed and published: 46047's log +0 rows, 46086's +5,
+    each a real revision (against about 700 repeats a run before).
+    `test_briefing.py::test_every_kept_update_names_its_changes_and_none_is_unexplained_since_the_wording_settled`
+    is red on master since the 15:57Z daily run: the record's update at
+    2026-12-19T12:28Z is a `.other`. Not this item's; not looked into.
+    **Open:**
     - collect.yml's own stations' logs (46001, 46005, 46006, 46059, 51002,
       51101; under 0.7 MB each) still hold their old repeats. Harmless to
       the fix (it reads the newest row), not collapsed: another writer's
