@@ -1589,3 +1589,14 @@ wait for Tests, don't merge." to each.
     both sides, every symbol's ink middle within 0.06 px of the cap middle
     (the drop 0.41 over by design). Not yet seen on the owner's iPhone.
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
+
+### Group 33: a finding above the quote -- candidates on the review page, awaiting the owner's picks (branch claude/upbeat-sagan-519jwb)
+
+Owner's request and the five calls (all the session's recommendations, 2026-12-19)
+in docs/design/findings.md. Round 1: 67 candidates drawn from every briefing
+section, each number checked against its passage by
+`nado-waves-notes/findings/check.py`, all passing; private review page
+https://claude.ai/artifact/BHMaJhN4JqsmtdTvczoywv (picks in its database).
+**Open:** the owner's picks and credit line, then the build (findings.md,
+"Not built yet") in a fresh session at Opus, medium effort: routine page work,
+but measure on WebKit, after the quote's iPhone history.
