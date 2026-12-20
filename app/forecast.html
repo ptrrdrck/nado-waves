@@ -738,15 +738,19 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    LIVE above the Pattern box; on both tabs (owner's call, same day), and it
    no longer follows the picked swell tab. A compact rose under each side
    (round 5, below). A side's words
-   stay whole, "light" over "cross-shore", never "cross-" over "shore"; 14 px
+   stay whole, "light" over "cross-shore", never "cross-" over "shore", and
+   "Light" is always on a line of its own (2026-12-20); 14 px
    under 340 px, where "cross-shore" broke at its hyphen at 15 (measured at
-   320 px in Chromium). */
+   320 px in Chromium). The name's ink to its side's, 14 painted, as a box's
+   title is to its first line (owner's request, 2026-12-20): 6 px under the
+   name, whole because Chromium sets each line's baseline on a whole pixel,
+   so a fraction could paint 13 or 15 by where the box falls. */
 .shorebox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;margin:9.75px 0 6.5px;
           border:1px solid var(--line);border-radius:8px;background:var(--paper)}
 .shore-cell{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4.6px 2px 6.4px;
             text-align:center;min-width:0}
 .shore-name{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;
-            letter-spacing:.06em;font-size:14px;line-height:1.5;color:var(--soft)}
+            letter-spacing:.06em;font-size:14px;line-height:1.5;color:var(--soft);margin-bottom:6px}
 .shore-side{font:500 15px/1.15 Archivo,sans-serif;color:var(--ink)}
 .shore-side .nw{white-space:nowrap}
 .shore-note{font-size:11.5px;line-height:1.3;color:var(--faint)}
@@ -10307,7 +10311,12 @@ function windShore(cards, aged = "") {
   const cells = ORDER.map((id) => (cards || []).find((c) => c.id === id)).filter(Boolean).map((c) => {
     const s = shoreWords(c);
     if (!s) return "";
-    const words = s.split(" ").map((w) => `<span class="nw">${w}</span>`).join(" ");
+    // A light wind's strength over its side (owner's request, 2026-12-20):
+    // "Light" on a line of its own, so "Light offshore", which fits on one,
+    // breaks as "Light cross-shore" must. Light is the one wind's speed, the
+    // same at all three breaks on either tab, so the three sides always take
+    // as many lines and the roses stay in line. The space stays for a reader.
+    const words = s.split(" ").map((w) => `<span class="nw">${w}</span>`).join(" <br>");
     return `<div class="shore-cell"><span class="shore-name">${SHORT[c.id] || c.name}</span>`
       + `<span class="shore-side">${words}</span>`
       + (c.windNote ? `<span class="shore-note">${c.windNote}</span>` : "")

@@ -1355,6 +1355,16 @@ reload.
     lines. Open: the owner's look on an iPhone (WebKit unmeasured); the
     icon stays in ink where those boxes' marks are grey (not asked).
 
+### Group 35: the Wind card's shore box, refined -- branch claude/sharp-babbage-9ikiyq
+
+64. **"Light" on its own line, and 14 under the break's name** (owner's
+    requests, 2026-12-20) -- built: a light wind's side always breaks
+    after "Light", so the three roses stay in line (light is one speed for
+    all three breaks on either tab); `.shore-name` 6 px under it, the
+    name's ink 14.00 over the side's at 390 px. tide_wind_sun.md "The
+    shore box: "Light" on its own line, 14 under the name". Open: the
+    owner's look on an iPhone (WebKit unmeasured).
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,

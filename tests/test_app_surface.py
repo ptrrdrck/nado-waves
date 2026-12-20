@@ -3967,6 +3967,25 @@ class TestTheLocalWindOnTheForecastTab:
         assert 'data-head-key="fc-local-wind"' in pill and "data-head-live" not in pill
         assert "ring" not in pill and "status" not in pill
 
+    def test_light_is_on_a_line_of_its_own_so_the_roses_stay_in_line(self):
+        """Owner's request, 2026-12-20: "Light offshore" fits on one line
+        where "Light cross-shore" takes two, which pushed that break's rose
+        down. "Light" always on its own line; a one-word side stays one line,
+        and the space stays for a screen reader. Light is the one wind's
+        speed, so all three breaks take it or none do."""
+        got = self._run(
+            "const cards = [{id: 'coronado_north', windOffshore: 0.6, windKt: 3, windFrom: 70, normal: 214},"
+            " {id: 'coronado_center', windOffshore: 0.1, windKt: 3, windFrom: 70, normal: 221},"
+            " {id: 'coronado_south', windOffshore: 0.9, windKt: 9, windFrom: 70, normal: 241}];\n"
+            "console.log(windShore(cards));"
+        )
+        assert ('<span class="shore-side"><span class="nw">Light</span> <br><span class="nw">offshore</span></span>'
+                in got)
+        assert ('<span class="shore-side"><span class="nw">Light</span> <br><span class="nw">cross-shore</span></span>'
+                in got)
+        assert '<span class="shore-side"><span class="nw">Offshore</span></span>' in got
+        assert got.count("<br>") == 2
+
     def test_a_past_hour_names_its_own_builds_update(self):
         """A past hour's pill names the update the build that showed it read
         (owner's request, 2026-10-15), and none when that build kept none --
@@ -6213,6 +6232,16 @@ class TestTheCardSpacing:
     def test_inside_a_box(self):
         assert ".offbox > .chead{margin:-1px 0 -1.05px;column-gap:10px}" in self.CSS
         assert ".offbox.tide-box{margin-top:9.75px;padding-bottom:9px}" in self.CSS
+
+    def test_the_shore_boxs_name_to_its_side(self):
+        """Owner's request, 2026-12-20: a break's name to its side's first
+        line 14 painted, as a box's title to its first line (14.00 at 390 px
+        at 6x; the Pattern box 14.17, Offshore 14.50 on the same ruler). A
+        whole pixel: Chromium puts each baseline on one, so a fraction would
+        paint 13 or 15 by where the box falls on the page."""
+        rule = self.CSS[self.CSS.index(".shore-name{"):]
+        assert rule[:rule.index("}") + 1].endswith("color:var(--soft);margin-bottom:6px}")
+        assert ".shore-cell{display:flex;flex-direction:column;align-items:center;gap:1px;" in self.CSS
 
     def test_the_pattern_box(self):
         """Round 10 (owner's answer, 2026-12-19: "the foot reads right"):

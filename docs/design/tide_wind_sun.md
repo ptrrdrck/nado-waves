@@ -1550,3 +1550,42 @@ every gap within 0.01 px of 13.5 / 13.5 / 14 / 17.5, and every shut box
 the same height as before. Not checked in WebKit by a session. Tests:
 `TestThePatternBox.test_the_story_lines_styles`,
 `TestTheCardSpacing.test_the_pattern_box`.
+
+### The shore box: "Light" on its own line, 14 under the name (2026-12-20)
+
+**The owner's requests:** "Light offshore" broken onto two lines so the
+three roses stay in line (it had only ever been seen beside "Light
+cross-shore", which wraps and pushed that break's rose down); and the
+break's name to its side's first line 14 px, as a box's title is to its
+first line.
+
+**Why one rule covers every case:** "Light" is the wind's speed at
+`LIGHT_KT` or under, and the speed is one number on a tab: KNZY's on LIVE,
+the NWS grid's one point at the hour on Forecast (`localWindBlock` gives
+all three breaks the same hour). So all three sides take "Light" or none
+do, and with "Light" always on a line of its own the three cells always
+have the same number of lines. A one-word side ("Offshore", "Cross-shore",
+"Onshore", "—") stays one line. Before, at 390 px, South's rose sat
+17.2 px under North's and Center's.
+
+**As built:** `windShore` joins a side's words with " <br>" (the space kept
+for a screen reader; it does not move the centring, within 0.01 px);
+`.shore-name` 6 px under it. The cost: at 1000 px the three light sides
+used to fit one line each, so the box is a line taller there when the wind
+is light (116.2 → 133.5 px), as it already was at 390 and 1280; with the
+name's margin every box is 6 px taller (139.5 at 390).
+
+**The 14, measured** painted, the name's ink foot to the side's first ink,
+on a pixel ruler that reads the Pattern box's title gap 14.00 and the
+Offshore box's 14.33 at 3x (14.17 / 14.50 at 6x): 7.67 before (7.33 at
+320). Chromium sets each line's baseline on a whole pixel, so 6, 6.33 and
+6.5 all paint 14 at 390, and a fraction could paint 13 or 15 by where the
+box falls on the page: the margin is whole. At 6x, 390 px: 14.00 for
+"Light", 14.00 "Cross-shore", 13.83 "Offshore" (its round O rises over
+the cap line); 13.5–13.67 at 320, where the side is 14 px; 13.67 at 3x on
+the wide layouts against the Pattern box's 14.00 there. A calm or variable
+wind's "—" reads about 20: a dash has no tall ink. Both tabs, 320, 390,
+1000 and 1280 px, the bundle of 2026-12-20 14:26Z staged with the wind
+set by hand. Not checked in WebKit. Tests:
+`TestTheLocalWindOnTheForecastTab.test_light_is_on_a_line_of_its_own_so_the_roses_stay_in_line`,
+`TestTheCardSpacing.test_the_shore_boxs_name_to_its_side`.
