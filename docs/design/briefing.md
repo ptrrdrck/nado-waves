@@ -958,6 +958,25 @@ three rounds:
       rendered page, folded panels included, found no figure dash or
       sign left unraised. Layout against master unchanged on both tabs at
       393 and 834 px (the foot's quote is drawn at random and set aside).
+    - *A sign never parts from its number* (owner's call, 2026-12-20,
+      after the Pattern box's evidence line, in its new 14.5 px, broke
+      between "Nevada +" and "9.1 hPa" at 390 px). `.sign` was an
+      inline-block raised by a transform, and a line may break either side
+      of a box of its own; it is now raised by `position: relative`, the
+      same 0.0875 em, so it is text again and the line-breaking rules hold
+      a sign to the figure after it (a "+" or "−" before a digit is never a
+      break). The range's trailing "+" (`.plus`) stays a box: `DASH_GAP`
+      spaces it on that footing, and `dashed` already holds it.
+      *Measured* (Chromium, the bundle of 2026-12-20 06:28Z, clock and the
+      foot's quote pinned): "+" and "−" before every digit at 400 and 600,
+      100 px, the figure where it was to 0 px and the sign's ink where it
+      was; a 60 px sample pixel-identical. Full pages against the inline-
+      block build at 390 and 1280 px, both tabs: pixel-identical but for
+      the Pattern line now wrapping before "+9.1" (and a 2/255 flicker in
+      the tide curve's live dot); every element's box the same at 320-1280
+      px but the Harmonic pill's inner span, whose reported box reaches
+      1.05 px higher over the raised sign (no background or border; the
+      pill unchanged). WebKit unmeasured.
 
 ## Alerts in force longest first, through every reissue (2026-12-19)
 

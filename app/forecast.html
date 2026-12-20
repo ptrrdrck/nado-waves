@@ -262,10 +262,16 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
    moves nothing else. A raised dash is an element of its own, which no
    browser kerns across (and Safari dropped one of Archivo's two dash kerns
    even in plain text), so the space each side is a table of our own
-   (`DASH_GAP`), the owner's pick from a mock. Its numbers held together. */
+   (`DASH_GAP`), the owner's pick from a mock. Its numbers held together.
+   A number's sign is raised by its position instead (owner's call,
+   2026-12-20, after the Pattern box's "+" parted from "9.1 hPa" at a line's
+   end): a box of its own let the line break after it, the bare text does
+   not (a sign before a figure is never a break), and it draws the same,
+   to the pixel. */
 .dashed{white-space:nowrap}
 .rdash{display:inline-block;transform:translateY(-.0725em)}
-.plus,.sign{display:inline-block;transform:translateY(-.0875em)}
+.plus{display:inline-block;transform:translateY(-.0875em)}
+.sign{position:relative;top:-.0875em}
 .brief-big .unit{font-size:15px;letter-spacing:0;white-space:nowrap}
 .brief-sub{margin-top:-3px}
 .brief-sep{color:var(--faint);margin:0 6px}

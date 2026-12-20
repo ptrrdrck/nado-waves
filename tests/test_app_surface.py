@@ -5715,7 +5715,12 @@ class TestTheWeekStrip:
         and a dash's numbers held together."""
         assert ".dashed{white-space:nowrap}" in SOURCE
         assert ".rdash{display:inline-block;transform:translateY(-.0725em)}" in SOURCE
-        assert ".plus,.sign{display:inline-block;transform:translateY(-.0875em)}" in SOURCE
+        assert ".plus{display:inline-block;transform:translateY(-.0875em)}" in SOURCE
+        # A number's sign by its position (owner's call, 2026-12-20): a box
+        # of its own let a line break between "+" and "9.1 hPa"; as text,
+        # a sign before a figure is never a break. The same raise.
+        assert ".sign{position:relative;top:-.0875em}" in SOURCE
+        assert ".plus,.sign{" not in SOURCE
         assert "plusTop" not in SOURCE and "plus-top" not in SOURCE and "swell-range" not in SOURCE
 
     def test_a_ranges_spacing_is_the_owners_pick(self):
