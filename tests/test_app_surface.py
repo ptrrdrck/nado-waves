@@ -32,6 +32,9 @@ INFO_TEXT = re.sub(r"\s+", " ", INFO)
 # harness that runs page code beside its own stub formatters.
 # Run in "both", which shows every unit, so each harness checks both
 # numbers; the page's own default is Imperial since 2026-11-11.
+# The page's dashes and signs as drawn (`dashed`, `SIGN`, `rangeDrawn`), for
+# harnesses that do not take the whole of UNITS_JS.
+DASH_JS = SOURCE[SOURCE.index("const DASH_GAP = "):SOURCE.index("// A height, a minus tide")] + "\n"
 UNITS_JS = (SOURCE[SOURCE.index("let UNITS = "):SOURCE.index("\nconst height = ")] + "\n").replace(
     'let UNITS = "imperial";', 'let UNITS = "both";')
 
@@ -705,8 +708,10 @@ class TestWindAndTideAreHoisted:
 
         line = SOURCE[SOURCE.index("function harmonicPill"):]
         line = line[:line.index("\n}\n")]
-        assert ('return d == null ? "Harmonic" : `Harmonic ${d < 0 ? "\\u2212" : "+"}'
-                '${heightText(Math.abs(d))}`;') in line
+        # One span: a pill lays its content out as flex items, and the sign
+        # is raised to the figures' centre (`SIGN`).
+        assert ('return d == null ? "Harmonic" : `<span>Harmonic ${SIGN[d < 0 ? "\\u2212" : "+"]}'
+                '${heightText(Math.abs(d))}</span>`;') in line
         assert "departurePill" not in SOURCE and "No departure" not in SOURCE
 
     def test_the_provenance_separates_a_forecast_hour_from_an_observation(self):
@@ -972,7 +977,7 @@ class TestUnits:
         assert f"const MI_PER_KM = {MI_PER_KM}" in SOURCE
 
     def test_height_puts_feet_first(self):
-        assert 'dual(`${(m * FT_PER_M).toFixed(1)} ft`, `${m.toFixed(2)} m`)' in SOURCE
+        assert 'dual(`${drawSigns(fixedSigned(m * FT_PER_M, 1))} ft`, `${drawSigns(fixedSigned(m, 2))} m`)' in SOURCE
 
     def test_speed_puts_mph_first(self):
         assert 'dual(`${Math.round(kt * MPH_PER_KT)} mph`, `${Math.round(kt)} kt`)' in SOURCE
@@ -2738,7 +2743,7 @@ class TestTheWeekChart:
             "console.log(chartSpec('coronado_north', 'range').read(0));"
         )
         assert "Buoy at 60% of its day's range" in got[0] and "North at 20%" in got[0] \
-            and "difference +40" in got[0]
+            and 'difference <span class="sign">+</span>40' in got[0]
         assert "%K" not in got[0]
 
     def test_swiping_reads_pinching_zooms_and_the_page_still_scrolls(self):
@@ -3870,7 +3875,7 @@ class TestTheProvenanceDivider:
         body = body[:body.index("\n}\n")]
         assert "srcLines(" not in body
         assert "spec.says" not in body
-        assert '${spec.held ? `<span class="chart-note">${period(spec.held)}</span>` : ""}' in body
+        assert '${spec.held ? `<span class="chart-note">${period(drawDashes(spec.held))}</span>` : ""}' in body
         assert SOURCE.count("held: measured,") == 1               # the Ensemble's alone
         assert 'aria-label="${svgText(label)}"' in SOURCE          # still spoken
 
@@ -4799,7 +4804,7 @@ class TestTheBriefing:
         line = line[:line.index("\n}\n")]
         # The time apart at the right end, against the caret, the dot after
         # it, and no comma before it (owner's request and settings, 2026-11-02).
-        assert '`<span class="brief-name">Briefing\\u00a0</span><span class="count brief-what">${what}</span>`' in line
+        assert '`<span class="brief-name">Briefing\\u00a0</span><span class="count brief-what">${drawDashes(what)}</span>`' in line
         assert '`<span class="count brief-at">${day}${clock(B.updated_utc)}${dot}</span>`' in line
         assert ".briefing, .seek{--caret-gap:6px;--when-gap:12px}" in SOURCE
         assert ".chart-head[data-brief-head]{gap:var(--caret-gap)}" in SOURCE
@@ -4841,7 +4846,7 @@ class TestTheBriefing:
                 '    <div class="fold-body" id="brief-body"') in head
         cont = self.BLOCK[self.BLOCK.index("function fillBriefCont"):]
         cont = cont[:cont.index("\n}\n")]
-        assert 'rest.length ? `\\u2026${rest.join(", ")}` : ""' in cont
+        assert 'rest.length ? drawDashes(svgText(`\\u2026${rest.join(", ")}`)) : ""' in cont
         assert "count.getBoundingClientRect().left - head.getBoundingClientRect().left" in cont
         assert "const want = rest.length > 0 && (WIDE() || BRIEF_OPEN);" in cont
         assert "slideBriefCont(open);" in self.BLOCK[self.BLOCK.index("function setBriefOpen"):]
@@ -4906,7 +4911,7 @@ class TestTheBriefing:
         # bracket grey; on Imperial or Metric the one value shown is the ink.
         for made in ("dual(`${rangeDrawn(lo, hi, plus)}\\u00a0ft`,", "briefNum(`${tn.period_s.toFixed(1)}\\u00a0s`)",
                      "briefNum(`${Math.round(w.humidity_pct)}%`)",
-                     '<tspan class="ft">${ft}</tspan>${m ? ` <tspan class="m">${m}</tspan>` : ""}',
+                     '<tspan class="ft">${svgSigned(ft)}</tspan>${m ? ` <tspan class="m">${svgSigned(m)}</tspan>` : ""}',
                      "dual(`${inches.toFixed(2)} in`, `${(inches * MM_PER_IN).toFixed(1)} mm`, briefNum)",
                      "const briefWhen = (iso, B) => briefNum("):
             assert made in self.BLOCK, made
@@ -5214,7 +5219,7 @@ class TestTheBriefing:
         loop = self.BLOCK[self.BLOCK.index("for (const c of s.coming || [])"):]
         loop = loop[:loop.index("\n  return out;")]
         assert "briefNum(" not in loop and "briefWhen(" not in loop
-        assert 'const head = `${BRIEF_SECTOR[c.sector] || c.sector} ${c.band_s[0]}–${c.band_s[1]} s`;' in loop
+        assert 'const head = `${BRIEF_SECTOR[c.sector] || c.sector} ${dashed(c.band_s[0], c.band_s[1])} s`;' in loop
         assert 'const off = `${c.trend ? `${c.trend} ` : ""}offshore`;' in loop
         assert loop.count("${off}") == 1 and "BRIEF_OFFSHORE" not in SOURCE
         assert "arriving since" not in SOURCE and "arrives_utc" not in loop
@@ -5225,7 +5230,7 @@ class TestTheBriefing:
         level = self.BLOCK[self.BLOCK.index("const briefLevel"):]
         level = level[:level.index(";\n")]
         # Its feet lead in ink, `dual`'s bracket grey (UNITS_JS).
-        assert level.endswith("briefNum)") and "dual(briefMinus(" in level
+        assert level.endswith("briefNum)") and "dual(drawSigns(briefMinus(" in level
 
     def test_it_redraws_on_every_build_but_updates_only_on_its_key(self):
         """Owner's request, 2026-10-22: the conditions refresh each build; the
@@ -5700,39 +5705,52 @@ class TestTheWeekStrip:
         assert "${rangeDrawn((lo / FT_PER_M).toFixed(1), (hi / FT_PER_M).toFixed(1), plus)}\\u00a0m" in fc
 
     def test_a_ranges_dash_and_plus_sit_on_the_figures_centre(self):
-        """Owner's report, 2026-12-19, on the iPhone: the dash and the "+"
-        sat low of the numbers' centre, the dash "too close to the 6".
-        Archivo centres its figures at 0.343 em, its en dash at 0.2705 and
-        its "+" at 0.2555: each raised by a transform, which moves nothing
-        else, and the range held together."""
-        assert ".swell-range{white-space:nowrap}" in SOURCE
+        """Owner's reports, 2026-12-19 and -20, on the iPhone: the dash and
+        the "+" sat low of the numbers' centre, the dash "too close to the
+        6", and every dash between numbers and every sign to follow. Archivo
+        centres its figures at 0.343 em, its en dash at 0.2705, its "+" and
+        "−" at 0.256: each raised by a transform, which moves nothing else,
+        and a dash's numbers held together."""
+        assert ".dashed{white-space:nowrap}" in SOURCE
         assert ".rdash{display:inline-block;transform:translateY(-.0725em)}" in SOURCE
-        assert ".plus{display:inline-block;transform:translateY(-.0875em)}" in SOURCE
-        assert "plusTop" not in SOURCE and "plus-top" not in SOURCE
+        assert ".plus,.sign{display:inline-block;transform:translateY(-.0875em)}" in SOURCE
+        assert "plusTop" not in SOURCE and "plus-top" not in SOURCE and "swell-range" not in SOURCE
 
     def test_a_ranges_spacing_is_the_owners_pick(self):
         """A raised dash is an element of its own, which no browser kerns
         across, and on the iPhone Archivo's "4–6" kept 40 of its 80 units
-        even in plain text: the space each side is ours, by the digit beside
-        it, in thousandths of an em (owner's pick, 2026-12-20: option C of
-        the mock, 0.01 em more after a 2). The words keep a bare "4–6+"."""
-        assert "before: [40, -10, 10, 30, 20, 20, 20, -50, 25, 40]," in SOURCE
-        assert "after: [40, -10, 5, 5, 25, 20, 40, -30, 25, 20]," in SOURCE
+        even in plain text: the space each side is ours, by the character
+        beside it, in thousandths of an em (owner's pick, 2026-12-20: option
+        C of the mock, 0.01 em more after a 2; the letters a dash meets by
+        the same rule). The words keep a bare "4–6+"."""
+        assert "before: {0: 40, 1: -10, 2: 10, 3: 30, 4: 20, 5: 20, 6: 20, 7: -50, 8: 25, 9: 40, M: 10}," in SOURCE
+        assert "after: {0: 40, 1: -10, 2: 5, 3: 5, 4: 25, 5: 20, 6: 40, 7: -30, 8: 25, 9: 20," in SOURCE
+        assert "J: -20, F: 10, M: 10, A: -15, S: 0, O: 20, N: 10, D: 10}," in SOURCE
         assert "plus: [0, -10, -10, -10, -10, 0, 0, -10, -10, 0]," in SOURCE
-        start = SOURCE.index("const RANGE_GAP = ")
-        got = json.loads(_node_run(SOURCE[start:SOURCE.index("\n};\n", SOURCE.index("const rangeDrawn = ")) + 4]
-                                   + "console.log(JSON.stringify([rangeDrawn(4, 6, '+'), rangeDrawn(2, 3, ''),"
-                                   + " rangeDrawn('1.2', '1.8', '+'), rangeDrawn(9, 10, '')]));\n"))
-        assert got[0] == ('<span class="swell-range">4<span class="rdash" style="margin:0 0.04em 0 0.02em">–</span>'
-                          '6<span class="plus" style="margin-left:0em">+</span></span>')
+        got = json.loads(_node_run(DASH_JS + "console.log(JSON.stringify([rangeDrawn(4, 6, '+'), rangeDrawn(2, 3, ''),"
+                                   " rangeDrawn('1.2', '1.8', '+'), rangeDrawn(9, 10, ''),"
+                                   " dashed('Dec 18', 21), dashed('Oct 31', 'Nov 1'), dashed('9:17 PM', '9:34 PM', {open: true}),"
+                                   " drawDashes('at 3–5 days'), drawSigns('−0.4 ft (+0.12 m)'), svgSigned('−2 ft'),"
+                                   " fixedSigned(-0.02, 1), fixedSigned(-0.4, 1)]));\n"))
+        dash = lambda r, l: f'<span class="rdash" style="margin:0 {r}em 0 {l}em">–</span>'
+        assert got[0] == f'<span class="dashed">4{dash(0.04, 0.02)}6<span class="plus" style="margin-left:0em">+</span></span>'
         # The digit before the dash sets its left, the one after its right,
         # the top's last digit the "+"'s.
-        assert got[1] == '<span class="swell-range">2<span class="rdash" style="margin:0 0.005em 0 0.01em">–</span>3</span>'
-        assert got[2] == ('<span class="swell-range">1.2<span class="rdash" style="margin:0 -0.01em 0 0.01em">–</span>'
-                          '1.8<span class="plus" style="margin-left:-0.01em">+</span></span>')
-        assert got[3] == '<span class="swell-range">9<span class="rdash" style="margin:0 -0.01em 0 0.04em">–</span>10</span>'
-        bare = [re.sub(r"<[^>]+>", "", g) for g in got]
-        assert bare == ["4–6+", "2–3", "1.2–1.8+", "9–10"]
+        assert got[1] == f'<span class="dashed">2{dash(0.005, 0.01)}3</span>'
+        assert got[2] == (f'<span class="dashed">1.2{dash(-0.01, 0.01)}1.8'
+                          '<span class="plus" style="margin-left:-0.01em">+</span></span>')
+        assert got[3] == f'<span class="dashed">9{dash(-0.01, 0.04)}10</span>'
+        # Held to the word each side; a month's initial and the M of PM by
+        # the table too; open, a line parts after the dash, never before.
+        assert got[4] == f'Dec <span class="dashed">18{dash(0.005, 0.025)}21</span>'
+        assert got[5] == f'Oct <span class="dashed">31{dash(0.01, -0.01)}Nov</span> 1'
+        assert got[6] == f'9:17 <span class="dashed">PM{dash(0.02, 0.01)}</span>9:34 PM'
+        assert got[7] == f'at <span class="dashed">3{dash(0.02, 0.03)}5</span> days'
+        assert got[8] == '<span class="sign">−</span>0.4 ft (<span class="sign">+</span>0.12 m)'
+        assert got[9] == '<tspan dy="-.0875em">−</tspan><tspan dy=".0875em">2 ft</tspan>'
+        assert got[10:] == ["0.0", "−0.4"]                  # never "-0.0", a true minus
+        bare = [re.sub(r"<[^>]+>", "", g) for g in got[:8]]
+        assert bare == ["4–6+", "2–3", "1.2–1.8+", "9–10", "Dec 18–21", "Oct 31–Nov 1", "9:17 PM–9:34 PM", "at 3–5 days"]
 
     def test_a_range_is_rounded_from_the_heights_the_cards_show(self):
         """Owner's call, 2026-11-05, after "3-5 ft" over cards that never
@@ -6274,7 +6292,7 @@ class TestTheSwellCardsTabsBoxAndTray:
     def _offshore(self, rows, B=None, age_h=0.5):
         start = SOURCE.index("const TAB_KERN = ")
         letters = SOURCE[start:SOURCE.index('}).join("");', SOURCE.index("const tabLetters = ")) + 12]
-        js = (letters + "\nconst briefNum = (s) => `<b>${s}</b>`;\n"
+        js = (letters + "\n" + DASH_JS + "const briefNum = (s) => `<b>${s}</b>`;\n"
               "const briefSignal = (d) => `<svg class='brief-signal' data-from='${d}'></svg>`;\n"
               "const QUIET_SIGNAL = '<svg quiet></svg>';\n"
               "const briefWhen = (iso) => `<b>${iso}</b>`;\n"
@@ -6385,8 +6403,11 @@ class TestTheSwellCardsTabsBoxAndTray:
         # buoy's alone, the beach says "around"; each line fills before it
         # wraps, nothing held together but a clock and its AM / PM (owner's
         # call, 2026-12-19: held, it broke early at "beach" / "around").
+        # The dash raised (`dashed`, open): held to its PM, a line may part
+        # after it, never before it.
         assert ('<div class="off-due">At Point Loma South from around 9:50\u00a0PM and at the beach around '
-                '10:20\u00a0PM\u201310:30\u00a0PM.</div>') in html
+                '10:20\u00a0<span class="dashed">PM<span class="rdash" style="margin:0 -0.01em 0 0.01em">\u2013</span>'
+                '</span>10:30\u00a0PM.</div>') in html
         assert "off-span" not in SOURCE and "around\\u00a0" not in self.fn("offshoreBox")
         assert "\u2192" not in html and "off-leg" not in SOURCE
         # With no rays' legs, the buoy's time ends the line.
@@ -6405,11 +6426,14 @@ class TestTheSwellCardsTabsBoxAndTray:
                  ("span", ["2026-12-19T14:43:00Z", "2026-12-19T15:00:00Z"]),
                  ("span", ["2026-12-20T14:43:00Z", "2026-12-20T15:00:00Z"]),
                  ("span", ["2026-12-19T05:17:00Z", "2026-12-19T05:17:00Z"])]
-        js = (self.OFF_TIMES + f"const cases = {json.dumps(cases)};\n"
+        js = (DASH_JS + self.OFF_TIMES + f"const cases = {json.dumps(cases)};\n"
               "const say = (now) => cases.map(([k, v]) => (k === 'at' ? offAt(v, now) : offSpan(v, now)));\n"
               f"process.stdout.write(JSON.stringify([say(Date.parse('{self.OFF_NOW}')),"
               " say(Date.parse('2026-12-19T08:10:00Z'))]));")
-        evening, past_midnight = json.loads(self._node(js))
+        drawn = json.loads(self._node(js))
+        # Its words, the raised dash's markup set aside (`dashed`, open).
+        assert '9:17\u00a0<span class="dashed">PM<span class="rdash"' in drawn[0][3]
+        evening, past_midnight = [[re.sub(r"<[^>]+>", "", v) for v in say] for say in drawn]
         # Nothing holds the two clocks, or a clock and "tomorrow", together.
         span = lambda x, y: f"{x}\u2013{y}"
         assert evening == ["8:49\u00a0PM", "6:15\u00a0AM tomorrow", "Dec 17, 11:58\u00a0PM",
@@ -6623,7 +6647,7 @@ class TestTheSwellCardsTabsBoxAndTray:
     ]
 
     def _fc(self, cards, setup=""):
-        js = (UNITS_JS + "const FT_PER_M = 3.28084;\n" + SOURCE[SOURCE.index("const RANGE_GAP = "):SOURCE.index("\nconst speed = ")] + "\n"
+        js = (UNITS_JS + "const FT_PER_M = 3.28084;\n" + SOURCE[SOURCE.index("const feetRange = "):SOURCE.index("\nconst speed = ")] + "\n"
               + self.fn("point") + self.fn("briefSpark") + self.fn("briefSwellRow")
               + "const briefNum = (s) => `<b>${s}</b>`;\n"
               + "const briefWindow = (h) => (h >= 48 ? `${Math.round(h / 24)} d` : `${h} h`);\n"
@@ -6655,7 +6679,7 @@ class TestTheSwellCardsTabsBoxAndTray:
         # The range as the cards show it, the Briefing's rounding: 2.2 /
         # 3.0 / 3.5 ft, the top to the nearest foot; 4.3 / 5.7 / 6.1 a "+"
         # in both units (owner's call, 2026-12-19).
-        bare = lambda h: re.sub(r'<span class="swell-range">(.*?)</span>(?=\u00a0)',
+        bare = lambda h: re.sub(r'<span class="dashed">(.*?)</span>(?=\u00a0)',
                                 lambda m: re.sub(r"<[^>]+>", "", m.group(1)), h)
         assert "2–4\u00a0ft" in bare(html)
         plus = [{**c, "hsWindow": ft / 3.28084} for c, ft in zip(self.FC_CARDS, (4.3, 5.7, 6.1))]
@@ -7062,6 +7086,7 @@ class TestThePatternBox:
     @staticmethod
     def _text(html):
         import re
+        html = re.sub(r'<span class="sign">([\u2212+])</span>', r"\1", html)    # a raised sign, inline
         return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
 
     def _story(self, payloads, units="imperial"):
@@ -7069,9 +7094,9 @@ class TestThePatternBox:
         import re
         out = []
         for html in self._box(payloads, units):
-            parts = {k: re.search(rf'<(?:div|span) class="pat-{k}[^"]*"[^>]*>(.*?)</(?:div|span)>', html)
+            parts = {k: re.search(rf'<(div|span) class="pat-{k}[^"]*"[^>]*>(.*?)</\1>', html)
                      for k in ("class", "why", "ev")}
-            out.append({k: self._text(m.group(1)) if m else None for k, m in parts.items()})
+            out.append({k: self._text(m.group(2)) if m else None for k, m in parts.items()})
         return out
 
     def test_eight_words_and_no_others(self):
@@ -7321,7 +7346,8 @@ class TestThePatternBox:
             "san_tph_hpa": -6.6, "san_dag_hpa": None, "hour_utc": "2026-12-13T22:00:00Z",
             "tph_last_utc": "2026-12-13T22:00:00Z", "dag_last_utc": "2026-12-13T21:00:00Z"})
         html = self._box([p])[0]
-        assert 'Daggett, Mojave <span class="pat-late">not in since 1:00 PM</span> and Tonopah, Nevada +6.6 hPa.' in html
+        assert ('Daggett, Mojave <span class="pat-late">not in since 1:00 PM</span> and Tonopah, Nevada '
+                '<span class="sign">+</span>6.6 hPa.') in html
 
     def test_the_story_lines_styles(self):
         """Round 8: the class at 15 px 600 ink (the first line of the Swell

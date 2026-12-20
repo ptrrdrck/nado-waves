@@ -1323,6 +1323,14 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    - `forecast/publish.py` ships `app/quotes.json` as `quotes.json` in both
      builds.
 
+## A range's dash and a sign on the figures' centre (2026-12-20)
+
+Every range draws its dash through `dashed` (`DASH_GAP` spaces it), every
+minus or sign's "+" before a figure through `SIGN` / `drawSigns`, and SVG
+text through `svgSigned`: Archivo sets both low of its figures. The full
+story, measurements and the owner's picks: briefing.md, the headline's "+"
+section, last bullets.
+
 ## Dates month first (2026-12-10)
 
 Owner's call, 2026-12-10: "dates should be month/day like Feb 25 not

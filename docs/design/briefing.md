@@ -921,6 +921,43 @@ three rounds:
     (the headline's box 29.69 px and the next row 32.69 px under its top;
     a week cell 37.8 / 42 px). WebKit unmeasured; the owner's look on the
     iPhone is the check.
+  - *Every dashed and signed number, the same way* (owner's request,
+    2026-12-20: "The dash placement should be fixed in the Offshore swell
+    lines too. And other examples of dashed numbers?", then "yes, all of
+    it including the minus signs"). The table moved out of the headline
+    into `DASH_GAP` and `dashed(a, b)`, which every range on the page now
+    draws through: the Offshore box and Briefing lines (a band in
+    seconds, a clock span), the Buoys tab's "Usually out 5–20 min", the
+    rose's legend and readout, the earlier-runs readout, the Ensemble note,
+    the swell window's degrees, the tide note's day span and the map's
+    fill caption. A minus and a sign's "+" sit on the same centre
+    (`.sign`, 0.0875 em): tide levels, the Harmonic pill, the calculation
+    table, the chart readouts, the pressure lines and every chart axis.
+    - *Letters by the same rule* (option C's halfway, at 600): before the
+      dash M 10; after it J -20, F 10, M 10, A -15, S 0, O 20, N 10, D 10
+      (month names in a day span, PM and AM in a clock span).
+    - *SVG text holds no spans.* A chart's tick and the Briefing tide
+      level raise the sign with a pair of `tspan`s, `dy` -0.0875 em and
+      back (`svgSigned`).
+    - *Words that are also plain text stay plain.* An aria label, the
+      record `briefingwording.text()` writes, and the headline fit that
+      splits at spaces all read the words, so the dash is drawn at display
+      (`drawDashes`, `drawSigns`), never stored.
+    - *A clock span may part after its dash, never before* (owner's call,
+      2026-12-19): `dashed(..., {open: true})` holds the dash to the time
+      before it only. A number pair is held whole.
+    - *A minus that rounds to zero shows no sign* (`fixedSigned`): "-0.0"
+      was a toFixed artefact and reads as "0.0".
+    - *Measured* (Chromium, the bundle of 2026-12-19, Both, 393 px, 3x,
+      painted pixels, the glyph's centre less its figures' centre): every
+      dash and sign on both tabs, the folded panels re-set in their own
+      computed fonts, within 1 device px. The largest, -0.028 em at
+      11.5 px (the week cell's metric line), is the pixel snapping of
+      small text and moves with the line's position. A chart tick at
+      10 px -0.006 em, the tide level at 15 px -0.001 em. A sweep of the
+      rendered page, folded panels included, found no figure dash or
+      sign left unraised. Layout against master unchanged on both tabs at
+      393 and 834 px (the foot's quote is drawn at random and set aside).
 
 ## Alerts in force longest first, through every reissue (2026-12-19)
 

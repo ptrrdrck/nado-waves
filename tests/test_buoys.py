@@ -386,6 +386,8 @@ class TestTheStationBlock:
 
     @staticmethod
     def _plain(line):
+        # A range's raised dash (`dashed`) is one item, as it reads.
+        line = re.sub(r'<span class="dashed">([^<]*)<span class="rdash"[^>]*>\u2013</span>([^<]*)</span>', "\\1\u2013\\2", line)
         text = re.sub(r"<[^>]+>", "|", line).replace("&deg;", "°").replace("&nbsp;", " ")
         text = text.replace("&#8599;", "↗").replace("&middot;", "·")
         return [t for t in (x.strip() for x in text.split("|")) if t]

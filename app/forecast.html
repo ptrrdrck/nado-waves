@@ -253,17 +253,18 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-block.brief-swell{gap:6px}
 .brief-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brief-big{font-size:27px;line-height:1.1;letter-spacing:-.01em;min-width:0}
-/* A range's dash and "+" on the figures' centre (`rangeDrawn`; owner's
-   report, 2026-12-19, on the iPhone: both "sitting a bit low", the dash
-   "too close to the 6"). Archivo centres its figures at 0.343 em, its en
-   dash at 0.2705 and its "+" at 0.2555: each raised by a transform, which
+/* A dash between numbers, a range's "+" and a number's sign on the
+   figures' centre (`dashed`, `rangeDrawn`, `SIGN`; owner's reports,
+   2026-12-19 and -20, on the iPhone: "sitting a bit low", the dash "too
+   close to the 6"). Archivo centres its figures at 0.343 em, its en dash
+   at 0.2705, its "+" and "−" at 0.256: each raised by a transform, which
    moves nothing else. A raised dash is an element of its own, which no
    browser kerns across (and Safari dropped one of Archivo's two dash kerns
-   even in plain text), so the gap each side is a table of our own, set in
-   `rangeDrawn`, the owner's pick from a mock. The range is held together. */
-.swell-range{white-space:nowrap}
+   even in plain text), so the space each side is a table of our own
+   (`DASH_GAP`), the owner's pick from a mock. Its numbers held together. */
+.dashed{white-space:nowrap}
 .rdash{display:inline-block;transform:translateY(-.0725em)}
-.plus{display:inline-block;transform:translateY(-.0875em)}
+.plus,.sign{display:inline-block;transform:translateY(-.0875em)}
 .brief-big .unit{font-size:15px;letter-spacing:0;white-space:nowrap}
 .brief-sub{margin-top:-3px}
 .brief-sep{color:var(--faint);margin:0 6px}
@@ -2542,7 +2543,54 @@ const gustLine = (kt) => (kt ? ` <span class="gust"><span class="unit">gusting</
 // by side.
 let LAYOUT = "phone";
 const WIDE = () => LAYOUT === "stack" || LAYOUT === "console";
-const height = (m) => (m == null ? "\u2014" : dual(`${(m * FT_PER_M).toFixed(1)} ft`, `${m.toFixed(2)} m`));
+// A dash between numbers as drawn, everywhere on the page (owner's calls,
+// 2026-12-19 and -20): raised to the figures' centre, the space each side
+// set by the character beside it, in thousandths of an em. The digits' are
+// the owner's pick for the swell range (option C of a mock of every pair on
+// the iPhone: halfway between Archivo's own dash kerning and even white
+// around the raised dash, measured from the outlines, with 0.01 em more
+// after a 2, "ever so slightly too tight"); the letters a dash meets, the M
+// of AM / PM before it and a month's initial after it, by the same rule.
+// One table for every size and weight: their tables differ by 0.01 em at
+// most.
+const DASH_GAP = {
+  before: {0: 40, 1: -10, 2: 10, 3: 30, 4: 20, 5: 20, 6: 20, 7: -50, 8: 25, 9: 40, M: 10},
+  after: {0: 40, 1: -10, 2: 5, 3: 5, 4: 25, 5: 20, 6: 40, 7: -30, 8: 25, 9: 20,
+    J: -20, F: 10, M: 10, A: -15, S: 0, O: 20, N: 10, D: 10},
+  plus: [0, -10, -10, -10, -10, 0, 0, -10, -10, 0],     // a digit, then a range's "+"
+};
+const gapEm = (u) => `${(u || 0) / 1000}em`;
+const dashBetween = (a, b) => `<span class="rdash" style="margin:0 ${gapEm(DASH_GAP.after[String(b)[0]])} 0 `
+  + `${gapEm(DASH_GAP.before[String(a).slice(-1)])}">–</span>`;
+// "14–17" drawn, its dash held to the word each side of it (`.dashed`);
+// open, a line may part after the dash but never before it.
+const dashed = (a, b, {open = false} = {}) => {
+  const [, ah, at] = String(a).match(/^([\s\S]*?)(\S*)$/), [, bh, bt] = String(b).match(/^(\S*)([\s\S]*)$/);
+  return open ? `${ah}<span class="dashed">${at}${dashBetween(at, bh)}</span>${bh}${bt}`
+    : `${ah}<span class="dashed">${at}${dashBetween(at, bh)}${bh}</span>${bt}`;
+};
+// Words also said as plain text (an aria label, the record, a line's fit)
+// keep their bare dashes and signs; these draw them where they are shown.
+const drawDashes = (s) => String(s).replace(/(\d[\d.]*)–(\d[\d.]*)/g, (_, a, b) => dashed(a, b));
+// A number's sign on the figures' centre, raised as a range's "+" is.
+const SIGN = {"−": '<span class="sign">−</span>', "+": '<span class="sign">+</span>'};
+const drawSigns = (s) => String(s).replace(/(^|[\s(>])([−+])(?=\d)/g, (_, p, c) => `${p}${SIGN[c]}`);
+// SVG text holds no span: its sign moved up by `dy`, the rest moved back.
+const svgSigned = (s) => String(s).replace(/([−+])(?=\d)([\s\S]*)$/,
+  '<tspan dy="-.0875em">$1</tspan><tspan dy=".0875em">$2</tspan>');
+// A fixed number with a true minus, never "-0.0".
+const fixedSigned = (v, n) => {
+  const fixed = v.toFixed(n);
+  return Number(fixed) === 0 ? fixed.replace("-", "") : fixed.replace("-", "−");
+};
+// A swell range's "+" (`feetRange`), its space by the top's last digit.
+const plusAfter = (n) => `<span class="plus" style="margin-left:${gapEm(DASH_GAP.plus[String(n).slice(-1)])}">+</span>`;
+// A swell range as drawn, "4–6+", held together; its words keep a bare
+// "4–6+", which `_RANGE` reads.
+const rangeDrawn = (lo, hi, plus) => `<span class="dashed">${lo}${dashBetween(lo, hi)}${hi}${plus ? plusAfter(hi) : ""}</span>`;
+// A height, a minus tide with its sign drawn.
+const height = (m) => (m == null ? "\u2014"
+  : dual(`${drawSigns(fixedSigned(m * FT_PER_M, 1))} ft`, `${drawSigns(fixedSigned(m, 2))} m`));
 // Breaking heights as one range in whole feet, from each height AS ITS CARD
 // SHOWS IT, to the tenth of a foot (owner's call, 2026-11-05: 2.999 / 3.809
 // / 4.022 ft, shown 3.0 / 3.8 / 4.0, made a 2-5 ft range): the lowest
@@ -2554,26 +2602,6 @@ const height = (m) => (m == null ? "\u2014" : dual(`${(m * FT_PER_M).toFixed(1)}
 // never a "+". [lo, hi, "+" or ""]. The Swell card's headline on both
 // tabs (the Briefing's swell block, whose `_RANGE` reads the "+") and the
 // week strip's cells (their words sized to fit, `fitWeek`).
-// A range as drawn (`.swell-range`): its dash and "+" raised to the
-// figures' centre, the space beside each set by the digit next to it, in
-// thousandths of an em (owner's pick, 2026-12-20, option C of a mock of
-// every pair on the iPhone: halfway between Archivo's own dash kerning and
-// even white around the raised dash, measured from the outlines, with
-// 0.01 em more after a 2, "ever so slightly too tight"). One table for the
-// headline, its bracket and the week cells: their glyphs' tables differ by
-// 0.01 em at most. The words, tags stripped, keep a bare "4–6+".
-const RANGE_GAP = {
-  before: [40, -10, 10, 30, 20, 20, 20, -50, 25, 40],   // digit, then the dash
-  after: [40, -10, 5, 5, 25, 20, 40, -30, 25, 20],      // the dash, then digit
-  plus: [0, -10, -10, -10, -10, 0, 0, -10, -10, 0],     // digit, then the "+"
-};
-const rangeDrawn = (lo, hi, plus) => {
-  const [a, b] = [String(lo), String(hi)];
-  const em = (u) => `${u / 1000}em`;
-  const dash = `<span class="rdash" style="margin:0 ${em(RANGE_GAP.after[b[0]])} 0 ${em(RANGE_GAP.before[a[a.length - 1]])}">–</span>`;
-  const top = plus ? `<span class="plus" style="margin-left:${em(RANGE_GAP.plus[b[b.length - 1]])}">+</span>` : "";
-  return `<span class="swell-range">${a}${dash}${b}${top}</span>`;
-};
 const feetRange = (ms) => {
   const ft = ms.map((m) => Number((m * FT_PER_M).toFixed(1)));
   const lo = Math.floor(Math.min(...ft)), top = Math.max(...ft);
@@ -2643,7 +2671,7 @@ function windowList(windows) {
   return `<div class="wins">` + windows.map((w, i) => {
     const soft = w.confidence && w.confidence !== "high";
     return `<div class="win${soft ? " soft" : ""}">
-      <span class="deg">${Math.round(w.from)}\u2013${Math.round(w.to)}\u00b0</span>
+      <span class="deg">${dashed(Math.round(w.from), Math.round(w.to))}\u00b0</span>
       <span class="pt">${point(midBearing(w.from, w.to))} &middot; ${Math.round(spans[i])}\u00b0 wide</span>
       <span class="edge">${shortBlocker(w.opened_by)} \u2192 ${shortBlocker(w.closed_by)}${
         soft ? ' <span class="est">one edge estimated</span>' : ""}</span>
@@ -2987,10 +3015,10 @@ function tickDue() {
 // line): the prediction and the departure it carries. One that carries no
 // departure (none was measured, or an hour logged before the card added
 // one) reads "Harmonic" alone, so the card never claims an offset it lacks.
-// Plain text: a pill lays its content out as flex items, which would drop
-// the space before `height`'s metric span.
+// One span: a pill lays its content out as flex items, which would drop
+// the spaces around the sign's and `height`'s spans.
 function harmonicPill(d) {
-  return d == null ? "Harmonic" : `Harmonic ${d < 0 ? "\u2212" : "+"}${heightText(Math.abs(d))}`;
+  return d == null ? "Harmonic" : `<span>Harmonic ${SIGN[d < 0 ? "\u2212" : "+"]}${heightText(Math.abs(d))}</span>`;
 }
 
 // The tide's MEASURED rate on "LIVE" (owner's choice, 2026-11-04): how fast
@@ -3038,7 +3066,7 @@ const dayOfUtc = (iso) => dayText(coastDay(Date.parse(iso)));
 function daySpan(a, b) {
   if (a === b) return dayText(a);
   const x = dayParts(a), y = dayParts(b);
-  return x.getUTCMonth() === y.getUTCMonth() ? `${dayText(a)}\u2013${y.getUTCDate()}` : `${dayText(a)}\u2013${dayText(b)}`;
+  return x.getUTCMonth() === y.getUTCMonth() ? dashed(dayText(a), y.getUTCDate()) : dashed(dayText(a), dayText(b));
 }
 // "Late October": the After paragraph's when (owner's call, 2026-10-11).
 function monthPart(iso) {
@@ -3207,7 +3235,7 @@ const briefRain = (inches) => dual(`${inches.toFixed(2)} in`, `${(inches * MM_PE
 // A minus tide with a true minus sign, "−0.7 ft (−0.21 m)", its feet in
 // ink (the swap is on the numbers alone: the class name has a hyphen).
 const briefMinus = (x) => x.replace(/-/g, "−");
-const briefLevel = (m) => dual(briefMinus(`${(m * FT_PER_M).toFixed(1)} ft`), briefMinus(`${m.toFixed(2)} m`), briefNum);
+const briefLevel = (m) => dual(drawSigns(briefMinus(`${(m * FT_PER_M).toFixed(1)} ft`)), drawSigns(briefMinus(`${m.toFixed(2)} m`)), briefNum);
 // A buoy by its place alone, "Point Loma South", or its feed without one.
 const briefBuoy = (B, id) => (B.station_names && B.station_names[id]
   ? bareName(B.station_names[id]) : feedName(id));
@@ -3315,7 +3343,7 @@ function briefSwell(B) {
   for (const c of s.coming || []) {
     const legs = c.legs || [];
     const lo = Math.min(...legs.map((l) => l.lo_min)), hi = Math.max(...legs.map((l) => l.hi_min));
-    const head = `${BRIEF_SECTOR[c.sector] || c.sector} ${c.band_s[0]}–${c.band_s[1]} s`;
+    const head = `${BRIEF_SECTOR[c.sector] || c.sector} ${dashed(c.band_s[0], c.band_s[1])} s`;
     // Its trend is Tanner Bank's own, so it is said as offshore's.
     const off = `${c.trend ? `${c.trend} ` : ""}offshore`;
     const from = (c.sector_deg[0] + c.sector_deg[1]) / 2;
@@ -3326,9 +3354,9 @@ function briefSwell(B) {
     const when = c.sector === "north-west" ? "from around" : "around";
     out.push({kind: "off", from, body: `${head}, ${off}; `
       + `due at ${briefBuoy(B, B.station || "46232")} ${when} ${briefAt(c.due_buoy_utc, B)}`
-      + (legs.length ? `, and at the breaks ${lo}–${hi} min later` : "") + ".",
+      + (legs.length ? `, and at the breaks ${dashed(lo, hi)} min later` : "") + ".",
       // Its parts, for the Swell card's Offshore box (`offshoreBox`).
-      point: BRIEF_SECTOR[c.sector] || c.sector, band: `${c.band_s[0]}–${c.band_s[1]}\u00a0s`,
+      point: BRIEF_SECTOR[c.sector] || c.sector, band: `${dashed(c.band_s[0], c.band_s[1])}\u00a0s`,
       trend: c.trend || "", buoy: briefBuoy(B, B.station || "46232"), when, due_utc: c.due_buoy_utc,
       // The beach's times, the buoy's plus the rays' fastest and slowest
       // legs (owner's request, 2026-12-19), said by the box (`offSpan`).
@@ -3761,7 +3789,7 @@ function briefTideChart(B, rows, W, nowMs = Date.now(), ring = true) {
     const w = briefTextW(ft, BRIEF_LEVEL_PX, 400) + (m ? briefTextW(` ${m}`, BRIEF_LEVEL_PX, 400) : 0), cx = timeX.get(r);
     s += `<circle class="turn${gone ? " gone" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"/>`
       + `<text class="level${gone ? " gone" : ""}" x="${inside(x, w).toFixed(1)}"`
-      + ` y="${(high ? y - 9 * k : y + 17 * k).toFixed(1)}"><tspan class="ft">${ft}</tspan>${m ? ` <tspan class="m">${m}</tspan>` : ""}</text>`
+      + ` y="${(high ? y - 9 * k : y + 17 * k).toFixed(1)}"><tspan class="ft">${svgSigned(ft)}</tspan>${m ? ` <tspan class="m">${svgSigned(m)}</tspan>` : ""}</text>`
       + `<path class="tick${gone ? " gone" : ""}" d="M${x.toFixed(1)},${shadeBot - BRIEF_TICK}V${shadeBot}`
       + `H${cx.toFixed(1)}v${BRIEF_TICK}"/>`
       + `<text class="time${gone ? " gone" : ""}" x="${cx.toFixed(1)}" y="${timeBase}">${r.time}</text>`;
@@ -4174,7 +4202,7 @@ function briefLine(B, nowMs = Date.now(), fit = null, dot = "") {
     : !fit ? words.join(", ")
     : fit.split ? `${[...on, fit.split.head].join(", ")}\u2026`
     : on.length ? `${on.join(", ")}${BRIEF_BREAK}` : "\u2026";
-  return `<span class="brief-name">Briefing\u00a0</span><span class="count brief-what">${what}</span>`
+  return `<span class="brief-name">Briefing\u00a0</span><span class="count brief-what">${drawDashes(what)}</span>`
     + `<span class="count brief-at">${day}${clock(B.updated_utc)}${dot}</span>`;
 }
 // The changes the line had no room for, carried on under it in their own
@@ -4238,7 +4266,7 @@ function fillBriefCont() {
   const count = document.querySelector("[data-brief-line] .count");
   if (!cont || !count || !BRIEFING) return;
   const rest = briefRest(BRIEFING, BRIEF_FIT);
-  cont.querySelector(".count").textContent = rest.length ? `\u2026${rest.join(", ")}` : "";
+  cont.querySelector(".count").innerHTML = rest.length ? drawDashes(svgText(`\u2026${rest.join(", ")}`)) : "";
   const head = cont.previousElementSibling;
   cont.style.paddingLeft = `${count.getBoundingClientRect().left - head.getBoundingClientRect().left}px`;
   const want = rest.length > 0 && (WIDE() || BRIEF_OPEN);
@@ -5474,7 +5502,7 @@ function pct(to, from) {
   if (!(from > 0) || to == null) return "";
   const p = 100 * (to / from - 1);
   const v = Math.abs(p) < 1 ? p.toFixed(1) : String(Math.round(p));
-  return `${p > 0 ? "+" : p < 0 ? "\u2212" : ""}${v.replace("-", "")}%`;
+  return `${p > 0 ? SIGN["+"] : p < 0 ? SIGN["\u2212"] : ""}${v.replace("-", "")}%`;
 }
 
 // A fetch, miles first: tenths below 10, whole past it.
@@ -5506,7 +5534,7 @@ function calculationTable(c) {
   const refracted = e.refracted_hs_m != null ? e.refracted_hs_m : diffracted;
   const change = (to, from) => {
     const d = to - from;
-    return `${d < 0 ? "\u2212" : "+"}${height(Math.abs(d))}`;
+    return `${SIGN[d < 0 ? "\u2212" : "+"]}${height(Math.abs(d))}`;
   };
   const rows = [];
   const row = (calc, to, from, {note = "", bound = false} = {}) => rows.push(
@@ -6116,7 +6144,7 @@ function buoyAbout(station, model = null) {
     + `<div class="bi-reads">${reads.join("")}</div><div class="bi-rule"></div><div class="bi-facts">`
     + (located ? fact("pin", "Location", located) : "")
     + (every ? fact("clock", "Updates", `<div>${every}</div>${sub(c.every_h
-      ? `Usually out ${lag(c.lag_min_lo)}\u2013${c.lag_min_hi % 60} min after its cycle`
+      ? `Usually out ${dashed(lag(c.lag_min_lo), c.lag_min_hi % 60)} min after its cycle`
       : `Usually collected within ${c.lag_min} min`)}`) : "")
     + fact("uses", "Used for", `<div class="bi-uses">${a.uses.map((u) => `<div>${u}</div>`).join("")}</div>`)
     + `</div></div>`;
@@ -6466,10 +6494,12 @@ const rosePick = (station) => (Number.isInteger(ROSE_TRAIN[station])
   && roseTrainOK(station, ROSE_TRAIN[station]) ? ROSE_TRAIN[station] : null);
 // A train divided from a band of two directions (BRIEFING §40) shares its
 // period range with its twin, so its headings are part of the range.
-function roseRange(station, i) {
+// Plain for a petal's title and the rose's words; `drawn` for its readout.
+function roseRange(station, i, drawn = false) {
   const t = roseOf(station).trains[i];
-  return `${t.period_lo_s.toFixed(1)}\u2013${t.period_hi_s.toFixed(1)} s`
-    + (t.from_lo_deg != null ? ` from ${t.from_lo_deg}\u2013${t.from_hi_deg}&deg;` : "");
+  const pair = (a, b) => (drawn ? dashed(a, b) : `${a}\u2013${b}`);
+  return `${pair(t.period_lo_s.toFixed(1), t.period_hi_s.toFixed(1))} s`
+    + (t.from_lo_deg != null ? ` from ${pair(t.from_lo_deg, t.from_hi_deg)}&deg;` : "");
 }
 const roseTime = (f) => new Date(f.time_utc).getTime();
 
@@ -6691,7 +6721,7 @@ function roseReadout(state, station) {
   const share = k != null && f.train_share && f.train_share[k];
   if (share) {
     const sum = share.reduce((a, b) => a + b, 0);
-    return scale + sep + seg(`${roseRange(station, k)}: `
+    return scale + sep + seg(`${roseRange(station, k, true)}: `
       + (ROSE_MODE === "height" ? height(f.hs_m * Math.sqrt(sum))
         : `${rosePct(sum)} <span class="unit">of the energy</span>`), " v");
   }
@@ -6733,7 +6763,7 @@ function roseLegend(mode) {
   const off = mode !== "period";
   return `<div class="legend${off ? " off" : ""}"${off ? ' aria-hidden="true"' : ' aria-label="Periods, shortest faintest"'}>`
     + `${ROSE_BAND_KEYS.map((b, i) =>
-      `<span title="${ROSE_BANDS[i]}"><i class="sw rb rb${i}"></i>${b}</span>`).join("")}</div>`;
+      `<span title="${ROSE_BANDS[i]}"><i class="sw rb rb${i}"></i>${drawDashes(b).replace(/(\d)\+/, (_, d) => `${d}${plusAfter(d)}`)}</span>`).join("")}</div>`;
 }
 
 // The Height / Period toggle: one button showing what a tap turns to, as the
@@ -7198,7 +7228,7 @@ const isoHour = (ms) => new Date(ms).toISOString().replace(/\.\d+Z$/, "Z");
 // A height with its sign, for the north-less-south line.
 const signedHeight = (m) => {
   if (m == null) return "—";
-  const sign = m < 0 ? "−" : "+";
+  const sign = SIGN[m < 0 ? "−" : "+"];
   const a = Math.abs(m);
   return dual(`${sign}${(a * FT_PER_M).toFixed(1)} ft`, `${sign}${a.toFixed(2)} m`);
 };
@@ -7681,7 +7711,7 @@ function buildSpec(id, mode, steps) {
       const d = a == null || b == null ? null : k(a) - k(b);
       const at = (v) => (v == null ? "—" : `${v}%`);
       return `Buoy at ${at(k(a))} of its day's range &middot; ${name} at ${at(k(b))} &middot; `
-        + value(`difference ${d == null ? "—" : (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d)}`);
+        + value(`difference ${d == null ? "—" : (d > 0 ? SIGN["+"] : d < 0 ? SIGN["−"] : "") + Math.abs(d)}`);
     },
   };
 }
@@ -7791,7 +7821,7 @@ const dayOnly = (iso) => new Date(iso).toLocaleDateString(undefined, {day: "nume
 // Heights either side of a spread of runs, imperial first: "2.8–3.4 ft
 // (0.85–1.04 m)".
 const heightSpan = (lo, hi) => (Math.abs(hi - lo) < 0.005 ? height(lo)
-  : dual(`${(lo * FT_PER_M).toFixed(1)}–${(hi * FT_PER_M).toFixed(1)} ft`, `${lo.toFixed(2)}–${hi.toFixed(2)} m`));
+  : dual(`${dashed((lo * FT_PER_M).toFixed(1), (hi * FT_PER_M).toFixed(1))} ft`, `${dashed(lo.toFixed(2), hi.toFixed(2))} m`));
 
 function fcSpec(id, mode, steps) {
   const station = buoyFeed(DATA.station) || "the buoy";
@@ -8177,7 +8207,7 @@ function chartPlot(id, spec, at, steps = chartSteps(id), view = chartView(steps,
     const y = f(Y(tk.at));
     const cls = spec.zero && tk.at === 0 ? "zero" : "grid";
     return `<line class="${cls}" x1="${l}" x2="${w - r}" y1="${y}" y2="${y}"/>`
-      + `<text class="tick ytick" x="${l + 2}" y="${f(Y(tk.at) - 3)}">${tk.text}</text>`;
+      + `<text class="tick ytick" x="${l + 2}" y="${f(Y(tk.at) - 3)}">${svgSigned(tk.text)}</text>`;
   }).join("");
 
   let lastLabel = -Infinity;
@@ -8441,7 +8471,7 @@ function chartBody(key) {
     <div class="plot">${moving.plot}</div>
     <div class="under">${moving.under}</div>
     ${chartLegend(spec)}
-    ${spec.held ? `<span class="chart-note">${period(spec.held)}</span>` : ""}`;
+    ${spec.held ? `<span class="chart-note">${period(drawDashes(spec.held))}</span>` : ""}`;
     }
   }
   return `<div class="chart-body${CHART_MAX === key ? " maxed" : ""}" data-chart="${key}">
@@ -9485,7 +9515,7 @@ function rangePlot(v, at) {
   ticks.forEach((tk) => {
     grid += `<line class="grid" x1="${l}" x2="${w - r}" y1="${f(Y(tk.at))}" y2="${f(Y(tk.at))}"/>`;
     // Left of the bars, in their own margin, so no bar sits on its scale.
-    labels += `<text class="tick ytick" x="0" y="${f(Y(tk.at) + 3)}">${tk.text}</text>`;
+    labels += `<text class="tick ytick" x="0" y="${f(Y(tk.at) + 3)}">${svgSigned(tk.text)}</text>`;
   });
   v.days.forEach((d, k) => {
     const cx = l + (k + 0.5) * slot, y0 = Y(d.hi.height_m), y1 = Y(d.lo.height_m);
@@ -9710,7 +9740,7 @@ function offAt(iso, nowMs) {
 function offSpan([a, b], nowMs) {
   if (a === b) return offAt(a, nowMs);
   const da = offDay(a, nowMs), db = offDay(b, nowMs);
-  const pair = (x, y) => `${x}\u2013${y}`;
+  const pair = (x, y) => dashed(x, y, {open: true});
   if ((da === db || !db) && da !== "tomorrow") return `${da ? `${da}, ` : ""}${pair(offClock(a), offClock(b))}`;
   if (db === "tomorrow" && (da === db || !da)) return `${pair(offClock(a), offClock(b))} tomorrow`;
   return pair(offAt(a, nowMs), offAt(b, nowMs));
@@ -10452,7 +10482,7 @@ function patPressures(R) {
       return `${name} <span class="pat-late">not in${since ? ` since ${since}` : ""}</span>`;
     }
     const v = -G[key];
-    return `${name} ${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)} hPa`;
+    return `${name} ${v > 0 ? SIGN["+"] : v < 0 ? SIGN["−"] : ""}${Math.abs(v).toFixed(1)} hPa`;
   }).join(" and ") + ".";
 }
 function patEvidence(R) {
@@ -13625,7 +13655,7 @@ Promise.all([
         return;
       }
       const f = (S.t - S.m.t0) / (S.m.t1 - S.m.t0), r = Math.round(S.t);
-      this.bar.querySelector(".sf-min").textContent = `${r < 0 ? "−" : "+"}${Math.abs(r)} min`;
+      this.bar.querySelector(".sf-min").innerHTML = `${SIGN[r < 0 ? "−" : "+"]}${Math.abs(r)} min`;
       this.bar.querySelector(".sf-past").style.width = `${(100 * f).toFixed(2)}%`;
       this.bar.querySelector(".sf-head").style.left = `${(100 * f).toFixed(2)}%`;
       const track = this.bar.querySelector(".sf-track");
@@ -13635,7 +13665,7 @@ Promise.all([
       if (!S.started) return;
       const text = fillReadout(S);
       track.setAttribute("aria-valuetext", text);
-      if (this.cap.textContent !== text) this.cap.textContent = text;
+      if (this.cap.textContent !== text) this.cap.innerHTML = drawSigns(drawDashes(svgText(text)));
       this.map.triggerRepaint();
     }
 
