@@ -1355,7 +1355,7 @@ reload.
     lines. Open: the owner's look on an iPhone (WebKit unmeasured); the
     icon stays in ink where those boxes' marks are grey (not asked).
 
-### Group 35: the Wind card's shore box, refined -- branch claude/sharp-babbage-9ikiyq
+### Group 35: the Wind card's shore box, refined -- merged without a PR (owner's word, 2026-12-20, after Tests passed on the branch; branch claude/sharp-babbage-9ikiyq)
 
 64. **"Light" on its own line, and 14 under the break's name** (owner's
     requests, 2026-12-20) -- built: a light wind's side always breaks
