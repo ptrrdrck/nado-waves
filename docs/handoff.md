@@ -1313,8 +1313,8 @@ reload.
 61. **The range's dash and "+" on the figures' centre, spaced by a table**
     (owner's report, 2026-12-19, on the iPhone: both "a bit low", the dash
     "too close to the 6"; briefing.md, the headline's "+" section, last
-    bullet) -- built on `claude/upbeat-maxwell-aoqvft`, not merged
-    (merge on the owner's word): `rangeDrawn` and `DASH_GAP`, the dash
+    bullet) -- built and merged to master without a PR (owner's call,
+    2026-12-20, as for item 60): `rangeDrawn` and `DASH_GAP`, the dash
     raised 0.0725 em and the "+" 0.0875 em, the space beside each set by
     the digit next to it (the owner's pick, option C of a mock on the
     iPhone, 0.01 em more after a 2). The span hypothesis was falsified on
@@ -1325,7 +1325,7 @@ reload.
     readouts, notes, swell window, tide, fill caption, chart axes. Letters
     in a span spaced by the same rule. Chromium: all within 1 device px
     at 3x, layout unchanged.
-    Open: the owner's look on the iPhone, and the merge.
+    Open: the owner's look on the iPhone (WebKit unmeasured).
 
 ### Carryover prompts
 
