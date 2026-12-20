@@ -772,16 +772,21 @@ svg.sun.gone{stroke:var(--faint)}
    pills; the class line, its 16 px symbol (set C, weather-map marks) in the
    Offshore box's signal column, 8 px from the words, at 15 px 600 ink, the
    page's caret at its end and the whole line a tap. Shut by default; the
-   fold holds one "why" sentence, 14 px ink, one evidence line, 13 px soft,
-   and NWS San Diego's sentence, 14 px ink, all in the words' column, 24 px
-   in. A warning in force stays outside the fold, under its rule, by the
+   fold holds one "why" sentence, one evidence line and NWS San Diego's
+   sentence, all in the words' column, 24 px in. Since 2026-12-20 (owner's
+   request) every sentence in the fold is set as the Offshore box's line
+   under a swell (`.off-due`): 14.5 px soft on the page's 1.5 line. A
+   warning in force stays outside the fold, under its rule, by the
    Briefing's triangle. Every mark in one grey. */
 /* On the card spacing (2026-12-20; round 10's rules): 14 under the shore
    box, the class line's words 14 under the title's ink; 14 from the last
    line's words to the foot, shut or open; a one-line warning's triangle,
    which hangs below its words, 14 from the foot too (it reserves its own
    room, so a wrapped warning ends on its words); 17.5 either side of the
-   rule. */
+   rule. Open (2026-12-20, owner's request): the class line's baseline
+   13.5 over the first sentence's cap top, as a swell's line is over its
+   sentence in the Offshore box; 13.5 between the fold's sentences (13.2-
+   13.6 in the old type), the foot and the rule kept. */
 .offbox.patbox{margin-top:5.5px;padding-bottom:8.41px}
 .pat-head{display:grid;grid-template-columns:16px minmax(0,1fr) auto;column-gap:8px;align-items:center;
           min-height:24px;margin-top:-.875px;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -794,12 +799,10 @@ svg.sun.gone{stroke:var(--faint)}
          stroke-linecap:round;stroke-linejoin:round;transform:translateY(-.28px)}
 .pat-sym .f{fill:var(--faint);stroke:none}
 .pat-class{font-size:15px;font-weight:600;color:var(--ink);line-height:1.35}
-.pat-body{padding-left:24px;margin-top:1.375px}
-.pat-why{font-size:14px;line-height:1.4;color:var(--ink)}
-.pat-ev{font-size:13px;line-height:1.4;color:var(--soft);margin-top:4px}
-.pat-body > .pat-ev:last-child{margin-bottom:.4px}
+.pat-body{padding-left:24px;margin-top:-4.625px;font-size:14.5px}
+.pat-body > * + *{margin-top:1.75px}
+.pat-body > :last-child{margin-bottom:-1.16px}
 .pat-late{color:var(--faint)}
-.pat-nws{font-size:14px;line-height:1.4;color:var(--ink);margin-top:4px}
 .pat-rule{height:1px;background:var(--line);margin:5.91px 0 8.44px}
 .pat-w{display:flex;align-items:flex-start;gap:6px;font-size:13px;color:var(--soft);margin-top:5px}
 .pat-rule + .pat-w{margin-top:0}

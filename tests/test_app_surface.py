@@ -6121,8 +6121,13 @@ class TestTheCardSpacing:
         assert ".offbox.patbox{margin-top:5.5px;padding-bottom:8.41px}" in css
         assert "min-height:24px;margin-top:-.875px;" in css[css.index(".pat-head{"):][:220]
         assert ".patbox:has(> .pat-body[hidden]) > .pat-head{margin-bottom:-1.54px}" in css
-        assert ".pat-body{padding-left:24px;margin-top:1.375px}" in css
-        assert ".pat-body > .pat-ev:last-child{margin-bottom:.4px}" in css
+        # Open (2026-12-20, owner's request): the class line's baseline
+        # 13.5 over the first sentence's cap top, the Offshore box's swell
+        # line over its sentence; 13.5 between sentences; the foot and the
+        # rule kept. Measured at 320-1280 px, five classes: within 0.01 px.
+        assert ".pat-body{padding-left:24px;margin-top:-4.625px;font-size:14.5px}" in css
+        assert ".pat-body > * + *{margin-top:1.75px}" in css
+        assert ".pat-body > :last-child{margin-bottom:-1.16px}" in css
         assert ".pat-rule{height:1px;background:var(--line);margin:5.91px 0 8.44px}" in css
         assert ".pat-rule + .pat-w{margin-top:0}" in css
         assert ".pat-w:last-child{margin-bottom:.72px}" in css
@@ -7375,14 +7380,18 @@ class TestThePatternBox:
 
     def test_the_story_lines_styles(self):
         """Round 8: the class at 15 px 600 ink (the first line of the Swell
-        card's offshore box and the Tide card's Today box), the why 14 px
-        ink, the evidence 13 px soft; round 9, NWS's sentence 14 px ink."""
+        card's offshore box and the Tide card's Today box). Since
+        2026-12-20 (owner's request) every sentence in the fold, the why,
+        the evidence and NWS's, is set as the Offshore box's line under a
+        swell: 14.5 px, the box's soft grey and the page's line, none of
+        them in a type of its own."""
         css = SOURCE[:SOURCE.index("</style>")]
         assert ".pat-class{font-size:15px;font-weight:600;color:var(--ink);line-height:1.35}" in css
-        assert ".pat-why{font-size:14px;line-height:1.4;color:var(--ink)}" in css
-        # Round 9: NWS's sentence in the why's type, on its own line.
-        assert ".pat-nws{font-size:14px;line-height:1.4;color:var(--ink);margin-top:4px}" in css
-        assert ".pat-ev{font-size:13px;line-height:1.4;color:var(--soft);" in css
+        assert ".off-due{font-size:14.5px}" in css
+        assert "font-size:14.5px}" in css[css.index(".pat-body{"):][:80]
+        assert "color:var(--soft)" in css[css.index(".offbox{"):][:240]
+        for own in (".pat-why{", ".pat-ev{", ".pat-nws{"):
+            assert own not in css, own
         for gone in (".pat-track", ".pat-gauges", ".pat-zl", ".pat-how"):
             assert gone not in css, gone
 

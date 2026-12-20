@@ -1517,3 +1517,36 @@ Not checked in WebKit by a session. Tests: `TestThePatternBox` (the NWS
 sentences, the fold, the symbols, the warning outside the fold),
 `TestTheCardSpacing.test_the_pattern_box`; docs.html "The Pattern box"
 rewritten for the symbol, the fold and the sentence.
+
+### The fold in the Offshore sentence's type (2026-12-20)
+
+**The owner's request:** the words inside the Pattern box's fold set as
+the sentence under a swell's line in the Offshore box, the black ones grey
+too; and the class line to the fold's first sentence spaced as a swell's
+line is to its sentence.
+
+**As built:** the why, the evidence and NWS San Diego's sentence lose
+their own types (14 px ink, 13 px soft, 14 px ink, all on a 1.4 line) for
+the Offshore sentence's (`.off-due`): 14.5 px on `.pat-body`, the box's
+soft grey and the page's 1.5 line inherited. `.pat-late` keeps its faint
+grey, and an aged line still goes faint. The class line is unchanged
+(15 px 600 ink).
+
+**The spacing**, painted, the line's baseline to the next words' cap top:
+a swell's line to its sentence reads 13.5 px, and the class line to the
+first sentence read 18.5. Now 13.5 (`.pat-body` margin 1.375 → -4.625; it
+still starts 1.375 under the class line's 24 px row, so nothing overlaps
+the tap). Between the fold's sentences 13.5 (13.59 why to evidence, 13.19
+evidence to NWS before; the new line alone would have made them 15.75).
+The foot (14) and the rule above a warning (17.5) are kept: the last line's
+margin is now -1.16 px, whatever line ends the fold. Shut, nothing moves.
+
+**Measured** in Chromium, the page's own fonts, the published bundle of
+2026-12-20 06:28Z staged with an Offshore swell put in by hand and the
+clock pinned, five classes (calm with NWS; Santa Ana with a warning;
+onshore flow with the desert pressures not in; "other" without NWS; a
+front with the why alone), shut and open, at 320, 390, 1000 and 1280 px:
+every gap within 0.01 px of 13.5 / 13.5 / 14 / 17.5, and every shut box
+the same height as before. Not checked in WebKit by a session. Tests:
+`TestThePatternBox.test_the_story_lines_styles`,
+`TestTheCardSpacing.test_the_pattern_box`.
