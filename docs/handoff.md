@@ -1625,4 +1625,12 @@ wait for Tests, don't merge." to each.
     320-1280 px, 17 hours shut and open: foot 11.98-12.02, the rule 17.50
     both sides, every symbol's ink middle within 0.06 px of the cap middle
     (the drop 0.41 over by design). Not yet seen on the owner's iPhone.
+    **The fold in the Offshore sentence's type (2026-12-20, owner's
+    request; tide_wind_sun.md, same title):** the why, evidence and NWS
+    sentences at `.off-due`'s 14.5 px soft on the page's line; the class
+    line 13.5 over the first sentence, as an Offshore swell line over its
+    sentence; 13.5 between sentences; foot and rule kept. With it, a
+    number's sign no longer parts from its number anywhere (`.sign` raised
+    by position, not a box; briefing.md's "+" section). Both on master.
+    Open: the owner's look on an iPhone (WebKit).
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
