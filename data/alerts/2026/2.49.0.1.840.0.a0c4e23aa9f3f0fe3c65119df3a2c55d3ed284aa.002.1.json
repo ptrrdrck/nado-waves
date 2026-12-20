@@ -1,0 +1,107 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.a0c4e23aa9f3f0fe3c65119df3a2c55d3ed284aa.002.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.a0c4e23aa9f3f0fe3c65119df3a2c55d3ed284aa.002.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.a0c4e23aa9f3f0fe3c65119df3a2c55d3ed284aa.002.1",
+        "areaDesc": "San Diego County Coastal Areas; San Diego County Inland Valleys; Riverside County Mountains; San Diego County Mountains; Coachella Valley; San Diego County Deserts; San Gorgonio Pass Near Banning; Orange County Coastal",
+        "geocode": {
+            "SAME": [
+                "006073",
+                "006065",
+                "006059"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ050",
+                "CAZ056",
+                "CAZ058",
+                "CAZ061",
+                "CAZ062",
+                "CAZ065",
+                "CAZ552"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ050",
+            "https://api.weather.gov/zones/forecast/CAZ056",
+            "https://api.weather.gov/zones/forecast/CAZ058",
+            "https://api.weather.gov/zones/forecast/CAZ061",
+            "https://api.weather.gov/zones/forecast/CAZ062",
+            "https://api.weather.gov/zones/forecast/CAZ065",
+            "https://api.weather.gov/zones/forecast/CAZ552"
+        ],
+        "references": [
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e72c1fba2ac62e6dd17610033cf5f81d8a869053.001.1",
+                "identifier": "urn:oid:2.49.0.1.840.0.e72c1fba2ac62e6dd17610033cf5f81d8a869053.001.1",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-12-19T13:12:00-08:00"
+            }
+        ],
+        "sent": "2026-12-19T21:42:00-08:00",
+        "effective": "2026-12-19T21:42:00-08:00",
+        "onset": "2026-12-21T04:00:00-08:00",
+        "expires": "2026-12-20T06:15:00-08:00",
+        "ends": "2026-12-22T04:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Wind Advisory issued December 19 at 9:42PM PST until December 22 at 4:00AM PST by NWS San Diego CA",
+        "description": "* WHAT...For the coastal areas and lower deserts: west and northwest\nwinds 20 to 30 MPH with gusts up to 45 MPH, near 35 MPH in the\nvalleys. For the mountain areas: west winds 25-35 MPH with gusts up\nto 60 MPH along desert slopes.\n\n* WHERE...Apple and Lucerne Valleys and San Bernardino County\nMountains, highest on Monday afternoon and evening.\n\n* WHEN...From 4 AM Monday to 4 AM PST Tuesday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Tree\nlimbs could be blown down and a few power outages may result.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "NPWSGX"
+            ],
+            "WMOidentifier": [
+                "WWUS76 KSGX 200542"
+            ],
+            "NWSheadline": [
+                "WIND ADVISORY REMAINS IN EFFECT FROM 4 AM MONDAY TO 4 AM PST TUESDAY"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.CON.KSGX.WI.Y.0031.261221T1200Z-261222T1200Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-22T04:00:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "WIY"
+            ]
+        }
+    }
+}
