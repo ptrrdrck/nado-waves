@@ -4530,16 +4530,22 @@ class TestTheSunSeason:
     each break sees the sun set -- behind Point Loma or in the sea, left of
     the point. The Sun card that carried it came off the Forecast tab on
     2026-11-30 (owner's request) and its text moved under the Briefing's
-    strip, a row a break. Since 2026-12-10 (owner's design, F of six mocked)
-    one line takes the rows' place: only the breaks whose sunset differs
-    from the strip's sea horizon, by how much; tapped, where each break's
-    sun goes down and until when."""
+    strip, a row a break; on 2026-12-10 (owner's design, F of six mocked)
+    one line took the rows' place. Since 2026-12-20 (owner's design) there
+    is no strip: one sentence, whichever of sunrise and sunset is next by
+    the reader's clock, the line's Point Loma clause closing a sunset's;
+    tapped, what it stands on and, on a sunset, where each break's sun goes
+    down and until when."""
 
-    FNS = SOURCE[SOURCE.index("function briefSunDay("):SOURCE.index("// The strip: the day midnight to midnight")]
+    FNS = SOURCE[SOURCE.index("const BRIEF_SUN_WHEN = "):SOURCE.index("let SUN_SAID = ")]
     SUNS = SOURCE[SOURCE.index("function briefSuns("):]
     SUNS = SUNS[:SUNS.index("\n}\n") + 3]
+    ICON = SOURCE[SOURCE.index("const BRIEF_SUN = "):]
+    ICON = ICON[:ICON.index("};\n") + 3]
+    CLOCK = SOURCE[SOURCE.index("const clock = "):]
+    CLOCK = CLOCK[:CLOCK.index("});\n") + 4]
     DAYS = SOURCE[SOURCE.index("const COAST_TZ = "):SOURCE.index("const listJoin = ")]
-    nb = " "
+    nb = "\u00a0"
 
     @staticmethod
     def day(sea, north, center, south, ck="point_loma", sk="point_loma"):
@@ -4563,26 +4569,48 @@ class TestTheSunSeason:
             {"kind": "point_loma", "from": "2027-02-26", "to": "2027-10-14"},
             {"kind": "sea", "from": "2027-10-15", "to": "2027-12-10"}]}}
 
+    # The briefing's day of 10 Dec at Coronado, its night edges forecast.daylight's.
+    B = {"tide": {"start_utc": "2026-12-10T08:00:00Z", "end_utc": "2026-12-11T08:00:00Z",
+                  "nights": [["2026-12-10T08:00:00Z", "2026-12-10T14:40:27Z"],
+                             ["2026-12-11T00:43:28Z", "2026-12-11T08:00:00Z"]]}}
+
+    def live(self):
+        """LIVE's `sun` as a build on 10 Dec carries it: that day and the next."""
+        nxt = self.day(44, 41, 44, 44, "sea", "sea")
+        nxt["sunrise_utc"], nxt["sunset_utc"] = "2026-12-11T14:41:00Z", "2026-12-12T00:44:00Z"
+        for b in nxt["breaks"].values():
+            b["seen_utc"] = b["seen_utc"].replace("2026-12-11T", "2026-12-12T")
+        return {"days": {"2026-12-10": self.day(43, 40, 43, 43, "sea", "sea"), "2026-12-11": nxt},
+                "seasons": self.SEASONS}
+
     def run(self, script: str, sun: dict) -> list[str]:
         node = shutil.which("node")
         if node is None:
             pytest.skip("node is not available")
         prelude = ('const briefNum = (s) => `<b class="brief-num">${s}</b>`;\n'
                    'const SHORT = {coronado_north: "North", coronado_center: "Center",'
-                   ' coronado_south: "South"};\n')
-        out = subprocess.run([node, "-e", prelude + self.DAYS + self.SUNS + self.FNS
-                              + f"const SUN = {json.dumps(sun)};\n" + script],
-                             capture_output=True, text=True, check=True)
+                   ' coronado_south: "South"};\nconst BRIEF_ROWS = new Set();\nconst NOW = null;\n')
+        env = {**os.environ, "TZ": "America/Los_Angeles", "LANG": "en_US.UTF-8", "LC_ALL": "en_US.UTF-8"}
+        out = subprocess.run([node, "-e", prelude + self.CLOCK + self.DAYS + self.SUNS + self.ICON + self.FNS
+                              + f"const SUN = {json.dumps(sun)};\nconst B = {json.dumps(self.B)};\n" + script],
+                             capture_output=True, text=True, check=True, env=env)
         return out.stdout.strip().split("\n")
 
     def diff(self, day: dict) -> str:
         return self.run("console.log(JSON.stringify(briefSunDiff(SUN)));", day)[0]
 
+    @staticmethod
+    def plain(html: str) -> str:
+        """The words as read: no tags, any no-break space a space."""
+        import re
+        return re.sub(r"<[^>]+>", "", html).replace("\u00a0", " ").replace("\u202f", " ")
+
     def test_only_the_breaks_behind_the_point_by_their_minutes(self):
         """Today's: North behind Point Loma 3 min before the sea horizon,
-        Center and South in the sea, so North alone."""
-        n = lambda m: f'<b class=\\"brief-num\\">{m}</b>'
-        north = f'"Setting behind Point Loma, {n(3)}{self.nb}min earlier at North"'
+        Center and South in the sea, so North alone. The minutes bold with
+        their unit, as the sentence's countdown is (2026-12-20)."""
+        n = lambda m: f'<b class=\\"brief-num\\">{m}{self.nb}min</b>'
+        north = f'"setting behind Point Loma, {n(3)} earlier at North"'
         assert self.diff(self.day(43, 40, 43, 43, "sea", "sea")) == north
         # A break that sets in the sea is left out (owner's call): its own sea
         # horizon is seconds from Center's, and four days a year the clocks
@@ -4595,9 +4623,10 @@ class TestTheSunSeason:
         """Owner's words, 2026-12-11 (over 2026-12-10's "North 7, Center and
         South 6 min earlier"): "Setting behind Point Loma, 7 min earlier at
         North, 6 min earlier at Center and South", and three more, the
-        first four below. Two groups a comma apart, three with "and"."""
+        first four below. Two groups a comma apart, three with "and". Since
+        2026-12-20 it closes the sunset sentence, so it starts lower case."""
         said = lambda d: json.loads(self.diff(d)).replace('<b class="brief-num">', "").replace("</b>", "")
-        nb, lead = self.nb, "Setting behind Point Loma, "
+        nb, lead = self.nb, "setting behind Point Loma, "
         assert said(self.day(50, 43, 44, 44)) == f"{lead}7{nb}min earlier at North, 6{nb}min earlier at Center and South"
         assert said(self.day(50, 43, 43, 44)) == f"{lead}7{nb}min earlier at North and Center, 6{nb}min earlier at South"
         assert said(self.day(50, 45, 45, 45)) == f"{lead}5{nb}min earlier at North, Center, and South"
@@ -4606,25 +4635,133 @@ class TestTheSunSeason:
         assert said(self.day(50, 42, 44, 50, sk="sea")) == f"{lead}8{nb}min earlier at North, 6{nb}min earlier at Center"
         assert said(self.day(50, 43, 43, 50, sk="sea")) == f"{lead}7{nb}min earlier at North and Center"
 
-    def test_the_strip_clears_the_folds_clip(self):
+    def next_at(self, iso: str, sun) -> dict | None:
+        got = self.run(f'const u = briefSunNext(B, Date.parse("{iso}"), SUN);\n'
+                       "console.log(JSON.stringify(u && {rise: u.rise, at: u.at, key: u.key || null}));", sun)[0]
+        return json.loads(got)
+
+    def test_the_next_of_the_two_by_the_readers_clock(self):
+        """Owner's words, 2026-12-20: "Sunset sentence appears after the sun
+        has risen, and sunrise after the sun has set." By the reader's clock,
+        not the briefing's day, so after dark it is tomorrow's sunrise, which
+        LIVE's block carries (the build's day and the next). LIVE's own
+        times (forecast.sunset), each with its day; without them the
+        briefing's night edges (forecast.daylight), which stop at its day's
+        end. Nothing ahead, nothing said."""
+        sun = self.live()
+        assert self.next_at("2026-12-10T12:00:00Z", sun) == {"rise": True, "at": "2026-12-10T14:40:00Z",
+                                                             "key": "2026-12-10"}
+        assert self.next_at("2026-12-10T20:00:00Z", sun) == {"rise": False, "at": "2026-12-11T00:43:00Z",
+                                                             "key": "2026-12-10"}
+        # After sunset on the 10th (5 PM): the 11th's sunrise, past the briefing's day.
+        assert self.next_at("2026-12-11T01:00:00Z", sun) == {"rise": True, "at": "2026-12-11T14:41:00Z",
+                                                             "key": "2026-12-11"}
+        assert self.next_at("2026-12-11T20:00:00Z", sun)["key"] == "2026-12-11"
+        # Without LIVE's, the briefing's own, then nothing past its day.
+        assert self.next_at("2026-12-10T20:00:00Z", None) == {"rise": False, "at": "2026-12-11T00:43:28Z",
+                                                              "key": None}
+        assert self.next_at("2026-12-11T01:00:00Z", None) is None
+        # LIVE's days all passed (a build over a day old), and the briefing's: nothing.
+        assert self.next_at("2026-12-13T01:00:00Z", sun) is None
+
+    def said(self, iso: str, sun) -> str:
+        return self.plain(json.loads(self.run(
+            f'const t = Date.parse("{iso}"), u = briefSunNext(B, t, SUN);\n'
+            "console.log(JSON.stringify(briefSunSaid(u, t)));", sun)[0]))
+
+    def test_the_sentence(self):
+        """Owner's words, 2026-12-20: "Sunrise is at 6:46 AM, in 8 h 23 min."
+        and "Sunset is at 4:46 PM, in 11 h X min, setting behind Point Loma,
+        1 min earlier at North." The countdown is the Tide card's next
+        turn's (`turnCountdown`) without its "~": whole minutes, rounded up,
+        so never "0 min"."""
+        sun = self.live()
+        assert self.said("2026-12-10T06:17:00Z", sun) == "Sunrise is at 6:40 AM, in 8 h 23 min."
+        assert self.said("2026-12-10T21:31:00Z", sun) == ("Sunset is at 4:43 PM, in 3 h 12 min, setting behind"
+                                                          " Point Loma, 3 min earlier at North.")
+        assert self.said("2026-12-10T06:40:00Z", sun).endswith(", in 8 h.")
+        assert self.said("2026-12-10T13:55:00Z", sun).endswith(", in 45 min.")
+        assert self.said("2026-12-10T14:39:30Z", sun).endswith(", in 1 min.")
+        assert self.said("2026-12-10T06:16:50Z", sun).endswith(", in 8 h 24 min.")
+        # Without LIVE's day, no break to name: the sentence ends at the countdown.
+        assert self.said("2026-12-10T21:31:00Z", None) == "Sunset is at 4:43 PM, in 3 h 13 min."
+        # The clock keeps its AM / PM, and a number its unit, at a line's end.
+        raw = json.loads(self.run('const t = Date.parse("2026-12-10T06:17:00Z");\n'
+                                  "console.log(JSON.stringify(briefSunSaid(briefSunNext(B, t, SUN), t)));", sun)[0])
+        assert " AM" not in raw and f"8{self.nb}h 23{self.nb}min" in raw
+
+    def block(self, iso: str) -> str:
+        return json.loads(self.run(f'console.log(JSON.stringify(briefSunBlock(B, Date.parse("{iso}"), SUN)));',
+                                   self.live())[0])
+
+    def test_one_line_its_icon_first_tapped_for_what_it_stands_on(self):
+        """Owner's design, 2026-12-20: the strip and the line under it are
+        one sentence, the sunrise or sunset icon at its start on the first
+        line, as the Tide and wind-pattern boxes hang theirs, 16 px to match
+        them (owner's call; 20 on the strip). One tap: what it stands on,
+        and on a sunset where each break's sun goes down and until when."""
+        rise, sets = self.block("2026-12-10T06:17:00Z"), self.block("2026-12-10T21:31:00Z")
+        for html, kind in ((rise, "rise"), (sets, "set")):
+            assert html.startswith('<button type="button" class="brief-sun" data-brief-row="sun" data-brief-sun="')
+            assert html.index('<svg class="sun"') < html.index("<span data-brief-sun-said>") < html.index("</button>")
+            assert html.count("data-brief-row=") == 1 and 'aria-expanded="false"' in html
+            icon = json.loads(self.run(f"console.log(JSON.stringify(BRIEF_SUN.{kind}));", {})[0])
+            assert icon in html
+            when = html[html.index('<div class="brief-when brief-when-sun" hidden>'):]
+            assert when.startswith('<div class="brief-when brief-when-sun" hidden><div>Computed · the sea horizon'
+                                   " at Center</div>")
+        assert "behind Point Loma all year." in sets and "in the sea until" in sets
+        assert "Point Loma" not in rise
+        # The icon's column and gap are the Tide and wind-pattern boxes',
+        # its 3 px down theirs (`.brief-signal`): its ink's middle on the
+        # first line's cap middle, 0.12 px under it painted at 320-430 px.
+        grid = "display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start"
+        assert f".brief-sun{{{grid};" in SOURCE and f".off-swell{{{grid}}}" in SOURCE
+        assert ".brief-sun svg.sun{display:block;width:16px;height:16px;margin-top:3px}" in SOURCE
+        assert ".brief-signal{display:block;width:16px;height:16px;margin-top:3px;" in SOURCE
+        # The tapped lines under the words, not the icon.
+        assert ".brief-when.brief-when-sun{padding-left:24px;margin-top:2px}" in SOURCE
+        # The strip, its line and their pieces are gone; the rows a break too.
+        for gone in ("brief-sunstrip", "briefSunStrip", "fitBriefSun", "drawBriefSun", "BRIEF_SUNSTRIP_H",
+                     "brief-sundiff", 'data-brief-row="sunset"', "BRIEF_SUN_ICON", "briefSunTimes",
+                     "briefSunDay", "svg.sun.gone", "Today's sun:",
+                     "briefSeaLines", "brief-seas", "brief-sea-next", "sunSeason", "SUN_TABS",
+                     "Never clears the point here", "left of the point, until"):
+            assert gone not in SOURCE, gone
+
+    def test_it_counts_down_on_the_second(self):
+        """As the Tide card's next turn does: the minute's redraw keeps the
+        page load's phase. The words change in place; when the next event
+        changes, at sunrise or sunset, LIVE is drawn again."""
+        tick = SOURCE[SOURCE.index("function tickSun() {"):]
+        tick = tick[:tick.index("\n}\n")]
+        assert 'if (!u || el.dataset.briefSun !== briefSunId(u)) { show("now"); return; }' in tick
+        assert "span.innerHTML = said;" in tick
+        assert "  setInterval(tickTurn, 1000);\n" in SOURCE and "  setInterval(tickSun, 1000);\n" in SOURCE
+
+    def test_the_icon_clears_the_folds_clip(self):
         """Owner's report on an iPhone, 2026-12-11: first in the fold (no
-        alert), the 20 px icons' ink began 2.3 px above the fold's clip, its
-        first line's ink (`--brief-ink`, 2026-10-31), and lost its top. That
-        clip stands; the strip's ink starts at or under it. The icon's
-        highest ink is its arrow's round end at y 3 of 24, less half the
-        stroke."""
+        alert), the strip's icons' ink began above the fold's clip, its
+        first line's ink (`--brief-ink`, 2026-10-31), and lost its top. The
+        clip stands. The icon's highest ink is its arrow's round end at y 3
+        of 24, less half the stroke; Chromium draws the icon on a whole CSS
+        pixel, up to half a pixel off its layout. With half a pixel over the
+        block it clears the clip by 1.37 px on paper, 1.25-1.5 painted at
+        320-430 px; with none, 0.5 painted at 320."""
         import re
         ink = float(re.search(r"--brief-ink:([\d.]+)px", SOURCE).group(1))
-        base = int(re.search(r"const sunBase = (\d+), barTop", SOURCE).group(1))
-        size = int(re.search(r"const BRIEF_SUN_ICON = (\d+);", SOURCE).group(1))
+        first = float(re.search(r"\.briefing \.fold-body > \.brief-sunblock:first-child\{padding-top:([\d.]+)px\}",
+                                SOURCE).group(1))
+        down = float(re.search(r"\.brief-sun svg\.sun\{[^}]*margin-top:([\d.]+)px", SOURCE).group(1))
         stroke = float(re.search(r"svg\.sun\{[^}]*stroke-width:([\d.]+)", SOURCE).group(1))
-        assert 'y="${sunBase - 18}"' in SOURCE
-        assert re.search(r'M12 3v7', SOURCE) and min(map(float, re.findall(r"M\d+\.?\d* (\d+\.?\d*)",
+        assert re.search(r"M12 3v7", SOURCE) and min(map(float, re.findall(r"M\d+\.?\d* (\d+\.?\d*)",
                                                      SOURCE[SOURCE.index("const BRIEF_SUN = "):][:300]))) == 3
-        top = (base - 18) + size * (3 - stroke / 2) / 24
-        assert top >= ink + 0.5, top
-        h = int(re.search(r"const BRIEF_SUNSTRIP_H = (\d+);", SOURCE).group(1))
-        assert f".brief-sunstrip{{display:block;width:100%;height:{h}px;" in SOURCE and base + 7 + 8 + 1 <= h
+        icon_ink = 16 * (3 - stroke / 2) / 24
+        assert first + down + icon_ink - ink >= 1.25, first + down + icon_ink - ink
+        # After a block, its rule 20 over the icon's ink, the sun block's top
+        # mark (the card spacing's 20, 2026-12-20; 15.29 over the strip's).
+        pad = float(re.search(r"\.brief-block \+ \.brief-sunblock\{padding-top:([\d.]+)px\}", SOURCE).group(1))
+        assert abs(pad + down + icon_ink - 20) < 0.01, pad + down + icon_ink
 
     def seasons(self, key: str) -> str:
         return self.run(f'console.log(briefSunSeasons(SUN, "{key}"));', {"seasons": self.SEASONS})[0]
@@ -4644,44 +4781,6 @@ class TestTheSunSeason:
         assert "closest" not in self.seasons("2026-12-10") and "25 Feb" not in self.seasons("2026-12-10")
         # The season the payload's year ends in has no date to give.
         assert self.seasons("2027-12-01").endswith("Center in the sea. South in the sea.")
-
-    def test_the_strip_prints_lives_own_sea_horizon(self):
-        """The line is a difference from the time the strip shows, so the
-        strip shows LIVE's own (forecast.sunset), the time every break's is
-        measured from; the briefing's night edges (forecast.daylight) are
-        another computation, a minute or two off by the clock on over half
-        the year. Without LIVE's day, or far from it, the strip keeps its own."""
-        B = {"tide": {"start_utc": "2026-12-10T08:00:00Z", "end_utc": "2026-12-11T08:00:00Z",
-                      "nights": [["2026-12-10T08:00:00Z", "2026-12-10T14:40:27Z"],
-                                 ["2026-12-11T00:43:28Z", "2026-12-11T08:00:00Z"]]}}
-        sun = {"days": {"2026-12-10": self.day(43, 40, 43, 43, "sea", "sea")}}
-        got = self.run(f"const B = {json.dumps(B)};\n"
-                       "console.log(JSON.stringify(briefSunTimes(B, SUN)));\n"
-                       "console.log(JSON.stringify(briefSunTimes(B, null)));\n"
-                       'console.log(JSON.stringify(briefSunDay(B, SUN).key));\n', sun)
-        assert json.loads(got[0]) == [{"rise": True, "at": "2026-12-10T14:40:00Z"},
-                                      {"rise": False, "at": "2026-12-11T00:43:00Z"}]
-        assert json.loads(got[1]) == [{"rise": True, "at": "2026-12-10T14:40:27Z"},
-                                      {"rise": False, "at": "2026-12-11T00:43:28Z"}]
-        assert json.loads(got[2]) == "2026-12-10"
-
-    def test_it_sits_under_the_strip_each_line_tapped_for_its_own(self):
-        """Owner's call, 2026-12-10: the strip's tap says what it stands on,
-        the line's where each break's sun goes down."""
-        block = SOURCE[SOURCE.index("function briefSunBlock("):SOURCE.index("function briefSunDay(")]
-        assert "function briefSunBlock(B, sun = NOW && NOW.sun) {" in block
-        order = ['data-brief-row="sun" data-brief-sun', "${BRIEF_SUN_WHEN}</div>",
-                 '<button type="button" class="brief-sundiff" data-brief-row="sunset"', "${seasons}</div>"]
-        assert [block.index(x) for x in order] == sorted(block.index(x) for x in order)
-        assert "const day = briefSunDay(B, sun), diff = day ? briefSunDiff(day.day) : \"\";" in block
-        # Left-aligned (owner's call, 2026-12-11; it sat at the strip's right end).
-        assert "text-align:left;cursor:pointer}" in SOURCE[SOURCE.index(".brief-sundiff{"):]
-        # Bigger (owner's request): icons 20 px from 16, times 16 px from 11.5.
-        assert "const BRIEF_SUN_ICON = 20;" in SOURCE and ".brief-sunstrip .time{font-size:16px;" in SOURCE
-        # The rows a break are gone, with their words.
-        for gone in ("briefSeaLines", "brief-seas", "brief-sea-next", "sunSeason", "SUN_TABS",
-                     "Never clears the point here", "left of the point, until"):
-            assert gone not in SOURCE, gone
 
     def test_the_card_is_gone(self):
         """Owner's request, 2026-11-30: no Sun card on either tab."""
@@ -4776,7 +4875,7 @@ class TestTheBriefing:
     def test_a_redraw_keeps_the_readers_place(self):
         """Owner's request, 2026-10-24: an automatic refresh no longer puts the
         open Briefing back at its top."""
-        assert ('  $("briefing").innerHTML = brief;\n  fitBriefSun();\n') in SOURCE
+        assert ('  $("briefing").innerHTML = brief;\n  fitBriefLine();\n') in SOURCE
         assert "if (briefBody && BRIEF_SCROLL > 0) briefBody.scrollTop = BRIEF_SCROLL;" in SOURCE
 
     def test_it_is_live_only(self):
@@ -4878,7 +4977,7 @@ class TestTheBriefing:
         assert "const BRIEF_NO_END = /(?:^|\\s)(?:now|at|new|&)$/;" in self.BLOCK
         assert ".chart-head [data-brief-line]{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;" in SOURCE
         assert ".chart-head [data-brief-line] .brief-what{flex:0 1 auto;min-width:0;overflow:hidden}" in SOURCE
-        assert "  fitBriefSun();\n  fitBriefLine();" in SOURCE
+        assert '  $("briefing").innerHTML = brief;\n  fitBriefLine();' in SOURCE
         assert 'document.fonts.addEventListener("loadingdone", () => fitBriefLine());' in SOURCE
 
     def test_the_dot_is_the_pills_and_shows_only_on_an_unopened_update(self):
@@ -5080,15 +5179,19 @@ class TestTheBriefing:
         assert ".tide-val + .tide-box" not in SOURCE
         # No tap is left to wire.
         assert '$("conditions").addEventListener("click"' not in SOURCE
-        # The sun: a strip, drawn at its own width, tapped for what it stands on.
+        # The sun: one sentence since 2026-12-20 (a strip from 2026-11-29),
+        # tapped for what it stands on.
         sun = self.BLOCK[self.BLOCK.index("function briefSunBlock(B, "):]
         sun = sun[:sun.index("\n}\n")]
-        assert 'class="brief-sunstrip" data-brief-row="sun" data-brief-sun' in sun
+        assert 'class="brief-sun" data-brief-row="sun" data-brief-sun=' in sun
         assert '<div class="brief-when brief-when-sun"' in sun and "${BRIEF_SUN_WHEN}" in sun
         assert 'const BRIEF_SUN_WHEN = "Computed · the sea horizon at Center";' in self.BLOCK
         assert 'class="brief-row"' not in sun and "sun-at" not in sun  # the forms not picked
-        assert '`<div class="brief-block brief-sunblock">${briefSunBlock(B)}</div>`' in self.BLOCK
-        assert "function briefSunStrip(B, W, nowMs = Date.now(), sun = NOW && NOW.sun)" in self.BLOCK
+        assert "  const sun = briefSunBlock(B, nowMs);\n" in self.BLOCK
+        assert '    sun && `<div class="brief-block brief-sunblock">${sun}</div>`,' in self.BLOCK
+        # LIVE's and the reader's clock's, so not one of the briefing's parts,
+        # which the record's wording runs without LIVE (`briefingwording`).
+        assert "water_quality: briefWater(B)};" in self.BLOCK and "sun: brief" not in self.BLOCK
         # The band at Stack: alerts, then the sun, across; water | conditions.
         assert (':root[data-layout="stack"] .briefing .fold-body{display:grid;'
                 'grid-template-columns:repeat(2,minmax(0,1fr));') in SOURCE
@@ -5168,7 +5271,7 @@ class TestTheBriefing:
         1366 px desktop draw a 360 px phone's 298 px chart); 8 px under it,
         where a 320 px phone's four times fill its chart. Measured on the
         archive's 84 whole days: at 10 px no time leaves the chart's inset at
-        any chart from 298 px up. The sun strip keeps 8."""
+        any chart from 298 px up."""
         chart = self.BLOCK[self.BLOCK.index("function briefTideChart("):self.BLOCK.index("function briefTideBlock(")]
         assert "const timeGap = briefTimesGap();" in chart
         assert "briefRow(timeLs, W, Math.max(0, Math.min(BRIEF_TIME_INSET, timeRoom / 2)), timeGap)" in chart
@@ -5177,7 +5280,6 @@ class TestTheBriefing:
         assert ("const briefTimesGap = () => (BRIEF_TIMES_WIDE && BRIEF_TIMES_WIDE.matches"
                 " ? BRIEF_TIMES_APART : BRIEF_ROW_GAP);") in SOURCE
         assert "function briefRow(labels, W, inset = 0, gap = BRIEF_ROW_GAP) {" in SOURCE
-        assert "for (const l of briefRow(labels, W)) {" in SOURCE          # the sun strip: 8
 
     def test_the_tide_labels_are_regular_and_the_times_as_far_in_as_the_title_row(self):
         """Owner's picks, 2026-12-04, from a mock of all four: the heights and
@@ -6158,11 +6260,12 @@ class TestTheCardSpacing:
     def test_the_briefing_rules(self):
         # 14 from a block's last words to its rule, 20 from the rule to the
         # next block's words (its sparklines left out) or the sun block's
-        # marks, on the phone, the tablet and the console (2026-12-20); the
-        # stack layout's rules are its own.
+        # marks (its icon since that day; the strip's before), on the phone,
+        # the tablet and the console (2026-12-20); the stack layout's rules
+        # are its own.
         assert (".brief-block + .brief-block{border-top:1px solid var(--line);"
                 "padding-top:16px;margin-top:5.5px}") in self.CSS
-        assert ".brief-block + .brief-sunblock{padding-top:15.29px}" in self.CSS
+        assert ".brief-block + .brief-sunblock{padding-top:15.63px}" in self.CSS
         assert ".brief-water + .brief-block{margin-top:6px}" in self.CSS
         assert (':root[data-layout="stack"] .briefing .brief-block + .brief-block'
                 "{border-top:0;padding-top:0;margin-top:0}") in self.CSS

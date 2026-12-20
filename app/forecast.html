@@ -290,7 +290,7 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
    (its sparkline left out), the card spacing's settings of 2026-12-20 (it
    was 18 and 16 px of box). The stack layout draws its own rules. */
 .brief-block + .brief-block{border-top:1px solid var(--line);padding-top:16px;margin-top:5.5px}
-.brief-block + .brief-sunblock{padding-top:15.29px}
+.brief-block + .brief-sunblock{padding-top:15.63px}
 .brief-water + .brief-block{margin-top:6px}
 .brief-num{color:var(--ink);font-weight:600}
 /* The conditions as a ledger (owner's calls, 2026-10-23): name in the
@@ -349,28 +349,20 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 /* Nights in the box's own colour, the day lighter (owner's pick, 2026-12-04,
    over a 4% ink shade that came out lighter than the day in the dark theme). */
 .brief-tide .night{fill:var(--paper)}
-/* The day's sunrise and sunset, the Briefing's since the tide went to its
-   card, as a strip (owner's pick, 2026-11-29): the day a bar, its nights
-   shaded, the curve's old icons (`BRIEF_SUN`) beside their times above
-   their edges, grey once passed, now an open dot on the bar. */
+/* The day's sunrise or sunset, whichever is next by the reader's clock
+   (owner's design, 2026-12-20, in place of the strip of 2026-11-29): one
+   sentence, its icon (`BRIEF_SUN`) on the first line as the Tide and
+   wind-pattern boxes hang theirs, 16 px in a 16 px column 8 px from the
+   words, its ink's middle on the first line's cap middle; tapped, as the
+   rows are, what it stands on under the words. */
 svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;
         stroke-linejoin:round}
-svg.sun.gone{stroke:var(--faint)}
-.brief-sunstrip{display:block;width:100%;height:37px;padding:0;margin:0;border:0;background:none;
-                font:inherit;color:inherit;cursor:pointer}
-.brief-sunstrip svg{display:block;overflow:visible}
-.brief-sunstrip .night{fill:var(--ink);opacity:.07}
-.brief-sunstrip .day{fill:none;stroke:var(--line);stroke-width:1}
-.brief-sunstrip .now-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
-.brief-sunstrip text{font-family:inherit}
-.brief-sunstrip .time{font-size:16px;font-weight:600;fill:var(--ink)}
-.brief-sunstrip .time.gone{font-weight:400;fill:var(--faint)}
-.brief-when.brief-when-sun{padding-left:0;margin-top:2px}
-/* Under the strip, the breaks whose sunset differs from it, left-aligned
-   (owner's call, 2026-12-11; it sat at the strip's right end, under the
-   sunset); tapped, as the strip is. */
-.brief-sundiff{display:block;width:100%;padding:0;margin:4px 0 0;border:0;background:none;
-               font:inherit;color:inherit;text-align:left;cursor:pointer}
+.brief-sun{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start;
+           width:100%;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;
+           text-align:left;cursor:pointer}
+.brief-sun svg.sun{display:block;width:16px;height:16px;margin-top:3px}
+.briefing .fold-body > .brief-sunblock:first-child{padding-top:.5px}
+.brief-when.brief-when-sun{padding-left:24px;margin-top:2px}
 .brief-tide .now-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
 /* The now ring (owner's choices, 2026-10-25): from the dot's own size to
    3x while it fades, easing out like a ripple, then a rest (`ringNow`);
@@ -3700,7 +3692,7 @@ function briefRow(labels, W, inset = 0, gap = BRIEF_ROW_GAP) {
 // a 700 px tablet and a 1366 px desktop draw the 298 px chart of a 360 px
 // phone. Measured on the archive's 84 whole days, 10 px keeps every time
 // inside the chart's inset at every chart from 298 px up; a 320 px phone's
-// four times fill its 258 px chart at 8. The sun strip keeps 8.
+// four times fill its 258 px chart at 8.
 const BRIEF_TIMES_APART = 10;
 const BRIEF_TIMES_WIDE = typeof matchMedia === "function" ? matchMedia("(min-width: 390px)") : null;
 const briefTimesGap = () => (BRIEF_TIMES_WIDE && BRIEF_TIMES_WIDE.matches ? BRIEF_TIMES_APART : BRIEF_ROW_GAP);
@@ -3716,8 +3708,8 @@ function briefSuns(T) {
 }
 // Sunrise and sunset as icons (owner's choice, 2026-10-24): the horizon,
 // the half sun on it, and an arrow up for sunrise and down for sunset, in
-// the times' ink, grey once passed.
-const BRIEF_SUN_ICON = 20;
+// ink. 16 px at the start of the Briefing's sun sentence since 2026-12-20
+// (owner's call, to match the Tide and wind-pattern boxes; 20 on the strip).
 const BRIEF_SUN = {rise: '<path d="M1 21h22M17 21a5 5 0 0 0-10 0M12 3v7M8.5 6.5 12 3l3.5 3.5"/>',
                    set: '<path d="M1 21h22M17 21a5 5 0 0 0-10 0M12 3v7M8.5 6.5 12 10l3.5-3.5"/>'};
 // A label's width as painted, in the page's own font (a canvas measures it;
@@ -3921,62 +3913,71 @@ function tickTurn() {
   });
 }
 
-// The day's sunrise and sunset, which stay in the Briefing when the tide
-// goes to its card (owner's request, 2026-11-29), as a strip (owner's pick
-// of three mocked, over one row and two): the sea horizon at the center
-// break, drawn at its own width (`fitBriefSun`); tapped, what it stands on.
-// Under it, since 2026-12-10 (owner's design, F of six mocked), one line
-// in place of a row a break: only the breaks whose sunset differs from the
-// strip's, by how much; tapped, where each break's sun goes down and until
+// The day's sunrise and sunset stayed in the Briefing when the tide went to
+// its card (owner's request, 2026-11-29). Since 2026-12-20 (owner's design,
+// in place of the strip and the line under it) one sentence, whichever of
+// the two is next by the reader's clock: after sunset "Sunrise is at 6:46
+// AM, in 8 h 23 min.", after sunrise "Sunset is at 4:46 PM, in 3 h 12 min,
+// setting behind Point Loma, 1 min earlier at North." Its icon on the first
+// line, as the Tide and wind-pattern boxes hang theirs. Tapped, what it
+// stands on, and on a sunset where each break's sun goes down and until
 // when (`briefSunSeasons`).
 const BRIEF_SUN_WHEN = "Computed · the sea horizon at Center";
-function briefSunBlock(B, sun = NOW && NOW.sun) {
-  const suns = briefSunTimes(B, sun);
-  if (!suns.length) return "";
-  const said = suns.map((u) => `${u.rise ? "sunrise" : "sunset"} ${clock(u.at)}`).join(", ");
-  const open = BRIEF_ROWS.has("sun"), more = BRIEF_ROWS.has("sunset");
-  const day = briefSunDay(B, sun), diff = day ? briefSunDiff(day.day) : "";
-  const seasons = diff ? briefSunSeasons(sun, day.key) : "";
-  return `<button type="button" class="brief-sunstrip" data-brief-row="sun" data-brief-sun`
-    + ` aria-expanded="${open}" aria-label="Today's sun: ${said}"></button>`
-    + `<div class="brief-when brief-when-sun"${open ? "" : " hidden"}>${BRIEF_SUN_WHEN}</div>`
-    + (diff && `<button type="button" class="brief-sundiff" data-brief-row="sunset" aria-expanded="${more}">${diff}</button>`
-      + `<div class="brief-when brief-when-sun"${more ? "" : " hidden"}>${seasons}</div>`);
+function briefSunBlock(B, nowMs = Date.now(), sun = NOW && NOW.sun) {
+  const u = briefSunNext(B, nowMs, sun);
+  if (!u) return "";
+  const open = BRIEF_ROWS.has("sun");
+  const seasons = u.rise || !u.key ? "" : briefSunSeasons(sun, u.key);
+  return `<button type="button" class="brief-sun" data-brief-row="sun" data-brief-sun="${briefSunId(u)}"`
+    + ` aria-expanded="${open}"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true">`
+    + `${BRIEF_SUN[u.rise ? "rise" : "set"]}</svg><span data-brief-sun-said>${briefSunSaid(u, nowMs)}</span></button>`
+    + `<div class="brief-when brief-when-sun"${open ? "" : " hidden"}><div>${BRIEF_SUN_WHEN}</div>`
+    + `${seasons && `<div>${seasons}</div>`}</div>`;
 }
-// The strip's day in LIVE's own `sun` block (forecast.sunset, BRIEFING §42),
-// by the day the strip draws, not the reader's clock: after sunset the line
-// stays on the sunset the strip shows.
-function briefSunDay(B, sun) {
-  const T = (B && B.tide) || {};
-  if (!T.start_utc || !sun || !sun.days) return null;
-  const key = coastDay(Date.parse(T.start_utc) + 12 * 3600e3);
-  return sun.days[key] ? {key, day: sun.days[key]} : null;
+const briefSunId = (u) => `${u.rise ? "rise" : "set"} ${u.at}`;
+// The next sunrise or sunset after `nowMs`, the sea horizon at Center:
+// LIVE's own times (`sun.days`, forecast.sunset, BRIEFING §42), which carry
+// the build's day and the next, so tomorrow's sunrise is there after dark;
+// else the briefing's (`briefSuns`, forecast.daylight), with no day of
+// LIVE's to say where each break's sun goes down. A sunset of LIVE's keeps
+// its day (`key`, `day`), so the Point Loma clause and the seasons are
+// always that sunset's: the one thing the line under the strip kept to the
+// strip's day for. With nothing ahead, no sentence: a gap is a gap.
+function briefSunNext(B, nowMs = Date.now(), sun = NOW && NOW.sun) {
+  const first = (us) => us.filter((u) => Date.parse(u.at) > nowMs)
+    .sort((p, q) => Date.parse(p.at) - Date.parse(q.at))[0] || null;
+  const live = [];
+  for (const [key, day] of Object.entries((sun && sun.days) || {})) {
+    if (day.sunrise_utc) live.push({rise: true, at: day.sunrise_utc, key, day});
+    if (day.sunset_utc) live.push({rise: false, at: day.sunset_utc, key, day});
+  }
+  return first(live) || first(briefSuns((B && B.tide) || {}));
 }
-// The strip's sunrise and sunset: the night's edges (`briefSuns`), at LIVE's
-// own times for them when it has the day. Those are the times every break's
-// sunset is measured from, so the line under the strip is a difference from
-// the time it shows; the briefing's (`forecast.daylight`) is another
-// computation of the same horizon and, by the clock, a minute or two off on
-// over half the year, which would put North's December sunset "0 min" or a
-// break behind the point "1 min later" (measured over a year, 2026-12-10).
-function briefSunTimes(B, sun = NOW && NOW.sun) {
-  const d = briefSunDay(B, sun);
-  return briefSuns((B && B.tide) || {}).map((u) => {
-    const own = d && (u.rise ? d.day.sunrise_utc : d.day.sunset_utc);
-    return own && Math.abs(Date.parse(own) - Date.parse(u.at)) < 10 * 60000 ? {...u, at: own} : u;
-  });
+// "Sunrise is at 6:46 AM, in 8 h 23 min." / "Sunset is at 4:46 PM, in 3 h
+// 12 min, setting behind Point Loma, 1 min earlier at North." (owner's
+// words, 2026-12-20). The countdown is the Tide card's next turn's
+// (`turnCountdown`): whole minutes rounded up, so never "0 min", and no "~"
+// (owner's example). A number keeps its unit, and the clock its AM / PM,
+// at a line's end.
+function briefSunSaid(u, nowMs) {
+  const mins = Math.max(1, Math.ceil((Date.parse(u.at) - nowMs) / 60000)), h = Math.floor(mins / 60), m = mins % 60;
+  const left = h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`;
+  const diff = u.rise || !u.day ? "" : briefSunDiff(u.day);
+  return `${u.rise ? "Sunrise" : "Sunset"} is at ${briefNum(clock(u.at).replace(/ (AM|PM)$/, "\u00a0$1"))},`
+    + ` in ${briefNum(left)}${diff && `, ${diff}`}.`;
 }
-// "Setting behind Point Loma, 7 min earlier at North, 6 min earlier at
+// "setting behind Point Loma, 7 min earlier at North, 6 min earlier at
 // Center and South" (owner's words, 2026-12-11, over "North 7, Center and
-// South 6 min earlier"): a break behind Point Loma by its minutes, those
-// with the same minutes named together, in North, Center, South order; two
+// South 6 min earlier"; the sunset sentence's close since 2026-12-20): a
+// break behind Point Loma by its minutes, those with the same minutes named
+// together, in North, Center, South order; two
 // groups a comma apart, three with "and" before the last (owner's four
 // examples). A break that sets in the sea is left out (owner's call, 2026-12-10): its own sea
 // horizon is seconds from Center's, and the clocks' one minute on four days
 // a year would read "earlier" beside "in the sea". The minutes are the two
-// clocks' own difference, so they never disagree with the time on the
-// strip. North never sets in the sea (BRIEFING §42), so the line is there
-// every day.
+// clocks' own difference, so they never disagree with the sunset the
+// sentence gives, and bold with their unit, as its countdown is. North
+// never sets in the sea (BRIEFING §42), so the clause is there every day.
 function briefSunDiff(day) {
   const groups = new Map();
   for (const b of Object.keys(SHORT)) {
@@ -3987,12 +3988,12 @@ function briefSunDiff(day) {
   }
   if (!groups.size) return "";
   const names = (ns) => (ns.length < 3 ? ns.join(" and ") : `${ns.slice(0, -1).join(", ")}, and ${ns[ns.length - 1]}`);
-  const said = [...groups].map(([m, ns]) => `${briefNum(m)} min earlier at ${names(ns)}`);
-  return "Setting behind Point Loma, "
+  const said = [...groups].map(([m, ns]) => `${briefNum(`${m} min`)} earlier at ${names(ns)}`);
+  return "setting behind Point Loma, "
     + (said.length < 3 ? said.join(", ") : `${said.slice(0, -1).join(", ")}, and ${said[said.length - 1]}`);
 }
-// Tapped, the line says where each break's sun goes down on the strip's day
-// and until when (owner's words): "North behind Point Loma all year. Center
+// Tapped, a sunset sentence says where each break's sun goes down on that
+// sunset's day and until when (owner's words): "North behind Point Loma all year. Center
 // in the sea until Feb 1. South in the sea until Feb 25." -- the season the
 // day is in, from LIVE's own year of them, its date flipping when the season
 // does. A season the payload's year ends in has no date to give.
@@ -4011,65 +4012,28 @@ function briefSunSeasons(sun, key) {
   }
   return out.join(" ");
 }
-// The strip: the day midnight to midnight as a bar, its nights shaded as
-// the curve's were, the sun's icons and times above at their edges as the
-// curve's top row set them (`briefRow`), and now an open dot on the bar.
-// Icons 20 px and times 16 px since 2026-12-10 (owner's request: bigger),
-// from 16 and 11.5. Everything 4 px down in a 37 px strip since 2026-12-11
-// (owner's report on an iPhone): first in the fold, the bigger icons' ink
-// began 2.3 px above the fold's clip, its first line's ink (`--brief-ink`),
-// and lost its top; that rule stands, so the strip clears it, by 1.0-1.7 px
-// at 320-430 px wide, measured in painted pixels.
-const BRIEF_SUNSTRIP_H = 37;
-function briefSunStrip(B, W, nowMs = Date.now(), sun = NOW && NOW.sun) {
-  const T = B.tide || {};
-  if (!T.start_utc || !T.end_utc || W <= 0) return "";
-  const t0 = Date.parse(T.start_utc), t1 = Date.parse(T.end_utc);
-  const X = (ms) => (ms - t0) / (t1 - t0) * W;
-  const sunBase = 21, barTop = sunBase + BRIEF_TIME_GAP, barH = 8;
-  let s = `<svg width="${W}" height="${BRIEF_SUNSTRIP_H}" viewBox="0 0 ${W} ${BRIEF_SUNSTRIP_H}" aria-hidden="true">`
-    + `<rect class="day" x=".5" y="${barTop + 0.5}" width="${W - 1}" height="${barH - 1}"/>`;
-  for (const [a, b] of T.nights || []) {
-    const x0 = Math.max(0, X(Date.parse(a))), x1 = Math.min(W, X(Date.parse(b)));
-    if (x1 > x0) s += `<rect class="night" x="${x0.toFixed(1)}" y="${barTop}" width="${(x1 - x0).toFixed(1)}" height="${barH}"/>`;
-  }
-  const labels = briefSunTimes(B, sun).map((u) => ({...u, time: clock(u.at), x: X(Date.parse(u.at)),
-    w: BRIEF_SUN_ICON + 4 + briefTextW(clock(u.at), 16, 600)}));
-  for (const l of briefRow(labels, W)) {
-    const x0 = l.cx - l.w / 2, gone = Date.parse(l.at) < nowMs;
-    s += `<svg class="sun${gone ? " gone" : ""}" x="${x0.toFixed(1)}" y="${sunBase - 18}" width="${BRIEF_SUN_ICON}"`
-      + ` height="${BRIEF_SUN_ICON}" viewBox="0 0 24 24">${BRIEF_SUN[l.rise ? "rise" : "set"]}</svg>`
-      + `<text class="time${gone ? " gone" : ""}" x="${(x0 + BRIEF_SUN_ICON + 4).toFixed(1)}" y="${sunBase}">${l.time}</text>`;
-  }
-  if (nowMs >= t0 && nowMs <= t1) {
-    s += `<circle class="now-dot" cx="${X(nowMs).toFixed(1)}" cy="${barTop + barH / 2}" r="3.4"/>`;
-  }
-  return s + "</svg>";
-}
-const SUN_WIDTH = new WeakMap();
-function drawBriefSun(el) {
-  const width = el.clientWidth;
-  if (!width || !BRIEFING) return;
-  SUN_WIDTH.set(el, width);
-  el.innerHTML = briefSunStrip(BRIEFING, width);
-}
-const sunResize = typeof ResizeObserver === "undefined" ? null
-  : new ResizeObserver((entries) => entries.forEach(({target, contentRect}) => {
-    const width = Math.round(contentRect.width);
-    if (width && SUN_WIDTH.get(target) !== width) drawBriefSun(target);
-  }));
-function fitBriefSun() {
+// On the second, as the Tide card's next turn is (`tickTurn`): the minute's
+// redraw keeps the page load's phase, and would leave "in 1 min" up for
+// most of a minute after the sun was down. The words change in place; at
+// sunrise or sunset, when the next event changes, LIVE is drawn again.
+let SUN_SAID = "";
+function tickSun() {
   const el = document.querySelector("[data-brief-sun]");
-  if (!el) return;
-  if (sunResize) sunResize.observe(el);
-  drawBriefSun(el);
+  if (!el || !BRIEFING) return;
+  const nowMs = Date.now(), u = briefSunNext(BRIEFING, nowMs);
+  if (!u || el.dataset.briefSun !== briefSunId(u)) { show("now"); return; }
+  const said = briefSunSaid(u, nowMs), span = el.querySelector("[data-brief-sun-said]");
+  if (span && said !== SUN_SAID) { span.innerHTML = said; SUN_SAID = said; }
 }
 
-// Every block in the fold's order; an empty block drops.
+// Every block in the fold's order; an empty block drops. The sun is not
+// one: since 2026-12-20 it is LIVE's next sunrise or sunset by the
+// reader's clock, not the briefing's, and the fold draws it
+// (`briefSunBlock`).
 function briefingParts(B, nowMs = Date.now()) {
   if (!B || !B.available) return null;
   return {alerts: briefAlerts(B, nowMs), swell: briefSwell(B), tides: briefTides(B), conditions: briefConditions(B),
-          water_quality: briefWater(B), sun: briefSuns(B.tide || {})};
+          water_quality: briefWater(B)};
 }
 
 // What the update changed, as the line says it (owner's copy, 2026-11-01):
@@ -4583,6 +4547,7 @@ function briefingFold(B) {
   // 2026-10-31, replacing water quality last).
   const waterRows = parts.conditions.filter((r) => r.key === "water");
   const otherRows = parts.conditions.filter((r) => r.key !== "water");
+  const sun = briefSunBlock(B, nowMs);
   const blocks = [
     parts.alerts.length
       && `<div class="brief-block brief-alerts">${parts.alerts.map((a) =>
@@ -4590,8 +4555,9 @@ function briefingFold(B) {
     // The swell block is the Swell card's headline on every layout (owner's
     // design, 2026-11-27 on a phone, 2026-11-28 wider), and the day's tide
     // the Tide card's (owner's request, 2026-11-29), so the Briefing goes
-    // from the alerts to the day's sunrise and sunset, which stayed.
-    parts.sun.length && `<div class="brief-block brief-sunblock">${briefSunBlock(B)}</div>`,
+    // from the alerts to the day's sunrise and sunset, which stayed: the
+    // next of the two since 2026-12-20.
+    sun && `<div class="brief-block brief-sunblock">${sun}</div>`,
     (waterRows.length || parts.water_quality.length)
       && `<div class="brief-block brief-cond brief-water">${waterRows.map((r) => briefCondRow(r, B)).join("")}`
        + `${parts.water_quality.map((r) => briefWaterRow(r, B)).join("")}</div>`,
@@ -11076,7 +11042,6 @@ function drawLive() {
   const brief = briefingFold(BRIEFING);
   $("briefing").hidden = !brief;
   $("briefing").innerHTML = brief;
-  fitBriefSun();
   fitBriefLine();
   if (briefLineResize) {
     briefLineResize.disconnect();
@@ -12412,6 +12377,8 @@ function boot(data, observed, measured, series, windtide) {
   setInterval(tickDue, 1000);
   // The Tide card's next turn, on the same second (`turnCountdown`).
   setInterval(tickTurn, 1000);
+  // The Briefing's sunrise or sunset, on the same second (`briefSunSaid`).
+  setInterval(tickSun, 1000);
   // The roses' one clock (both buoys on it), ten times a second.
   setInterval(roseTick, 100);
 

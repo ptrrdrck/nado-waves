@@ -1006,3 +1006,89 @@ three rounds:
   the record test (`test_every_kept_update_names_its_changes...`, red on
   master from that update); it now reads `alert.order`, and so will the
   first build after the merge, which moves the High Surf Advisory back.
+
+## The sun: one sentence, the next of the two (2026-12-20)
+
+Owner's request, 2026-12-20: "remove the day strip and rework the Setting
+sentence like this: (sunrise symbol) Sunrise is at 6:46 AM, in 8 h 23 min.
+(Sunset symbol) Sunset is at 4:46 PM, in 11 h X min, setting behind Point
+Loma, 1 min earlier at North. Sunset sentence appears after the sun has
+risen, and sunrise after the sun has set."
+
+- **One sentence, no strip** (`briefSunBlock`, `briefSunNext`,
+  `briefSunSaid`, `.brief-sun`): the strip of 2026-11-29 (the day a bar,
+  its nights, the icons over their times, the open dot for now) and the
+  line under it are gone, with `briefSunStrip`, `fitBriefSun`,
+  `drawBriefSun`, `BRIEF_SUNSTRIP_H`, `BRIEF_SUN_ICON`, `briefSunTimes`,
+  `briefSunDay` and `.brief-sundiff`. After sunset "Sunrise is at 6:46 AM,
+  in 8 h 23 min."; after sunrise "Sunset is at 4:47 PM, in 3 h 12 min,
+  setting behind Point Loma, 1 min earlier at North." The Point Loma
+  clause is 2026-12-11's line, lower case, closing a sunset's sentence;
+  nothing follows a sunrise's (no break is behind anything at sunrise:
+  the survey has no skyline east of the breaks). The time, the countdown
+  and each clause's minutes bold with their units (the line had bolded
+  the minutes' number alone; one sentence reads one way).
+- **The reader's clock, not the briefing's day** (asked and answered,
+  same day). The rule "the strip's day, not the reader's clock"
+  (2026-12-10) existed so the line under the strip agreed with the
+  sunset the strip printed; with no strip that reason is gone, and a
+  countdown can only be read against now. What the rule protected is
+  kept: a sunset of LIVE's carries its own day (`key`, `day`), so the
+  clause and the seasons are always that sunset's. LIVE's `sun.days`
+  hold the build's day and the next (`sunset.block([today, today + 1])`),
+  so after dark the next sunrise is there; past the briefing's day too,
+  which after midnight, until the next build, is yesterday (the strip
+  then drew yesterday, with no dot). Without LIVE's days, the briefing's
+  night edges (`briefSuns`, forecast.daylight), with no clause and no
+  seasons; with nothing ahead, no sentence. The 10-minute agreement test
+  between the two computations went with the strip, which drew the
+  shading from one and the times from the other. A switch at sunrise or
+  sunset announces nothing: the sun is not one of `briefing.SHOWN`'s
+  kinds. Nor is it one of `briefingParts` any more, which are the
+  briefing's own and which the record's wording runs without LIVE
+  (`forecast.briefingwording`): the fold draws it.
+- **The countdown** is the Tide card's next turn's (`turnCountdown`),
+  without its "~" (owner's example): whole minutes rounded up, so never
+  "0 min"; "8 h", "45 min", "8 h 23 min"; a number keeps its unit, and
+  the clock its AM / PM, at a line's end. On the second (`tickSun`, beside
+  `tickTurn`): the minute's redraw keeps the page load's phase and would
+  leave "in 1 min" up for most of a minute after the sun was down. The
+  words change in place; when the next event changes, `show("now")`.
+  Checked with a running clock: "in 2 min" at 4:44:10 PM, "in 1 min" at
+  4:45:05, "Sunrise is at 6:46 AM, in 14 h." at 4:46:05, the tap kept open
+  across the switch.
+- **The icon on the first line** (owner's correction of the restatement:
+  "the icon on the first line only, like in the wind pattern and tide
+  today boxes"), 16 px to match those boxes (owner's call; 20 on the
+  strip): the same grid, a 16 px column 8 px from the words, the icon 3 px
+  down as `.brief-signal` is. Its ink's middle sits on the first line's
+  cap middle, 0.12-0.13 px under it painted at 320, 360, 390 and 430 px
+  (Chromium, 4x, the 20 Dec 06:16Z bundle). Still in ink (the times' ink,
+  2026-10-24), where those boxes' marks are grey; the stroke 1.9 of 24 is
+  1.27 px at 16, theirs 1.3.
+- **One tap** (`data-brief-row="sun"`): "Computed · the sea horizon at
+  Center", and under it on a sunset the seasons ("North behind Point Loma
+  all year. Center in the sea until Feb 1. South in the sea until Feb
+  25."), both under the words (`.brief-when-sun`, 24 px in). The line's
+  own tap (`data-brief-row="sunset"`) is gone.
+- **The fold's clip** (2026-12-11's rule stands): first in the fold, the
+  icon's arrow tip would sit 0.87 px under the clip on paper, and
+  Chromium draws the icon on a whole CSS pixel, up to half a pixel off
+  its layout: 0.5 px painted at 320. Half a pixel over the block when it
+  is first (`.brief-sunblock:first-child`) clears it by 1.37 on paper,
+  1.25-1.5 painted at the four widths (the strip's fix: 1.21, 1.0-1.7).
+  `test_the_icon_clears_the_folds_clip` fails without it.
+- **After a block, 20 to the icon** (the card spacing's 20, 2026-12-20):
+  `.brief-block + .brief-sunblock` 15.63 px (15.29 over the strip's
+  20 px icons), the rule 20.0 px over the icon's ink on paper, as the
+  15.29 was over the strip's; 19.5-20.25 painted at the four widths.
+  The words' ink is 0.75 px lower.
+- **Measured** at 390 on the bundle above, the block's box: 23 px first in
+  the fold with the sunrise sentence on one line (69.5 with the strip),
+  61.6 after an alert with a sunset's two, the rule and its padding
+  included (85.8); tapped, a sunset's adds the two grey lines' three. The stack layout's band and the console's rail
+  carry the sentence unchanged (1000 and 1280 px looked at). Not checked
+  in WebKit (not installed in the session).
+- **docs.html** (owner's yes, same day): `#briefing`'s "The sun", the
+  overview's line, `#sun-point-loma` and `#sun-season` describe the
+  sentence.

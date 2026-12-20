@@ -552,7 +552,7 @@ svg text{font-family:Archivo,system-ui,sans-serif}
         Banks, measured the same way, and a <a href="#swell-roses">rose</a> under each buoy. Nothing
         on any other tab is computed from either. <a href="#swell-tabs">Why they are there</a>.</p>
       <p>Above its cards, the <a href="#briefing">Briefing</a> folds out a short read of the
-        conditions and the day's sunrise and sunset, from the same measurements and North Island's
+        conditions and the next sunrise or sunset, from the same measurements and North Island's
         weather reports. Its read of the swell heads the Swell card, and the day's tide is drawn on
         the Tide card.</p>
     </section>
@@ -644,20 +644,20 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           those, so it never means no swell. If NDBC 46232 is dark it says so and nothing
           else.</p>
       <ul>
-        <li><b>The sun</b>: today's sunrise and sunset on a strip of the day, from midnight to
-          midnight at Coronado, the night faintly shaded at each end. Each time sits above its edge
-          of the shading, beside a small sun on the horizon with an arrow up or down, grey once
-          passed; an open dot on the strip marks now. Those are the times the sun crosses
-          the sea horizon at the center break: through most of the year it drops behind Point Loma
-          from the beach a few minutes earlier (<a href="#sun">the sun</a>). Tap it to see that
-          they are computed, and where. Under it, one line names the breaks
-          that see the sun go behind Point Loma and how many minutes before the strip's sunset,
-          breaks with the same minutes together: &ldquo;Setting behind Point Loma, 7 min earlier
-          at North, 6 min earlier at Center and South&rdquo;. A break whose sun sets in the sea is not named. Tap that line for where
-          each break's sun goes down and until when: &ldquo;North behind Point Loma all year.
-          Center in the sea until Feb 1. South in the sea until Feb 25.&rdquo; (<a
-          href="#sun-season">In the sea, left of the point</a>). Both lines are the strip's day:
-          after sunset they stay on the sunset it shows.</li>
+        <li><b>The sun</b>: one sentence for whichever of sunrise and sunset comes next, a small
+          sun on the horizon at its start with an arrow up or down. After sunset: &ldquo;Sunrise is
+          at 6:46 AM, in 8 h 23 min.&rdquo; After sunrise: &ldquo;Sunset is at 4:46 PM, in 3 h
+          12 min, setting behind Point Loma, 1 min earlier at North.&rdquo; The countdown runs on
+          your clock. Those are the times the sun crosses the sea horizon at the center break:
+          through most of the year it drops behind Point Loma from the beach a few minutes earlier
+          (<a href="#sun">the sun</a>). So a sunset's sentence ends by naming the breaks that see
+          the sun go behind Point Loma and how many minutes before that time, breaks with the same
+          minutes together: &ldquo;setting behind Point Loma, 7 min earlier at North, 6 min earlier
+          at Center and South&rdquo;. A break whose sun sets in the sea is not named. Tap the
+          sentence to see that the time is computed, and where, and on a sunset where each break's
+          sun goes down and until when: &ldquo;North behind Point Loma all year. Center in the sea
+          until Feb 1. South in the sea until Feb 25.&rdquo; (<a href="#sun-season">In the sea,
+          left of the point</a>).</li>
         <li><b>Water</b>: first its temperature off Coronado, from the receiver on one of the
           city's shark-monitoring buoys, which the lifeguards keep and the Shark Lab at California
           State University, Long Beach runs, about 3–7 ft (1–2 m) down: Center's buoy, else South's.
@@ -2153,9 +2153,9 @@ declination  (K1 − O1 Greenwich phase) / (K1 − O1 speed) = +14.4 h</pre>
         Coronado's sand the Point Loma peninsula stands between the breaks and that horizon for
         most of the year: its ridge is 4.5&ndash;8 km away and 90&ndash;130 m high, about 1&deg;
         above the horizon. The sun goes behind it some 5&ndash;8 minutes before the published
-        time. The <a href="#briefing">Briefing</a>'s strip gives the published, sea-horizon
-        times at the center break. The line under it names each break that sees the sun go
-        <em>behind Point Loma</em> and how many minutes before the strip's sunset, by the two
+        time. The <a href="#briefing">Briefing</a>'s sun sentence gives the published,
+        sea-horizon time at the center break. On a sunset it goes on to name each break that sees
+        the sun go <em>behind Point Loma</em> and how many minutes before that time, by the two
         clocks. A break whose sun sets <em>in the sea</em> (<a href="#sun-season">below</a>)
         sets on its own sea horizon, seconds from the center break's, and is not named.</p>
       <p>Each break has its own skyline, traced from the break over the same USGS CoNED survey the
@@ -2172,8 +2172,9 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
       <p>The sun is computed, not fetched, from Meeus's solar theory. It agrees with an
         independent ephemeris to within 0.03&deg;, about seven seconds of sunset. Refraction is
         Bennett's standard formula. Sunrise is the sea-level time only, the same at every break:
-        the city and mountains east of the breaks are not in the survey. The strip's tap says it
-        is computed, and where; every time on the strip is today's.</p>
+        the city and mountains east of the breaks are not in the survey. The sentence's tap says
+        it is computed, and where; its time is the next sunrise or sunset, tomorrow's sunrise
+        after dark.</p>
     </section>
 
     <section id="sun-season">
@@ -2181,7 +2182,7 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
       <p>Through the winter the sun sets far enough south to go down in the sea, left of Point
         Loma's tip as you look out from the beach. How much of the winter that lasts depends on
         the break, because the bearing to the tip sweeps 18&deg; along 2.8 km of sand, as the
-        swell window's west edge does. Tapped, the line under the Briefing's strip says where each
+        swell window's west edge does. Tapped, the Briefing's sunset sentence says where each
         break's sun goes down and until when, the date moving on when the season changes:</p>
       <div class="tablebox"><table>
         <thead><tr><th>Break</th><th>The tip, from the break</th><th>Sun sets in the sea</th></tr></thead>
