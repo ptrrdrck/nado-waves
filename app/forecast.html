@@ -151,18 +151,19 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 
 /* Conditions strip: one fact per line, its source under it. */
 .conditions{display:flex;flex-direction:column;gap:10px}
-/* THE CARD SPACING (owner's call, 2026-12-18: preset A, "Evened", of the
-   spacing mock; app_surface.md "The card spacing"). Painted pixels, ink to
-   ink and ink to edge, descenders left out, on every card of both tabs and
-   every layout: 16 from the card's edge to its first ink, 17.5 from its
-   last; 18.5 from the title to the headline and from the headline to a box;
-   17.5 between two boxes and either side of a rule; inside a box 12 to the
-   title, 12 to the first line, 12 under the last. Gaps are measured to the
-   words and edges: the countdown ring, the sparkline and the signal mark
-   hang beside them and are left out (the ring drains, the sparkline's peak
-   moves with the data). Every box keeps 6.5 px below it, so a card's last
-   box sits 17.5 from its edge. Sides unchanged. */
-.cond{display:flex;flex-direction:column;gap:2px;padding:10.5px 13px 11px;background:var(--card);
+/* THE CARD SPACING (owner's settings, 2026-12-20, from the spacing mock,
+   on preset A, "Evened", of 2026-12-18; app_surface.md "The card
+   spacing"). Painted pixels, ink to ink and ink to edge, descenders left
+   out, on every card of both tabs and every layout: 16 from the card's edge
+   to its first ink, 16.5 from its last; 22 from the title to the headline,
+   20 from the headline to a box; 14 between two boxes; 17.5 either side of
+   a rule; inside a box 14 to the title, 14 to the first line, 14 under the
+   last, its sides 12. Gaps are measured to the words and edges: the
+   countdown ring, the sparkline and the signal mark hang beside them and
+   are left out (the ring drains, the sparkline's peak moves with the data).
+   Every box keeps 6.5 px below it, so on the card's 10 px a card's last box
+   sits 16.5 from its edge. Card sides unchanged. */
+.cond{display:flex;flex-direction:column;gap:2px;padding:10.5px 13px 10px;background:var(--card);
       border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .cond .lbl{font-size:12.5px}
 .cond .val{font-size:19px;font-weight:600;line-height:1.25}
@@ -276,10 +277,15 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-signal circle{fill:var(--faint)}
 .brief-signal path{fill:none;stroke:var(--faint);stroke-width:1.3;stroke-linecap:round}
 .quiet-signal path{opacity:.35}
-/* The spacing (owner's settings, 2026-10-31, from a mock of options): 18 px
-   above each section's rule and 16 px below it, rows 6 px apart at a line
-   height of 1.4, and 4 px more between the water breaks' two-line rows. */
-.brief-block + .brief-block{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+/* The spacing (owner's settings, 2026-10-31, from a mock of options): rows
+   6 px apart at a line height of 1.4, and 4 px more between the water
+   breaks' two-line rows. Each section's rule painted 14 px under the last
+   words and 20 over the next words, the sun block's marks, or a row's
+   (its sparkline left out), the card spacing's settings of 2026-12-20 (it
+   was 18 and 16 px of box). The stack layout draws its own rules. */
+.brief-block + .brief-block{border-top:1px solid var(--line);padding-top:16px;margin-top:5.5px}
+.brief-block + .brief-sunblock{padding-top:15.29px}
+.brief-water + .brief-block{margin-top:6px}
 .brief-num{color:var(--ink);font-weight:600}
 /* The conditions as a ledger (owner's calls, 2026-10-23): name in the
    page's small caps, an ink arrowhead, the value, a sparkline and its
@@ -555,11 +561,11 @@ svg.sun.gone{stroke:var(--faint)}
 .tab-tray .rose-plate,.tab-tray .rose-tray{border-left:0;border-right:0;border-radius:0}
 .tab-tray .rose-plate > .rose-sea{border-radius:0}
 .tab-tray > .pane:not(:has(> .sm-face:last-child)){padding-bottom:11px}
-/* The card spacing (2026-12-18): 18.5 px painted from the title's ink to
-   the range's and from the headline's last ink to the box's hairline, on
+/* The card spacing (2026-12-20): 22 px painted from the title's ink to
+   the range's and 20 from the headline's last ink to the box's hairline, on
    both tabs (descenders left out, so Forecast's line, which has none, takes
    the same margin). */
-.swell-brief{margin-bottom:4px}
+.swell-brief{margin-bottom:5.5px}
 /* The range's sparkline at 112 x 28 (owner's pick, 2026-11-27), as tall as
    the range's line allows; the 64 x 18 where it cannot fit (`fitSwellSpark`). */
 .swell-brief .brief-spark.big{width:112px;height:28px}
@@ -567,15 +573,16 @@ svg.sun.gone{stroke:var(--faint)}
 .swell-brief .brief-head.tight .brief-spark.big{display:none}
 .tabbox{margin-bottom:6.5px}
 /* THE OFFSHORE BOX (owner's design, 2026-11-28): the tabs box's hairline,
-   paper and corners, its full width, under it on the card's rhythm (17.5 px
-   between the boxes, as from either box to the Charts rule); its one title
+   paper and corners, its full width, under it on the card's rhythm (14 px
+   between the boxes since 2026-12-20); its one title
    in the tab names' type, and each swell two lines, the first a train's
    line, the second the plain words under it, the Briefing's grey signal
-   mark hung beside them. Inside, 12 px painted from
+   mark hung beside them. Inside, 14 px painted from
    the box's edge to the title's ink, from the title to the first line and
-   from the last line to the edge; 17.5 between two swells. */
+   from the last line to the edge (12 until 2026-12-20), its sides 12; 17.5
+   between two swells. */
 .offbox{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;
-        background:var(--paper);padding:9px 11px 5.5px;margin:3px 0 6.5px;font-size:15px;color:var(--soft)}
+        background:var(--paper);padding:11px 12px 7.5px;margin:-.5px 0 6.5px;font-size:15px;color:var(--soft)}
 .offbox-title{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;
               letter-spacing:.06em;font-size:14px;line-height:1.15;color:var(--soft);margin-bottom:-1.5px}
 .off-words{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -584,30 +591,31 @@ svg.sun.gone{stroke:var(--faint)}
 .off-swell{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start}
 /* The title row with 46047's pills (owner's pick, 2026-11-29): a card's
    title row on the box's rhythm, the 18 px pills centred on the title's
-   16.1 px line. The first line 12 px under the title's ink (2026-12-18), in
+   16.1 px line. The first line 14 px under the title's ink (2026-12-20), in
    every box of this kind: Offshore's, Pattern's, and the Tide card's. */
-.offbox > .chead{margin:-1px 0 -3px;column-gap:10px}
+.offbox > .chead{margin:-1px 0 -1.05px;column-gap:10px}
 .offbox > .chead > .offbox-title{flex:none;margin:0}
 /* The Tide card's curve in the box (owner's design, 2026-12-03,
    `tideBox`): the Offshore box, painted as far under the reading as the
    Swell card's tabs box is under its headline on the same tab (owner's
    request), the curve to its side edges (2026-12-04), its labels
-   BRIEF_TIDE_INSET in. Since 2026-12-18 the card spacing's 18.5 px from
-   the reading's ink to the box's border on both tabs (it was each tab's
-   Swell card's, 17 and 20); the curve's labels 12 over its foot. */
-.offbox.tide-box{margin-top:9.75px;padding-bottom:7px}
-.tide-box > .tide-day{margin:4px -11px 0}
+   BRIEF_TIDE_INSET in. The card spacing's headline to box from the
+   reading's ink to the box's border on both tabs, 20 px since 2026-12-20
+   (18.5 from 2026-12-18; each tab's Swell card's before, 17 and 20); the
+   curve's labels 14 over its foot. */
+.offbox.tide-box{margin-top:9.75px;padding-bottom:9px}
+.tide-box > .tide-day{margin:4px -12px 0}
 /* The curve's top (its day's edge) as far under the title's ink as the
-   Offshore box's first line, 12 px painted (owner's request, 2026-12-04):
+   Offshore box's first line, 14 px painted since 2026-12-20 (owner's request, 2026-12-04):
    4 px on the box's 6 px gap under LIVE's row of pills, 5 under Forecast's
    title alone, a line 1.9 px shorter. */
 .tide-box > .chead:not(:has(.chead-pills)) + .tide-day{margin-top:5px}
 /* LIVE's next turn, counted down (owner's design, 2026-12-04,
-   `turnCountdown`): the Offshore box's line under its title, 12 px painted
+   `turnCountdown`): the Offshore box's line under its title, 14 px painted
    under the title's ink as Offshore's is (the title row's margin sets it),
-   and the curve's top 12 px under the line's ink as it was under the
-   title's (measured at 320 and 390 px). */
-.tide-box > .tide-turn + .tide-day{margin-top:-.5px}
+   and the curve's top 14 px under the line's ink as it is under the
+   title's on Forecast (2026-12-20; 12 before). */
+.tide-box > .tide-turn + .tide-day{margin-top:1.5px}
 .turn-signal path{stroke-linejoin:round}
 /* The buoys' station blocks the tray's width too, their words on the
    tray's own 11 px. */
@@ -717,8 +725,9 @@ svg.sun.gone{stroke:var(--faint)}
    box puts the ink .24 em under its top and the baseline .29 em over its
    foot (Archivo 600 at 1.25), so these margins take that back, zero at
    390 px's 21.4 px. Measured within half a pixel of 18.5 either side at
-   18, 21.4 and 24 px (the ruler's own step at 1x). */
-.cond:is([data-card="wind"],[data-card="tide"]) > .val{margin:calc(5.13px - .24em) 0 calc(6.2px - .29em)}
+   18, 21.4 and 24 px (the ruler's own step at 1x): 22 over it, 20 under
+   it to the box since 2026-12-20. */
+.cond:is([data-card="wind"],[data-card="tide"]) > .val{margin:calc(8.63px - .24em) 0 calc(7.72px - .29em)}
 .cond:is([data-card="wind"],[data-card="tide"]) .val .unit{letter-spacing:0}
 .cond:is([data-card="wind"],[data-card="tide"]) .turn:not(.phase-entry .turn){font-size:15px}
 .cond[data-card="wind"] .val .gust{white-space:nowrap}
@@ -767,12 +776,13 @@ svg.sun.gone{stroke:var(--faint)}
    and NWS San Diego's sentence, 14 px ink, all in the words' column, 24 px
    in. A warning in force stays outside the fold, under its rule, by the
    Briefing's triangle. Every mark in one grey. */
-/* On the card spacing (2026-12-18; round 10): 17.5 under the shore box, the
-   class line's words 12 under the title's ink; 12 from the last line's
-   words to the foot, shut or open; a one-line warning's triangle, which
-   hangs below its words, 12 from the foot too (it reserves its own room,
-   so a wrapped warning ends on its words); 17.5 either side of the rule. */
-.offbox.patbox{margin-top:9px;padding-bottom:6.41px}
+/* On the card spacing (2026-12-20; round 10's rules): 14 under the shore
+   box, the class line's words 14 under the title's ink; 14 from the last
+   line's words to the foot, shut or open; a one-line warning's triangle,
+   which hangs below its words, 14 from the foot too (it reserves its own
+   room, so a wrapped warning ends on its words); 17.5 either side of the
+   rule. */
+.offbox.patbox{margin-top:5.5px;padding-bottom:8.41px}
 .pat-head{display:grid;grid-template-columns:16px minmax(0,1fr) auto;column-gap:8px;align-items:center;
           min-height:24px;margin-top:-.875px;cursor:pointer;-webkit-user-select:none;user-select:none}
 .pat-head:hover .calc-toggle{color:var(--ink)}
@@ -945,13 +955,13 @@ svg.sun.gone{stroke:var(--faint)}
    the joined cut of `.pill-tail` mirrored. Each context buoy's sits the same
    way above its own headline, with no title beside it. A row too narrow for
    both wraps the pills under the title, still at the right.
-   A card's own row stands 18.5 px painted over its headline (the card
-   spacing, 2026-12-18): 7.5 + the card's 2 px gap, 2.5 + 8 on the Swell
-   card. */
+   A card's own row stands 22 px painted over its headline (the card
+   spacing, 2026-12-20): 7.5 + the card's 2 px gap and the Wind and Tide
+   readings' own margin, 6 + 8 on the Swell card. */
 .chead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
        column-gap:12px;row-gap:4px;min-height:18px;margin-bottom:8px}
 .cond > .chead{margin-bottom:7.5px}
-.cond.swell > .chead{margin-bottom:2.5px}
+.cond.swell > .chead{margin-bottom:6px}
 /* Inside a buoy's pane, whose own gap is 11: one less brings it to 10. */
 .pane > .chead{margin-bottom:-1px}
 .chead > .lbl{flex:none}
@@ -1414,8 +1424,8 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
    the break row drawn as the chart's menu is, one grey outline round the
    tabs, their words in ink, the picked tab outlined in ink; 17.5 px, the
    cards' standard space, either side of the rule between two charts. */
-/* The card spacing (2026-12-18): its title 16 px under the card's edge,
-   as every card's first ink, and "+ Add a chart" 17.5 over its foot. */
+/* The card spacing: its title 16 px under the card's edge, as every
+   card's first ink, and "+ Add a chart" 16.5 over its foot (2026-12-20). */
 .cond.charts-card{padding-top:8.5px}
 .cond.charts-card > .chart{border-top:0;padding-top:0;margin-top:0}
 .charts-card > .chart > .chart-head{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.1em}
@@ -1793,12 +1803,12 @@ select{font:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:1px 
 /* The swell headline above the break columns and the Offshore box under
    them, each one column wide (owner's picks from a mock, 2026-11-28): the
    columns' width with their two 28 px gaps taken out. On the card spacing
-   (2026-12-18, painted at 1000 and 1280): 18.5 px from the headline's last
-   ink to the columns' names, 17.5 from the columns' last plate to the box
-   and from the box, or the columns, to the card's edge. The Buoys card's
-   title 18.5 over its columns, its last line 17.5 over its foot. */
+   (2026-12-20, painted at 1000 and 1280): 20 px from the headline's last
+   ink to the columns' names, 14 from the columns' last plate to the box,
+   and 16.5 from the box, or the columns, to the card's edge. The Buoys
+   card's title 22 over its columns, its last line 16.5 over its foot. */
 .main-col .swell-brief,.main-col .offbox{width:calc((100% - 56px) / 3)}
-.main-col .swell-brief{margin-bottom:-4px}
+.main-col .swell-brief{margin-bottom:-2.5px}
 /* Each break a column, each column a phone card's width or more: 262 px is
    a 320 px phone's, and the console's narrowest (1280) leaves ~283. */
 .break-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px;align-items:start}
@@ -1810,7 +1820,7 @@ select{font:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:1px 
 .break-cols .sm-face:last-child{margin-bottom:0}
 /* One context buoy's block starts with its own headline, no rule. */
 .buoys-card .break-cols .pane > hr:first-child{display:none}
-.cond.buoys-card > .break-cols{margin:-2.5px 0 .625px}
+.cond.buoys-card > .break-cols{margin:1px 0 .625px}
 /* The Charts card wider than a phone: full width on a tablet, a break row
    no wider than it needs. */
 :root[data-layout="tablet"] .conditions > .charts-card{grid-column:1/-1}
@@ -2057,12 +2067,12 @@ nav.tabs{position:relative}
    day sits in a row and the outline moves. */
 :root{--wk-col:88px;--wk-date:22px;--wk-cell:42px;--wk-gap:4px;--wk-lift:30px}
 .cond.week{gap:6px}
-/* The card spacing (2026-12-18): a title with no pills beside it 16 px
-   under the card's edge; the week's dates 18.5 under it, and the picked
-   day's outline 17.5 over the foot (it reaches 3 px under the strip on a
+/* The card spacing (2026-12-20): a title with no pills beside it 16 px
+   under the card's edge; the week's dates 22 under it, and the picked
+   day's outline 16.5 over the foot (it reaches 3 px under the strip on a
    phone). */
 .cond:is(.week,.buoys-card){padding-top:10px}
-.week-strip{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;margin:3px 0 9.5px}
+.week-strip{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;margin:6.5px 0 9.5px}
 .week-strip.row{margin-bottom:6.5px}
 .week-names,.week-day{display:grid;grid-template-rows:var(--wk-date) repeat(3,var(--wk-cell));row-gap:var(--wk-gap)}
 .week-names{align-items:center;font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;
