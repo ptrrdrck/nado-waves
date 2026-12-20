@@ -4904,7 +4904,7 @@ class TestTheBriefing:
             SOURCE.index(".brief-block{"):SOURCE.index("}", SOURCE.index(".brief-block{"))]
         # A unit pair leads with `briefNum` through `dual`, which keeps the
         # bracket grey; on Imperial or Metric the one value shown is the ink.
-        for made in ("dual(`${lo}–${plusTop(hi, plus)}\\u00a0ft`,", "briefNum(`${tn.period_s.toFixed(1)}\\u00a0s`)",
+        for made in ("dual(`${rangeDrawn(lo, hi, plus)}\\u00a0ft`,", "briefNum(`${tn.period_s.toFixed(1)}\\u00a0s`)",
                      "briefNum(`${Math.round(w.humidity_pct)}%`)",
                      '<tspan class="ft">${ft}</tspan>${m ? ` <tspan class="m">${m}</tspan>` : ""}',
                      "dual(`${inches.toFixed(2)} in`, `${(inches * MM_PER_IN).toFixed(1)} mm`, briefNum)",
@@ -5683,33 +5683,56 @@ class TestTheWeekStrip:
     def test_its_range_is_the_briefings_range(self):
         card = self.fn("weekCard")
         assert "const [lo, hi, plus] = feetRange(ms);" in card
-        # Its label the bare "+", its cell the "+" drawn on the dash's line,
-        # each line one span (the cell is a flex column).
+        # Its label the bare text, its cell the range drawn, each line one
+        # span (the cell is a flex column).
         assert "${hi}${plus}\u00a0ft" in card and "${plus}\u00a0m" in card
-        assert "<span>${lo}–${plusTop(hi, plus)}\u00a0ft</span>" in card
-        assert "${plusTop((hi / FT_PER_M).toFixed(1), plus)}\u00a0m</span>" in card
+        assert "<span>${rangeDrawn(lo, hi, plus)}\u00a0ft</span>" in card
+        assert "${rangeDrawn((lo / FT_PER_M).toFixed(1), (hi / FT_PER_M).toFixed(1), plus)}\u00a0m</span>" in card
         assert "dual(...drawn)" in card and "dualText(...range)" in card
         brief = SOURCE[SOURCE.index("function briefSwell"):]
         brief = brief[:brief.index("\n}\n")]
         assert "const [lo, hi, plus] = feetRange(rows.map((r) => r.hs_m));" in brief
-        assert "${plusTop(hi, plus)}\\u00a0ft" in brief
-        assert "${plusTop((hi / FT_PER_M).toFixed(1), plus)}\\u00a0m" in brief
+        assert "${rangeDrawn(lo, hi, plus)}\\u00a0ft" in brief
+        assert "${rangeDrawn((lo / FT_PER_M).toFixed(1), (hi / FT_PER_M).toFixed(1), plus)}\\u00a0m" in brief
         fc = self.fn("fcSwellBrief")
         assert "const [lo, hi, plus] = feetRange(hs);" in fc
-        assert "${plusTop(hi, plus)}\\u00a0ft" in fc
-        assert "${plusTop((hi / FT_PER_M).toFixed(1), plus)}\\u00a0m" in fc
+        assert "${rangeDrawn(lo, hi, plus)}\\u00a0ft" in fc
+        assert "${rangeDrawn((lo / FT_PER_M).toFixed(1), (hi / FT_PER_M).toFixed(1), plus)}\\u00a0m" in fc
 
-    def test_a_ranges_plus_sits_on_its_dashs_line(self):
-        """Owner's report, 2026-12-19: the "+" sat a pixel low. Archivo draws
-        the plus's bar 0.015 em under the en dash's middle; a transform
-        raises it and moves nothing else, and the number keeps its "+"."""
-        assert ".plus{display:inline-block;transform:translateY(-.015em)}" in SOURCE
-        assert ".plus-top{white-space:nowrap}" in SOURCE
-        start = SOURCE.index("const plusTop = ")
-        got = _node_run(SOURCE[start:SOURCE.index("\n", start) + 1]
-                        + "console.log(JSON.stringify([plusTop(6, '+'), plusTop(7, ''), plusTop('1.8', '+')]));\n")
-        assert json.loads(got) == ['<span class="plus-top">6<span class="plus">+</span></span>', "7",
-                                   '<span class="plus-top">1.8<span class="plus">+</span></span>']
+    def test_a_ranges_dash_and_plus_sit_on_the_figures_centre(self):
+        """Owner's report, 2026-12-19, on the iPhone: the dash and the "+"
+        sat low of the numbers' centre, the dash "too close to the 6".
+        Archivo centres its figures at 0.343 em, its en dash at 0.2705 and
+        its "+" at 0.2555: each raised by a transform, which moves nothing
+        else, and the range held together."""
+        assert ".swell-range{white-space:nowrap}" in SOURCE
+        assert ".rdash{display:inline-block;transform:translateY(-.0725em)}" in SOURCE
+        assert ".plus{display:inline-block;transform:translateY(-.0875em)}" in SOURCE
+        assert "plusTop" not in SOURCE and "plus-top" not in SOURCE
+
+    def test_a_ranges_spacing_is_the_owners_pick(self):
+        """A raised dash is an element of its own, which no browser kerns
+        across, and on the iPhone Archivo's "4–6" kept 40 of its 80 units
+        even in plain text: the space each side is ours, by the digit beside
+        it, in thousandths of an em (owner's pick, 2026-12-20: option C of
+        the mock, 0.01 em more after a 2). The words keep a bare "4–6+"."""
+        assert "before: [40, -10, 10, 30, 20, 20, 20, -50, 25, 40]," in SOURCE
+        assert "after: [40, -10, 5, 5, 25, 20, 40, -30, 25, 20]," in SOURCE
+        assert "plus: [0, -10, -10, -10, -10, 0, 0, -10, -10, 0]," in SOURCE
+        start = SOURCE.index("const RANGE_GAP = ")
+        got = json.loads(_node_run(SOURCE[start:SOURCE.index("\n};\n", SOURCE.index("const rangeDrawn = ")) + 4]
+                                   + "console.log(JSON.stringify([rangeDrawn(4, 6, '+'), rangeDrawn(2, 3, ''),"
+                                   + " rangeDrawn('1.2', '1.8', '+'), rangeDrawn(9, 10, '')]));\n"))
+        assert got[0] == ('<span class="swell-range">4<span class="rdash" style="margin:0 0.04em 0 0.02em">–</span>'
+                          '6<span class="plus" style="margin-left:0em">+</span></span>')
+        # The digit before the dash sets its left, the one after its right,
+        # the top's last digit the "+"'s.
+        assert got[1] == '<span class="swell-range">2<span class="rdash" style="margin:0 0.005em 0 0.01em">–</span>3</span>'
+        assert got[2] == ('<span class="swell-range">1.2<span class="rdash" style="margin:0 -0.01em 0 0.01em">–</span>'
+                          '1.8<span class="plus" style="margin-left:-0.01em">+</span></span>')
+        assert got[3] == '<span class="swell-range">9<span class="rdash" style="margin:0 -0.01em 0 0.04em">–</span>10</span>'
+        bare = [re.sub(r"<[^>]+>", "", g) for g in got]
+        assert bare == ["4–6+", "2–3", "1.2–1.8+", "9–10"]
 
     def test_a_range_is_rounded_from_the_heights_the_cards_show(self):
         """Owner's call, 2026-11-05, after "3-5 ft" over cards that never
@@ -6600,7 +6623,7 @@ class TestTheSwellCardsTabsBoxAndTray:
     ]
 
     def _fc(self, cards, setup=""):
-        js = (UNITS_JS + "const FT_PER_M = 3.28084;\n" + SOURCE[SOURCE.index("const plusTop = "):SOURCE.index("\nconst speed = ")] + "\n"
+        js = (UNITS_JS + "const FT_PER_M = 3.28084;\n" + SOURCE[SOURCE.index("const RANGE_GAP = "):SOURCE.index("\nconst speed = ")] + "\n"
               + self.fn("point") + self.fn("briefSpark") + self.fn("briefSwellRow")
               + "const briefNum = (s) => `<b>${s}</b>`;\n"
               + "const briefWindow = (h) => (h >= 48 ? `${Math.round(h / 24)} d` : `${h} h`);\n"
@@ -6632,11 +6655,13 @@ class TestTheSwellCardsTabsBoxAndTray:
         # The range as the cards show it, the Briefing's rounding: 2.2 /
         # 3.0 / 3.5 ft, the top to the nearest foot; 4.3 / 5.7 / 6.1 a "+"
         # in both units (owner's call, 2026-12-19).
-        assert "2–4\u00a0ft" in html
+        bare = lambda h: re.sub(r'<span class="swell-range">(.*?)</span>(?=\u00a0)',
+                                lambda m: re.sub(r"<[^>]+>", "", m.group(1)), h)
+        assert "2–4\u00a0ft" in bare(html)
         plus = [{**c, "hsWindow": ft / 3.28084} for c, ft in zip(self.FC_CARDS, (4.3, 5.7, 6.1))]
-        top = '<span class="plus-top">{}<span class="plus">+</span></span>'
-        assert "4–" + top.format(6) + "\u00a0ft" in self._fc(plus)
-        assert "1.2–" + top.format("1.8") + "\u00a0m" in self._fc(plus, setup="UNITS = 'metric';")
+        assert "4–6+\u00a0ft" in bare(self._fc(plus))
+        assert "1.2–1.8+\u00a0m" in bare(self._fc(plus, setup="UNITS = 'metric';"))
+        assert '<span class="plus" style="margin-left:0em">+</span></span>\u00a0ft' in self._fc(plus)
         # The window is the 24 h from the hour, its dot on the hour.
         assert "next 24 h" in html and 'class="brief-spark big"' in html
         assert 'cx="1.0"' in html

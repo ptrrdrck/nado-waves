@@ -1309,7 +1309,17 @@ reload.
     -- built and merged to master without a PR (owner's call): `plusTop`,
     `.plus` raised 0.015 em by a transform; in Chromium every "+" now on
     the device-pixel row nearest the dash's middle (3x headline 1.26 low
-    → 0.26 low). Open: the owner's look on the iPhone (WebKit unmeasured).
+    → 0.26 low). Superseded by item 61.
+61. **The range's dash and "+" on the figures' centre, spaced by a table**
+    (owner's report, 2026-12-19, on the iPhone: both "a bit low", the dash
+    "too close to the 6"; briefing.md, the headline's "+" section, last
+    bullet) -- built on `claude/upbeat-maxwell-aoqvft`, not merged
+    (merge on the owner's word): `rangeDrawn` and `RANGE_GAP`, the dash
+    raised 0.0725 em and the "+" 0.0875 em, the space beside each set by
+    the digit next to it (the owner's pick, option C of a mock on the
+    iPhone, 0.01 em more after a 2). The span hypothesis was falsified on
+    the phone: Safari keeps only 40 of Archivo's 80 units in plain "4–6".
+    Open: the owner's look on the iPhone, and the merge.
 
 ### Carryover prompts
 

@@ -862,6 +862,65 @@ three rounds:
   sits on the pixel row nearest its dash's middle, the closest a screen
   can draw it. Layout unchanged (the headline's box, 29.7 px, and the
   next row's top to the hundredth; a week cell 42 px). WebKit unmeasured.
+- **The dash and "+" on the figures' centre, spaced by a table of our
+  own** (owner's report, same day, on the iPhone: "the swell range's '+'
+  and the en dash's line both now look like they are sitting a bit low
+  from the vertical center of the numbers. And the dash is too close to
+  the 6"; asked to check every pairing's spacing too). Archivo centres its
+  figures at 0.343 em (flat tops 686 units), its en dash at 0.2705 (the
+  lowercase centre) and its "+" at 0.2555, at 400 and 600 alike: the dash
+  sat 0.0725 em low, and the "+", raised only to the dash's line, as low.
+  Both are raised by a transform (`.rdash` 0.0725 em, `.plus` 0.0875 em).
+  - *The crowded 6, a hypothesis falsified.* The guess was the "+" fix's
+    span: Chromium kerns through a plain span, WebKit was assumed not to,
+    so "–6" would lose Archivo's +40. A test page measured it in the
+    owner's Safari (WebKit, iOS, 3x): plain "4–6" kept 40 of its 80 units
+    of dash kerning, and the 6 in a span lost nothing more. Safari drops
+    one of the two pairs even in plain text, always has; which one was not
+    measured (both sit in one class-kerning subtable of the font), the
+    owner's report points at "–6", and WebKit measuring text in pieces
+    split at the break after a dash would explain it (unverified).
+  - *Why a table.* A raised dash is an element of its own, which no
+    browser kerns across, and Archivo's table was drawn for the dash's
+    old height anyway: raised, "4–" opens from 37 to 122 units of ink gap
+    (the 4's crossbar drops out of the dash's band) and "–9" closes from
+    88 to 53. The font has no dash kerning for its tabular figures at all,
+    so the week cells' dash was never kerned. `rangeDrawn` sets the space
+    beside the dash by the digit before it and the digit after it, and
+    before the "+" by the top's last digit, in thousandths of an em, so
+    Chromium and Safari draw the same.
+  - *The table, the owner's pick from a mock* (2026-12-20, every pair
+    0-9 by 0-9 and each digit before a "+", in the headline, its bracket
+    and a week cell, on the iPhone): option C, halfway between Archivo's
+    own dash kerning (A) and even white beside the raised dash (B), with
+    0.01 em more after a 2 ("a leading 2 appears ever so slightly too
+    tight to the dash"; Archivo's own value for that pair). The white:
+    the digit's ink to its edge, averaged over rows 0.2 em above and below
+    the raised centre, each counted to 0.16 em deep (0.16 em plus the
+    plus's side bearing for "+"), even white setting the 0's margin at
+    Archivo's +40. Not measured optics: regressed on Archivo's own table
+    at the dash's drawn height the measure explains a quarter of it
+    (R² 0.24), so the options bracketed a choice the owner made by eye.
+    Before the dash 40/-10/10/30/20/20/20/-50/25/40, after it
+    40/-10/5/5/25/20/40/-30/25/20, before the "+" 0/-10/-10/-10/-10/0/0/
+    -10/-10/0, for digits 0-9. One table everywhere: the headline's
+    (600), the bracket's (400) and the week cells' tabular tables differ
+    by 0.01 em at most, a third of a CSS pixel at 27 px. Measured from
+    Google's static files and from the variable font Safari is served,
+    instanced at 400 and 600: identical metrics, kerning and tables.
+  - *Held together.* The range is one `white-space:nowrap` span: a line
+    can no longer part after its dash. The words, tags stripped, keep a
+    bare "4–6+", which `_RANGE` reads.
+  - *Measured* (Chromium, the published bundle of 2026-12-19, Both,
+    painted pixels, the glyph's centre less its digits' centre, in device
+    px, + low): the headline's dash and "+" at 3x +5.97 / +5.97 → -0.02 /
+    -0.02, at 2x +3.94 / +3.54 → -0.06 / -0.46; its bracket at 3x
+    +3.30 / +3.00 → +0.30 / 0.00; the week cell's feet line at 3x
+    +3.08 / +2.63 → +0.08 / -0.37, its metric line +2.26 / +1.77 →
+    -0.74 / -0.23 (whole pixel rows). Layout unchanged at 393 and 834 px
+    (the headline's box 29.69 px and the next row 32.69 px under its top;
+    a week cell 37.8 / 42 px). WebKit unmeasured; the owner's look on the
+    iPhone is the check.
 
 ## Alerts in force longest first, through every reissue (2026-12-19)
 
