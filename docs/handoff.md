@@ -561,7 +561,8 @@ at Stack, nights shaded). With it the Wind, Tide and Sun cards' type at the
 Swell card's sizes, and the curve's heights 15 px, times 14 px, widths
 measured, a leader per turn. briefing.md "The day's tide to the Tide card;
 the sun a strip", tide_wind_sun.md's last two sections, docs.html
-`#tide-day`. The sun strip's times are still 11.5 px, unasked.
+`#tide-day`. (The sun strip's times went to 16 px on 2026-12-10; the strip
+itself went on 2026-12-20, group 34.)
 
 ### Group 10: one Charts card a tab -- built, PR open (branch claude/card-chart-fold-redesign-45lq2y)
 
@@ -1341,6 +1342,18 @@ reload.
     iPhone (WebKit unmeasured); whether the stack layout's Briefing rules
     (950-1279 px, borders under the alerts and the sun block, untouched)
     take 14 / 20 too; the mock still shows the page before this build.
+
+### Group 34: the Briefing's sun, one sentence -- branch claude/blissful-mendel-r62smd
+
+63. **The sun strip gone; the next sunrise or sunset as a sentence**
+    (owner's request, 2026-12-20) -- built: "Sunrise is at 6:46 AM, in
+    8 h 23 min." after sunset, "Sunset is at 4:47 PM, in 3 h 12 min,
+    setting behind Point Loma, 1 min earlier at North." after sunrise, by
+    the reader's clock; the icon 16 px on the first line as the Tide and
+    wind-pattern boxes hang theirs; one tap. briefing.md "The sun: one
+    sentence, the next of the two"; `TestTheSunSeason`; docs.html's sun
+    lines. Open: the owner's look on an iPhone (WebKit unmeasured); the
+    icon stays in ink where those boxes' marks are grey (not asked).
 
 ### Carryover prompts
 
