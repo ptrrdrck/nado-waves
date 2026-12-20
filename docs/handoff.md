@@ -1327,6 +1327,21 @@ reload.
     at 3x, layout unchanged.
     Open: the owner's look on the iPhone (WebKit unmeasured).
 
+### Group 33: the card spacing, round two -- merged without a PR (owner's word, 2026-12-20, after Tests passed on the branch; branch claude/inspiring-maxwell-pvm1yq)
+
+62. **The owner's spacing settings** (owner's call, 2026-12-20, from the
+    claude.ai artifact "Nado Waves mock: spacing", rebuilt that morning on
+    the live page, wide layouts included) -- built: 16.5 to a card's foot,
+    22 title to headline, 20 headline to box, 14 box to box, 14 inside a
+    box and its sides 12, the Briefing 14 above a rule and 20 below it
+    (app_surface.md "The card spacing, round two"; `TestTheCardSpacing`).
+    The mock now measures as the page does (ring, sparklines, signal mark
+    and the map's labels left out; the wide Briefing's side-by-side blocks
+    and the break columns read right). Open: the owner's look on the
+    iPhone (WebKit unmeasured); whether the stack layout's Briefing rules
+    (950-1279 px, borders under the alerts and the sun block, untouched)
+    take 14 / 20 too; the mock still shows the page before this build.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,

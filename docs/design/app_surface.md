@@ -1497,7 +1497,70 @@ mock: day and time, two controls"); CSS `.seek-day` / `.seek-time`,
   the day for another day, the time for another hour that day; a new day
   keeps the time shown, or the nearest it offers.
 
+## The card spacing, round two (2026-12-20)
+
+   **Since 2026-12-20, the owner's own settings from the artifact "Nado
+   Waves mock: spacing"**, rebuilt that morning on the live page (bundle of
+   2026-12-20 04:37Z, clock pinned), seven settings moved from preset A and
+   the rest left at "today"; wide layouts included (owner's word). Painted
+   pixels, as below.
+
+   | Gap | 2026-12-18 | Now |
+   |---|---|---|
+   | Last ink or box to the card's edge | 17.5 | 16.5 |
+   | Title to headline (the Week's dates, the wide Buoys columns too) | 18.5 | 22 |
+   | Headline to first box (the wide break columns too) | 18.5 | 20 |
+   | Box to box (tabs box or columns to Offshore, shore box to Pattern) | 17.5 | 14 |
+   | Inside a box: edge to title, title to first line, last line to edge, Today's line to its curve | 12 | 14 |
+   | A box's sides (Offshore, Pattern, Today, 24 HR) | 11 | 12 |
+   | Briefing: last words to a rule / rule to the next words | 26-26.5 / 19-20.7 | 14 / 20 |
+
+   Unchanged: the card's edge to its first ink (16), either side of the
+   Phase rule (17.5), the headline's lines, the top line to the first card,
+   the space between cards, the card sides, the Briefing's rows and water
+   breaks, the tray. Either side of the Phase rule no longer matches box to
+   box.
+
+   - **How it is carried**: the card's bottom padding 10 (boxes keep 6.5
+     under them); the Swell title row's margin 6, the Wind and Tide
+     reading's `calc(8.63px - .24em) 0 calc(7.72px - .29em)` (still zero
+     at 21.4 px, so the gaps hold as it grows), the Week strip's top 6.5,
+     the wide Buoys columns' 1; the Swell headline's 5.5 under it (-2.5 on
+     a wide layout); the Offshore box's margin -0.5 and Pattern's 5.5; the
+     box's padding 11 / 12 / 7.5 (Pattern 8.41, Tide 9) and its title row's
+     -1.05 under it; the turn line's curve 1.5. The Briefing's rule 5.5
+     under a block (6 under the water's, whose last row sits lower in its
+     line) and 16 over the next block's rows (15.29 over the sun block's
+     marks).
+   - **The Briefing is measured to its words**, its rows' sparklines left
+     out as the swell headline's are (their peaks move with the data; at
+     390 px a row's sparkline peaked 1.1 px over its words and at 320 it did
+     not). The mock counted them, which read the rows' 20 at 390 as 21 to
+     the words. The sun block's sunrise and sunset marks are its words'
+     tops and count. An alert's clock or triangle hangs below its words
+     when its last line fits on one line (2.3 px at 720): to the words, 14.
+   - **The stack layout's Briefing (950-1279 px) is not changed**: its two
+     rules are borders under the alerts and the sun block, not the blocks'
+     top border, and the session's restatement said it drew none, so the
+     owner approved it untouched. Open: whether it takes 14 / 20 too.
+   - **The Week reads 22 with a "Thu", "Fri" or "Wed" picked and 23 with
+     the other days**: the ruler reads glyph heights in whole pixels (10 px
+     with an ascender, 9 without), as on 2026-12-18 (18.5 / 19.5). Its CSS
+     moves by the same 3.5 as every other headline.
+   - **Measured** in Chromium with the page's fonts at 320, 390, 720, 1000
+     and 1280 px, 390 at 3x and 1280 at 2x, both tabs, the Briefing,
+     Phase, Charts and Pattern open: every place within 0.25 px at 390 and
+     0.5 elsewhere, but the Week (above), the tablet's 18 px Wind reading
+     (22.5, the ruler's step, 19.0 against 18.5 before) and the alert's
+     clock at 720. Every other gap identical to master's at every width,
+     the tabs box's height too. Not checked in WebKit: the owner's
+     settings were read on the iPhone, whose "today" figures sat about
+     0.5 px off Chromium's.
+
 ## The card spacing (2026-12-18)
+
+   **Superseded in its numbers on 2026-12-20 (the section above); the
+   method, the exclusions and the wide-layout notes below still hold.**
 
    **Since 2026-12-18 every card on both tabs and every layout is spaced
    by one set of painted gaps** (owner's call: preset A, "Evened", of the
