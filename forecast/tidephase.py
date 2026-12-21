@@ -455,7 +455,7 @@ def summary(c: Constants, day: date, turns, *, now: datetime | None = None,
     """The phase line and the summary for one local day, as slots.
 
     `now` is the moment "today" is read at (noon on `day` when not given).
-    The page renders the words (`app/forecast.html`, `tidePhaseText`); this
+    The page renders the words (`app/forecast.html`, `phaseToday`, `phaseLater`); this
     decides every slot's value."""
 
     noon = datetime(day.year, day.month, day.day, 12, tzinfo=LOCAL_TZ).astimezone(timezone.utc)

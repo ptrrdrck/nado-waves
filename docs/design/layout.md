@@ -38,7 +38,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         tide.py (9410170 — measured, hourly predicted, and
                         CO-OPS's own hilo TURNS in a third file),
                         harcon.py (NOAA's harmonic constants for 9410170,
-                        as served, monthly; the phase fold's — §41),
+                        as served, monthly; the Phase box's — §41),
                         datums.py (NOAA's tidal datums for 9410170, as
                         served, monthly; the map's coast is their MHW — §53),
                         tidestations.py (every CO-OPS station near the breaks,
@@ -165,7 +165,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
       windtide.py       the measured wind and tide each hour, and the
                         next day's predicted tide, for the Wind and Tide
                         cards' charts; read from the archives   [built]
-      tidephase.py      the Tide card's phase fold: spring / neap and the
+      tidephase.py      the Tide card's Phase box: spring / neap and the
                         declination from NOAA's constants, the Moon's
                         events, the card's turns as evidence; pure Python;
                         never a turn or a height for the card     [built]
@@ -352,7 +352,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         _observed (measured), _predicted (hourly harmonic),
                         _turns (the harmonic model's own highs and lows),
                         _harcon.json (NOAA's harmonic constants, as
-                        served: the phase fold reads them) and
+                        served: the Phase box reads them) and
                         _datums.json (NOAA's tidal datums, as served: the
                         map's coast is drawn at their MHW)
     data/shoreline/     NOAA ENC coastline, one file per chart band AND
