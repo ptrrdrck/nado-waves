@@ -111,12 +111,19 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Every continue-on-error step carries its own timeout-minutes: an
+      # optional step that hangs must fail alone, not run the job into its
+      # 15 minutes and cancel the publish. Each is twice the slowest of
+      # ~1,100 successful runs (14-21 Dec and 23 Sep-31 Oct 2026), at least 2;
+      # the regime labels, whose twice would be 11, are held to 6 (see there).
+
       # Each collector runs even if an earlier one failed. A spectra denial
       # must not cost the day's wind, and vice versa: they are independent
       # sources and a partial archive is worth more than none.
       - name: Directional spectra (46232)
         id: spectra
         continue-on-error: true
+        timeout-minutes: 2
         env:
           STATION: ${{ inputs.station }}
         run: |
@@ -134,6 +141,7 @@ jobs:
       - name: Directional spectra (46047, 46086, hourly)
         id: bearing
         continue-on-error: true
+        timeout-minutes: 2
         run: |
           set -euo pipefail
           python -m collector.spectra --hourly
@@ -146,6 +154,7 @@ jobs:
       - name: Best tracks (NHC)
         id: besttracks
         continue-on-error: true
+        timeout-minutes: 2
         run: |
           set -euo pipefail
           python -m collector.besttracks
@@ -158,6 +167,7 @@ jobs:
       - name: NHC official forecasts
         id: nhcforecast
         continue-on-error: true
+        timeout-minutes: 3
         run: |
           set -euo pipefail
           python -m collector.nhcforecast
@@ -170,6 +180,7 @@ jobs:
       - name: NWS alerts
         id: alerts
         continue-on-error: true
+        timeout-minutes: 2
         run: |
           set -euo pipefail
           python -m collector.nwsalerts
@@ -177,6 +188,7 @@ jobs:
       - name: Wind (KNZY)
         id: wind
         continue-on-error: true
+        timeout-minutes: 2
         run: |
           set -euo pipefail
           python -m collector.wind
@@ -191,6 +203,7 @@ jobs:
       - name: Wind (regime stations)
         id: regimewind
         continue-on-error: true
+        timeout-minutes: 2
         run: |
           set -uo pipefail
           status=0
@@ -210,8 +223,9 @@ jobs:
         continue-on-error: true
         # Its own bound: each collector's retry budget (5 tries of up to
         # 120 s, 30-240 s apart) outlasts the job's 15 minutes, so a slow IEM
-        # cancelled the whole collection, publish and all. It takes ~4 s.
-        timeout-minutes: 3
+        # cancelled the whole collection, publish and all. It takes ~4 s, but
+        # 17 of 1,000 successful runs took over 3 minutes (slowest 322 s).
+        timeout-minutes: 6
         run: |
           set -euo pipefail
           python -m collector.afd --pause 2
@@ -220,6 +234,7 @@ jobs:
       - name: Tide (9410170)
         id: tide
         continue-on-error: true
+        timeout-minutes: 2
         run: |
           set -euo pipefail
           python -m collector.tide
@@ -240,6 +255,7 @@ jobs:
       - name: Standard met (46232, 46086, 46047)
         id: stdmet
         continue-on-error: true
+        timeout-minutes: 2
         run: |
           set -euo pipefail
           python -m collector.run --stations 46232,46086,46047 --no-status --retries 1 --timeout 20
@@ -252,6 +268,7 @@ jobs:
       - name: Shark Lab receivers (Coronado)
         id: sharklab
         continue-on-error: true
+        timeout-minutes: 2
         env:
           BACKFILL_FROM: ${{ inputs.sharklab_backfill_from }}
         run: |
@@ -275,6 +292,7 @@ jobs:
       - name: Beach water quality (county)
         id: beachwater
         continue-on-error: true
+        timeout-minutes: 2
         run: |
           set -euo pipefail
           python -m collector.beachwater
@@ -285,6 +303,7 @@ jobs:
       # fetch leaves the stored one.
       - name: Tide constants (9410170)
         continue-on-error: true
+        timeout-minutes: 2
         run: python -m collector.harcon --max-age-days 30
 
       # NOAA's tidal datums for 9410170: the map draws its coast at their mean
@@ -293,6 +312,7 @@ jobs:
       # month old; a failed fetch leaves the stored one.
       - name: Tidal datums (9410170)
         continue-on-error: true
+        timeout-minutes: 2
         run: python -m collector.datums --max-age-days 30
 
       # Each shown buoy's water depth, read off NDBC's station page for the
@@ -301,6 +321,7 @@ jobs:
       # failed read leaves the stored record.
       - name: Buoy water depth
         continue-on-error: true
+        timeout-minutes: 2
         run: python -m collector.stationdepth --max-age-days 30
 
       # "Now" is only as fresh as the job that publishes it. The forecast job
@@ -311,6 +332,7 @@ jobs:
       - name: Rebuild the observed reading
         id: now
         continue-on-error: true
+        timeout-minutes: 6
         run: |
           set -euo pipefail
           # forecast.now writes now.json and THEN exits 1 when 46232 is dark,
@@ -345,6 +367,7 @@ jobs:
       # never touches now.json. ~1 s.
       - name: The map's fill
         continue-on-error: true
+        timeout-minutes: 2
         run: python -m forecast.fill
 
       # The context buoys on the LIVE tab's Buoys tab (46047, Tanner Bank, and
@@ -359,11 +382,13 @@ jobs:
       # from data/alerts alone, ~0.1 s; the Briefing reads the same archive.
       - name: NWS alerts for the page
         continue-on-error: true
+        timeout-minutes: 2
         run: python -m forecast.alerts
 
       - name: Context buoys
         id: buoys
         continue-on-error: true
+        timeout-minutes: 2
         run: |
           set -euo pipefail
           python -m forecast.buoys
@@ -380,6 +405,7 @@ jobs:
       - name: Briefing
         id: briefing
         continue-on-error: true
+        timeout-minutes: 2
         run: |
           set -euo pipefail
           python -m forecast.briefing
@@ -390,6 +416,7 @@ jobs:
       - name: Ask for the archive to be rebuilt if it is out of date
         if: ${{ steps.now.outcome == 'success' && !inputs.skip_commit }}
         continue-on-error: true
+        timeout-minutes: 2
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -504,6 +531,7 @@ jobs:
       - name: Record the briefing
         if: ${{ !inputs.skip_commit }}
         continue-on-error: true
+        timeout-minutes: 2
         env:
           BRANCH: ${{ github.ref_name }}
         run: |

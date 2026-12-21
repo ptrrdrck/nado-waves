@@ -225,7 +225,24 @@ def test_a_slow_iem_cannot_cancel_the_collection():
     step = _step("collect-beach-inputs.yml", "Regime labels (NWS San Diego, via IEM)")
     assert "continue-on-error: true" in step
     bound = re.search(r"\n        timeout-minutes: (\d+)\n", step)
-    assert bound and int(bound.group(1)) <= job // 4, "the step must leave the job its time"
+    assert bound and int(bound.group(1)) <= job // 2, "the step must leave the job its time"
+
+
+def test_every_optional_collection_step_has_its_own_timeout():
+    """continue-on-error lets a step fail, not hang: without its own bound a
+    hung optional step runs the job into its timeout and the publish never
+    happens (2026-12-21, IEM). Every such step is bounded, and no bound may
+    take more than half the job."""
+
+    text = (WORKFLOWS / "collect-beach-inputs.yml").read_text(encoding="utf-8")
+    job = int(re.search(r"\n    timeout-minutes: (\d+)\n", text).group(1))
+    names = re.findall(r"\n      - name: (.+)\n", text)
+    optional = [n for n in names if "continue-on-error: true" in _step("collect-beach-inputs.yml", n)]
+    assert len(optional) >= 20, optional
+    for name in optional:
+        bound = re.search(r"\n        timeout-minutes: (\d+)\n", _step("collect-beach-inputs.yml", name))
+        assert bound, f"{name} has no timeout-minutes"
+        assert int(bound.group(1)) <= job // 2, name
 
 
 def test_a_queued_archive_run_builds_on_the_newest_tip():
