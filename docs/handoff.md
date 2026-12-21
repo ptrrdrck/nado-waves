@@ -1385,9 +1385,11 @@ reload.
     …"); one open state for both tabs. The fold, its state, styles and
     `SHOW_LIVE_PHASE` gone; docs/tide_phase_wording.md regenerated with its
     formula rewritten; docs.html's tide phase section. Open: the owner's
-    look on an iPhone (WebKit unmeasured); "a 8.9 ft swing" in the
-    evidence slot reads "a", never "an" (not asked; the wording predates
-    the box).
+    look on an iPhone (WebKit unmeasured).
+67. **The Phase box's fold, refined** (owner's requests, 2026-12-21) --
+    built: paragraphs 6 px further apart; "an 8.9 ft swing"; "on Dec 23"
+    and "than Dec 23's" / "today's" for "that day" and "this week" / "that
+    week". tide_wind_sun.md "The Phase box", its follow-up bullet.
 
 ### Carryover prompts
 

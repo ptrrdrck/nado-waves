@@ -115,6 +115,15 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      never read as the calendar's; the comma after "neaps" came out.
    - **One open state for both tabs** (`PHASE_BOX_OPEN`), as the fold had
      one; the LIVE box unchanged.
+   - **Follow-up, same day** (owner's requests): the fold's paragraphs
+     6 px further apart than the Pattern box's sentences (7.75 box px
+     against 1.75, the Phase box alone); "an 8.9 ft swing", the article
+     by how the number is said (`article`: "an" before 8, 11, 18 and
+     80-89); and the picked day named where "that day" / "that week"
+     were: "highs of … on Dec 23", "smaller extremes than Dec 23's", and
+     "today's" on the reader's day -- the build compares the later spring
+     or neap's range with the picked day's own (`now_size`), never a
+     week's.
    - Measured in Chromium at 320, 390 and 1440 px: 14.00 under the 24 hr
      box. Every other styled element on both tabs (64 at a phone's widths,
      60 wide) computes the same as before the fold's CSS came out, the

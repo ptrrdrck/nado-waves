@@ -56,7 +56,7 @@ read off them: spring and neap, the 14 h lag, and the size comparison.
 | | lag | `, as the tide feels it {14} h late,` |
 | | where | ` is {near the equator \| far north \| far south \| heading north \| heading south \| heading for the equator}` |
 | | so | `, so {the day's two tides are alike \| one tide of the day is much bigger than the other \| the day's two tides are growing unequal \| the day's two tides are evening out}` |
-| | pair | `: {highs \| lows} of {h} and {h} today` (or `that day`): whichever pair differs more |
+| | pair | `: {highs \| lows} of {h} and {h} today` (or `on {d Mon}` on another day; `that day` until 2026-12-21): whichever pair differs more |
 | | end | `.` |
 | **2** | what | `{Spring \| Neap} tide around {d Mon}`, for the next spring or neap more than 72 h away |
 | | coincide | `, coinciding with {e}` / `{e1} and {e2}`, from `perigee`, `apogee`, `maximum declination`, `the Moon over the equator` |
@@ -67,7 +67,7 @@ read off them: spring and neap, the 14 h lag, and the size comparison.
 | | moon | `at {new moon \| full moon \| first quarter moon \| last quarter moon} ({d Mon})`: "moon" said, so a quarter is never read as the calendar's (owner's question, 2026-12-21) |
 | | distance | `near {perigee \| apogee} ({d Mon})` |
 | | declination | `with declination {growing \| falling}` |
-| | so | `, so {larger \| smaller} extremes than this week.` / `, so extremes similar to this week.` (`that week` on another day) |
+| | so | `, so {larger \| smaller} extremes than today's.` / `, so extremes similar to today's.` (`{d Mon}'s` on another day): against the picked day's own range, which is what the build compares (owner's call, 2026-12-21; `this week` / `that week` until then) |
 
 Paragraph 3's three middle slots are joined `a, b and c`.
 
@@ -86,12 +86,12 @@ are looked for within 2 days of paragraph 2's date:
 |---|---|---|
 | neap | `{d Mon} has a high and low only {h} apart` | two consecutive turns under 0.20 m (0.7 ft) apart |
 | neap | `{d Mon} has a single high and low` / `{d}–{d Mon} have a single high and low each day` | exactly two turns on a day the turns cover whole (never the first or last day they reach) |
-| spring | `{d Mon} has a {h} swing from {high to low \| low to high}, the largest the turns hold` | the biggest consecutive swing |
+| spring | `{d Mon} has {a \| an} {h} swing from {high to low \| low to high}, the largest the turns hold` | the biggest consecutive swing |
 
 What the box stands on, on `docs.html` since the fold's provenance came out
 (2026-10-14), one claim each:
 
-- Spring and neap, the 14 h lag and the size against this week: NOAA's
+- Spring and neap, the 14 h lag and the size against the day's: NOAA's
   harmonic constants for San Diego, CA (9410170), 2017–2021 analysis.
 - The Moon's phase, distance and declination: computed (Meeus ch. 47).
 - Highs and lows: CO-OPS high and low water, carried from the gauge to the
@@ -147,7 +147,7 @@ From the archive as it stood then.
 >
 > Neap tide around Oct 2, coinciding with perigee and maximum declination, so the twice-daily pattern nearly vanishes. The upcoming turns show it: Oct 2 has a high and low only 0.1 ft (0.04 m) apart.
 >
-> In early October, springs at new moon (Oct 10) and with declination growing, so extremes similar to this week.
+> In early October, springs at new moon (Oct 10) and with declination growing, so extremes similar to today's.
 
 ### As of 3 Oct, noon: neap tides, the Moon far north
 
@@ -159,7 +159,7 @@ From the archive as it stood then.
 >
 > Spring tide around Oct 9, coinciding with the Moon over the equator, so big swings, the day's two tides alike. The upcoming turns show it: Oct 10 has a 6.1 ft (1.85 m) swing from high to low, the largest the turns hold.
 >
-> In mid October, neaps at first quarter moon (Oct 18), near apogee (Oct 16) and with declination falling, so smaller extremes than this week.
+> In mid October, neaps at first quarter moon (Oct 18), near apogee (Oct 16) and with declination falling, so smaller extremes than today's.
 
 ### As of 7 Oct, noon: spring tides, the turns reaching only to 15 Oct
 
@@ -171,7 +171,7 @@ From the archive as it stood then.
 >
 > Neap tide around Oct 17, coinciding with apogee and maximum declination, so the twice-daily pattern nearly vanishes. The upcoming turns show it: Oct 15 has a high and low only 0.5 ft (0.15 m) apart.
 >
-> In late October, springs at full moon (Oct 25), near perigee (Oct 28) and with declination growing, so larger extremes than this week.
+> In late October, springs at full moon (Oct 25), near perigee (Oct 28) and with declination growing, so larger extremes than today's.
 
 ### As of 10 Oct, noon: spring tides, the neap a week out
 
@@ -183,7 +183,7 @@ From the archive as it stood then.
 >
 > Neap tide around Oct 17, coinciding with apogee and maximum declination, so the twice-daily pattern nearly vanishes. The upcoming turns show it: Oct 15 has a high and low only 0.5 ft (0.15 m) apart; Oct 16–17 have a single high and low each day; Oct 18 has a high and low only 0.1 ft (0.02 m) apart.
 >
-> In late October, springs at full moon (Oct 25), near perigee (Oct 28) and with declination growing, so larger extremes than this week.
+> In late October, springs at full moon (Oct 25), near perigee (Oct 28) and with declination growing, so larger extremes than today's.
 
 ### easing: easing toward neaps, the Moon heading for the equator, a neap at the equator, an After with no moon or distance slot and similar extremes
 
@@ -195,7 +195,7 @@ Made up, to reach this branch.
 >
 > Neap tide around Nov 23, coinciding with the Moon over the equator, so small swings, the day's two tides alike.
 >
-> In late November, springs with declination falling, so extremes similar to this week.
+> In late November, springs with declination falling, so extremes similar to today's.
 
 ### equator-today: spring tides with the Moon near the equator, lows the more unequal pair, a spring next with the largest swing as evidence
 
@@ -207,7 +207,7 @@ Made up, to reach this branch.
 >
 > Spring tide around Dec 8, coinciding with perigee and maximum declination, so the biggest swings, one tide of the day much bigger than the other. The upcoming turns show it: Dec 8 has a 7.9 ft (2.41 m) swing from high to low, the largest the turns hold.
 >
-> In mid December, neaps at first quarter moon (Dec 16), near apogee (Dec 13) and with declination growing, so smaller extremes than this week.
+> In mid December, neaps at first quarter moon (Dec 16), near apogee (Dec 13) and with declination growing, so smaller extremes than today's.
 
 ### far-today: neap tides with the Moon far south and a single day of one high and one low next, a spring between the thresholds
 
@@ -219,7 +219,7 @@ Made up, to reach this branch.
 >
 > Spring tide around Nov 27, so big swings.
 >
-> In early December, neaps at last quarter moon (Dec 2) and with declination falling, so smaller extremes than this week.
+> In early December, neaps at last quarter moon (Dec 2) and with declination falling, so smaller extremes than today's.
 
 ### single-day: a neap next whose turns show one day of a single high and low
 
@@ -231,4 +231,4 @@ Made up, to reach this branch.
 >
 > Neap tide around Nov 23, coinciding with maximum declination, so the twice-daily pattern nearly vanishes. The upcoming turns show it: Nov 23 has a single high and low; Nov 30–Dec 1 have a single high and low each day.
 >
-> In late November, springs with declination falling, so extremes similar to this week.
+> In late November, springs with declination falling, so extremes similar to today's.
