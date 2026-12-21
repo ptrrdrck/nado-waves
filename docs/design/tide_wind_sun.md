@@ -1,11 +1,15 @@
-_Read before touching the Wind or Tide cards, the sun's season line in the Briefing, the tide phase fold, tide direction / turns / rate, or the bay-to-coast tide transfer._
+_Read before touching the Wind or Tide cards, the sun's season line in the Briefing, the tide's Phase box, tide direction / turns / rate, or the bay-to-coast tide transfer._
 
 # Wind, tide and sun
 
 Moved verbatim from CLAUDE.md on 2026-11-14 (the context-reduction
 restructure); CLAUDE.md keeps the one-line rule and points here.
 
-## The Tide card's phase fold
+## The Tide card's phase fold (gone since 2026-12-21)
+
+   _History: replaced on both tabs by the Phase box on 2026-12-21 (owner's
+   request); the fold's words live on in it, its later paragraphs'
+   headings folded into their first words. See "The Phase box" below._
 
    **The Tide card's phase fold** (owner's request, 2026-10-11;
    `forecast/tidephase.py`, BRIEFING §41), on the Forecast tab only since
@@ -44,15 +48,16 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    (`forecast/tidephasewording.py`). LIVE: the reader's day at Coronado;
    Forecast: the picked hour's day, none under a past hour.
 
-## The Phase box on LIVE
+## The Phase box
 
    **The Phase box** (owner's design and calls, 2026-12-21, from the
    claude.ai mock "Nado Waves mock: Phase box on the Tide card", round 1, on
    the bundle of 21 Dec 04:06Z; `phaseBox`, `TestThePhaseBox`): on LIVE's
    Tide card, under the Today box, the Wind card's Pattern box in frame and
    type, its `.patbox` rules whole (owner's request: "the same styling as
-   the Pattern box"). The Forecast fold above is unchanged and still off
-   LIVE (`SHOW_LIVE_PHASE`).
+   the Pattern box"). Built on LIVE first (PR #306), the Forecast fold
+   unchanged beside it; the same day on Forecast too, replacing the fold
+   (below, "On Forecast").
 
    - **Title "Phase", pills "Predicted | Astronomical"** (owner's call:
      "Predicted | [the source]", asking for a name that joins or simplifies
@@ -85,6 +90,36 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      box (Pattern's 14 under the shore box), title to line as Pattern's
      (21.2 box px both), the foot the same shut and with no fold. Not
      measured on WebKit.
+
+   **On Forecast** (owner's request and calls, 2026-12-21, after PR #306;
+   built without a mock: the same box):
+
+   - **Under the 24 hr box, replacing the fold** at the card's foot; the
+     picked hour's day at Coronado, none under an earlier run's hour, as the
+     fold. The fold's code, its open state (`PHASE_OPEN`), its styles and
+     `SHOW_LIVE_PHASE` went with it; `tidePhaseText` became `phaseToday`
+     and `phaseLater`, which `forecast.tidephasewording` runs.
+   - **Pills "Astronomical" alone** (owner's pick of two offered): the
+     24 hr box says no "Predicted" either, everything on the tab being a
+     model.
+   - **The line the phase; the fold the rest of the day's paragraph, then
+     the next spring or neap and the one after** (owner's request: "all
+     the phase text beyond the first paragraph", the Moon's sentence kept
+     on the owner's yes), set as the Pattern box's sentences, **without the
+     dots** between them and **with each heading folded into its first
+     words** (owner's request): "Spring tide around Dec 24, coinciding
+     with …", "In late December, neaps at last quarter moon (Dec 30) and
+     with declination growing, …". The bare "at last quarter" became "at
+     last quarter moon", as the day's paragraph names it (owner's question,
+     "I thought last quarter was referring to the moon?"), so a quarter is
+     never read as the calendar's; the comma after "neaps" came out.
+   - **One open state for both tabs** (`PHASE_BOX_OPEN`), as the fold had
+     one; the LIVE box unchanged.
+   - Measured in Chromium at 320, 390 and 1440 px: 14.00 under the 24 hr
+     box. Every other styled element on both tabs (64 at a phone's widths,
+     60 wide) computes the same as before the fold's CSS came out, the
+     `:not(.phase-entry …)` guards' specificity included. Not measured on
+     WebKit.
 
 ## The Sun card (gone since 2026-11-30)
 

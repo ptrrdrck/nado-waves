@@ -4252,7 +4252,7 @@ class TestOrigin:
             assert "sentFrom({" in body and "trainAt(" not in body
             assert "stormSymbol" not in body and "stormHead" not in body
         assert "function stormHead" not in SOURCE and "const stormHead" not in SOURCE
-        assert ".cond .origin > .turn,.cond .phase-entry > .turn{font-size:15px}" in SOURCE
+        assert ".cond .origin > .turn{font-size:15px}" in SOURCE
 
     def test_the_storms_name_links_and_its_symbol_is_the_rows(self):
         """The name alone links to NHC's page (owner's call, 2026-10-14);
@@ -4379,21 +4379,20 @@ class TestHurricane:
         """Owner's call, 2026-10-14: a full-width rule opens a section on
         this card, so entries inside Origin take a centred dot."""
 
-        assert (".cond .origin + .origin,.cond .phase-entry + .phase-entry"
-                "{margin-top:10px;padding-top:12px;position:relative}") in SOURCE
-        dot = SOURCE[SOURCE.index(".cond .origin + .origin::before,"):].split("}")[0]
+        assert ".cond .origin + .origin{margin-top:10px;padding-top:12px;position:relative}" in SOURCE
+        dot = SOURCE[SOURCE.index(".cond .origin + .origin::before{"):].split("}")[0]
         assert "border-radius:50%" in dot and "left:calc(50% - 2px)" in dot
         assert "border-top" not in dot
 
     def test_paragraphs_at_15px_and_the_dot_in_their_grey(self):
-        """Owner's request, 2026-10-14: Origin's and the phase's paragraphs
-        at the size and grey of each buoy's sentence, and the dot between
-        them the text's grey rather than the rule's."""
+        """Owner's request, 2026-10-14: Origin's paragraphs at the size and
+        grey of each buoy's sentence, and the dot between them the text's
+        grey rather than the rule's."""
 
-        assert ".cond .origin > .turn,.cond .phase-entry > .turn{font-size:15px}" in SOURCE
+        assert ".cond .origin > .turn{font-size:15px}" in SOURCE
         assert ".cond .turn{font-size:13.5px;color:var(--soft)}" in SOURCE
         assert ".cond .buoy-note{font-size:15px}" in SOURCE
-        dot = SOURCE[SOURCE.index(".cond .origin + .origin::before,"):].split("}")[0]
+        dot = SOURCE[SOURCE.index(".cond .origin + .origin::before{"):].split("}")[0]
         assert "background:var(--soft)" in dot and "line-strong" not in dot
 
     def test_the_match_is_a_count_never_a_percentage(self):
@@ -4502,118 +4501,134 @@ def test_every_origin_names_its_day_and_distance_in_one_order():
     assert "bearing:" not in reading
 
 
-class TestTheTidePhaseFold:
-    """The Tide card's phase fold (owner's request, 2026-10-11; BRIEFING §41):
-    on both tabs, its line the phase, its body paragraphs and never bullets,
-    tagged predicted on LIVE as the turn line is, and absent under a past
-    hour, whose build had none."""
-
-    def test_it_is_on_both_tabs(self):
-        assert "phaseFold(NOW, coastDay(Date.now()), {tagged: true})" in SOURCE
-        assert 'past ? "" : phaseFold(DATA, coastDay(Date.parse(step.valid_utc)))' in SOURCE
-
-    def test_it_is_off_on_live_for_now(self):
-        """Owner's request, 2026-10-20: the phase fold comes off LIVE and
-        stays on Forecast; a switch keeps it returnable."""
-        assert "const SHOW_LIVE_PHASE = false;" in SOURCE
-        assert ("${SHOW_LIVE_PHASE ? phaseFold(NOW, coastDay(Date.now()), {tagged: true}) : \"\"}"
-                in SOURCE)
-
-    def test_its_body_is_paragraphs_never_a_list(self):
-        fold = SOURCE[SOURCE.index("function phaseFold("):SOURCE.index("let DATA = null;")]
-        assert '<p class="phase-entry">' in fold and "<li" not in fold and "<ul" not in fold
-
-    def test_its_paragraphs_are_set_as_origins_entries_are(self):
-        """Owner's request, 2026-10-14: each paragraph an Origin entry's head
-        and body, apart by Origin's centred dot."""
-        fold = SOURCE[SOURCE.index("function phaseFold("):SOURCE.index("let DATA = null;")]
-        assert '<span class="val">${head}</span><span class="turn">${body}</span>' in fold
-        assert ".cond .phase-entry + .phase-entry::before" in SOURCE
-
-    def test_it_carries_no_provenance(self):
-        """Owner's call, 2026-10-14: what the fold stands on is said on
-        docs.html, not under it."""
-        fold = SOURCE[SOURCE.index("function phaseFold("):SOURCE.index("let DATA = null;")]
-        assert "srcLines" not in fold and "srcs" not in fold
-
-    def test_it_reads_the_days_at_coronado(self):
-        assert 'const COAST_TZ = "America/Los_Angeles";' in SOURCE
-
-    def test_its_open_state_is_kept(self):
-        assert 'phaseOpen: "nado-waves.phase-open"' in SOURCE
-        assert 'PHASE_OPEN = recall(KEEP.phaseOpen) === "open";' in SOURCE
-
-
 class TestThePhaseBox:
-    """LIVE's Phase box (owner's design and calls, 2026-12-21, from the mock
-    "Nado Waves mock: Phase box on the Tide card"; tide_wind_sun.md "The
-    Phase box"): under the Today box on the Tide card, in the Pattern box's
-    frame and type, "Predicted | Astronomical"; its line the first sentence
-    of the Forecast fold's Today paragraph, by a mark of the swings; its
-    fold the rest of that paragraph, kept as the Pattern box's is."""
+    """The Tide card's Phase box (owner's design and calls, 2026-12-21, from
+    the mock "Nado Waves mock: Phase box on the Tide card"; tide_wind_sun.md
+    "The Phase box"; BRIEFING §41): on both tabs under the curve's box, in
+    the Pattern box's frame and type; its line the phase, by a mark of the
+    swings. LIVE: "Predicted | Astronomical", its fold the rest of the day's
+    paragraph. Forecast, where it replaced the phase fold the same day:
+    "Astronomical" alone, its fold that and the next spring or neap and the
+    one after, each heading folded into its first words, no dots between."""
 
     CSS = SOURCE[:SOURCE.index("</style>")]
 
     @staticmethod
     def _render(cases):
-        """Each case's [box, Today paragraph] for (block, day key)."""
+        """Each case's box for (block, day key, live)."""
         kern = SOURCE[SOURCE.index("const tabLetters = "):]
         kern = kern[:kern.index('}).join("");\n') + len('}).join("");\n')]
         # The reader's clock at noon on the cases' day at Coronado.
         js = ("Date.now = () => Date.parse('2026-12-20T20:00:00Z');\n" + _lift("FT_PER_M")
               + SOURCE[SOURCE.index("let UNITS = "):SOURCE.index("\n// Display-only shortenings")] + "\n"
-              + SOURCE[SOURCE.index("const COAST_TZ = "):SOURCE.index("// Whether the phase fold is open")]
+              + SOURCE[SOURCE.index("const COAST_TZ = "):SOURCE.index("// THE PHASE BOX")]
               + _lift("TAB_KERN") + kern + _lift("headPills")
               + "const pid = (id) => `now-${id}`; const remember = () => {};\n"
               + SOURCE[SOURCE.index("const phaseWave = "):SOURCE.index("function setPhaseBoxOpen(")]
               + _lift("phaseBox")
-              + "".join(f"console.log(JSON.stringify([phaseBox({{tide_phase: {json.dumps(b)}}}, {json.dumps(k)}),"
-                        f" tidePhaseText({json.dumps(b)}, {json.dumps(b['days'][k])}, true)[0][1]]));\n"
-                        for b, k in cases))
+              + "".join(f"console.log(JSON.stringify(phaseBox({{tide_phase: {json.dumps(b)}}}, {json.dumps(k)},"
+                        f" {{live: {json.dumps(live)}}})));\n" for b, k, live in cases))
         return [json.loads(line) for line in _node_run(js).splitlines()]
 
     @staticmethod
-    def _block(phase="building", today=None):
+    def _block(phase="building", today=None, day="2026-12-20", **later):
         today = {"declination": {"state": "away", "side": "north", "deg": 22.6},
                  "pair": {"event": "high", "heights_m": [2.281, 1.44]}} if today is None else today
         return {"station": "9410170", "diurnal_age_h": 14.4,
-                "days": {"2026-12-20": {"day": "2026-12-20", "phase": phase, "today": today}}}
+                "days": {day: {"day": day, "phase": phase, "today": today, **later}}}
+
+    NEXT = {"kind": "spring", "utc": "2026-12-25T01:00:00Z", "declination": "far",
+            "coincide": ["perigee", "maximum declination"],
+            "evidence": [{"kind": "biggest", "day": "2026-12-24", "swing_m": 2.715, "from": "high"}]}
+    AFTER = {"kind": "neap", "utc": "2027-01-01T03:00:00Z",
+             "moon": {"name": "last quarter", "utc": "2026-12-30T19:02:20Z"},
+             "distance": None, "declination": "growing", "compare": "smaller"}
 
     @staticmethod
     def _text(html):
         return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
 
-    def test_it_sits_under_the_today_box_on_live_only(self):
-        assert "${tideDay(BRIEFING)}\n      ${phaseBox(NOW, coastDay(Date.now()))}" in SOURCE
-        assert SOURCE.count("phaseBox(") == 2                    # the function and LIVE's call
-        # The Forecast tab keeps its fold, off LIVE as before.
-        assert "const SHOW_LIVE_PHASE = false;" in SOURCE
+    def _parts(self, box):
+        line = re.search(r'<span class="pat-class">(.*?)</span>', box).group(1)
+        body = re.search(r'<div class="pat-body"[^>]*>(.*)</div></div>$', box)
+        paras = re.findall(r"<div>(.*?)</div>", body.group(1)) if body else []
+        return line, [self._text(p) for p in paras]
 
-    def test_its_line_and_fold_are_the_today_paragraph(self):
-        """The line is the paragraph's first sentence without its full stop,
-        the fold the rest, word for word."""
-        (box, para), = self._render([(self._block(), "2026-12-20")])
-        line = self._text(re.search(r'<span class="pat-class">(.*?)</span>', box).group(1))
-        fold = self._text(re.search(r'<div class="pat-body"[^>]*><div>(.*?)</div></div>', box).group(1))
+    def test_it_sits_under_the_curves_box_on_both_tabs(self):
+        assert ("${tideDay(BRIEFING)}\n      ${phaseBox(NOW, coastDay(Date.now()), {live: true})}"
+                in SOURCE)
+        # Forecast: the picked hour's day, none under an earlier run's hour.
+        assert ('${past ? "" : fcTideDay(step, tide)}\n'
+                '      ${past ? "" : phaseBox(DATA, coastDay(Date.parse(step.valid_utc)))}') in SOURCE
+        assert SOURCE.count("phaseBox(") == 3                    # the function and the two tabs' calls
+        for gone in ("phaseFold", "PHASE_OPEN", "SHOW_LIVE_PHASE", "phase-fold", "phase-entry",
+                     "PHASE_FOLD_TITLE", "tidePhaseText"):
+            assert gone not in SOURCE, gone
+
+    def test_it_reads_the_days_at_coronado(self):
+        assert 'const COAST_TZ = "America/Los_Angeles";' in SOURCE
+
+    def test_live_line_and_fold_are_the_days_paragraph(self):
+        """LIVE: the line the phase without its full stop, the fold the
+        Moon's sentence alone, word for word."""
+        box, = self._render([(self._block(next=self.NEXT, after=self.AFTER), "2026-12-20", True)])
+        line, paras = self._parts(box)
         assert line == "Building toward springs"
-        assert fold.startswith("The Moon, as the tide feels it 14 h late, is heading north,")
-        assert self._text(para) == f"{line}. {fold}" and fold.endswith(" today.")
+        assert paras == ["The Moon, as the tide feels it 14 h late, is heading north, so the day's two "
+                         "tides are growing unequal: highs of 7.5 ft and 4.7 ft today."]
 
-    def test_its_title_and_pills(self):
-        """Owner's call: "Predicted | [the source]"; the source the join of
-        NOAA's harmonic constants and the computed Moon."""
-        (box, _), = self._render([(self._block(), "2026-12-20")])
-        head = box[:box.index('<div class="pat-head"')]
-        assert '<div class="offbox patbox phasebox">' in head
-        assert "P" in self._text(head) and self._text(head).endswith("Predicted Astronomical")
-        assert '<span class="pill">Astronomical</span>' in head
+    def test_forecast_folds_the_later_paragraphs_headings_into_their_words(self):
+        """Owner's request, 2026-12-21: "Spring tide around Dec 24,
+        coinciding …", "In late December, neaps …"; the Moon's phase named
+        as the day's paragraph names it, so "last quarter" is never read as
+        the calendar's (owner's question, same day)."""
+        box, = self._render([(self._block(next=self.NEXT, after=self.AFTER), "2026-12-20", False)])
+        line, paras = self._parts(box)
+        assert line == "Building toward springs"
+        assert paras[0].startswith("The Moon, as the tide feels it 14 h late,")
+        assert paras[1] == ("Spring tide around Dec 24, coinciding with perigee and maximum declination, "
+                            "so the biggest swings, one tide of the day much bigger than the other. The "
+                            "upcoming turns show it: Dec 24 has a 8.9 ft swing from high to low, the "
+                            "largest the turns hold.")
+        assert paras[2] == ("In late December, neaps at last quarter moon (Dec 30) and with declination "
+                            "growing, so smaller extremes than this week.")
+        # Another day says "that day" and "that week", and a bare next.
+        other = dict(self.NEXT, kind="neap", declination="away", coincide=[], evidence=[])
+        after = dict(self.AFTER, kind="spring", utc="2027-01-08T03:00:00Z",
+                     moon={"name": "new moon", "utc": "2027-01-07T20:24:00Z"},
+                     distance={"name": "apogee", "utc": "2027-01-07T10:00:00Z"})
+        box, = self._render([(self._block(day="2026-12-23", next=other, after=after), "2026-12-23", False)])
+        _, paras = self._parts(box)
+        assert paras[0].endswith("that day.")
+        assert paras[1] == "Neap tide around Dec 24, so small swings."
+        assert paras[2] == ("In early January, springs at new moon (Jan 7), near apogee (Jan 7) and with "
+                            "declination growing, so smaller extremes than that week.")
+
+    def test_no_dots_no_headings_no_list_no_provenance(self):
+        box = SOURCE[SOURCE.index("function phaseBox("):]
+        box = box[:box.index("\n}\n")]
+        assert "<li" not in box and "<ul" not in box and "srcLines" not in box and "srcs" not in box
+        assert 'paras.map((p) => `<div>${p}</div>`).join("")' in box
+        assert "::before" not in self.CSS[self.CSS.index(".pat-body{"):self.CSS.index(".pat-late{")]
+
+    def test_its_pills_by_tab(self):
+        """LIVE "Predicted | Astronomical" (owner's call: "Predicted | [the
+        source]"); Forecast "Astronomical" alone, its 24 hr box saying no
+        "Predicted" either (owner's pick, 2026-12-21)."""
+        live, fc = self._render([(self._block(), "2026-12-20", True), (self._block(), "2026-12-20", False)])
+        for box, want in ((live, "Predicted Astronomical"), (fc, "Astronomical")):
+            head = box[:box.index('<div class="pat-head"')]
+            assert '<div class="offbox patbox phasebox">' in head
+            assert self._text(head) == f"Phase {want}"
+            assert '<span class="pill">Astronomical</span>' in head
+        assert "Predicted" not in fc
 
     def test_each_phase_has_its_mark_on_the_pattern_marks_middle(self):
         """Big, small, growing, shrinking: four marks, each drawn with its
         ink's middle at y = 8 as the Pattern box's are, inside its 16 px."""
-        got = self._render([(self._block(phase=p), "2026-12-20")
+        got = self._render([(self._block(phase=p), "2026-12-20", True)
                             for p in ("spring", "neap", "building", "easing")])
-        paths = [re.search(r'<svg class="pat-sym"[^>]*><path d="M([^"]+)"/></svg>', box).group(1) for box, _ in got]
+        paths = [re.search(r'<svg class="pat-sym"[^>]*><path d="M([^"]+)"/></svg>', box).group(1) for box in got]
         assert len(set(paths)) == 4
         spans = []
         for d in paths:
@@ -4624,18 +4639,22 @@ class TestThePhaseBox:
             spans.append(max(ys) - min(ys))
         spring, neap, building, easing = spans
         assert spring > neap and abs(building - easing) < 0.01
-        assert [re.search(r'<span class="pat-class">(.*?)</span>', b).group(1) for b, _ in got] == [
+        assert [self._parts(b)[0] for b in got] == [
             "Spring tides", "Neap tides", "Building toward springs", "Easing toward neaps"]
 
-    def test_no_fold_without_a_moon_sentence(self):
-        (box, para), = self._render([(self._block(today={}), "2026-12-20")])
-        assert para == "Building toward springs."
-        assert "calc-toggle" not in box and "pat-body" not in box and "data-phase-box-head" not in box
+    def test_no_fold_with_nothing_to_fold(self):
+        live, fc = self._render([(self._block(today={}), "2026-12-20", True),
+                                 (self._block(today={}), "2026-12-20", False)])
+        for box in (live, fc):
+            assert "calc-toggle" not in box and "pat-body" not in box and "data-phase-box-head" not in box
+        # A later paragraph alone still folds.
+        fc, = self._render([(self._block(today={}, next=self.NEXT), "2026-12-20", False)])
+        assert self._parts(fc)[1][0].startswith("Spring tide around Dec 24")
         assert ".phasebox > .pat-head:not([data-phase-box-head]){cursor:auto}" in self.CSS
         assert ".phasebox:not(:has(> .pat-body)) > .pat-head{margin-bottom:-1.54px}" in self.CSS
 
     def test_nothing_for_a_day_the_payload_lacks(self):
-        assert self._render([(self._block(phase="ebbing"), "2026-12-20")])[0][0] == ""
+        assert self._render([(self._block(phase="ebbing"), "2026-12-20", True)]) == [""]
 
     def test_it_wears_the_pattern_boxs_rules(self):
         box = SOURCE[SOURCE.index("function phaseBox("):]
@@ -4647,13 +4666,14 @@ class TestThePhaseBox:
         assert ".offbox.patbox{margin-top:5.5px;padding-bottom:8.41px}" in self.CSS
         assert not re.search(r"\.phasebox[^{]*\{[^}]*(margin-top|padding|font)", self.CSS)
 
-    def test_its_open_state_is_its_own_and_kept(self):
-        """Owner's call: as the Pattern box's -- shut by default, kept
-        through the visit, apart from the Forecast fold's."""
+    def test_one_open_state_for_both_tabs_kept_as_patterns(self):
+        """Owner's calls: as the Pattern box's -- shut by default, kept
+        through the visit -- and one for both tabs."""
         assert 'phaseBoxOpen: "nado-waves.phase-box-open"' in SOURCE
         assert 'PHASE_BOX_OPEN = recall(KEEP.phaseBoxOpen) === "open";' in SOURCE
         assert "let PHASE_BOX_OPEN = false;" in SOURCE
         assert 'if (e.target.closest("[data-phase-box-head]")) setPhaseBoxOpen(!PHASE_BOX_OPEN);' in SOURCE
+        assert 'document.querySelectorAll("[data-phase-box-toggle]")' in _lift("setPhaseBoxOpen")
 
 
 class TestTheSunSeason:
@@ -5357,7 +5377,8 @@ class TestTheBriefing:
         # 2026-12-03), never under a past hour.
         card = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide">\n      <div class="chead"><span class="lbl">Tide</span>${tide.height_m != null\n        // "Harmonic'):]
         card = card[:card.index("</div>`);")]
-        assert card.index('<span class="val">') < card.index('${past ? "" : fcTideDay(step, tide)}') < card.index("phaseFold(")
+        assert (card.index('<span class="val">') < card.index('${past ? "" : fcTideDay(step, tide)}')
+                < card.index('${past ? "" : phaseBox(DATA, coastDay(Date.parse(step.valid_utc)))}'))
         assert "nowline" not in fc and "cross" not in fc
 
     def test_the_tide_curves_labels_are_measured_and_led_to_their_turns(self):
@@ -5534,7 +5555,7 @@ class TestTheFoldsSlide:
 
     def test_every_fold_goes_through_the_one_helper(self):
         for name in ("setCalcOpen", "setChartOpen", "setOriginLine",
-                     "setPhaseOpen", "setBuoyOpen", "toggleAlert"):
+                     "setPhaseBoxOpen", "setPatOpen", "setBuoyOpen", "toggleAlert"):
             body = self.body(name)
             assert "slideFolds(" in body, name
             assert ".hidden = !open" not in body, name
@@ -5799,9 +5820,9 @@ class TestTheWideLayouts:
         round 5, by 2026-12-15)."""
         css = SOURCE[:SOURCE.index("</style>")]
         assert '.cond:is([data-card="wind"],[data-card="tide"]){container-type:inline-size}' in css
-        assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){\n'
+        assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val{\n'
                 '  font-size:18px;font-size:clamp(18px,calc((100cqi - 146px) / 8.6),24px);') in css
-        assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){\n'
+        assert ('.cond:is([data-card="wind"],[data-card="tide"]) .val{\n'
                 '  font-size:clamp(18px,calc((100cqi - 14px) / 8.6),24px)}') in css
         assert '.cond[data-card="wind"] .val .gust{white-space:nowrap}' in css
         assert SOURCE.count("gustLine(") == 1 and "unit\">gusting ${" not in SOURCE      # windVal's alone
@@ -6381,15 +6402,6 @@ class TestTheCardSpacing:
         assert ".pat-w:last-child{margin-bottom:.72px}" in css
         assert ".pat-w:last-child .pat-tri{margin-bottom:3.63px}" in css
 
-    def test_a_rule_and_a_fold(self):
-        # 17.5 either side of the Phase rule, and under "Phase" shut: the
-        # row gives back .875 px and the gap puts it back, so the open fold
-        # and its slide are unchanged.
-        fold = self.CSS[self.CSS.index(".cond > .phase-fold{"):][:200]
-        assert "gap:6.875px;" in fold and "padding-top:9.875px;margin-top:9px}" in fold
-        assert ".phase-fold > .chart-head{margin-bottom:-.875px}" in self.CSS
-        assert 6.875 - .875 == 6
-
     def test_the_wide_swell_and_buoys_cards(self):
         assert ".main-col .swell-brief{margin-bottom:-2.5px}" in self.CSS
         assert ".main-col .offbox{margin" not in self.CSS
@@ -6444,7 +6456,7 @@ class TestTheBalancedTitleRow:
         assert "font-size:12.5px" in r and "text-transform:uppercase" in r and "color:var(--soft)" in r
 
     def test_predicted_and_computed_are_pills(self):
-        r = self.rule(".cond .turn .tag,.phase-fold .chart-head .tag{")
+        r = self.rule(".cond .turn .tag{font-family")
         assert "text-transform:none" in r and "background:var(--paper)" in r and "border-radius:4px" in r
 
     def test_the_main_tabs_are_the_break_tabs_family(self):

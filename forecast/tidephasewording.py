@@ -1,11 +1,13 @@
-"""Every wording the Tide card's phase fold can show, rendered by the page's own code.
+"""Every wording the Tide card's Phase box can show, rendered by the page's own code.
 
     python -m forecast.tidephasewording            # rewrite the cases
     python -m forecast.tidephasewording --check    # exit 1 if they are out of date
 
 `docs/tide_phase_wording.md` states the formula (owner's request,
-2026-10-11): three paragraphs, each a fixed run of slots, a slot with no value
-dropped with its joining words. Its last section shows the cases, and this
+2026-10-11): the box's line, the phase, over up to three paragraphs in its
+fold, each a fixed run of slots, a slot with no value dropped with its
+joining words. Rendered as the Forecast tab shows it, every paragraph; LIVE
+shows the first. Its last section shows the cases, and this
 writes them: the page's phase functions are lifted out of `app/forecast.html`
 and run in Node on summaries built by `forecast.tidephase` -- four from the
 archive as it stood on those dates (the constants and the turns seen by
@@ -128,13 +130,14 @@ def script(source: str, cases: list) -> str:
         # 2026-11-11): the record and the wording docs keep every unit.
         re.sub(r'let UNITS = "[a-z]+";', 'let UNITS = "both";',
                source[source.index("let UNITS = "):source.index("\n// Display-only shortenings")]),
-        source[source.index("const COAST_TZ = "):source.index("// Whether the phase fold is open")],
+        source[source.index("const COAST_TZ = "):source.index("// THE PHASE BOX")],
     ])
     return code + f"""
 const out = {{}};
 for (const [id, block, s] of {json.dumps(cases)}) {{
-  out[id] = tidePhaseText(block, s, true).map(([h, p]) => [h, p
-    .replace(/ <span class="unit">/g, " ").replace(/<[^>]+>/g, "")]);
+  const plain = (p) => p.replace(/ <span class="unit">/g, " ").replace(/<[^>]+>/g, "");
+  const {{title, rest}} = phaseToday(block, s, true);
+  out[id] = [title, [rest, ...phaseLater(s, true)].filter(Boolean).map(plain)];
 }}
 console.log(JSON.stringify(out));
 """
@@ -150,7 +153,9 @@ def cases(data_dir: Path = tp.DEFAULT_DATA_DIR) -> list:
     return out
 
 
-def render(source: str | None = None, data_dir: Path = tp.DEFAULT_DATA_DIR) -> dict[str, list[list[str]]]:
+def render(source: str | None = None, data_dir: Path = tp.DEFAULT_DATA_DIR) -> dict[str, list]:
+    """Each case's [line, [paragraph, ...]], as the Forecast tab's box shows it open."""
+
     node = shutil.which("node")
     if node is None:
         raise RuntimeError("node is not installed")
@@ -161,18 +166,19 @@ def render(source: str | None = None, data_dir: Path = tp.DEFAULT_DATA_DIR) -> d
     return json.loads(got.stdout)
 
 
-def _quote(paras) -> list[str]:
-    """Each paragraph as the page lays it out: its bold heading on one line,
-    its body on the next."""
+def _quote(box) -> list[str]:
+    """The box as the page lays it out, open: its line in bold, then each
+    paragraph of its fold."""
 
-    out = []
-    for head, body in paras:
-        out += [f"> **{head}**  ", f"> {body}", ">"]
+    line, paras = box
+    out = [f"> **{line}**", ">"]
+    for body in paras:
+        out += [f"> {body}", ">"]
     out[-1] = ""
     return out
 
 
-def section(rendered: dict[str, list[str]]) -> str:
+def section(rendered: dict[str, list]) -> str:
     parts = [MARKER, ""]
     for cid, at, title in ARCHIVE:
         parts += [f"### As of {cid}, noon: {title}", "", "From the archive as it stood then.", ""]
@@ -183,7 +189,7 @@ def section(rendered: dict[str, list[str]]) -> str:
     return "\n".join(parts)
 
 
-def build(doc: str, rendered: dict[str, list[str]]) -> str:
+def build(doc: str, rendered: dict[str, list]) -> str:
     head = doc[:doc.index(MARKER)] if MARKER in doc else doc.rstrip("\n") + "\n\n"
     return head + section(rendered)
 

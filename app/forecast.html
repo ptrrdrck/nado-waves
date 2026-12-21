@@ -178,16 +178,16 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
    the margin that lands it there. */
 .cond .srcs{display:flex;flex-direction:column;gap:2px;margin-top:12px}
 .cond.swell .srcs{margin-top:6px}
-/* Each origin under a train, and the tide's phase paragraphs (owner's
-   request, 2026-10-14): a paragraph in the supporting line's grey; a phase
-   paragraph has a heading at the card's value size over it, an origin none
-   (owner's call, 2026-11-28). */
-.cond .origin,.cond .phase-entry{display:flex;flex-direction:column;gap:2px}
-.cond .origin + .origin,.cond .phase-entry + .phase-entry{margin-top:10px;padding-top:12px;position:relative}
-/* Two origins under one train, and the phase's paragraphs, are set apart by
-   a centred dot, never a rule: a full-width rule is what opens a section on
-   this card (owner's call, 2026-10-14). */
-.cond .origin + .origin::before,.cond .phase-entry + .phase-entry::before{content:"";position:absolute;
+/* Each origin under a train (owner's request, 2026-10-14): a paragraph in
+   the supporting line's grey, with no heading over it (owner's call,
+   2026-11-28). The tide's phase paragraphs were set so too until they
+   moved into the Phase box (2026-12-21). */
+.cond .origin{display:flex;flex-direction:column;gap:2px}
+.cond .origin + .origin{margin-top:10px;padding-top:12px;position:relative}
+/* Two origins under one train are set apart by a centred dot, never a
+   rule: a full-width rule is what opens a section on this card (owner's
+   call, 2026-10-14). */
+.cond .origin + .origin::before{content:"";position:absolute;
                                 top:-2px;left:calc(50% - 2px);
                                 width:4px;height:4px;border-radius:50%;background:var(--soft)}
 /* THE BRIEFING (owner's requests, 2026-10-16, -17 and -22) sits on the
@@ -439,11 +439,11 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
                              border:1px solid var(--line-strong);background:var(--card);color:var(--ink);
                              cursor:pointer;text-decoration:none}
 .links .logger{display:inline-flex;align-items:center;gap:6px;color:var(--soft)}
-/* Origin's and the phase's paragraphs read at 15 px in the supporting grey,
+/* Origin's paragraphs read at 15 px in the supporting grey,
    as each buoy's sentence does -- the size of "combined" beside a height --
    and the dot between them takes that grey too, a step more contrast than
    the rule colour it had (owner's request, 2026-10-14). */
-.cond .origin > .turn,.cond .phase-entry > .turn{font-size:15px}
+.cond .origin > .turn{font-size:15px}
 /* A number inside a provenance line ("of 3.8 ft (1.15 m) at the buoy") stays
    in that line's grey; the darker metric would lift it out of the footnote. */
 .cond .src .unit{color:inherit}
@@ -712,12 +712,12 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    15 px. A gust follows the reading on its line after a comma, "gusting"
    at the small words' size and its speed in the headline's ink and weight,
    one piece that wraps whole (`gustLine`, owner's call, by 2026-12-15). The tide's rate stays the height's size, its arrowhead
-   the base 9 px. The phase fold's headings and paragraphs keep theirs. */
+   the base 9 px. */
 .cond:is([data-card="wind"],[data-card="tide"]){container-type:inline-size}
-.cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){
+.cond:is([data-card="wind"],[data-card="tide"]) .val{
   font-size:18px;font-size:clamp(18px,calc((100cqi - 146px) / 8.6),24px);
   line-height:1.25;letter-spacing:-.01em}
-:root:is([data-layout="stack"],[data-layout="console"]) .cond:is([data-card="wind"],[data-card="tide"]) .val:not(.phase-entry .val){
+:root:is([data-layout="stack"],[data-layout="console"]) .cond:is([data-card="wind"],[data-card="tide"]) .val{
   font-size:clamp(18px,calc((100cqi - 14px) / 8.6),24px)}
 /* The card spacing holds while the reading grows (2026-12-18): its line
    box puts the ink .24 em under its top and the baseline .29 em over its
@@ -727,7 +727,7 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    it to the box since 2026-12-20. */
 .cond:is([data-card="wind"],[data-card="tide"]) > .val{margin:calc(8.63px - .24em) 0 calc(7.72px - .29em)}
 .cond:is([data-card="wind"],[data-card="tide"]) .val .unit{letter-spacing:0}
-.cond:is([data-card="wind"],[data-card="tide"]) .turn:not(.phase-entry .turn){font-size:15px}
+.cond:is([data-card="wind"],[data-card="tide"]) .turn{font-size:15px}
 .cond[data-card="wind"] .val .gust{white-space:nowrap}
 .cond .keep{white-space:nowrap}
 /* THE SHORE BOX (owner's design, 2026-12-13, mock "Nado Waves mock: the
@@ -819,23 +819,6 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
          stroke-linecap:round;stroke-linejoin:round}
 .pat-w:last-child{margin-bottom:.72px}
 .pat-w:last-child .pat-tri{margin-bottom:3.63px}
-/* THE TIDE PHASE folds out like Origin, from its own line under a rule of
-   its own, right above "Charts" (owner's request, 2026-10-11): the line is
-   a fixed title, the fold paragraphs set as Origin's entries are, never
-   bullets, and no provenance under them (owner's call, 2026-10-14: it is on
-   docs.html). */
-.cond > .phase-fold{display:flex;flex-direction:column;gap:6.875px;
-                    border-top:1px solid var(--line);padding-top:9.875px;margin-top:9px}
-/* The card spacing (2026-12-18): 17.5 either side of the rule, and under
-   "Phase" when shut. Its words are smaller than the Charts title in the
-   same 24 px row, so the row gives back .875 px under them, and the gap
-   puts it back for the paragraphs: open, nothing else moves. */
-.phase-fold > .chart-head{margin-bottom:-.875px}
-.phase-fold .chart-head .tag{font-size:11px;color:var(--soft);text-transform:uppercase;font-weight:400;
-                            letter-spacing:.06em;margin-left:6px;white-space:nowrap}
-.phase-fold .chart-head:hover .calc-toggle{color:var(--ink)}
-.phase-fold .fold-body{display:flex;flex-direction:column;gap:2px}
-.phase-fold .phase-entry{margin:0}
 
 /* Wave trains. A spectrum is two or three swells plus a wind sea, and which
    one leads at a break need not be the one leading at the buoy — so they are
@@ -1064,7 +1047,7 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
   font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--soft)}
 /* "predicted" and "computed" set as the provenance was, a word on the
    picked row's grey with 4 px corners, never spaced capitals. */
-.cond .turn .tag,.phase-fold .chart-head .tag{font-family:Archivo,system-ui,sans-serif;font-size:12px;
+.cond .turn .tag{font-family:Archivo,system-ui,sans-serif;font-size:12px;
   font-weight:400;text-transform:none;letter-spacing:0;color:var(--soft);background:var(--paper);
   padding:1px 6px;border-radius:4px}
 /* The tabs as one family (T2): "LIVE" / Forecast drawn as the break tabs
@@ -3062,17 +3045,16 @@ function tideRate(tide) {
 }
 
 // THE TIDE PHASE (owner's request, 2026-10-11; forecast.tidephase, BRIEFING
-// §41): where the tide is in its spring-neap and declination cycles, as a
-// fold on the Tide card on both tabs. Its line is a fixed title, "Phase"
-// (owner's request, 2026-10-11, replacing the phase itself); open, three
-// paragraphs -- the day, the next spring or neap, the one after -- each a
-// bold heading ("Today", "Around 17 Oct", "Late October") over a body that
-// is a fixed run of slots (docs/tide_phase_wording.md): a slot with no value
-// drops with its joining words. Each paragraph is set as an Origin entry is,
-// its heading at the value size over a grey body, the paragraphs apart by a
-// centred dot; nothing under them (owner's call, 2026-10-14: what they stand
-// on -- NOAA's constants, the computed Moon, CO-OPS's turns -- is said on
-// docs.html, as Origin's is). The build decides
+// §41): where the tide is in its spring-neap and declination cycles, in the
+// Tide card's Phase box on both tabs (`phaseBox`; a fold at the card's foot
+// until 2026-12-21). Its line is the phase; its fold the rest of the day's
+// paragraph and, on Forecast, the next spring or neap and the one after,
+// each what was its heading folded into its first words ("Spring tide
+// around Dec 24, …", "In late December, neaps …"; owner's request,
+// 2026-12-21). Each is a fixed run of slots (docs/tide_phase_wording.md): a
+// slot with no value drops with its joining words. Nothing under them
+// (owner's call, 2026-10-14: what they stand on -- NOAA's constants, the
+// computed Moon, CO-OPS's turns -- is said on docs.html). The build decides
 // every slot; this only words them. Days are Coronado's own, in Pacific time,
 // whatever the reader's clock: the summary is about the beach.
 const COAST_TZ = "America/Los_Angeles";
@@ -3098,8 +3080,6 @@ function monthPart(iso) {
 const listJoin = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const PHASE_TITLE = {spring: "Spring tides", neap: "Neap tides",
                      building: "Building toward springs", easing: "Easing toward neaps"};
-// The fold's own line: the same whatever the phase.
-const PHASE_FOLD_TITLE = "Phase";
 const moonName = (n) => (/quarter/.test(n) ? `${n} moon` : n);
 const capFirst = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 // What the Moon's declination does to the day's two tides: measured over 19
@@ -3151,78 +3131,54 @@ function phaseToday(block, s, isToday) {
   }
   return {title: PHASE_TITLE[s.phase], rest};
 }
-// The three paragraphs for one day of the payload's `tide_phase`, each a
-// [heading, body] pair.
-function tidePhaseText(block, s, isToday) {
+// The fold's later paragraphs on Forecast, the next spring or neap and the
+// one after, each with what was its heading in its first words (owner's
+// request, 2026-12-21): "Spring tide around Dec 24, coinciding with …",
+// "In late December, neaps at last quarter moon (Dec 30) …". The Moon's
+// phase named as the day's paragraph names it, "last quarter moon", so it
+// is never read as the calendar's (owner's question, same day).
+function phaseLater(s, isToday) {
   const out = [];
-  const {title, rest} = phaseToday(block, s, isToday);
-  out.push([isToday ? "Today" : dayText(s.day), `${title}.${rest ? ` ${rest}` : ""}`]);
   const n = s.next;
   if (n) {
-    let q = `${capFirst(n.kind)} tide`
+    let q = `${capFirst(n.kind)} tide around ${dayOfUtc(n.utc)}`
       + (n.coincide && n.coincide.length ? `, coinciding with ${listJoin(n.coincide)}` : "")
       + `, so ${phaseNextSo(n.kind, n.declination)}.`;
     if (n.evidence && n.evidence.length) {
       q += ` The upcoming turns show it: ${n.evidence.map(phaseEvidence).join("; ")}.`;
     }
-    out.push([`Around ${dayOfUtc(n.utc)}`, q]);
+    out.push(q);
   }
   const a = s.after;
   if (a) {
     const parts = [];
-    if (a.moon) parts.push(`at ${a.moon.name} (${dayOfUtc(a.moon.utc)})`);
+    if (a.moon) parts.push(`at ${moonName(a.moon.name)} (${dayOfUtc(a.moon.utc)})`);
     if (a.distance) parts.push(`near ${a.distance.name} (${dayOfUtc(a.distance.utc)})`);
     parts.push(`with declination ${a.declination}`);
     const week = isToday ? "this week" : "that week";
-    out.push([monthPart(a.utc), `${a.kind === "spring" ? "Springs" : "Neaps"}, `
-      + `${listJoin(parts)}, so ${a.compare === "similar" ? `extremes similar to ${week}` : `${a.compare} extremes than ${week}`}.`]);
+    const when = monthPart(a.utc);
+    out.push(`In ${when.charAt(0).toLowerCase()}${when.slice(1)}, ${a.kind === "spring" ? "springs" : "neaps"} `
+      + `${listJoin(parts)}, so ${a.compare === "similar" ? `extremes similar to ${week}` : `${a.compare} extremes than ${week}`}.`);
   }
   return out;
 }
-// Whether the phase fold is open: one state for both tabs, kept across a
-// refresh like Origin's.
-let PHASE_OPEN = false;
-function setPhaseOpen(open) {
-  PHASE_OPEN = open;
-  remember(KEEP.phaseOpen, open ? "open" : "closed");
-  const folds = [...document.querySelectorAll("[data-phase-toggle]")].map((btn) => {
-    btn.setAttribute("aria-expanded", String(open));
-    return $(btn.getAttribute("aria-controls"));
-  });
-  slideFolds(folds, open);
-}
-// The fold for the coast day `key`, or nothing when the payload has none.
-// `tagged` marks the line as a prediction on LIVE, as the turn line is.
-function phaseFold(payload, key, {tagged = false} = {}) {
-  const block = payload && payload.tide_phase;
-  const s = block && block.days && block.days[key];
-  if (!s || !PHASE_TITLE[s.phase]) return "";
-  const isToday = key === coastDay(Date.now());
-  const title = PHASE_FOLD_TITLE;
-  const id = tagged ? "now" : "fc";
-  return `<div class="phase-fold">
-    <div class="chart-head" data-phase-head><span>${title}${tagged ? ' <span class="tag">predicted</span>' : ""}</span><button
-      type="button" class="calc-toggle" data-phase-toggle aria-controls="${pid(`phase-fold-${id}`)}"
-      aria-expanded="${PHASE_OPEN}" aria-label="The tide's phase: ${PHASE_TITLE[s.phase]}"><svg viewBox="0 0 16 16"
-      aria-hidden="true"><path d="M3.5 10 8 5.5 12.5 10"/></svg></button></div>
-    <div class="fold-body" id="${pid(`phase-fold-${id}`)}"${PHASE_OPEN ? "" : " hidden"}>
-      ${tidePhaseText(block, s, isToday).map(([head, body]) =>
-        `<p class="phase-entry"><span class="val">${head}</span><span class="turn">${body}</span></p>`).join("")}
-    </div>
-  </div>`;
-}
 
 // THE PHASE BOX (owner's design and calls, 2026-12-21, from the mock
-// "Nado Waves mock: Phase box on the Tide card"; tide_wind_sun.md): on
-// LIVE's Tide card, under its Today box, in the Pattern box's frame and
-// type. Title "Phase", pills "Predicted | Astronomical": the tide the Sun
-// and Moon raise, the join of its two sources, NOAA's harmonic constants
-// and the computed Moon, and not the weather's departure. Its line is the
-// first sentence of the Forecast fold's Today paragraph, the phase
-// ("Building toward springs"), by a mark of the swings it means; its fold
-// the rest of that paragraph, set as the Pattern box's sentences, and no
-// caret when there is no rest. The reader's day at Coronado. Its own open
-// state, shut by default and kept through the visit, as the Pattern box's.
+// "Nado Waves mock: Phase box on the Tide card"; tide_wind_sun.md "The
+// Phase box"): on the Tide card under its curve's box, Today on LIVE and
+// 24 hr on Forecast (where it replaced the phase fold, same day), in the
+// Pattern box's frame and type. Title "Phase"; pills "Predicted |
+// Astronomical" on LIVE, "Astronomical" alone on Forecast, whose 24 hr box
+// says no "Predicted" either: everything on that tab is a model (owner's
+// pick). "Astronomical": the tide the Sun and Moon raise, the join of its
+// two sources, NOAA's harmonic constants and the computed Moon. Its line is
+// the phase ("Building toward springs"), by a mark of the swings it means;
+// its fold the rest of the day's paragraph and, on Forecast, the later
+// two (`phaseLater`), set as the Pattern box's sentences, no dots between;
+// no caret when there is nothing to fold. LIVE: the reader's day at
+// Coronado; Forecast: the picked hour's day, none under an earlier run's
+// hour. One open state for both tabs, shut by default and kept through the
+// visit, as the Pattern box's.
 const phaseWave = (a0, a1) => {
   const pts = [];
   for (let i = 0; i <= 48; i++) {
@@ -3249,28 +3205,27 @@ function setPhaseBoxOpen(open) {
   });
   slideFolds(folds, open);
 }
-function phaseBox(payload, key) {
+function phaseBox(payload, key, {live = false} = {}) {
   const block = payload && payload.tide_phase;
   const s = block && block.days && block.days[key];
   if (!s || !PHASE_TITLE[s.phase]) return "";
-  const {title, rest} = phaseToday(block, s, key === coastDay(Date.now()));
+  const isToday = key === coastDay(Date.now());
+  const {title, rest: first} = phaseToday(block, s, isToday);
+  const paras = [first, ...(live ? [] : phaseLater(s, isToday))].filter(Boolean);
+  const rest = paras.length > 0;
   const id = pid("phase-box");
   const sym = `<svg class="pat-sym" viewBox="0 0 16 16" aria-hidden="true">${PHASE_SYM[s.phase]}</svg>`;
   return `<div class="offbox patbox phasebox"><div class="chead"><div class="offbox-title">${tabLetters("Phase")}</div>`
-    + `${headPills("Astronomical", "Predicted")}</div>`
+    + `${live ? headPills("Astronomical", "Predicted") : headPills("Astronomical")}</div>`
     + `<div class="pat-head"${rest ? " data-phase-box-head" : ""}>${sym}<span class="pat-class">${title}</span>`
     + (rest ? `<button type="button" class="calc-toggle" data-phase-box-toggle aria-controls="${id}"`
       + ` aria-expanded="${PHASE_BOX_OPEN}" aria-label="The tide's phase: ${title}"><svg viewBox="0 0 16 16"`
       + ` aria-hidden="true"><path d="M3.5 10 8 5.5 12.5 10"/></svg></button>` : "")
     + `</div>`
-    + (rest ? `<div class="pat-body" id="${id}"${PHASE_BOX_OPEN ? "" : " hidden"}><div>${rest}</div></div>` : "")
+    + (rest ? `<div class="pat-body" id="${id}"${PHASE_BOX_OPEN ? "" : " hidden"}>`
+      + `${paras.map((p) => `<div>${p}</div>`).join("")}</div>` : "")
     + `</div>`;
 }
-
-// Off on LIVE for now (owner's request, 2026-10-20): the Tide card's phase
-// fold stays on the Forecast tab only. The switch brings it back on LIVE as
-// it was.
-const SHOW_LIVE_PHASE = false;
 
 // THE BRIEFING (owner's requests, 2026-10-16, -17 and -22; forecast.briefing,
 // docs/briefing_wording.md): a short read above the LIVE cards, in a fold of
@@ -4799,7 +4754,7 @@ const KEEP = {mode: "nado-waves.mode", swell: "nado-waves.swell-tab",
               calc: "nado-waves.calc",
               charts: "nado-waves.charts", chartList: "nado-waves.chart-list",
               chartOpen: "nado-waves.chart-open",
-              roseMode: "nado-waves.rose-mode", phaseOpen: "nado-waves.phase-open", phaseBoxOpen: "nado-waves.phase-box-open",
+              roseMode: "nado-waves.rose-mode", phaseBoxOpen: "nado-waves.phase-box-open",
               patOpen: "nado-waves.pattern-open",
               buoyOpen: "nado-waves.buoy-open", briefOpen: "nado-waves.brief-open"};
 function recall(key) {
@@ -10699,8 +10654,6 @@ function wireSwellTabs(strip) {
       const id = buoyHead.getAttribute("data-buoy-head");
       setBuoyOpen(id, !BUOY_OPEN[id]);
     }
-    // The tide phase's caret, or anywhere else on its line.
-    if (e.target.closest("[data-phase-head]")) setPhaseOpen(!PHASE_OPEN);
     // The Pattern box's caret, or anywhere else on its class line.
     if (e.target.closest("[data-pat-head]")) setPatOpen(!PAT_OPEN);
     // The Phase box's caret, or anywhere else on its phase line.
@@ -10834,12 +10787,11 @@ function renderConditions(step, cards) {
         ? `<span>${height(tide.height_m)}</span>` + tideRate(tide)
         : '<span class="unit">not collected</span>'}</span>
       ${tideDay(BRIEFING)}
-      ${phaseBox(NOW, coastDay(Date.now()))}
+      ${phaseBox(NOW, coastDay(Date.now()), {live: true})}
       ${tide.height_m != null
         // The place the numbers are carried to, while the place line is shown.
         ? srcLines([placeWhen(NOW.tide_place || NOW.tide_site, tide.observed_utc)])
         : srcLines(tide.note)}
-      ${SHOW_LIVE_PHASE ? phaseFold(NOW, coastDay(Date.now()), {tagged: true}) : ""}
     </div>`);
   } else {
     const past = step.from === "past";
@@ -10935,8 +10887,8 @@ function renderConditions(step, cards) {
         ? height(tide.height_m)
         : '<span class="unit">not collected for this hour</span>'}</span>
       ${past ? "" : fcTideDay(step, tide)}
+      ${past ? "" : phaseBox(DATA, coastDay(Date.parse(step.valid_utc)))}
       ${seenTide}
-      ${past ? "" : phaseFold(DATA, coastDay(Date.parse(step.valid_utc)))}
     </div>`);
   }
   // The Charts card, last on the tab (owner's design, 2026-11-30); wider than
@@ -12438,7 +12390,6 @@ function boot(data, observed, measured, series, windtide) {
   for (const chain of ["now", "fc"]) recallCharts(chain);
   // Folded away until the reader opens it, as the calculation is.
   CHART_OPEN = recall(KEEP.chartOpen) === "open";
-  PHASE_OPEN = recall(KEEP.phaseOpen) === "open";
   PAT_OPEN = recall(KEEP.patOpen) === "open";
   PHASE_BOX_OPEN = recall(KEEP.phaseBoxOpen) === "open";
   BRIEF_OPEN = recall(KEEP.briefOpen) === "open";

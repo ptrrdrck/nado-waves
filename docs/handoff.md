@@ -1365,7 +1365,7 @@ reload.
     shore box: "Light" on its own line, 14 under the name". Open: the
     owner's look on an iPhone (WebKit unmeasured).
 
-### Group 36: the Phase box on LIVE's Tide card -- branch claude/inspiring-franklin-5ro1nc
+### Group 36: the Phase box on the Tide card, both tabs -- item 65 merged (PR #306, 2026-12-21); item 66 on branch claude/inspiring-franklin-5ro1nc
 
 65. **The Phase box under the Today box** (owner's design and calls,
     2026-12-21, from the mock "Nado Waves mock: Phase box on the Tide
@@ -1374,10 +1374,20 @@ reload.
     (the phase) and the fold (the rest), a mark of the swings, the open
     state kept as Pattern's. tide_wind_sun.md "The Phase box on LIVE";
     `TestThePhaseBox`; docs.html's tide phase and next-turn paragraphs.
-    Open: the owner's look on an iPhone (WebKit unmeasured); whether
-    "Astronomical" is the source word the owner wants (Claude's pick of a
-    join, asked for); CLAUDE.md still calls the day's tide "The LIVE tab's
-    one modelled thing" (not changed: outside the request).
+    Open: the owner's look on an iPhone (WebKit unmeasured). CLAUDE.md's
+    rule reworded to "The LIVE tab's modelled things, the day's tide … and
+    its phase" (owner's yes, same day).
+66. **The Phase box on Forecast, replacing the fold** (owner's request
+    and calls, 2026-12-21) -- built: under the 24 hr box, "Astronomical"
+    alone, the line the phase, the fold the Moon's sentence then the next
+    spring or neap and the one after, each heading folded into its first
+    words, no dots ("In late December, neaps at last quarter moon (Dec 30)
+    …"); one open state for both tabs. The fold, its state, styles and
+    `SHOW_LIVE_PHASE` gone; docs/tide_phase_wording.md regenerated with its
+    formula rewritten; docs.html's tide phase section. Open: the owner's
+    look on an iPhone (WebKit unmeasured); "a 8.9 ft swing" in the
+    evidence slot reads "a", never "an" (not asked; the wording predates
+    the box).
 
 ### Carryover prompts
 
