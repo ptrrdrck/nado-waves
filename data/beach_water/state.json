@@ -1,8 +1,8 @@
 {
   "current": {
     "EH-050": {
-      "priority": "",
-      "status": "Open"
+      "priority": "2",
+      "status": "Advisory"
     },
     "EH-060": {
       "priority": "",
@@ -13,8 +13,8 @@
       "status": "Advisory"
     }
   },
-  "last_fetch_utc": "2026-12-21T00:25:53Z",
-  "last_ok_utc": "2026-12-21T00:25:53Z",
+  "last_fetch_utc": "2026-12-21T00:36:01Z",
+  "last_ok_utc": "2026-12-21T00:36:01Z",
   "legend": {
     "1": "Warning",
     "2": "Open",
