@@ -4588,10 +4588,10 @@ class TestThePhaseBox:
         assert paras[0].startswith("The Moon, as the tide feels it 14 h late,")
         assert paras[1] == ("Spring tide around Dec 24, coinciding with perigee and maximum declination, "
                             "so the biggest swings, one tide of the day much bigger than the other. The "
-                            "upcoming turns show it: Dec 24 has a 8.9 ft swing from high to low, the "
+                            "upcoming turns show it: Dec 24 has an 8.9 ft swing from high to low, the "
                             "largest the turns hold.")
         assert paras[2] == ("In late December, neaps at last quarter moon (Dec 30) and with declination "
-                            "growing, so smaller extremes than this week.")
+                            "growing, so smaller extremes than today's.")
         # Another day says "that day" and "that week", and a bare next.
         other = dict(self.NEXT, kind="neap", declination="away", coincide=[], evidence=[])
         after = dict(self.AFTER, kind="spring", utc="2027-01-08T03:00:00Z",
@@ -4599,10 +4599,10 @@ class TestThePhaseBox:
                      distance={"name": "apogee", "utc": "2027-01-07T10:00:00Z"})
         box, = self._render([(self._block(day="2026-12-23", next=other, after=after), "2026-12-23", False)])
         _, paras = self._parts(box)
-        assert paras[0].endswith("that day.")
+        assert paras[0].endswith("and 4.7 ft on Dec 23.")
         assert paras[1] == "Neap tide around Dec 24, so small swings."
         assert paras[2] == ("In early January, springs at new moon (Jan 7), near apogee (Jan 7) and with "
-                            "declination growing, so smaller extremes than that week.")
+                            "declination growing, so smaller extremes than Dec 23's.")
 
     def test_no_dots_no_headings_no_list_no_provenance(self):
         box = SOURCE[SOURCE.index("function phaseBox("):]
@@ -4664,7 +4664,21 @@ class TestThePhaseBox:
             assert cls in box, cls
         # Pattern's own rules carry it; none of them are overridden.
         assert ".offbox.patbox{margin-top:5.5px;padding-bottom:8.41px}" in self.CSS
-        assert not re.search(r"\.phasebox[^{]*\{[^}]*(margin-top|padding|font)", self.CSS)
+        assert not re.search(r"\.phasebox[^{]*\{[^}]*(padding|font)", self.CSS)
+        # Only its paragraphs part further, 6 px past Pattern's sentences
+        # (owner's request, 2026-12-21).
+        assert ".pat-body > * + *{margin-top:1.75px}" in self.CSS
+        assert ".phasebox > .pat-body > * + *{margin-top:7.75px}" in self.CSS
+        assert [m.group(0) for m in re.finditer(r"\.phasebox[^{]*\{[^}]*margin-top[^}]*\}", self.CSS)] == [
+            ".phasebox > .pat-body > * + *{margin-top:7.75px}"]
+
+    def test_a_or_an_as_the_height_is_said(self):
+        """Owner's request, 2026-12-21: "an 8.9 ft swing"."""
+        js = _lift("article") + "".join(
+            f"console.log(article({json.dumps(h)}));\n"
+            for h in ("8.9 ft", "11.2 ft", "18.0 ft", "83.1 ft", "7.9 ft (2.41 m)", "1.85 m",
+                      '<span class="sign">+</span>8.1 ft', "2.7 ft"))
+        assert _node_run(js).split() == ["an", "an", "an", "an", "a", "a", "an", "a"]
 
     def test_one_open_state_for_both_tabs_kept_as_patterns(self):
         """Owner's calls: as the Pattern box's -- shut by default, kept

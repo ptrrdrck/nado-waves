@@ -815,6 +815,10 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    fold: its line is no tap, and sits on the foot as a shut one does. */
 .phasebox > .pat-head:not([data-phase-box-head]){cursor:auto}
 .phasebox:not(:has(> .pat-body)) > .pat-head{margin-bottom:-1.54px}
+/* Its fold's paragraphs 6 px further apart than the Pattern box's
+   sentences (owner's request, 2026-12-21): several lines each, with no
+   dot between them. */
+.phasebox > .pat-body > * + *{margin-top:7.75px}
 .pat-rule{height:1px;background:var(--line);margin:5.91px 0 6.5px}
 .pat-w{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start;
        font-size:14.5px;color:var(--soft);margin-top:-4.25px}
@@ -3106,13 +3110,21 @@ function phaseWhere(d) {
   return d.state === "equator" ? "near the equator" : d.state === "far" ? `far ${d.side}`
     : d.state === "away" ? `heading ${d.side}` : "heading for the equator";
 }
+// "a" or "an" before a height as it is said: "an" where its number starts
+// with a vowel sound -- eight, eleven, eighteen, eighty-... -- else "a"
+// (owner's request, 2026-12-21: "a 8.9 ft swing").
+function article(shown) {
+  const n = (String(shown).replace(/<[^>]+>/g, "").match(/\d+/) || [""])[0];
+  return n.startsWith("8") || n === "11" || n === "18" ? "an" : "a";
+}
 function phaseEvidence(e) {
   if (e.kind === "small") return `${dayText(e.day)} has a high and low only ${height(e.apart_m)} apart`;
   if (e.kind === "single") {
     return e.day === e.last_day ? `${dayText(e.day)} has a single high and low`
       : `${daySpan(e.day, e.last_day)} have a single high and low each day`;
   }
-  return `${dayText(e.day)} has a ${height(e.swing_m)} swing from `
+  const swing = height(e.swing_m);
+  return `${dayText(e.day)} has ${article(swing)} ${swing} swing from `
     + `${e.from === "high" ? "high to low" : "low to high"}, the largest the turns hold`;
 }
 // The day's paragraph in its two parts: the phase, its first sentence
@@ -3129,7 +3141,7 @@ function phaseToday(block, s, isToday) {
     rest = `${moonSaid}, ${felt}, is ${phaseWhere(td.declination)}, ${PHASE_TODAY_SO[td.declination.state]}`;
     if (td.pair) {
       rest += `: ${td.pair.event}s of ${height(td.pair.heights_m[0])} and ${height(td.pair.heights_m[1])} `
-        + (isToday ? "today" : "that day");
+        + (isToday ? "today" : `on ${dayText(s.day)}`);
     }
     rest += ".";
   }
@@ -3159,7 +3171,10 @@ function phaseLater(s, isToday) {
     if (a.moon) parts.push(`at ${moonName(a.moon.name)} (${dayOfUtc(a.moon.utc)})`);
     if (a.distance) parts.push(`near ${a.distance.name} (${dayOfUtc(a.distance.utc)})`);
     parts.push(`with declination ${a.declination}`);
-    const week = isToday ? "this week" : "that week";
+    // Against the picked day's own range, which is what the build compares
+    // (`tidephase.summary`'s `now_size`): "today's", "Dec 23's" (owner's
+    // call, 2026-12-21; "this week" / "that week" until then).
+    const week = isToday ? "today's" : `${dayText(s.day)}'s`;
     const when = monthPart(a.utc);
     out.push(`In ${when.charAt(0).toLowerCase()}${when.slice(1)}, ${a.kind === "spring" ? "springs" : "neaps"} `
       + `${listJoin(parts)}, so ${a.compare === "similar" ? `extremes similar to ${week}` : `${a.compare} extremes than ${week}`}.`);
