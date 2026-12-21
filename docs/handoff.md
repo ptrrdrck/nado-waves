@@ -1391,6 +1391,27 @@ reload.
     and "than Dec 23's" / "today's" for "that day" and "this week" / "that
     week". tide_wind_sun.md "The Phase box", its follow-up bullet.
 
+### Group 37: every LIVE card red, a hung IEM cancelling every collection -- merged (PR #309 and PR #310, 2026-12-21, after Tests at the owner's word; branch claude/determined-allen-pyqtf1)
+
+From 15:25Z every "Collect beach inputs" run hung in "Regime labels (NWS San
+Diego, via IEM)" until the job's 15-minute timeout cancelled it, so nothing
+published until 18:37Z. continue-on-error never fired: the collectors' retry
+budget (~17.5 min for `afd`) outlasts the job. #309 gave that step its own
+timeout; #310 gave all 22 optional steps one, each twice the slowest of
+~1,100 successful runs (2 min for most, NHC official forecasts 3, Rebuild
+the observed reading 6, the regime labels 6). Seen working: run 50868883335
+logged the step "timed out after 3 minutes" and published.
+`test_a_slow_iem_cannot_cancel_the_collection`,
+`test_every_optional_collection_step_has_its_own_timeout`.
+
+Open: IEM was still not answering at 18:44Z, so each run spends 6 minutes
+there (a ~10-minute job against the 10-minute cadence; queued runs are
+superseded, nothing is lost) and the regime labels have a gap until it
+recovers; `afd` re-reads three trailing days, so a gap under three days
+refills. The bounds sum to 53 minutes: two optional steps hung at once can
+still reach the job's 15. Rebuild the observed reading has grown from 112 s
+(autumn) to 173 s; its 6 is the bound to re-measure first.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,
