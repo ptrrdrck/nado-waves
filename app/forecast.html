@@ -779,7 +779,9 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    request) every sentence in the fold is set as the Offshore box's line
    under a swell (`.off-due`): 14.5 px soft on the page's 1.5 line. A
    warning in force stays outside the fold, under its rule, by the
-   Briefing's triangle. Every mark in one grey. */
+   Briefing's triangle; since 2026-12-21 (owner's request) in the class
+   line's 16 px column 8 px from its words, set as the fold's sentences,
+   "until" its end. Every mark in one grey. */
 /* On the card spacing (2026-12-20; round 10's rules): 14 under the shore
    box, the class line's words 14 under the title's ink; 14 from the last
    line's words to the foot, shut or open; a one-line warning's triangle,
@@ -788,7 +790,9 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    rule. Open (2026-12-20, owner's request): the class line's baseline
    13.5 over the first sentence's cap top, as a swell's line is over its
    sentence in the Offshore box; 13.5 between the fold's sentences (13.2-
-   13.6 in the old type), the foot and the rule kept. */
+   13.6 in the old type), the foot and the rule kept. The warning in the
+   sentences' type (2026-12-21): its triangle's ink on the cap middle, 13.5
+   between two warnings, the rule's 17.5 and the foot's 14 kept. */
 .offbox.patbox{margin-top:5.5px;padding-bottom:8.41px}
 .pat-head{display:grid;grid-template-columns:16px minmax(0,1fr) auto;column-gap:8px;align-items:center;
           min-height:24px;margin-top:-.875px;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -815,14 +819,14 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    sentences (owner's request, 2026-12-21): several lines each, with no
    dot between them. */
 .phasebox > .pat-body > * + *{margin-top:7.75px}
-.pat-rule{height:1px;background:var(--line);margin:5.91px 0 8.44px}
-.pat-w{display:flex;align-items:flex-start;gap:6px;font-size:13px;color:var(--soft);margin-top:5px}
+.pat-rule{height:1px;background:var(--line);margin:5.91px 0 6.5px}
+.pat-w{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start;
+       font-size:14.5px;color:var(--soft);margin-top:-4.25px}
 .pat-rule + .pat-w{margin-top:0}
-.pat-w span{line-height:1.3}
-.pat-tri{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:var(--faint);stroke-width:2;
+.pat-tri{justify-self:center;width:15px;height:15px;margin-top:2.5px;fill:none;stroke:var(--faint);stroke-width:2;
          stroke-linecap:round;stroke-linejoin:round}
-.pat-w:last-child{margin-bottom:.72px}
-.pat-w:last-child .pat-tri{margin-bottom:3.63px}
+.pat-w:last-child{margin-bottom:-1.16px}
+.pat-w:last-child .pat-tri{margin-bottom:5.5px}
 
 /* Wave trains. A spectrum is two or three swells plus a wind sea, and which
    one leads at a break need not be the one leading at the buoy — so they are
@@ -10590,7 +10594,7 @@ function patternBox(R) {
   const warns = (R.warnings || []).filter((w) => Date.parse(w.until_utc) > Date.now());
   if (warns.length) out += `<div class="pat-rule"></div>` + warns.map((w) => {
     const where = w.zones.map((z) => PAT_ZONES[z]).filter(Boolean).join(" and ");
-    return `<div class="pat-w">${patWarn()}<span>NWS ${w.kind}${where ? `, ${where}` : ""}, to ${patUntil(w.until_utc)}</span></div>`;
+    return `<div class="pat-w">${patWarn()}<span>NWS ${w.kind}${where ? `, ${where}` : ""}, until ${patUntil(w.until_utc)}</span></div>`;
   }).join("");
   return out + `</div>`;
 }

@@ -1637,6 +1637,40 @@ the same height as before. Not checked in WebKit by a session. Tests:
 `TestThePatternBox.test_the_story_lines_styles`,
 `TestTheCardSpacing.test_the_pattern_box`.
 
+### The Pattern box's warning in the sentences' type (2026-12-21)
+
+**The owner's request:** an NWS wind warning's gap to its triangle the
+same as the class line's to its symbol, its words in the type of the
+fold's sentences, and "until" its end, not "to" ("until 4 AM Tue").
+
+**As built:** `.pat-w` takes the class line's grid, a 16 px column and
+8 px to the words (it was a flex row, 6 px), the 15 px triangle centred in
+the column as the symbols are; the words therefore start 24 px in, on the
+fold's sentences. Its type is theirs: 14.5 px, the box's soft grey and the
+page's 1.5 line (it was 13 px on a 1.3 line). `patternBox` writes
+"NWS Wind Advisory, valleys, until noon Mon".
+
+**The spacing**, painted, rebuilt for the new line and kept to the
+rules: the triangle's ink middle on the first line's cap middle
+(-0.01 px; its margin 1 → 2.5); the rule to the words' cap top 17.50 (the
+rule's bottom margin 8.44 → 6.5); 13.5 between two warnings, baseline to
+cap top, as between the fold's sentences (margin 5 → -4.25); 14.00 from a
+wrapped warning's last baseline to the foot (last margin .72 → -1.16), and
+a one-line warning's triangle 14.00 from the foot, its words then 15.25
+(the triangle's reserve 3.63 → 5.5).
+
+**Measured** in Chromium, the page's own fonts, the published bundle of
+2026-12-21 staged (onshore flow with a Wind Advisory for coast and
+valleys, which wraps) and the same hour re-rendered with one one-line
+warning and with two, at 320, 390, 768 and 1280 px: every figure above to
+0.01 px. The triangle's ink is 8.83 px from its words; the Pattern
+symbols' ink is 8.8-9.4 px from theirs (tropical's narrower mark 11.6),
+the column and the 8 px being what they share. Not checked in WebKit by a
+session. docs.html still quotes "to noon Mon" (left for the owner's call).
+Tests: `TestThePatternBox.test_the_warning_stays_outside_the_fold`,
+`test_the_warning_mark_is_the_briefings_triangle_in_the_marks_grey`,
+`TestTheCardSpacing.test_the_pattern_box`.
+
 ### The shore box: "Light" on its own line, 14 under the name (2026-12-20)
 
 **The owner's requests:** "Light offshore" broken onto two lines so the

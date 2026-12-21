@@ -6411,10 +6411,15 @@ class TestTheCardSpacing:
         assert ".pat-body{padding-left:24px;margin-top:-4.625px;font-size:14.5px}" in css
         assert ".pat-body > * + *{margin-top:1.75px}" in css
         assert ".pat-body > :last-child{margin-bottom:-1.16px}" in css
-        assert ".pat-rule{height:1px;background:var(--line);margin:5.91px 0 8.44px}" in css
+        # The warning in the fold's sentences' type (2026-12-21, owner's
+        # request): the rule's 17.5 to its cap top, 13.5 between two, the
+        # wrapped one's words and the one-line one's triangle 14 from the
+        # foot. Measured at 320-1280 px, one, wrapped and two: within 0.01 px.
+        assert ".pat-rule{height:1px;background:var(--line);margin:5.91px 0 6.5px}" in css
+        assert "font-size:14.5px;color:var(--soft);margin-top:-4.25px}" in css[css.index(".pat-w{"):][:200]
         assert ".pat-rule + .pat-w{margin-top:0}" in css
-        assert ".pat-w:last-child{margin-bottom:.72px}" in css
-        assert ".pat-w:last-child .pat-tri{margin-bottom:3.63px}" in css
+        assert ".pat-w:last-child{margin-bottom:-1.16px}" in css
+        assert ".pat-w:last-child .pat-tri{margin-bottom:5.5px}" in css
 
     def test_the_wide_swell_and_buoys_cards(self):
         assert ".main-col .swell-brief{margin-bottom:-2.5px}" in self.CSS
@@ -7562,20 +7567,31 @@ class TestThePatternBox:
         assert tail.startswith('<div class="pat-rule"></div><div class="pat-w">')
         assert "pat-why" not in tail and "pat-nws" not in tail
         text = self._text(tail)
-        assert "NWS Wind Advisory, valleys, to noon " in text
+        assert "NWS Wind Advisory, valleys, until noon " in text   # "until", never "to" (2026-12-21)
+        assert ", to " not in text
         assert text.count("Wind Advisory") == 1           # one past its end is gone
         assert "pat-rule" not in self._box([self._payload()])[0]       # no warning, no rule
 
     def test_the_warning_mark_is_the_briefings_triangle_in_the_marks_grey(self):
         """Owner's call, mock round 5: ALERT_TRI's shape, stroke var(--faint),
-        at 15 px."""
+        at 15 px; since 2026-12-21 (owner's request) in the class line's
+        16 px column 8 px from its words, as the Pattern symbol is, the
+        words in the fold's sentences' type (14.5 px, the box's grey and
+        the page's line)."""
         html = self._box([self._payload(warnings=[{"kind": "Wind Advisory", "zones": ["CAZ050"],
                                                    "until_utc": "2099-12-14T20:00:00Z"}])])[0]
         tri = html[html.index('<svg class="pat-tri" viewBox="0 0 24 24"'):]
         assert '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>' in tri
         css = SOURCE[:SOURCE.index("</style>")]
-        assert (".pat-tri{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:var(--faint);"
-                "stroke-width:2;") in css
+        assert (".pat-tri{justify-self:center;width:15px;height:15px;margin-top:2.5px;fill:none;"
+                "stroke:var(--faint);stroke-width:2;") in css
+        warn = css[css.index(".pat-w{"):][:200]
+        assert warn.startswith(".pat-w{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;")
+        assert "font-size:14.5px;color:var(--soft);" in warn
+        head = css[css.index(".pat-head{"):][:120]
+        assert "grid-template-columns:16px minmax(0,1fr) auto;column-gap:8px;" in head
+        # The page's line, as the sentences have.
+        assert ".pat-w span{" not in css
 
     def test_the_fold(self):
         """Owner's calls on round 9: shut by default to its class line, the
