@@ -208,6 +208,10 @@ jobs:
       - name: Regime labels (NWS San Diego, via IEM)
         id: regimelabels
         continue-on-error: true
+        # Its own bound: each collector's retry budget (5 tries of up to
+        # 120 s, 30-240 s apart) outlasts the job's 15 minutes, so a slow IEM
+        # cancelled the whole collection, publish and all. It takes ~4 s.
+        timeout-minutes: 3
         run: |
           set -euo pipefail
           python -m collector.afd --pause 2
