@@ -4544,6 +4544,118 @@ class TestTheTidePhaseFold:
         assert 'PHASE_OPEN = recall(KEEP.phaseOpen) === "open";' in SOURCE
 
 
+class TestThePhaseBox:
+    """LIVE's Phase box (owner's design and calls, 2026-12-21, from the mock
+    "Nado Waves mock: Phase box on the Tide card"; tide_wind_sun.md "The
+    Phase box"): under the Today box on the Tide card, in the Pattern box's
+    frame and type, "Predicted | Astronomical"; its line the first sentence
+    of the Forecast fold's Today paragraph, by a mark of the swings; its
+    fold the rest of that paragraph, kept as the Pattern box's is."""
+
+    CSS = SOURCE[:SOURCE.index("</style>")]
+
+    @staticmethod
+    def _render(cases):
+        """Each case's [box, Today paragraph] for (block, day key)."""
+        kern = SOURCE[SOURCE.index("const tabLetters = "):]
+        kern = kern[:kern.index('}).join("");\n') + len('}).join("");\n')]
+        # The reader's clock at noon on the cases' day at Coronado.
+        js = ("Date.now = () => Date.parse('2026-12-20T20:00:00Z');\n" + _lift("FT_PER_M")
+              + SOURCE[SOURCE.index("let UNITS = "):SOURCE.index("\n// Display-only shortenings")] + "\n"
+              + SOURCE[SOURCE.index("const COAST_TZ = "):SOURCE.index("// Whether the phase fold is open")]
+              + _lift("TAB_KERN") + kern + _lift("headPills")
+              + "const pid = (id) => `now-${id}`; const remember = () => {};\n"
+              + SOURCE[SOURCE.index("const phaseWave = "):SOURCE.index("function setPhaseBoxOpen(")]
+              + _lift("phaseBox")
+              + "".join(f"console.log(JSON.stringify([phaseBox({{tide_phase: {json.dumps(b)}}}, {json.dumps(k)}),"
+                        f" tidePhaseText({json.dumps(b)}, {json.dumps(b['days'][k])}, true)[0][1]]));\n"
+                        for b, k in cases))
+        return [json.loads(line) for line in _node_run(js).splitlines()]
+
+    @staticmethod
+    def _block(phase="building", today=None):
+        today = {"declination": {"state": "away", "side": "north", "deg": 22.6},
+                 "pair": {"event": "high", "heights_m": [2.281, 1.44]}} if today is None else today
+        return {"station": "9410170", "diurnal_age_h": 14.4,
+                "days": {"2026-12-20": {"day": "2026-12-20", "phase": phase, "today": today}}}
+
+    @staticmethod
+    def _text(html):
+        return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
+
+    def test_it_sits_under_the_today_box_on_live_only(self):
+        assert "${tideDay(BRIEFING)}\n      ${phaseBox(NOW, coastDay(Date.now()))}" in SOURCE
+        assert SOURCE.count("phaseBox(") == 2                    # the function and LIVE's call
+        # The Forecast tab keeps its fold, off LIVE as before.
+        assert "const SHOW_LIVE_PHASE = false;" in SOURCE
+
+    def test_its_line_and_fold_are_the_today_paragraph(self):
+        """The line is the paragraph's first sentence without its full stop,
+        the fold the rest, word for word."""
+        (box, para), = self._render([(self._block(), "2026-12-20")])
+        line = self._text(re.search(r'<span class="pat-class">(.*?)</span>', box).group(1))
+        fold = self._text(re.search(r'<div class="pat-body"[^>]*><div>(.*?)</div></div>', box).group(1))
+        assert line == "Building toward springs"
+        assert fold.startswith("The Moon, as the tide feels it 14 h late, is heading north,")
+        assert self._text(para) == f"{line}. {fold}" and fold.endswith(" today.")
+
+    def test_its_title_and_pills(self):
+        """Owner's call: "Predicted | [the source]"; the source the join of
+        NOAA's harmonic constants and the computed Moon."""
+        (box, _), = self._render([(self._block(), "2026-12-20")])
+        head = box[:box.index('<div class="pat-head"')]
+        assert '<div class="offbox patbox phasebox">' in head
+        assert "P" in self._text(head) and self._text(head).endswith("Predicted Astronomical")
+        assert '<span class="pill">Astronomical</span>' in head
+
+    def test_each_phase_has_its_mark_on_the_pattern_marks_middle(self):
+        """Big, small, growing, shrinking: four marks, each drawn with its
+        ink's middle at y = 8 as the Pattern box's are, inside its 16 px."""
+        got = self._render([(self._block(phase=p), "2026-12-20")
+                            for p in ("spring", "neap", "building", "easing")])
+        paths = [re.search(r'<svg class="pat-sym"[^>]*><path d="M([^"]+)"/></svg>', box).group(1) for box, _ in got]
+        assert len(set(paths)) == 4
+        spans = []
+        for d in paths:
+            nums = [float(n) for n in d.split()]
+            xs, ys = nums[0::2], nums[1::2]
+            assert min(xs) >= 1 and max(xs) <= 15 and min(ys) >= 1 and max(ys) <= 15
+            assert abs((min(ys) + max(ys)) / 2 - 8) < 0.01
+            spans.append(max(ys) - min(ys))
+        spring, neap, building, easing = spans
+        assert spring > neap and abs(building - easing) < 0.01
+        assert [re.search(r'<span class="pat-class">(.*?)</span>', b).group(1) for b, _ in got] == [
+            "Spring tides", "Neap tides", "Building toward springs", "Easing toward neaps"]
+
+    def test_no_fold_without_a_moon_sentence(self):
+        (box, para), = self._render([(self._block(today={}), "2026-12-20")])
+        assert para == "Building toward springs."
+        assert "calc-toggle" not in box and "pat-body" not in box and "data-phase-box-head" not in box
+        assert ".phasebox > .pat-head:not([data-phase-box-head]){cursor:auto}" in self.CSS
+        assert ".phasebox:not(:has(> .pat-body)) > .pat-head{margin-bottom:-1.54px}" in self.CSS
+
+    def test_nothing_for_a_day_the_payload_lacks(self):
+        assert self._render([(self._block(phase="ebbing"), "2026-12-20")])[0][0] == ""
+
+    def test_it_wears_the_pattern_boxs_rules(self):
+        box = SOURCE[SOURCE.index("function phaseBox("):]
+        box = box[:box.index("\n}\n")]
+        for cls in ('class="pat-head"', 'class="pat-sym"', 'class="pat-class"', 'class="pat-body"',
+                    'class="calc-toggle"'):
+            assert cls in box, cls
+        # Pattern's own rules carry it; none of them are overridden.
+        assert ".offbox.patbox{margin-top:5.5px;padding-bottom:8.41px}" in self.CSS
+        assert not re.search(r"\.phasebox[^{]*\{[^}]*(margin-top|padding|font)", self.CSS)
+
+    def test_its_open_state_is_its_own_and_kept(self):
+        """Owner's call: as the Pattern box's -- shut by default, kept
+        through the visit, apart from the Forecast fold's."""
+        assert 'phaseBoxOpen: "nado-waves.phase-box-open"' in SOURCE
+        assert 'PHASE_BOX_OPEN = recall(KEEP.phaseBoxOpen) === "open";' in SOURCE
+        assert "let PHASE_BOX_OPEN = false;" in SOURCE
+        assert 'if (e.target.closest("[data-phase-box-head]")) setPhaseBoxOpen(!PHASE_BOX_OPEN);' in SOURCE
+
+
 class TestTheSunSeason:
     """Owner's request, 2026-10-16 (forecast.sunset, BRIEFING §42): where
     each break sees the sun set -- behind Point Loma or in the sea, left of

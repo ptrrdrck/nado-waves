@@ -1365,6 +1365,20 @@ reload.
     shore box: "Light" on its own line, 14 under the name". Open: the
     owner's look on an iPhone (WebKit unmeasured).
 
+### Group 36: the Phase box on LIVE's Tide card -- branch claude/inspiring-franklin-5ro1nc
+
+65. **The Phase box under the Today box** (owner's design and calls,
+    2026-12-21, from the mock "Nado Waves mock: Phase box on the Tide
+    card") -- built: the Pattern box's frame and type, "Predicted |
+    Astronomical", the Forecast fold's Today paragraph split into the line
+    (the phase) and the fold (the rest), a mark of the swings, the open
+    state kept as Pattern's. tide_wind_sun.md "The Phase box on LIVE";
+    `TestThePhaseBox`; docs.html's tide phase and next-turn paragraphs.
+    Open: the owner's look on an iPhone (WebKit unmeasured); whether
+    "Astronomical" is the source word the owner wants (Claude's pick of a
+    join, asked for); CLAUDE.md still calls the day's tide "The LIVE tab's
+    one modelled thing" (not changed: outside the request).
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,

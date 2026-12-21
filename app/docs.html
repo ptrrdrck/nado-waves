@@ -2041,8 +2041,9 @@ slack = |rate| under 0.10 m/h (0.33 ft/h), or a predicted high or low inside tho
       <h3>The next high or low</h3>
       <p>The highs and lows are NOAA's own prediction of high and low water, computed from the
         tidal constituents, and drawn on the <a href="#tide-day">day's curve</a>: the next turn is
-        the first one drawn dark. On &ldquo;LIVE&rdquo; that curve is the one predicted thing on
-        the tab, in a box that says <em>Predicted</em>. The tab's direction is the measured rate
+        the first one drawn dark. On &ldquo;LIVE&rdquo; that curve and the
+        <a href="#tide-phase">tide's phase</a> under it are the tab's two predicted things, each in
+        a box that says <em>Predicted</em>. The tab's direction is the measured rate
         beside the height, so no predicted word sits against it, and no line repeats a turn the
         curve already shows.</p>
       <div class="choice"><span class="lbl">Model choice · never difference two readings</span>
@@ -2099,14 +2100,23 @@ slack = |rate| under 0.10 m/h (0.33 ft/h), or a predicted high or low inside tho
 
     <section id="tide-phase">
       <h3>The tide's phase</h3>
-      <p>At the foot of the Tide card, a line reads <em>Phase</em>. On &ldquo;LIVE&rdquo; it is
-        tagged <em>predicted</em>. Opened, it gives three paragraphs, each under a heading: the day
-        (<em>Today</em>), the next spring or neap (<em>Around Oct 17</em>) and the one after
-        (<em>Late October</em>), set apart by a dot as Origin's entries are. The first says where
-        the tide is in its cycles: spring tides, neap tides, building toward springs or easing
-        toward neaps. On &ldquo;LIVE&rdquo; the day is the reader's day at Coronado. On Forecast it
-        is the picked hour's day, and a past hour has none. No provenance follows the paragraphs:
-        what they stand on is set out here.</p>
+      <p>On Forecast, at the foot of the Tide card, a line reads <em>Phase</em>. Opened, it gives
+        three paragraphs, each under a heading: the day (<em>Today</em>), the next spring or neap
+        (<em>Around Oct 17</em>) and the one after (<em>Late October</em>), set apart by a dot as
+        Origin's entries are. The first says where the tide is in its cycles: spring tides, neap
+        tides, building toward springs or easing toward neaps. The day is the picked hour's day,
+        and a past hour has none. No provenance follows the paragraphs: what they stand on is set
+        out here.</p>
+      <p>On &ldquo;LIVE&rdquo; the phase has a box of its own under the <a href="#tide-day">Today</a>
+        box, set as the Wind card's <a href="#wind-pattern">Pattern box</a> is. Its title row says
+        <em>Predicted</em> and <em>Astronomical</em>: the tide's cycles as the Sun and Moon drive
+        them, read off NOAA's constants and the computed Moon below. Its line is the first
+        paragraph's first sentence, the phase, by a small mark of the swings it means: big for
+        spring tides, small for neap tides, growing toward springs and shrinking toward neaps. The
+        box is shut to that line until you open it with its caret or a tap anywhere on the line,
+        and stays as you left it until you close the tab. Open, it gives the rest of that
+        paragraph, for your day at Coronado; a day whose paragraph is the phase alone has no
+        caret.</p>
       <p>Three cycles shape the tide here. Spring and neap, every 14.8 days, is the moon's and the
         sun's twice-daily tides falling into and out of step. The Moon's declination, every 13.7
         days, makes one tide of the day much bigger than the other when the Moon is far north or

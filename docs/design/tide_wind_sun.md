@@ -10,7 +10,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    **The Tide card's phase fold** (owner's request, 2026-10-11;
    `forecast/tidephase.py`, BRIEFING §41), on the Forecast tab only since
    2026-10-20 (owner's request: off LIVE "for now", `SHOW_LIVE_PHASE`
-   brings it back), at the card's foot (right above its Charts line until
+   brings it back; LIVE has its own Phase box since 2026-12-21, below), at the card's foot (right above its Charts line until
    2026-11-30, when every chart moved into the one Charts card) under a
    rule of its own, its caret like Origin's: the line is
    a fixed title, "Phase" (owner's edit, same day, replacing the phase
@@ -43,6 +43,48 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    Wording generated from the page's code into `docs/tide_phase_wording.md`
    (`forecast/tidephasewording.py`). LIVE: the reader's day at Coronado;
    Forecast: the picked hour's day, none under a past hour.
+
+## The Phase box on LIVE
+
+   **The Phase box** (owner's design and calls, 2026-12-21, from the
+   claude.ai mock "Nado Waves mock: Phase box on the Tide card", round 1, on
+   the bundle of 21 Dec 04:06Z; `phaseBox`, `TestThePhaseBox`): on LIVE's
+   Tide card, under the Today box, the Wind card's Pattern box in frame and
+   type, its `.patbox` rules whole (owner's request: "the same styling as
+   the Pattern box"). The Forecast fold above is unchanged and still off
+   LIVE (`SHOW_LIVE_PHASE`).
+
+   - **Title "Phase", pills "Predicted | Astronomical"** (owner's call:
+     "Predicted | [the source]", asking for a name that joins or simplifies
+     NOAA's harmonic constants and the computed Moon). "Astronomical" is
+     Claude's pick of that join: the tide's cycles as the Sun and Moon drive
+     them, which is what both sources describe, the page's existing word
+     ("Harmonic prediction: the tide worked out from its astronomical
+     constituents", docs.html's glossary). It names what the phase stands
+     on, as "Classified" does the Pattern box's; the day's pair the fold
+     quotes is the card's own turns with the departure, as docs.html says.
+     Laid out as the Today box's pills, "Predicted" the lead.
+   - **The line is the first sentence of the Forecast fold's Today
+     paragraph**, the phase without its full stop ("Building toward
+     springs"), and **the fold the rest of that paragraph**, word for word
+     (owner's request), set as the Pattern box's sentences. Both come from
+     `phaseToday`, which `tidePhaseText` now builds its Today paragraph
+     from, so the two cannot drift; the generated wording is unchanged. The
+     reader's day at Coronado, by the reader's clock.
+   - **A mark of the swings** in the Pattern box's symbol column (owner's
+     pick of the mock's two, "use the marks"): two waves, big for spring
+     tides, small for neap tides, growing toward springs, shrinking toward
+     neaps, each drawn with its ink's middle at y = 8 as the Pattern marks
+     are, in their grey and stroke.
+   - **Open state as the Pattern box's** (owner's call): shut by default,
+     kept through the visit (`KEEP.phaseBoxOpen`), its own, apart from the
+     Forecast fold's `PHASE_OPEN`.
+   - **No caret without a rest** (owner's OK): a day with no Moon sentence
+     has the line alone, no tap and no fold, on the foot as a shut box sits.
+   - Measured in Chromium at 320, 390 and 1440 px: 14.00 under the Today
+     box (Pattern's 14 under the shore box), title to line as Pattern's
+     (21.2 box px both), the foot the same shut and with no fold. Not
+     measured on WebKit.
 
 ## The Sun card (gone since 2026-11-30)
 
