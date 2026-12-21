@@ -805,6 +805,12 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 .pat-body > * + *{margin-top:1.75px}
 .pat-body > :last-child{margin-bottom:-1.16px}
 .pat-late{color:var(--faint)}
+/* THE PHASE BOX (owner's design, 2026-12-21; tide_wind_sun.md "The Phase
+   box"): the Pattern box's rules, `.patbox`, whole; 14 under the Today box
+   as Pattern is under the shore box. A day with no Moon sentence has no
+   fold: its line is no tap, and sits on the foot as a shut one does. */
+.phasebox > .pat-head:not([data-phase-box-head]){cursor:auto}
+.phasebox:not(:has(> .pat-body)) > .pat-head{margin-bottom:-1.54px}
 .pat-rule{height:1px;background:var(--line);margin:5.91px 0 8.44px}
 .pat-w{display:flex;align-items:flex-start;gap:6px;font-size:13px;color:var(--soft);margin-top:5px}
 .pat-rule + .pat-w{margin-top:0}
@@ -3125,25 +3131,32 @@ function phaseEvidence(e) {
   return `${dayText(e.day)} has a ${height(e.swing_m)} swing from `
     + `${e.from === "high" ? "high to low" : "low to high"}, the largest the turns hold`;
 }
-// The three paragraphs for one day of the payload's `tide_phase`, each a
-// [heading, body] pair.
-function tidePhaseText(block, s, isToday) {
-  const out = [];
+// The day's paragraph in its two parts: the phase, its first sentence
+// without the full stop ("Building toward springs"), and the rest, the
+// Moon's sentence, or "" with no declination.
+function phaseToday(block, s, isToday) {
   const td = s.today || {};
-  let p = `${PHASE_TITLE[s.phase]}.`;
+  let rest = "";
   if (td.declination) {
     const felt = `as the tide feels it ${Math.round(block.diurnal_age_h)} h late`;
     const moonSaid = td.moon
       ? `${capFirst(moonName(td.moon.name))} ${coastDay(Date.parse(td.moon.utc)) < s.day ? "was" : "is"} ${dayOfUtc(td.moon.utc)} and the Moon`
       : "The Moon";
-    p += ` ${moonSaid}, ${felt}, is ${phaseWhere(td.declination)}, ${PHASE_TODAY_SO[td.declination.state]}`;
+    rest = `${moonSaid}, ${felt}, is ${phaseWhere(td.declination)}, ${PHASE_TODAY_SO[td.declination.state]}`;
     if (td.pair) {
-      p += `: ${td.pair.event}s of ${height(td.pair.heights_m[0])} and ${height(td.pair.heights_m[1])} `
+      rest += `: ${td.pair.event}s of ${height(td.pair.heights_m[0])} and ${height(td.pair.heights_m[1])} `
         + (isToday ? "today" : "that day");
     }
-    p += ".";
+    rest += ".";
   }
-  out.push([isToday ? "Today" : dayText(s.day), p]);
+  return {title: PHASE_TITLE[s.phase], rest};
+}
+// The three paragraphs for one day of the payload's `tide_phase`, each a
+// [heading, body] pair.
+function tidePhaseText(block, s, isToday) {
+  const out = [];
+  const {title, rest} = phaseToday(block, s, isToday);
+  out.push([isToday ? "Today" : dayText(s.day), `${title}.${rest ? ` ${rest}` : ""}`]);
   const n = s.next;
   if (n) {
     let q = `${capFirst(n.kind)} tide`
@@ -3197,6 +3210,61 @@ function phaseFold(payload, key, {tagged = false} = {}) {
         `<p class="phase-entry"><span class="val">${head}</span><span class="turn">${body}</span></p>`).join("")}
     </div>
   </div>`;
+}
+
+// THE PHASE BOX (owner's design and calls, 2026-12-21, from the mock
+// "Nado Waves mock: Phase box on the Tide card"; tide_wind_sun.md): on
+// LIVE's Tide card, under its Today box, in the Pattern box's frame and
+// type. Title "Phase", pills "Predicted | Astronomical": the tide the Sun
+// and Moon raise, the join of its two sources, NOAA's harmonic constants
+// and the computed Moon, and not the weather's departure. Its line is the
+// first sentence of the Forecast fold's Today paragraph, the phase
+// ("Building toward springs"), by a mark of the swings it means; its fold
+// the rest of that paragraph, set as the Pattern box's sentences, and no
+// caret when there is no rest. The reader's day at Coronado. Its own open
+// state, shut by default and kept through the visit, as the Pattern box's.
+const phaseWave = (a0, a1) => {
+  const pts = [];
+  for (let i = 0; i <= 48; i++) {
+    const t = i / 48;
+    pts.push([1.6 + 12.8 * t, -(a0 + (a1 - a0) * t) * Math.sin(4 * Math.PI * t)]);
+  }
+  const ys = pts.map((q) => q[1]), mid = (Math.min(...ys) + Math.max(...ys)) / 2;
+  return `<path d="M${pts.map(([x, y]) => `${x.toFixed(2)} ${(8 + y - mid).toFixed(2)}`).join(" ")}"/>`;
+};
+// The swings the phase is about, as a 16 px mark in the Pattern box's
+// symbol column (owner's pick of the mock's two): big for spring tides,
+// small for neap tides, growing toward springs, shrinking toward neaps. Two
+// waves of the Pattern marks' stroke, each drawn with its ink's middle at
+// y = 8, as `PAT_SYM_DY` sets theirs.
+const PHASE_SYM = {spring: phaseWave(4.6, 4.6), neap: phaseWave(1.4, 1.4),
+                   building: phaseWave(1, 5), easing: phaseWave(5, 1)};
+let PHASE_BOX_OPEN = false;
+function setPhaseBoxOpen(open) {
+  PHASE_BOX_OPEN = open;
+  remember(KEEP.phaseBoxOpen, open ? "open" : "closed");
+  const folds = [...document.querySelectorAll("[data-phase-box-toggle]")].map((btn) => {
+    btn.setAttribute("aria-expanded", String(open));
+    return $(btn.getAttribute("aria-controls"));
+  });
+  slideFolds(folds, open);
+}
+function phaseBox(payload, key) {
+  const block = payload && payload.tide_phase;
+  const s = block && block.days && block.days[key];
+  if (!s || !PHASE_TITLE[s.phase]) return "";
+  const {title, rest} = phaseToday(block, s, key === coastDay(Date.now()));
+  const id = pid("phase-box");
+  const sym = `<svg class="pat-sym" viewBox="0 0 16 16" aria-hidden="true">${PHASE_SYM[s.phase]}</svg>`;
+  return `<div class="offbox patbox phasebox"><div class="chead"><div class="offbox-title">${tabLetters("Phase")}</div>`
+    + `${headPills("Astronomical", "Predicted")}</div>`
+    + `<div class="pat-head"${rest ? " data-phase-box-head" : ""}>${sym}<span class="pat-class">${title}</span>`
+    + (rest ? `<button type="button" class="calc-toggle" data-phase-box-toggle aria-controls="${id}"`
+      + ` aria-expanded="${PHASE_BOX_OPEN}" aria-label="The tide's phase: ${title}"><svg viewBox="0 0 16 16"`
+      + ` aria-hidden="true"><path d="M3.5 10 8 5.5 12.5 10"/></svg></button>` : "")
+    + `</div>`
+    + (rest ? `<div class="pat-body" id="${id}"${PHASE_BOX_OPEN ? "" : " hidden"}><div>${rest}</div></div>` : "")
+    + `</div>`;
 }
 
 // Off on LIVE for now (owner's request, 2026-10-20): the Tide card's phase
@@ -4731,7 +4799,7 @@ const KEEP = {mode: "nado-waves.mode", swell: "nado-waves.swell-tab",
               calc: "nado-waves.calc",
               charts: "nado-waves.charts", chartList: "nado-waves.chart-list",
               chartOpen: "nado-waves.chart-open",
-              roseMode: "nado-waves.rose-mode", phaseOpen: "nado-waves.phase-open",
+              roseMode: "nado-waves.rose-mode", phaseOpen: "nado-waves.phase-open", phaseBoxOpen: "nado-waves.phase-box-open",
               patOpen: "nado-waves.pattern-open",
               buoyOpen: "nado-waves.buoy-open", briefOpen: "nado-waves.brief-open"};
 function recall(key) {
@@ -10635,6 +10703,8 @@ function wireSwellTabs(strip) {
     if (e.target.closest("[data-phase-head]")) setPhaseOpen(!PHASE_OPEN);
     // The Pattern box's caret, or anywhere else on its class line.
     if (e.target.closest("[data-pat-head]")) setPatOpen(!PAT_OPEN);
+    // The Phase box's caret, or anywhere else on its phase line.
+    if (e.target.closest("[data-phase-box-head]")) setPhaseBoxOpen(!PHASE_BOX_OPEN);
   });
   listen(strip, "keydown", (e) => {
     const btn = e.target.closest("[data-swell-tab]");
@@ -10764,6 +10834,7 @@ function renderConditions(step, cards) {
         ? `<span>${height(tide.height_m)}</span>` + tideRate(tide)
         : '<span class="unit">not collected</span>'}</span>
       ${tideDay(BRIEFING)}
+      ${phaseBox(NOW, coastDay(Date.now()))}
       ${tide.height_m != null
         // The place the numbers are carried to, while the place line is shown.
         ? srcLines([placeWhen(NOW.tide_place || NOW.tide_site, tide.observed_utc)])
@@ -12369,6 +12440,7 @@ function boot(data, observed, measured, series, windtide) {
   CHART_OPEN = recall(KEEP.chartOpen) === "open";
   PHASE_OPEN = recall(KEEP.phaseOpen) === "open";
   PAT_OPEN = recall(KEEP.patOpen) === "open";
+  PHASE_BOX_OPEN = recall(KEEP.phaseBoxOpen) === "open";
   BRIEF_OPEN = recall(KEEP.briefOpen) === "open";
   setMode(recall(KEEP.mode) === "forecast" ? "forecast" : "now");
 
