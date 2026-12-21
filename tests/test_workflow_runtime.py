@@ -213,6 +213,21 @@ def test_a_dark_46232_does_not_stop_the_wind_and_tide_charts():
         assert step.index(later) > step.index("forecast.now ||"), later
 
 
+def test_a_slow_iem_cannot_cancel_the_collection():
+    """On 2026-12-21 IEM stopped answering at 15:25Z. The regime-label step is
+    continue-on-error, but its collectors retry for longer than the job's
+    15 minutes, so the job timeout fired first: every collection was
+    cancelled before it published and every LIVE card went overdue. The step
+    takes ~4 s; its own timeout leaves the rest of the job its time."""
+
+    text = (WORKFLOWS / "collect-beach-inputs.yml").read_text(encoding="utf-8")
+    job = int(re.search(r"\n    timeout-minutes: (\d+)\n", text).group(1))
+    step = _step("collect-beach-inputs.yml", "Regime labels (NWS San Diego, via IEM)")
+    assert "continue-on-error: true" in step
+    bound = re.search(r"\n        timeout-minutes: (\d+)\n", step)
+    assert bound and int(bound.group(1)) <= job // 4, "the step must leave the job its time"
+
+
 def test_a_queued_archive_run_builds_on_the_newest_tip():
     """Three of 25 archive runs (10-12 Nov) rebuilt on the commit that
     triggered them, from before the run queued ahead of them pushed, and
