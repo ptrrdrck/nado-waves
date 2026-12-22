@@ -1391,6 +1391,20 @@ reload.
     and "than Dec 23's" / "today's" for "that day" and "this week" / "that
     week". tide_wind_sun.md "The Phase box", its follow-up bullet.
 
+### Group 37: the sea breeze to sunset, and behind a front -- branch claude/eager-turing-mwbbze (both repos)
+
+68. **"Sea breeze" ends at sunset** (owner's yes, 2026-12-22) -- built:
+    `classify`, docs.html's rule line, the regime report re-run.
+    tide_wind_sun.md "The sea breeze ends at sunset, and behind a front".
+69. **"Behind a front"** -- measured, passed its test, built the same day
+    on the owner's calls on round 11 (symbol A; NWS silent, say nothing;
+    the words as drawn). Open: the owner's look on an iPhone (WebKit
+    unmeasured). Same section; notes
+    `evidence/2026-12-22-regime-behind-front/`; the mock is the claude.ai
+    artifact "Nado Waves mock: the wind-pattern box", round 11 at the top.
+    **Owner's call, same day:** no NWS front line when the box calls no
+    front; NWS on LIVE confirms, it does not forecast.
+
 ### Carryover prompts
 
 Each assumes a fresh session; add "Confirm each item before building. PR,

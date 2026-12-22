@@ -1681,6 +1681,64 @@ Tests: `TestThePatternBox.test_the_warning_stays_outside_the_fold`,
 `test_the_warning_mark_is_the_briefings_triangle_in_the_marks_grey`,
 `TestTheCardSpacing.test_the_pattern_box`.
 
+### The sea breeze ends at sunset, and behind a front (2026-12-22)
+
+**The owner's report:** on 21 Dec the box read "Sea breeze", "Daytime, and
+the wind is off the sea.", after dark; and a front came through and no
+pattern was called for it.
+
+**What happened.** The sea breeze ran 10 AM to 7 PM on the clock; sunset
+was 4:47 PM. The front crossed KNZY at 8:37-8:39 AM (its own `WSHFT`): SW
+8 kt became WNW 15-22 kt, gusts past 30, and the box read "Onshore flow",
+"Sea breeze", "Onshore flow". Before it, 6-9 kt and a flat barometer, so
+`prefrontal` did not hold; after it, the pressure did not rise 2 hPa in
+12 h, so even `postfrontal`, which the box skips, did not either.
+
+**1. Built (owner's yes): `sea_breeze` runs from 10 AM to sunset**
+(`daylight.sunset` of the hour's local date), the hours after it
+`onshore_flow`. No lag is fitted: it is what the box's word "Daytime"
+means. The 10 AM start stays. Over 2021-26, 505 hours leave it (October to
+March, 84 a year) and 1,007 join it (summer, 7 PM to sunset, 168 a year);
+its share of hours 26% to 27%, December-February 17% to 15%, June-August
+33% to 37% (`docs/wind_regime.md`). docs.html's rule line says "10 AM to
+sunset". `test_the_sea_breeze_ends_at_sunset`.
+
+**2. Measured, then built the same day: "Behind a front".** The rule, fixed before the
+test: `WSHFT` at KNZY in the last 12 h, KNZY from 250-350 at 10 kt or more,
+neither tier, not pre-frontal. Its agreement with NWS had already been
+seen, so it was judged on signs the rule does not use, against brisk
+westerlies with no wind shift; falsifier committed first (notes
+`evidence/2026-12-22-regime-behind-front/`, BRIEFING §65 addendum).
+**Passed:** rain, drier air and a pressure dip, two of the three, in 75% of
+40 events against 9% of the control (2021-23, 88% / 8%; 2024-26, 67% / 7%);
+the bar was half, and 25 points over the control. About 7 events and 40
+hours a year, December-May mostly, all "Sea breeze" or "Onshore flow" now.
+A quarter of its events do not look like a front by those signs, and it
+calls 12% / 19% of the days NWS names one: a call says something, silence
+does not.
+
+**The owner's calls (mock round 11):** the symbol A, the pre-frontal
+front's line with the wind drawn behind it (over B, an upright front, and
+C, open pips); **NWS silent, the box says nothing** (NWS names a front in
+48% of its events, so its silence is not news: `SILENT_OK`, as offshore
+flow); the words as drawn, though a quarter of the calls may not be fronts.
+
+**As built.** `classify`'s `behind_front`, after the tiers and pre-frontal,
+before the post-frontal rule the box skips; the same 247 hours the test
+measured. `wind_shift` reads the remark's own time (`WSHFT 1639`), which
+the evidence line shows; the 12 h run from the last report carrying the
+remark, as tested. `measure` {`kind`: "shift", `shift_utc`}. Compared with
+NWS's "front", one way only. A ninth word for the box ("eight words" above
+is the count before it). Never "off the sea": with the wind from 320 the
+shore box reads "Offshore" at North. `test_behind_a_front` (both files),
+`test_behind_a_front_nws_confirms_or_is_not_mentioned`.
+
+**3. Not built (owner's call): NWS naming a front when the box calls
+none.** "If NWS line says front and the pattern does not, that feels like
+pure forecast on the Live page, as opposed to NWS representing a
+confirmation." The NWS sentence stays a check on a pattern the box has
+called; the 13 Dec one-way rule for a front stands.
+
 ### The shore box: "Light" on its own line, 14 under the name (2026-12-20)
 
 **The owner's requests:** "Light offshore" broken onto two lines so the
