@@ -769,8 +769,7 @@ def build(
             local_today = moment.astimezone(tidephase.LOCAL_TZ).date()
             reading.tide_phase = tidephase.block(
                 data_dir, [local_today, local_today + timedelta(days=1)],
-                [coast_turn(t, departure).as_dict() for t in read_turns(data_dir, TIDE_STATION)],
-                now=moment)
+                [coast_turn(t, departure).as_dict() for t in read_turns(data_dir, TIDE_STATION)])
         except Exception as exc:  # noqa: BLE001 -- see above
             reading.warnings.append(f"no tide phase: {type(exc).__name__}: {exc}")
         try:
