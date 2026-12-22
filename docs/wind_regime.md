@@ -10,15 +10,15 @@ docs/design/tide_wind_sun.md "Wind regimes".
 
 | station | why | reports | first | last |
 |---|---|---|---|---|
-| KNZY | the beaches' wind | 58856 | 2021-01-01 | 2026-12-22 |
-| KSAN | gradients' coastal end | 65072 | 2021-01-01 | 2026-12-22 |
-| KTPH | SAN-TPH | 53973 | 2021-01-01 | 2026-12-22 |
-| KDAG | SAN-DAG | 51828 | 2021-01-01 | 2026-12-22 |
-| KLAX | eddy; SAN-LAX | 61436 | 2021-01-01 | 2026-12-22 |
-| KSNA | eddy | 61760 | 2021-01-01 | 2026-12-22 |
-| KCRQ | eddy | 68666 | 2021-01-01 | 2026-12-22 |
+| KNZY | the beaches' wind | 58871 | 2021-01-01 | 2026-12-22 |
+| KSAN | gradients' coastal end | 65087 | 2021-01-01 | 2026-12-22 |
+| KTPH | SAN-TPH | 53988 | 2021-01-01 | 2026-12-22 |
+| KDAG | SAN-DAG | 51843 | 2021-01-01 | 2026-12-22 |
+| KLAX | eddy; SAN-LAX | 61450 | 2021-01-01 | 2026-12-22 |
+| KSNA | eddy | 61775 | 2021-01-01 | 2026-12-22 |
+| KCRQ | eddy | 68681 | 2021-01-01 | 2026-12-22 |
 
-Labels: 2182 local days with at least one forecast discussion; 308 wind or Red Flag warnings and advisories (109 naming Santa Ana or a north-to-east wind).
+Labels: 2183 local days with at least one forecast discussion; 308 wind or Red Flag warnings and advisories (109 naming Santa Ana or a north-to-east wind).
 
 
 A discussion names a class NOW (`about_now`) when a sentence naming it, read part by part
@@ -150,9 +150,9 @@ skipped, neither stopping the walk nor extending it.
 | -3 to -2 | 75 / 86 | 7% / 1% | 12% / 14% |
 | -2 to -1 | 78 / 89 | 3% / 2% | 10% / 18% |
 | -1 to 0 | 82 / 80 | 5% / 0% | 13% / 1% |
-| 0 to 1 | 77 / 86 | 0% / 0% | 4% / 5% |
+| 0 to 1 | 77 / 87 | 0% / 0% | 4% / 5% |
 | 1 to 2 | 87 / 89 | 1% / 0% | 3% / 4% |
-| above 2 | 224 / 255 | 2% / 2% | 5% / 4% |
+| above 2 | 224 / 254 | 2% / 2% | 5% / 4% |
 
 **SAN-DAG**, share of days NWS uses the word, 2021-2023 (fitted) / 2024-2026 (not seen):
 
@@ -217,7 +217,7 @@ Hours by the Santa Ana gradient, and what KNZY itself measured in them:
 |---|---|---|---|---|---|---|
 | Santa Ana tier (rules: santa_ana) | 4684 | 19% | 3 | 59% | 17% | 69% |
 | offshore-flow tier only (rules: offshore_flow) | 4091 | 18% | 4 | 75% | 5% | 82% |
-| gradient known, in neither tier | 42679 | 9% | 6 | 78% | 0% | 91% |
+| gradient known, in neither tier | 42693 | 9% | 6 | 78% | 0% | 91% |
 
 ## What an eddy is at KNZY
 
@@ -228,7 +228,7 @@ literature describes the eddy by, so they are evidence for or against the call.
 | hours | count | median SAN-LAX, hPa | KNZY ceiling under 2,000 ft | KNZY wind from 120-240° |
 |---|---|---|---|---|
 | eddy (rules) | 3281 | +1.1 | 44% | 56% |
-| other night and morning hours | 31059 | +0.7 | 27% | 19% |
+| other night and morning hours | 31073 | +0.7 | 27% | 19% |
 
 ## How often each regime blows at KNZY
 
@@ -237,15 +237,15 @@ Share of KNZY's hours, by season:
 | regime | Dec-Feb | Mar-May | Jun-Aug | Sep-Nov | all |
 |---|---|---|---|---|---|
 | santa_ana | 23% | 2% | 0% | 11% | 9% |
-| offshore_flow | 14% | 4% | 1% | 14% | 8% |
+| offshore_flow | 13% | 4% | 1% | 14% | 8% |
 | prefrontal | 1% | 1% | 0% | 0% | 1% |
 | behind_front | 1% | 1% | 0% | 0% | 0% |
 | postfrontal | 0% | 1% | 0% | 0% | 0% |
 | tropical | 0% | 0% | 6% | 2% | 2% |
 | eddy | 3% | 9% | 9% | 4% | 6% |
 | calm | 14% | 11% | 9% | 13% | 12% |
-| sea_breeze | 15% | 33% | 37% | 23% | 27% |
-| onshore_flow | 12% | 27% | 34% | 21% | 24% |
+| sea_breeze | 16% | 37% | 40% | 25% | 30% |
+| onshore_flow | 11% | 24% | 30% | 19% | 21% |
 | land_breeze | 10% | 6% | 2% | 7% | 6% |
 | other | 6% | 5% | 2% | 4% | 4% |
 | no data | 1% | 0% | 0% | 0% | 0% |
@@ -295,7 +295,7 @@ Share of KNZY's hours, by season:
 | 02 Dec 14:00 | 0° 0 kt | 68% | +0.5 | +1.4 | +9.1 | calm |
 | 02 Dec 15:00 | 310° 6 kt | 63% | +0.6 | +1.6 | +9.8 | sea_breeze |
 | 02 Dec 16:00 | 310° 6 kt | 63% | +0.6 | +1.7 | +10.3 | sea_breeze |
-| 02 Dec 17:00 | 300° 3 kt | 70% | +0.6 | +1.5 | +9.1 | onshore_flow |
+| 02 Dec 17:00 | 300° 3 kt | 70% | +0.6 | +1.5 | +9.1 | sea_breeze |
 | 02 Dec 18:00 | 0° 0 kt | 73% | +0.7 | +1.6 | +7.8 | calm |
 | 02 Dec 19:00 | VRB° 3 kt | 68% | +0.2 | +1.3 | +7.0 | calm |
 | 02 Dec 20:00 | 20° 3 kt | 75% | +0.7 | +1.4 | +6.8 | land_breeze |
@@ -305,4 +305,4 @@ Share of KNZY's hours, by season:
 
 ## Trade winds
 
-Not a class. The discussions name trade winds 0 times in 2182 days; Coronado is north of the trade-wind belt.
+Not a class. The discussions name trade winds 0 times in 2183 days; Coronado is north of the trade-wind belt.

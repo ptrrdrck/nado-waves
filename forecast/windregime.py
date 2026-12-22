@@ -656,16 +656,16 @@ def classify(h: Hour, skip: tuple[str, ...] = ()) -> str:
         return "eddy"
     if kt <= 2 or k.variable:
         return "calm"
-    if 10 <= local and h.at < daylight.sunset(h.local.date()) and _in(ONSHORE_DAY, d):
-        # To sunset, not 7 PM (owner's call, 2026-12-22): the box says
-        # "Daytime", and in winter the clock ran two hours past dark.
+    day_over = h.at >= daylight.sunset(h.local.date()) + daylight.EVENING_LAG
+    if 10 <= local and not day_over and _in(ONSHORE_DAY, d):
+        # To sunset + 1 h, where the land breeze's hours begin: it fades
+        # after sunset, it does not stop (owner's calls, 2026-12-22).
         return "sea_breeze"
     if _in(ONSHORE, d):
         # Onshore outside the sea breeze's hours: the Pacific High's flow
         # and the marine layer, light at night.
         return "onshore_flow"
-    if (local < 10 or h.at >= daylight.sunset(h.local.date()) + daylight.LAND_BREEZE_LAG) \
-            and _in(OFFSHORE, d) and kt <= 10:
+    if (local < 10 or day_over) and _in(OFFSHORE, d) and kt <= 10:
         # From sunset + 1 h (BRIEFING §65: it follows the sun, 2 h apart
         # summer to winter against 4-5 h on the clock) to 10 AM, which the
         # sun did not move.
@@ -1494,8 +1494,8 @@ def box(data_dir: Path = DEFAULT_DATA_DIR, *, at: datetime) -> dict | None:
         "regime": regime,
         "since_utc": _iso(since),
         "measure": measure,
-        # The sun up at the classified hour: the land breeze runs to 10 AM,
-        # and its sentence says "Night" only before sunrise.
+        # The sun up at the classified hour. The land breeze runs on past
+        # sunrise and the sea breeze past sunset; their sentences do not.
         "daytime": daylight.sunrise(now.local.date()) <= now.at < daylight.sunset(now.local.date()),
         "gradient": {
             "san_tph_hpa": now.grad_tph,

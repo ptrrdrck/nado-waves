@@ -1395,7 +1395,7 @@ reload.
     and "than Dec 23's" / "today's" for "that day" and "this week" / "that
     week". tide_wind_sun.md "The Phase box", its follow-up bullet.
 
-### Group 37: the sea breeze to sunset, behind a front, the land breeze's morning -- items 68 and 69 merged (PR #312, notes PR #52, 2026-12-22); item 70 on branch claude/eager-turing-mwbbze
+### Group 37: the sea breeze to sunset, behind a front, the land breeze's morning -- items 68 and 69 merged (PR #312, notes PR #52, 2026-12-22); item 70 (PR #313); item 71 on branch claude/eager-turing-mwbbze
 
 68. **"Sea breeze" ends at sunset** (owner's yes, 2026-12-22) -- built:
     `classify`, docs.html's rule line, the regime report re-run.
@@ -1410,8 +1410,12 @@ reload.
     front; NWS on LIVE confirms, it does not forecast.
 
 70. **The land breeze's sentence after sunrise** (owner's report and yes,
-    2026-12-22) -- built: "Morning, and a light wind off the land." from
+    2026-12-22) -- built, merged (PR #313): "Morning, and a light wind off the land." from
     sunrise to the rule's 10 AM end. tide_wind_sun.md, that title.
+71. **The sea breeze runs an hour past sunset** (owner's question and yes,
+    2026-12-22; supersedes 68's end at sunset) -- built: "Evening, and the
+    wind is still off the sea." from sunset to sunset + 1 h.
+    tide_wind_sun.md, that title.
 
 ### Carryover prompts
 

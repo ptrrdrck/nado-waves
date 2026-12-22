@@ -1454,7 +1454,7 @@ halfway between night and 1-4 PM; 2021-23 fitted, 2024-26 once.
   read Land breeze. The 10-11 AM winter hours stay "other".
 
 **Built (2026-12-17, owner's yes).** `classify`'s land breeze runs from
-sunset + 1 h (`daylight.sunset` of the hour's local date, `LAND_BREEZE_LAG`)
+sunset + 1 h (`daylight.sunset` of the hour's local date, now `EVENING_LAG`)
 to 10 AM; docs.html's rule line reads "sunset + 1 h to 10 AM"; a test pins
 15 Dec 2026 6 PM, KNZY N 7 kt, as land_breeze (5 PM not, July 8 PM not).
 Re-run over 2021-26: +50 hours called land_breeze (49 in Nov-Feb), -4
@@ -1701,7 +1701,7 @@ means. The 10 AM start stays. Over 2021-26, 505 hours leave it (October to
 March, 84 a year) and 1,007 join it (summer, 7 PM to sunset, 168 a year);
 its share of hours 26% to 27%, December-February 17% to 15%, June-August
 33% to 37% (`docs/wind_regime.md`). docs.html's rule line says "10 AM to
-sunset". `test_the_sea_breeze_ends_at_sunset`.
+sunset". Superseded the same day: it now runs an hour past sunset (below).
 
 **2. Measured, then built the same day: "Behind a front".** The rule, fixed before the
 test: `WSHFT` at KNZY in the last 12 h, KNZY from 250-350 at 10 kt or more,
@@ -1757,6 +1757,36 @@ off the land.". The class, its hours, its evidence and the moon stay: one
 symbol a class, and it stands for the pattern, not the hour.
 `test_the_land_breeze_after_sunrise_is_not_night`,
 `test_daytime_is_the_suns`.
+
+### The sea breeze runs an hour past sunset, "Evening" (2026-12-22)
+
+**The owner's question**, after the land breeze's morning: should the sea
+breeze have been treated the same way, its sentence changed and not its
+hours? Yes: at sunset the name changed and the wind did not. KNZY from
+180-330 over 2 kt, by hours after sunset, 2021-23 / 2024-26:
+
+| the hour | share of hours |
+|---|---|
+| last before sunset | 89% / 89% |
+| first after | 80% / 83% |
+| second | 69% / 67% |
+| third | 60% / 59% |
+| tenth on | 31-40% / 31-39% |
+
+Of the evenings that ended in a sea breeze (821 / 821), it still blew an
+hour later on 91% / 89% and four hours later on 51% / 48%. It fades, with
+no edge to put an end at. Less wrong than the morning's: the name it took,
+"Onshore flow", was true.
+
+**Built (owner's yes):** `sea_breeze` from 10 AM to sunset + 1 h
+(`daylight.EVENING_LAG`), where the land breeze's fitted hours begin, so
+the two hand over at one moment. The hour is that handover, not a measured
+end of the sea breeze. From sunset the sentence is "Evening, and the wind
+is still off the sea."; the evidence line and the sun symbol stay. 1,517
+hours over 2021-26 leave `onshore_flow` for it, about 250 a year; its share
+of hours 27% to 30%, onshore flow's 24% to 21% (`docs/wind_regime.md`).
+`test_the_sea_breeze_ends_an_hour_after_sunset`,
+`test_the_sea_breeze_after_sunset_is_not_daytime`.
 
 ### The shore box: "Light" on its own line, 14 under the name (2026-12-20)
 
