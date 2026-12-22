@@ -1342,6 +1342,10 @@ reload.
     iPhone (WebKit unmeasured). **The stack layout's two Briefing rules
     take 14 / 20 too** (owner's yes, 2026-12-22, same branch), and the
     mock is rebuilt on the finished page the same day.
+    **A box's title to its first line and its foot at 15** (owner's
+    settings, 2026-12-22, same branch, merged without a PR; app_surface.md,
+    same section), the mock rebuilt after it. Open: whether the shore box's
+    break name to its first line (14, group 35) follows to 15.
 
 ### Group 34: the Briefing's sun, one sentence -- branch claude/blissful-mendel-r62smd
 

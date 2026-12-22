@@ -576,11 +576,11 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    in the tab names' type, and each swell two lines, the first a train's
    line, the second the plain words under it, the Briefing's grey signal
    mark hung beside them. Inside, 14 px painted from
-   the box's edge to the title's ink, from the title to the first line and
-   from the last line to the edge (12 until 2026-12-20), its sides 12; 17.5
-   between two swells. */
+   the box's edge to the title's ink, 15 from the title to the first line
+   and from the last line to the edge (14 until 2026-12-22, 12 until
+   2026-12-20), its sides 12; 17.5 between two swells. */
 .offbox{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;
-        background:var(--paper);padding:11px 12px 7.5px;margin:-.5px 0 6.5px;font-size:15px;color:var(--soft)}
+        background:var(--paper);padding:11px 12px 8.25px;margin:-.5px 0 6.5px;font-size:15px;color:var(--soft)}
 .offbox-title{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;
               letter-spacing:.06em;font-size:14px;line-height:1.15;color:var(--soft);margin-bottom:-1.5px}
 .off-words{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -589,9 +589,9 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 .off-swell{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start}
 /* The title row with 46047's pills (owner's pick, 2026-11-29): a card's
    title row on the box's rhythm, the 18 px pills centred on the title's
-   16.1 px line. The first line 14 px under the title's ink (2026-12-20), in
+   16.1 px line. The first line 15 px under the title's ink (2026-12-22), in
    every box of this kind: Offshore's, Pattern's, and the Tide card's. */
-.offbox > .chead{margin:-1px 0 -1.05px;column-gap:10px}
+.offbox > .chead{margin:-1px 0 -.05px;column-gap:10px}
 .offbox > .chead > .offbox-title{flex:none;margin:0}
 /* The Tide card's curve in the box (owner's design, 2026-12-03,
    `tideBox`): the Offshore box, painted as far under the reading as the
@@ -600,20 +600,20 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    BRIEF_TIDE_INSET in. The card spacing's headline to box from the
    reading's ink to the box's border on both tabs, 20 px since 2026-12-20
    (18.5 from 2026-12-18; each tab's Swell card's before, 17 and 20); the
-   curve's labels 14 over its foot. */
-.offbox.tide-box{margin-top:9.75px;padding-bottom:9px}
+   curve's labels 15 over its foot. */
+.offbox.tide-box{margin-top:9.75px;padding-bottom:10px}
 .tide-box > .tide-day{margin:4px -12px 0}
 /* The curve's top (its day's edge) as far under the title's ink as the
-   Offshore box's first line, 14 px painted since 2026-12-20 (owner's request, 2026-12-04):
+   Offshore box's first line, 15 px painted since 2026-12-22 (owner's request, 2026-12-04):
    4 px on the box's 6 px gap under LIVE's row of pills, 5 under Forecast's
    title alone, a line 1.9 px shorter. */
 .tide-box > .chead:not(:has(.chead-pills)) + .tide-day{margin-top:5px}
 /* LIVE's next turn, counted down (owner's design, 2026-12-04,
-   `turnCountdown`): the Offshore box's line under its title, 14 px painted
+   `turnCountdown`): the Offshore box's line under its title, 15 px painted
    under the title's ink as Offshore's is (the title row's margin sets it),
-   and the curve's top 14 px under the line's ink as it is under the
-   title's on Forecast (2026-12-20; 12 before). */
-.tide-box > .tide-turn + .tide-day{margin-top:1.5px}
+   and the curve's top 15 px under the line's ink as it is under the
+   title's on Forecast (2026-12-22; 14 before). */
+.tide-box > .tide-turn + .tide-day{margin-top:2.5px}
 .turn-signal path{stroke-linejoin:round}
 /* The buoys' station blocks the tray's width too, their words on the
    tray's own 11 px. */
@@ -782,18 +782,18 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    Briefing's triangle; since 2026-12-21 (owner's request) in the class
    line's 16 px column 8 px from its words, set as the fold's sentences,
    "until" its end. Every mark in one grey. */
-/* On the card spacing (2026-12-20; round 10's rules): 14 under the shore
-   box, the class line's words 14 under the title's ink; 14 from the last
+/* On the card spacing (2026-12-22; round 10's rules): 14 under the shore
+   box, the class line's words 15 under the title's ink; 15 from the last
    line's words to the foot, shut or open; a one-line warning's triangle,
-   which hangs below its words, 14 from the foot too (it reserves its own
+   which hangs below its words, 15 from the foot too (it reserves its own
    room, so a wrapped warning ends on its words); 17.5 either side of the
    rule. Open (2026-12-20, owner's request): the class line's baseline
    13.5 over the first sentence's cap top, as a swell's line is over its
    sentence in the Offshore box; 13.5 between the fold's sentences (13.2-
    13.6 in the old type), the foot and the rule kept. The warning in the
    sentences' type (2026-12-21): its triangle's ink on the cap middle, 13.5
-   between two warnings, the rule's 17.5 and the foot's 14 kept. */
-.offbox.patbox{margin-top:5.5px;padding-bottom:8.41px}
+   between two warnings, the rule's 17.5 and the foot's gap kept. */
+.offbox.patbox{margin-top:5.5px;padding-bottom:9.41px}
 .pat-head{display:grid;grid-template-columns:16px minmax(0,1fr) auto;column-gap:8px;align-items:center;
           min-height:24px;margin-top:-.875px;cursor:pointer;-webkit-user-select:none;user-select:none}
 .pat-head:hover .calc-toggle{color:var(--ink)}

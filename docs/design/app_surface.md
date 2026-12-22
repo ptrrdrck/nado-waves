@@ -1515,6 +1515,17 @@ mock: day and time, two controls"); CSS `.seek-day` / `.seek-time`,
    | A box's sides (Offshore, Pattern, Today, 24 HR) | 11 | 12 |
    | Briefing: last words to a rule / rule to the next words | 26-26.5 / 19-20.7 | 14 / 20 |
 
+   **Since 2026-12-22 a box's title to its first line, Today's line to its
+   curve and a box's last line to its edge are 15** (14 above; the owner's
+   settings from the mock rebuilt that day), on Offshore, Pattern, Today,
+   24 HR and Phase, both tabs and every layout; a box's edge to its title
+   stays 14. Carried by the box's title row (-.05 under it), Today's curve
+   (2.5) and the feet (Offshore 8.25, Tide 10, Pattern and Phase 9.41).
+   Measured in Chromium at 320-1280 px, folds shut and open: 15.0 at every
+   place, every other gap identical to master's. The shore box's break name
+   to its side's first line, set to 14 "as a box's title" on 2026-12-20, is
+   not one of the mock's places and is left at 14. Open: whether it follows.
+
    Unchanged: the card's edge to its first ink (16), either side of the
    Phase rule (17.5), the headline's lines, the top line to the first card,
    the space between cards, the card sides, the Briefing's rows and water
