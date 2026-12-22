@@ -1494,6 +1494,9 @@ def box(data_dir: Path = DEFAULT_DATA_DIR, *, at: datetime) -> dict | None:
         "regime": regime,
         "since_utc": _iso(since),
         "measure": measure,
+        # The sun up at the classified hour: the land breeze runs to 10 AM,
+        # and its sentence says "Night" only before sunrise.
+        "daytime": daylight.sunrise(now.local.date()) <= now.at < daylight.sunset(now.local.date()),
         "gradient": {
             "san_tph_hpa": now.grad_tph,
             "san_dag_hpa": now.grad_dag,

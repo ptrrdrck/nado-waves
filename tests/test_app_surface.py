@@ -7468,6 +7468,16 @@ class TestThePatternBox:
             assert gone not in box, gone
         assert not any("?" in v for g in got for v in g.values() if v)     # no questions
 
+    def test_the_land_breeze_after_sunrise_is_not_night(self):
+        """The rule runs to 10 AM; "Night" ran with it (owner's report,
+        2026-12-22). The sentence changes at sunrise, the class does not."""
+        P = lambda **k: self._payload(regime="land_breeze", signs=None, comparison="none", **k)
+        got = self._story([P(daytime=True), P(daytime=False), P(), self._payload(regime="sea_breeze", daytime=True)])
+        assert [g["class"] for g in got[:3]] == ["Land breeze"] * 3
+        assert got[0]["why"] == "Morning, and a light wind off the land."
+        assert got[1]["why"] == got[2]["why"] == "Night, and a light wind off the land."
+        assert got[3]["why"].startswith("Daytime, and the wind is off the sea.")
+
     def test_behind_a_front(self):
         """Mock round 11 (owner's yes, 2026-12-22): what has happened, when
         the wind shifted and what it is now; NWS agrees or is not mentioned.
