@@ -614,7 +614,9 @@ def classify(h: Hour, skip: tuple[str, ...] = ()) -> str:
         return "eddy"
     if kt <= 2 or k.variable:
         return "calm"
-    if 10 <= local < 19 and _in(ONSHORE_DAY, d):
+    if 10 <= local and h.at < daylight.sunset(h.local.date()) and _in(ONSHORE_DAY, d):
+        # To sunset, not 7 PM (owner's call, 2026-12-22): the box says
+        # "Daytime", and in winter the clock ran two hours past dark.
         return "sea_breeze"
     if _in(ONSHORE, d):
         # Onshore outside the sea breeze's hours: the Pacific High's flow

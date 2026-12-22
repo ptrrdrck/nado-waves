@@ -662,7 +662,7 @@ Santa Ana        SAN−TPH ≤ −8 hPa  or  SAN−DAG ≤ −3 hPa     the dese
 Offshore flow    SAN−TPH ≤ −5 hPa  or  SAN−DAG ≤ −2 hPa
 Pre-frontal      KNZY's pressure down 1 hPa or more in 12 h, and a SE–WSW wind or gust of 12 kt or more
 Tropical         KNZY's dewpoint 18 °C (64 °F) or more, the wind from E to SW
-then KNZY's own  calm (2 kt or less, or variable), sea breeze (10 AM–7 PM, from S to NW),
+then KNZY's own  calm (2 kt or less, or variable), sea breeze (10 AM to sunset, from S to NW),
                  onshore flow (otherwise from S to N), land breeze (sunset + 1 h to 10 AM, from NNW to SE, 10 kt or less)
 ```
 

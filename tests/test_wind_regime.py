@@ -449,6 +449,18 @@ class TestRules:
         assert wr.classify(_hour(local_hour=10, deg=0, kt=7, day=dec)) == "other"
         assert wr.classify(_hour(local_hour=18, deg=0, kt=11, day=dec)) == "other"
 
+    def test_the_sea_breeze_ends_at_sunset(self):
+        """Owner's call, 2026-12-22: "Daytime, and the wind is off the sea."
+        ran to 7 PM, two hours past dark in winter. 21 Dec 2026 sunset is
+        4:47 PM, so 4 PM is in and 5 PM is not; 1 Jul's is 8:00 PM, so 7 PM,
+        which the clock cut off, is in and 9 PM is not. The 10 AM start stays."""
+        dec, jul = (2026, 12, 21), (2026, 7, 1)
+        assert wr.classify(_hour(local_hour=16, deg=290, kt=9, day=dec)) == "sea_breeze"
+        assert wr.classify(_hour(local_hour=17, deg=290, kt=9, day=dec)) == "onshore_flow"
+        assert wr.classify(_hour(local_hour=19, deg=290, kt=9, day=jul)) == "sea_breeze"
+        assert wr.classify(_hour(local_hour=21, deg=290, kt=9, day=jul)) == "onshore_flow"
+        assert wr.classify(_hour(local_hour=9, deg=290, kt=9, day=dec)) == "onshore_flow"
+
     def test_a_report_without_wind_is_no_data_not_calm(self):
         h = _hour()
         h.knzy.wind_kt = None
