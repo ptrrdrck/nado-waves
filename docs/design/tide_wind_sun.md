@@ -130,6 +130,16 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      `:not(.phase-entry …)` guards' specificity included. Not measured on
      WebKit.
 
+   **One phase per day, read at noon** (owner's report, 2026-12-21: LIVE said
+   "Spring tides" and Forecast "Building toward springs" of the same day).
+   Until then today was read at the build's own time and every other day at
+   noon. The spring peaked on Dec 25 at 01Z, so its 72 h window opened at
+   5 PM Pacific on the 21st: LIVE's build fell after that, Forecast's
+   before. `tidephase.block` and `summary` now take no `now`: every day,
+   today included, is read at noon Pacific, which is where `PHASE_WINDOW_H`
+   was measured. The phase, the Moon's declination and the later paragraphs'
+   comparison no longer change within a day.
+
 ## The Sun card (gone since 2026-11-30)
 
    _History: the card came off the Forecast tab on 2026-11-30 (owner's

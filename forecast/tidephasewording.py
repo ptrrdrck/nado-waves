@@ -61,7 +61,7 @@ def turns_seen(data_dir: Path, by: datetime) -> list[dict]:
 
 
 def archive_case(data_dir: Path, at: datetime) -> dict:
-    block = tp.block(data_dir, [at.astimezone(tp.LOCAL_TZ).date()], turns_seen(data_dir, at), now=at)
+    block = tp.block(data_dir, [at.astimezone(tp.LOCAL_TZ).date()], turns_seen(data_dir, at))
     return {"block": {k: v for k, v in block.items() if k != "days"},
             "summary": next(iter(block["days"].values()))}
 

@@ -148,7 +148,7 @@ def _turns_seen(by):
 
 def test_the_10_october_summary(c):
     at = datetime(2026, 10, 10, 19, tzinfo=UTC)
-    block = tp.block(tp.DEFAULT_DATA_DIR, [date(2026, 10, 10)], _turns_seen(at), now=at)
+    block = tp.block(tp.DEFAULT_DATA_DIR, [date(2026, 10, 10)], _turns_seen(at))
     assert block["analysis"] == "2017–2021"
     s = block["days"]["2026-10-10"]
     assert s["phase"] == "spring"
@@ -213,5 +213,5 @@ def test_a_build_is_cheap(c):
 
     t = time.time()
     days = [date(2026, 10, 10) + timedelta(days=k) for k in range(9)]
-    tp.block(tp.DEFAULT_DATA_DIR, days, [], now=datetime(2026, 10, 10, 19, tzinfo=UTC))
+    tp.block(tp.DEFAULT_DATA_DIR, days, [])
     assert time.time() - t < 5

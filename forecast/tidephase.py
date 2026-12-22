@@ -450,16 +450,17 @@ def _event(e) -> dict | None:
     return {"name": e[0], "utc": _iso(e[1])} if e else None
 
 
-def summary(c: Constants, day: date, turns, *, now: datetime | None = None,
-            events=None, cycles=None) -> dict:
+def summary(c: Constants, day: date, turns, *, events=None, cycles=None) -> dict:
     """The phase line and the summary for one local day, as slots.
 
-    `now` is the moment "today" is read at (noon on `day` when not given).
+    Read at noon on `day`, today included, never at the time of the build:
+    LIVE and Forecast are built at different times, and a window edge between
+    the two gave one day two phases (2026-12-21). Noon is also where
+    `PHASE_WINDOW_H` was measured (`tidephasereport.noon`).
     The page renders the words (`app/forecast.html`, `phaseToday`, `phaseLater`); this
     decides every slot's value."""
 
-    noon = datetime(day.year, day.month, day.day, 12, tzinfo=LOCAL_TZ).astimezone(timezone.utc)
-    at = now or noon
+    at = datetime(day.year, day.month, day.day, 12, tzinfo=LOCAL_TZ).astimezone(timezone.utc)
     if events is None:
         events = moon.events(at - timedelta(days=10), at + timedelta(days=40))
     if cycles is None:
@@ -519,7 +520,7 @@ def summary(c: Constants, day: date, turns, *, now: datetime | None = None,
     return out
 
 
-def block(data_dir: Path, days, turns, *, now: datetime | None = None) -> dict | None:
+def block(data_dir: Path, days, turns) -> dict | None:
     """What a payload carries: one summary per local day, keyed by date, or
     None when the constants are not stored."""
 
@@ -531,10 +532,9 @@ def block(data_dir: Path, days, turns, *, now: datetime | None = None) -> dict |
     last = datetime(days[-1].year, days[-1].month, days[-1].day, tzinfo=LOCAL_TZ).astimezone(timezone.utc)
     events = moon.events(first - timedelta(days=10), last + timedelta(days=41))
     cycles = extremes(c, first - timedelta(days=10), last + timedelta(days=41))
-    today = _local_day(now) if now else None
     out = {}
     for d in days:
-        s = summary(c, d, turns, now=now if d == today else None, events=events, cycles=cycles)
+        s = summary(c, d, turns, events=events, cycles=cycles)
         if s:
             out[d.isoformat()] = s
     return {"station": c.station, "analysis": c.analysis, "fetched_utc": c.fetched_utc,
