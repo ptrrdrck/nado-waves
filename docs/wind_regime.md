@@ -102,6 +102,7 @@ A day counts for the rules when the regime holds for at least 3 hours of it, and
 | pre-frontal / discussions, front named now | 1086 | 20 | 48 | 14 | 70% | 29% | 1077 | 25 | 62 | 14 | 56% | 23% |
 | pre-frontal / discussions, southerly named now | 1086 | 20 | 107 | 15 | 75% | 14% | 1077 | 25 | 105 | 19 | 76% | 18% |
 | pre-frontal / discussions, front or southerly named now | 1086 | 20 | 130 | 18 | 90% | 14% | 1077 | 25 | 136 | 21 | 84% | 15% |
+| behind a front / discussions, front named now | 1086 | 11 | 48 | 4 | 36% | 8% | 1077 | 22 | 62 | 10 | 45% | 16% |
 | pre-frontal / onshore warnings, San Diego | 1086 | 20 | 51 | 12 | 60% | 24% | 1077 | 25 | 37 | 10 | 40% | 27% |
 | eddy / discussions, eddy named now | 1086 | 256 | 198 | 77 | 30% | 39% | 1077 | 226 | 141 | 45 | 20% | 32% |
 | tropical / discussions, tropical named now | 1086 | 53 | 119 | 30 | 57% | 25% | 1077 | 68 | 134 | 35 | 51% | 26% |
@@ -226,8 +227,8 @@ literature describes the eddy by, so they are evidence for or against the call.
 
 | hours | count | median SAN-LAX, hPa | KNZY ceiling under 2,000 ft | KNZY wind from 120-240° |
 |---|---|---|---|---|
-| eddy (rules) | 3282 | +1.1 | 44% | 56% |
-| other night and morning hours | 31058 | +0.7 | 27% | 19% |
+| eddy (rules) | 3281 | +1.1 | 44% | 56% |
+| other night and morning hours | 31059 | +0.7 | 27% | 19% |
 
 ## How often each regime blows at KNZY
 
@@ -238,12 +239,13 @@ Share of KNZY's hours, by season:
 | santa_ana | 23% | 2% | 0% | 11% | 9% |
 | offshore_flow | 14% | 4% | 1% | 14% | 8% |
 | prefrontal | 1% | 1% | 0% | 0% | 1% |
-| postfrontal | 1% | 1% | 0% | 0% | 0% |
+| behind_front | 1% | 1% | 0% | 0% | 0% |
+| postfrontal | 0% | 1% | 0% | 0% | 0% |
 | tropical | 0% | 0% | 6% | 2% | 2% |
 | eddy | 3% | 9% | 9% | 4% | 6% |
 | calm | 14% | 11% | 9% | 13% | 12% |
-| sea_breeze | 15% | 34% | 37% | 23% | 27% |
-| onshore_flow | 13% | 28% | 34% | 21% | 24% |
+| sea_breeze | 15% | 33% | 37% | 23% | 27% |
+| onshore_flow | 12% | 27% | 34% | 21% | 24% |
 | land_breeze | 10% | 6% | 2% | 7% | 6% |
 | other | 6% | 5% | 2% | 4% | 4% |
 | no data | 1% | 0% | 0% | 0% | 0% |
@@ -267,8 +269,8 @@ Share of KNZY's hours, by season:
 | 01 Dec 12:00 | 160° 22 kt | 87% | -1.5 | +0.1 | -7.9 | prefrontal |
 | 01 Dec 13:00 | 170° 24 kt | 78% | -2.9 | -0.9 | -9.3 | prefrontal |
 | 01 Dec 14:00 | 150° 27 kt | 90% | -4.4 | -2.1 | -9.5 | offshore_flow |
-| 01 Dec 15:00 | 250° 15 kt | 90% | -4.9 | -1.9 | -8.8 | sea_breeze |
-| 01 Dec 16:00 | 260° 11 kt | 78% | -3.6 | -1.2 | -7.4 | sea_breeze |
+| 01 Dec 15:00 | 250° 15 kt | 90% | -4.9 | -1.9 | -8.8 | behind_front |
+| 01 Dec 16:00 | 260° 11 kt | 78% | -3.6 | -1.2 | -7.4 | behind_front |
 | 01 Dec 17:00 | 150° 6 kt | 78% | -5.1 | -0.9 | -6.4 | offshore_flow |
 | 01 Dec 18:00 | 110° 11 kt | 87% | -6.1 | -0.6 | -6.5 | offshore_flow |
 | 01 Dec 19:00 | 110° 12 kt | 83% | -5.3 | +1.0 | -6.0 | offshore_flow |
@@ -281,7 +283,7 @@ Share of KNZY's hours, by season:
 | 02 Dec 02:00 | 120° 11 kt | 83% | -3.9 | +2.7 | +1.3 | other |
 | 02 Dec 03:00 | 100° 11 kt | 87% | -3.8 | +2.0 | +1.5 | other |
 | 02 Dec 04:00 | 240° 3 kt | 87% | -3.6 | +1.6 | +1.1 | onshore_flow |
-| 02 Dec 05:00 | 330° 14 kt | 87% | -1.9 | +2.7 | +3.4 | postfrontal |
+| 02 Dec 05:00 | 330° 14 kt | 87% | -1.9 | +2.7 | +3.4 | behind_front |
 | 02 Dec 06:00 | 0° 9 kt | 89% | -0.6 | +3.0 | +5.7 | land_breeze |
 | 02 Dec 07:00 | 0° 0 kt | 90% | -0.4 | +2.9 | +6.1 | calm |
 | 02 Dec 08:00 | 90° 4 kt | 83% | +0.2 | +2.8 | +8.0 | land_breeze |

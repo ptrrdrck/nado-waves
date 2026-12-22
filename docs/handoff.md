@@ -1396,24 +1396,14 @@ reload.
 68. **"Sea breeze" ends at sunset** (owner's yes, 2026-12-22) -- built:
     `classify`, docs.html's rule line, the regime report re-run.
     tide_wind_sun.md "The sea breeze ends at sunset, and behind a front".
-69. **"Behind a front"** -- measured, passed its test, not built (same
-    section; notes `evidence/2026-12-22-regime-behind-front/`). Open, the
-    owner's: build it or not; then its word, its why and evidence
-    sentences, its mark, its place in `COMPARED` (measured -> named only,
-    against "front"), docs.html and the vocabulary test's eight words.
-    `Hour` would need KNZY's last `WSHFT`.
+69. **"Behind a front"** -- measured, passed its test, built the same day
+    on the owner's calls on round 11 (symbol A; NWS silent, say nothing;
+    the words as drawn). Open: the owner's look on an iPhone (WebKit
+    unmeasured). Same section; notes
+    `evidence/2026-12-22-regime-behind-front/`; the mock is the claude.ai
+    artifact "Nado Waves mock: the wind-pattern box", round 11 at the top.
     **Owner's call, same day:** no NWS front line when the box calls no
     front; NWS on LIVE confirms, it does not forecast.
-    **Round 11 of the mock (same day; the claude.ai artifact "Nado Waves
-    mock: the wind-pattern box", at the top; nothing built):** the built
-    page's own card on 21 Dec's 9 AM, 1 PM and 5 PM and 10 Oct's 1 PM (a
-    call that looks wrong). Asked of the owner: the symbol (A, the
-    pre-frontal line with the wind behind it, recommended; B, an upright
-    front; C, open pips); NWS silent, say nothing (recommended, as
-    `SILENT_OK`) or say so; the words. For the build: the shift's time is
-    the `WSHFT` group's own (`WSHFT 1639`), not the report's, while the
-    12 h run from the last report carrying it, as tested; never "off the
-    sea", since North can read "Offshore" under it.
 
 ### Carryover prompts
 

@@ -392,12 +392,13 @@ class TestReportParsing:
 
 
 def _hour(local_hour=3, deg=270, kt=8, dew=10.0, tph=None, dag=None, tend=None, coast=(), rain=False,
-          day=(2026, 7, 1)):
+          day=(2026, 7, 1), shift=None):
     from datetime import timedelta
     at = datetime(*day, local_hour, tzinfo=wr.LOCAL).astimezone(UTC)
     rep = lambda d, k: wr.Report(at, d, k, None, False, 20.0, dew, 1013.0, None, rain)
     h = wr.Hour(at=at, knzy=rep(deg, kt), grad_tph=tph, grad_dag=dag, tendency12=tend,
-                coast={s: rep(d, 6) for s, d in zip(wr.COAST_NORTH, coast)})
+                coast={s: rep(d, 6) for s, d in zip(wr.COAST_NORTH, coast)},
+                shift=at - timedelta(hours=shift) if shift is not None else None)
     return h
 
 
@@ -448,6 +449,41 @@ class TestRules:
         assert wr.classify(_hour(local_hour=9, deg=0, kt=7, day=dec)) == "land_breeze"
         assert wr.classify(_hour(local_hour=10, deg=0, kt=7, day=dec)) == "other"
         assert wr.classify(_hour(local_hour=18, deg=0, kt=11, day=dec)) == "other"
+
+    def test_behind_a_front(self):
+        """A shift logged at KNZY and 10 kt sustained from WSW round to N,
+        after the tiers and the pre-frontal rule (BRIEFING §65, 2026-12-22;
+        built on the owner's yes, mock round 11)."""
+        C = lambda **k: wr.classify(_hour(**{"local_hour": 13, "deg": 290, "kt": 17, "shift": 4, **k}))
+        assert C() == "behind_front" and C(shift=None) == "sea_breeze"
+        assert C(kt=10) == "behind_front" and C(kt=9) != "behind_front"
+        assert C(deg=250) == C(deg=350) == "behind_front"
+        assert "behind_front" not in (C(deg=240), C(deg=360))
+        assert C(tph=wr.TIER_OFF_TPH) == "offshore_flow"
+        assert C(tend=3.0) == "behind_front"          # before the unshown post-frontal rule
+        assert wr.box_class(_hour(local_hour=13, deg=290, kt=17, shift=4)) == "behind_front"
+        gusty = _hour(local_hour=13, deg=290, kt=9, shift=4)
+        gusty.knzy.gust_kt = 20                       # sustained, as tested; never a gust
+        assert wr.classify(gusty) != "behind_front"
+
+    def test_a_wind_shifts_time_is_the_remarks_own(self):
+        at = datetime(2026, 12, 21, 17, 52, tzinfo=UTC)
+        S = lambda rmk, at=at: wr.wind_shift(f"METAR KNZY 211752Z 30020G30KT 5SM -RA A2996 RMK AO2 {rmk}", at)
+        assert S("PK WND 29030/1748 WSHFT 1639 RAB50 SLP146") == datetime(2026, 12, 21, 16, 39, tzinfo=UTC)
+        assert S("WSHFT 39") == datetime(2026, 12, 21, 17, 39, tzinfo=UTC)
+        assert S("SLP146") is None and S("WSHFT 2561") is None
+        assert S("WSHFT 2350", datetime(2026, 12, 22, 0, 10, tzinfo=UTC)) == datetime(2026, 12, 21, 23, 50, tzinfo=UTC)
+
+    def test_a_shift_lasts_twelve_hours_from_the_last_report_of_it(self):
+        """21 Dec 2026, the front that went uncalled, from the archive: the
+        17:52Z report is the last to carry the 16:39Z shift."""
+        hours = {h.at: h for h in wr.hourly(history=False)}
+        H = lambda d, h: hours[datetime(2026, 12, d, h, tzinfo=UTC)]
+        assert H(21, 16).shift is None and wr.box_class(H(21, 16)) == "onshore_flow"
+        assert H(21, 17).shift == H(22, 3).shift == datetime(2026, 12, 21, 16, 39, tzinfo=UTC)
+        called = [t for t, h in hours.items() if datetime(2026, 12, 21, 12, tzinfo=UTC) <= t
+                  <= datetime(2026, 12, 22, 3, tzinfo=UTC) and wr.box_class(h) == "behind_front"]
+        assert called[0].hour == 17 and len(called) == 11
 
     def test_the_sea_breeze_ends_at_sunset(self):
         """Owner's call, 2026-12-22: "Daytime, and the wind is off the sea."
@@ -640,7 +676,18 @@ class TestTheBox:
         _write_box_data(tmp_path, tph=lambda i: 1012.0, dag=lambda i: 1013.0,
                         disc=[(_utc(19, 0), "front", "A cold front moves through today.")])
         assert wr.box(tmp_path, at=BOX_AT)["comparison"] == "none"
-        assert set(wr.ONE_WAY) == {"prefrontal", "tropical"}
+        assert set(wr.ONE_WAY) == {"prefrontal", "behind_front", "tropical"}
+
+    def test_behind_a_front_nws_confirms_or_is_not_mentioned(self):
+        """Owner's call, 2026-12-22: NWS naming no front is not news, and the
+        box then has no NWS line. From the archive: 9 AM (NWS had named the
+        front at 2:47 AM) and 1 PM (its 10:50 AM discussion does not)."""
+        got = wr.box(at=datetime(2026, 12, 21, 17, 5, tzinfo=UTC))
+        assert (got["regime"], got["comparison"], got["nws_word"]) == ("behind_front", "agree", "front")
+        assert got["measure"] == {"kind": "shift", "shift_utc": "2026-12-21T16:39:00Z"}
+        got = wr.box(at=datetime(2026, 12, 21, 21, 5, tzinfo=UTC))
+        assert (got["regime"], got["comparison"], got["nws_word"]) == ("behind_front", "none", None)
+        assert got["since_utc"] == "2026-12-21T17:00:00Z"
 
     def test_eddy_and_post_frontal_hours_read_as_the_next_rule(self):
         post = _hour(local_hour=14, deg=300, kt=15, tend=3.0)

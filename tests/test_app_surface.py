@@ -7348,12 +7348,12 @@ class TestThePatternBox:
     """The LIVE Wind card's Pattern box (owner's design, 2026-12-13, mock
     "Nado Waves mock: the wind-pattern box", round 4; rounds 5-8,
     by 2026-12-15; rounds 9-10, 2026-12-19; `windregime.box`): the class
-    in eight words by its symbol, and in a fold shut by default one "why"
+    in nine words by its symbol, and in a fold shut by default one "why"
     sentence, one evidence line and NWS San Diego's sentence, all in this
     project's own words, never NWS's text; the desert's pressures in hPa on
     every Units setting; a warning outside the fold; the sentences pinned."""
 
-    REGIMES = ("santa_ana", "offshore_flow", "prefrontal", "tropical", "sea_breeze",
+    REGIMES = ("santa_ana", "offshore_flow", "prefrontal", "behind_front", "tropical", "sea_breeze",
                "onshore_flow", "land_breeze", "calm", "other")
     LIFT = ("TAB_KERN", "headPills", "speed", "point", "ALERT_TRI", "PATTERN_WORDS", "NWS_NAME", "NWS_SAYS",
             "NWS_NOT_NAMED", "nwsSentence", "patWarn", "patSince", "patHour", "patUntil",
@@ -7408,21 +7408,21 @@ class TestThePatternBox:
             out.append({k: self._text(m.group(2)) if m else None for k, m in parts.items()})
         return out
 
-    def test_eight_words_and_no_others(self):
+    def test_nine_words_and_no_others(self):
         words = _lift("PATTERN_WORDS")
-        assert all(f'"{w}"' in words for w in ("Santa Ana", "Offshore flow", "Pre-frontal southerly", "Tropical",
-                                                "Sea breeze", "Onshore flow", "Land breeze", "Calm",
+        assert all(f'"{w}"' in words for w in ("Santa Ana", "Offshore flow", "Pre-frontal southerly", "Behind a front",
+                                                "Tropical", "Sea breeze", "Onshore flow", "Land breeze", "Calm",
                                                 "No pattern called"))
         got = self._box([self._payload(regime=r, comparison="none") for r in self.REGIMES]
                         + [self._payload(regime="eddy"), self._payload(regime="postfrontal")])
         import re
-        for html in got[:9]:
+        for html in got[:10]:
             text = self._text(html).lower()
             assert "eddy" not in text and "trade" not in text and "post-frontal" not in text
             # A humidity reading is the one percentage the box may show; the
             # agreement figures live on docs.html.
             assert "%" not in re.sub(r"\(\d+% humidity\)", "", text)
-        assert got[9:] == ["", ""]                       # never drawn as a class
+        assert got[10:] == ["", ""]                       # never drawn as a class
 
     def test_the_story_for_every_class(self):
         """Round 8's words (owner's calls, 2026-12-15): the class, one
@@ -7463,6 +7463,23 @@ class TestThePatternBox:
         for gone in ("pat-g", "pat-track", "pat-zl", "patGauge", "how it", "Usually"):
             assert gone not in box, gone
         assert not any("?" in v for g in got for v in g.values() if v)     # no questions
+
+    def test_behind_a_front(self):
+        """Mock round 11 (owner's yes, 2026-12-22): what has happened, when
+        the wind shifted and what it is now; NWS agrees or is not mentioned.
+        Never "off the sea": North can read "Offshore" in the same wind."""
+        P = lambda **k: self._payload(**{
+            "regime": "behind_front", "hour_utc": "2026-12-22T01:00:00Z", "signs": None, "nws_word": "front",
+            "nws": {"product_id": "x", "issued_utc": "2026-12-22T00:09:00Z", "named": ["front"]},
+            "measure": {"kind": "shift", "shift_utc": "2026-12-21T16:39:00Z"},
+            "knzy": {"from_deg": 290, "kt": 21, "variable": False}, **k})
+        got = self._story([P()])[0]
+        assert got == {"class": "Behind a front",
+                       "why": "A front has passed: the wind has shifted to a brisk westerly or northwesterly.",
+                       "ev": "The wind at North Island shifted at 8:39 AM; at 5 PM it’s from WNW at 24 mph."}
+        agree, silent = (self._text(h) for h in self._box([P(), P(comparison="none", nws_word=None)]))
+        assert "Discussion (4:09 PM) also names a front." in agree
+        assert "NWS" not in silent and "off the sea" not in agree
 
     def test_the_strength_sentence(self):
         """Both offshore classes say whether the desert's push has reached
@@ -7625,12 +7642,12 @@ class TestThePatternBox:
             self.SYMS + "console.log(JSON.stringify([Object.keys(PAT_SYM), PAT_SYM_DY, "
             "Object.keys(PAT_SYM).map(patSym)]));"))
         assert keys == list(self.REGIMES)
-        assert dy == {"santa_ana": 0.65, "offshore_flow": 0.45, "prefrontal": -2.54, "tropical": 0.07,
+        assert dy == {"santa_ana": 0.65, "offshore_flow": 0.45, "prefrontal": -2.54, "behind_front": -0.89, "tropical": 0.07,
                       "sea_breeze": 0, "onshore_flow": -0.3, "land_breeze": 0, "calm": 0, "other": 0}
         assert svgs[0].startswith('<svg class="pat-sym" viewBox="0 0 16 16" aria-hidden="true">'
                                   '<g transform="translate(0 0.65)">')
-        assert "<g " not in svgs[4]                       # no offset, no group
-        assert len(set(svgs)) == 9
+        assert "<g " not in svgs[keys.index("sea_breeze")]    # no offset, no group
+        assert len(set(svgs)) == 10
         css = SOURCE[:SOURCE.index("</style>")]
         assert (".pat-head{display:grid;grid-template-columns:16px minmax(0,1fr) auto;column-gap:8px;"
                 "align-items:center;") in css
