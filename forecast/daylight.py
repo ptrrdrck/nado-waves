@@ -71,6 +71,17 @@ def sunset(day: date) -> datetime:
     return t
 
 
+@functools.lru_cache(maxsize=None)
+def sunrise(day: date) -> datetime:
+    """`sunset`'s pair: NOAA's sunrise at the same break and date, UTC."""
+
+    lat, lon = position()
+    t = _sun(day, lat, lon, True)
+    if t is None:
+        raise ValueError(f"no sunrise on {day}")
+    return t
+
+
 def nights(start: datetime, end: datetime, lat: float | None = None,
            lon: float | None = None) -> list[list[str]]:
     """Every stretch of night that overlaps [start, end], as [sunset, sunrise]

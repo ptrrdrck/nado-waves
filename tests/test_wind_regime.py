@@ -689,6 +689,13 @@ class TestTheBox:
         assert (got["regime"], got["comparison"], got["nws_word"]) == ("behind_front", "none", None)
         assert got["since_utc"] == "2026-12-21T17:00:00Z"
 
+    def test_daytime_is_the_suns(self):
+        """22 Dec 2026, from the archive: sunrise 6:47 AM, a land breeze
+        from 5 to 8 AM; 5 PM the day before is after sunset (4:47 PM)."""
+        got = {h: wr.box(at=datetime(2026, 12, 22, h, 5, tzinfo=UTC)) for h in (1, 14, 15, 16)}
+        assert [got[h]["regime"] for h in (14, 15, 16)] == ["land_breeze"] * 3
+        assert {h: b["daytime"] for h, b in got.items()} == {1: False, 14: False, 15: True, 16: True}
+
     def test_eddy_and_post_frontal_hours_read_as_the_next_rule(self):
         post = _hour(local_hour=14, deg=300, kt=15, tend=3.0)
         assert wr.classify(post) == "postfrontal"

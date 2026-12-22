@@ -10489,6 +10489,8 @@ const PATTERN_WHY = {
   sea_breeze: "Daytime, and the wind is off the sea.",
   onshore_flow: "The sea’s air is flowing in, outside the sea breeze’s hours.",
   land_breeze: "Night, and a light wind off the land.",
+  // From sunrise to the rule's 10 AM end (owner's report, 2026-12-22).
+  land_breeze_morning: "Morning, and a light wind off the land.",
   calm: "No wind to speak of.",
   other: "None of the checks holds.",
 };
@@ -10574,7 +10576,7 @@ function patternBox(R) {
   const G = R.gradient || {};
   const classAged = agedAttr(R.observed_utc);
   const strong = R.regime in {santa_ana: 1, offshore_flow: 1};
-  const why = PATTERN_WHY[R.regime] + (strong ? ` ${patStrength(R.signs, (R.knzy || {}).rh)}`.trimEnd() : "");
+  const why = PATTERN_WHY[R.regime === "land_breeze" && R.daytime ? "land_breeze_morning" : R.regime] + (strong ? ` ${patStrength(R.signs, (R.knzy || {}).rh)}`.trimEnd() : "");
   const ev = patEvidence(R);
   let body = `<div class="pat-why"${classAged}>${why}</div>` + (ev ? `<div class="pat-ev"${classAged}>${ev}</div>` : "");
   // With neither desert pressure in, a KNZY class cannot rule out offshore

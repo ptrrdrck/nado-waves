@@ -1739,6 +1739,25 @@ pure forecast on the Live page, as opposed to NWS representing a
 confirmation." The NWS sentence stays a check on a pattern the box has
 called; the 13 Dec one-way rule for a front stands.
 
+### The land breeze after sunrise is "Morning" (2026-12-22)
+
+**The owner's report:** the box said "Night, and a light wind off the
+land." after sunrise (6:47 AM; the 7 and 8 AM hours). The class was right,
+the sentence was not. The rule runs to 10 AM because the wind does: its
+rate fades about 3 h after sunrise (16 Dec, above). About 147 hours a year,
+a quarter of the class, fall after sunrise (406 of 1,656 hours in 2021-23,
+475 of 1,783 in 2024-26), and in 86% / 87% of them the wind was off the
+land at some hour of the 6 before it. Ending the class at sunrise, as the
+sea breeze ends at sunset, would have made them "No pattern called".
+
+**Built (owner's yes):** the sentence alone. `windregime.box` gives
+`daytime` (sunrise to sunset at the classified hour's local date,
+`daylight.sunrise`); a land breeze by day reads "Morning, and a light wind
+off the land.". The class, its hours, its evidence and the moon stay: one
+symbol a class, and it stands for the pattern, not the hour.
+`test_the_land_breeze_after_sunrise_is_not_night`,
+`test_daytime_is_the_suns`.
+
 ### The shore box: "Light" on its own line, 14 under the name (2026-12-20)
 
 **The owner's requests:** "Light offshore" broken onto two lines so the
