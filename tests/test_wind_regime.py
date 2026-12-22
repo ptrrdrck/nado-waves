@@ -485,16 +485,18 @@ class TestRules:
                   <= datetime(2026, 12, 22, 3, tzinfo=UTC) and wr.box_class(h) == "behind_front"]
         assert called[0].hour == 17 and len(called) == 11
 
-    def test_the_sea_breeze_ends_at_sunset(self):
-        """Owner's call, 2026-12-22: "Daytime, and the wind is off the sea."
-        ran to 7 PM, two hours past dark in winter. 21 Dec 2026 sunset is
-        4:47 PM, so 4 PM is in and 5 PM is not; 1 Jul's is 8:00 PM, so 7 PM,
-        which the clock cut off, is in and 9 PM is not. The 10 AM start stays."""
+    def test_the_sea_breeze_ends_an_hour_after_sunset(self):
+        """Owner's calls, 2026-12-22: it ran to 7 PM on the clock, then to
+        sunset, now to sunset + 1 h, where the land breeze's hours begin.
+        21 Dec 2026 sunset is 4:47 PM, so 5 PM is in and 6 PM is not; 1
+        Jul's is seconds past 8 PM, so 9 PM is in and 10 PM is not. The
+        10 AM start stays."""
         dec, jul = (2026, 12, 21), (2026, 7, 1)
         assert wr.classify(_hour(local_hour=16, deg=290, kt=9, day=dec)) == "sea_breeze"
-        assert wr.classify(_hour(local_hour=17, deg=290, kt=9, day=dec)) == "onshore_flow"
-        assert wr.classify(_hour(local_hour=19, deg=290, kt=9, day=jul)) == "sea_breeze"
-        assert wr.classify(_hour(local_hour=21, deg=290, kt=9, day=jul)) == "onshore_flow"
+        assert wr.classify(_hour(local_hour=17, deg=290, kt=9, day=dec)) == "sea_breeze"
+        assert wr.classify(_hour(local_hour=18, deg=290, kt=9, day=dec)) == "onshore_flow"
+        assert wr.classify(_hour(local_hour=21, deg=290, kt=9, day=jul)) == "sea_breeze"
+        assert wr.classify(_hour(local_hour=22, deg=290, kt=9, day=jul)) == "onshore_flow"
         assert wr.classify(_hour(local_hour=9, deg=290, kt=9, day=dec)) == "onshore_flow"
 
     def test_a_report_without_wind_is_no_data_not_calm(self):

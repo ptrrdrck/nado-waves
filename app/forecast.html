@@ -10487,6 +10487,8 @@ const PATTERN_WHY = {
   behind_front: "A front has passed: the wind has shifted to a brisk westerly or northwesterly.",
   tropical: "Tropical air: humid, on a wind from E round to SW.",
   sea_breeze: "Daytime, and the wind is off the sea.",
+  // From sunset to the rule's end an hour later (owner's yes, 2026-12-22).
+  sea_breeze_evening: "Evening, and the wind is still off the sea.",
   onshore_flow: "The sea’s air is flowing in, outside the sea breeze’s hours.",
   land_breeze: "Night, and a light wind off the land.",
   // From sunrise to the rule's 10 AM end (owner's report, 2026-12-22).
@@ -10576,7 +10578,8 @@ function patternBox(R) {
   const G = R.gradient || {};
   const classAged = agedAttr(R.observed_utc);
   const strong = R.regime in {santa_ana: 1, offshore_flow: 1};
-  const why = PATTERN_WHY[R.regime === "land_breeze" && R.daytime ? "land_breeze_morning" : R.regime] + (strong ? ` ${patStrength(R.signs, (R.knzy || {}).rh)}`.trimEnd() : "");
+  const why = PATTERN_WHY[R.regime === "land_breeze" && R.daytime ? "land_breeze_morning"
+    : R.regime === "sea_breeze" && R.daytime === false ? "sea_breeze_evening" : R.regime] + (strong ? ` ${patStrength(R.signs, (R.knzy || {}).rh)}`.trimEnd() : "");
   const ev = patEvidence(R);
   let body = `<div class="pat-why"${classAged}>${why}</div>` + (ev ? `<div class="pat-ev"${classAged}>${ev}</div>` : "");
   // With neither desert pressure in, a KNZY class cannot rule out offshore

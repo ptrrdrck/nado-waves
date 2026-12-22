@@ -55,7 +55,9 @@ def position(spots=None) -> tuple[float, float]:
     return spot.position
 
 
-LAND_BREEZE_LAG = timedelta(hours=1)
+#: Where the wind's evening hands over, after sunset: the sea breeze's hours
+#: end and the land breeze's begin (the second fitted, BRIEFING §65).
+EVENING_LAG = timedelta(hours=1)
 
 
 @functools.lru_cache(maxsize=None)
