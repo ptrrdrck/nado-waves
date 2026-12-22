@@ -1539,10 +1539,19 @@ mock: day and time, two controls"); CSS `.seek-day` / `.seek-time`,
      the words. The sun block's sunrise and sunset marks are its words'
      tops and count. An alert's clock or triangle hangs below its words
      when its last line fits on one line (2.3 px at 720): to the words, 14.
-   - **The stack layout's Briefing (950-1279 px) is not changed**: its two
-     rules are borders under the alerts and the sun block, not the blocks'
-     top border, and the session's restatement said it drew none, so the
-     owner approved it untouched. Open: whether it takes 14 / 20 too.
+   - **The stack layout's Briefing (950-1279 px) took 14 / 20 two days
+     later** (owner's yes, 2026-12-22). Its two rules are borders under the
+     alerts and the sun block, not the blocks' top border; the first
+     restatement said it drew none, so it was left out on 2026-12-20. They
+     read 24.5 above and 22 below; now 7.5 px of padding under each block's
+     words, then 13.63 under the alerts' rule (20 to the sun's icon, as the
+     other layouts' 15.63) and 14 under the sun's (20 to the words of both
+     columns). With no sun block the alerts' reads 19.63. Measured in
+     Chromium at 950, 1000, 1200 and 1279 px on the bundle of 2026-12-22
+     04:18Z; every other gap identical to master's at 320-1280.
+   - **Under the sun's sentence, 14 is to its words**: on one line its icon
+     hangs 1.63 px below them (12.37 to the rule), on every layout, as an
+     alert's mark does.
    - **The Week reads 22 with a "Thu", "Fri" or "Wed" picked and 23 with
      the other days**: the ruler reads glyph heights in whole pixels (10 px
      with an ascender, 9 without), as on 2026-12-18 (18.5 / 19.5). Its CSS

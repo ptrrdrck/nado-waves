@@ -6433,14 +6433,18 @@ class TestTheCardSpacing:
         # 14 from a block's last words to its rule, 20 from the rule to the
         # next block's words (its sparklines left out) or the sun block's
         # marks (its icon since that day; the strip's before), on the phone,
-        # the tablet and the console (2026-12-20); the stack layout's rules
-        # are its own.
+        # the tablet and the console (2026-12-20); the stack layout's, borders
+        # under the alerts and the sun block, land the same (2026-12-22).
         assert (".brief-block + .brief-block{border-top:1px solid var(--line);"
                 "padding-top:16px;margin-top:5.5px}") in self.CSS
         assert ".brief-block + .brief-sunblock{padding-top:15.63px}" in self.CSS
         assert ".brief-water + .brief-block{margin-top:6px}" in self.CSS
         assert (':root[data-layout="stack"] .briefing .brief-block + .brief-block'
                 "{border-top:0;padding-top:0;margin-top:0}") in self.CSS
+        for block, under in (("alerts", "13.63px"), ("sunblock", "14px")):
+            assert (f':root[data-layout="stack"] .briefing .brief-{block}'
+                    "{grid-column:1/-1;border-bottom:1px solid var(--line);\n"
+                    f"  padding-bottom:7.5px;margin-bottom:{under}}}") in self.CSS
 
 
 class TestTheBalancedTitleRow:

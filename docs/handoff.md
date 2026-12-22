@@ -1339,9 +1339,9 @@ reload.
     The mock now measures as the page does (ring, sparklines, signal mark
     and the map's labels left out; the wide Briefing's side-by-side blocks
     and the break columns read right). Open: the owner's look on the
-    iPhone (WebKit unmeasured); whether the stack layout's Briefing rules
-    (950-1279 px, borders under the alerts and the sun block, untouched)
-    take 14 / 20 too; the mock still shows the page before this build.
+    iPhone (WebKit unmeasured). **The stack layout's two Briefing rules
+    take 14 / 20 too** (owner's yes, 2026-12-22, same branch), and the
+    mock is rebuilt on the finished page the same day.
 
 ### Group 34: the Briefing's sun, one sentence -- branch claude/blissful-mendel-r62smd
 

@@ -1844,16 +1844,18 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 :root[data-layout="stack"] .conditions > .main-col{flex-basis:100%}
 /* The Briefing open in a band: alerts across it, the day's sunrise and
    sunset across under them (owner's pick, 2026-11-29, when the tide went to
-   its card), then the water and the other conditions side by side. */
+   its card), then the water and the other conditions side by side. Its two
+   rules stand as the other layouts' do: 14 under the last words, 20 over
+   the next (over the sun's icon). */
 :root[data-layout="stack"] .briefing .fold-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   column-gap:28px;padding-top:14px}
 :root[data-layout="stack"] .briefing .brief-alerts{grid-column:1/-1;border-bottom:1px solid var(--line);
-  padding-bottom:18px;margin-bottom:16px}
+  padding-bottom:7.5px;margin-bottom:13.63px}
 /* As far under the line as the Forecast tab's under its date: 22.5 px here. */
 :root[data-layout="console"] .briefing .fold-body{padding-top:10px}
 :root[data-layout="stack"] .briefing .brief-block + .brief-block{border-top:0;padding-top:0;margin-top:0}
 :root[data-layout="stack"] .briefing .brief-sunblock{grid-column:1/-1;border-bottom:1px solid var(--line);
-  padding-bottom:18px;margin-bottom:16px}
+  padding-bottom:7.5px;margin-bottom:14px}
 /* Open on a wide screen: never cut to half of it. */
 :root[data-layout="stack"] .briefing .fold-body,
 :root[data-layout="console"] .briefing .fold-body{max-height:none;overflow:visible;
