@@ -10379,11 +10379,12 @@ function windShore(cards, aged = "") {
 // project's words, never NWS's own text, saying whether the two agree.
 // CLASSIFIED, never a measurement of the pattern; NWS's words are neither a
 // measurement nor this project's, and agreeing with them is agreement and
-// nothing more. Eight words for the class and no others (`PATTERN_WORDS`;
+// nothing more. Nine words for the class and no others (`PATTERN_WORDS`;
 // the eddy and post-frontal rules are skipped, their hours read as the next
 // rule).
 const PATTERN_WORDS = {
   santa_ana: "Santa Ana", offshore_flow: "Offshore flow", prefrontal: "Pre-frontal southerly",
+  behind_front: "Behind a front",
   tropical: "Tropical", sea_breeze: "Sea breeze", onshore_flow: "Onshore flow",
   land_breeze: "Land breeze", calm: "Calm", other: "No pattern called",
 };
@@ -10408,6 +10409,7 @@ const PAT_SYM = {
   santa_ana: '<path d="M1.8 4.6c4.1-2 8.3-2 12.4 0M1.8 8.1c4.1-2 8.3-2 12.4 0M1.8 11.6c4.1-2 8.3-2 12.4 0"/>',
   offshore_flow: '<path d="M1.8 5.2c4.1-2 8.3-2 12.4 0M1.8 11.4c4.1-2 8.3-2 12.4 0"/>',
   prefrontal: '<path d="M1.6 11.6h12.8"/>' + PAT_PIP(2.4, 11.6) + PAT_PIP(6.4, 11.6) + PAT_PIP(10.4, 11.6),
+  behind_front: '<path d="M1.6 7.4h12.8"/>' + PAT_PIP(2.4, 7.4) + PAT_PIP(6.4, 7.4) + PAT_PIP(10.4, 7.4) + `<path d="${PAT_WAVE(11.8)}"/>`,
   tropical: PAT_DROP(8, 1.8, 7.4, 11.4),
   sea_breeze: PAT_SUN(8, 8, 2.6, 1.6),
   onshore_flow: `<path d="${PAT_WAVE(6, 2, 4)}M2 10.6q1.5-1.5 3 0t3 0 3 0 3 0"/>`,
@@ -10418,7 +10420,7 @@ const PAT_SYM = {
 // Each symbol moved so its painted ink's middle (measured drawn alone at
 // 32x, round caps and fills included) is at y = 8; the drop 0.4 higher, its
 // weight being in its round foot (round 10, owner's answer: "read centred").
-const PAT_SYM_DY = {santa_ana: 0.65, offshore_flow: 0.45, prefrontal: -2.54, tropical: 0.07, sea_breeze: 0,
+const PAT_SYM_DY = {santa_ana: 0.65, offshore_flow: 0.45, prefrontal: -2.54, behind_front: -0.89, tropical: 0.07, sea_breeze: 0,
   onshore_flow: -0.3, land_breeze: 0, calm: 0, other: 0};
 const patSym = (cls) => `<svg class="pat-sym" viewBox="0 0 16 16" aria-hidden="true">`
   + (PAT_SYM_DY[cls] ? `<g transform="translate(0 ${PAT_SYM_DY[cls]})">${PAT_SYM[cls]}</g>` : PAT_SYM[cls]) + `</svg>`;
@@ -10428,7 +10430,8 @@ const patSym = (cls) => `<svg class="pat-sym" viewBox="0 0 16 16" aria-hidden="t
 // marks were. One sentence a state of `comparison` (`windregime.box`);
 // "none" says nothing, as when NWS names nothing the box compares, and as
 // when only the offshore-flow tier holds and NWS is silent (owner's call,
-// 2026-12-13: at 61% / 45% agreement its silence there is not news). A
+// 2026-12-13: at 61% / 45% agreement its silence there is not news), or only
+// behind a front does (2026-12-22, the same reason). A
 // parting needs a discussion issued after the pattern began (or ended);
 // before one, "not yet", whose NWS-named form is the owner's confirmed
 // "issued before the gradient eased", worded as a sentence. With no
@@ -10481,6 +10484,7 @@ const PATTERN_WHY = {
   santa_ana: "The desert is pushing air toward the coast.",
   offshore_flow: "The desert is pushing air toward the coast, short of a Santa Ana.",
   prefrontal: "A front is coming: the pressure is falling, and the wind is a strong southerly.",
+  behind_front: "A front has passed: the wind has shifted to a brisk westerly or northwesterly.",
   tropical: "Tropical air: humid, on a wind from E round to SW.",
   sea_breeze: "Daytime, and the wind is off the sea.",
   onshore_flow: "The sea’s air is flowing in, outside the sea breeze’s hours.",
@@ -10532,6 +10536,11 @@ function patEvidence(R) {
     case "prefrontal":
       return M.hpa_12h == null ? "" : `Pressure at North Island down ${Math.abs(M.hpa_12h).toFixed(1)} hPa in 12 h`
         + (from && K.kt != null ? `, the wind from ${from} at ${speed(K.kt)}.` : ".");
+    // The shift's own time, off the report's remark (round 11). Never "off the
+    // sea": the shore box can read "Offshore" at North in the same wind.
+    case "behind_front":
+      return !M.shift_utc ? "" : `The wind at North Island shifted at ${clock(M.shift_utc)}`
+        + (from && K.kt != null ? `; at ${at} it’s from ${from} at ${speed(K.kt)}.` : ".");
     case "tropical":
       return M.c == null ? "" : `Dewpoint ${dual(`${Math.round(fahrenheit(M.c))} °F`, `${Math.round(M.c)} °C`)}`
         + (from ? `, the wind from ${from}.` : ".");
