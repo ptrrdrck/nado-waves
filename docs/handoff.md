@@ -1404,6 +1404,16 @@ reload.
     `Hour` would need KNZY's last `WSHFT`.
     **Owner's call, same day:** no NWS front line when the box calls no
     front; NWS on LIVE confirms, it does not forecast.
+    **Round 11 of the mock (same day; the claude.ai artifact "Nado Waves
+    mock: the wind-pattern box", at the top; nothing built):** the built
+    page's own card on 21 Dec's 9 AM, 1 PM and 5 PM and 10 Oct's 1 PM (a
+    call that looks wrong). Asked of the owner: the symbol (A, the
+    pre-frontal line with the wind behind it, recommended; B, an upright
+    front; C, open pips); NWS silent, say nothing (recommended, as
+    `SILENT_OK`) or say so; the words. For the build: the shift's time is
+    the `WSHFT` group's own (`WSHFT 1639`), not the report's, while the
+    12 h run from the last report carrying it, as tested; never "off the
+    sea", since North can read "Offshore" under it.
 
 ### Carryover prompts
 
