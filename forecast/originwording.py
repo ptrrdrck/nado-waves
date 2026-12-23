@@ -13,7 +13,7 @@ so the examples are what the page prints under a row, never typed. `tests/test_o
 the file is this output, so the doc and the page cannot drift.
 
 The numbers in the cases are made up; only the wording is under review.
-Dates are Pacific, the reader's zone at these beaches.
+Dates are San Diego's, wherever the page is read.
 """
 
 from __future__ import annotations
@@ -163,6 +163,7 @@ def script(source: str) -> str:
         re.sub(r'let UNITS = "[a-z]+";', 'let UNITS = "both";',
                source[source.index("let UNITS = "):source.index("\n// Display-only shortenings")]),
         _lift(source, "function point(", "\n}\n"),
+        source[source.index("const COAST_TZ = "):source.index("const coastDay = ")],
         source[source.index("function originFor("):source.index("// Which lines are open, by site and origin")],
     ])
     cases = json.dumps([[cid, {**BASE, "hurricanes": [], **block}] for cid, _, block in CASES])

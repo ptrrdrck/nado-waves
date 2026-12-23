@@ -429,8 +429,9 @@ class TestTheGeometryProvenance:
 # The page's own clock formatter, for node-run tests of anything that labels an
 # hour. A const arrow, so it is lifted by its statement rather than by
 # `function name(`.
-CLOCK = SOURCE[SOURCE.index("const clock = "):]
-CLOCK = CLOCK[:CLOCK.index("});") + 3] + "\n"
+CLOCK = SOURCE[SOURCE.index("const clockBare = "):SOURCE.index("// When a measurement was taken")]
+# San Diego's clock, which it reads (`CoastTime`), with a day's key on it.
+COAST = SOURCE[SOURCE.index("const COAST_TZ = "):SOURCE.index("const dayParts = ")]
 
 
 class TestTheSeekBar:
@@ -450,7 +451,7 @@ class TestTheSeekBar:
         prelude = (
             "let DATA = null, TIDE_BY_TIME = {}, STEPS = [], CURSOR = 0, CHOSEN = null;\n"
             "let MEASURED = null, NOTE = null, VIEW = \"now\"; const FT_PER_M = 3.28084;\n"
-            + CLOCK +
+            + COAST + CLOCK + _lift("onDay") +
             "const height = (m) => m.toFixed(2) + ' m';\n"
 
             "const el = {textContent: '', innerHTML: '', hidden: true, value: '', dataset: {}};\n"
@@ -465,12 +466,15 @@ class TestTheSeekBar:
             "const data = {breaks: [{hours}]};\n"
             "let CLOCK = Date.UTC(2026, 8, 26, 7, 20); Date.now = () => CLOCK;\n"
         )
+        # At San Diego whatever the runner's zone; elsewhere is
+        # tests/test_coast_time.py's.
         out = subprocess.run([node, "-e", prelude + fns + script],
-                             capture_output=True, text=True, check=True).stdout
+                             capture_output=True, text=True, check=True,
+                             env={**os.environ, "TZ": "America/Los_Angeles"}).stdout
         return [line for line in out.splitlines() if line.strip()]
 
     def test_a_new_day_keeps_the_clock_time_or_takes_its_nearest(self):
-        """Owner's choice, 2026-12-11. Three days in the reader's zone: a
+        """Owner's choice, 2026-12-11. Three days at San Diego: a
         partial first day from 4 a.m., a full one, a last one ending at 4 p.m.
         From 1 p.m. on the full day, the last keeps 1 p.m.; from 10 p.m.,
         the last takes 4 p.m.; from 1 a.m., the first takes 4 a.m.; a tie
@@ -636,7 +640,7 @@ class TestTheSeekBar:
         assert time.index('id="when-time"') < time.index('<svg class="time-chev"') < time.index('<select id="when-hour"')
         line = SOURCE[SOURCE.index("function whenLine"):SOURCE.index("\n}\n", SOURCE.index("function whenLine"))]
         assert "+ ` <span class=\"count\">${date}</span>`;" in line and ", <b" not in line
-        assert '$("when-time").textContent = whenTime(step.valid_utc);' in SOURCE
+        assert '$("when-time").innerHTML = whenTimeLine(step.valid_utc);' in SOURCE
         # The ‹ chevron's path starts 2 px further into its button than the
         # caret's, and the row's gap is 4 px: 6 px in all; the time's caret
         # reaches 3 px back so its ink sits where the time's did.
@@ -649,6 +653,9 @@ class TestTheSeekBar:
         # The time's caret costs 14 px: the short weekday comes in 14 px sooner.
         assert "@media (max-width:362px){.seek-when .wd-long{display:none}" in SOURCE
         assert "@media (max-width:386px){.seek.alerting .wd-long{display:none}" in SOURCE
+        # And PST or PDT after it 31 px, for a reader elsewhere (`.away`).
+        assert "@media (max-width:393px){.seek.away .wd-long{display:none}" in SOURCE
+        assert "@media (max-width:417px){.seek.away.alerting .wd-long{display:none}" in SOURCE
 
     def test_a_new_day_keeps_the_clock_time_or_its_nearest(self):
         """Owner's choice, 2026-12-11: so a reader builds a date and a time
@@ -2257,7 +2264,7 @@ class TestTheTideSaysWhichWayItIsGoing:
 
         day = SOURCE[SOURCE.index("function tideDay(B) {"):]
         day = day[:day.index("\n}\n")]
-        assert ('tideBox("Today", headPills(harmonicPill((B.tide || {}).departure_m), "Predicted"),'
+        assert ('tideBox(`Today${tideZone(B.tide || {})}`, headPills(harmonicPill((B.tide || {}).departure_m), "Predicted"),'
                 in day)
 
     def test_the_forecast_box_says_its_span_and_repeats_no_pill(self):
@@ -2265,7 +2272,7 @@ class TestTheTideSaysWhichWayItIsGoing:
 
         fc = SOURCE[SOURCE.index("function fcTideDay(step, tide) {"):]
         fc = fc[:fc.index("\n}\n")]
-        assert 'return tideBox("24 hr", "", briefTideBlock(rows, B,' in fc
+        assert 'return tideBox(`24 hr${tideZone(B.tide)}`, "", briefTideBlock(rows, B,' in fc
 
     def test_the_measured_rate_sits_beside_the_height_and_is_only_shown(self):
         """forecast.tiderate works it out; the page reads `motion` and
@@ -2441,7 +2448,7 @@ class TestEveryMeasurementSaysHowOldItIs:
         for predicted in ('modelPills("fc-swell", anchor, "GFS-Wave", run)',
                           'modelPills("fc-local-wind", "NWS", grid, issued)',
                           'modelPills("fc-tide", `NOAA ${DATA.tide_station}`, harmonicPill(tide.departure_m),',
-                          'tideBox("Today", headPills(harmonicPill((B.tide || {}).departure_m), "Predicted"),'):
+                          'tideBox(`Today${tideZone(B.tide || {})}`, headPills(harmonicPill((B.tide || {}).departure_m), "Predicted"),'):
             assert predicted in SOURCE, predicted
             line = SOURCE[SOURCE.index(predicted):]
             assert "ageSpan" not in line[:line.index("\n")], predicted
@@ -4707,8 +4714,7 @@ class TestTheSunSeason:
     SUNS = SUNS[:SUNS.index("\n}\n") + 3]
     ICON = SOURCE[SOURCE.index("const BRIEF_SUN = "):]
     ICON = ICON[:ICON.index("};\n") + 3]
-    CLOCK = SOURCE[SOURCE.index("const clock = "):]
-    CLOCK = CLOCK[:CLOCK.index("});\n") + 4]
+    CLOCK = CLOCK
     DAYS = SOURCE[SOURCE.index("const COAST_TZ = "):SOURCE.index("const listJoin = ")]
     nb = "\u00a0"
 
@@ -5214,7 +5220,7 @@ class TestTheBriefing:
         assert "T.water, hub ? {daysAgo: true} : {});" in cond
         assert "yesterday" not in cond
         assert "const briefRowWhen = (r, B, at = r.daysAgo ? briefAgo : briefAt) =>" in self.BLOCK
-        assert "? `yesterday, ${clock(iso)}`" in self.BLOCK
+        assert "? `yesterday, ${clockHeld(iso)}`" in self.BLOCK
 
     def test_with_no_current_water_the_row_says_so_and_never_a_lapsed_value(self):
         """Owner's call, 2026-10-31: neither source current reads "No current
@@ -5304,7 +5310,7 @@ class TestTheBriefing:
         assert "brief-when-tide" not in SOURCE and "rows[0].when" not in SOURCE
         assert ".brief-tide .night{fill:var(--paper)}" in SOURCE     # the box's colour (2026-12-04)
         assert "replate();\n  fitBriefTide();" in SOURCE
-        assert "const briefTideText = (r) => `${r.label} ${r.value} at ${briefNum(r.time)}`;" in self.BLOCK
+        assert "const briefTideText = (r) => `${r.label} ${r.value} at ${briefNum(clock(r.at))}`;" in self.BLOCK
         assert "tides: p.tides.map((r) => text(briefTideText(r)))" in \
             (APP.parent.parent / "forecast" / "briefingwording.py").read_text(encoding="utf-8")
 
@@ -6663,11 +6669,8 @@ class TestTheSwellCardsTabsBoxAndTray:
     @property
     def OFF_TIMES(self):
         start = SOURCE.index("const COAST_TZ = ")
-        return (SOURCE[start:SOURCE.index("const dayParts = ", start)]
-                + "const clock = (iso) => new Date(iso).toLocaleString('en-US', {timeZone: COAST_TZ, "
-                "hour: 'numeric', minute: '2-digit'});\n"
-                "const onDay = (iso) => new Date(iso).toLocaleString('en-US', {timeZone: COAST_TZ, "
-                "month: 'short', day: 'numeric'});\n"
+        return ("process.env.TZ = 'America/Los_Angeles';\n"
+                + SOURCE[start:SOURCE.index("const dayParts = ", start)] + CLOCK + _lift("onDay")
                 + self.fn("offDay") + "\n"
                 + SOURCE[SOURCE.index("const offClock = "):SOURCE.index("function offAt(")]
                 + self.fn("offAt") + "\n" + self.fn("offSpan") + "\n")
@@ -7376,7 +7379,7 @@ class TestThePatternBox:
               + SOURCE[SOURCE.index("const MPH_PER_KT = "):SOURCE.index("\n", SOURCE.index("const MPH_PER_KT = ")) + 1]
               + UNITS_JS.replace('let UNITS = "both";', f'let UNITS = "{units}";')
               + kern + "const fahrenheit = (c) => c * 9 / 5 + 32;\n"
-              "const clock = (iso) => new Date(iso).toLocaleString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles'});\n"
+              + COAST + CLOCK + _lift("onDay") +
               "const agedAttr = (iso) => (iso ? ` data-aged-at=\"${iso}\"` : '');\n"
               "const CHAIN = 'now'; const pid = (id) => `${CHAIN}-${id}`;\n"
               + "".join(line + "\n" for line in SOURCE.splitlines()

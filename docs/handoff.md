@@ -1749,10 +1749,15 @@ a shared piece; the charts' clock is San Diego's.
     port (`forecast/windtide.py`,
     `publish.py`, the page, tests, docs.html, app_surface.md). The port adds
     a payload: the history file ends 2026-12-09, the live one carries on.
-74. **San Diego time everywhere else** -- its own session (page-wide). A
-    reader elsewhere sees PST or PDT after a time. Uses item 73's `CoastTime`.
-    Supersedes "the reader's own zone" in app_surface.md and "the reader's
-    day" in tide_wind_sun.md where they mean the clock on screen; ages and
-    countdowns stay measured against the reader's real now (BRIEFING §18).
-    The suite runs in Pacific time, so it cannot see this fault: test from
-    another zone.
+74. **San Diego time everywhere else** -- built, branch
+    claude/determined-bohr-xieaj1. Every clock time and day on the page and
+    docs.html is San Diego's, PST or PDT after a time for a reader whose clock
+    differs; ages and countdowns stay on the reader's real now (BRIEFING §18).
+    app_surface.md, "San Diego time"; `tests/test_coast_time.py` runs it from
+    New York, London and Phoenix. `CoastTime` is the page's own now, so the
+    lab's `patch_app.py` no longer adds it: pull this before patching again.
+    **For item 73's port:** the Charts functions are untouched; as each moves,
+    take it off `CHARTS` in that test, and drop docs.html's "The Charts card's
+    own clock is still your device's", and set its Shore direction line and
+    app_surface.md's ("the reader's day") to San Diego's. Open: the owner's look on an iPhone set
+    to another zone.

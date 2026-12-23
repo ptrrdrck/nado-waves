@@ -44,6 +44,8 @@ Each break's number is the buoy's swell carried by physics to where it **breaks*
 
 From the top of the forecast page down. The figures are a real hour, noon on Monday 28 September 2026, at the North break.
 
+Times and days are San Diego's, wherever you read them. If your own clock reads differently, PST or PDT follows the time: “5:00 PM PST”. Ages and countdowns need no zone: they run from this moment. The Charts card's own clock is still your device's.
+
 [annotated card, row by row:]
 - “LIVE” / Forecast
 - North / Center / South / Buoy

@@ -10,46 +10,8 @@ def rep(old, new, n=1):
     t = t.replace(old, new)
 
 # ---- 1. San Diego time -------------------------------------------------------
-rep('const dayText = (key) =>', r'''// SAN DIEGO TIME (owner's call, 2026-12-23): the page is about Coronado, so its
-// clock is Coronado's wherever it is read. `CoastTime.at` gives a moment's
-// parts on that clock; `zone` is " PST" or " PDT" for a reader whose own clock
-// reads otherwise at that moment, and nothing for one it matches. The offset
-// is asked of the browser once a UTC day (by the hour on the two days a year
-// it changes), because a chart walks 50,000 hours a draw.
-const CoastTime = (() => {
-  const DAY = 86400000, HOUR = 3600000, days = new Map(), hours = new Map(), starts = new Map();
-  const parts = new Intl.DateTimeFormat("en-US", {timeZone: COAST_TZ, hourCycle: "h23", year: "numeric",
-    month: "numeric", day: "numeric", hour: "numeric", minute: "numeric"});
-  const ask = (ms) => {
-    const p = Object.fromEntries(parts.formatToParts(new Date(ms)).map((x) => [x.type, Number(x.value)]));
-    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(ms / 60000) * 60000;
-  };
-  const start = (d) => { if (!starts.has(d)) starts.set(d, ask(d * DAY)); return starts.get(d); };
-  function offset(ms) {
-    const d = Math.floor(ms / DAY);
-    let o = days.get(d);
-    if (o === undefined) { o = start(d) === start(d + 1) ? start(d) : null; days.set(d, o); }
-    if (o !== null) return o;
-    const h = Math.floor(ms / HOUR);
-    if (!hours.has(h)) hours.set(h, ask(h * HOUR));
-    return hours.get(h);
-  }
-  function at(ms) {
-    const s = ms + offset(ms), d = new Date(s);
-    return {y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours(),
-            dow: d.getUTCDay(), day: Math.floor(s / DAY)};
-  }
-  const self = {
-    at, offset,
-    // The reader's own offset; a page can stand another reader in.
-    reader: (ms) => -new Date(ms).getTimezoneOffset() * 60000,
-    away: (ms) => self.reader(ms) !== offset(ms),
-    zone: (ms) => (self.away(ms) ? (offset(ms) === -7 * HOUR ? " PDT" : " PST") : ""),
-    text: (ms, o) => new Date(ms).toLocaleString(undefined, {timeZone: COAST_TZ, ...o}),
-  };
-  return self;
-})();
-// A chart's words for a moment: "Wed, Dec 23, 1:00 AM", with the year once it
+# `CoastTime` itself is the page's (docs/handoff.md, item 74).
+rep('const dayText = (key) =>', r'''// A chart's words for a moment: "Wed, Dec 23, 1:00 AM", with the year once it
 // is not this one, and the zone for a reader elsewhere.
 const thisYear = (ms) => CoastTime.at(ms).y === CoastTime.at(Date.now()).y;
 const chartClock = (iso) => { const ms = Date.parse(iso); return CoastTime.text(ms, {weekday: "short",
