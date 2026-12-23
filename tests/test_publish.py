@@ -530,3 +530,31 @@ class TestTheMeasuredSeriesShips:
     def test_the_past_survives_thinning(self):
         data = {**forecast(), "past": [{"valid_utc": "2026-09-17T21:00:00Z", "lead_h": 21}]}
         assert publish.thin(data)["past"] == data["past"]
+
+
+class TestTheChartsArchivesShipWithAForecastOnly:
+    """The four files the charts' "All" reads. About 8 forecast builds a day
+    ship them; the observed job, 148 a day, does not (some 13 MB a day)."""
+
+    def data(self, tmp_path):
+        d = write(tmp_path / "d", forecast())
+        (d / "live" / "now.json").write_text("{}", encoding="utf-8")
+        for name in publish.HISTORY:
+            (d / "live" / name).write_text('{"generated_utc": "x"}', encoding="utf-8")
+        return d
+
+    def test_with_the_forecast_and_not_with_the_observed_job(self, tmp_path):
+        d = self.data(tmp_path)
+        assert set(publish.HISTORY) <= set(publish.build(tmp_path / "site", data_dir=d))
+        assert not set(publish.HISTORY) & set(publish.build_now_only(tmp_path / "now", data_dir=d))
+
+    def test_a_missing_one_is_not_an_error(self, tmp_path):
+        d = write(tmp_path / "d", forecast())
+        assert not set(publish.HISTORY) & set(publish.build(tmp_path / "site", data_dir=d))
+
+    def test_the_page_fetches_the_flat_paths(self, tmp_path):
+        publish.build(tmp_path / "site", data_dir=write(tmp_path / "d", forecast()))
+        index = (tmp_path / "site" / "index.html").read_text()
+        for name in publish.HISTORY:
+            assert publish.REPO_LIVE + name in PAGE_SOURCE and name in index
+        assert publish.REPO_LIVE not in index

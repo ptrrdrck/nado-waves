@@ -432,6 +432,8 @@ class TestTheGeometryProvenance:
 CLOCK = SOURCE[SOURCE.index("const clockBare = "):SOURCE.index("// When a measurement was taken")]
 # San Diego's clock, which it reads (`CoastTime`), with a day's key on it.
 COAST = SOURCE[SOURCE.index("const COAST_TZ = "):SOURCE.index("const dayParts = ")]
+# And a chart's words for a moment on it (`chartClock`, `chartTime`, `chartDay`).
+CHART_CLOCK = SOURCE[SOURCE.index("const thisYear = "):SOURCE.index("const dayText = ")]
 
 
 class TestTheSeekBar:
@@ -747,7 +749,7 @@ class TestWindAndTideAreHoisted:
         render = render[:render.index('data-card="tide"')]
         assert "fc-buoy-wind" not in SOURCE and 'data-wind="buoy"' not in SOURCE
         assert "At the buoy" not in render and "hour.wind_from_deg" not in render
-        assert 'lines: [{cls: "model", label: "GFS-Wave wind", values: model, bridge: 3},' in SOURCE
+        assert 'lines: [{cls: "model", label: "GFS-Wave wind", said: "GFS-Wave", values: model, bridge: 3},' in SOURCE
         assert "wind.station_name" in SOURCE
 
     def test_the_per_break_offshore_reading_stays_per_break(self):
@@ -1407,7 +1409,7 @@ console.log(["0", "1", "2"].map((n) => pickRows("G0.2", n)).join(" "), pickRows(
         fit = fit[:fit.index("\n}\n")]
         assert "dr.scrollWidth <= dr.clientWidth" in fit and 'row.classList.add("tight")' in fit
         assert "new ResizeObserver(" in SOURCE
-        assert 'new MutationObserver(() => fitTrains(strip))' in SOURCE
+        assert 'new MutationObserver(pastCharts(() => fitTrains(strip)))' in SOURCE
         assert 'for (const strip of PAGE_CHAINS.map((chain) => pg(chain, "conditions"))) {' in SOURCE
 
     def test_degrees_whenever_there_is_room_but_not_beside_a_tag_on_two(self):
@@ -1684,7 +1686,7 @@ class TestThePageRefetchesWhatItShows:
         tick = SOURCE[SOURCE.index("function refreshTick()"):]
         tick = tick[:tick.index("\n}\n")]
         assert "refreshNow" in tick
-        assert "if (REFRESH_TICKS % FORECAST_EVERY === 0) due.push(refreshSeriesAll, refreshForecast);" in tick
+        assert "if (REFRESH_TICKS % FORECAST_EVERY === 0) due.push(refreshSeriesAll, refreshForecast, ...ARCHIVE_REFRESHERS);" in tick
         assert "const FORECAST_EVERY = Math.round(FORECAST_REFRESH_MS / NOW_REFRESH_MS);" in SOURCE
 
     def test_the_observed_chain_is_refetched_at_least_as_often_as_it_is_collected(self):
@@ -2153,8 +2155,9 @@ class TestTheCdnCannotServeAStalePayload:
         defeats this browser's own. Dropping either leaves a gap."""
 
         # 19 since 2026-11-10: the Swell card map's map.json and fill.json;
-        # 20 since 2026-12-01: quotes.json.
-        assert SOURCE.count('{cache: "no-store"}') == 20
+        # 20 since 2026-12-01: quotes.json; 23 since 2026-12-23: the charts'
+        # archives, windtide_all.json, the forecast's three, and their refresh.
+        assert SOURCE.count('{cache: "no-store"}') == 23
 
     def test_fresh_appends_without_breaking_an_existing_query(self):
         """`SOURCE` is overridable via `?data=`, so the URL may already carry a
@@ -2563,7 +2566,7 @@ class TestTheWeekChart:
     SECTION = SOURCE[SOURCE.index("// THE CHARTS, in the Charts card"):
                      SOURCE.index("// The swell card, for either chain.")]
 
-    def _run(self, script):
+    def _run(self, script, tz="America/Los_Angeles"):
         node = shutil.which("node")
         if node is None:
             pytest.skip("node is not available")
@@ -2602,9 +2605,11 @@ class TestTheWeekChart:
         )
         # On stdin, not `-e`: the charts' section is past the 128 KB one
         # argument may carry (Linux's MAX_ARG_STRLEN).
-        out = subprocess.run([node], input=prelude + compass + self.SECTION + script,
+        # The tab a chart follows, where a test does not choose it itself.
+        tab = "" if "let SWELL_TAB" in script else "let SWELL_TAB = null;\n"
+        out = subprocess.run([node], input=prelude + COAST + CHART_CLOCK + tab + compass + self.SECTION + script,
                              capture_output=True, text=True, check=True,
-                             env={**os.environ, "TZ": "America/Los_Angeles"}).stdout
+                             env={**os.environ, "TZ": tz}).stdout
         return [line for line in out.splitlines() if line.strip()]
 
     def test_each_tab_draws_its_own_chain(self):
@@ -2638,12 +2643,12 @@ class TestTheWeekChart:
         assert got == ["2 2", "1", "2"]
 
     def test_zoomed_out_a_single_missing_hour_still_breaks_the_line(self):
-        """At a year's zoom a column covers dozens of hours. A column holding a
-        gap is drawn on its own, so the break survives, and the band is never
-        thinner than a pixel."""
+        """Short of a long view a pixel covers up to three hours. A column
+        holding a gap is drawn on its own, so the break survives, and the band
+        is never thinner than a pixel."""
 
         got = self._run(
-            "SERIES = {station: '46232', generated_utc: 'x', steps: week(0, 4000, [2000])};\n"
+            "SERIES = {station: '46232', generated_utc: 'x', steps: week(0, 960, [500])};\n"
             "const K = chartKey(chartList()[0]); setChartRange(Infinity, K);\n"
             "const svg = chartPlot('coronado_north', chartSpec('coronado_north', 'height'),"
             " chartIndex(), chartSteps(), chartView(chartSteps(), K));\n"
@@ -2655,6 +2660,31 @@ class TestTheWeekChart:
         )
         assert int(got[0]) >= 2
         assert got[1:] == ["true", "true"]
+
+    def test_a_long_view_counts_a_missing_hour_and_breaks_at_a_missing_week(self):
+        """At a year's zoom a step is a week: a lone missing hour is counted in
+        its week's readout, and a week with nothing is a gap in band and line."""
+
+        got = self._run(
+            # Stamp 0 is Sat Sep 19, 5 PM at San Diego, so its first Monday
+            # is 31 h on; the eleventh, Nov 30, an hour later still, on PST.
+            "const mon = 32 + 168 * 10, gone = Array.from({length: 168}, (_, k) => mon + k);\n"
+            "SERIES = {station: '46232', generated_utc: 'x', steps: week(0, 4000, [mon + 400, ...gone])};\n"
+            "const K = chartKey(chartList()[0]); setChartRange(Infinity, K);\n"
+            "const steps = chartSteps(K), spec = specFor(K, steps), view = chartView(steps, K);\n"
+            "const L = longBins(spec, steps, longUnit(spec, steps, view.v1 - view.v0, 310));\n"
+            "console.log(L.unit, L.bins.filter((b) => !b.n).length);\n"
+            "const svg = chartPlot(K, spec, chartIndex(steps), steps, view);\n"
+            "console.log((svg.match(/<path class=\"longband\" d=\"([^\"]+)\"/)[1].match(/M/g) || []).length,"
+            " (svg.match(/<path class=\"ln main\" d=\"([^\"]+)\"/)[1].match(/M/g) || []).length,"
+            " (svg.match(/class=\"gapband\"/g) || []).length);\n"
+            "console.log(longReadout(spec, steps, L, mon + 400).replace(/<[^>]+>/g, ''));\n"
+            "console.log(longReadout(spec, steps, L, mon + 5).replace(/<[^>]+>/g, ''));"
+        )
+        assert got[0] == "week 1"
+        assert got[1] == "2 2 1"
+        assert got[2].endswith("1 of 168 hours missing")
+        assert got[3].endswith("nothing held, left as a gap")
 
     def test_the_archive_joins_the_week_and_nothing_between_is_filled(self):
         got = self._run(
@@ -2760,10 +2790,14 @@ class TestTheWeekChart:
         css = SOURCE[:SOURCE.index("</style>")]
         assert ".chart .plot{touch-action:pan-y;" in css          # vertical = page scroll
         assert "}, {passive: false});" in self.SECTION            # the wheel can be taken
-        assert "if (GESTURE) return;" in SOURCE          # nothing rebuilt under a finger
-        assert 'g.kind = p.type === "mouse" ? "pan" : Math.abs(dx) >= Math.abs(dy) ? "scrub" : "scroll";' \
-            in self.SECTION
-        assert "CHART_AT = steps[g.at].valid_utc;" in self.SECTION  # lifting keeps the hour
+        # Nothing rebuilt under a finger; what was asked meanwhile is drawn after.
+        assert "if (GESTURE) { GESTURE.owed = true; return; }" in SOURCE
+        assert "if (g.owed) show();" in self.SECTION
+        # Sideways reads, up or down scrolls: iOS's first pixels say which
+        # where they were heard (`ownTouch`), else the drag's own.
+        assert ('g.kind = p.type === "mouse" ? "pan" : (g.side != null ? g.side : Math.abs(dx) >= Math.abs(dy)) '
+                '? "scrub" : "scroll";') in self.SECTION
+        assert "CHART_AT = pickedHour(idOf(g.plot), steps, g.at);" in self.SECTION  # lifting keeps the hour
         # The readout sits above the plot, where a finger does not cover it.
         body = self.SECTION[self.SECTION.index("function chartBody("):]
         assert body.index('class="readout"') < body.index('class="plot"')
@@ -2852,7 +2886,7 @@ class TestTheWeekChart:
             "BUOYS = null; console.log(chartSpec('buoy', 'height').read(3));"
         )
         assert got[0] == "-0.167,0.333,0.833,2.333,2.833"         # :50 and :20, not on the hour
-        assert got[1].endswith("NDBC 46047 2.10 m at 02:50")
+        assert got[1].endswith("NDBC 46047 2.10 m at 7:50 PM")
         assert got[1].startswith('<span class="v">NDBC 46232 1.20 m</span>')
         assert got[2] == "2 3"                                     # 60 to 150 min is a gap
         assert got[3] == '<span class="v">Buoy 1.20 m</span>'      # without it, as before
@@ -2891,7 +2925,8 @@ class TestTheWeekChart:
             " (svg.match(/<path class=\"ln other\"/g) || []).length);\n"
         )
         assert got[0] == "other|NDBC 46047,other alt|NDBC 46086"
-        assert got[1].endswith("NDBC 46047 — &middot; NDBC 46086 1.40 m at 02:50")
+        # 02:50Z, on San Diego's clock.
+        assert got[1].endswith("NDBC 46047 — &middot; NDBC 46086 1.40 m at 7:50 PM")
         assert got[1].startswith('<span class="v">NDBC 46232 1.20 m</span>')
         assert got[2] == ("NDBC 46232's height each hour, with NDBC 46047 and NDBC 46086's in lighter lines, "
                                "the second dashed, each at its own stamps.")
@@ -3045,7 +3080,8 @@ class TestTheWeekChart:
         rule = css[css.index(".chart .readout{"):]
         rule = rule[:rule.index("}")]
         assert "justify-content:flex-end" in rule and "min-height" in rule
-        assert "readout: `<div>${chartReadout(spec, at, steps)}</div>`," in self.SECTION
+        assert ("readout: `<div>${L ? longReadout(spec, steps, L, at) : chartReadout(spec, at, steps)}</div>`,"
+                in self.SECTION)
 
     def test_the_plot_runs_to_the_left_edge(self):
         """The y labels moved inside the plot, above their gridlines, so no
@@ -3415,7 +3451,7 @@ class TestTheWindAndTideCharts:
     def test_shore_direction_is_named_so_and_drawn_in_greys(self):
         """Owner's calls, 2026-10-01."""
 
-        assert '{id: "shore", label: "Shore direction", at: "breaks"}' in SOURCE
+        assert '{id: "shore", label: "Shore direction", at: "breaks", ranges: ["once", "every"]}' in SOURCE
         assert "Offshore by hour" not in SOURCE
         css = SOURCE[:SOURCE.index("</style>")]
         for kind, token in (("off", "--ink"), ("cross", "--soft"), ("on", "--line-strong")):
@@ -3693,7 +3729,8 @@ class TestTheForecastCharts:
             "console.log(spec.says);"
         )
         assert got[0] == "run,obs,main"
-        assert got[1] == "Newest GFS-Wave run 1.00 m · 1 earlier run 0.90 m · observed 1.10 m"
+        # An hour gone by: the last forecast before it, not the newest run's.
+        assert got[1] == "Shown then 0.90 m · 1 earlier run 0.90 m · observed 1.10 m"
         assert "not a range the swell will fall in" in got[2]
 
     def test_the_trains_are_dots_without_the_local_chop(self):
@@ -3720,8 +3757,22 @@ class TestTheForecastCharts:
             "console.log(spec.lines[1].values.map((v) => v == null ? 'none' : v.toFixed(2)).join(','));\n"
             "console.log(spec.lines[0].values[1].toFixed(2));"
         )
-        # South's past figures were at 5 m, not breaking, so no difference.
+        # South's past figures were at 5 m, not breaking, so no difference; and
+        # 09Z, which no build offered, is a gap though the run holds a figure.
         assert got == ["none,none,none,0.36,none,0.42", "0.30"]
+
+    def test_an_hour_no_forecast_covered_is_never_filled_from_the_run(self):
+        """The newest run's own figure for an hour the page never offered is
+        not what a reader could have seen: a gap, on every chart of heights."""
+
+        got = self._run(
+            "for (const [id, mode] of [['coronado_north', 'runs'], ['buoy', 'ensemble']]) {\n"
+            "  const spec = chartSpec(id, mode), ln = spec.lines.find((l) => l.cls === (mode === 'runs' ? 'main' : 'model'));\n"
+            "  console.log(ln.values.map((v) => v == null ? 'none' : v.toFixed(2)).join(','), '|', plain(spec.read(4)));\n"
+            "}"
+        )
+        assert got[0].startswith("0.90,0.90,0.90,1.06,none,1.12 | no forecast for this hour")
+        assert got[1].startswith("1.40,1.40,1.40,1.50,none,1.50 | no ensemble for this hour")
 
     def test_the_buoy_tab_offers_no_difference_between_breaks(self):
         got = self._run(
@@ -3742,7 +3793,8 @@ class TestTheForecastCharts:
             "const svg = chartPlot('buoy', spec, 1, fcSteps(), {v0: 0, v1: 5});\n"
             "console.log((svg.match(/<polygon class=\"ensband\"/g) || []).length);"
         )
-        assert got[0] == "obs,main,ens"
+        # The mean is the line the years are drawn from (owner, 2026-12-23).
+        assert got[0] == "model,obs,main"
         # 06Z and 09Z have no ensemble hour: a gap in the band, never bridged.
         assert got[1] == "none,1.9,1.9,none,none,1.9"
         assert "fell inside the band on 7% of hours within a day (400 forecast hours" in got[2]
@@ -6843,7 +6895,15 @@ class TestTheSwellCardsTabsBoxAndTray:
         card = self.fn("swellCard")
         assert '<path d="M3.5 10 8 5.5 12.5 10"/></svg></button>' in card
         assert ':is(.calc-toggle,.tray-toggle):not([aria-expanded="true"]) svg{transform:rotate(-180deg)}' in SOURCE
-        assert 'svg{transform:rotate(180deg)}' not in SOURCE.replace(".links .theme svg{transform:rotate(180deg)}", "")
+        # The Standouts row's (2026-12-23) is drawn down, so it is down shut and
+        # turned up open; about the middle of its own ink, 8.25 of 16, too.
+        opened = '.so-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}'
+        assert '<path d="M4.5 6.5 8 10l3.5-3.5"/>' in SOURCE and SOURCE.count(opened) == 1
+        toggle = SOURCE[SOURCE.index(".so-toggle svg{"):]
+        assert "width:14px;height:14px" in toggle[:toggle.index("}")]
+        assert "transform-origin:7px 7.22px" in toggle[:toggle.index("}")]      # 8, 8.25 at 14/16
+        assert 'svg{transform:rotate(180deg)}' not in SOURCE.replace(opened, "").replace(
+            ".links .theme svg{transform:rotate(180deg)}", "")
         for cls in (".calc-toggle", ".tray-toggle"):
             rule = SOURCE[SOURCE.index(cls + " svg{"):]
             assert "transform-origin:8px 7.75px;" in rule[:rule.index("}")]
@@ -6923,7 +6983,7 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert 'window.matchMedia("(max-width: 360px)")' in fit
         assert "big.offsetHeight > 1.5 * parseFloat(getComputedStyle(big).lineHeight)" in fit
         assert ".swell-brief .brief-spark.big{width:112px;height:28px}" in SOURCE
-        assert ("new MutationObserver(() => fitSwellSpark(strip))\n"
+        assert ("new MutationObserver(pastCharts(() => fitSwellSpark(strip)))\n"
                 "      .observe(strip, {childList: true, subtree: true});") in SOURCE
         assert 'for (const strip of PAGE_CHAINS.map((chain) => pg(chain, "conditions"))) {' in SOURCE
         js = (self.fn("briefSpark") + "\nconst pts = [[0, 1.0], [1800, 1.4], [3600, 1.2]];"
