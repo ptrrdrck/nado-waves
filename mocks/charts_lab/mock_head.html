@@ -1,0 +1,41 @@
+<!-- MOCK ONLY: from here to the end of this script. Holds the page's clock at
+     the moment its data was built, hides every card but Charts, and can stand
+     in a reader in another time zone. None of it goes to the app. -->
+<style>
+#gate,#briefing,#fc-slot,.warn,.stale,#quote,.links a[href="docs.html"],.links .bar{display:none!important}
+.conditions > :not(.charts-card):not(:has(.charts-card)),.conditions :has(> .charts-card) > :not(.charts-card){display:none!important}
+.lab{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-width:760px;margin:0 auto;padding:4px 6px 24px;
+  font:400 14px/1.4 Archivo,sans-serif;color:var(--soft)}
+.lab b{color:var(--ink);font-weight:600}
+.lab label{display:inline-flex;align-items:center;gap:6px}
+.lab select{font:600 16px/1.2 Archivo,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line-strong);
+  border-radius:8px;padding:6px 8px;min-height:36px}
+.lab select:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
+</style>
+<script>
+{
+  const Real = Date, skew = Real.parse("__SNAP__") - Real.now();
+  window.Date = class extends Real {
+    constructor(...a) { if (a.length) super(...a); else super(Real.now() + skew); }
+    static now() { return Real.now() + skew; }
+  };
+  window.MOCK_SAID = () => { document.getElementById("lab-at").textContent = new Real("__SNAP__").toLocaleString("en-US",
+    {timeZone: "America/Los_Angeles", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit"}) + " San Diego time"; };
+  // Another reader's clock: only the reader's offset is stood in.
+  window.MOCK_READY = () => {
+    window.MOCK_SAID();
+    const own = CoastTime.reader, pick = document.getElementById("lab-tz");
+    const offs = new Map();
+    const offset = (tz, ms) => {
+      const k = `${tz}|${Math.floor(ms / 3600000)}`;
+      if (!offs.has(k)) {
+        const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: tz, hourCycle: "h23", year: "numeric",
+          month: "numeric", day: "numeric", hour: "numeric", minute: "numeric"}).formatToParts(new Real(ms)).map((x) => [x.type, +x.value]));
+        offs.set(k, Real.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(ms / 60000) * 60000);
+      }
+      return offs.get(k);
+    };
+    pick.onchange = () => { CoastTime.reader = pick.value ? (ms) => offset(pick.value, ms) : own; SPECS.clear(); show(); };
+  };
+}
+</script>
