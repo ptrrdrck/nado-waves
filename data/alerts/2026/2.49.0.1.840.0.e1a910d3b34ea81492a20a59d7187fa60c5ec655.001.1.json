@@ -1,0 +1,93 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e1a910d3b34ea81492a20a59d7187fa60c5ec655.001.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e1a910d3b34ea81492a20a59d7187fa60c5ec655.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.e1a910d3b34ea81492a20a59d7187fa60c5ec655.001.1",
+        "areaDesc": "San Diego County Coastal Areas; Orange County Coastal",
+        "geocode": {
+            "SAME": [
+                "006073",
+                "006059"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ552"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ552"
+        ],
+        "references": [],
+        "sent": "2026-12-23T12:06:00-08:00",
+        "effective": "2026-12-23T12:06:00-08:00",
+        "onset": "2026-12-23T12:06:00-08:00",
+        "expires": "2026-12-24T06:15:00-08:00",
+        "ends": "2026-12-25T15:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Severe",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Coastal Flood Warning",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Coastal Flood Warning issued December 23 at 12:06PM PST until December 25 at 3:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...Moderate to locally significant coastal flooding.\n\n* WHERE...San Diego County Coastal Areas and Orange County\nCoastal Areas.\n\n* WHEN...Until 3 PM PST Friday.\n\n* IMPACTS...Numerous roads may be closed. Low lying property\nincluding homes, businesses, and some critical infrastructure\nwill be inundated. Some shoreline erosion will occur.\n\n* ADDITIONAL DETAILS...While surf will be minimal through midweek,\ntides tides near 8.0 ft MLLW expected Thursday Dec 24 and Friday\nDec 25, peaking Thu Dec 24. Tide predictions have been corrected\nbased on current trends. Surf likely increases to 3-6 feet, with\nsets 7 feet Friday and Saturday, highest in San Diego County.",
+        "instruction": "Take the necessary actions to protect flood-prone property. If\ntravel is required, do not drive around barricades or through\nwater of unknown depth.",
+        "response": "Avoid",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "CFWSGX"
+            ],
+            "WMOidentifier": [
+                "WHUS46 KSGX 232006"
+            ],
+            "NWSheadline": [
+                "COASTAL FLOOD WARNING REMAINS IN EFFECT UNTIL 3 PM PST FRIDAY"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "EAS-ORG": [
+                "WXR"
+            ],
+            "VTEC": [
+                "/O.CON.KSGX.CF.W.0004.000000T0000Z-261225T2300Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-25T15:00:00-08:00"
+            ],
+            "expiredReferences": [
+                "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.36e884d0dd3355f98c53a7907c506793b2f59eec.001.1,2026-12-23T01:18:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b3b089cef0199473499a45024daea7f4d6356aff.002.1,2026-12-22T13:38:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b3b089cef0199473499a45024daea7f4d6356aff.001.2,2026-12-22T13:38:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.4873741dfe812b287c5315307d103efae478751c.002.1,2026-12-22T07:49:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.4873741dfe812b287c5315307d103efae478751c.001.2,2026-12-22T07:49:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c88612d4ce89a1b685b303d5af359730789d61e4.002.2,2026-12-22T00:00:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c88612d4ce89a1b685b303d5af359730789d61e4.001.2,2026-12-22T00:00:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "CFW"
+            ],
+            "NationalWeatherService": [
+                "CFW"
+            ]
+        }
+    }
+}
