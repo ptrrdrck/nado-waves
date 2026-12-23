@@ -753,7 +753,8 @@ class TestTheBox:
         assert s(self._knzy(210, 3, rh=15)) == {"land": False, "dry": True, "wind": "sea"}
         assert s(self._knzy(300, 14, rh=30)) == {"land": False, "dry": False, "wind": "sea"}
         assert s(self._knzy(90, 2, rh=20))["wind"] == "calm"           # 2 kt is not over 2
-        assert s(self._knzy(None, 4, rh=20, variable=True))["wind"] == "calm"
+        # A variable wind is off no side, and not calm (owner's yes, 2026-12-22).
+        assert s(self._knzy(None, 4, rh=20, variable=True)) == {"land": False, "dry": True, "wind": "variable"}
         assert s(self._knzy(160, 7, rh=50)) == {"land": False, "dry": False, "wind": "not_land"}
         # 330-350 is both sectors: off the land wins, as the sign is checked first.
         assert s(self._knzy(340, 8, rh=50))["wind"] == "land"

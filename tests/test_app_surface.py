@@ -7558,6 +7558,10 @@ class TestThePatternBox:
         off = "The desert is pushing air toward the coast, short of a Santa Ana. "
         assert got[4] == off + "It has partly reached North Island: the air is dry (25% humidity), but the wind there is calm."
         assert got[5] == off + "It hasn’t reached North Island: the wind there is not off the land, and the air isn’t dry (50% humidity)."
+        varied = self._story([P(signs=S(False, True, "variable"), knzy=K(20)), P(signs=S(False, None, "variable"), knzy=K(None))])
+        assert varied[0]["why"] == sa + ("It has partly reached North Island: the air is dry (20% humidity), "
+                                         "but the wind there is variable.")
+        assert varied[1]["why"] == sa + "At North Island the wind is variable; no humidity reading."
         # No humidity: the wind alone, and the air never called dry.
         assert got[6] == sa + "At North Island the wind is off the land; no humidity reading."
         assert got[7] == "Daytime, and the wind is off the sea."

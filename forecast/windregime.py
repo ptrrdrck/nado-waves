@@ -1351,15 +1351,14 @@ def knzy_reading(h: Hour) -> dict:
 
 def signs(h: Hour) -> dict:
     """The two signs that an offshore class has reached KNZY. `wind` is the
-    sentence's wind clause: "land" (off the land), "calm" (calm or
-    variable), "sea" (from `ONSHORE`: still off the sea), else "not_land".
+    sentence's wind clause: "land" (off the land), "calm", "variable", "sea" (from `ONSHORE`: still off the sea), else "not_land".
     `dry` is None with no humidity reading: the air is then never called
     dry, and the sentence states the wind alone."""
 
     k = h.knzy
-    calm = k.variable or k.wind_kt is None or k.wind_kt <= LAND_KT
-    land = not calm and _in(OFFSHORE, k.wind_from)
-    wind = ("land" if land else "calm" if calm
+    calm = k.wind_kt is None or k.wind_kt <= LAND_KT
+    land = not calm and not k.variable and _in(OFFSHORE, k.wind_from)
+    wind = ("land" if land else "calm" if calm else "variable" if k.variable
             else "sea" if _in(ONSHORE, k.wind_from) else "not_land")
     rh = h.rh
     return {"land": land, "dry": None if rh is None else round(rh) < DRY_RH, "wind": wind}

@@ -10506,7 +10506,7 @@ const PATTERN_WHY = {
 // other being named by it. KNZY's air station, never the breaks; a humidity
 // reading, never an agreement figure. No humidity: the wind alone, and the
 // air never called dry.
-const PAT_WIND = {land: "off the land", calm: "calm", sea: "still off the sea", not_land: "not off the land"};
+const PAT_WIND = {land: "off the land", calm: "calm", variable: "variable", sea: "still off the sea", not_land: "not off the land"};
 function patStrength(S, rh) {
   if (!S || !PAT_WIND[S.wind]) return "";
   const wind = `the wind there is ${PAT_WIND[S.wind]}`;
