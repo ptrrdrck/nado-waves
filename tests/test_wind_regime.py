@@ -434,7 +434,15 @@ class TestRules:
         assert wr.classify(_hour(local_hour=3, deg=40, kt=5)) == "land_breeze"
         assert wr.classify(_hour(local_hour=3, deg=290, kt=5)) == "onshore_flow"
         assert wr.classify(_hour(local_hour=14, deg=200, kt=6)) == "sea_breeze"
-        assert wr.classify(_hour(kt=1)) == "calm"
+        assert wr.classify(_hour(kt=0)) == "calm"
+
+    def test_a_variable_wind_is_not_calm(self):
+        """Owner's report, 2026-12-22: VRB at 3 kt read "Calm", "No wind to
+        speak of." It is a wind no rule can place; 0 kt alone is calm."""
+        h = _hour(local_hour=14, deg=None, kt=3)
+        h.knzy.variable = True
+        assert wr.classify(h) == wr.box_class(h) == "other"
+        assert wr.box(at=datetime(2026, 12, 23, 4, 5, tzinfo=UTC))["regime"] == "other"
 
     def test_the_land_breeze_starts_an_hour_after_sunset(self):
         """Owner's call, 2026-12-17 (BRIEFING §65): the evening start follows
@@ -690,6 +698,15 @@ class TestTheBox:
         got = wr.box(at=datetime(2026, 12, 21, 21, 5, tzinfo=UTC))
         assert (got["regime"], got["comparison"], got["nws_word"]) == ("behind_front", "none", None)
         assert got["since_utc"] == "2026-12-21T17:00:00Z"
+
+    def test_the_sea_breezes_hours_are_in_the_payload(self):
+        """22 Dec 2026, 10 AM, KNZY from 350: onshore flow inside the sea
+        breeze's hours, which run to 5:47 PM."""
+        at = lambda *a: wr.box(at=datetime(2026, 12, *a, 5, tzinfo=UTC))
+        got = at(22, 18)
+        assert (got["regime"], got["sea_breeze_hours"]) == ("onshore_flow", True)
+        assert [at(22, 17)["sea_breeze_hours"], at(23, 1)["sea_breeze_hours"], at(23, 2)["sea_breeze_hours"]] \
+            == [False, True, False]
 
     def test_daytime_is_the_suns(self):
         """22 Dec 2026, from the archive: sunrise 6:47 AM, a land breeze

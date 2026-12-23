@@ -618,6 +618,13 @@ def offshore_gradient(h: Hour) -> bool | None:
     return None if t is None else t in TIERS
 
 
+def sea_breeze_hours(h: Hour) -> bool:
+    """10 AM to sunset + 1 h, local."""
+
+    return (10 <= h.local.hour
+            and h.at < daylight.sunset(h.local.date()) + daylight.EVENING_LAG)
+
+
 def classify(h: Hour, skip: tuple[str, ...] = ()) -> str:
     """One hour's regime, first rule that holds, in `REGIMES` order. A rule
     that needs a quantity the hour lacks does not hold; "no data" is an hour
@@ -654,10 +661,14 @@ def classify(h: Hour, skip: tuple[str, ...] = ()) -> str:
         # wind too. Not while a system approaches: its southerly is
         # pre-frontal however light it is at KNZY.
         return "eddy"
-    if kt <= 2 or k.variable:
+    if kt == 0:
         return "calm"
+    if k.variable:
+        # A wind, 3-6 kt at KNZY, with no direction for a rule to read; it
+        # was "calm" until the owner's report of 2026-12-22.
+        return "other"
     day_over = h.at >= daylight.sunset(h.local.date()) + daylight.EVENING_LAG
-    if 10 <= local and not day_over and _in(ONSHORE_DAY, d):
+    if sea_breeze_hours(h) and _in(ONSHORE_DAY, d):
         # To sunset + 1 h, where the land breeze's hours begin: it fades
         # after sunset, it does not stop (owner's calls, 2026-12-22).
         return "sea_breeze"
@@ -1497,6 +1508,8 @@ def box(data_dir: Path = DEFAULT_DATA_DIR, *, at: datetime) -> dict | None:
         # The sun up at the classified hour. The land breeze runs on past
         # sunrise and the sea breeze past sunset; their sentences do not.
         "daytime": daylight.sunrise(now.local.date()) <= now.at < daylight.sunset(now.local.date()),
+        # Onshore flow from past the sea breeze's sector falls inside these.
+        "sea_breeze_hours": sea_breeze_hours(now),
         "gradient": {
             "san_tph_hpa": now.grad_tph,
             "san_dag_hpa": now.grad_dag,

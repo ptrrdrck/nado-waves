@@ -7362,9 +7362,12 @@ class TestThePatternBox:
     LIFT = ("TAB_KERN", "headPills", "speed", "point", "ALERT_TRI", "PATTERN_WORDS", "NWS_NAME", "NWS_SAYS",
             "NWS_NOT_NAMED", "nwsSentence", "patWarn", "patSince", "patHour", "patUntil",
             "PAT_ZONES", "PATTERN_WHY", "PAT_WIND", "patStrength", "PAT_STATIONS", "patPressures",
-            "patEvidence", "patternBox")
+            "patEvidence", "patWhy", "patAngle", "sense", "patternBox")
     # The symbols' drawing, one block (its helpers span lines).
     SYMS = SOURCE[SOURCE.index("const PAT_WAVE = "):SOURCE.index("// NWS SAN DIEGO AS A SENTENCE")]
+
+    BREAKS = [{"id": "coronado_north", "shore_normal_deg": 194.1}, {"id": "coronado_center", "shore_normal_deg": 213.9},
+              {"id": "coronado_south", "shore_normal_deg": 220.9}]
 
     def _box(self, payloads, units="imperial", open=False):
         kern = SOURCE[SOURCE.index("const tabLetters = "):]
@@ -7376,9 +7379,11 @@ class TestThePatternBox:
               "const clock = (iso) => new Date(iso).toLocaleString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles'});\n"
               "const agedAttr = (iso) => (iso ? ` data-aged-at=\"${iso}\"` : '');\n"
               "const CHAIN = 'now'; const pid = (id) => `${CHAIN}-${id}`;\n"
-              f"let PAT_OPEN = {'true' if open else 'false'};\n"
+              + "".join(line + "\n" for line in SOURCE.splitlines()
+                        if line.startswith(("const ORDER = ", "const SHORT = ", "const LIGHT_KT = ")))
+              + f"let PAT_OPEN = {'true' if open else 'false'};\n"
               + self.SYMS + "".join(_lift(n) for n in self.LIFT)
-              + "".join(f"console.log(JSON.stringify(patternBox({json.dumps(p)})));\n" for p in payloads))
+              + "".join(f"console.log(JSON.stringify(patternBox({json.dumps(p)}, {json.dumps(self.BREAKS)})));\n" for p in payloads))
         return [json.loads(line) for line in _node_run(js).splitlines()]
 
     @staticmethod
@@ -7443,7 +7448,7 @@ class TestThePatternBox:
             P(regime="onshore_flow", knzy=K(from_deg=220, kt=5), hour_utc="2026-12-12T07:00:00Z", signs=None),
             P(regime="land_breeze", knzy=K(from_deg=80, kt=5.2), hour_utc="2026-12-06T09:00:00Z", signs=None),
             P(regime="calm", knzy=K(kt=0), signs=None),
-            P(regime="calm", knzy=K(kt=3.5, variable=True), signs=None),
+            P(regime="other", knzy=K(kt=3, variable=True), hour_utc="2026-12-23T04:00:00Z", signs=None),
             P(regime="other", knzy=K(from_deg=160, kt=6), hour_utc="2026-12-12T11:00:00Z", signs=None),
             P(regime="other", knzy=K(kt=6), signs=None),
         ])
@@ -7458,7 +7463,9 @@ class TestThePatternBox:
         assert got[4]["why"] == "Night, and a light wind off the land."
         assert got[4]["ev"] == "The wind from E at 6 mph, 1 AM."
         assert got[5]["why"] == "No wind to speak of." and got[5]["ev"] == "North Island reports calm."
-        assert got[6]["ev"] == "North Island reports a variable wind at 4 mph."
+        assert got[6] == {"class": "No pattern called",
+                          "why": "The wind has no steady direction, so no pattern fits.",
+                          "ev": "The variable wind at 8 PM."}
         assert got[7]["why"] == "None of the checks holds."
         assert got[7]["ev"] == "The wind from SSE at 3 AM fits no pattern’s direction and hours."
         assert got[8]["ev"] == "North Island’s wind fits no pattern’s direction and hours."
@@ -7467,6 +7474,26 @@ class TestThePatternBox:
         for gone in ("pat-g", "pat-track", "pat-zl", "patGauge", "how it", "Usually"):
             assert gone not in box, gone
         assert not any("?" in v for g in got for v in g.values() if v)     # no questions
+
+    def test_a_sea_wind_offshore_at_a_break_says_so(self):
+        """Mock round 13 (owner's yes, 2026-12-22): the usual sentence, then
+        which breaks it is offshore at, by the shore box's own rule. Onshore
+        flow inside the sea breeze's hours does not say it is outside them."""
+        P = lambda r, d, **k: self._payload(regime=r, signs=None, comparison="none", **{
+            "daytime": True, "sea_breeze_hours": True, "knzy": {"from_deg": d, "kt": 8, "variable": False}, **k})
+        why = lambda *p: [g["why"] for g in self._story(p)]
+        day, eve = "Daytime, and the wind is off the sea.", "Evening, and the wind is still off the sea."
+        north = " It’s angled enough to blow offshore at North."
+        three = " It’s angled enough to blow offshore at all three breaks."
+        assert why(*(P("sea_breeze", d) for d in (190, 300, 310, 320, 330))) == [day, day, day + north, day + north, day + three]
+        assert why(P("sea_breeze", 320, daytime=False), P("sea_breeze", 330, daytime=False)) == [eve + north, eve + three]
+        air = "The sea’s air is flowing in"
+        assert why(P("onshore_flow", 340), P("onshore_flow", 350, daytime=False)) == [air + "." + three] * 2
+        night = {"daytime": False, "sea_breeze_hours": False}
+        assert why(*(P("onshore_flow", d, **night) for d in (300, 320, 350))) == [
+            air + ", outside the sea breeze’s hours." + s for s in ("", north, three)]
+        # The other classes keep the one sentence, whatever the direction.
+        assert "angled" not in " ".join(why(P("behind_front", 340), P("land_breeze", 340), P("other", 350)))
 
     def test_the_sea_breeze_after_sunset_is_not_daytime(self):
         """Its rule runs an hour past sunset (owner's yes, 2026-12-22). A
@@ -7729,5 +7756,5 @@ class TestThePatternBox:
     def test_it_sits_on_live_under_the_shore_box(self):
         now = SOURCE[SOURCE.index('if (CHAIN === "now") {'):]
         now = now[:now.index("  } else {")]
-        assert now.index("windShore(cards, windAged)") < now.index("patternBox(NOW && NOW.wind_regime)")
+        assert now.index("windShore(cards, windAged)") < now.index("patternBox(NOW && NOW.wind_regime, NOW && NOW.breaks)")
         assert SOURCE.count("patternBox(") == 2           # LIVE only, and its definition
