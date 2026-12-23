@@ -1788,6 +1788,43 @@ of hours 27% to 30%, onshore flow's 24% to 21% (`docs/wind_regime.md`).
 `test_the_sea_breeze_ends_an_hour_after_sunset`,
 `test_the_sea_breeze_after_sunset_is_not_daytime`.
 
+### A sea wind that is offshore at the breaks, and a variable wind (2026-12-22)
+
+**The clash.** On 22 Dec at 10 AM the box read "Onshore flow" under three
+"Offshore"s, KNZY from 350. The classes' sectors are KNZY's (sea to its
+west and south, S to 350); the shore box is each break's normal (194, 214,
+221). From 310 North is offshore, from 330 all three. About 540 hours a
+year of sea breeze (330 only) and onshore flow (330-350) are offshore at
+all three.
+
+**What was tried (mock rounds 12-13).** Is there a pattern in 330-350? No:
+two spells in three last an hour; the wind is off the sea both before and
+after in about half the hours, going from sea to land in a quarter. The
+owner refused "Northerly wind" (it restates the direction) and a new name
+altogether; "Cross-shore flow" would have clashed with "Offshore" too.
+"No pattern called" would have gone from 4% to about 10% of hours.
+
+**Built (owner's yes):** the names stay, and a second sentence follows the
+usual one: "It's angled enough to blow offshore at North." / "... at all
+three breaks." `patAngle` uses the shore box's own `sense` and the breaks'
+normals, on the classified hour's wind, so the two boxes share one rule;
+they can still differ when a report newer than the hour is in. "At North
+Island" was mocked in the class sentences and refused. Onshore flow inside
+the sea breeze's hours (340-350, about 40 a year by day) drops "outside
+the sea breeze's hours": `box` gives `sea_breeze_hours`.
+
+**A variable wind is not Calm (owner's report).** VRB at 3 kt read "Calm",
+"No wind to speak of." `calm` is now 0 kt alone (KNZY's archive has no
+steady 1-2 kt); VRB, 3-6 kt and 553 hours over 2021-26, is "No pattern
+called": "The wind has no steady direction, so no pattern fits.", then
+"The variable wind at 8 PM." (the owner's words). Calm 12% to 11% of
+hours, no pattern 4% to 5%. The offshore tiers and the pre-frontal,
+tropical and eddy rules come first, as before.
+`test_a_sea_wind_offshore_at_a_break_says_so`,
+`test_a_variable_wind_is_not_calm`. Left as it was: a Santa Ana's strength
+sentence still says "the wind there is calm" of a variable wind
+(`signs`, `PAT_WIND`).
+
 ### The shore box: "Light" on its own line, 14 under the name (2026-12-20)
 
 **The owner's requests:** "Light offshore" broken onto two lines so the

@@ -1395,7 +1395,7 @@ reload.
     and "than Dec 23's" / "today's" for "that day" and "this week" / "that
     week". tide_wind_sun.md "The Phase box", its follow-up bullet.
 
-### Group 37: the sea breeze to sunset, behind a front, the land breeze's morning -- items 68 and 69 merged (PR #312, notes PR #52, 2026-12-22); item 70 (PR #313); item 71 on branch claude/eager-turing-mwbbze
+### Group 37: the sea breeze to sunset, behind a front, the land breeze's morning -- items 68 and 69 merged (PR #312, notes PR #52, 2026-12-22); item 70 (PR #313); item 71 (PR #314); item 72 on branch claude/eager-turing-mwbbze
 
 68. **"Sea breeze" ends at sunset** (owner's yes, 2026-12-22) -- built:
     `classify`, docs.html's rule line, the regime report re-run.
@@ -1413,9 +1413,14 @@ reload.
     2026-12-22) -- built, merged (PR #313): "Morning, and a light wind off the land." from
     sunrise to the rule's 10 AM end. tide_wind_sun.md, that title.
 71. **The sea breeze runs an hour past sunset** (owner's question and yes,
-    2026-12-22; supersedes 68's end at sunset) -- built: "Evening, and the
+    2026-12-22; supersedes 68's end at sunset) -- built, merged (PR #314): "Evening, and the
     wind is still off the sea." from sunset to sunset + 1 h.
     tide_wind_sun.md, that title.
+72. **A sea wind offshore at the breaks, and a variable wind** (owner's yes
+    on mock round 13, 2026-12-22) -- built: a second sentence naming the
+    breaks it is offshore at; VRB is "No pattern called", not Calm.
+    tide_wind_sun.md, that title. Open, the owner's: a Santa Ana's strength
+    sentence still calls a variable wind "calm".
 
 ### Carryover prompts
 

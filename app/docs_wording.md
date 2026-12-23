@@ -663,11 +663,13 @@ Offshore flow    SAN−TPH ≤ −5 hPa  or  SAN−DAG ≤ −2 hPa
 Pre-frontal      KNZY's pressure down 1 hPa or more in 12 h, and a SE–WSW wind or gust of 12 kt or more
 Behind a front   a wind shift logged at KNZY in the last 12 h, and a WSW–N wind of 10 kt or more
 Tropical         KNZY's dewpoint 18 °C (64 °F) or more, the wind from E to SW
-then KNZY's own  calm (2 kt or less, or variable), sea breeze (10 AM to sunset + 1 h, from S to NW),
+then KNZY's own  calm (0 kt), sea breeze (10 AM to sunset + 1 h, from S to NW),
                  onshore flow (otherwise from S to N), land breeze (sunset + 1 h to 10 AM, from NNW to SE, 10 kt or less)
 ```
 
-A land breeze often outlasts the night, so its rule runs on to 10 AM; from sunrise the box says “Morning” where it said “Night”. A sea breeze fades after sunset rather than stopping, so its rule runs on for an hour, to where the land breeze's hours begin, and the box says “Evening” where it said “Daytime”.
+A land breeze often outlasts the night, so its rule runs on to 10 AM; from sunrise the box says “Morning” where it said “Night”. A sea breeze fades after sunset rather than stopping, so its rule runs on for an hour, to where the land breeze's hours begin, and the box says “Evening” where it said “Daytime”. A variable wind has no direction for these rules to read, so no pattern is called from KNZY's own wind.
+
+KNZY's sea is to its west as well as its south, and the breaks face SSW to SW. So a wind named sea breeze or onshore flow can still be offshore at a break: from about 310° at North, and from about 330° at all three. The box then adds which, by the shore box's own rule (“It's angled enough to blow offshore at North.”).
 
 **What the box says.** The class, by a small symbol of its own (a weather-map mark: isobars for the two offshore classes, a front's line for the pre-frontal southerly, the same line with the wind behind it for behind a front, a drop for tropical, a sun, waves, a moon, a calm circle, and a dotted ring for no pattern). The box is shut to that line until you open it with its caret or a tap anywhere on the line; it stays as you left it, for every hour, until you close the tab. Open, it gives one sentence for the rule that named the class (“The desert is pushing air toward the coast.”), then one line of that rule's evidence at the classified hour: for the two offshore classes the desert's pressures against San Diego's, in hPa whatever the Units setting, the desert minus San Diego so that “+” pushes toward the coast (“Daggett, Mojave +4.7 hPa and Tonopah, Nevada +5.1 hPa”); for the rest KNZY's own reading: the 12-hour fall and the wind for the pre-frontal southerly, when the wind shifted and what it is now for behind a front, the dewpoint for tropical, the wind and the hour for KNZY's own classes. NWS San Diego quotes the same two pressure differences, as “SAN-TPH” and “SAN-DAG”; computed here for the hours its discussions quote them, 81% of SAN−TPH and 85% of SAN−DAG fall within 1 hPa of NWS's own figure. A difference that did not arrive says when it was last in, and is never filled.
 

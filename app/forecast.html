@@ -10490,11 +10490,14 @@ const PATTERN_WHY = {
   // From sunset to the rule's end an hour later (owner's yes, 2026-12-22).
   sea_breeze_evening: "Evening, and the wind is still off the sea.",
   onshore_flow: "The sea’s air is flowing in, outside the sea breeze’s hours.",
+  // Inside them, from past the sea breeze's directions (340-350).
+  onshore_flow_inside: "The sea’s air is flowing in.",
   land_breeze: "Night, and a light wind off the land.",
   // From sunrise to the rule's 10 AM end (owner's report, 2026-12-22).
   land_breeze_morning: "Morning, and a light wind off the land.",
   calm: "No wind to speak of.",
   other: "None of the checks holds.",
+  other_variable: "The wind has no steady direction, so no pattern fits.",
 };
 // The offshore classes' strength (rounds 7-8): has the desert's push
 // reached North Island? Two signs at KNZY at the classified hour,
@@ -10551,11 +10554,10 @@ function patEvidence(R) {
     case "sea_breeze": case "onshore_flow": return from ? `The wind from ${from} at ${at}.` : "";
     case "land_breeze": return from && K.kt != null ? `The wind from ${from} at ${speed(K.kt)}, ${at}.` : "";
     case "calm":
-      return K.kt === 0 ? "North Island reports calm."
-        : K.variable && K.kt != null ? `North Island reports a variable wind at ${speed(K.kt)}.`
-        : from && K.kt != null ? `North Island reports the wind from ${from} at ${speed(K.kt)}.` : "";
+      return "North Island reports calm.";
     case "other":
-      return from ? `The wind from ${from} at ${at} fits no pattern’s direction and hours.`
+      return K.variable ? `The variable wind at ${at}.`
+        : from ? `The wind from ${from} at ${at} fits no pattern’s direction and hours.`
         : "North Island’s wind fits no pattern’s direction and hours.";
     default: return "";
   }
@@ -10573,13 +10575,32 @@ function setPatOpen(open) {
   });
   slideFolds(folds, open);
 }
-function patternBox(R) {
+// Which of an hour's sentences: the sun and the rules' hours pick it.
+function patWhy(R) {
+  const key = R.regime === "land_breeze" && R.daytime ? "land_breeze_morning"
+    : R.regime === "sea_breeze" && R.daytime === false ? "sea_breeze_evening"
+    : R.regime === "onshore_flow" && R.sea_breeze_hours ? "onshore_flow_inside"
+    : R.regime === "other" && (R.knzy || {}).variable ? "other_variable" : R.regime;
+  return PATTERN_WHY[key];
+}
+// A second sentence where a wind named for the sea is offshore at a break
+// (owner's call, mock round 13): by the shore box's own rule (`sense`) and
+// normals, at the classified hour, so the two boxes cannot disagree.
+function patAngle(R, breaks) {
+  const from = (R.knzy || {}).from_deg;
+  if (!(R.regime in {sea_breeze: 1, onshore_flow: 1}) || from == null) return "";
+  const cards = ORDER.map((id) => (breaks || []).find((b) => b.id === id)).filter((b) => b && b.shore_normal_deg != null);
+  const off = cards.filter((b) => sense(-Math.cos((from - b.shore_normal_deg) * Math.PI / 180)) === "offshore")
+    .map((b) => SHORT[b.id]);
+  if (!off.length) return "";
+  return ` It’s angled enough to blow offshore at ${off.length === ORDER.length ? "all three breaks" : off.join(" and ")}.`;
+}
+function patternBox(R, breaks) {
   if (!R || !R.regime || !PATTERN_WORDS[R.regime]) return "";
   const G = R.gradient || {};
   const classAged = agedAttr(R.observed_utc);
   const strong = R.regime in {santa_ana: 1, offshore_flow: 1};
-  const why = PATTERN_WHY[R.regime === "land_breeze" && R.daytime ? "land_breeze_morning"
-    : R.regime === "sea_breeze" && R.daytime === false ? "sea_breeze_evening" : R.regime] + (strong ? ` ${patStrength(R.signs, (R.knzy || {}).rh)}`.trimEnd() : "");
+  const why = patWhy(R) + (strong ? ` ${patStrength(R.signs, (R.knzy || {}).rh)}`.trimEnd() : patAngle(R, breaks));
   const ev = patEvidence(R);
   let body = `<div class="pat-why"${classAged}>${why}</div>` + (ev ? `<div class="pat-ev"${classAged}>${ev}</div>` : "");
   // With neither desert pressure in, a KNZY class cannot rule out offshore
@@ -10805,7 +10826,7 @@ function renderConditions(step, cards) {
         ? windVal(wind.from_deg, wind.speed_kt, wind.gust_kt)
         : '<span class="unit">not collected</span>'}</span>
       ${windHeard(wind) ? windShore(cards, windAged) : ""}
-      ${patternBox(NOW && NOW.wind_regime)}
+      ${patternBox(NOW && NOW.wind_regime, NOW && NOW.breaks)}
       ${windHeard(wind)
         ? srcLines([placeWhen(wind.station_name, wind.observed_utc)])
         : srcLines(wind.note)}
