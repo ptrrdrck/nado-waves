@@ -7,7 +7,9 @@ from forecast import publish
 S = Path(__file__).parent; site = Path(sys.argv[1])
 subprocess.run([sys.executable, S / "patch_app.py", REPO / "app" / "forecast.html", site / "patched.tmp"], check=True)
 subprocess.run([sys.executable, S / "patch_explore.py", site / "patched.tmp", site / "patched.tmp"], check=True)
-page = publish.repoint((site / "patched.tmp").read_text(encoding="utf-8")).replace('"../data/live/windtide_all.json"', '"windtide_all.json"')
+subprocess.run([sys.executable, S / "patch_past.py", site / "patched.tmp", site / "patched.tmp"], check=True)
+page = publish.repoint((site / "patched.tmp").read_text(encoding="utf-8"))
+page = re.sub(r'"\.\./data/live/((?:windtide|forecast|trains|ensemble)_all\.json)"', r'"\1"', page)
 assert "../data/live" not in page.split("<script>", 2)[2].split("</script>")[0].replace("data/live/forecast.json", ""), "a payload still points at the repo"
 (site / "patched.tmp").unlink()
 snap = max(json.load(open(site / f))["generated_utc"] for f in ("now.json", "windtide.json", "series.json"))
@@ -19,7 +21,11 @@ one("<title>Nado Waves</title>", "<title>Charts Lab</title>") if "<title>Nado Wa
 i = page.index("<script>\n// The Swell card's map"); j = page.index("</script>", i) + 9
 page = page[:i] + page[j:]
 one('CHART_OPEN = recall(KEEP.chartOpen) === "open";', 'CHART_OPEN = recall(KEEP.chartOpen) !== "closed";  // mock: opens unfolded\n  window.MOCK_READY && window.MOCK_READY();')
-one("const CHARTS = {now: null, fc: null};", "// mock: opens on the three charts under discussion\nconst CHARTS = {now: [\"wind\", \"departure\", \"height\", \"shore\"].map((view, k) => ({k: k + 101, view, whose: null, own: false, win: null, range: null})), fc: null};")
+slots = lambda first, views: "[" + ", ".join(f'{{k: {first + k}, view: "{v}", whose: null, own: false, win: null, range: null}}' for k, v in enumerate(views)) + "]"
+one("const CHARTS = {now: null, fc: null};", "// mock: opens on the charts under discussion\nconst CHARTS = {now: " + slots(101, ["wind", "departure", "height", "shore"])
+    + ",\n  fc: " + slots(201, ["runs", "diff", "ensemble", "trains", "wind", "tide"]) + "};")
+# MOCK ONLY: a list kept from before these charts had a history would hide them.
+page = page.replace("`${KEEP.chartList}.${chain}`", '`${KEEP.chartList}.${chain === "fc" ? "fc-past" : chain}`')
 head = (S / "mock_head.html").read_text().replace("__SNAP__", snap)
 one('  <figure class="quote" id="quote" hidden></figure>', '  <figure class="quote" id="quote" hidden></figure>\n' + (S / "mock_foot.html").read_text())
 one('<div class="wrap">', head + '\n<div class="wrap">')

@@ -1731,7 +1731,7 @@ a shared piece; the charts' clock is San Diego's.
     after a time for a reader elsewhere; dense dots drawn as one path (six
     years of wind took a redraw 1.5 s, now 0.08 s). Every range's day count
     matched a separate count from the METAR rows. Then the owner's
-    picks for exploring (2026-12-23), in `patch_explore.py`, LIVE only.
+    picks for exploring (2026-12-23), in `patch_explore.py`, on both tabs.
     **Long views**: past 3.2 hours a pixel, each San Diego day, week or month
     is a band from its lowest to its highest hour and a line at its median; a
     period with nothing is a gap, one short of hours says how many; gusts keep
@@ -1739,16 +1739,87 @@ a shared piece; the charts' clock is San Diego's.
     biggest peaks in the dates on screen, one row a storm (no higher hour
     within a seventh of the window, 6 to 72 h), tap to go there, Back to
     return. **Overview strip**: the whole archive under each chart, the dates
-    boxed; drag, pull an edge or tap. It asks for the archive as the chart is
+    boxed; drag, pull a handle or tap. Rebuilt the same day (owner: glitchy,
+    "basically unusable"): the first one redrew the chart at every move, went
+    into the pager's swipe mode, and had no handles on a range under 36 units,
+    so pulling an edge of a week of wind slid it. Now the box follows the
+    finger every frame and the chart is drawn as often as the device can. Its
+    edges are the dates shown, exactly (owner: a box held wider than its
+    dates, with the true ones marked inside, was confusing and hid the data);
+    what a finger holds hangs under the strip, a knob to each edge, spread
+    apart when the edges are close. The knobs change the range, the strip
+    moves it. The scale only grows until the finger lifts;
+    `touch-action: none`, and the pager's touch handlers skip it. In Chromium
+    a drag runs 60 frames a second, longest pause 19 ms (was 78). **Scrubbing** a chart (owner: glitchy
+    the same way) moves the hour's line and readout and never rebuilds them:
+    an element added inside a chart restyles the whole page through its
+    `:has()` rules (18.6 ms on a 4x slowed phone, 0.8 without). 54 to 57 of
+    58 frames there, 29 to 33 before; letting go no longer rebuilds the page.
+    A sideways scrub is kept from iOS's page scroll (`ownTouch`, untested on
+    one). It covers both tabs' charts. Two of these
+    fixes reach past the charts and port with it: the four `MutationObserver`
+    refits skip changes inside `.chart-body` (29 ms of every chart redraw on a
+    4x slowed phone, plain scrubbing too), and `timeTicks` steps by days, not
+    all 52,000 hours. The mock's foot says how the last drag ran, for the
+    owner's iPhone. It asks for the archive as the chart is
     drawn, so an open Charts card always fetches it: 87 KB gzipped for wind and
     tide, 59 for the swell's. With it, 1D/7D/1M keep the
     reader's place and Latest goes to the newest hour. Every period and every
     standout matched a separate count from the payloads. Seen in Chromium
-    only, never on an iPhone. Not picked yet: find days, how unusual, compare
+    only, never on an iPhone. Shore direction's highlight is drawn over the
+    columns beside it (its right edge was under the next one's outline; the
+    app has the same fault, fixed by the port). Height's grey weeks before
+    mid-September are a buoy outage (owner): they stay a gap. Not picked yet: find days, how unusual, compare
     two ranges, linked charts, event marks. Next: the owner's review, then the
     port (`forecast/windtide.py`,
     `publish.py`, the page, tests, docs.html, app_surface.md). The port adds
     a payload: the history file ends 2026-12-09, the live one carries on.
+    **The Forecast tab's history** (owner, 2026-12-23: "a longer historical
+    forecast vs measured experience", approved in this order), in
+    `patch_past.py`, with the strip, long views and standouts above. Forecast +
+    Observed, North vs. South, Swell trains and Tide go back to 2026-09-26, the
+    forecast log's first day; Wind to Sep 30, the first local forecast it holds;
+    Ensemble to January 2023. **How far ahead** (Latest, 1, 3 or 5 days) on
+    Forecast + Observed, North vs. South and Ensemble: the newest forecast made
+    at least that long before each hour, so the line stops that far past now.
+    It opens on Latest. Ranges gain 1M. As shown then, from `data/forecast_log/`
+    (never `46232_recomputed`), a missing hour a gap; no forecast-minus-observed
+    figure, and standouts are the biggest days, never the biggest misses. The
+    shown log keeps every third hour, so Wind's past names the hour it reads.
+    The ensemble's spread is only in the bulletins from 2026-02-25, and
+    46232's observed height is missing from January to mid-July 2026.
+    `build_past.py` writes three files: 32, 23 and 70 KB compressed. All 71,921
+    drawn values, 2,282 long periods and 40 standout lists matched a separate
+    recomputation from the logs. On a 4x slowed phone in Chromium a scrub runs
+    52 to 57 of 58 frames on every chart (Swell trains 21 at first: a layer per
+    see-through dot, now see-through ink, and dots that came and went), a strip
+    drag 30 to 43; at full speed 56 and 57. Never tried on an iPhone.
+    **The port** (owner on the mock, 2026-12-23: "Looks good"; waiting for the
+    go-ahead on this list). One job for both tabs, by running the three patches
+    on `app/forecast.html`. (1) `forecast/windtide.py` writes
+    `windtide_all.json` and gives `windtide.json` the ranges' day counts; its 31
+    days read the history file too, so a few hours now gaps show KNZY's reports.
+    (2) `build_past.py` becomes a builder in `forecast/`, reading the clock from
+    the build and not a mock's file. (3) `publish.py` ships the four new files
+    with a forecast build only, about 8 a day: the page takes its newest hours
+    from the small files, and with every observed publish, 148 a day, the wind
+    and tide archive alone would add some 13 MB a day to `nado-waves-forecast`.
+    (4) The page, both tabs, the charts' clock with it: San Diego's, PST or
+    PDT for a reader elsewhere (item 74's leftover, in `patch_app.py`; on the
+    patched page no chart reads the device's zone). Not ported: `mock_head.html`, `mock_foot.html`, and
+    `build_page.py`'s opening chart lists and its `fc-past` key, so each
+    reader's own list of charts stays. (5) Outside the Charts card: the four
+    refits skip changes inside charts, and the tab swipe skips drags on one.
+    (6) Tests: `CHARTS` in `test_coast_time.py` empties (its scan of
+    the patched page finds none left), and `dayClock` and `dayOnly` go, unused;
+    new ones for the
+    archives, ranges, long views, standouts, strip and how far ahead; a trial of
+    five test files on the "LIVE" half had 31 failures, each to be read as a
+    possible fault before its test changes. (7) `docs.html`: Shore direction's
+    hours, "your device's", "reach back a month", the new features. (8)
+    `app_surface.md`, `chain.md`, `layout.md`, this file. The session "Charts
+    lab CoastTime migration" (claude/great-faraday-r6l8vf) planned the "LIVE"
+    half; its branch holds nothing this one lacks, and its list is folded in.
 74. **San Diego time everywhere else** -- built, branch
     claude/determined-bohr-xieaj1. Every clock time and day on the page and
     docs.html is San Diego's, PST or PDT after a time for a reader whose clock
