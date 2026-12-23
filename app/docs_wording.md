@@ -44,7 +44,7 @@ Each break's number is the buoy's swell carried by physics to where it **breaks*
 
 From the top of the forecast page down. The figures are a real hour, noon on Monday 28 September 2026, at the North break.
 
-Times and days are San Diego's, wherever you read them. If your own clock reads differently, PST or PDT follows the time: “5:00 PM PST”. Ages and countdowns need no zone: they run from this moment. The Charts card's own clock is still your device's.
+Times and days are San Diego's, wherever you read them. If your own clock reads differently, PST or PDT follows the time: “5:00 PM PST”. Ages and countdowns need no zone: they run from this moment.
 
 [annotated card, row by row:]
 - “LIVE” / Forecast
@@ -860,7 +860,10 @@ Each tab's charts are in one card, the last on the tab, folded under its “Char
 - **Pick a view** from the menu above each plot. Every view on the tab is in it, grouped Swell, Wind and Tide.
 - **Pick a break** in the row under the menu, for a view drawn at a break: North, Center, South, and for a swell view the buoys. A place the view cannot be drawn at is greyed: the Window has no buoy, the Ensemble is the buoy's alone, and North vs. South and the wind's and tide's views are not drawn at a place. A chart follows the Swell card's tab: every tap on a Swell tab moves every chart to that break, and a break picked on the Charts card holds until the next tap. A view that cannot be drawn there keeps the last break.
 - **Add a chart** with “+ Add a chart” under the last chart, and take one off with the × beside its menu. The card opens with one chart, the swell's; a new one is the first subject not on the card, else the first view not shown.
-- **Zoom and pan** with 1D / 7D / 1M / All under each chart (on Forecast: 1D / 3D / 7D / All), or pinch, drag, or ctrl + scroll. Each chart keeps its own window.
+- **Zoom and pan** with 1D / 7D / 1M / All under each chart (on Forecast: 1D / 3D / 7D / 1M / All), or pinch, drag, or ctrl + scroll. Each chart keeps its own window. All is everything held, back to the first record. Once you have moved to earlier dates, the buttons keep your place, and “Latest” (on Forecast, “Now”) brings you back.
+- **The strip under a chart** is everything it holds, with the dates on the chart in a box. Slide the box to move through time, pull a knob under it to show more or fewer days, or tap anywhere on the strip to go there.
+- **Zoomed far out**, a chart draws each day, week or month as one step: a band from its lowest hour to its highest and a line at its middle one (the median). Wind keeps its strongest gust. The readout says how many hours are missing, and a period with nothing held is a gap.
+- **Standouts**, under a chart, lists the five biggest moments in the dates on screen, each a peak of its own, so one storm is one row. Tap one to go to it, and Back to return. On Forecast the biggest forecasts and the biggest readings are two separate lists. Neither is a list of misses.
 - **Read a value** by swiping sideways across the plot. The readout above the plot follows your finger and keeps the last hour when you let go. A vertical swipe still scrolls the page.
 - **The tabs keep their own** picked hour and charts, and every chart on a tab shares its picked hour. Wider than a phone, each chart has a button to open it full screen.
 - **A gap is a gap**: an hour with no reading is a break in the line at every zoom, never filled from the hour beside it.
@@ -884,12 +887,12 @@ An hour with no buoy spectrum is a gap: a pale band with no line through it, at 
 
 ### [charts-live-wt] “LIVE”: the Wind and Tide charts
 
-On the same hours and the same window as the Swell charts. Both are read straight from the collected records rather than rebuilt, so nothing done to the chain can change an earlier hour. They reach back a month, or to where the records begin (18 September 2026 for the wind, 17 September for the tide).
+On the same hours and the same window as the Swell charts. Both are read straight from the collected records rather than rebuilt, so nothing done to the chain can change an earlier hour. They reach back to where the records begin: 31 December 2020 for the wind, 17 September 2026 for the tide.
 
 - **Wind**
   The airfield's report taken in the hour up to each hour: its speed, a dot for any gust, and under it the direction it blows from, which a calm or a variable wind does not have. A report is never carried into the next hour. An hour with no report is a gap. The newest report is on the chart as soon as it is on the card, under the coming hour it stands for.
 - **Shore direction**
-  How often the airfield's wind has been offshore, cross-shore, onshore or light at the chart's break, one bar for each hour of the day on your clock. Each bar is that hour on every day counted, one reading a day, by the [same rule](#wind-sense) as the card. The readout says “over N days”, because a bar is many days' readings, not one hour's.
+  How often the airfield's wind has been offshore, cross-shore, onshore or light at the chart's break, one bar for each hour of San Diego's day. Each bar is that hour on every day counted, one reading a day, by the [same rule](#wind-sense) as the card. Two menus say which days: the last 7 or 31, everything held, or a month or season, in one year or in every year together. Each choice says how many days it holds. The readout says “over N days”, because a bar is many days' readings, not one hour's.
 - **Tide**
   The gauge's sample at each hour exactly, carried to the open coast as the card's is, to the newest sample: it ends at the present like the charts beside it. The card's predicted day, in its box, is this tab's one modelled thing.
 - **Departure**
@@ -899,22 +902,24 @@ Night, from sunset to sunrise at the center break, is shaded behind the tide on 
 
 ### [charts-fc-swell] Forecast: the Swell charts
 
-Drawn from the model, every 3 hours, from 48 hours back to the end of the run. They open on three days with the present a quarter of the way in. A break's line is its breaking height only; an hour whose figure was at 5 m of water, or that no run covered, is a gap.
+Drawn from the model, every 3 hours, from the first forecast this page kept (26 September 2026) to the end of the run. They open on three days with the present a quarter of the way in. A past hour is what the page said then, never worked out again with today's chain. A break's line is its breaking height only; an hour whose figure was at 5 m of water, or that no run covered, is a gap.
+
+**How far ahead**, under Forecast + Observed, North vs. South and Ensemble, picks which forecast is drawn for each hour. Latest is the last one out before the hour. 1, 3 or 5 days is the newest one that was out at least that long before it, so the line stops that far past the present: nothing further off has been forecast that far ahead yet. The observations beside it stay the same.
 
 - **Forecast + Observed**
   The newest GFS-Wave run's line over what each of the last eight runs said for the same hours, as the page showed them, and beside the hours that have passed, NDBC 46232 carried in by the same chain, in blue. Where the run lines bunch, the runs agree; where they fan out, the model has been changing its mind. Runs agreeing is not the same as being right, and the spread between them is not a range the swell will fall in.
 - **Swell trains**
-  Each train the chain carries in, a dot at its period, larger for a bigger train, with the heading it comes from under it. A new swell arrives long-period first, so it shows as dots stepping down in period. Trains are split hour by hour, so a dot is not the same train as the one beside it, and they are kept only for the runs whose hours were kept in full.
+  Each train the chain carries in, a dot at its period, larger for a bigger train, with the heading it comes from under it. A new swell arrives long-period first, so it shows as dots stepping down in period. Trains are split hour by hour, so a dot is not the same train as the one beside it. A past hour's are the ones the page showed then, where that hour was kept in full.
 - **North vs. South**
   North's forecast breaking height less South's.
 - **Ensemble**
-  At the buoy only. GEFS-Wave is the same wave model run 31 times from slightly different weather. The dashed line is the mean of its members at the buoy and the shading one standard deviation either side, beside the newest GFS-Wave run and the blue line. It is total height at the buoy with no direction, so it cannot be carried through a break's windows and says nothing about the beach. The chart states how often NDBC 46232 has fallen inside the shading, per lead time, over which dates and how many hours. So far that is far less often than a range that size would imply, because the members agree with each other more closely than any of them agrees with the sea, and their mean runs above the buoy. Nothing has been removed from it or added to it to make it look better.
+  At the buoy only. GEFS-Wave is the same wave model run 31 times from slightly different weather. The dashed line is the mean of its members at the buoy and the shading one standard deviation either side, beside the newest GFS-Wave run and the blue line. It goes back to January 2023, from NOAA's own archive of its runs; the shading starts on 25 February 2026, when they began to carry the spread. It is total height at the buoy with no direction, so it cannot be carried through a break's windows and says nothing about the beach. The chart states how often NDBC 46232 has fallen inside the shading, per lead time, over which dates and how many hours. So far that is far less often than a range that size would imply, because the members agree with each other more closely than any of them agrees with the sea, and their mean runs above the buoy. Nothing has been removed from it or added to it to make it look better.
 
 Only the Ensemble view carries a band, and only beside how often the buoy it is drawn for has fallen inside it. No chart shows a difference between the forecast and the blue line.
 
 ### [charts-fc-wt] Forecast: the Wind and Tide charts
 
-Hourly, over the same reach.
+Hourly for the hours ahead, and back to 30 September 2026 for the wind and 26 September for the tide. The past forecasts were kept every third hour, so an earlier hour's readout names the hour it reads.
 
 - **Wind**
   The National Weather Service's forecast wind at Coronado (the card's Local wind), with a dot for any gust and its direction under it. Beside the hours that have passed, the airfield's measured wind in blue. In grey, GFS-Wave's own wind at the buoy, the one the model makes its wind sea from: hourly to five days and every third hour after, joined across the hours it does not give, never across a measured gap.

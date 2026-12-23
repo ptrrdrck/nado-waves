@@ -100,6 +100,12 @@ jobs:
           # so the Forecast tab's Wind and Tide charts carry them from the
           # first publish. The page is drawn without them if this fails.
           python -m forecast.windtide || echo "::warning title=No wind and tide series::forecast.windtide failed; the charts draw the forecast alone"
+          # The charts' forecast history (forecast.forecasthistory): what each
+          # past hour was forecast at, and the ensemble, up to this build,
+          # which forecast.live has just logged. ~3 s. If it fails, the public
+          # repository keeps the last build's files and the page says only
+          # what they hold.
+          python -m forecast.forecasthistory || echo "::warning title=No forecast history::forecast.forecasthistory failed; the charts keep the last build's"
           python -m forecast.publish --out build/site
 
       # data/live is gitignored -- it is derived output, rebuilt every cycle,

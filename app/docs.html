@@ -456,8 +456,7 @@ svg text{font-family:Archivo,system-ui,sans-serif}
         28 September 2026, at the North break.</p>
       <p>Times and days are San Diego's, wherever you read them. If your own clock reads
         differently, PST or PDT follows the time: &ldquo;5:00 PM PST&rdquo;. Ages and countdowns
-        need no zone: they run from this moment. The Charts card's own clock is still your
-        device's.</p>
+        need no zone: they run from this moment.</p>
       <div class="card mock" aria-hidden="true">
         <div class="row"><span class="pin">1</span><span class="tabs"><span class="on">&ldquo;LIVE&rdquo;</span><span>Forecast</span></span></div>
         <div class="row"><span class="pin">2</span><span class="tabs"><span class="on">North</span><span>Center</span><span>South</span><span>Buoy</span></span></div>
@@ -2341,7 +2340,21 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
           a new one is the first subject not on the card, else the first view not
           shown.</li>
         <li><b>Zoom and pan</b> with 1D / 7D / 1M / All under each chart (on Forecast: 1D / 3D /
-          7D / All), or pinch, drag, or ctrl + scroll. Each chart keeps its own window.</li>
+          7D / 1M / All), or pinch, drag, or ctrl + scroll. Each chart keeps its own window. All is
+          everything held, back to the first record. Once you have moved to earlier dates, the
+          buttons keep your place, and &ldquo;Latest&rdquo; (on Forecast,
+          &ldquo;Now&rdquo;) brings you back.</li>
+        <li><b>The strip under a chart</b> is everything it holds, with the dates on the chart in a
+          box. Slide the box to move through time, pull a knob under it to show more or fewer days,
+          or tap anywhere on the strip to go there.</li>
+        <li><b>Zoomed far out</b>, a chart draws each day, week or month as one step: a band from
+          its lowest hour to its highest and a line at its middle one (the median). Wind keeps its
+          strongest gust. The readout says how many hours are missing, and a period with nothing
+          held is a gap.</li>
+        <li><b>Standouts</b>, under a chart, lists the five biggest moments in the dates on screen,
+          each a peak of its own, so one storm is one row. Tap one to go to it, and Back to return.
+          On Forecast the biggest forecasts and the biggest readings are two separate lists.
+          Neither is a list of misses.</li>
         <li><b>Read a value</b> by swiping sideways across the plot. The readout above the plot
           follows your finger and keeps the last hour when you let go. A vertical swipe still
           scrolls the page.</li>
@@ -2414,8 +2427,8 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
       <h3>&ldquo;LIVE&rdquo;: the Wind and Tide charts</h3>
       <p>On the same hours and the same window as the Swell charts. Both are read straight from
         the collected records rather than rebuilt, so nothing done to the chain can change an
-        earlier hour. They reach back a month, or to where the records begin (18 September 2026
-        for the wind, 17 September for the tide).</p>
+        earlier hour. They reach back to where the records begin: 31 December 2020 for
+        the wind, 17 September 2026 for the tide.</p>
       <dl class="terms">
         <dt>Wind</dt><dd>The airfield's report taken in the hour up to each hour: its speed, a dot
           for any gust, and under it the direction it blows from, which a calm or a variable wind
@@ -2423,9 +2436,11 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
           gap. The newest report is on the chart as soon as it is on the card, under the coming
           hour it stands for.</dd>
         <dt>Shore direction</dt><dd>How often the airfield's wind has been offshore, cross-shore,
-          onshore or light at the chart's break, one bar for each hour of the day on your
-          clock. Each bar is that hour on every day counted, one reading a day, by the
-          <a href="#wind-sense">same rule</a> as the card. The readout says &ldquo;over N
+          onshore or light at the chart's break, one bar for each hour of San
+          Diego's day. Each bar is that hour on every day counted, one reading a day, by the
+          <a href="#wind-sense">same rule</a> as the card. Two menus say which days: the last 7 or
+          31, everything held, or a month or season, in one year or in every year together. Each
+          choice says how many days it holds. The readout says &ldquo;over N
           days&rdquo;, because a bar is many days' readings, not one hour's.</dd>
         <dt>Tide</dt><dd>The gauge's sample at each hour exactly, carried to the open coast as the
           card's is, to the newest sample: it ends at the present like the charts beside it. The
@@ -2440,9 +2455,16 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
 
     <section id="charts-fc-swell" data-from="info: the Forecast tab's Charts card">
       <h3>Forecast: the Swell charts</h3>
-      <p>Drawn from the model, every 3 hours, from 48 hours back to the end of the run. They open
-        on three days with the present a quarter of the way in. A break's line is its breaking
+      <p>Drawn from the model, every 3 hours, from the first forecast this page kept (26 September
+        2026) to the end of the run. They open
+        on three days with the present a quarter of the way in. A past hour is what the page said
+        then, never worked out again with today's chain. A break's line is its breaking
         height only; an hour whose figure was at 5 m of water, or that no run covered, is a gap.</p>
+      <p><b>How far ahead</b>, under Forecast + Observed, North vs. South and Ensemble, picks which
+        forecast is drawn for each hour. Latest is the last one out before the hour. 1, 3 or 5 days
+        is the newest one that was out at least that long before it, so the line stops that far
+        past the present: nothing further off has been forecast that far ahead yet. The
+        observations beside it stay the same.</p>
       <dl class="terms">
         <dt>Forecast + Observed</dt><dd>The newest GFS-Wave run's line over what each of the last
           eight runs said for the same hours, as the page showed them, and beside the hours that
@@ -2453,13 +2475,14 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
         <dt>Swell trains</dt><dd>Each train the chain carries in, a dot at its period, larger for a
           bigger train, with the heading it comes from under it. A new swell arrives long-period
           first, so it shows as dots stepping down in period. Trains are split hour by hour, so a
-          dot is not the same train as the one beside it, and they are kept only for the runs whose
-          hours were kept in full.</dd>
+          dot is not the same train as the one beside it. A past hour's are the ones the page
+          showed then, where that hour was kept in full.</dd>
         <dt>North vs. South</dt><dd>North's forecast breaking height less South's.</dd>
         <dt>Ensemble</dt><dd>At the buoy only. GEFS-Wave is the same wave model run 31 times
           from slightly different weather. The dashed line is the mean of its members at the buoy
           and the shading one standard deviation either side, beside the newest GFS-Wave run and
-          the blue line. It is total height at the buoy with no direction, so it cannot be carried
+          the blue line. It goes back to January 2023, from NOAA's own archive of its runs; the
+          shading starts on 25 February 2026, when they began to carry the spread. It is total height at the buoy with no direction, so it cannot be carried
           through a break's windows and says nothing about the beach. The chart states how often
           NDBC 46232 has fallen inside the shading, per lead time, over which dates and how many
           hours. So far that is far less often than a range that size would imply, because the
@@ -2474,7 +2497,9 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
 
     <section id="charts-fc-wt">
       <h3>Forecast: the Wind and Tide charts</h3>
-      <p>Hourly, over the same reach.</p>
+      <p>Hourly for the hours ahead, and back to 30 September 2026 for the wind and 26 September
+        for the tide. The past forecasts were kept every third hour, so an earlier hour's readout
+        names the hour it reads.</p>
       <dl class="terms">
         <dt id="wind-chart">Wind</dt><dd>The National Weather Service's forecast wind at Coronado (the card's
           Local wind), with a dot for any gust and its direction under it. Beside the hours that

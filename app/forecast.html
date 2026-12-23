@@ -1420,6 +1420,64 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 .chart .plot{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .chart .under{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .chart .ranges{display:flex;gap:2px}
+/* A long view: the band in the page's stronger line grey, the middle in ink. */
+.series .longband,.over .ov-band{fill:var(--line-strong)}
+.series .longband{opacity:.75}
+.series .longhot{fill:var(--ink);opacity:.12}
+.series .lanecell{fill:var(--ink)}
+.chart .legend .sw.longband{height:9px;border-radius:2px;background:var(--line-strong);opacity:.75}
+.chart .legend .sw.lanecell{height:9px;width:14px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--ink))}
+.legend-slot{display:contents}
+/* The overview strip: the dates on screen boxed in ink, the rest dimmed. */
+/* Its own drag both ways, as the play bars: the page never takes the finger. */
+.chart .readout,.chart .plot,.chart .overview{contain:layout}
+.chart .overview{touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;border-radius:4px}
+.chart .overview:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
+.over{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
+.over .ov-frame{fill:var(--paper)}
+.over .day{stroke:var(--line);stroke-width:1}
+.over .tick{font-size:10px;fill:var(--faint);font-variant-numeric:tabular-nums}
+.over .ov-band{fill:var(--soft)}
+.over .ov-off{fill:var(--paper);opacity:.6}
+.over .ov-box{fill:none;stroke:var(--ink);stroke-width:1.5}
+.over .ov-line{fill:none;stroke:var(--ink);stroke-width:1.25}
+.over .ov-knob{fill:var(--ink)}
+.overview.held .ov-box{stroke-width:2}
+/* The row under a chart, and the standouts it opens. */
+.chart .under-row{display:flex;align-items:center;gap:2px;align-self:stretch}
+.chart .under-row .grow{flex:1}
+.chart .legend .sw.gdot.obs{color:var(--measured);opacity:1}
+.over .ov-now{stroke:var(--ink);stroke-width:1;stroke-dasharray:2 2}
+.lead-row{margin-top:2px}
+.lead-name{font-size:12px;font-weight:600;color:var(--soft);padding:2px;white-space:nowrap}
+.so-toggle,.chart-latest,.so-back{font:inherit;font-size:12px;font-weight:600;padding:2px 9px;border:0;border-radius:6px;
+  cursor:pointer;background:transparent;color:var(--soft)}
+.so-toggle{display:inline-flex;align-items:center;gap:3px;padding-left:2px}
+.so-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+  transform-origin:7px 7.22px}  /* the middle of its ink */
+.so-toggle[aria-expanded="true"]{color:var(--ink)}
+.so-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.chart-latest,.so-back{color:var(--surf)}
+.so-toggle:focus-visible,.chart-latest:focus-visible,.so-back:focus-visible,.so-list button:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
+.so:empty{display:none}
+.so{display:flex;flex-direction:column;gap:4px}
+.so-head{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;font-size:13px;color:var(--soft)}
+.so-end{font-weight:600;color:var(--ink)}
+.so-back{margin-left:auto;font-size:13px}
+.so-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.so-list button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:40px;padding:10px 6px 10px 2px;border:0;
+  border-bottom:1px solid var(--line);background:none;font:inherit;font-size:14px;line-height:1.35;color:var(--soft);text-align:left;cursor:pointer}
+.so-list button[aria-pressed="true"]{background:var(--paper)}
+.so-n{flex:none;width:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.so-what{flex:1 1 auto;min-width:0}
+.so-what b{color:var(--ink);font-weight:600}
+.so-when{flex:none;font-variant-numeric:tabular-nums}
+.series .so-ring{fill:var(--card)} .series .so-dot{fill:var(--ink)}
+.series .so-num{font-size:11px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+.charts-card .readout{scroll-margin-top:92px}
+.chart .range-menu{display:flex;justify-content:flex-end;gap:6px;max-width:100%}
+.chart .range-menu .pick-wrap{flex:0 1 auto;min-width:0}
+.chart .range-menu .pick{min-width:0;max-width:100%;text-overflow:ellipsis;field-sizing:content}
 .chart .ranges button{font:inherit;font-size:12px;font-weight:600;padding:2px 9px;border:0;
                       border-radius:6px;cursor:pointer;background:transparent;color:var(--soft)}
 .chart .ranges button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
@@ -1509,13 +1567,13 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
    when the measured line beside it took the site blue. */
 .series .ln.ens{stroke:var(--soft);stroke-width:1.5;stroke-dasharray:5 3} .series .pt.ens,.series .hot.ens{fill:var(--soft)}
 .series .ensband{fill:var(--soft);opacity:.2}
-.series .tr{fill:var(--ink);opacity:.75}
-.series .tr.ws{fill:var(--card);stroke:var(--ink);stroke-width:1;opacity:.75}
-.series .tr.on{opacity:1;stroke:var(--card);stroke-width:1.5}
+.series .tr{fill:var(--ink);fill-opacity:.75;stroke-opacity:.75}
+.series .tr.ws{fill:var(--card);stroke:var(--ink);stroke-width:1}
+.series .tr.on{fill-opacity:1;stroke-opacity:1;stroke:var(--card);stroke-width:1.5}
 .series .tr.ws.on{stroke:var(--ink)}
 .series .dir{fill:var(--ink)}
 .series .og{stroke:var(--soft);stroke-width:3;stroke-linecap:round;opacity:.7}
-.series .dir.og{fill:var(--soft);stroke:none;opacity:.7}
+.series .dir.og{fill:var(--soft);stroke:none;fill-opacity:.7}
 .series .hn{fill:var(--ink)} .series .hn.on{stroke:var(--card);stroke-width:1.5}
 .series .oglabel{fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
 .chart .legend .sw.og{height:3px;color:var(--soft);opacity:.7}
@@ -1661,7 +1719,7 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 /* The Wind and Tide cards' charts: gusts as dots, the measured direction in
    the measured blue, and the Now tab's predicted tide dashed and soft -- the
    one modelled line on that tab. */
-.series .gust{fill:var(--ink);opacity:.55} .series .gust.obs{fill:var(--measured);opacity:.8}
+.series .gust{fill:var(--ink);fill-opacity:.55} .series .gust.obs{fill:var(--measured);fill-opacity:.8}
 .series .dir.obs{fill:var(--measured)}
 /* Shore direction, in greys only (owner's call, 2026-10-01): an ordered
    scale from the page's ink for offshore down to the faintest rule for
@@ -1685,7 +1743,7 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 /* GFS-Wave's own wind on the Forecast tab's wind chart: the model's, at the
    buoy, drawn under the local forecast in the page's soft grey. */
 .series .ln.model{stroke:var(--soft);stroke-width:1.5} .series .pt.model,.series .hot.model{fill:var(--soft)}
-.series .dir.model{fill:var(--soft);opacity:.7}
+.series .dir.model{fill:var(--soft);fill-opacity:.7}
 .chart .legend .sw.model{color:var(--soft);height:1.5px}
 .series .ln.pred{stroke:var(--soft);stroke-width:1.5;stroke-dasharray:4 3} .series .pt.pred{fill:var(--soft)}
 .series .lane{stroke:var(--line-strong);stroke-width:1}
@@ -2433,6 +2491,12 @@ const SERIES_SOURCE = PARAM.get("series") || "../data/live/series.json";
 const SERIES_ALL_SOURCE = PARAM.get("series_all") || "../data/live/series_all.json";
 // The measured wind and tide each hour, and the next day's predicted tide
 // (forecast.windtide), drawn under the Wind and Tide cards on both tabs.
+const WINDTIDE_ALL_SOURCE = PARAM.get("windtide_all") || "../data/live/windtide_all.json";
+const PAST_SOURCE = {
+  forecast: PARAM.get("forecast_all") || "../data/live/forecast_all.json",
+  trains: PARAM.get("trains_all") || "../data/live/trains_all.json",
+  ensemble: PARAM.get("ensemble_all") || "../data/live/ensemble_all.json",
+};
 const WINDTIDE_SOURCE = PARAM.get("windtide") || "../data/live/windtide.json";
 // Every readable arrival, and every hurricane the card would have named, over
 // the archive (forecast.originhistory), for the Origins chart on the LIVE tab.
@@ -3130,6 +3194,15 @@ const coastDay = (ms) => new Intl.DateTimeFormat("en-CA",
 const dayParts = (key) => { const [y, m, d] = key.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
 // "Oct 15", month first: every date on both tabs (owner's call, 2026-12-10;
 // "15 Oct", as the owner first wrote it, until then).
+// A chart's words for a moment: "Wed, Dec 23, 1:00 AM", with the year once it
+// is not this one, and the zone for a reader elsewhere.
+const thisYear = (ms) => CoastTime.at(ms).y === CoastTime.at(Date.now()).y;
+const chartClock = (iso) => { const ms = Date.parse(iso); return CoastTime.text(ms, {weekday: "short",
+  month: "short", day: "numeric", ...(thisYear(ms) ? {} : {year: "numeric"}), hour: "numeric", minute: "2-digit"})
+  + CoastTime.zone(ms); };
+const chartTime = (iso) => CoastTime.text(Date.parse(iso), {hour: "numeric", minute: "2-digit"}) + CoastTime.zone(Date.parse(iso));
+const chartDay = (iso) => { const ms = Date.parse(iso); return CoastTime.text(ms, {month: "short", day: "numeric",
+  ...(thisYear(ms) ? {} : {year: "numeric"})}); };
 const dayText = (key) => `${dayParts(key).toLocaleString("en-US", {month: "short", timeZone: "UTC"})} ${dayParts(key).getUTCDate()}`;
 const dayOfUtc = (iso) => dayText(coastDay(Date.parse(iso)));
 // "Oct 16–17", or "Oct 31–Nov 1" across a month.
@@ -5149,15 +5222,20 @@ function fitPills(root = document) {
 // Every render rewrites the cards, and every second's tick rewrites the
 // countdowns; fit the new rows and pills before they are painted.
 // Each page's cards, as each is drawn.
+const pastCharts = (fit) => (records) => {
+  if (records.some(({target}) => !(target.closest && target.closest(".chart-body")))) fit();
+};
 if (typeof MutationObserver !== "undefined" && document.getElementById("now-conditions")) {
   for (const strip of PAGE_CHAINS.map((chain) => pg(chain, "conditions"))) {
-    new MutationObserver(() => fitTrains(strip))
+    new MutationObserver(pastCharts(() => ownTouch(strip)))
       .observe(strip, {childList: true, subtree: true});
-    new MutationObserver(() => fitPills(strip))
+    new MutationObserver(pastCharts(() => fitTrains(strip)))
       .observe(strip, {childList: true, subtree: true});
-    new MutationObserver(() => fitHeads(strip))
+    new MutationObserver(pastCharts(() => fitPills(strip)))
       .observe(strip, {childList: true, subtree: true});
-    new MutationObserver(() => fitSwellSpark(strip))
+    new MutationObserver(pastCharts(() => fitHeads(strip)))
+      .observe(strip, {childList: true, subtree: true});
+    new MutationObserver(pastCharts(() => fitSwellSpark(strip)))
       .observe(strip, {childList: true, subtree: true});
   }
 }
@@ -7128,10 +7206,10 @@ const CHART_MODES = [
 // windows. North vs. South is about the breaks and the same at each, so it
 // has no break row (`row: false`).
 const FC_MODES = [
-  {id: "runs", label: "Forecast + Observed", at: "all"},
+  {id: "runs", label: "Forecast + Observed", at: "all", leads: true},
   {id: "trains", label: "Swell trains", at: "all"},
-  {id: "diff", label: "North vs. South", at: "breaks", row: false},
-  {id: "ensemble", label: "Ensemble", at: "buoy"},
+  {id: "diff", label: "North vs. South", at: "breaks", row: false, leads: true},
+  {id: "ensemble", label: "Ensemble", at: "buoy", leads: true},
 ];
 
 // THE CHARTS CARD (owner's design, 2026-11-30, from the claude.ai mock
@@ -7178,7 +7256,7 @@ function newChart(chain, viewId = null) {
     viewId = (subj ? views.find((v) => v.subj === subj)
       : views.find((v) => !on.some((o) => o.id === v.id)) || views[0]).id;
   }
-  return {k: ++CHART_K, view: viewId, whose: null, own: false, win: null};
+  return {k: ++CHART_K, view: viewId, whose: null, own: false, win: null, range: null};
 }
 const chartKey = (c, chain = CHAIN) => `${chain}-${c.k}`;
 function chartSlot(key) {
@@ -7214,7 +7292,7 @@ function chartModeFor(key) {
 // of three kept from before opens as one, once.
 function keepCharts(chain = CHAIN) {
   remember(`${KEEP.chartList}.${chain}`, JSON.stringify(chartList(chain)
-    .map((c) => ({view: c.view, whose: c.whose, own: c.own,
+    .map((c) => ({view: c.view, whose: c.whose, own: c.own, range: c.range || null, lead: c.lead || 0,
                   span: c.win ? c.win.to - c.win.from : null}))));
 }
 function recallCharts(chain) {
@@ -7225,7 +7303,7 @@ function recallCharts(chain) {
     const can = viewPlaces(chartViewOf(c.view, chain)) || [];
     const own = !!c.own && can.includes(c.whose);
     const win = typeof c.span === "number" && c.span > 0 ? {from: 0, to: c.span, follow: true} : null;
-    return {k: ++CHART_K, view: c.view, whose: own ? c.whose : null, own, win};
+    return {k: ++CHART_K, view: c.view, whose: own ? c.whose : null, own, win, range: c.range || null, lead: LEADS.some(([d]) => d === c.lead) ? c.lead : 0};
   });
   if (list.length) CHARTS[chain] = list;
 }
@@ -7238,6 +7316,10 @@ function chartToggle() {
     aria-label="Charts"><svg viewBox="0 0 16 16" aria-hidden="true">`
     + `<path d="M3.5 10 8 5.5 12.5 10"/></svg></button>`;
 }
+
+// How far ahead of each hour a chart's forecast was made, in days: 0 is the
+// latest. A chart's own choice, on the views that take one (`leads`).
+const leadOf = (key) => { const c = chartSlot(key), v = c && CHAIN === "fc" && chartViewOf(c.view); return v && v.leads ? c.lead || 0 : 0; };
 
 // Flips every caret and fold in place, so the drawing's picks and the
 // countdowns keep their place.
@@ -7313,6 +7395,7 @@ const FC_RANGES = [
   {id: "1d", label: "1D", hours: 24},
   {id: "3d", label: "3D", hours: 72},
   {id: "7d", label: "7D", hours: 168},
+  {id: "1m", label: "1M", hours: 720},
   {id: "all", label: "All", hours: Infinity},
 ];
 const chartRangeList = () => (CHAIN === "fc" ? FC_RANGES : CHART_RANGES);
@@ -7329,9 +7412,6 @@ const signedHeight = (m) => {
   const a = Math.abs(m);
   return dual(`${sign}${(a * FT_PER_M).toFixed(1)} ft`, `${sign}${a.toFixed(2)} m`);
 };
-const dayClock = (iso) => new Date(iso).toLocaleString(undefined, {
-  weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
-});
 
 // A heights axis in feet, placed in metres: the data stays SI and the
 // conversion is the page's one constant. The top (and, for a signed axis, the
@@ -7364,9 +7444,10 @@ function feetAxis(reach, {floor = 0.3, signed = false} = {}) {
 // it no longer matches today's chain) it is the week alone.
 let MERGED = null, MERGED_KEY = "";
 function chartSteps(id) {
+  const mode = chartModeFor(id);
   id = paneOf(id);
   if (isWT(id)) return wtSteps(id);
-  return CHAIN === "fc" ? fcSteps() : nowSteps();
+  return CHAIN !== "fc" ? nowSteps() : mode === "ensemble" ? ensSteps() : fcLongSteps();
 }
 function nowSteps() {
   const recent = (SERIES && SERIES.steps) || [];
@@ -7431,6 +7512,7 @@ function chartView(steps, key) {
 // Ask for a window, in step indices. On Now, past the loaded hours on the
 // left, or wider than all of them, asks for the archive.
 function setChartView(steps, v0, v1, key) {
+  standLetGo(key);
   const last = steps.length - 1;
   const t0 = Date.parse(steps[0].valid_utc);
   const per = stepMs(steps);
@@ -7442,9 +7524,9 @@ function setChartView(steps, v0, v1, key) {
   }
   const now = CHAIN !== "fc";
   const from = t0 + v0 * per, to = t0 + v1 * per;
-  // The swell's week decides whether the archive is wanted, whichever
-  // chart was zoomed.
-  const week = now ? (steps.kind === "wt" ? nowSteps() : steps) : [];
+  // Past the loaded hours, the chart's own archive is wanted.
+  if (now && steps.kind === "wt" && (from < t0 - HOUR_MS / 2 || to - from > last * per + HOUR_MS / 2)) wantWT();
+  const week = now && steps.kind !== "wt" ? steps : [];
   if (week.length > 1) {
     const w0 = Date.parse(week[0].valid_utc);
     if (from < w0 - HOUR_MS / 2 || to - from > (week.length - 1) * HOUR_MS + HOUR_MS / 2) wantAll();
@@ -7452,8 +7534,14 @@ function setChartView(steps, v0, v1, key) {
   setWin(key, {from, to, follow: now && v1 >= last - 0.5});
 }
 
+// The reader moved the chart: the list is the dates on screen again.
+function standLetGo(key) {
+  const c = chartSlot(key);
+  if (c && c.out && c.out.held) { c.out.held = null; c.out.at = null; }
+}
 function setChartRange(hours, key) {
-  if (!isFinite(hours) && CHAIN !== "fc") wantAll();
+  standLetGo(key);
+  if (!isFinite(hours) && CHAIN !== "fc") { if (isWT(paneOf(key))) wantWT(); else wantAll(); }
   const span = isFinite(hours) ? hours : 1e9;
   setWin(key, {from: 0, to: span * HOUR_MS, follow: true});
 }
@@ -7489,6 +7577,7 @@ function chartWantsMore(steps, key) {
 
 // Why the chart is showing less than was asked for, or nothing.
 function chartNote(steps, key) {
+  if (CHAIN === "fc") return archiveState(steps) === "failed" ? "Earlier forecasts could not be loaded." : "";
   if (steps.kind === "wt") return wtNote(steps, key);
   if (!chartWantsMore(steps, key)) return "";
   if (ALL_STATE === "loading") return "Loading earlier hours…";
@@ -7504,15 +7593,17 @@ function chartNote(steps, key) {
 // line last so it sits on top), how its axis scales, and how an hour reads
 // out. The axis itself depends on the window, so it is `chartDomain`'s.
 const SPECS = new Map();
-function chartSpec(id, mode, steps = chartSteps(id)) {
-  const memo = `${CHAIN}|${id}|${mode}|${steps.length}|${steps.key || (steps === MERGED ? MERGED_KEY
+// What a chart in the card draws, with its own choice of how far ahead.
+const specFor = (key, steps) => chartSpec(paneOf(key), chartModeFor(key), steps, leadOf(key));
+function chartSpec(id, mode, steps = chartSteps(id), lead = 0) {
+  const memo = `${CHAIN}|${id}|${mode}|${lead}|${steps.length}|${steps.key || (steps === MERGED ? MERGED_KEY
     : steps === FC_STEPS ? FC_KEY : SERIES && SERIES.generated_utc)}`
     + (mode === "origins" ? `|${ORIGINS && ORIGINS.generated_utc}` : "")
     + (id === BUOY_TAB && CHAIN === "now"
       ? `|${BUOYS && BUOYS.generated_utc}|${BUOYS_ALL && BUOYS_ALL.generated_utc}` : "");
   if (SPECS.has(memo)) return SPECS.get(memo);
   if (SPECS.size > 24) SPECS.clear();
-  const spec = buildSpec(id, mode, steps);
+  const spec = buildSpec(id, mode, steps, lead);
   SPECS.set(memo, spec);
   return spec;
 }
@@ -7674,9 +7765,9 @@ function trackPath(tr, a, z, X, Y, cols) {
   return (d ? `<path class="ln ${tr.cls}" d="${d}"/>` : "") + dots;
 }
 
-function buildSpec(id, mode, steps) {
+function buildSpec(id, mode, steps, lead = 0) {
   if (isWT(id)) return wtSpec(id, steps, mode);
-  if (CHAIN === "fc") return fcSpec(id, mode, steps);
+  if (CHAIN === "fc") return fcSpec(id, mode, steps, lead);
   const station = SERIES.station || "the buoy";
   const live = (s) => !s.gap && !s.pending && !s.unbuilt;
   const brk = (s, bid) => (live(s) && s.breaks && s.breaks[bid]) || {};
@@ -7700,7 +7791,7 @@ function buildSpec(id, mode, steps) {
       return best;
     };
     return {
-      scale: "height",
+      scale: "height", say: height, ends: [["hi", "Biggest"]],
       lines: [{cls: "main", label: main, values}],
       tracks,
       near,
@@ -7711,7 +7802,7 @@ function buildSpec(id, mode, steps) {
       // "Buoy" alone when it is the only line, as it always read.
       read: (i) => [value(`${tracks.length ? main : "Buoy"} ${height(values[i])}`), ...tracks.map((tr) => {
         const p = near(tr, i);
-        return p ? `${tr.label} ${height(p.v)} at ${clock(p.t)}` : `${tr.label} —`;
+        return p ? `${tr.label} ${height(p.v)} at ${chartTime(p.t)}` : `${tr.label} —`;
       })].join(" &middot; "),
     };
   }
@@ -7726,7 +7817,7 @@ function buildSpec(id, mode, steps) {
       values: steps.map((s) => num(brk(s, b).hs_m)),
     })).filter((ln) => ln.values.some((v) => v != null));
     return {
-      scale: "height",
+      scale: "height", say: height, ends: [["hi", "Biggest"]],
       lines: [...others, {cls: "main", label: name, values}],
       legend: others.length ? [{cls: "main", label: name}, ...others] : undefined,
       says: `${name}'s breaking height each hour`
@@ -7745,7 +7836,7 @@ function buildSpec(id, mode, steps) {
       return v == null ? null : -v;
     });
     return {
-      scale: "diff",
+      scale: "diff", say: signedHeight, ends: [["hi", "North bigger"], ["lo", "South bigger"]],
       lines: [{cls: "main", label: "North less South", values}],
       zero: true, above: "North bigger", below: "South bigger",
       says: "North's breaking height less South's, the same on every break's tab. "
@@ -7763,7 +7854,7 @@ function buildSpec(id, mode, steps) {
     const arcs = (card.swell_window || []).filter((w) => isFinite(w.from) && isFinite(w.to));
     const from = steps.map((s) => num(buoyOf(s).from_deg));
     return {
-      scale: "window",
+      scale: "window", say: (v) => `${Math.round(100 * v)}%`, ends: [["hi", "Highest"], ["lo", "Lowest"]],
       lines: [{cls: "main", label: name, values}],
       lane: {values: from, arcs},
       legend: [{cls: "main", label: `${name}'s share`}, {cls: "winband", label: `${name}'s windows`},
@@ -7828,6 +7919,93 @@ function buildSpec(id, mode, steps) {
 // Only a breaking height is drawn for a break, as on Now: the 5 m figure is
 // another quantity, and a line that switched to it would draw a step nothing
 // caused.
+// THE FORECAST'S HISTORY (owner's ask, 2026-12-23: "a longer historical forecast
+// vs measured experience"). Every third hour since the forecast log began, and
+// for each what the page said of it: at the hour itself (`latest`, the last
+// forecast before it) and 1, 3 and 5 days before. Three files, each asked for
+// by the charts that draw it: the heights, wind and tide; the swell trains; and
+// GEFS-Wave at the buoy, whose archive goes back to 2023. As shown then, never
+// rebuilt; an hour nothing covered is a gap.
+const LEADS = [[0, "Latest"], [1, "1 day"], [3, "3 days"], [5, "5 days"]];
+const PAST = {forecast: {got: null, state: "idle"}, trains: {got: null, state: "idle"}, ensemble: {got: null, state: "idle"}};
+function wantPast(name) {
+  const p = PAST[name];
+  if (p.state !== "idle") return;
+  p.state = "loading";
+  const land = (got) => { p.got = got && got.start_utc ? got : null; p.state = p.got ? "loaded" : "failed"; show(); };
+  fetch(fresh(PAST_SOURCE[name]), {cache: "no-store"}).then((r) => (r.ok ? r.json() : null)).then(land).catch(() => land(null));
+}
+const pastKey = () => ["forecast", "trains", "ensemble"].map((n) => (PAST[n].got ? PAST[n].got.generated_utc : "")).join("|");
+const fromMm = (list, k) => (list && list[k] != null ? list[k] / 1000 : null);
+const NO_SIDE = {breaks: {}, buoy: null};
+// The run's hours with every logged hour before them.
+let FC_LONG = [];
+function fcLongSteps() {
+  const near = fcSteps(), A = PAST.forecast.got, T = PAST.trains.got;
+  const key = `${FC_KEY}|${pastKey()}`;
+  if (FC_LONG.key === key) return FC_LONG;
+  let out = near.slice();
+  if (A && near.length > 1) {
+    const t0 = Date.parse(A.start_utc), per = A.step_h * HOUR_MS, first = Math.round((Date.parse(near[0].valid_utc) - t0) / per);
+    const gaps = new Set(A.gaps);
+    const ahead = (k) => Object.fromEntries(LEADS.slice(1).map(([d]) => [d, {buoy: fromMm(A.hs_mm[d].buoy, k),
+      breaks: Object.fromEntries(ORDER.map((id) => [id, fromMm(A.hs_mm[d][id], k)]))}]));
+    const train = ([hs, period_s, ws, ...heads]) => ({hs_m: hs / 1000, period_s, wind_sea: !!ws, from_deg: heads.length ? heads[0] : null,
+      lobes: heads.length > 1 ? heads.map((h) => [h]) : []});
+    const trains = (id, k) => { const got = T && T.trains[id] && T.trains[id][k]; return got ? got.map(train) : null; };
+    const side = (id, k) => ({hs_m: fromMm(A.hs_mm[0][id], k), trains: trains(id, k)});
+    // What 46232 measured at an hour, from the archive.
+    const seen = (k) => {
+      const held = k >= 0 && k < A.past && !gaps.has(k) && fromMm(A.observed_mm.buoy, k) != null;
+      return {observed: held ? {buoy: fromMm(A.observed_mm.buoy, k), breaks: Object.fromEntries(ORDER.map((id) => [id, fromMm(A.observed_mm[id], k)]))} : null,
+        state: held ? "value" : gaps.has(k) ? "gap" : "none"};
+    };
+    const older = [];
+    for (let k = 0; k < first; k++) {
+      older.push({valid_utc: isoHour(t0 + k * per), from: "past", lead_h: null, cycle_utc: null, run: NO_SIDE,
+        shown: k < A.past ? {buoy: side("buoy", k), breaks: Object.fromEntries(ORDER.map((id) => [id, side(id, k)]))} : NO_SIDE,
+        ...seen(k), earlier: [], ens: null, ahead: ahead(k)});
+    }
+    // measured.json's 48 hours move on with every collection and the run's own
+    // with every forecast, so the run's first hours can fall before them: those
+    // are the archive's, not hours nothing measured.
+    out = older.concat(near.map((st, i) => ({...st, ...(st.state === "none" ? seen(first + i) : {}), ahead: ahead(first + i)})));
+  }
+  out.kind = "fc";
+  out.key = key;
+  return (FC_LONG = out);
+}
+// The ensemble's own hours: its archive is three years longer than the log.
+let ENS_LONG = [];
+function ensSteps() {
+  const fcs = fcLongSteps(), A = PAST.ensemble.got, key = `ens|${fcs.key}`;
+  if (ENS_LONG.key === key) return ENS_LONG;
+  let out = fcs.slice();
+  if (A && fcs.length > 1) {
+    const t0 = Date.parse(A.start_utc), per = A.step_h * HOUR_MS, first = Math.round((Date.parse(fcs[0].valid_utc) - t0) / per);
+    const of = (d, k) => { const m = fromMm(A.leads[d].mean_mm, k); return m == null ? null : {hs_mean_m: m, hs_spread_m: fromMm(A.leads[d].spread_mm, k)}; };
+    const ahead = (k) => Object.fromEntries(LEADS.slice(1).map(([d]) => [d, of(d, k)]));
+    out = [];
+    for (let k = 0; k < first; k++) {
+      const seen = fromMm(A.observed_mm, k);
+      out.push({valid_utc: isoHour(t0 + k * per), from: "past", run: NO_SIDE, shown: NO_SIDE, observed: seen == null ? null : {buoy: seen, breaks: {}},
+        state: seen == null ? "gap" : "value", earlier: [], ens: of(0, k), ensAhead: ahead(k)});
+    }
+    // A run is out six hours after it starts: an hour gone by has the run that
+    // was out by then or nothing, never its own first hours read back.
+    fcs.forEach((st, i) => out.push({...st, ens: st.valid_utc <= A.generated_utc ? of(0, first + i) : st.ens, ensAhead: ahead(first + i)}));
+  }
+  out.kind = "ens";
+  out.key = key;
+  return (ENS_LONG = out);
+}
+// The hours a line covers, first reading to last: outside them nothing is missing.
+function dueWithin(values) {
+  let a = 0, z = values.length - 1;
+  while (a <= z && values[a] == null) a++;
+  while (z >= a && values[z] == null) z--;
+  return (i) => i >= a && i <= z;
+}
 let FC_STEPS = [], FC_KEY = "";
 function fcSteps() {
   if (!DATA || !STEPS.length) return [];
@@ -7912,15 +8090,12 @@ function fcNowAt(steps) {
   return at >= 0 && at <= steps.length - 1 ? at : null;
 }
 
-// A date without its time: "27 Sep".
-const dayOnly = (iso) => new Date(iso).toLocaleDateString(undefined, {day: "numeric", month: "short"});
-
 // Heights either side of a spread of runs, imperial first: "2.8–3.4 ft
 // (0.85–1.04 m)".
 const heightSpan = (lo, hi) => (Math.abs(hi - lo) < 0.005 ? height(lo)
   : dual(`${dashed((lo * FT_PER_M).toFixed(1), (hi * FT_PER_M).toFixed(1))} ft`, `${dashed(lo.toFixed(2), hi.toFixed(2))} m`));
 
-function fcSpec(id, mode, steps) {
+function fcSpec(id, mode, steps, lead = 0) {
   const station = buoyFeed(DATA.station) || "the buoy";
   const buoy = id === BUOY_TAB;
   const name = buoy ? "The buoy" : SHORT[id] || id;
@@ -7929,6 +8104,21 @@ function fcSpec(id, mode, steps) {
   const value = (text, cls = "") => `<span class="v${cls ? " " + cls : ""}">${text}</span>`;
   const now = fcNowAt(steps);
   const obsLabel = `Observed at ${station}, carried in`;
+  // The forecast on the chart: the last one before each hour that has passed and
+  // the newest run after, or the one made `lead` days before each. An hour gone
+  // by that no forecast covered in advance is a gap, never the newest run's own
+  // first hours read back: those were already past when it came out.
+  const ago = lead === 1 ? "1 day" : `${lead} days`;
+  const word = (st) => (lead ? st.ahead && st.ahead[lead] : st.shown);
+  const newest = (st) => (st.from === "past" ? null : st.shown);
+  const said = lead ? `Forecast ${ago} ahead` : "Latest forecast";
+  const ahead = (i) => now != null && i > now;
+  // Whether an hour is still further off than the choice: its forecast has not been made.
+  const yet = (i) => { const A = PAST.forecast.got; return !!A && Date.parse(steps[i].valid_utc) - lead * 24 * HOUR_MS > Date.parse(A.generated_utc); };
+  // An hour's forecast in words, or why there is none.
+  const wordRead = (i, text) => (text != null ? `<span class="v">${lead ? `${said}` : steps[i].from === "past" ? "Shown then" : "Newest GFS-Wave run"} ${text}</span>`
+    : !lead ? "no forecast for this hour" : !PAST.forecast.got ? "earlier forecasts not loaded" : yet(i) ? `not yet ${ago} ahead` : `no forecast was kept from ${ago} ahead`);
+  const alongside = (i, text) => (lead && ahead(i) && text != null ? ` &middot; newest run ${text}` : "");
   // The observed half of a readout: a value, or why there is none. Nothing
   // for an hour still ahead -- the line is only ever beside something that
   // has already happened.
@@ -7939,7 +8129,6 @@ function fcSpec(id, mode, steps) {
     return st === "gap" ? ` &middot; no ${station} spectrum, left as a gap`
       : st === "pending" ? " &middot; observed: not in yet" : "";
   };
-  const which = (i) => (steps[i].from === "past" ? "shown then" : "forecast");
 
   if (mode === "diff" && !buoy) {
     const diff = (side) => {
@@ -7948,18 +8137,23 @@ function fcSpec(id, mode, steps) {
       const a = n && typeof n === "object" ? n.hs_m : n, z = so && typeof so === "object" ? so.hs_m : so;
       return a == null || z == null ? null : a - z;
     };
-    const values = steps.map((st) => diff(st.shown));
+    const values = steps.map((st) => diff(word(st)));
+    const latest = steps.map((st) => diff(newest(st)));
     const observed = steps.map((st) => diff(st.observed));
+    const seen = (i) => (observed[i] != null ? `observed ${signedHeight(observed[i])}` : ahead(i) ? "still to come" : "not observed");
     return {
-      scale: "diff", now,
-      lines: [{cls: "obs", label: obsLabel, values: observed},
-              {cls: "main", label: "North less South", values}],
+      scale: "diff", now, say: signedHeight, ends: [["hi", "North bigger"], ["lo", "South bigger"]], beside: seen,
+      called: "Forecast", each: "forecasts", due: dueWithin(values),
+      lines: [...(lead ? [{cls: "model", label: "Newest GFS-Wave run", said: "newest run", values: latest}] : []),
+              {cls: "obs", label: obsLabel, said: "observed", values: observed},
+              {cls: "main", label: lead ? `North less South, ${said.toLowerCase()}` : "North less South, latest forecast", values}],
       zero: true, above: "North bigger", below: "South bigger",
       says: "North's forecast breaking height less South's, every 3 hours, the same on every "
         + "break's tab. Before this run was published it is what the page showed then; the blue "
         + `line is ${station}'s own spectrum at those hours, carried in by the same chain`,
-      read: (i) => value(`${which(i) === "forecast" ? "Forecast" : "Shown then"}, North less South `
-        + signedHeight(values[i])) + obsRead(i, observed[i] == null ? null : signedHeight(observed[i])),
+      read: (i) => wordRead(i, values[i] == null ? null : `North less South ${signedHeight(values[i])}`)
+        + alongside(i, latest[i] == null ? null : signedHeight(latest[i]))
+        + obsRead(i, observed[i] == null ? null : signedHeight(observed[i])),
     };
   }
 
@@ -7972,6 +8166,9 @@ function fcSpec(id, mode, steps) {
       const got = of(st.shown);
       return got && got.trains ? got.trains.filter((tr) => !tr.local && isFinite(tr.period_s)) : null;
     });
+    // For the standouts: each hour's longest swell, and its biggest train.
+    const best = (rank, of = () => true) => trainsAt.map((list) => (list || []).filter(of).reduce((m, tr) => (!m || tr[rank] > m[rank] ? tr : m), null));
+    const longest = best("period_s", (tr) => !tr.wind_sea), biggest = best("hs_m");
     const dots = [], points = [];
     trainsAt.forEach((list, i) => (list || []).forEach((tr) => {
       const r = Math.max(1.2, Math.min(5, 2.4 * Math.sqrt(Math.max(0, tr.hs_m || 0))));
@@ -7984,7 +8181,11 @@ function fcSpec(id, mode, steps) {
                     {cls: "ring", label: "Wind sea"}];
     if (arcs.length) legend.push({cls: "winband", label: `${name}'s windows`});
     return {
-      scale: "period", now, lines: [], dots, legend,
+      scale: "period", now, lines: [], dots, legend, mini: true, say: (v) => `${v.toFixed(1)} s`,
+      ends: [["hi", "Longest period", {values: longest.map((tr) => tr && tr.period_s), held: (i) => trainsAt[i] != null, each: "forecasts",
+          beside: (i) => `${height(longest[i].hs_m)} from ${fromText(longest[i])}`}],
+        ["big", "Biggest train", {values: biggest.map((tr) => tr && tr.hs_m), held: (i) => trainsAt[i] != null, each: "forecasts", say: height, at: (i) => biggest[i].period_s,
+          beside: (i) => `at ${biggest[i].period_s.toFixed(1)} s from ${fromText(biggest[i])}`}]],
       lane: {points, arcs},
       says: `The wave trains ${buoy ? "at the buoy" : `at ${name}`} every 3 hours: each dot is one `
         + "train at its period, larger for a bigger train, and under it the heading it comes "
@@ -7998,9 +8199,9 @@ function fcSpec(id, mode, steps) {
             : "no forecast for this hour";
         }
         if (!list.length) return "no trains";
-        return list.slice(0, 3).map((tr, k) => (k === 0 ? value : (t) => t)(
-          `${height(tr.hs_m)} at ${tr.period_s.toFixed(1)} s from ${fromText(tr)}`
-          + (tr.wind_sea ? " (wind sea)" : ""))).join(" &middot; ");
+        const [first, ...rest] = list.slice(0, 3).map((tr) => `${height(tr.hs_m)} at ${tr.period_s.toFixed(1)} s from ${fromText(tr)}`
+          + (tr.wind_sea ? " (wind sea)" : ""));
+        return value(first) + `<span>${rest.map((s) => ` &middot; ${s}`).join("")}</span>`;
       },
     };
   }
@@ -8013,16 +8214,20 @@ function fcSpec(id, mode, steps) {
     // measured (forecast.ensemble), because a band that reads as a range the
     // swell will fall in, and is not, is worse than none.
     const E = DATA.ensemble || {};
-    const mean = steps.map((st) => (st.ens ? st.ens.hs_mean_m : null));
-    const lo = steps.map((st) => (st.ens ? Math.max(0, st.ens.hs_mean_m - st.ens.hs_spread_m) : null));
-    const hi = steps.map((st) => (st.ens ? st.ens.hs_mean_m + st.ens.hs_spread_m : null));
-    const single = steps.map((st) => at(st.run));
+    const of = (st) => (lead ? st.ensAhead && st.ensAhead[lead] : st.ens);
+    const mean = steps.map((st) => { const e = of(st); return e ? e.hs_mean_m : null; });
+    // The bulletins print a spread from 2026-02-25; before it there is a mean alone.
+    const spread = steps.map((st) => { const e = of(st); return e && e.hs_spread_m != null ? e.hs_spread_m : null; });
+    const lo = mean.map((m, i) => (spread[i] != null ? Math.max(0, m - spread[i]) : null));
+    const hi = mean.map((m, i) => (spread[i] != null ? m + spread[i] : null));
+    const single = steps.map((st) => at(word(st)));
+    const madeAt = lead ? `, ${ago} ahead` : "";
     const observed = steps.map((st) => at(st.observed));
     const held = (E.coverage || []).filter((c) => c.inside_1 != null);
     const span = (c) => (c.lead_from_h === 0 ? "within a day"
       : `at ${Math.round(c.lead_from_h / 24)}–${Math.round(c.lead_to_h / 24)} days`);
     const n = held.reduce((sum, c) => sum + c.n, 0);
-    const dates = held.length ? `${dayOnly(held[0].first_utc)} to ${dayOnly(held[held.length - 1].last_utc)}` : "";
+    const dates = held.length ? `${chartDay(held[0].first_utc)} to ${chartDay(held[held.length - 1].last_utc)}` : "";
     const measured = held.length
       ? `Measured against ${station} itself, the buoy fell inside the band on `
         + held.map((c) => `${Math.round(100 * c.inside_1)}% of hours ${span(c)}`).join(", ")
@@ -8033,15 +8238,20 @@ function fcSpec(id, mode, steps) {
         + "the members disagreeing with each other and nothing more";
     const run = E.cycle_utc ? `the ${when(E.cycle_utc)} GEFS-Wave run` : "GEFS-Wave";
     return {
-      scale: "height", now,
+      scale: "height", now, say: height, called: "Ensemble mean", each: "forecasts", due: dueWithin(mean),
+      ends: [["hi", "Biggest forecast"], ["obs", "Biggest observed", {values: observed, each: "readings",
+        beside: (i) => (mean[i] != null ? `forecast ${height(mean[i])}` : "no forecast")}]],
+      beside: (i) => (observed[i] != null ? `observed ${height(observed[i])}` : ahead(i) ? "still to come" : "not observed"),
       band: {lo, hi},
-      lines: [{cls: "obs", label: obsLabel, values: observed},
-              {cls: "main", label: "Newest GFS-Wave run", values: single},
-              {cls: "ens", label: "GEFS-Wave mean", values: mean}],
-      legend: [{cls: "ens", label: "Ensemble mean, 31 members"},
-               {cls: "ensband", label: "One spread either side"},
-               {cls: "main", label: "Newest GFS-Wave run"},
-               {cls: "obs", label: obsLabel}],
+      // The mean is the line the years are drawn from; the single run joins it
+      // where this page's own log begins.
+      lines: [{cls: "model", label: `GFS-Wave, single run${madeAt}`, said: "single run", values: single},
+              {cls: "obs", label: `Observed at ${station}`, said: "observed", values: observed},
+              {cls: "main", label: "Ensemble mean", values: mean}],
+      legend: [{cls: "main", label: `Ensemble mean, 31 members${madeAt}`},
+               {cls: "ensband", label: "One spread either side, from Feb 25, 2026"},
+               {cls: "model", label: `GFS-Wave, single run${madeAt}`},
+               {cls: "obs", label: `Observed at ${station}`}],
       says: `The buoy's height from ${run}: the mean of its 31 members and, shaded, one `
         + "standard deviation of them either side, beside the newest GFS-Wave run. It is total "
         + "height at the buoy with no direction, so it says nothing of a break's windows. "
@@ -8051,17 +8261,17 @@ function fcSpec(id, mode, steps) {
       // has fallen inside it (CLAUDE.md, build order 5).
       held: measured,
       read: (i) => {
-        const e = steps[i].ens;
-        if (!e) return "no ensemble for this hour";
-        const pm = dual(`±${(e.hs_spread_m * FT_PER_M).toFixed(1)} ft`, `±${e.hs_spread_m.toFixed(2)} m`);
+        const e = of(steps[i]);
+        const seen = steps[i].state === "gap" ? " &middot; not observed, left as a gap" : obsRead(i, observed[i] == null ? null : height(observed[i]));
+        if (!e) return (lead && !PAST.ensemble.got ? "earlier forecasts not loaded" : lead && yet(i) ? `not yet ${ago} ahead` : "no ensemble for this hour") + seen;
+        const pm = spread[i] == null ? "" : dual(`±${(e.hs_spread_m * FT_PER_M).toFixed(1)} ft`, `±${e.hs_spread_m.toFixed(2)} m`);
         // Only the 2 m share: the bulletin's shares are read by what they hold,
         // not their printed labels (forecast.ensemble.P_ABOVE), and 1 m is
         // exceeded on nearly every hour here.
         const shares = e.p_gt_2m != null
           ? ` &middot; ${Math.round(100 * e.p_gt_2m)}% of members above ${dual("6.6 ft", "2 m")}` : "";
-        return value(`Ensemble mean ${height(e.hs_mean_m)}`) + ` ${pm}` + shares
-          + (single[i] != null ? ` &middot; newest GFS-Wave run ${height(single[i])}` : "")
-          + obsRead(i, observed[i] == null ? null : height(observed[i]));
+        return value(`Ensemble mean${madeAt} ${height(e.hs_mean_m)}`) + (pm ? ` ${pm}` : "") + shares
+          + (single[i] != null ? ` &middot; single run ${height(single[i])}` : "") + seen;
       },
     };
   }
@@ -8077,26 +8287,36 @@ function fcSpec(id, mode, steps) {
     cls: "run", label: `The ${when(r.cycle_utc)} run`,
     values: steps.map((st) => { const e = st.earlier[k]; return e ? at(e) : null; }),
   }));
-  const values = steps.map((st) => at(st.run));
+  const values = steps.map((st) => at(word(st)));
+  const latest = steps.map((st) => at(newest(st)));
   const observed = steps.map((st) => at(st.observed));
+  const what = buoy ? "height" : "breaking height";
   return {
-    scale: "height", now,
-    lines: [...earlier, {cls: "obs", label: obsLabel, values: observed},
-            {cls: "main", label: "Newest GFS-Wave run", values}],
-    legend: [{cls: "main", label: "Newest GFS-Wave run"},
-             {cls: "run", label: `${n} earlier run${n === 1 ? "" : "s"}`},
+    scale: "height", now, say: height, called: "Forecast", each: "forecasts", due: dueWithin(values),
+    ends: [["hi", "Biggest forecast"], ["obs", "Biggest observed", {values: observed, each: "readings",
+      beside: (i) => (values[i] != null ? `forecast ${height(values[i])}` : "no forecast kept")}]],
+    beside: (i) => (observed[i] != null ? `observed ${height(observed[i])}` : ahead(i) ? "still to come" : "not observed"),
+    // Forecasts made days ahead leave the last runs' fan for the newest run alone.
+    lines: [...(lead ? [{cls: "model", label: "Newest GFS-Wave run", said: "newest run", values: latest}] : earlier),
+            {cls: "obs", label: obsLabel, said: "observed", values: observed},
+            {cls: "main", label: said, values}],
+    legend: [{cls: "main", label: said},
+             lead ? {cls: "model", label: "Newest GFS-Wave run"} : {cls: "run", label: `${n} earlier run${n === 1 ? "" : "s"}`},
              {cls: "obs", label: obsLabel}],
-    says: `${name}'s ${buoy ? "height" : "breaking height"} from the newest GFS-Wave run, over what each of the `
-      + `last ${n} runs said for the same hours. Where the lines bunch, the runs agree; where `
-      + "they fan out, the model has been changing its mind. Runs agreeing is not the same as "
-      + "being right, and the spread is not a range the swell will fall in",
+    says: lead ? `${name}'s ${what} as this page forecast it ${ago} before each hour, over what ${station} measured, carried in by the same chain, `
+        + "and the newest run for the hours ahead. As shown then, never rebuilt"
+      : `${name}'s ${what}: for an hour that has passed, the last forecast before it, and after now the newest GFS-Wave run, over what each of the `
+        + `last ${n} runs said for the same hours. Where the lines bunch, the runs agree; where `
+        + "they fan out, the model has been changing its mind. Runs agreeing is not the same as "
+        + "being right, and the spread is not a range the swell will fall in",
     read: (i) => {
-      const said = earlier.map((ln) => ln.values[i]).filter((v) => v != null);
-      const spread = said.length
-        ? ` &middot; ${said.length} earlier run${said.length === 1 ? "" : "s"} `
-          + heightSpan(Math.min(...said), Math.max(...said))
-        : " &middot; no earlier run covered this hour";
-      return value(`Newest GFS-Wave run ${height(values[i])}`) + spread
+      const runs = lead ? [] : earlier.map((ln) => ln.values[i]).filter((v) => v != null);
+      const spread = runs.length
+        ? ` &middot; ${runs.length} earlier run${runs.length === 1 ? "" : "s"} `
+          + heightSpan(Math.min(...runs), Math.max(...runs))
+        : lead || steps[i].from === "past" ? "" : " &middot; no earlier run covered this hour";
+      return wordRead(i, values[i] == null ? null : height(values[i])) + spread
+        + alongside(i, latest[i] == null ? null : height(latest[i]))
         + obsRead(i, observed[i] == null ? null : height(observed[i]));
     },
   };
@@ -8118,7 +8338,8 @@ function chartDomain(spec, a, z) {
                 text: `${mi.toLocaleString("en-US")} mi`}))};
   }
   if (spec.scale === "period") {
-    return {domain: [0, 24], ticks: [0, 6, 12, 18, 24].map((v) => ({at: v, text: v ? `${v} s` : "0"}))};
+    const top = between(spec.dots || [], a, z).some((d) => d.v > 23.5) ? 30 : 24;
+    return {domain: [0, top], ticks: [0, 6, 12, 18, 24, 30].filter((v) => v <= top).map((v) => ({at: v, text: v ? `${v} s` : "0"}))};
   }
   if (spec.scale === "range") {
     return {domain: [-100, 100],
@@ -8150,31 +8371,29 @@ function chartDomain(spec, a, z) {
 }
 
 // Where the x axis is marked, for the window in view: hours, days, weeks,
-// months or years, whichever puts about six marks across it. Local time.
+// months or years, whichever puts about six marks across it. Coronado's time.
 function timeTicks(steps, v0, v1) {
   const per = stepMs(steps);
   const span = (v1 - v0) * per / HOUR_MS, days = span / 24;
-  const fmt = (d, o) => d.toLocaleString(undefined, o);
-  const dayNo = (d) => Math.round(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000);
+  const fmt = (d, o) => CoastTime.text(d.ms, o);
   let pick, label;
   if (span <= 36) {
     const step = [1, 2, 3, 6, 12].find((s) => span / s <= 6) || 12;
-    pick = (d) => d.getHours() % step === 0;
-    label = (d) => (d.getHours() === 0 ? fmt(d, {weekday: "short"}) : fmt(d, {hour: "numeric"}));
+    pick = (d) => d.h % step === 0;
+    label = (d) => (d.h === 0 ? fmt(d, {weekday: "short"}) : fmt(d, {hour: "numeric"}));
   } else if (days <= 60) {
     const step = [1, 2, 7, 14].find((s) => days / s <= 7) || 14;
-    pick = (d) => d.getHours() === 0 && (step < 7 ? dayNo(d) % step === 0
-      : d.getDay() === 1 && (step === 7 || Math.floor(dayNo(d) / 7) % 2 === 0));
+    pick = (d) => d.h === 0 && (step < 7 ? d.day % step === 0
+      : d.dow === 1 && (step === 7 || Math.floor(d.day / 7) % 2 === 0));
     label = (d) => (step === 1 ? fmt(d, {weekday: "short"}) : fmt(d, {month: "short", day: "numeric"}));
   } else if (days <= 800) {
     const step = [1, 2, 3, 6].find((s) => days / 30.4 / s <= 6) || 6;
-    pick = (d) => d.getHours() === 0 && d.getDate() === 1 && d.getMonth() % step === 0;
-    label = (d) => (d.getMonth() === 0 ? String(d.getFullYear()) : fmt(d, {month: "short"}));
+    pick = (d) => d.h === 0 && d.d === 1 && d.m % step === 0;
+    label = (d) => (d.m === 0 ? String(d.y) : fmt(d, {month: "short"}));
   } else {
     const step = Math.max(1, Math.ceil(days / 365 / 6));
-    pick = (d) => d.getHours() === 0 && d.getDate() === 1 && d.getMonth() === 0
-      && d.getFullYear() % step === 0;
-    label = (d) => String(d.getFullYear());
+    pick = (d) => d.h === 0 && d.d === 1 && d.m === 0 && d.y % step === 0;
+    label = (d) => String(d.y);
   }
   // Every whole hour in view, placed by time, so a 3-hourly axis still marks
   // a local midnight that falls between two of its hours.
@@ -8182,9 +8401,15 @@ function timeTicks(steps, v0, v1) {
   const from = Math.ceil((t0 + Math.max(0, v0) * per) / HOUR_MS) * HOUR_MS;
   const to = t0 + Math.min(steps.length - 1, v1) * per;
   const out = [];
+  // Past a day and a half every mark is a midnight, and past two months a
+  // first of the month: the hours between are stepped over, to an hour or a
+  // day short of the next, so a clock change never skips one.
   for (let ms = from; ms <= to; ms += HOUR_MS) {
-    const d = new Date(ms);
+    const d = CoastTime.at(ms);
+    d.ms = ms;
     if (pick(d)) out.push({i: (ms - t0) / per, label: label(d)});
+    if (days > 60 && d.d < 27) ms += (27 - d.d) * 24 * HOUR_MS;
+    else if (span > 36 && d.h < 21) ms += (21 - d.h) * HOUR_MS;
   }
   return out;
 }
@@ -8248,6 +8473,14 @@ function chartPath(values, a, z, X, Y, cols, cls, bridge = 1) {
   return (d ? `<path class="ln ${cls}" d="${d}"/>` : "") + dots;
 }
 
+function pickedHour(key, steps, i) {
+  const spec = specFor(key, steps), view = chartView(steps, key), {w, l, r} = chartDims(key);
+  const unit = longUnit(spec, steps, view.v1 - view.v0, w - l - r);
+  if (!unit) return steps[i].valid_utc;
+  const L = longBins(spec, steps, unit), b = L.bins[L.of[i]];
+  return steps[b.iGust != null && b.gust >= b.hi ? b.iGust : b.iHi != null ? b.iHi : i].valid_utc;
+}
+
 // The hour the chart reads out: the one the reader picked, while it is still
 // in the file, else the newest hour with a reading.
 function chartIndex(steps = chartSteps()) {
@@ -8283,6 +8516,685 @@ function laneDomain(values, a, z) {
   return [lo, hi];
 }
 
+// LONG VIEWS (owner's pick, 2026-12-23). With more than LONG_H_PER_PX hours to a
+// pixel an hourly line is a solid block, so each San Diego day, week or month
+// becomes one step: a band from its lowest hour to its highest, and a line at
+// its middle one (the median). The unit is the finest with LONG_BIN_PX of room.
+// A period with no reading is a gap; one short of hours says how many. Gusts
+// keep each period's strongest; directions become cells, stronger for more hours.
+const LONG_H_PER_PX = 3.2, LONG_BIN_PX = 2, LONG_ROWS = 12;
+const LONG_UNITS = [["day", 24], ["week", 168], ["month", 730.5]];
+const mainLine = (spec) => spec.lines.find((ln) => ln.cls === "main");
+// The lines beside it. A forecast's fan of earlier runs is not one of them: it
+// is nine days wide, and eight more middles say nothing.
+const besides = (spec) => spec.lines.filter((ln) => ln.cls !== "main" && ln.cls !== "run");
+// Hours to a step: one on LIVE and the forecast's wind and tide, three on its swell.
+const perHours = (steps) => stepMs(steps) / HOUR_MS;
+// `span` in steps, as a chart's window is.
+function longUnit(spec, steps, span, plotW, always = false) {
+  const hours = span * perHours(steps);
+  if (!spec.say || !mainLine(spec) || (!always && hours / plotW <= (spec.longAt || LONG_H_PER_PX))) return null;
+  return (LONG_UNITS.find(([, h]) => h * plotW / hours >= LONG_BIN_PX) || LONG_UNITS[2])[0];
+}
+function middleOf(list) {
+  if (!list.length) return null;
+  const v = list.slice().sort((p, q) => p - q), k = v.length >> 1;
+  return v.length % 2 ? v[k] : (v[k - 1] + v[k]) / 2;
+}
+// Every period of a chart's hours, once per chart: {bins, of, top}, `of` each
+// hour's period and `top` the fullest direction cell's share.
+function longBins(spec, steps, unit) {
+  const kept = spec.long || (spec.long = new Map());
+  if (kept.has(unit)) return kept.get(unit);
+  const main = mainLine(spec).values, rest = besides(spec), per = stepMs(steps);
+  const bins = [], of = new Int32Array(steps.length), t0 = Date.parse(steps[0].valid_utc);
+  let key = null, b = null;
+  for (let i = 0; i < steps.length; i++) {
+    const d = CoastTime.at(t0 + i * per);
+    const k = unit === "day" ? d.day : unit === "week" ? Math.floor((d.day + 3) / 7) : d.y * 12 + d.m;
+    if (k !== key) {
+      key = k;
+      b = {i0: i, i1: i, vals: [], rest: rest.map(() => []), tracks: (spec.tracks || []).map(() => []),
+           lo: null, hi: null, iLo: null, iHi: null, gust: null, iGust: null, cells: null, dirs: 0, due: 0};
+      bins.push(b);
+    }
+    b.i1 = i;
+    if (!spec.due || spec.due(i)) b.due += 1;
+    of[i] = bins.length - 1;
+    const v = main[i];
+    if (v != null) {
+      b.vals.push(v);
+      if (b.lo == null || v < b.lo) { b.lo = v; b.iLo = i; }
+      if (b.hi == null || v > b.hi) { b.hi = v; b.iHi = i; }
+    }
+    rest.forEach((ln, r) => { if (ln.values[i] != null) b.rest[r].push(ln.values[i]); });
+  }
+  const binAt = (i) => bins[of[Math.max(0, Math.min(steps.length - 1, Math.round(i)))]];
+  (spec.tracks || []).forEach((tr, r) => tr.points.forEach((p) => binAt(p.i).tracks[r].push(p.v)));
+  (spec.dots || []).forEach((d) => { if (spec.longGust && d.cls !== spec.longGust.cls) return; const g = binAt(d.i); if (g.gust == null || d.v > g.gust) { g.gust = d.v; g.iGust = d.i; } });
+  let top = 0, domain = null;
+  if (spec.lane) {
+    const pts = (spec.lane.points || spec.lane.values.map((v, i) => ({i, v}))).filter((p) => p.v != null && (!spec.lane.long || p.cls === spec.lane.long));
+    domain = spec.lane.domain || laneDomain(pts.map((p) => p.v), 0, pts.length - 1);
+    pts.forEach((p) => {
+      const g = binAt(p.i);
+      g.cells = g.cells || Array(LONG_ROWS).fill(0);
+      g.cells[Math.max(0, Math.min(LONG_ROWS - 1, Math.floor((p.v - domain[0]) / (domain[1] - domain[0]) * LONG_ROWS)))] += 1;
+      g.dirs += 1;
+    });
+  }
+  bins.forEach((g) => {
+    g.n = g.vals.length;
+    g.mid = middleOf(g.vals);
+    g.rest = g.rest.map(middleOf);
+    g.tracks = g.tracks.map(middleOf);
+    delete g.vals;
+    if (g.cells) top = Math.max(top, ...g.cells.map((c) => c / g.dirs));
+  });
+  const out = {unit, bins, of, top, domain};
+  kept.set(unit, out);
+  return out;
+}
+// The band as steps, one shape for each run of periods that hold anything.
+function longBand(bins, X, Y, cls) {
+  const f = (v) => v.toFixed(1);
+  let d = "", run = [];
+  const close = () => {
+    if (run.length) {
+      d += "M" + run.map((b) => `${f(X(b.i0 - 0.5))},${f(Y(b.hi))}L${f(X(b.i1 + 0.5))},${f(Y(b.hi))}`).join("L")
+        + "L" + run.slice().reverse().map((b) => `${f(X(b.i1 + 0.5))},${f(Y(b.lo))}L${f(X(b.i0 - 0.5))},${f(Y(b.lo))}`).join("L") + "Z";
+    }
+    run = [];
+  };
+  bins.forEach((b) => { if (b.n) run.push(b); else close(); });
+  close();
+  return d ? `<path class="${cls}" d="${d}"/>` : "";
+}
+function longLine(bins, of, X, Y, cls) {
+  const f = (v) => v.toFixed(1);
+  let d = "", dots = "", run = [];
+  const close = () => {
+    if (run.length > 1) d += "M" + run.join("L");
+    else if (run.length) dots += `<circle class="pt ${cls}" cx="${run[0].split(",")[0]}" cy="${run[0].split(",")[1]}" r="1.8"/>`;
+    run = [];
+  };
+  bins.forEach((b) => {
+    const v = of(b);
+    if (v == null) close(); else run.push(`${f(X((b.i0 + b.i1) / 2))},${f(Y(v))}`);
+  });
+  close();
+  return (d ? `<path class="ln ${cls}" d="${d}"/>` : "") + dots;
+}
+// A period's name, and what its readout says. The high says when it came.
+function longName(steps, b, unit) {
+  const ms = Date.parse(steps[b.i0].valid_utc), year = thisYear(ms) ? {} : {year: "numeric"};
+  return unit === "month" ? CoastTime.text(ms, {month: "long", year: "numeric"})
+    : unit === "week" ? `Week of ${CoastTime.text(ms, {month: "short", day: "numeric", ...year})}`
+    : CoastTime.text(ms, {weekday: "short", month: "short", day: "numeric", ...year});
+}
+function longReadout(spec, steps, L, i) {
+  const b = L.bins[L.of[i]], stamp = `<b>${longName(steps, b, L.unit)}</b>`;
+  if (!b.n && b.due) return `${stamp} &middot; nothing held, left as a gap`;
+  const alone = b.n === 1;
+  const when = (k) => { const ms = Date.parse(steps[k].valid_utc); return L.unit === "day"
+    ? CoastTime.text(ms, {hour: "numeric"}) + CoastTime.zone(ms) : CoastTime.text(ms, {month: "short", day: "numeric"}); };
+  const total = b.due, short = total - b.n, first = spec.called ? `${spec.called} ` : "";
+  const others = besides(spec);
+  const parts = !b.n ? [spec.none || "nothing held"] : alone ? [`<span class="v">${first}${spec.say(b.mid)}</span>, one hour held`]
+    : [`<span class="v">${first}middle ${spec.say(b.mid)}</span>`, `low ${spec.say(b.lo)}`, `high ${spec.say(b.hi)}, ${when(b.iHi)}`];
+  if (b.gust != null) parts.push(`${spec.longGust ? spec.longGust.said : "strongest gust"} ${spec.say(b.gust)}, ${when(b.iGust)}`);
+  others.forEach((ln, r) => {
+    if (ln.cls === "slow" || b.rest[r] == null) return;
+    const text = `${ln.said || ln.label}${alone ? "" : " middle"} ${spec.say(b.rest[r])}`;
+    parts.push(ln.cls === "obs" ? `<span class="v obs">${text}</span>` : text);
+  });
+  (spec.tracks || []).forEach((tr, r) => { if (b.tracks[r] != null) parts.push(`${tr.label} middle ${spec.say(b.tracks[r])}`); });
+  if (short > 0) parts.push(`${short.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} ${spec.each || "hours"} missing`);
+  return `${stamp} &middot; ${parts.join(" &middot; ")}`;
+}
+function longLegend(spec, L) {
+  const items = [{cls: "main", label: `${spec.called ? `${spec.called}, middle` : "Middle"} of each ${L.unit}`}, {cls: "longband", label: "Its lowest to highest hour"},
+    ...besides(spec).map((ln) => ({cls: ln.cls, label: `${ln.label}, middle`})),
+    ...(spec.tracks || []).map((tr) => ({cls: tr.cls, label: `${tr.label}, middle`}))];
+  if ((spec.dots || []).length) items.push(spec.longGust ? {cls: "gdot obs", label: spec.longGust.label} : {cls: "gdot", label: "Strongest gust"});
+  if (spec.lane) items.push({cls: "lanecell", label: `${spec.lane.arcs.length ? "Buoy peak from" : spec.lane.called || "Direction it blows from"}, stronger for more hours`});
+  (spec.legend || []).filter((x) => x.cls === "winband").forEach((x) => items.push(x));
+  return items;
+}
+
+// STANDOUTS (owner's pick, 2026-12-23): the five biggest moments in the dates
+// on screen. A moment is a PEAK: no higher hour within `sep` either side, read
+// over the whole record so the edge of the window never makes one, and the
+// highest hour in view is always listed. So one storm is one row, not five of
+// its hours. Tapping a row shows the days round it and picks the hour; the
+// list keeps the dates it was drawn from until the reader moves the chart, and
+// the same row, or Back, returns to them.
+// An end is [id, name] or, where it ranks something else than the line,
+// [id, name, {values, say, beside, at}]: `at` is where its number sits.
+const STAND_N = 5;
+const standOf = (key) => { const c = chartSlot(key); return c && (c.out || (c.out = {open: false, end: "hi", held: null, at: null})); };
+function standouts(key, spec, steps, view) {
+  const out = standOf(key);
+  if (!out || !out.open || !spec.ends) return null;
+  const t0 = Date.parse(steps[0].valid_utc), last = steps.length - 1, per = perHours(steps);
+  const idx = (ms) => Math.max(0, Math.min(last, Math.round((ms - t0) / stepMs(steps))));
+  const a = out.held ? idx(out.held.from) : Math.max(0, Math.ceil(view.v0));
+  const z = out.held ? idx(out.held.to) : Math.min(last, Math.floor(view.v1));
+  const end = spec.ends.some(([id]) => id === out.end) ? out.end : spec.ends[0][0];
+  const memo = spec.stand || (spec.stand = new Map()), id = `${a}|${z}|${end}`;
+  if (!memo.has(id)) {
+    if (memo.size > 40) memo.clear();
+    const how = spec.ends.find(([id]) => id === end)[2] || {};
+    const p = how.values || spec.peak || mainLine(spec).values, sign = end === "lo" ? -1 : 1;
+    const sep = Math.round(Math.max(6, Math.min(72, (z - a) * per / 7)) / per);
+    // North bigger lists only hours North was.
+    const fits = (v) => v != null && (spec.scale !== "diff" || v * sign > 0);
+    const got = [];
+    let best = -1, missing = 0;
+    for (let i = a; i <= z; i++) {
+      if (p[i] == null && (how.held ? !how.held(i) : how.values || !spec.due || spec.due(i)) && !(how.values && spec.now != null && i > spec.now)) missing += 1;
+      if (!fits(p[i])) continue;
+      const v = p[i] * sign;
+      if (best < 0 || v > p[best] * sign) best = i;
+      let peak = true;
+      for (let j = Math.max(0, i - sep); peak && j <= Math.min(last, i + sep); j++) {
+        if (j !== i && p[j] != null && (p[j] * sign > v || (p[j] * sign === v && j < i))) peak = false;
+      }
+      if (peak) got.push(i);
+    }
+    if (best >= 0 && !got.includes(best)) got.push(best);
+    got.sort((x, y) => (p[y] - p[x]) * sign || x - y);
+    memo.set(id, {a, z, missing, end, how, list: got.slice(0, STAND_N).map((i) => ({i, v: p[i], at: how.at ? how.at(i) : p[i]}))});
+  }
+  return memo.get(id);
+}
+function standoutsBody(key, spec, steps, view) {
+  const S = standouts(key, spec, steps, view);
+  if (!S) return "";
+  const out = standOf(key), say = S.how.say || spec.say, beside = S.how.beside || spec.beside;
+  const ends = spec.ends.length < 2 ? `<span class="so-end">${spec.ends[0][1]}</span>`
+    : `<div class="ranges" role="group" aria-label="Which standouts">${spec.ends.map(([id, label]) =>
+      `<button type="button" data-stand-end="${id}" aria-pressed="${id === S.end}">${label}</button>`).join("")}</div>`;
+  const from = chartDay(steps[S.a].valid_utc), to = chartDay(steps[S.z].valid_utc);
+  return `<div class="so-head">${ends}<span class="so-dates">${from === to ? from : `${from} to ${to}`}</span>`
+    + (out.held ? `<button type="button" class="so-back" data-stand-back>Back</button>` : "") + `</div>`
+    + (S.list.length ? `<ol class="so-list">${S.list.map(({i, v}, k) => { const iso = steps[i].valid_utc;
+      return `<li><button type="button" data-stand="${iso}" aria-pressed="${!!out.held && out.at === iso}"><span class="so-n">${k + 1}</span>`
+        + `<span class="so-what"><b>${say(v)}</b>${beside ? ` ${beside(i)}` : ""}</span>`
+        + `<span class="so-when">${chartDay(iso)}, ${CoastTime.text(Date.parse(iso), {hour: "numeric"})}${CoastTime.zone(Date.parse(iso))}</span></button></li>`; }).join("")}</ol>`
+      : `<span class="chart-note">None in these dates.</span>`)
+    + (S.missing ? `<span class="chart-note">${S.missing.toLocaleString("en-US")} ${S.how.each || spec.each || "hours"} in these dates ${S.missing === 1 ? "is" : "are"} missing, so a moment in ${S.missing === 1 ? "it" : "them"} is not listed.</span>` : "");
+}
+// Shows the days round a standout, or puts back the dates it was listed from.
+function standGo(key, iso) {
+  const out = standOf(key), steps = chartSteps(key), view = chartView(steps, key), ms = Date.parse(iso);
+  if (!iso || (out.held && out.at === iso)) {
+    if (out.held) setWin(key, out.held.win);
+    out.held = null; out.at = null; CHART_AT = null;
+    return;
+  }
+  const t0 = view.t0, per = stepMs(steps);
+  if (!out.held) out.held = {win: winOf(key), from: t0 + Math.max(0, Math.ceil(view.v0)) * per, to: t0 + Math.floor(view.v1) * per};
+  const wide = (out.held.to - out.held.from) / HOUR_MS;
+  const span = wide > 24 * 14 ? 168 : wide > 48 ? 24 : wide;
+  const end = Math.min(t0 + view.last * per, Math.max(t0 + span * HOUR_MS, ms + span / 2 * HOUR_MS));
+  if (span < wide) setWin(key, {from: end - span * HOUR_MS, to: end, follow: false});
+  out.at = iso; CHART_AT = iso;
+}
+
+// THE OVERVIEW STRIP (owner's pick, 2026-12-23): the whole archive under each
+// chart, every period's lowest to highest hour, with the dates on screen boxed.
+// Drag the box to move them, a handle to widen or narrow them, or tap anywhere
+// to go there. A chart with a strip asks for its archive as it is drawn.
+//
+// Its edges are the dates on the chart, exactly, however few they are: a week of
+// six years is a hairline (owner, 2026-12-23: an edge wider than what is shown
+// reads wrong, and nothing may cover the data). So what a finger holds is under
+// the strip, a knob to each edge on a leader, spread apart when the edges are
+// too close to hold: the knobs change the range, the strip above moves it.
+const OVER = {h: 34, b: 14, knobs: 22, r: 8, sep: 26, near: 24, edge: 12};
+OVER.y = OVER.h + OVER.b + OVER.r + 2;
+OVER.tall = OVER.h + OVER.b + OVER.knobs;
+// The files a chart's hours come from: on the forecast, what it said and, for
+// the wind and tide, what was measured.
+function archivesOf(steps) {
+  if (CHAIN !== "fc") return steps.kind === "wt" ? [[WT_ALL_STATE, wantWT]] : [[ALL_STATE, wantAll]];
+  const past = (name) => [PAST[name].state, () => wantPast(name)];
+  return steps.kind === "wt" ? [past("forecast"), [WT_ALL_STATE, wantWT]] : steps.kind === "ens" ? [past("forecast"), past("ensemble")] : [past("forecast")];
+}
+const archiveState = (steps) => ["failed", "loading", "idle"].find((s) => archivesOf(steps).some(([state]) => state === s)) || "loaded";
+const wantArchive = (steps) => archivesOf(steps).forEach(([, want]) => want());
+const CHART_MIN = (steps) => CHART_MIN_H / perHours(steps);
+const overX = (key, steps) => { const {w, l, r} = chartDims(key); return (i) => l + i / (steps.length - 1) * (w - l - r); };
+// Where the box and its knobs are. `held` is the knob under a finger and how
+// far it sat from its edge: it keeps that, and the other makes way.
+function overBox(key, steps, view, held = null) {
+  const {w, l, r} = chartDims(key), X = overX(key, steps), run = w - l - r;
+  const x0 = X(view.v0), x1 = X(view.v1), lo = l, hi = w - r;
+  let k0 = x0, k1 = x1;
+  if (held && held.part === "from") { k0 = x0 + held.off; k1 = Math.max(x1, k0 + OVER.sep); }
+  else if (held && held.part === "to") { k1 = x1 + held.off; k0 = Math.min(x0, k1 - OVER.sep); }
+  else if (x1 - x0 < OVER.sep) {
+    const mid = Math.max(lo + OVER.sep / 2, Math.min(hi - OVER.sep / 2, (x0 + x1) / 2));
+    k0 = mid - OVER.sep / 2; k1 = mid + OVER.sep / 2;
+  }
+  return {w, l, r, run, last: steps.length - 1, x0, x1, k0, k1};
+}
+const OVER_PARTS = `<rect data-ov="a" class="ov-off" y="1" height="${OVER.h - 2}"/><rect data-ov="b" class="ov-off" y="1" height="${OVER.h - 2}"/>`
+  + `<rect data-ov="box" class="ov-box" y="1" height="${OVER.h - 2}"/>`
+  + ["from", "to"].map((p) => `<path data-ov="${p}-line" class="ov-line"/><circle data-ov="${p}" class="ov-knob" cy="${OVER.y}" r="${OVER.r}"/>`).join("");
+function overKnobs(strip, g, k0, k1) {
+  [["from", g.x0, k0], ["to", g.x1, k1]].forEach(([p, x, k]) => {
+    strip.querySelector(`[data-ov="${p}"]`).setAttribute("cx", k.toFixed(2));
+    strip.querySelector(`[data-ov="${p}-line"]`).setAttribute("d", `M${x.toFixed(2)},${OVER.h - 1}L${k.toFixed(2)},${OVER.y - OVER.r}`);
+  });
+}
+// Let go, the knobs glide to their places rather than hop.
+function overSettle(strip, key, was) {
+  const chain = CHAIN;
+  const from = performance.now(), still = stillMotion();
+  const step = () => {
+    if (!strip.isConnected || (OVER_DRAG && OVER_DRAG.el === strip)) return;
+    const more = inChain(chain, () => {
+      const steps = chartSteps(key), g = overBox(key, steps, chartView(steps, key));
+      const t = still ? 1 : Math.min(1, (performance.now() - from) / 160), e = 1 - (1 - t) ** 3;
+      overKnobs(strip, g, was.k0 + (g.k0 - was.k0) * e, was.k1 + (g.k1 - was.k1) * e);
+      return t < 1;
+    });
+    if (more) requestAnimationFrame(step);
+  };
+  step();
+}
+// Moves the box's own few shapes: nothing is rebuilt, so it keeps the finger.
+function overPlace(strip, key, steps, view, held = null) {
+  const g = overBox(key, steps, view, held), at = (n) => strip.querySelector(`[data-ov="${n}"]`), f = (v) => v.toFixed(2);
+  const put = (n, x, width) => { const el = at(n); el.setAttribute("x", f(x)); el.setAttribute("width", f(Math.max(0, width))); };
+  put("a", g.l, g.x0 - g.l);
+  put("b", g.x1, g.w - g.r - g.x1);
+  put("box", g.x0, g.x1 - g.x0);
+  overKnobs(strip, g, g.k0, g.k1);
+  strip.setAttribute("aria-valuemax", steps.length - 1);
+  strip.setAttribute("aria-valuenow", Math.round((view.v0 + view.v1) / 2));
+  strip.setAttribute("aria-valuetext", overviewSaid(steps, view));
+}
+const overviewSaid = (steps, view) => `${chartDay(steps[Math.max(0, Math.ceil(view.v0))].valid_utc)} to `
+  + chartDay(steps[Math.min(steps.length - 1, Math.floor(view.v1))].valid_utc);
+function overviewStrip(key, spec, steps, view) {
+  if (!spec.say || steps.length < 48) return "";
+  if (CHART_OPEN) { wantArchive(steps); if (spec.mini) wantPast("trains"); }
+  const {w, l, r} = chartDims(key), last = steps.length - 1, plotW = w - l - r, f = (v) => v.toFixed(1);
+  const frame = `<rect class="ov-frame" x="${l}" y="1" width="${plotW}" height="${OVER.h - 2}" rx="4"/>`;
+  if (archiveState(steps) === "loading" || (spec.mini && PAST.trains.state === "loading")) {
+    return `<div class="overview" aria-hidden="true"><svg class="over" viewBox="0 0 ${w} ${OVER.tall}">${frame}`
+      + `<text class="tick" x="${l + 6}" y="${OVER.h / 2 + 3.5}">Loading the archive…</text></svg></div>`;
+  }
+  const kept = spec.over || (spec.over = new Map());
+  if (!kept.has(w)) {
+    const L = spec.mini ? {bins: []} : longBins(spec, steps, longUnit(spec, steps, last, plotW, true)), held = L.bins.filter((b) => b.n);
+    const lo = spec.mini ? 0 : Math.min(...held.map((b) => b.lo)), hi = spec.mini ? 26 : Math.max(...held.map((b) => b.hi)), X = overX(key, steps);
+    const Y = (v) => 4 + (OVER.h - 8) * (hi - v) / ((hi - lo) || 1);
+    let edge = -Infinity;
+    const ticks = timeTicks(steps, 0, last).map((tk) => {
+      const x = X(tk.i), room = x - edge >= 34 && x < w - r - 22;
+      if (room) edge = x;
+      return `<line class="day" x1="${f(x)}" x2="${f(x)}" y1="1" y2="${OVER.h - 1}"/>`
+        + (room ? `<text class="tick" x="${f(x + 3)}" y="${OVER.h + OVER.b - 3}">${tk.label}</text>` : "");
+    }).join("");
+    kept.clear();
+    // A forecast's strip runs past now, and says where that is.
+    const now = CHAIN === "fc" && spec.now != null ? `<line class="ov-now" x1="${f(X(spec.now))}" x2="${f(X(spec.now))}" y1="1" y2="${OVER.h - 1}"/>` : "";
+    const dots = spec.mini ? dotMarks(spec.dots.map((d) => ({x: X(d.i), y: Y(Math.min(hi, d.v)), r: 0.7, cls: "ov-band"}))) : "";
+    kept.set(w, `${ticks}${held.length ? longBand(L.bins, X, Y, "ov-band") : ""}${dots}${now}`);
+  }
+  // Placed off the page once, so the strip's one drawing of the box is `overPlace`.
+  const box = document.createElement("div");
+  box.innerHTML = `<div class="overview" data-overview role="slider" tabindex="0" aria-label="Dates on the chart, within the whole archive" aria-valuemin="0">`
+    + `<svg class="over" viewBox="0 0 ${w} ${OVER.tall}">${frame}${kept.get(w)}${OVER_PARTS}</svg></div>`;
+  overPlace(box.firstChild, key, steps, view);
+  return box.innerHTML;
+}
+// Puts a window where asked, kept inside the archive.
+function chartMoveTo(key, steps, v0, span) {
+  const last = steps.length - 1;
+  const s = Math.min(last, Math.max(CHART_MIN(steps), span)), a = Math.max(0, Math.min(last - s, v0));
+  setChartView(steps, a, a + s, key);
+}
+// THE DRAG. A finger's moves are only noted; once a frame the box goes where
+// the finger is, and the chart is redrawn as often as this device can without
+// holding the box up: after a slow drawing it rests as long as that one took.
+// The chart's scale only grows, the readout is the dates, and the standouts
+// wait, until the finger lifts. Times, not hours' places, are kept, so a
+// refresh of the hours underneath moves nothing.
+let OVER_DRAG = null;
+function overPart(strip, key, steps, view, e) {
+  const g = overBox(key, steps, view), rect = strip.getBoundingClientRect(), k = g.w / rect.width;
+  const x = (e.clientX - rect.left) * k, y = (e.clientY - rect.top) * k, far = (e.pointerType === "mouse" ? 14 : 30) * k;
+  let part = null, off = 0;
+  if (y > OVER.h + 3) {
+    // Under the strip: the nearer knob.
+    const near = Math.abs(x - g.k0) <= Math.abs(x - g.k1) ? "from" : "to";
+    if (Math.abs(x - (near === "from" ? g.k0 : g.k1)) <= far) part = near;
+  } else if (g.x1 - g.x0 >= 5 * OVER.edge) {
+    // On it, a wide box's edges can be held as well.
+    part = Math.abs(x - g.x0) <= OVER.edge ? "from" : Math.abs(x - g.x1) <= OVER.edge ? "to" : null;
+  }
+  if (part) off = part === "from" ? g.k0 - g.x0 : g.k1 - g.x1;
+  else part = x >= Math.min(g.x0, (g.x0 + g.x1) / 2 - OVER.near) && x <= Math.max(g.x1, (g.x0 + g.x1) / 2 + OVER.near) ? "move" : "go";
+  return {part, off, x, k, g};
+}
+function overSpan(hours) {
+  const days = hours / 24;
+  return days < 2 ? `${Math.round(hours)} hours` : days < 550 ? `${Math.round(days)} days` : `${(days / 365.25).toFixed(1)} years`;
+}
+function overSet(d) {
+  const steps = chartSteps(d.key), last = steps.length - 1, t0 = Date.parse(steps[0].valid_utc);
+  // Pulled outward, an edge that began beside its knob goes twice as fast until
+  // it is under it, and so under the finger.
+  let dx = (d.x - d.x0) * d.k;
+  if (d.part === "from" || d.part === "to") {
+    const out = d.part === "from" ? -1 : 1, take = Math.min(Math.abs(d.off0), Math.max(0, dx * out));
+    d.off = Math.sign(d.off0) * (Math.abs(d.off0) - take);
+    dx += out * take;
+  }
+  const per = stepMs(steps), least = CHART_MIN(steps);
+  const by = dx / d.g.run * last, v0 = (d.from - t0) / per, v1 = (d.to - t0) / per;
+  if (d.part === "from") setChartView(steps, Math.max(0, Math.min(v1 - least, v0 + by)), v1, d.key);
+  else if (d.part === "to") setChartView(steps, v0, Math.min(last, Math.max(v0 + least, v1 + by)), d.key);
+  else chartMoveTo(d.key, steps, v0 + by, v1 - v0);
+  return steps;
+}
+// Outside the box, it comes to the finger first.
+function overGo(d) {
+  const steps = chartSteps(d.key), per = stepMs(steps), span = (d.to - d.from) / per, t0 = Date.parse(steps[0].valid_utc);
+  chartMoveTo(d.key, steps, (d.at - d.g.l) / d.g.run * d.g.last - span / 2, span);
+  const view = chartView(steps, d.key);
+  d.from = t0 + view.v0 * per;
+  d.to = t0 + view.v1 * per;
+  d.part = "move";
+}
+// Draws under a moving finger, as often as this device can: after a slow drawing
+// (its layout and paint with it) it rests as long as that one took. True while
+// there is more to do.
+function paced(g, draw) {
+  const now = performance.now();
+  if (g.drew) {
+    const took = now - g.drew;
+    g.drew = 0;
+    g.rest = took > 24 ? now + took : 0;
+  }
+  if (g.stale && now >= (g.rest || 0)) {
+    draw();
+    g.stale = false;
+    g.drew = now;
+  }
+  return !!(g.stale || g.drew);
+}
+function drawPlot(body, key) {
+  const steps = chartSteps(key), view = chartView(steps, key);
+  body.querySelector(".plot").innerHTML = chartPlot(key, specFor(key, steps),
+    hourShown(key, steps, chartIndex(steps), view), steps, view);
+}
+function overFrame() {
+  const d = OVER_DRAG;
+  if (!d) return;
+  d.raf = 0;
+  const more = inChain(d.chain, () => {
+    if (d.x !== d.shown) {
+      const steps = overSet(d), view = chartView(steps, d.key);
+      overPlace(d.el, d.key, steps, view, d);
+      morph(d.read, `<div><b>${overviewSaid(steps, view)}</b><span> &middot; ${overSpan((view.v1 - view.v0) * perHours(steps))}</span></div>`);
+      d.shown = d.x;
+      d.stale = true;
+    }
+    return paced(d, () => drawPlot(d.body, d.key));
+  });
+  if (more) d.raf = requestAnimationFrame(overFrame);
+}
+
+// THE HOUR UNDER A FINGER. Only the hour's line, its dots and the readout move:
+// the plot stays as drawn. And they are moved, not made again: one new element
+// inside a chart has the browser restyle the whole page (its `:has()` rules),
+// 19 ms of a 4x slowed phone's frame against 1.
+function morph(el, html, svg = false) {
+  const tpl = document.createElement("template");
+  tpl.innerHTML = svg ? `<svg>${html}</svg>` : html;
+  const next = svg ? tpl.content.firstChild : tpl.content;
+  const words = (n) => n.nodeType === 1 && !n.firstElementChild;
+  const same = (a, b) => words(a) && words(b) || a.childNodes.length === b.childNodes.length && [...a.childNodes].every((n, k) => {
+    const m = b.childNodes[k];
+    return n.nodeName === m.nodeName && (n.nodeType !== 1
+      || (n.attributes.length === m.attributes.length && [...m.attributes].every((q) => n.hasAttribute(q.name)) && same(n, m)));
+  });
+  const copy = (a, b) => a.childNodes.forEach((n, k) => {
+    const m = b.childNodes[k];
+    if (n.nodeType !== 1) { if (n.data !== m.data) n.data = m.data; return; }
+    for (const q of m.attributes) if (n.getAttribute(q.name) !== q.value) n.setAttribute(q.name, q.value);
+    // Its words change in place, down to none: a text put in or taken out counts
+    // as a new child, and the page is restyled for it too.
+    if (!words(n)) copy(n, m);
+    else if (n.childNodes.length !== 1) { if (m.firstChild || n.firstChild) n.textContent = m.textContent; }
+    else if (n.firstChild.data !== m.textContent) n.firstChild.data = m.textContent;
+  });
+  if (same(el, next)) copy(el, next); else el.replaceChildren(...next.childNodes);
+}
+// Each chart's way to draw its hour, kept from its last plot.
+const HOUR_MARK = new Map();
+function chartPoint(body, at) {
+  const key = body.getAttribute("data-chart"), steps = chartSteps(key), mark = HOUR_MARK.get(key);
+  const g = body.querySelector("[data-hour]"), read = body.querySelector(".readout");
+  if (!g || !mark || !read || steps.length < 2) return;
+  const view = chartView(steps, key), spec = specFor(key, steps), {w, l, r} = chartDims(key);
+  at = hourShown(key, steps, at, view);
+  const unit = longUnit(spec, steps, view.v1 - view.v0, w - l - r), L = unit ? longBins(spec, steps, unit) : null;
+  morph(g, mark(at), true);
+  morph(read, `<div>${L ? longReadout(spec, steps, L, at) : chartReadout(spec, at, steps)}</div>`);
+}
+// The tab's charts share the picked hour: each moves its line to it.
+function chartsPoint() {
+  const page = pg(CHAIN, "conditions");
+  if (page) page.querySelectorAll(".chart-body[data-chart]").forEach((body) => {
+    if (body.querySelector("[data-hour]")) chartPoint(body, chartIndex(chartSteps(body.getAttribute("data-chart"))));
+  });
+}
+// One frame of a chart's own gesture.
+function gestureFrame() {
+  const g = GESTURE;
+  if (!g || !g.key) return;
+  g.raf = 0;
+  const more = inChain(g.chain, () => {
+    const steps = chartSteps(g.key);
+    if (g.kind === "pinch" || g.kind === "pan") {
+      const strip = g.body.querySelector("[data-overview]");
+      if (strip && g.moved) overPlace(strip, g.key, steps, chartView(steps, g.key));
+      g.moved = false;
+      return paced(g, () => { drawPlot(g.body, g.key); chartPoint(g.body, g.at != null ? g.at : chartIndex(steps)); });
+    }
+    if (g.at != null && g.at !== g.shown) { chartPoint(g.body, g.at); g.shown = g.at; }
+    return false;
+  });
+  if (more) g.raf = requestAnimationFrame(gestureFrame);
+}
+const gestureSoon = (g) => { if (!g.raf) g.raf = requestAnimationFrame(gestureFrame); };
+// A finger going sideways on a chart is the chart's to the end. iOS would still
+// scroll the page under a drag that drifts up or down, and take the touch away:
+// once the first few pixels are sideways, the browser is told not to. Up or
+// down, the page scrolls as ever.
+const OWN_TOUCH = new WeakSet();
+function ownTouch(page) {
+  page.querySelectorAll(".chart-body .plot").forEach((plot) => {
+    if (OWN_TOUCH.has(plot)) return;
+    OWN_TOUCH.add(plot);
+    let from = null;
+    plot.addEventListener("touchstart", (e) => {
+      const q = e.touches[0];
+      from = {x: q.clientX, y: q.clientY, side: e.touches.length > 1 ? true : null};
+    }, {passive: true});
+    plot.addEventListener("touchmove", (e) => {
+      if (!from) return;
+      if (from.side == null) {
+        const dx = Math.abs(e.touches[0].clientX - from.x), dy = Math.abs(e.touches[0].clientY - from.y);
+        if (Math.max(dx, dy) < 2) return;
+        from.side = dx >= dy;
+      }
+      if (GESTURE && GESTURE.plot === plot) GESTURE.side = from.side;
+      if (from.side && e.cancelable) e.preventDefault();
+    }, {passive: false});
+  });
+}
+
+function wireOverview(strip) {
+  const keyOf = (el) => el.closest("[data-chart]").getAttribute("data-chart");
+  listen(strip, "pointerdown", (e) => {
+    const el = e.target.closest("[data-overview]");
+    if (!el || OVER_DRAG || GESTURE || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const key = keyOf(el), steps = chartSteps(key), view = chartView(steps, key), t0 = view.t0, per = stepMs(steps);
+    const hit = overPart(el, key, steps, view, e), body = el.closest("[data-chart]");
+    OVER_DRAG = {id: e.pointerId, el, key, body, part: hit.part, off: hit.off, off0: hit.off, at: hit.x, k: hit.k, g: hit.g, x0: e.clientX, x: e.clientX, shown: null,
+                 from: t0 + view.v0 * per, to: t0 + view.v1 * per, chain: CHAIN, moved: false, raf: 0, drew: 0, rest: 0, stale: false,
+                 read: body.querySelector(".readout"), plot: body.querySelector(".plot"), hold: null};
+    // The page's own redraws wait while a gesture runs (`drawPage`).
+    GESTURE = {plot: el, body, pointers: new Map(), kind: "overview", at: null};
+    el.classList.add("held");
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
+    if (e.pointerType === "mouse") e.preventDefault();
+  });
+  listen(strip, "pointermove", (e) => {
+    const d = OVER_DRAG;
+    if (!d) {
+      const el = e.pointerType === "mouse" && !GESTURE && e.target.closest("[data-overview]");
+      if (el) {
+        const key = keyOf(el), steps = chartSteps(key), {part} = overPart(el, key, steps, chartView(steps, key), e);
+        el.style.cursor = part === "go" ? "pointer" : part === "move" ? "grab" : "ew-resize";
+      }
+      return;
+    }
+    if (e.pointerId !== d.id) return;
+    d.x = e.clientX;
+    if (!d.moved) {
+      if (Math.abs(d.x - d.x0) < 3) return;
+      d.moved = true;
+      if (d.part === "go") overGo(d);
+    }
+    if (!d.raf) d.raf = requestAnimationFrame(overFrame);
+  });
+  const end = (e) => {
+    const d = OVER_DRAG;
+    if (!d || e.pointerId !== d.id) return;
+    if (d.raf) cancelAnimationFrame(d.raf);
+    if (e.type === "pointerup" && d.moved) d.x = e.clientX;
+    // Where the finger left it, even if the system took the touch away.
+    let was = null;
+    if (d.moved) {
+      const steps = overSet(d);
+      was = overBox(d.key, steps, chartView(steps, d.key), d);
+    } else if (e.type === "pointerup" && d.part === "go") overGo(d);
+    OVER_DRAG = null;
+    const owed = GESTURE && GESTURE.owed;
+    GESTURE = null;
+    d.el.classList.remove("held");
+    keepCharts();
+    // This chart alone: nothing else on the page moved. The page is drawn
+    // again only if something asked for it meanwhile.
+    chartUpdate(d.body, chartIndex(chartSteps(d.key)));
+    if (was) overSettle(d.el, d.key, was);
+    if (owed) show();
+  };
+  listen(strip, "pointerup", end);
+  listen(strip, "pointercancel", end);
+  listen(strip, "lostpointercapture", end);
+  listen(strip, "keydown", (e) => {
+    const el = e.target.closest("[data-overview]");
+    if (!el) return;
+    const key = keyOf(el), steps = chartSteps(key), view = chartView(steps, key), span = view.v1 - view.v0;
+    const to = {ArrowLeft: view.v0 - span, ArrowRight: view.v0 + span, PageUp: view.v0 - span * 7, PageDown: view.v0 + span * 7,
+                Home: 0, End: steps.length - 1 - span}[e.key];
+    if (to == null) return;
+    e.preventDefault();
+    chartMoveTo(key, steps, to, span);
+    keepCharts();
+    chartRedraw(`[data-chart="${key}"] [data-overview]`);
+  });
+  listen(strip, "click", (e) => {
+    const hit = e.target.closest("[data-chart-lead], [data-stand-open], [data-stand-end], [data-stand], [data-stand-back], [data-chart-latest]");
+    if (!hit) return;
+    const key = keyOf(hit), out = standOf(key), on = `[data-chart="${key}"] `;
+    if (hit.hasAttribute("data-chart-lead")) {
+      chartSlot(key).lead = Number(hit.getAttribute("data-chart-lead"));
+      keepCharts();
+      chartRedraw(`${on}[data-chart-lead="${leadOf(key)}"]`, {scroll: false});
+    } else if (hit.hasAttribute("data-stand-open")) {
+      if (out.open && out.held) standGo(key, null);
+      out.open = !out.open;
+      chartRedraw(`${on}[data-stand-open]`, {scroll: false});
+    } else if (hit.hasAttribute("data-stand-end")) {
+      if (out.held) standGo(key, null);
+      out.end = hit.getAttribute("data-stand-end");
+      chartRedraw(`${on}[data-stand-end="${out.end}"]`, {scroll: false});
+    } else if (hit.hasAttribute("data-chart-latest")) {
+      const steps = chartSteps(key), view = chartView(steps, key);
+      if (out) { out.held = null; out.at = null; }
+      CHART_AT = null;
+      setChartRange((view.v1 - view.v0) * perHours(steps), key);
+      keepCharts();
+      chartRedraw(`${on}[data-overview]`, {scroll: false});
+    } else {
+      const iso = hit.getAttribute("data-stand");
+      standGo(key, iso);
+      chartRedraw(iso ? `${on}[data-stand="${iso}"]` : `${on}[data-stand-open]`, {scroll: false});
+    }
+    // The plot, if the list's rows had pushed it off the top.
+    const plot = strip.querySelector(`${on}.readout`);
+    if (plot && !hit.hasAttribute("data-stand-open") && !hit.hasAttribute("data-chart-lead") && plot.getBoundingClientRect().top < 84) {
+      plot.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    }
+  });
+}
+
+// Dots in a crowd: over a few hundred, one path for each kind, a dot a pixel,
+// because six years of gusts and directions as 9,000 circles took the page two
+// seconds to lay out at every redraw. `list` is {x, y, r, cls}.
+const DOTS_APART = 400;
+function dotMarks(list, apart = DOTS_APART) {
+  const f = (v) => v.toFixed(1);
+  if (list.length <= apart) {
+    return list.map((d) => `<circle class="${d.cls}" cx="${f(d.x)}" cy="${f(d.y)}" r="${f(d.r)}"/>`).join("");
+  }
+  const kinds = new Map(), seen = new Set();
+  list.forEach((d) => {
+    const key = `${d.cls}|${Math.round(d.x)}|${Math.round(d.y)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const r = f(d.r), w = f(2 * d.r);
+    const mark = `M${f(d.x - d.r)},${f(d.y)}a${r},${r} 0 1 0 ${w},0a${r},${r} 0 1 0 -${w},0`;
+    kinds.set(d.cls, (kinds.get(d.cls) || "") + mark);
+  });
+  return [...kinds].map(([cls, d]) => `<path class="${cls}" d="${d}"/>`).join("");
+}
+// The marks between two hours, out of a list in the hours' order.
+function between(list, a, z) {
+  const first = (i) => { let p = 0, q = list.length; while (p < q) { const m = (p + q) >> 1; if (list[m].i < i) p = m + 1; else q = m; } return p; };
+  if (list.inOrder == null) list.inOrder = list.every((d, k) => !k || list[k - 1].i <= d.i);
+  return list.inOrder ? list.slice(first(a), first(z + 1)) : list.filter((d) => d.i >= a && d.i <= z);
+}
+// The scale over what is drawn: the hours, or a long view's periods. While the
+// strip is dragged it only grows, so the axis does not jump under the finger.
+function shownDomain(key, spec, a, z, seen) {
+  let lo = Infinity, hi = -Infinity;
+  const take = (v) => { if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; } };
+  if (seen) seen.forEach((b) => { take(b.lo); take(b.hi); take(b.gust); b.rest.forEach(take); b.tracks.forEach(take); });
+  else {
+    spec.lines.forEach((ln) => { for (let i = a; i <= z; i++) take(ln.values[i]); });
+    if (spec.band) for (let i = a; i <= z; i++) take(spec.band.hi[i]);
+    between(spec.dots || [], a, z).forEach((d) => take(d.v));
+    (spec.tracks || []).forEach((tr) => between(tr.points, a, z).forEach((p) => take(p.v)));
+  }
+  const d = [OVER_DRAG, GESTURE].find((g) => g && g.key === key && (g === OVER_DRAG || g.kind === "pan"));
+  if (d) {
+    if (d.hold) { take(d.hold[0]); take(d.hold[1]); }
+    if (isFinite(lo)) d.hold = [lo, hi];
+  }
+  return chartDomain({scale: spec.scale, lines: [{values: isFinite(lo) ? [lo, hi] : [null, null]}]}, 0, 1);
+}
 function chartPlot(id, spec, at, steps = chartSteps(id), view = chartView(steps, id)) {
   const {w, h: tall, l, r, t, b} = chartDims(id);
   const h = tall + (spec.lane ? LANE.gap + LANE.h : 0);
@@ -8290,8 +9202,12 @@ function chartPlot(id, spec, at, steps = chartSteps(id), view = chartView(steps,
   const {v0, v1} = view;
   const plotW = w - l - r;
   const X = (i) => l + (i - v0) / (v1 - v0) * plotW;
+  const squeeze = spec.mini ? Math.max(0.4, Math.min(1, plotW / (v1 - v0) / 2.4)) : 1;
   const a = Math.max(0, Math.floor(v0) - 1), z = Math.min(n - 1, Math.ceil(v1) + 1);
-  const {domain, ticks} = chartDomain(spec, a, z);
+  const unit = longUnit(spec, steps, v1 - v0, plotW);
+  const L = unit ? longBins(spec, steps, unit) : null;
+  const seen = L ? L.bins.slice(L.of[a], L.of[z] + 1) : [];
+  const {domain, ticks} = !spec.say || !mainLine(spec) ? chartDomain(spec, a, z) : shownDomain(id, spec, a, z, L ? seen : null);
   const [lo, hi] = domain;
   // The main plot keeps its height; the direction strip, when there is one,
   // sits under it on the same hours, and the time labels go under both.
@@ -8299,12 +9215,14 @@ function chartPlot(id, spec, at, steps = chartSteps(id), view = chartView(steps,
   const floor = h - b;
   const Y = (v) => t + (bottom - t) * (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo);
   const f = (v) => v.toFixed(1);
+  let over = "";   // a long view's scales, written over its band
 
   const grid = ticks.map((tk) => {
     const y = f(Y(tk.at));
     const cls = spec.zero && tk.at === 0 ? "zero" : "grid";
-    return `<line class="${cls}" x1="${l}" x2="${w - r}" y1="${y}" y2="${y}"/>`
-      + `<text class="tick ytick" x="${l + 2}" y="${f(Y(tk.at) - 3)}">${svgSigned(tk.text)}</text>`;
+    const text = `<text class="tick ytick" x="${l + 2}" y="${f(Y(tk.at) - 3)}">${svgSigned(tk.text)}</text>`;
+    if (L) over += text;
+    return `<line class="${cls}" x1="${l}" x2="${w - r}" y1="${y}" y2="${y}"/>` + (L ? "" : text);
   }).join("");
 
   let lastLabel = -Infinity;
@@ -8318,7 +9236,7 @@ function chartPlot(id, spec, at, steps = chartSteps(id), view = chartView(steps,
 
   // Night, sunset to sunrise, under everything else (the Tide chart's).
   let nights = "";
-  if (spec.night && n > 1) {
+  if (spec.night && n > 1 && !L) {
     const t0 = Date.parse(steps[0].valid_utc), per = stepMs(steps);
     spec.night.forEach(([a, b]) => {
       const x0 = Math.max(l, X((a - t0) / per)), x1 = Math.min(w - r, X((b - t0) / per));
@@ -8328,7 +9246,15 @@ function chartPlot(id, spec, at, steps = chartSteps(id), view = chartView(steps,
 
   // Runs of missing hours as one band each, never thinner than a pixel.
   let bands = "";
-  for (let i = a; i <= z; i++) {
+  for (let k = 0; k < seen.length; k++) {
+    // Only a period that should hold something: not the days before a record.
+    const none = (b) => b && !b.n && b.due;
+    if (!none(seen[k])) continue;
+    const from = seen[k].i0;
+    while (none(seen[k + 1])) k++;
+    bands += `<rect class="gapband" x="${f(X(from - 0.5))}" y="${t}" width="${f(X(seen[k].i1 + 0.5) - X(from - 0.5))}" height="${bottom - t}"/>`;
+  }
+  for (let i = L ? z + 1 : a; i <= z; i++) {
     if (!steps[i].gap) continue;
     let j = i;
     while (j + 1 <= z && steps[j + 1].gap) j++;
@@ -8337,13 +9263,17 @@ function chartPlot(id, spec, at, steps = chartSteps(id), view = chartView(steps,
     i = j;
   }
 
-  const lines = (spec.tracks || []).map((tr) => trackPath(tr, a, z, X, Y, plotW)).join("")
+  const lines = L ? longBand(seen, X, Y, "longband")
+    + (spec.tracks || []).map((tr, k) => longLine(seen, (b) => b.tracks[k], X, Y, tr.cls)).join("")
+    + besides(spec).map((ln, k) => longLine(seen, (b) => b.rest[k], X, Y, ln.cls)).join("")
+    + longLine(seen, (b) => b.mid, X, Y, "main")
+    : (spec.tracks || []).map((tr) => trackPath(tr, a, z, X, Y, plotW)).join("")
     + spec.lines.map((ln) => chartPath(ln.values, a, z, X, Y, plotW, ln.cls, ln.bridge)).join("");
 
   // A shaded band, one polygon per run of hours that have both edges, so a
   // missing hour is a gap in it as it is in a line.
   let band = "";
-  if (spec.band) {
+  if (spec.band && !L) {
     let run = [];
     const close = () => {
       if (run.length > 1) {
@@ -8364,20 +9294,22 @@ function chartPlot(id, spec, at, steps = chartSteps(id), view = chartView(steps,
   // peak jumps between trains and a line would draw the swing between them
   // as though the swell had turned through every bearing in between. The
   // break's windows are shaded behind the dots.
-  let lane = "", laneGrid = "", laneHot = "";
+  let lane = "", laneGrid = "", laneHot = () => "";
   if (spec.lane) {
     const top = bottom + LANE.gap;
     // One value an hour (Now's buoy peak), or any number (the forecast's
     // trains, several an hour).
-    const pts = (spec.lane.points || spec.lane.values.map((v, i) => ({i, v})))
+    const pts = (spec.lane.points ? between(spec.lane.points, a, z)
+      : spec.lane.values.slice(a, z + 1).map((v, k) => ({i: a + k, v})))
       .filter((p) => p.v != null && p.i >= a && p.i <= z);
-    const [d0, d1] = spec.lane.domain || laneDomain(pts.map((p) => p.v), 0, pts.length - 1);
+    const [d0, d1] = L ? L.domain : spec.lane.domain || laneDomain(pts.map((p) => p.v), 0, pts.length - 1);
     const D = (v) => top + LANE.h * (d1 - v) / (d1 - d0);
     for (let g = d0; g <= d1; g += spec.lane.step || 45) {
       const y = f(D(g));
       laneGrid += `<line class="${g === d0 || g === d1 ? "lane" : "grid"}" x1="${l}" x2="${w - r}" y1="${y}" y2="${y}"/>`;
       if (g > d0 && g < d1) {
-        laneGrid += `<text class="tick ytick" x="${l + 2}" y="${f(D(g) - 3)}">${point(g % 360)}</text>`;
+        const text = `<text class="tick ytick" x="${l + 2}" y="${f(D(g) - 3)}">${point(g % 360)}</text>`;
+        if (L) over += text; else laneGrid += text;
       }
     }
     spec.lane.arcs.forEach((wn) => {
@@ -8388,19 +9320,30 @@ function chartPlot(id, spec, at, steps = chartSteps(id), view = chartView(steps,
           if (y1 > y0) lane += `<rect class="winband" x="${l}" y="${f(y0)}" width="${plotW}" height="${f(y1 - y0)}"/>`;
         });
     });
-    const seen = new Set();
-    pts.forEach(({i, v, cls}) => {
+    const drawn = new Set(), marks = [];
+    (L ? [] : pts).forEach(({i, v, cls}) => {
       const x = X(i), y = D(v), key = `${Math.round(x)}|${Math.round(y)}|${cls || ""}`;
-      if (seen.has(key)) return;
-      seen.add(key);
-      lane += `<circle class="${cls || "dir"}" cx="${f(x)}" cy="${f(y)}" r="1.5"/>`;
+      if (drawn.has(key)) return;
+      drawn.add(key);
+      marks.push({x, y, r: 1.5 * squeeze, cls: cls || "dir"});
     });
-    if (at >= v0 - 0.5 && at <= v1 + 0.5) {
-      pts.filter((p) => p.i === at).forEach((p) => {
-        const obs = p.cls && /\bobs\b/.test(p.cls) ? " obs" : "";
-        laneHot += `<circle class="hot${obs}" cx="${f(X(at))}" cy="${f(D(p.v))}" r="3.5"/>`;
-      });
-    }
+    lane += dotMarks(marks, spec.mini ? 100 : DOTS_APART);
+    const shades = new Map(), high = LANE.h / LONG_ROWS;
+    seen.forEach((b) => b.cells && b.cells.forEach((c, k) => {
+      if (!c) return;
+      const shade = Math.max(1, Math.round(c / b.dirs / L.top * 16)), x = X(b.i0 - 0.5);
+      shades.set(shade, (shades.get(shade) || "") + `M${f(x)},${f(top + LANE.h - (k + 1) * high)}H${f(X(b.i1 + 0.5))}v${f(high)}H${f(x)}Z`);
+    }));
+    shades.forEach((d, shade) => { lane += `<path class="lanecell" d="${d}" opacity="${(shade / 16).toFixed(3)}"/>`; });
+    // As many dots at every hour as the fullest has, the spare ones without a
+    // size: a dot that came and went would have the browser restyle the page.
+    const byHour = new Map();
+    if (!L) pts.forEach((p) => { if (byHour.has(p.i)) byHour.get(p.i).push(p); else byHour.set(p.i, [p]); });
+    const most = Math.max(0, ...[...byHour.values()].map((q) => q.length));
+    if (!L) laneHot = (at) => Array.from({length: most}, (_, k) => (byHour.get(at) || [])[k]).map((p) => {
+      const obs = p && p.cls && /\bobs\b/.test(p.cls) ? " obs" : "";
+      return `<circle class="hot${obs}" cx="${f(X(at))}" cy="${f(p ? D(p.v) : 0)}" r="${p ? 3.5 : 0}"/>`;
+    }).join("");
   }
 
   const sides = (spec.above ? `<text class="side" x="${w - r - 4}" y="${t + 9}" text-anchor="end">${spec.above}</text>` : "")
@@ -8428,11 +9371,9 @@ function chartPlot(id, spec, at, steps = chartSteps(id), view = chartView(steps,
     placed.push({x, y, n: lb.text.length});
     segs += `<text class="tick oglabel" x="${f(x)}" y="${f(y)}">${svgText(lb.text)}</text>`;
   });
-  let dots = "";
-  (spec.dots || []).forEach((d) => {
-    if (d.i < a || d.i > z) return;
-    dots += `<circle class="${d.cls}${d.i === at ? " on" : ""}" cx="${f(X(d.i))}" cy="${f(Y(d.v))}" r="${d.r.toFixed(1)}"/>`;
-  });
+  const dots = L ? dotMarks(seen.filter((b) => b.gust != null).map((b) => ({x: X((b.i0 + b.i1) / 2), y: Y(b.gust), r: 1.6, cls: spec.longGust ? spec.longGust.cls : "gust"})))
+    : dotMarks(between(spec.dots || [], a, z)
+    .map((d) => ({x: X(d.i), y: Y(d.v), r: d.r * squeeze, cls: `${d.cls}${d.i === at ? " on" : ""}`})), spec.mini ? 100 : DOTS_APART);
 
   // Where the reader's present falls on the forecast's axis.
   const nowLine = spec.now != null && spec.now >= v0 && spec.now <= v1
@@ -8442,30 +9383,52 @@ function chartPlot(id, spec, at, steps = chartSteps(id), view = chartView(steps,
 
   // A hot dot on the tab's own line and on the observed one beside it.
   const hotOn = spec.lines.filter((ln) => /\b(main|obs|ens|pred|model)\b/.test(ln.cls));
-  const cross = at >= v0 - 0.5 && at <= v1 + 0.5
+  const mark = (at) => { const mine = L && L.bins[L.of[at]]; return mine ? (mine.i1 >= v0 && mine.i0 <= v1
+    ? `<rect class="longhot" x="${f(X(mine.i0 - 0.5))}" y="${t}" width="${f(Math.max(2, X(mine.i1 + 0.5) - X(mine.i0 - 0.5)))}" height="${floor - t}"/>`
+      + (mine.n ? `<circle class="hot" cx="${f(X((mine.i0 + mine.i1) / 2))}" cy="${f(Y(mine.mid))}" r="3.5"/>` : "") : "")
+    : at >= v0 - 0.5 && at <= v1 + 0.5
     ? `<line class="cross" x1="${f(X(at))}" x2="${f(X(at))}" y1="${t}" y2="${floor}"/>`
-      + hotOn.map((ln) => (ln.values[at] != null
-        ? `<circle class="hot${ln.cls === "obs" || ln.cls === "ens" || ln.cls === "model" ? " " + ln.cls : ""}" cx="${f(X(at))}" cy="${f(Y(ln.values[at]))}" r="3.5"/>` : "")).join("")
-      + laneHot
+      + hotOn.map((ln) => `<circle class="hot${ln.cls === "obs" || ln.cls === "ens" || ln.cls === "model" ? " " + ln.cls : ""}" cx="${f(X(at))}" `
+        + `cy="${f(ln.values[at] != null ? Y(ln.values[at]) : 0)}" r="${ln.values[at] != null ? 3.5 : 0}"/>`).join("")
+      + laneHot(at)
       + (spec.tracks || []).map((tr) => {
         const p = spec.near && spec.near(tr, at);
         return p ? `<circle class="hot ${tr.cls}" cx="${f(X(p.i))}" cy="${f(Y(p.v))}" r="3"/>` : "";
       }).join("")
-    : "";
+    : ""; };
+  HOUR_MARK.set(id, mark);
 
-  const label = `${spec.says} From ${dayClock(steps[Math.max(0, Math.ceil(v0))].valid_utc)} to `
-    + `${dayClock(steps[Math.min(n - 1, Math.floor(v1))].valid_utc)}, hourly. Arrow keys step `
+  // The standouts' numbers, each over its own hour.
+  const S = (OVER_DRAG && OVER_DRAG.key === id && OVER_DRAG.moved) ? null : standouts(id, spec, steps, view);
+  const spots = !S ? [] : S.list.map((p, k) => ({k, x: X(p.i), y: Y(p.at), i: p.i})).filter((p) => p.i >= v0 && p.i <= v1)
+    .sort((p, q) => p.x - q.x);
+  const groups = [];
+  spots.forEach((p) => {
+    const g = groups[groups.length - 1];
+    if (g && p.x - g[g.length - 1].x < 12) g.push(p); else groups.push([p]);
+  });
+  // Every ring first, so close dots merge and none is cut by its neighbour's.
+  const ring = (cls, r) => spots.map((p) => `<circle class="${cls}" cx="${f(p.x)}" cy="${f(p.y)}" r="${r}"/>`).join("");
+  const nums = ring("so-ring", 4.5) + ring("so-dot", 3) + groups.map((g) => {
+    const under = S.end === "lo", y = under ? Math.max(...g.map((p) => p.y)) : Math.min(...g.map((p) => p.y));
+    const ks = g.map((p) => p.k + 1).sort((p, q) => p - q), run = ks.length > 2 && ks[ks.length - 1] - ks[0] === ks.length - 1;
+    const text = run ? `${ks[0]}–${ks[ks.length - 1]}` : ks.join(", "), half = 3 + 3 * text.length;
+    const x = Math.max(l + half, Math.min(w - r - half, (g[0].x + g[g.length - 1].x) / 2));
+    return `<text class="so-num" x="${f(x)}" y="${f(under ? Math.min(bottom - 2, y + 14) : Math.max(t + 5, y - 6))}" text-anchor="middle">${text}</text>`;
+  }).join("");
+  const label = `${spec.says} From ${chartClock(steps[Math.max(0, Math.ceil(v0))].valid_utc)} to `
+    + `${chartClock(steps[Math.min(n - 1, Math.floor(v1))].valid_utc)}${L ? `, by the ${unit}` : perHours(steps) > 1 ? ", every 3 hours" : ", hourly"}. Arrow keys step `
     + "through the hours; plus and minus zoom; shift and an arrow pans.";
   return `<svg class="series" viewBox="0 0 ${w} ${h}" role="group" tabindex="0"`
     + ` aria-label="${svgText(label)}" data-series="${id}">`
     + `<clipPath id="plot-clip-${id}"><rect x="${l}" y="${t - 4}" width="${plotW}" height="${floor - t + 8}"/></clipPath>`
-    + grid + laneGrid + marks + `<g clip-path="url(#plot-clip-${id})">${nights}${bands}${lane}${band}${nowLine}${lines}${segs}${dots}${cross}</g>`
-    + sides + `</svg>`;
+    + grid + laneGrid + marks + `<g clip-path="url(#plot-clip-${id})">${nights}${bands}${lane}${band}${nowLine}${lines}${segs}${dots}<g data-hour>${mark(at)}</g></g>`
+    + over + nums + sides + `</svg>`;
 }
 
 function chartReadout(spec, i, steps = chartSteps()) {
   const s = steps[i];
-  const stamp = `<b>${dayClock(s.valid_utc)}</b>`;
+  const stamp = `<b>${chartClock(s.valid_utc)}</b>`;
   if (s.gap) return `${stamp} &middot; no ${buoyFeed(SERIES.station) || "buoy"} spectrum for this hour, left as a gap`;
   if (s.pending) return `${stamp} &middot; not in yet`;
   if (s.unbuilt) return `${stamp} &middot; not rebuilt yet`;
@@ -8489,24 +9452,52 @@ function chartRanges(key) {
   const W = winOf(key);
   const asked = W ? (W.to - W.from) / HOUR_MS
     : CHAIN === "fc" ? FC_DEFAULT_H : CHART_DEFAULT_H;
-  const follow = !W || W.follow;
+  const follow = !W || W.follow || CHAIN !== "fc";
   return chartRangeList().map((rg) => {
     const on = follow && (isFinite(rg.hours) ? Math.abs(asked - rg.hours) < 0.5 : asked >= 1e8);
     return `<button type="button" data-chart-range="${rg.id}" aria-pressed="${on}">${rg.label}</button>`;
   }).join("");
 }
 
+// How far ahead of each hour the forecast on the chart was made.
+function leadRow(key) {
+  const c = chartSlot(key), v = c && CHAIN === "fc" && chartViewOf(c.view);
+  if (!v || !v.leads) return "";
+  return `<div class="under-row lead-row"><span class="lead-name">How far ahead</span><span class="grow"></span>`
+    + `<div class="ranges" role="group" aria-label="How far ahead the forecast was made">${LEADS.map(([d, label]) =>
+      `<button type="button" data-chart-lead="${d}" aria-pressed="${leadOf(key) === d}">${label}</button>`).join("")}</div></div>`;
+}
+
 // The parts of a chart that move with the hour and the window, so a gesture
 // redraws them without rebuilding the card: with them the chart's own
 // 1D / 7D / ... row, at its bottom right.
+function hourShown(key, steps, at, view) {
+  const picked = CHART_AT != null && steps[at] && steps[at].valid_utc === CHART_AT;
+  // The forecast's own window opens round the hour the page shows, and reads
+  // that hour wherever it is; a window the reader moved reads what is in it.
+  if ((CHAIN === "fc" && (!winOf(key) || winOf(key).follow)) || picked || (at >= view.v0 - 0.5 && at <= view.v1 + 0.5)) return at;
+  return Math.max(0, Math.min(steps.length - 1, Math.floor(view.v1)));
+}
 function chartMoving(key, at, steps, view) {
-  const spec = chartSpec(paneOf(key), chartModeFor(key), steps);
+  at = hourShown(key, steps, at, view);
+  const spec = specFor(key, steps);
   const note = chartNote(steps, key);
+  const {w, l, r} = chartDims(key), unit = longUnit(spec, steps, view.v1 - view.v0, w - l - r);
+  const L = unit ? longBins(spec, steps, unit) : null;
+  const out = spec.ends ? standOf(key) : null, W = winOf(key);
   return {
-    readout: `<div>${chartReadout(spec, at, steps)}</div>`,
+    legend: chartLegend(L ? {...spec, legend: longLegend(spec, L)} : spec),
+    stand: standoutsBody(key, spec, steps, view) + (note ? `<span class="chart-note">${note}</span>` : ""),
+    over: () => overviewStrip(key, spec, steps, view),
+    readout: `<div>${L ? longReadout(spec, steps, L, at) : chartReadout(spec, at, steps)}</div>`,
     plot: chartPlot(key, spec, at, steps, view),
-    under: `<div class="ranges" role="group" aria-label="How much time this chart shows">${chartRanges(key)}</div>`
-      + (note ? `<span class="chart-note">${note}</span>` : ""),
+    under: `<div class="under-row">`
+      + (out ? `<button type="button" class="so-toggle" data-stand-open aria-expanded="${out.open}">Standouts<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button>` : "")
+      + `<span class="grow"></span>`
+      + (W && !W.follow ? `<button type="button" class="chart-latest" data-chart-latest>${CHAIN === "fc" ? "Now" : "Latest"}</button>` : "")
+      + `<div class="ranges" role="group" aria-label="How much time this chart shows">${chartRanges(key)}</div></div>`
+      + leadRow(key)
+,
   };
 }
 
@@ -8552,7 +9543,7 @@ function chartBody(key) {
   const row = chartWhoseRow(c, v);
   let inner;
   if (WT_STATIC[v.id]) {
-    inner = WT_STATIC[v.id](chartWhose(c));
+    inner = WT_STATIC[v.id](chartWhose(c), key);
   } else {
     const steps = chartSteps(key);
     if (!steps || steps.length < 2) {
@@ -8560,14 +9551,16 @@ function chartBody(key) {
         : CHAIN === "fc" ? "The forecast's hours are not loaded"
         : "The week's hourly chart is not loaded")}</span>`;
     } else {
-      const spec = chartSpec(paneOf(key), v.id, steps);
+      const spec = specFor(key, steps);
       const moving = chartMoving(key, chartIndex(steps), steps, chartView(steps, key));
       // The readout sits ABOVE the plot, so a finger swiping along the lines
       // never covers the values it is reading.
       inner = `<div class="readout" aria-live="polite">${moving.readout}</div>
     <div class="plot">${moving.plot}</div>
+    ${moving.over()}
     <div class="under">${moving.under}</div>
-    ${chartLegend(spec)}
+    <div class="so" data-stand-list>${moving.stand}</div>
+    <div class="legend-slot">${moving.legend}</div>
     ${spec.held ? `<span class="chart-note">${period(drawDashes(spec.held))}</span>` : ""}`;
     }
   }
@@ -8618,6 +9611,15 @@ function chartUpdate(body, at) {
   body.querySelector(".readout").innerHTML = moving.readout;
   body.querySelector(".plot").innerHTML = moving.plot;
   body.querySelector(".under").innerHTML = moving.under;
+  // Only what changed: the pointer may be over the list, or holding the strip.
+  const put = (sel, html) => { const el = body.querySelector(sel); if (el && el.kept !== html) { el.innerHTML = html; el.kept = html; } };
+  put(".legend-slot", moving.legend);
+  put("[data-stand-list]", moving.stand);
+  const strip = body.querySelector("[data-overview]");
+  if (strip) {
+    const view = chartView(steps, key);
+    overPlace(strip, key, steps, view);
+  }
 }
 
 // A point's x in the plot's own units, and the hour nearest it. A plot's
@@ -8664,7 +9666,11 @@ function refitCharts() {
     if (!svg || !body.getClientRects().length) return;
     if (Math.abs(svg.viewBox.baseVal.width - chartDims(id).w) < 2) return;
     const steps = chartSteps(id);
-    if (steps && steps.length > 1) chartUpdate(body, chartIndex(steps));
+    if (steps && steps.length > 1) {
+      chartUpdate(body, chartIndex(steps));
+      const strip = body.querySelector(".overview");
+      if (strip) strip.outerHTML = overviewStrip(id, specFor(id, steps), steps, chartView(steps, id));
+    }
   });
 }
 const chartResize = typeof ResizeObserver === "undefined" ? null
@@ -8770,7 +9776,15 @@ function wireCharts(strip) {
       const rg = chartRangeList().find((r) => r.id === id);
       const key = idOf(range);
       if (!rg) return;
-      setChartRange(rg.hours, key);
+      // Round the picked hour where it is on screen, or the middle of dates the
+      // reader has moved to; else to the newest hour, as ever. Latest goes back.
+      const steps = chartSteps(key), W = winOf(key), per = perHours(steps);
+      const view = steps.length > 1 && (CHAIN !== "fc" || (W && !W.follow)) ? chartView(steps, key) : null;
+      const at = view && CHART_AT ? steps.findIndex((s) => s.valid_utc === CHART_AT) : -1;
+      const mid = !view || !isFinite(rg.hours) ? null : at >= view.v0 && at <= view.v1 ? at
+        : winOf(key) && !winOf(key).follow ? (view.v0 + view.v1) / 2 : null;
+      if (mid == null) setChartRange(rg.hours, key);
+      else chartMoveTo(key, steps, mid - rg.hours / per / 2, rg.hours / per);
       keepCharts();
       chartRedraw(`[data-chart="${key}"] [data-chart-range="${id}"]`);
       return;
@@ -8819,6 +9833,18 @@ function wireCharts(strip) {
   });
 
   listen(strip, "change", (e) => {
+    const coarseNow = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    const ranged = e.target.closest("select[data-range-period], select[data-range-year]");
+    if (ranged) {
+      const key = idOf(ranged), c = chartSlot(key), was = chartRangeOf(key);
+      if (!c || !was) return;
+      // A new month or season keeps the year in view, so two can be compared.
+      c.range = ranged.hasAttribute("data-range-period") ? {p: ranged.value, y: was.sel.y}
+        : {p: was.sel.p, y: ranged.value === "every" ? "every" : Number(ranged.value)};
+      keepCharts();
+      chartRedraw(coarseNow ? null : `[data-chart="${key}"] select[${ranged.hasAttribute("data-range-period") ? "data-range-period" : "data-range-year"}]`);
+      return;
+    }
     const pick = e.target.closest("select[data-chart-mode]");
     if (!pick) return;
     const key = idOf(pick);
@@ -8840,7 +9866,7 @@ function wireCharts(strip) {
     const steps = chartSteps(idOf(plot));
     if (steps.length < 2) return;
     if (!GESTURE || GESTURE.plot !== plot) {
-      GESTURE = {plot, body: plot.closest("[data-chart]"), pointers: new Map(), kind: null, at: null};
+      GESTURE = {plot, body: plot.closest("[data-chart]"), pointers: new Map(), kind: null, at: null, key: idOf(plot), chain: CHAIN};
     }
     const g = GESTURE;
     try { plot.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
@@ -8854,7 +9880,7 @@ function wireCharts(strip) {
     } else if (e.pointerType !== "mouse") {
       // A finger down reads the hour under it at once.
       g.at = hourAtX(plotX(plot, e.clientX), g.view0, steps.length, plotUnits(plot));
-      chartUpdate(g.body, g.at);
+      gestureSoon(g);
     }
     if (e.pointerType === "mouse") e.preventDefault();
   });
@@ -8868,7 +9894,7 @@ function wireCharts(strip) {
     const g = GESTURE && GESTURE.plot === plot ? GESTURE : null;
     if (!g) {
       if (e.pointerType === "mouse") {
-        chartUpdate(plot.closest("[data-chart]"), hourAtX(plotX(plot, e.clientX), chartView(steps, idOf(plot)), steps.length, plotUnits(plot)));
+        chartPoint(plot.closest("[data-chart]"), hourAtX(plotX(plot, e.clientX), chartView(steps, idOf(plot)), steps.length, plotUnits(plot)));
       }
       return;
     }
@@ -8878,7 +9904,7 @@ function wireCharts(strip) {
     p.y = e.clientY;
     const dx = p.x - p.x0, dy = p.y - p.y0;
     if (!g.kind && Math.hypot(dx, dy) > 6) {
-      g.kind = p.type === "mouse" ? "pan" : Math.abs(dx) >= Math.abs(dy) ? "scrub" : "scroll";
+      g.kind = p.type === "mouse" ? "pan" : (g.side != null ? g.side : Math.abs(dx) >= Math.abs(dy)) ? "scrub" : "scroll";
     }
     if (g.kind === "pinch" && g.pointers.size >= 2) {
       const [a1, b1] = [...g.pointers.values()];
@@ -8890,19 +9916,21 @@ function wireCharts(strip) {
       const span = s0 * g.pinch0.d / d;
       const v0 = under - (c - CHART.l) / plotW * span;
       setChartView(steps, v0, v0 + span, idOf(plot));
-      const now = chartSteps(idOf(plot));
-      chartUpdate(g.body, g.at != null && now === steps ? g.at : chartIndex(now));
+      if (chartSteps(idOf(plot)) !== steps) g.at = null;
+      g.stale = g.moved = true;
+      gestureSoon(g);
       return;
     }
     if (g.kind === "pan") {
       const shift = -(plotX(plot, p.x) - plotX(plot, p.x0)) / widthOf(plot) * (g.view0.v1 - g.view0.v0);
       setChartView(steps, g.view0.v0 + shift, g.view0.v1 + shift, idOf(plot));
-      chartUpdate(g.body, chartIndex(chartSteps(idOf(plot))));
+      g.stale = g.moved = true;
+      gestureSoon(g);
       return;
     }
     if (g.kind === "scrub" || (!g.kind && p.type !== "mouse")) {
       g.at = hourAtX(plotX(plot, p.x), chartView(steps, idOf(plot)), steps.length, plotUnits(plot));
-      chartUpdate(g.body, g.at);
+      gestureSoon(g);
     }
   });
 
@@ -8916,18 +9944,23 @@ function wireCharts(strip) {
       if (g.kind === "pinch") g.kind = "done";
       return;
     }
+    if (g.raf) cancelAnimationFrame(g.raf);
     GESTURE = null;
-    if (e.type === "pointerup") {
+    if (e.type === "pointerup" || g.kind === "scrub") {
       const steps = chartSteps(idOf(g.plot));
       if (g.kind === "scrub" && g.at != null) {
-        CHART_AT = steps[g.at].valid_utc;
+        CHART_AT = pickedHour(idOf(g.plot), steps, g.at);
       } else if (!g.kind && steps.length > 1) {
-        const hour = steps[hourAtX(plotX(g.plot, p.x), chartView(steps, idOf(g.plot)), steps.length, plotUnits(g.plot))].valid_utc;
+        const hour = pickedHour(idOf(g.plot), steps, hourAtX(plotX(g.plot, p.x), chartView(steps, idOf(g.plot)), steps.length, plotUnits(g.plot)));
         CHART_AT = CHART_AT === hour ? null : hour;
       }
     }
-    if (g.kind === "pinch" || g.kind === "done" || g.kind === "pan") keepCharts();
-    show();
+    if (g.kind === "pinch" || g.kind === "done" || g.kind === "pan") {
+      keepCharts();
+      chartUpdate(g.body, chartIndex(chartSteps(g.key)));
+    }
+    chartsPoint();
+    if (g.owed) show();
   };
   listen(strip, "pointerup", end);
   listen(strip, "pointercancel", end);
@@ -8942,7 +9975,7 @@ function wireCharts(strip) {
     if (!plot || GESTURE || e.pointerType !== "mouse" || (e.relatedTarget && plot.contains(e.relatedTarget))) return;
     const id = idOf(plot);
     const steps = chartSteps(id);
-    if (chartLive(id) && steps.length > 1) chartUpdate(plot.closest("[data-chart]"), chartIndex(steps));
+    if (chartLive(id) && steps.length > 1) chartPoint(plot.closest("[data-chart]"), chartIndex(steps));
   });
 
   listen(strip, "wheel", (e) => {
@@ -8979,7 +10012,7 @@ function wireCharts(strip) {
     if (n < 2) return;
     const view = chartView(steps, key);
     const span = view.v1 - view.v0;
-    const from = chartIndex(steps);
+    const from = hourShown(key, steps, chartIndex(steps), view);
     const selector = `svg.series[data-series="${svg.getAttribute("data-series")}"]`;
     if (e.key === "+" || e.key === "=" || e.key === "-" || e.key === "_") {
       const next = span * (e.key === "-" || e.key === "_" ? 2 : 0.5);
@@ -8989,7 +10022,12 @@ function wireCharts(strip) {
       const shift = (e.key === "ArrowLeft" ? -1 : 1) * span / 4;
       setChartView(steps, view.v0 + shift, view.v1 + shift, key);
     } else {
-      const to = e.key === "ArrowLeft" ? Math.max(0, from - 1)
+      const dims = chartDims(key), unit = longUnit(specFor(key, steps), steps, span, dims.w - dims.l - dims.r);
+      const L = unit ? longBins(specFor(key, steps), steps, unit) : null;
+      const beside = L && L.bins[L.of[from] + (e.key === "ArrowLeft" ? -1 : 1)];
+      const to = L && (e.key === "ArrowLeft" || e.key === "ArrowRight")
+          ? (beside ? steps.findIndex((s) => s.valid_utc === pickedHour(key, steps, beside.i0)) : from)
+        : e.key === "ArrowLeft" ? Math.max(0, from - 1)
         : e.key === "ArrowRight" ? Math.min(n - 1, from + 1)
         : e.key === "Home" ? 0
         : e.key === "End" ? n - 1
@@ -9031,7 +10069,7 @@ function isWT(id) {
 // because folding a week's forecast into one "how often" day threw away the
 // which-day it exists to say, and a measured departure has no future hours.
 const WT_MODES = {
-  now: {wind: [{id: "wind", label: "Wind"}, {id: "shore", label: "Shore direction", at: "breaks"}],
+  now: {wind: [{id: "wind", label: "Wind"}, {id: "shore", label: "Shore direction", at: "breaks", ranges: ["once", "every"]}],
         tide: [{id: "tide", label: "Tide"}, {id: "departure", label: "Departure"}]},
   fc: {wind: [{id: "wind", label: "Wind"}, {id: "week", label: "Shore direction", at: "breaks"}],
        tide: [{id: "tide", label: "Tide"}, {id: "range", label: "Daily range"}]},
@@ -9039,7 +10077,7 @@ const WT_MODES = {
 // The views drawn by their own renderer: a grid or bars, not a line over the
 // tab's time axis, so they take no zoom, pan or shared hour. Shore direction
 // is drawn at the chart's break.
-const WT_STATIC = {shore: (brk) => shoreBody(chartSteps("wind"), brk), week: (brk) => weekBody(brk),
+const WT_STATIC = {shore: (brk, key) => shoreBody(key, brk), week: (brk) => weekBody(brk),
                    range: () => rangeBody()};
 
 // Each column of windtide.json at one hour, or null for an hour it does not
@@ -9057,10 +10095,39 @@ function wtIndex(ms) {
   return Number.isInteger(k) ? k : -1;
 }
 
+// windtide_all.json: every hour of the wind and tide archives, columnar, asked
+// for only when a chart or a range reaches past windtide.json's 31 days (owner's
+// request, 2026-12-21: "All" is the whole archive). KNZY's wind from 2021, the
+// gauge's tide from this project's first collection. Each dataset has its own
+// start, so a chart opens where ITS readings do, never on another's empty years.
+let WT_ALL = null, WT_ALL_STATE = "idle";  // idle | loading | loaded | failed
+function wantWT() {
+  if (WT_ALL_STATE !== "idle") return;
+  WT_ALL_STATE = "loading";
+  fetch(fresh(WINDTIDE_ALL_SOURCE), {cache: "no-store"})
+    .then((r) => (r.ok ? r.json() : null))
+    .then((got) => { WT_ALL = got; WT_ALL_STATE = got && got.wind && got.tide ? "loaded" : "failed"; show(); })
+    .catch(() => { WT_ALL_STATE = "failed"; show(); });
+}
+// The archive's hours before windtide.json's own, for one dataset.
+function wtOlder(id, until) {
+  const A = WT_ALL_STATE === "loaded" ? WT_ALL[id] : null;
+  if (!A) return [];
+  const t0 = Date.parse(A.start_utc), n = Math.min(A.hours, Math.round((until - t0) / HOUR_MS));
+  const col = (arr, k) => (arr && arr[k] != null ? arr[k] : null);
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    out.push({valid_utc: isoHour(t0 + k * HOUR_MS), seen: id === "wind"
+      ? {kt: col(A.kt, k), from: col(A.from_deg, k), gust: col(A.gust_kt, k), age: col(A.age_min, k)}
+      : {tide: col(A.tide_m, k), dep: col(A.departure_m, k), depMean: col(A.departure_mean_m, k)}});
+  }
+  return out;
+}
+
 const WT_STEPS = {};
 function wtSteps(id) {
   const fc = CHAIN === "fc";
-  const key = `${CHAIN}|${id}|${WT ? WT.generated_utc : ""}|${fc && DATA ? DATA.generated_utc : ""}`;
+  const key = `${CHAIN}|${id}|${WT ? WT.generated_utc : ""}|${fc && DATA ? DATA.generated_utc : ""}|${WT_ALL_STATE}${WT_ALL ? WT_ALL.generated_utc : ""}|${fc ? pastKey() : ""}`;
   const kept = WT_STEPS[`${CHAIN}|${id}`];
   if (kept && kept.key === key) return kept;
   const out = fc ? wtForecastSteps(id) : wtNowSteps(id);
@@ -9078,11 +10145,11 @@ function wtSteps(id) {
 function wtNowSteps(id) {
   if (!WT || !WT.hours) return [];
   const t0 = Date.parse(WT.start_utc);
-  const out = [];
+  const out = wtOlder(id, t0), older = out.length;
   let latest = null;
   for (let k = 0; k < WT.hours; k++) {
     const seen = wtAt(k);
-    if (seen && (id === "tide" ? seen.tide : seen.kt) != null) latest = k;
+    if (seen && (id === "tide" ? seen.tide : seen.kt) != null) latest = older + k;
     out.push({valid_utc: isoHour(t0 + k * HOUR_MS), seen});
   }
   out.latest = latest == null ? out.length - 1 : latest;
@@ -9091,6 +10158,28 @@ function wtNowSteps(id) {
 
 // The forecast's hours, hourly, from the earliest past hour the tab offers
 // to the run's end; the measured hours beside the ones that have passed.
+function wtKept(id, ms) {
+  const A = PAST.forecast.got;
+  if (!A) return null;
+  const h = Math.round((ms - Date.parse(A.start_utc)) / HOUR_MS), at = (list, k) => (list && list[k] != null ? list[k] : null);
+  if (id === "tide") return {fc: {tide: fromMm(A.tide_mm, h)}, model: null};
+  if (h < 0 || h % A.step_h) return null;
+  const k = h / A.step_h, l = A.local_wind, m = A.model_wind;
+  return {fc: {kt: at(l.kt, k), from: at(l.from_deg, k), gust: at(l.gust_kt, k)}, model: {kt: at(m.kt, k), from: at(m.from_deg, k)}};
+}
+function wtForecastOlder(id, until) {
+  const A = PAST.forecast.got;
+  if (!A) return [];
+  // The wind opens where the page first had a local forecast to show.
+  const first = id === "tide" ? 0 : Math.max(0, A.local_wind.kt.findIndex((v) => v != null)) * A.step_h;
+  const seen = new Map(wtOlder(id, Math.min(until, Date.parse((WT && WT.start_utc) || isoHour(until)))).map((s) => [s.valid_utc, s.seen]));
+  const out = [];
+  for (let ms = Date.parse(A.start_utc) + first * HOUR_MS; ms < until; ms += HOUR_MS) {
+    const valid_utc = isoHour(ms), was = wtKept(id, ms) || {};
+    out.push({valid_utc, seen: seen.get(valid_utc) || wtAt(wtIndex(ms)), fc: was.fc || {}, model: was.model || {}, kept: true});
+  }
+  return out;
+}
 function wtForecastSteps(id) {
   const H = (DATA && DATA.hourly) || {};
   const fcs = fcSteps();
@@ -9101,13 +10190,17 @@ function wtForecastSteps(id) {
   const lw = H.local_wind || {};
   const mw = H.model_wind || {};
   const col = (arr, k) => (arr && k < arr.length && arr[k] != null ? arr[k] : null);
-  const out = [];
+  const out = wtForecastOlder(id, t0), older = out.length;
   for (let ms = t0, k = 0; ms <= tn; ms += HOUR_MS, k++) {
     out.push({valid_utc: isoHour(ms), seen: wtAt(wtIndex(ms)),
               fc: {kt: col(lw.kt, k), from: col(lw.from_deg, k), gust: col(lw.gust_kt, k),
                    tide: col(H.tide_m, k)},
               model: {kt: col(mw.kt, k), from: col(mw.from_deg, k)}});
+    // An hour gone by that today's file no longer holds has what was shown then.
+    const st = out[out.length - 1], was = id === "wind" && ms <= Date.now() && st.fc.kt == null ? wtKept(id, ms) : null;
+    if (was) { st.fc = was.fc; st.kept = true; if (st.model.kt == null) st.model = was.model; }
   }
+  out.older = older;
   return out;
 }
 
@@ -9118,7 +10211,10 @@ function wtNote(steps, key) {
   const t0 = Date.parse(steps[0].valid_utc);
   if (W.to - W.from <= (steps.length - 1) * HOUR_MS + HOUR_MS / 2
       && (W.follow || W.from >= t0 - HOUR_MS / 2)) return "";
-  return `The ${steps.id} chart reaches back to ${dayOnly(steps[0].valid_utc)}.`;
+  if (WT_ALL_STATE === "idle") wantWT();
+  if (WT_ALL_STATE === "loading") return "Loading earlier hours…";
+  if (WT_ALL_STATE === "failed") return "Earlier hours could not be loaded.";
+  return `The ${steps.id} archive begins ${chartDay(steps[0].valid_utc)}.`;
 }
 
 // A wind in words, imperial first: "WSW at 12 mph (10 kt), gusting 18 mph".
@@ -9190,9 +10286,8 @@ function wtSpec(id, steps, mode) {
   const station = W.wind_station || "KNZY";
   // An hour the measured file covers and holds nothing for is a gap, said so.
   const covered = (i) => W.generated_utc && steps[i].valid_utc <= W.generated_utc
-    && Date.parse(steps[i].valid_utc) >= Date.parse(W.start_utc || steps[i].valid_utc);
-  const time = (i, age) => new Date(Date.parse(steps[i].valid_utc) - age * 60000)
-    .toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"});
+    && (!fc || Date.parse(steps[i].valid_utc) >= Date.parse(W.start_utc || steps[i].valid_utc));
+  const time = (i, age) => chartTime(new Date(Date.parse(steps[i].valid_utc) - age * 60000).toISOString());
 
   if (id === "wind") {
     const seen = steps.map((s) => (s.seen ? s.seen.kt : null));
@@ -9220,6 +10315,10 @@ function wtSpec(id, steps, mode) {
     if (!fc) {
       return {
         scale: "speed", lines: [{cls: "main", label: `Wind at ${station}`, values: seen}], dots, lane,
+        say: speed, ends: [["hi", "Strongest"]],
+        peak: steps.map((s) => (s.seen ? (s.seen.gust != null ? s.seen.gust : s.seen.kt) : null)),
+        beside: (i) => { const s = steps[i].seen; return (s.gust != null ? "gust" : "no gust")
+          + (s.from != null ? `, from ${point(s.from)}` : ""); },
         legend: [{cls: "main", label: "Speed"}, {cls: "gdot", label: "Gust"},
                  {cls: "dir", label: "Direction it blows from"}],
         says: `${station}'s measured wind each hour: the speed, a dot for any gust, and under it `
@@ -9239,12 +10338,26 @@ function wtSpec(id, steps, mode) {
     // grows its wind sea from. Hourly to +120 h and every third hour after,
     // so the line joins across the two hours the model does not give.
     const model = steps.map((s) => (s.model ? s.model.kt : null));
+    // Past hours were kept every third one: the hours beside it read it, by name.
+    const near = (i) => [i, i - 1, i + 1].find((k) => steps[k] && steps[k].fc && steps[k].fc.kt != null);
+    const hourOf = (i) => { const ms = Date.parse(steps[i].valid_utc); return CoastTime.text(ms, {hour: "numeric"}) + CoastTime.zone(ms); };
+    const third = (i) => Date.parse(steps[i].valid_utc) / HOUR_MS % 3 === 0, covers = dueWithin(said);
+    const strong = (w) => (w ? (w.gust != null ? w.gust : w.kt) : null), ahead = (i) => now != null && i > now;
+    const text = (w) => `${speed(strong(w))}${w.gust != null ? " gust" : ""}`;
     return {
-      scale: "speed", now, dots, lane,
+      scale: "speed", now, dots, lane: {...lane, long: "dir", called: "Direction, local forecast"},
+      say: speed, called: "Local forecast", each: "forecasts", none: "no local forecast yet", longAt: 2,
+      due: (i) => covers(i) && (said[i] != null || third(i)),
+      longGust: {cls: "gust obs", said: "strongest gust observed", label: "Strongest gust observed"},
+      peak: steps.map((s) => (s.fc && s.fc.kt != null ? strong(s.fc) : null)),
+      ends: [["hi", "Strongest forecast"], ["obs", "Strongest observed", {values: steps.map((s) => strong(s.seen)), each: "readings",
+        beside: (i) => { const k = near(i); return (steps[i].seen.gust != null ? "gust" : "no gust") + (k != null ? `, forecast ${text(steps[k].fc)}` : ", no forecast kept"); }}]],
+      beside: (i) => (steps[i].fc.gust != null ? "gust" : "no gust")
+        + (steps[i].seen && steps[i].seen.kt != null ? `, observed ${text(steps[i].seen)}` : ahead(i) ? ", still to come" : ", not observed"),
       // The measured line last, so it sits on top where they meet.
-      lines: [{cls: "model", label: "GFS-Wave wind", values: model, bridge: 3},
-              {cls: "main", label: "Local forecast", values: said},
-              {cls: "obs", label: `Observed at ${station}`, values: seen}],
+      lines: [{cls: "model", label: "GFS-Wave wind", said: "GFS-Wave", values: model, bridge: 3},
+              {cls: "main", label: "Local forecast", values: said, bridge: 3},
+              {cls: "obs", label: `Observed at ${station}`, said: "observed", values: seen}],
       legend: [{cls: "main", label: "Local forecast, NWS"}, {cls: "model", label: "GFS-Wave wind"},
                {cls: "obs", label: `Observed at ${station}`},
                {cls: "gdot", label: "Gust"}, {cls: "dir", label: "Direction it blows from"}],
@@ -9255,12 +10368,13 @@ function wtSpec(id, steps, mode) {
         + "the direction each blows from"
         + (none ? `. No local forecast came with this run${L.why ? ` (${L.why})` : ""}` : ""),
       read: (i) => {
-        const f = windWords(steps[i].fc);
-        const g = windWords(steps[i].model);
+        const k = near(i), was = k != null && steps[k].kept;
+        const f = k == null || (k !== i && !was) ? null : windWords(steps[k].fc);
+        const g = windWords(was ? steps[k].model : steps[i].model);
         const m = measured(i);
         const obs = m ? ` &middot; ${value(`observed ${m.words}`, "obs")}`
           : covered(i) ? ` &middot; no ${station} report, left as a gap` : "";
-        return (f ? value(`Local forecast ${f}`) : "no local forecast for this hour")
+        return (f ? value(`${was ? `Shown then${k !== i ? ` for ${hourOf(k)}` : ""}:` : "Local forecast"} ${f}`) : "no local forecast for this hour")
           + (g ? ` &middot; GFS-Wave ${g}` : "") + obs;
       },
     };
@@ -9275,7 +10389,7 @@ function wtSpec(id, steps, mode) {
     const mean = steps.map((s) => (s.seen ? s.seen.depMean : null));
     const days = Math.round((W.departure_hours || 72) / 24);
     return {
-      scale: "dep", now, zero: true,
+      scale: "dep", now, zero: true, say: signedHeight, ends: [["hi", "Highest"], ["lo", "Lowest"]],
       lines: [{cls: "slow", label: `${days}-day mean`, values: mean},
               {cls: fc ? "obs" : "main", label: "Measured less predicted", values: dep}],
       legend: [{cls: fc ? "obs" : "main", label: "Measured less predicted, each hour"},
@@ -9285,7 +10399,8 @@ function wtSpec(id, steps, mode) {
       read: (i) => {
         const d = dep[i], m = mean[i];
         if (d == null && m == null) {
-          return covered(i) ? "no gauge sample at this hour, left as a gap" : "not measured yet";
+          return steps[i].seen && steps[i].seen.tide != null ? "no prediction was collected for this hour, left as a gap"
+            : covered(i) ? "no gauge sample at this hour, left as a gap" : "not measured yet";
         }
         return value(`Measured less predicted ${signedHeight(d)}`, fc ? "obs" : "")
           + (m != null ? ` &middot; ${days}-day mean ${signedHeight(m)}` : "");
@@ -9295,15 +10410,16 @@ function wtSpec(id, steps, mode) {
 
   // The tide, over night shaded from sunset to sunrise at the center break
   // (owner's request, 2026-10-02; forecast.daylight).
-  const night = ((fc ? (DATA && DATA.hourly) || {} : W).nights || [])
-    .map(([a, b]) => [Date.parse(a), Date.parse(b)]);
+  const spans = (from) => ((from || {}).nights || []).map(([a, b]) => [Date.parse(a), Date.parse(b)]);
+  const run = spans(fc ? DATA && DATA.hourly : null), all = WT_ALL_STATE === "loaded" ? spans(WT_ALL.tide) : null;
+  const night = !fc ? all || spans(W) : [...(all || []).filter(([, b]) => !run.length || b <= run[0][0] + HOUR_MS), ...run];
   const seen = steps.map((s) => (s.seen ? s.seen.tide : null));
   const site = W.tide_site || "the open coast";
   const gauge = W.tide_station ? `${W.tide_station_name || "the"} gauge (${W.tide_station})` : "the bay gauge";
   const noSample = "no gauge sample at this hour, left as a gap";
   if (!fc) {
     return {
-      scale: "tide", now,
+      scale: "tide", now, say: height, ends: [["hi", "Highest"], ["lo", "Lowest"]],
       lines: [{cls: "main", label: "Measured", values: seen}],
       legend: [{cls: "main", label: "Measured"}, {cls: "nightband", label: "Night"}],
       night,
@@ -9314,10 +10430,11 @@ function wtSpec(id, steps, mode) {
   }
   const said = steps.map((s) => (s.fc ? s.fc.tide : null));
   return {
-    scale: "tide", now,
+    scale: "tide", now, say: height, called: "Predicted", each: "predictions", due: dueWithin(said), ends: [["hi", "Highest"], ["lo", "Lowest"]],
+    beside: (i) => (seen[i] != null ? `measured ${height(seen[i])}` : now != null && i > now ? "still to come" : "not measured"),
     // The measured line last, so it shows where it runs along the prediction.
     lines: [{cls: "main", label: "Predicted", values: said},
-            {cls: "obs", label: "Measured", values: seen}],
+            {cls: "obs", label: "Measured", said: "measured", values: seen}],
     legend: [{cls: "main", label: "Predicted"}, {cls: "obs", label: "Measured"},
              {cls: "nightband", label: "Night"}],
     night,
@@ -9335,7 +10452,7 @@ function wtSpec(id, steps, mode) {
 
 // SHORE DIRECTION (owner's request and name, 2026-10-01): how often the wind
 // at the open break's tab has been offshore, cross-shore or onshore, and at
-// what time of day. One bar per hour of the reader's clock, and each bar is
+// what time of day. One bar per hour of San Diego's clock, and each bar is
 // that hour on EVERY day counted -- 6 AM on each of 14 days is 14 readings,
 // one a day -- split by how many of those days it was each kind; the
 // readout says "over 14 days" so the bar is never read as one hour's wind. The verdict
@@ -9344,6 +10461,124 @@ function wtSpec(id, steps, mode) {
 // measured hours in windtide.json; on Forecast, the NWS forecast hours the
 // Local reading comes from. An hour with no report counts nowhere; a calm
 // or variable wind has no direction and is its own share.
+// RANGES (owner's calls, 2026-12-21 and -23): which stretch of the archive a
+// chart counts. One shared piece that knows nothing of wind or tide: it reads a
+// dataset's COVERAGE -- per San Diego month, on how many days each hour of the
+// day holds a reading -- and gives back the ranges that dataset can fill, each
+// with its own day count, and the test for an hour being inside one.
+//
+// Two kinds, and a view says which it takes (`ranges` on its mode):
+//   once    one stretch of time: last 7 days, December 2025, All
+//   every   the same month or season over every year, for a view that counts
+//           hours rather than drawing them along a line
+// A selection is {p, y}: a period, and for a month or season its year or
+// "every". A winter is named by the year it starts in. Days are the fullest
+// hour's, so an option says what the chart's own "over N days" will.
+const Ranges = (() => {
+  const NAMES = ["January", "February", "March", "April", "May", "June", "July", "August",
+    "September", "October", "November", "December"];
+  const SEASONS = [["winter", "Winter", 11], ["spring", "Spring", 2], ["summer", "Summer", 5], ["autumn", "Autumn", 8]];
+  const TRAILING = [["last-7", "Last 7 days", 7], ["last-31", "Last 31 days", 31]];
+  const DEFAULT = {p: "last-31", y: null};
+  const PERIODS = new Map([
+    ...NAMES.map((label, m) => [`m${m + 1}`, {label, group: "Month", months: [m]}]),
+    ...SEASONS.map(([id, label, m]) => [id, {label, group: "Season", months: [m, (m + 1) % 12, (m + 2) % 12]}])]);
+  // The year a month of a period belongs to: January's winter began last year.
+  const yearOf = (period, y, m) => (m < period.months[0] ? y - 1 : y);
+  const yearName = (p, y) => (p === "winter" ? `${y}–${String(y + 1).slice(2)}` : String(y));
+  const add = (into, v) => { v.forEach((n, h) => { into[h] += n; }); return into; };
+  const none = () => Array(24).fill(0);
+  const days = (n) => `${n.toLocaleString("en-US")} day${n === 1 ? "" : "s"}`;
+
+  function catalog(coverage, takes = ["once", "every"]) {
+    const months = Object.entries(coverage || {}).map(([key, v]) => ({y: Number(key.slice(0, 4)), m: Number(key.slice(5)) - 1, v}));
+    const newest = months.length ? months.reduce((a, b) => (b.y * 12 + b.m > a.y * 12 + a.m ? b : a)) : null;
+    const out = {all: Math.max(...months.reduce((s, x) => add(s, x.v), none())), periods: new Map()};
+    for (const [id, period] of PERIODS) {
+      const years = new Map();
+      months.filter((x) => period.months.includes(x.m)).forEach((x) => {
+        const y = yearOf(period, x.y, x.m);
+        years.set(y, add(years.get(y) || none(), x.v));
+      });
+      // A day or less at an archive's edge is not a month; the month under
+      // way is, from its first day.
+      const list = [...years].map(([y, v]) => ({y, label: yearName(id, y), days: Math.max(...v)}))
+        .filter((o) => o.days > 1 || (newest && period.months.includes(newest.m) && yearOf(period, newest.y, newest.m) === o.y))
+        .sort((a, b) => b.y - a.y);
+      if (!list.length) continue;
+      const every = takes.includes("every") && list.length > 1
+        ? {n: list.length, days: Math.max(...[...years.values()].reduce(add, none()))} : null;
+      out.periods.set(id, {id, ...period, years: list, every});
+    }
+    return out;
+  }
+  // A selection the catalog offers: itself, the same period in its newest
+  // year, or the default.
+  function settle(sel, cat) {
+    if (!sel || !sel.p) return DEFAULT;
+    if (sel.p === "all" || TRAILING.some(([id]) => id === sel.p)) return {p: sel.p, y: null};
+    const got = cat.periods.get(sel.p);
+    if (!got) return DEFAULT;
+    if (sel.y === "every" && got.every) return sel;
+    return got.years.some((o) => o.y === sel.y) ? sel : {p: sel.p, y: got.years[0].y};
+  }
+  // Whether an hour is inside a selection, given the newest hour counted.
+  function keep(sel, newest) {
+    if (sel.p === "all") return () => true;
+    const back = TRAILING.find(([id]) => id === sel.p);
+    if (back) return (ms) => ms > newest - back[2] * 24 * HOUR_MS && ms <= newest;
+    const period = PERIODS.get(sel.p);
+    return (ms) => {
+      const d = CoastTime.at(ms);
+      return period.months.includes(d.m) && (sel.y === "every" || yearOf(period, d.y, d.m) === sel.y);
+    };
+  }
+  // Whether a selection needs hours from before `first`, the oldest loaded.
+  function reachesBefore(sel, first, newest) {
+    const back = TRAILING.find(([id]) => id === sel.p);
+    if (back) return newest - back[2] * 24 * HOUR_MS < first - HOUR_MS;
+    if (sel.p === "all" || sel.y === "every") return true;
+    const d = CoastTime.at(first), m0 = PERIODS.get(sel.p).months[0];
+    return sel.y * 12 + m0 < d.y * 12 + d.m || (sel.y * 12 + m0 === d.y * 12 + d.m && !(d.d === 1 && d.h === 0));
+  }
+  // In words, for a chart's spoken label: "December, every year".
+  function said(sel, cat) {
+    const back = TRAILING.find(([id]) => id === sel.p);
+    if (back) return back[1].toLowerCase();
+    if (sel.p === "all") return "the whole archive";
+    return `${PERIODS.get(sel.p).label}, ${sel.y === "every" ? "every year" : yearName(sel.p, sel.y)}`;
+  }
+  // Two of the page's menus: the period, and for a month or season its year.
+  function menu(sel, cat) {
+    const opt = (id, label, on) => `<option value="${id}"${on ? " selected" : ""}>${label}</option>`;
+    const group = (name) => `<optgroup label="${name}">` + [...cat.periods.values()].filter((p) => p.group === name)
+      .map((p) => opt(p.id, p.label, p.id === sel.p)).join("") + `</optgroup>`;
+    const got = cat.periods.get(sel.p);
+    return `<div class="range-menu"><span class="pick-wrap"><select class="pick" data-range-period aria-label="Which days this chart counts">`
+      + `<optgroup label="Recent">${TRAILING.map(([id, label]) => opt(id, label, id === sel.p)).join("")}`
+      + `${opt("all", `All, ${days(cat.all)}`, sel.p === "all")}</optgroup>${group("Season")}${group("Month")}</select></span>`
+      + (got ? `<span class="pick-wrap"><select class="pick" data-range-year aria-label="Which year">`
+        + (got.every ? opt("every", `Every year, ${days(got.every.days)}`, sel.y === "every") : "")
+        + got.years.map((o) => opt(o.y, `${o.label}, ${days(o.days)}`, o.y === sel.y)).join("")
+        + `</select></span>` : "") + `</div>`;
+  }
+  return {catalog, settle, keep, reachesBefore, said, menu, DEFAULT};
+})();
+// The range a chart counts, for a view that takes one: what it asks for, what
+// its dataset offers, and the hours it leaves. Null for a view without.
+const RANGE_CATS = new Map();
+function chartRangeOf(key) {
+  const c = chartSlot(key), v = c && chartViewOf(c.view);
+  if (!v || !v.ranges || !WT || !WT.coverage) return null;
+  const memo = `${v.subj}|${WT.generated_utc}|${v.ranges}`;
+  if (!RANGE_CATS.has(memo)) { RANGE_CATS.clear(); RANGE_CATS.set(memo, Ranges.catalog(WT.coverage[v.subj], v.ranges)); }
+  const cat = RANGE_CATS.get(memo), sel = Ranges.settle(c.range, cat);
+  const steps = chartSteps(v.subj), newest = Date.parse(steps[steps.length - 1].valid_utc);
+  const short = Ranges.reachesBefore(sel, Date.parse(steps[0].valid_utc), newest) && WT_ALL_STATE !== "loaded";
+  if (short) wantWT();
+  return {cat, sel, steps, short, keep: Ranges.keep(sel, newest), id: `${sel.p}|${sel.y}`};
+}
+
 const SHORE = {w: 320, h: 150, l: 4, r: 6, t: 10, b: 20};
 const SHORE_KINDS = [
   {id: "off", label: "Offshore", cls: "sh-off"},
@@ -9352,32 +10587,48 @@ const SHORE_KINDS = [
   {id: "still", label: "Light or variable", cls: "sh-still"},
 ];
 
-function shoreProfile(steps, brk) {
+const SHORE_MEMO = new Map();
+function shoreProfile(steps, brk, range = null) {
+  const memo = `${steps.key}|${brk}|${range ? range.id : ""}`;
+  if (!SHORE_MEMO.has(memo)) {
+    if (SHORE_MEMO.size > 24) SHORE_MEMO.clear();
+    SHORE_MEMO.set(memo, shoreCount(steps, brk, range));
+  }
+  return SHORE_MEMO.get(memo);
+}
+function shoreCount(steps, brk, range) {
   const fc = CHAIN === "fc";
   const cards = fc ? (DATA && DATA.breaks) || [] : (NOW && NOW.breaks) || [];
   const card = cards.find((b) => b.id === brk);
   if (!card || card.shore_normal_deg == null) return null;
-  const blank = () => ({off: 0, cross: 0, on: 0, still: 0, n: 0});
+  const blank = () => ({off: 0, cross: 0, on: 0, still: 0, n: 0, days: 0, last: null});
   const rows = Array.from({length: 24}, blank);
   const total = blank();
   steps.forEach((s) => {
     const w = fc ? s.fc : s.seen;
+    const ms = Date.parse(s.valid_utc);
+    if (range && !range.keep(ms)) return;
     const kind = shoreKind(w, card.shore_normal_deg);
     if (!kind) return;
-    const row = rows[new Date(s.valid_utc).getHours()];
+    const d = CoastTime.at(ms), row = rows[d.h];
     row[kind] += 1; row.n += 1;
+    // Days, not readings: 1 AM comes twice on the night the clocks go back.
+    if (row.last !== d.day) { row.days += 1; row.last = d.day; }
     total[kind] += 1; total.n += 1;
   });
   return {id: card.id, name: SHORT[card.id] || card.name, rows, total};
 }
 
-// "6 AM" on the reader's clock, as every other time on the page is.
-const hourName = (h) => new Date(2026, 0, 1, h).toLocaleTimeString(undefined, {hour: "numeric"});
+// "6 AM" on Coronado's clock.
+const hourName = (h) => new Date(Date.UTC(2026, 0, 1, h)).toLocaleTimeString(undefined, {hour: "numeric", timeZone: "UTC"});
+// An hour of the day over many days, for a reader elsewhere: "6 AM PT",
+// because the days may hold both PST and PDT.
+const hourSaid = (h) => hourName(h) + (CoastTime.away(Date.now()) ? " PT" : "");
 
 function shoreRead(p, at) {
   const r = at == null ? p.total : p.rows[at];
-  const when = at == null ? "all hours" : `${hourName(at)}, over ${r.n} day${r.n === 1 ? "" : "s"}`;
-  if (!r.n) return `<b>${p.name}, ${at == null ? "all hours" : hourName(at)}</b> &middot; nothing to count`;
+  const when = at == null ? "all hours" : `${hourSaid(at)}, over ${r.days.toLocaleString("en-US")} day${r.days === 1 ? "" : "s"}`;
+  if (!r.n) return `<b>${p.name}, ${at == null ? "all hours" : hourSaid(at)}</b> &middot; nothing to count`;
   const pc = (k) => `${Math.round(100 * r[k] / r.n)}%`;
   return `<b>${p.name}, ${when}</b> &middot; <span class="v">offshore ${pc("off")}</span>`
     + ` &middot; cross-shore ${pc("cross")} &middot; onshore ${pc("on")}`
@@ -9390,7 +10641,7 @@ function shorePlot(p, at) {
   const slot = plotW / 24;
   const Y = (share) => bottom - (bottom - t) * share;
   const f = (v) => v.toFixed(1);
-  let out = "", labels = "";
+  let out = "", labels = "", mark = "";
   // Gridlines under the bars, their labels over them (haloed like every
   // other chart's), so a full bar never hides its own scale.
   [0, 0.5, 1].forEach((v) => {
@@ -9414,19 +10665,26 @@ function shorePlot(p, at) {
       base += share;
     });
     if (k === at) {
-      out += `<rect class="sh-on-hour" x="${f(x - 1)}" y="${t - 2}" width="${f(bw + 2)}" height="${f(bottom - t + 3)}" rx="2"/>`;
+      mark = `<rect class="sh-on-hour" x="${f(x - 1)}" y="${t - 2}" width="${f(bw + 2)}" height="${f(bottom - t + 3)}" rx="2"/>`;
     }
   });
+  out += mark;
   return `<svg class="series shore" viewBox="0 0 ${w} ${h}" role="img"`
     + ` aria-label="${svgText(`How often the wind at ${p.name} has been offshore, cross-shore or onshore, by hour of day.`)}">`
     + out + labels + `</svg>`;
 }
 
-function shoreBody(steps, brk) {
-  const p = steps && steps.length ? shoreProfile(steps, brk) : null;
-  return !p ? `<span class="src">${period(CHAIN === "fc" ? "No local forecast hours to count" : "The wind's hours are not loaded")}</span>`
-    : `<div class="readout" aria-live="polite"><div>${shoreRead(p, null)}</div></div>
-       <div class="plot profile" data-kind="shore">${shorePlot(p, null)}</div>
+function shoreBody(key, brk) {
+  const steps = chartSteps("wind"), range = chartRangeOf(key);
+  const p = steps && steps.length ? shoreProfile(steps, brk, range) : null;
+  if (!p) return `<span class="src">${period(CHAIN === "fc" ? "No local forecast hours to count" : "The wind's hours are not loaded")}</span>`;
+  // Its hours still on their way, a range draws nothing: a part of it counted
+  // would read as the whole.
+  const failed = range && range.short && WT_ALL_STATE === "failed";
+  return `<div class="readout" aria-live="polite"><div>${range && range.short
+      ? (failed ? "Earlier hours could not be loaded." : "Loading earlier hours…") : shoreRead(p, null)}</div></div>
+       <div class="plot profile" data-kind="shore">${shorePlot(range && range.short ? {...p, rows: p.rows.map((r) => ({...r, n: 0}))} : p, null)}</div>
+       ${range ? `<div class="under">${Ranges.menu(range.sel, range.cat)}</div>` : ""}
        <div class="legend">${SHORE_KINDS.map((k) => `<span><i class="sw ${k.cls}"></i>${k.label}</span>`).join("")}</div>`;
 }
 // The break a static chart is drawn at.
@@ -9437,13 +10695,16 @@ const plotBreak = (plot) => {
 
 // The hour under a pointer, read out and outlined; none puts the totals back.
 function shoreHover(plot, clientX) {
-  const p = shoreProfile(chartSteps("wind"), plotBreak(plot));
-  if (!p) return;
+  const range = chartRangeOf(plot.closest("[data-chart]").getAttribute("data-chart"));
+  const p = shoreProfile(chartSteps("wind"), plotBreak(plot), range);
+  if (!p || (range && range.short)) return;
   let at = null;
   if (clientX != null) {
     const x = plotX(plot, clientX);
     at = Math.max(0, Math.min(23, Math.floor((x - SHORE.l) / ((SHORE.w - SHORE.l - SHORE.r) / 24))));
   }
+  if (plot.on === String(at)) return;
+  plot.on = String(at);
   const body = plot.closest("[data-chart]");
   body.querySelector(".readout").innerHTML = `<div>${shoreRead(p, at)}</div>`;
   plot.innerHTML = shorePlot(p, at);
@@ -9457,6 +10718,8 @@ function staticHover(plot, clientX, clientY) {
   const view = kind === "week" ? weekData(plotBreak(plot)) : rangeData();
   if (!view) return;
   const at = clientX == null ? null : (kind === "week" ? weekAt : rangeAt)(plot, view, clientX, clientY);
+  if (plot.on === JSON.stringify(at)) return;
+  plot.on = JSON.stringify(at);
   plot.closest("[data-chart]").querySelector(".readout").innerHTML =
     `<div>${(kind === "week" ? weekRead : rangeRead)(view, at)}</div>`;
   plot.innerHTML = (kind === "week" ? weekPlot : rangePlot)(view, at);
@@ -9470,13 +10733,13 @@ const shoreKind = (w, normal) => {
   return s === "calm" || s.startsWith("light ") ? "still"
     : {offshore: "off", "cross-shore": "cross", onshore: "on"}[s];
 };
-const dayKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+const dayKey = (ms) => CoastTime.at(ms).day;
 // "Sat 3": the weekday first, whatever order the locale would put them in.
-const dayName = (ms) => `${new Date(ms).toLocaleDateString(undefined, {weekday: "short"})} ${new Date(ms).getDate()}`;
+const dayName = (ms) => `${CoastTime.text(ms, {weekday: "short"})} ${CoastTime.at(ms).d}`;
 
 // SHORE DIRECTION ON THE FORECAST TAB (owner's request, 2026-10-02): the
 // local forecast's verdict at the open break hour by hour through the run,
-// one row a day and one column an hour of the reader's clock, so "offshore
+// one row a day and one column an hour of San Diego's clock, so "offshore
 // Tuesday 5-9 AM" reads straight off it. The card's own verdict on the NWS
 // hours the Local reading uses; an hour the forecast does not cover is an
 // empty cell, never the hour beside it.
@@ -9487,11 +10750,12 @@ function weekData(brk) {
   if (!card || card.shore_normal_deg == null) return null;
   const rows = [], byDay = new Map();
   chartSteps("wind").forEach((s) => {
-    const kind = shoreKind(s.fc, card.shore_normal_deg);
+    // This grid is the run ahead, hour by hour: not what was shown before it.
+    const kind = s.kept ? null : shoreKind(s.fc, card.shore_normal_deg);
     if (!kind) return;
     const ms = Date.parse(s.valid_utc), key = dayKey(ms);
     if (!byDay.has(key)) { byDay.set(key, {ms, cells: Array(24).fill(null)}); rows.push(byDay.get(key)); }
-    byDay.get(key).cells[new Date(ms).getHours()] = {kind, w: s.fc, valid_utc: s.valid_utc};
+    byDay.get(key).cells[CoastTime.at(ms).h] = {kind, w: s.fc, valid_utc: s.valid_utc};
   });
   return rows.length ? {name: SHORT[card.id] || card.name, rows} : null;
 }
@@ -9511,7 +10775,7 @@ function weekRead(v, at) {
       + (n.still ? ` &middot; light or variable ${n.still} h` : "");
   }
   const c = v.rows[at.row].cells[at.col];
-  const when = `${dayName(v.rows[at.row].ms)}, ${hourName(at.col)}`;
+  const when = `${dayName(v.rows[at.row].ms)}, ${hourName(at.col)}${CoastTime.zone(v.rows[at.row].ms)}`;
   if (!c) return `<b>${v.name}, ${when}</b> &middot; no local forecast for this hour`;
   const label = SHORE_KINDS.find((k) => k.id === c.kind).label.toLowerCase();
   return `<b>${v.name}, ${when}</b> &middot; <span class="v">${label}</span> &middot; ${windWords(c.w)}`;
@@ -9593,7 +10857,7 @@ function rangeRead(v, at) {
   const k = at == null ? rangeDefault(v) : at;
   if (k == null) return "<b>Each day's tide</b>";
   const d = v.days[k];
-  const t = (iso) => clock(iso);
+  const t = (iso) => chartTime(iso);
   const span = d.hi.height_m - d.lo.height_m;
   const [first, second] = d.falling ? [["high", d.hi], ["low", d.lo]] : [["low", d.lo], ["high", d.hi]];
   return `<b>${dayName(d.ms)}</b> &middot; <span class="v">range ${height(span)}</span>`
@@ -9617,7 +10881,7 @@ function rangePlot(v, at) {
   v.days.forEach((d, k) => {
     const cx = l + (k + 0.5) * slot, y0 = Y(d.hi.height_m), y1 = Y(d.lo.height_m);
     bars += `<rect class="rangebar${k === k0 ? " on" : ""}" x="${f(cx - bw / 2)}" y="${f(y0)}" width="${f(bw)}" height="${f(Math.max(1, y1 - y0))}" rx="${f(Math.min(4, bw / 2))}"/>`;
-    labels += `<text class="tick" x="${f(cx)}" y="${h - 6}" text-anchor="middle">${new Date(d.ms).toLocaleDateString(undefined, {weekday: "narrow"})}</text>`;
+    labels += `<text class="tick" x="${f(cx)}" y="${h - 6}" text-anchor="middle">${CoastTime.text(d.ms, {weekday: "narrow"})}</text>`;
   });
   return `<svg class="series range" viewBox="0 0 ${w} ${h}" role="img"`
     + ` aria-label="${svgText("Each day's lowest predicted low and highest predicted high at the open coast, through the run.")}">`
@@ -11132,7 +12396,7 @@ function show(only = null) {
 function drawPage(only = null) {
   // Never rebuild the cards under a finger: a chart gesture redraws its own
   // chart, and the card is rebuilt once when it ends.
-  if (GESTURE) return;
+  if (GESTURE) { GESTURE.owed = true; return; }
   const shut = gated();
   $("gate").hidden = !shut;
   // The gate hides both pages; otherwise the tab in view's page is shown,
@@ -11799,7 +13063,8 @@ function wirePager() {
     pagerWaitNow();
     pagerPlace(1 - PG.at);
     const t = e.touches[0];
-    PG.x0 = e.touches.length === 1 ? [t.clientX, t.clientY] : null;
+    const own = e.target.closest && e.target.closest("[data-overview], .chart-body .plot");
+    PG.x0 = e.touches.length === 1 && !own ? [t.clientX, t.clientY] : null;
   }, {passive: true, capture: true});
   // A one-finger move that goes sideways is the pager's: the map's "two
   // fingers" screen is held down before the map sees the move.
@@ -12174,6 +13439,22 @@ function refreshSeriesAll() {
     .catch(() => null);
 }
 
+// The charts' archives ship with a forecast build (forecast.publish, HISTORY):
+// one already asked for is asked for again once the forecast has moved past it.
+// Left as first fetched, a page open for days would draw the hours between it
+// and the run's own 48 as missing.
+function refreshArchive(name, url, held, adopt) {
+  if (!held || !DATA || held.generated_utc >= DATA.generated_utc) return Promise.resolve(null);
+  return fetch(fresh(url), {cache: "no-store"})
+    .then((r) => (r.ok ? r.json() : null))
+    .then((got) => (got && got.generated_utc > held.generated_utc ? {name, chain: null, flash: false, adopt: () => adopt(got)} : null))
+    .catch(() => null);
+}
+const ARCHIVE_REFRESHERS = [
+  () => refreshArchive("windtide_all", WINDTIDE_ALL_SOURCE, WT_ALL, (got) => { WT_ALL = got; }),
+  ...Object.keys(PAST).map((name) => () => refreshArchive(`${name}_all`, PAST_SOURCE[name], PAST[name].got, (got) => { PAST[name].got = got; })),
+];
+
 function refreshForecast() {
   return fetch(fresh(SOURCE), {cache: "no-store"})
     .then((r) => (r.ok ? r.json() : null))
@@ -12214,7 +13495,7 @@ function refreshTogether(refreshers) {
 }
 
 // The refresh: every NOW_REFRESH_MS, the payloads rebuilt with every
-// collection; on every FORECAST_EVERY-th, the forecast and the archive too,
+// collection; on every FORECAST_EVERY-th, the forecast and the archives too,
 // so an hour's forecast and that collection land as one update rather than
 // on two timers that happened to agree.
 const FORECAST_EVERY = Math.round(FORECAST_REFRESH_MS / NOW_REFRESH_MS);
@@ -12223,7 +13504,7 @@ function refreshTick() {
   REFRESH_TICKS += 1;
   const due = [refreshNow, refreshMeasured, refreshSeries, refreshWindTide, refreshOrigins,
     refreshBuoys, refreshBriefing, refreshAlerts];
-  if (REFRESH_TICKS % FORECAST_EVERY === 0) due.push(refreshSeriesAll, refreshForecast);
+  if (REFRESH_TICKS % FORECAST_EVERY === 0) due.push(refreshSeriesAll, refreshForecast, ...ARCHIVE_REFRESHERS);
   refreshTogether(due);
 }
 
@@ -12447,6 +13728,7 @@ function boot(data, observed, measured, series, windtide) {
     wireOriginRows(strip);
     wireDrawings(strip);
     wireCharts(strip);
+    wireOverview(strip);
     wireFlash(strip);
   }
 

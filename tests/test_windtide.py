@@ -10,6 +10,7 @@ card's own turn heights carry.
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -204,3 +205,86 @@ class TestTheNights:
         assert got["nights"]
         # The last night reaches past the measured hours into the prediction.
         assert got["nights"][-1][1] > got["prediction"]["start_utc"]
+
+
+def write_history(tmp_path, rows):
+    history = tmp_path / "wind" / "history"
+    history.mkdir(parents=True, exist_ok=True)
+    head = "observed_utc,first_seen_utc,wind_from_deg,wind_kt,gust_kt,variable,raw\n"
+    (history / "KNZY.csv").write_text(head + "".join(
+        f"{stamp(t)},{stamp(t)},{d},{kt},{g},{v},METAR\n" for t, d, kt, g, v in rows))
+
+
+class TestTheArchive:
+    """windtide_all.json: the whole of both archives (owner, 2026-12-21: "All"
+    is everything held), and the day counts the range menus show."""
+
+    OLD = datetime(2021, 3, 4, 10, 52, tzinfo=timezone.utc)
+
+    def both(self, tmp_path):
+        write_history(tmp_path, [(self.OLD, 270, 7, "", ""), (HOUR - timedelta(minutes=8), 100, 3, "", "")])
+        write_wind(tmp_path, [(HOUR - timedelta(minutes=8), 290, 11, 18, "")])
+        write_tide(tmp_path, [(HOUR - timedelta(hours=30), 1.0), (HOUR, 1.2)])
+        return windtide.build(tmp_path, now=NOW)
+
+    def test_it_reaches_the_first_report_and_ends_with_the_small_file(self, tmp_path):
+        got = self.both(tmp_path)
+        whole = windtide.archive(tmp_path, got)
+        assert whole["wind"]["start_utc"] == "2021-03-04T11:00:00Z" and whole["wind"]["kt"][0] == 7
+        assert whole["tide"]["start_utc"] == stamp(HOUR - timedelta(hours=30))
+        ends = datetime.strptime(got["start_utc"], ISO) + timedelta(hours=got["hours"])
+        for name in ("wind", "tide"):
+            held = whole[name]
+            assert datetime.strptime(held["start_utc"], ISO) + timedelta(hours=held["hours"]) == ends
+        assert len(whole["wind"]["kt"]) == whole["wind"]["hours"]
+
+    def test_an_hour_neither_archive_holds_is_a_gap(self, tmp_path):
+        whole = windtide.archive(tmp_path, self.both(tmp_path))
+        assert [v for v in whole["wind"]["kt"] if v is not None] == [7, 11]
+        assert len([v for v in whole["tide"]["tide_m"] if v is not None]) == 2
+
+    def test_this_projects_own_report_wins_where_both_hold_one(self, tmp_path):
+        got = self.both(tmp_path)
+        assert got["wind"]["kt"][at(got, HOUR)] == 11
+        assert windtide.archive(tmp_path, got)["wind"]["kt"][-1] == 11
+
+    def test_the_31_days_read_the_history_too(self, tmp_path):
+        write_history(tmp_path, [(HOUR - timedelta(hours=5, minutes=8), 270, 9, "", "")])
+        write_wind(tmp_path, [(HOUR - timedelta(minutes=8), 290, 11, "", "")])
+        write_tide(tmp_path, [])
+        got = windtide.build(tmp_path, now=NOW)
+        assert got["wind"]["kt"][at(got, HOUR - timedelta(hours=5))] == 9
+
+    def test_other_readers_of_the_reports_get_the_live_file_alone(self, tmp_path):
+        """`tiderate` shares `read_wind`; the history is asked for by name."""
+
+        self.both(tmp_path)
+        assert len(windtide.read_wind(tmp_path)) == 1
+        assert len(windtide.read_wind(tmp_path, history=True)) == 2
+
+    def test_the_day_counts_are_days_on_san_diegos_clock(self):
+        # 1 AM comes twice on Nov 1, 2026: two readings, one day.
+        marks = [datetime(2026, 11, 1, 8, tzinfo=timezone.utc) + timedelta(hours=k) for k in range(3)]
+        got = windtide.coverage(marks, [5, 6, None])
+        assert got == {"2026-11": [0, 1] + [0] * 22}
+        # Oct 31, 11 PM there is Nov 1 in UTC.
+        assert list(windtide.coverage([datetime(2026, 11, 1, 6, tzinfo=timezone.utc)], [1])) == ["2026-10"]
+
+    def test_the_counts_are_the_archives_own(self, tmp_path):
+        got = windtide.archive_coverage(windtide.archive(tmp_path, self.both(tmp_path)))
+        assert sum(map(sum, got["wind"].values())) == 2 and sum(map(sum, got["tide"].values())) == 2
+        assert set(got["wind"]) == {"2021-03", "2026-09"}
+
+    def test_the_command_writes_both_files_and_the_counts(self, tmp_path):
+        self.both(tmp_path)
+        assert windtide.main(["--data-dir", str(tmp_path)]) == 0
+        small = json.loads((tmp_path / "live" / "windtide.json").read_text())
+        whole = json.loads((tmp_path / "live" / "windtide_all.json").read_text())
+        assert small["generated_utc"] == whole["generated_utc"]
+        assert small["coverage"] == windtide.archive_coverage(whole)
+
+    def test_an_empty_archive_is_empty_and_not_an_error(self, tmp_path):
+        write_tide(tmp_path, [])
+        whole = windtide.archive(tmp_path, windtide.build(tmp_path, now=NOW))
+        assert whole["wind"]["hours"] == 0 and whole["wind"]["start_utc"] is None
+        assert windtide.archive_coverage(whole) == {"wind": {}, "tide": {}}

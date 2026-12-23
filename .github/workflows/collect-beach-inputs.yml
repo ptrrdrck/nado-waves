@@ -353,7 +353,9 @@ jobs:
           python -m forecast.measured
           # The measured wind and tide each hour, and the next day's predicted
           # tide, for the Wind and Tide cards' charts. Read straight from the
-          # archives, not rebuilt: ~0.3 s.
+          # archives, not rebuilt: ~1.2 s, the ranges' day counts from the
+          # whole of both included. Its windtide_all.json is not published
+          # from here (forecast.publish.HISTORY).
           python -m forecast.windtide
           # The Origins chart: the daily archive of arrivals and named
           # hurricanes, and what the newest spectra add to it. ~1 s, more only

@@ -52,6 +52,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    scroll-snap (`scroll-snap-stop: always`): iOS's paging, flick and
    bounce, nothing tuned by us. A swipe starts anywhere, over text and
    controls; what keeps its own sideways drag is the charts (`pan-y`), the
+   strip under each (`none`; since 2026-12-23 the pager's touch handlers skip
+   a drag that starts on either, or it went into swipe mode under it), the
    week strip (`contain`) and the play bars (`none`); a one-finger drag on
    the map pages (the map's "two fingers" screen is held clear while the
    pages move). **The console has no pager**: its tabs switch at once.
@@ -297,8 +299,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    3-hourly after, so its line `bridge`s the model's own spacing, never a
    measured gap. Read from the archives, not rebuilt: today's chain cannot
    change a past hour. Each has a second view (owner's request, 2026-10-01):
-   *Shore direction* (owner's name) — per hour of the reader's day, over
-   every day counted, how often the wind at the open swell tab's break was
+   *Shore direction* (owner's name) — per hour of San Diego's day (the
+   reader's until 2026-12-23), over every day counted, how often the wind at the open swell tab's break was
    offshore / cross / onshore / calm, by the card's own `sense()` against
    that break's normal over KNZY's hours, in greys only, the readout saying
    "over N days" because a bar is many days' one reading, not one hour's —
@@ -409,6 +411,71 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    neither scrolls the page to it; after a view is picked the rebuilt menu
    takes the focus back only with a fine pointer (`pointer: coarse` not
    matched), for the keyboard.
+
+## The charts' whole archive (2026-12-23)
+
+Owner: "I want to be able to do research based on all of the data", then "a
+longer historical forecast vs measured experience". Worked out in a mock
+(`mocks/charts_lab/`), picked feature by feature, ported whole.
+
+- **"All" is everything held.** "LIVE": swell from 2026-08-04
+  (`series_all.json`), wind from January 2021 (KNZY's METARs,
+  `data/wind/history/`, the live file carrying on where it ends) and tide from
+  2026-09-17 (`windtide_all.json`). Forecast: the forecast log's first day,
+  2026-09-26 (`forecast_all.json`, `trains_all.json`; the local wind from Sep
+  30, the first the log holds), and GEFS-Wave's from January 2023
+  (`ensemble_all.json`). Builders: `forecast/windtide.py`,
+  `forecast/forecasthistory.py`.
+- **Fetched when a chart asks**, never on opening the page. An open Charts
+  card asks, because the strip draws the whole archive. **Published with a
+  forecast build only** (`publish.HISTORY`), about 8 a day: with every observed
+  publish, 148 a day, the wind and tide file alone would add some 13 MB a day
+  to `nado-waves-forecast`. The page takes its newest hours from the small
+  files, and fetches the archives again once a newer build is out
+  (`ARCHIVE_REFRESHERS`): a page left open past the small files' reach drew
+  the hours between as missing, though they were not.
+- **Past forecast hours are what the page said then**, read from
+  `data/forecast_log/`, never `46232_recomputed`. An hour no forecast covered
+  is a gap, never filled from the newest run, and the ensemble's past hours
+  never read the run's own first hours back. No forecast-minus-observed
+  figure, and the standouts are the biggest days, never the biggest misses.
+- **How far ahead** (`LEADS`: Latest, 1, 3, 5 days) on Forecast + Observed,
+  North vs. South and Ensemble: the newest forecast out at least that long
+  before each hour, so the line stops that far past now.
+- **Observed hours have two sources that meet**: `measured.json`'s 48 h and
+  the archive. Where the small file holds nothing for an hour the archive has,
+  the archive's is drawn (`fcLongSteps`); the join lost up to a few hours.
+- **Long views** (`longBins`, `longUnit`): past `LONG_H_PER_PX` (3.2 hours a
+  pixel) each San Diego day, week or month is a band from its lowest hour to
+  its highest and a line at its median. A period with nothing is a gap; one
+  short of hours says how many. Gusts keep the strongest; directions are
+  shaded cells. Dots in a crowd are one path (`dotMarks`).
+- **Standouts** (`standouts`): the five biggest peaks in the dates on screen,
+  one row a storm: no higher hour within a seventh of the window, 6 to 72 h.
+- **`Ranges`** is a shared piece that knows only a dataset's coverage (per San
+  Diego month, the days held at each hour): last 7 or 31 days, a month or a
+  season in one year or every year, All. Only Shore direction has it.
+- **The overview strip**: the whole archive under each chart, the dates shown
+  boxed, exactly (owner: a box held wider than its dates was confusing). The
+  strip moves the box; a knob to each edge, under the strip and spread apart
+  when the edges are close, changes the range.
+- **How a drag stays smooth.** The box follows the finger every frame and the
+  chart is drawn as often as the device can (`paced`); the scale only grows
+  until the finger lifts. A scrub moves the hour's line and the readout and
+  never rebuilds them (`morph`): one element added inside a chart restyles the
+  whole page through its `:has()` rules, 18.6 ms on a 4x slowed phone against
+  0.8. For the same reason the page's `MutationObserver` refits skip changes
+  inside `.chart-body` (`pastCharts`), 29 ms of every redraw there. A sideways
+  scrub is kept from iOS's page scroll (`ownTouch`).
+- **Measured in Chromium** at 390 px with simulated touch: all twelve charts
+  with a strip, at six ranges from the narrowest to All, five gestures each
+  (the strip, either knob, a scrub, a pinch), 348 runs. At full speed every
+  one ran 60 frames a second, longest pause 17 ms, and the box and its knobs
+  were never more than 13 px from the finger, the travel of a frame or two. At
+  a 4x slowed CPU a scrub kept 56 or better and a strip drag averaged 55 to 57
+  and never fell under 40 (a pinch 49), longest pause 117 ms, never more than
+  28 px behind. None moved the tabs, scrolled the page or was left holding.
+  Never tried on an iPhone.
 
 ## Chart descriptions, refresh, the delivery repository, vocabulary
 
@@ -1344,9 +1411,9 @@ card's phase fold ("Around Oct 17", "New moon is Oct 10"), the Briefing's
 dates, the wind rose's last reading, the sun's seasons ("until Feb 25").
 docs/tide_phase_wording.md is regenerated; docs.html's one quoted heading
 and its sun table follow. The formatters that take the reader's own locale
-(`when`, `whenLine`, `pillWhen`, `onDay`, `dayClock`, `dayOnly`, the charts'
+(`when`, `whenLine`, `pillWhen`, `onDay`, the charts'
 axis) are unchanged: in US English they already read month first. Since
-2026-12-23 all but the charts' write San Diego's time, in the reader's own
+2026-12-23 all of them write San Diego's time, in the reader's own
 format ("San Diego time").
 Comments and the design history keep the dates they were written with.
 
@@ -1379,13 +1446,14 @@ tide's AM or PM).
 - **Ages, countdowns, greying and "next"** run against the reader's real now
   (BRIEFING §18): an instant, the same in every zone.
 - **NWS's own headlines** are printed as NWS wrote them.
-- **The Charts card is not in it yet.** Its axis, readouts and Shore
-  direction keep the reader's clock until its port. Until then four of its
-  labels, which use `clock` and `when`, are San Diego's and say so.
+- **The Charts card is in it** since its port (item 73, same day):
+  `chartClock`, `chartTime` and `chartDay` write its axis, readouts, strip and
+  standouts, and days begin at San Diego's midnight. Shore direction's hours
+  are San Diego's, "6 AM PT" for a reader elsewhere, because its days may hold
+  both PST and PDT. `dayClock` and `dayOnly` went, unused.
 - **Tests**: `tests/test_coast_time.py` runs the page's functions from New
   York, London and Phoenix, San Diego the control, round midnight and both
-  clock changes, and fails on any new formatter in the reader's zone outside
-  Charts. The rest of the suite runs in Pacific time and cannot see one.
+  clock changes, and fails on any new formatter in the reader's zone. The rest of the suite runs in Pacific time and cannot see one.
   Not checked in WebKit.
 
 ## The Forecast date line held under the tab bar (2026-12-11)

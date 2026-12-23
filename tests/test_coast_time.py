@@ -231,10 +231,9 @@ def test_the_docs_pages_times():
     assert "Times and days are San Diego's, wherever you read them." in re.sub(r"\s+", " ", DOCS)
 
 
-#: The Charts card's own, still on the reader's clock until its port
-#: (docs/handoff.md, item 73): take each off as it moves.
-CHARTS = {"dayClock", "dayOnly", "timeTicks", "wtSpec", "shoreProfile", "hourName", "dayKey", "dayName",
-          "weekData", "rangePlot"}
+#: What may still read the reader's zone: nothing on a card since the Charts
+#: moved (docs/handoff.md, item 73).
+CHARTS: set[str] = set()
 READERS = re.compile(r"\.toLocale(?:Date|Time)?String\((?:undefined|\))|\.toDateString\(|\.getTimezoneOffset\("
                      r"|\.get(?:Hours|Minutes|Date|Day|Month|FullYear)\(|DateTimeFormat\(undefined")
 

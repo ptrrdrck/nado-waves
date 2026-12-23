@@ -892,7 +892,7 @@ class TestTheHeightChart:
         assert "(ms - t0) / HOUR_MS" in tracks                # fractional, never snapped
         assert "join: 0.75" in tracks                          # > 45 min apart is a gap
         spec = _fn("buildSpec")
-        assert "`${tr.label} ${height(p.v)} at ${clock(p.t)}`" in spec
+        assert "`${tr.label} ${height(p.v)} at ${chartTime(p.t)}`" in spec     # San Diego's clock
         assert "Math.abs(p.i - i) <= 0.5" in spec
         assert "(spec.tracks || []).map((tr) => trackPath(tr, a, z, X, Y, plotW))" in PAGE
         assert ".series .ln.other{stroke:var(--faint)" in PAGE
