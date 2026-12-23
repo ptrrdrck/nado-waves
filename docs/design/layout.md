@@ -164,7 +164,12 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         data/series/ (series-archive.yml only)      [built]
       windtide.py       the measured wind and tide each hour, and the
                         next day's predicted tide, for the Wind and Tide
-                        cards' charts; read from the archives   [built]
+                        cards' charts; read from the archives, and every
+                        hour they hold into windtide_all.json   [built]
+      forecasthistory.py  what the page forecast for every third hour since
+                        the log began, at 0, 1, 3 and 5 days ahead, beside
+                        what was measured; the trains; GEFS-Wave from 2023:
+                        the Forecast charts' three archives      [built]
       tidephase.py      the Tide card's Phase box: spring / neap and the
                         declination from NOAA's constants, the Moon's
                         events, the card's turns as evidence; pure Python;
@@ -297,7 +302,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
       residual.py       is the remaining error recoverable? (it was not, before)
       beachverify.py    does the log agree with the geometry, and the control
     data/live/          forecast.json, now.json, measured.json, series.json,
-                        series_all.json, windtide.json, origins.json,
+                        series_all.json, windtide.json, windtide_all.json,
+                        forecast_all.json, trains_all.json,
+                        ensemble_all.json, origins.json,
                         buoys.json, briefing.json, alerts.json, fill.json
                         and map.json, what the app surface
                         reads (derived, gitignored)

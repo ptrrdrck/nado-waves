@@ -1715,14 +1715,31 @@ wait for Tests, don't merge." to each.
     Open: the owner's look on an iPhone (WebKit).
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
 
-### Group 38: the Charts card for research, and San Diego time -- branch claude/sleepy-noether-1klqwi
+### Group 38: the Charts card for research, and San Diego time -- built, no PR yet; branch claude/stoic-archimedes-4ad5xw (holds claude/sleepy-noether-1klqwi)
 
 Owner's requests, 2026-12-21 and -23: "All" is the whole archive on every
 chart; Shore direction keeps seasons through a range menu of its own, built as
 a shared piece; the charts' clock is San Diego's.
 
-73. **The Charts lab** -- a working mock, nothing in the app yet: `mocks/charts_lab/`
-    and the claude.ai artifact "Charts Lab". In it: `windtide_all.json` (KNZY's
+73. **The Charts lab** -- ported into the app, both tabs (2026-12-23, the
+    owner's go-ahead on the list below); not merged, no PR until the owner asks.
+    How it works now: app_surface.md, "The charts' whole archive". The mock's
+    patches no longer apply to the page, which has moved on from them.
+    **Faults the port turned up, all fixed on the page and not in the mock:**
+    an hour no forecast had covered would have been filled from the newest run;
+    the ensemble's past hours could read a run's own first hours back; a page
+    left open two days drew hours as missing that were not (the archives were
+    fetched once); up to a few observed hours were lost where `measured.json`'s
+    48 h meet the archive; the Standouts caret hopped half a pixel as it
+    turned. In the builder, the tide's departure was scaled to the coast twice
+    (12 mm). **Checked:** every drawn value, long period and standout against a
+    separate reading of the raw logs, none wrong; every chart's strip, scrub
+    and pinch at every range at full and 4x slowed speed (the figures are in
+    app_surface.md). **Open:** the owner's look on an iPhone, never tried on
+    one: the strip's knobs, a sideways scrub that drifts up or down
+    (`ownTouch`), and the first swipe between tabs with charts open.
+    **The mock, as it was** (`mocks/charts_lab/`, and the claude.ai artifact
+    "Charts Lab"): `windtide_all.json` (KNZY's
     wind from 2021 out of `data/wind/history/`, the gauge's tide from
     2026-09-17; 742 KB, 87 KB gzipped), fetched only when a chart or range
     reaches past the 31 days; `Ranges`, the shared range piece, knowing only a
@@ -1794,8 +1811,8 @@ a shared piece; the charts' clock is San Diego's.
     52 to 57 of 58 frames on every chart (Swell trains 21 at first: a layer per
     see-through dot, now see-through ink, and dots that came and went), a strip
     drag 30 to 43; at full speed 56 and 57. Never tried on an iPhone.
-    **The port** (owner on the mock, 2026-12-23: "Looks good"; waiting for the
-    go-ahead on this list). One job for both tabs, by running the three patches
+    **The port, as listed and done** (owner on the mock, 2026-12-23: "Looks
+    good"; go-ahead the same day). One job for both tabs, by running the three patches
     on `app/forecast.html`. (1) `forecast/windtide.py` writes
     `windtide_all.json` and gives `windtide.json` the ranges' day counts; its 31
     days read the history file too, so a few hours now gaps show KNZY's reports.
@@ -1827,8 +1844,6 @@ a shared piece; the charts' clock is San Diego's.
     app_surface.md, "San Diego time"; `tests/test_coast_time.py` runs it from
     New York, London and Phoenix. `CoastTime` is the page's own now, so the
     lab's `patch_app.py` no longer adds it: pull this before patching again.
-    **For item 73's port:** the Charts functions are untouched; as each moves,
-    take it off `CHARTS` in that test, and drop docs.html's "The Charts card's
-    own clock is still your device's", and set its Shore direction line and
-    app_surface.md's ("the reader's day") to San Diego's. Open: the owner's look on an iPhone set
+    The Charts card joined it with item 73's port: `CHARTS` in that test is
+    empty, and docs.html and app_surface.md say San Diego's. Open: the owner's look on an iPhone set
     to another zone.
