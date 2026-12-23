@@ -1714,3 +1714,30 @@ wait for Tests, don't merge." to each.
     by position, not a box; briefing.md's "+" section). Both on master.
     Open: the owner's look on an iPhone (WebKit).
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
+
+### Group 38: the Charts card for research, and San Diego time -- branch claude/sleepy-noether-1klqwi
+
+Owner's requests, 2026-12-21 and -23: "All" is the whole archive on every
+chart; Shore direction keeps seasons through a range menu of its own, built as
+a shared piece; the charts' clock is San Diego's.
+
+73. **The Charts lab** -- a working mock, nothing in the app yet: `mocks/charts_lab/`
+    and the claude.ai artifact "Charts Lab". In it: `windtide_all.json` (KNZY's
+    wind from 2021 out of `data/wind/history/`, the gauge's tide from
+    2026-09-17; 742 KB, 87 KB gzipped), fetched only when a chart or range
+    reaches past the 31 days; `Ranges`, the shared range piece, knowing only a
+    dataset's coverage (per San Diego month, days held at each hour of the
+    day), on Shore direction alone; `CoastTime`, San Diego time with PST or PDT
+    after a time for a reader elsewhere; dense dots drawn as one path (six
+    years of wind took a redraw 1.5 s, now 0.08 s). Every range's day count
+    matched a separate count from the METAR rows. Next: the owner's picks from
+    the exploration ideas, into the mock; then the port (`forecast/windtide.py`,
+    `publish.py`, the page, tests, docs.html, app_surface.md). The port adds
+    a payload: the history file ends 2026-12-09, the live one carries on.
+74. **San Diego time everywhere else** -- its own session (page-wide). A
+    reader elsewhere sees PST or PDT after a time. Uses item 73's `CoastTime`.
+    Supersedes "the reader's own zone" in app_surface.md and "the reader's
+    day" in tide_wind_sun.md where they mean the clock on screen; ages and
+    countdowns stay measured against the reader's real now (BRIEFING §18).
+    The suite runs in Pacific time, so it cannot see this fault: test from
+    another zone.
