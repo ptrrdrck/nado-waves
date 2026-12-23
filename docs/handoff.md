@@ -1793,9 +1793,29 @@ a shared piece; the charts' clock is San Diego's.
     recomputation from the logs. On a 4x slowed phone in Chromium a scrub runs
     52 to 57 of 58 frames on every chart (Swell trains 21 at first: a layer per
     see-through dot, now see-through ink, and dots that came and went), a strip
-    drag 30 to 43; at full speed 56 and 57. Never tried on an iPhone. The port
-    adds a builder for the three files beside `forecast/windtide.py`, run at
-    publish.
+    drag 30 to 43; at full speed 56 and 57. Never tried on an iPhone.
+    **The port** (owner on the mock, 2026-12-23: "Looks good"; waiting for the
+    go-ahead on this list). One job for both tabs, by running the three patches
+    on `app/forecast.html`. (1) `forecast/windtide.py` writes
+    `windtide_all.json` and gives `windtide.json` the ranges' day counts; its 31
+    days read the history file too, so a few hours now gaps show KNZY's reports.
+    (2) `build_past.py` becomes a builder in `forecast/`, reading the clock from
+    the build and not a mock's file. (3) `publish.py` ships the four new files
+    with a forecast build only, about 8 a day: the page takes its newest hours
+    from the small files, and with every observed publish, 148 a day, the wind
+    and tide archive alone would add some 13 MB a day to `nado-waves-forecast`.
+    (4) The page, both tabs. Not ported: `mock_head.html`, `mock_foot.html`, and
+    `build_page.py`'s opening chart lists and its `fc-past` key, so each
+    reader's own list of charts stays. (5) Outside the Charts card: the four
+    refits skip changes inside charts, and the tab swipe skips drags on one.
+    (6) Tests: `CHARTS` in `test_coast_time.py` empties; new ones for the
+    archives, ranges, long views, standouts, strip and how far ahead; a trial of
+    five test files on the "LIVE" half had 31 failures, each to be read as a
+    possible fault before its test changes. (7) `docs.html`: Shore direction's
+    hours, "your device's", "reach back a month", the new features. (8)
+    `app_surface.md`, `chain.md`, `layout.md`, this file. The session "Charts
+    lab CoastTime migration" (claude/great-faraday-r6l8vf) planned the "LIVE"
+    half; its branch holds nothing this one lacks, and its list is folded in.
 74. **San Diego time everywhere else** -- built, branch
     claude/determined-bohr-xieaj1. Every clock time and day on the page and
     docs.html is San Diego's, PST or PDT after a time for a reader whose clock
