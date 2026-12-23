@@ -1739,12 +1739,28 @@ a shared piece; the charts' clock is San Diego's.
     biggest peaks in the dates on screen, one row a storm (no higher hour
     within a seventh of the window, 6 to 72 h), tap to go there, Back to
     return. **Overview strip**: the whole archive under each chart, the dates
-    boxed; drag, pull an edge or tap. It asks for the archive as the chart is
+    boxed; drag, pull a handle or tap. Rebuilt the same day (owner: glitchy,
+    "basically unusable"): the first one redrew the chart at every move, went
+    into the pager's swipe mode, and had no handles on a range under 36 units,
+    so pulling an edge of a week of wind slid it. Now the box follows the
+    finger every frame and the chart is drawn as often as the device can; the
+    box is never under 44 units, both edges on one scale, the true dates marked
+    in blue inside it; the scale only grows until the finger lifts;
+    `touch-action: none`, and the pager's touch handlers skip it. In Chromium
+    a drag runs 60 frames a second, longest pause 19 ms (was 78). Two of its
+    fixes reach past the charts and port with it: the four `MutationObserver`
+    refits skip changes inside `.chart-body` (29 ms of every chart redraw on a
+    4x slowed phone, plain scrubbing too), and `timeTicks` steps by days, not
+    all 52,000 hours. The mock's foot says how the last drag ran, for the
+    owner's iPhone. It asks for the archive as the chart is
     drawn, so an open Charts card always fetches it: 87 KB gzipped for wind and
     tide, 59 for the swell's. With it, 1D/7D/1M keep the
     reader's place and Latest goes to the newest hour. Every period and every
     standout matched a separate count from the payloads. Seen in Chromium
-    only, never on an iPhone. Not picked yet: find days, how unusual, compare
+    only, never on an iPhone. Shore direction's highlight is drawn over the
+    columns beside it (its right edge was under the next one's outline; the
+    app has the same fault, fixed by the port). Height's grey weeks before
+    mid-September are a buoy outage (owner): they stay a gap. Not picked yet: find days, how unusual, compare
     two ranges, linked charts, event marks. Next: the owner's review, then the
     port (`forecast/windtide.py`,
     `publish.py`, the page, tests, docs.html, app_surface.md). The port adds

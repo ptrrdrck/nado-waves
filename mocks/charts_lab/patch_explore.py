@@ -250,23 +250,43 @@ function standGo(key, iso) {
 
 // THE OVERVIEW STRIP (owner's pick, 2026-12-23): the whole archive under each
 // chart, every period's lowest to highest hour, with the dates on screen boxed.
-// Drag the box to move them, an edge to widen or narrow them, or tap anywhere
+// Drag the box to move them, a handle to widen or narrow them, or tap anywhere
 // to go there. A chart with a strip asks for its archive as it is drawn.
-const OVER = {h: 32, b: 15, least: 10, edge: 11};
+//
+// The box is never narrower than `least`, so both handles can always be held:
+// a week of six years is a third of a pixel. Its two edges run on one scale,
+// the archive's over the strip less that width, so an edge moves with the
+// finger, the other stays put, and both ends are reached. The dates' own true
+// place is the blue mark inside it.
+const OVER = {h: 34, b: 15, least: 44, grip: 10, reach: 22};
 const archiveState = (steps) => (steps.kind === "wt" ? WT_ALL_STATE : ALL_STATE);
 function wantArchive(steps) { if (steps.kind === "wt") wantWT(); else wantAll(); }
 const overX = (key, steps) => { const {w, l, r} = chartDims(key); return (i) => l + i / (steps.length - 1) * (w - l - r); };
-function overviewBox(key, steps, view) {
-  const {w, l, r} = chartDims(key), X = overX(key, steps), f = (v) => v.toFixed(1);
-  let x0 = X(view.v0), x1 = X(view.v1);
-  if (x1 - x0 < OVER.least) {
-    const mid = Math.max(l + OVER.least / 2, Math.min(w - r - OVER.least / 2, (x0 + x1) / 2));
-    x0 = mid - OVER.least / 2; x1 = mid + OVER.least / 2;
-  }
-  const grips = x1 - x0 < 36 ? "" : [x0, x1].map((x) => `<rect class="ov-grip" x="${f(x - 1.5)}" y="${OVER.h / 2 - 6}" width="3" height="12" rx="1.5"/>`).join("");
-  return {x0, x1, svg: `<rect class="ov-off" x="${l}" y="1" width="${f(Math.max(0, x0 - l))}" height="${OVER.h - 2}"/>`
-    + `<rect class="ov-off" x="${f(x1)}" y="1" width="${f(Math.max(0, w - r - x1))}" height="${OVER.h - 2}"/>`
-    + `<rect class="ov-box" x="${f(x0)}" y="1" width="${f(x1 - x0)}" height="${OVER.h - 2}" rx="3"/>${grips}`};
+function overBox(key, steps, view) {
+  const {w, l, r} = chartDims(key), last = steps.length - 1, run = w - l - r - OVER.least, X = overX(key, steps);
+  const x0 = l + run * view.v0 / last, x1 = l + OVER.least + run * view.v1 / last;
+  const width = Math.max(2, X(view.v1) - X(view.v0)), mid = (X(view.v0) + X(view.v1)) / 2;
+  return {w, l, r, run, last, x0, x1, width, at: Math.max(l, Math.min(w - r - width, mid - width / 2)),
+          mark: X(view.v1) - X(view.v0) < OVER.least - 2 * OVER.grip};
+}
+const OVER_PARTS = `<rect data-ov="a" class="ov-off" y="1" height="${OVER.h - 2}"/><rect data-ov="b" class="ov-off" y="1" height="${OVER.h - 2}"/>`
+  + `<rect data-ov="box" class="ov-box" y="1" height="${OVER.h - 2}" rx="4"/>`
+  + ["from", "to"].map((p) => `<g data-ov="${p}"><rect class="ov-grip" y="1" width="${OVER.grip}" height="${OVER.h - 2}" rx="4"/>`
+    + `<rect class="ov-notch" x="${OVER.grip / 2 - 0.75}" y="${OVER.h / 2 - 5}" width="1.5" height="10" rx="0.75"/></g>`).join("")
+  + `<rect data-ov="true" class="ov-true" y="1" height="${OVER.h - 2}"/>`;
+// Moves the box's own few shapes: nothing is rebuilt, so it keeps the finger.
+function overPlace(strip, key, steps, view) {
+  const g = overBox(key, steps, view), at = (n) => strip.querySelector(`[data-ov="${n}"]`);
+  const put = (n, x, width) => { const el = at(n); el.setAttribute("x", x.toFixed(2)); el.setAttribute("width", Math.max(0, width).toFixed(2)); };
+  put("a", g.l, g.x0 - g.l);
+  put("b", g.x1, g.w - g.r - g.x1);
+  put("box", g.x0, g.x1 - g.x0);
+  at("from").setAttribute("transform", `translate(${g.x0.toFixed(2)} 0)`);
+  at("to").setAttribute("transform", `translate(${(g.x1 - OVER.grip).toFixed(2)} 0)`);
+  put("true", g.at, g.mark ? g.width : 0);
+  strip.setAttribute("aria-valuemax", steps.length - 1);
+  strip.setAttribute("aria-valuenow", Math.round((view.v0 + view.v1) / 2));
+  strip.setAttribute("aria-valuetext", overviewSaid(steps, view));
 }
 const overviewSaid = (steps, view) => `${chartDay(steps[Math.max(0, Math.ceil(view.v0))].valid_utc)} to `
   + chartDay(steps[Math.min(steps.length - 1, Math.floor(view.v1))].valid_utc);
@@ -274,7 +294,7 @@ function overviewStrip(key, spec, steps, view) {
   if (CHAIN === "fc" || !spec.say || steps.length < 48) return "";
   if (CHART_OPEN) wantArchive(steps);
   const {w, l, r} = chartDims(key), last = steps.length - 1, plotW = w - l - r, f = (v) => v.toFixed(1);
-  const frame = `<rect class="ov-frame" x="${l}" y="1" width="${plotW}" height="${OVER.h - 2}" rx="3"/>`;
+  const frame = `<rect class="ov-frame" x="${l}" y="1" width="${plotW}" height="${OVER.h - 2}" rx="4"/>`;
   if (archiveState(steps) === "loading") {
     return `<div class="overview" aria-hidden="true"><svg class="over" viewBox="0 0 ${w} ${OVER.h + OVER.b}">${frame}`
       + `<text class="tick" x="${l + 6}" y="${OVER.h / 2 + 3.5}">Loading the archive…</text></svg></div>`;
@@ -294,9 +314,12 @@ function overviewStrip(key, spec, steps, view) {
     kept.clear();
     kept.set(w, `${ticks}${held.length ? longBand(L.bins, X, Y, "ov-band") : ""}`);
   }
-  return `<div class="overview" data-overview role="slider" tabindex="0" aria-label="Dates on the chart, within the whole archive"`
-    + ` aria-valuemin="0" aria-valuemax="${last}" aria-valuenow="${Math.round((view.v0 + view.v1) / 2)}" aria-valuetext="${overviewSaid(steps, view)}">`
-    + `<svg class="over" viewBox="0 0 ${w} ${OVER.h + OVER.b}">${frame}${kept.get(w)}<g data-ov-win>${overviewBox(key, steps, view).svg}</g></svg></div>`;
+  // Placed off the page once, so the strip's one drawing of the box is `overPlace`.
+  const box = document.createElement("div");
+  box.innerHTML = `<div class="overview" data-overview role="slider" tabindex="0" aria-label="Dates on the chart, within the whole archive" aria-valuemin="0">`
+    + `<svg class="over" viewBox="0 0 ${w} ${OVER.h + OVER.b}">${frame}${kept.get(w)}${OVER_PARTS}</svg></div>`;
+  overPlace(box.firstChild, key, steps, view);
+  return box.innerHTML;
 }
 // Puts a window where asked, kept inside the archive.
 function chartMoveTo(key, steps, v0, span) {
@@ -304,60 +327,132 @@ function chartMoveTo(key, steps, v0, span) {
   const s = Math.min(last, Math.max(CHART_MIN_H, span)), a = Math.max(0, Math.min(last - s, v0));
   setChartView(steps, a, a + s, key);
 }
+// THE DRAG. A finger's moves are only noted; once a frame the box goes where
+// the finger is, and the chart is redrawn as often as this device can without
+// holding the box up: after a slow drawing it rests as long as that one took.
+// The chart's scale only grows, the readout is the dates, and the standouts
+// wait, until the finger lifts. Times, not hours' places, are kept, so a
+// refresh of the hours underneath moves nothing.
 let OVER_DRAG = null;
+function overPart(strip, key, steps, view, e) {
+  const g = overBox(key, steps, view), rect = strip.getBoundingClientRect(), k = g.w / rect.width;
+  const x = (e.clientX - rect.left) * k, out = (e.pointerType === "mouse" ? 5 : OVER.reach) * k;
+  const inn = Math.max(OVER.grip, Math.min(20, (g.x1 - g.x0 - 24) / 2));
+  const part = x < g.x0 - out || x > g.x1 + out ? "go" : x < g.x0 + inn ? "from" : x > g.x1 - inn ? "to" : "move";
+  return {part, x, k, g};
+}
+function overSpan(hours) {
+  const days = hours / 24;
+  return days < 2 ? `${Math.round(hours)} hours` : days < 550 ? `${Math.round(days)} days` : `${(days / 365.25).toFixed(1)} years`;
+}
+function overSet(d) {
+  const steps = chartSteps(d.key), last = steps.length - 1, t0 = Date.parse(steps[0].valid_utc);
+  const by = (d.x - d.x0) * d.k / d.g.run * last, v0 = (d.from - t0) / HOUR_MS, v1 = (d.to - t0) / HOUR_MS;
+  if (d.part === "from") setChartView(steps, Math.max(0, Math.min(v1 - CHART_MIN_H, v0 + by)), v1, d.key);
+  else if (d.part === "to") setChartView(steps, v0, Math.min(last, Math.max(v0 + CHART_MIN_H, v1 + by)), d.key);
+  else chartMoveTo(d.key, steps, v0 + by, v1 - v0);
+  return steps;
+}
+// Outside the box, it comes to the finger first.
+function overGo(d) {
+  const steps = chartSteps(d.key), span = (d.to - d.from) / HOUR_MS, t0 = Date.parse(steps[0].valid_utc);
+  chartMoveTo(d.key, steps, (d.at - d.g.l - OVER.least / 2) / d.g.run * d.g.last - span / 2, span);
+  const view = chartView(steps, d.key);
+  d.from = t0 + view.v0 * HOUR_MS;
+  d.to = t0 + view.v1 * HOUR_MS;
+  d.part = "move";
+}
+function overFrame() {
+  const d = OVER_DRAG;
+  if (!d) return;
+  const now = performance.now();
+  d.raf = 0;
+  // The last drawing's whole cost, its layout and paint with it.
+  if (d.drew) {
+    const took = now - d.drew;
+    d.drew = 0;
+    d.rest = took > 24 ? now + took : 0;
+  }
+  inChain("now", () => {
+    if (d.x !== d.shown) {
+      const steps = overSet(d), view = chartView(steps, d.key);
+      overPlace(d.el, d.key, steps, view);
+      if (!d.said) {
+        d.read.innerHTML = "<div><b> </b><span> </span></div>";
+        d.said = [d.read.querySelector("b").firstChild, d.read.querySelector("span").firstChild];
+      }
+      // Its text alone: new elements would have the page restyled every frame.
+      d.said[0].data = overviewSaid(steps, view);
+      d.said[1].data = ` \u00b7 ${overSpan(view.v1 - view.v0)}`;
+      d.shown = d.x;
+      d.stale = true;
+    }
+    if (d.stale && now >= d.rest) {
+      const steps = chartSteps(d.key), view = chartView(steps, d.key);
+      d.plot.innerHTML = chartPlot(d.key, chartSpec(paneOf(d.key), chartModeFor(d.key), steps),
+        hourShown(steps, chartIndex(steps), view), steps, view);
+      d.stale = false;
+      d.drew = now;
+    }
+  });
+  if (d.stale || d.drew) d.raf = requestAnimationFrame(overFrame);
+}
 function wireOverview(strip) {
   const keyOf = (el) => el.closest("[data-chart]").getAttribute("data-chart");
-  const at = (d, clientX) => {
-    const box = d.el.getBoundingClientRect(), {w, l, r} = chartDims(d.key);
-    return ((clientX - box.left) / box.width * w - l) / (w - l - r) * (d.steps.length - 1);
-  };
-  const draw = (d) => {
-    const key = d.key;
-    inChain("now", () => chartUpdate(d.body, chartIndex(d.steps)));
-    d.moved = true;
-    return key;
-  };
   listen(strip, "pointerdown", (e) => {
     const el = e.target.closest("[data-overview]");
     if (!el || OVER_DRAG || GESTURE || (e.pointerType === "mouse" && e.button !== 0)) return;
-    const key = keyOf(el), steps = chartSteps(key), view = chartView(steps, key), box = overviewBox(key, steps, view);
-    const rect = el.getBoundingClientRect(), x = (e.clientX - rect.left) / rect.width * chartDims(key).w;
-    const wide = box.x1 - box.x0 >= 36, slop = OVER.edge;
-    const part = wide && Math.abs(x - box.x0) <= slop ? "from" : wide && Math.abs(x - box.x1) <= slop ? "to"
-      : x >= box.x0 - slop && x <= box.x1 + slop ? "move" : "go";
-    OVER_DRAG = {id: e.pointerId, el, key, steps, view, part, x0: e.clientX, y0: e.clientY, body: el.closest("[data-chart]"),
-                 was: winOf(key), moved: false};
-    // The page's own redraws wait while a gesture runs (`show`).
-    GESTURE = {plot: el, body: OVER_DRAG.body, pointers: new Map(), kind: "overview", at: null};
+    const key = keyOf(el), steps = chartSteps(key), view = chartView(steps, key), t0 = view.t0;
+    const hit = overPart(el, key, steps, view, e), body = el.closest("[data-chart]");
+    OVER_DRAG = {id: e.pointerId, el, key, body, part: hit.part, at: hit.x, k: hit.k, g: hit.g, x0: e.clientX, x: e.clientX, shown: null,
+                 from: t0 + view.v0 * HOUR_MS, to: t0 + view.v1 * HOUR_MS, moved: false, raf: 0, drew: 0, rest: 0, stale: false,
+                 read: body.querySelector(".readout"), plot: body.querySelector(".plot"), hold: null, said: null};
+    // The page's own redraws wait while a gesture runs (`drawPage`).
+    GESTURE = {plot: el, body, pointers: new Map(), kind: "overview", at: null};
+    el.classList.add("held");
     try { el.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
     if (e.pointerType === "mouse") e.preventDefault();
   });
   listen(strip, "pointermove", (e) => {
     const d = OVER_DRAG;
-    if (!d || e.pointerId !== d.id || (!d.moved && Math.abs(e.clientX - d.x0) < 4)) return;
-    const {v0, v1} = d.view, span = v1 - v0, by = at(d, e.clientX) - at(d, d.x0), last = d.steps.length - 1;
-    if (d.part === "from") { const a = Math.max(0, Math.min(v1 - CHART_MIN_H, v0 + by)); setChartView(d.steps, a, v1, d.key); }
-    else if (d.part === "to") { const z = Math.min(last, Math.max(v0 + CHART_MIN_H, v1 + by)); setChartView(d.steps, v0, z, d.key); }
-    else if (d.part === "move") chartMoveTo(d.key, d.steps, v0 + by, span);
-    else chartMoveTo(d.key, d.steps, at(d, e.clientX) - span / 2, span);
-    draw(d);
+    if (!d) {
+      const el = e.pointerType === "mouse" && !GESTURE && e.target.closest("[data-overview]");
+      if (el) {
+        const key = keyOf(el), steps = chartSteps(key), {part} = overPart(el, key, steps, chartView(steps, key), e);
+        el.style.cursor = part === "go" ? "pointer" : part === "move" ? "grab" : "ew-resize";
+      }
+      return;
+    }
+    if (e.pointerId !== d.id) return;
+    d.x = e.clientX;
+    if (!d.moved) {
+      if (Math.abs(d.x - d.x0) < 3) return;
+      d.moved = true;
+      if (d.part === "go") overGo(d);
+    }
+    if (!d.raf) d.raf = requestAnimationFrame(overFrame);
   });
   const end = (e) => {
     const d = OVER_DRAG;
     if (!d || e.pointerId !== d.id) return;
+    if (d.raf) cancelAnimationFrame(d.raf);
+    if (e.type === "pointerup" && d.moved) d.x = e.clientX;
+    // Where the finger left it, even if the system took the touch away.
+    if (d.moved) overSet(d);
+    else if (e.type === "pointerup" && d.part === "go") overGo(d);
     OVER_DRAG = null;
+    const owed = GESTURE && GESTURE.owed;
     GESTURE = null;
-    // A vertical swipe that began here is the page's scroll: nothing moves.
-    if (e.type === "pointercancel") setWin(d.key, d.was);
-    else if (!d.moved && d.part === "go") {
-      const span = d.view.v1 - d.view.v0;
-      chartMoveTo(d.key, d.steps, at(d, e.clientX) - span / 2, span);
-    }
+    d.el.classList.remove("held");
     keepCharts();
-    show();
+    // This chart alone: nothing else on the page moved. The page is drawn
+    // again only if something asked for it meanwhile.
+    chartUpdate(d.body, chartIndex(chartSteps(d.key)));
+    if (owed) show();
   };
   listen(strip, "pointerup", end);
   listen(strip, "pointercancel", end);
+  listen(strip, "lostpointercapture", end);
   listen(strip, "keydown", (e) => {
     const el = e.target.closest("[data-overview]");
     if (!el) return;
@@ -425,6 +520,56 @@ rep('''      const to = e.key === "ArrowLeft" ? Math.max(0, from - 1)''', '''   
           ? (beside ? steps.findIndex((s) => s.valid_utc === pickedHour(key, steps, beside.i0)) : from)
         : e.key === "ArrowLeft" ? Math.max(0, from - 1)''')
 
+# What a drawing walks: its own hours, never the whole archive's.
+rep('''  const {domain, ticks} = chartDomain(spec, a, z);
+  const [lo, hi] = domain;''', '''  const unit = longUnit(spec, v1 - v0, plotW);
+  const L = unit ? longBins(spec, steps, unit) : null;
+  const seen = L ? L.bins.slice(L.of[a], L.of[z] + 1) : [];
+  const {domain, ticks} = CHAIN === "fc" || !spec.say ? chartDomain(spec, a, z) : shownDomain(id, spec, a, z, L ? seen : null);
+  const [lo, hi] = domain;''')
+rep('''function chartPlot(id, spec, at,''', '''// The marks between two hours, out of a list in the hours' order.
+function between(list, a, z) {
+  const first = (i) => { let p = 0, q = list.length; while (p < q) { const m = (p + q) >> 1; if (list[m].i < i) p = m + 1; else q = m; } return p; };
+  if (list.inOrder == null) list.inOrder = list.every((d, k) => !k || list[k - 1].i <= d.i);
+  return list.inOrder ? list.slice(first(a), first(z + 1)) : list.filter((d) => d.i >= a && d.i <= z);
+}
+// The scale over what is drawn: the hours, or a long view's periods. While the
+// strip is dragged it only grows, so the axis does not jump under the finger.
+function shownDomain(key, spec, a, z, seen) {
+  let lo = Infinity, hi = -Infinity;
+  const take = (v) => { if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; } };
+  if (seen) seen.forEach((b) => { take(b.lo); take(b.hi); take(b.gust); b.rest.forEach(take); b.tracks.forEach(take); });
+  else {
+    spec.lines.forEach((ln) => { for (let i = a; i <= z; i++) take(ln.values[i]); });
+    between(spec.dots || [], a, z).forEach((d) => take(d.v));
+    (spec.tracks || []).forEach((tr) => between(tr.points, a, z).forEach((p) => take(p.v)));
+  }
+  const d = OVER_DRAG && OVER_DRAG.key === key ? OVER_DRAG : null;
+  if (d) {
+    if (d.hold) { take(d.hold[0]); take(d.hold[1]); }
+    if (isFinite(lo)) d.hold = [lo, hi];
+  }
+  return chartDomain({scale: spec.scale, lines: [{values: isFinite(lo) ? [lo, hi] : [null, null]}]}, 0, 1);
+}
+function chartPlot(id, spec, at,''')
+rep('''  for (let ms = from; ms <= to; ms += HOUR_MS) {
+    const d = CoastTime.at(ms);
+    d.ms = ms;
+    if (pick(d)) out.push({i: (ms - t0) / per, label: label(d)});''', '''  // Past a day and a half every mark is a midnight, and past two months a
+  // first of the month: the hours between are stepped over, to an hour or a
+  // day short of the next, so a clock change never skips one.
+  for (let ms = from; ms <= to; ms += HOUR_MS) {
+    const d = CoastTime.at(ms);
+    d.ms = ms;
+    if (pick(d)) out.push({i: (ms - t0) / per, label: label(d)});
+    if (days > 60 && d.d < 27) ms += (27 - d.d) * 24 * HOUR_MS;
+    else if (span > 36 && d.h < 21) ms += (21 - d.h) * HOUR_MS;''')
+
+rep('''    const pts = (spec.lane.points || spec.lane.values.map((v, i) => ({i, v})))
+''', '''    const pts = (spec.lane.points ? between(spec.lane.points, a, z)
+      : spec.lane.values.slice(a, z + 1).map((v, k) => ({i: a + k, v})))
+''')
+
 # ---- Drawing them ------------------------------------------------------------
 rep('''  const Y = (v) => t + (bottom - t) * (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo);
   const f = (v) => v.toFixed(1);
@@ -436,11 +581,7 @@ rep('''  const Y = (v) => t + (bottom - t) * (hi - Math.max(lo, Math.min(hi, v))
       + `<text class="tick ytick" x="${l + 2}" y="${f(Y(tk.at) - 3)}">${svgSigned(tk.text)}</text>`;
   }).join("");''', '''  const Y = (v) => t + (bottom - t) * (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo);
   const f = (v) => v.toFixed(1);
-  // A long view's periods in sight; its scales are written over its band.
-  const unit = longUnit(spec, v1 - v0, plotW);
-  const L = unit ? longBins(spec, steps, unit) : null;
-  const seen = L ? L.bins.slice(L.of[a], L.of[z] + 1) : [];
-  let over = "";
+  let over = "";   // a long view's scales, written over its band
 
   const grid = ticks.map((tk) => {
     const y = f(Y(tk.at));
@@ -485,15 +626,16 @@ rep('''    const seen = new Set(), marks = [];
       marks.push({x, y, r: 1.5, cls: cls || "dir"});
     });
     lane += dotMarks(marks);
-    seen.filter((b) => b.cells).forEach((b) => b.cells.forEach((c, k) => {
+    const shades = new Map(), high = LANE.h / LONG_ROWS;
+    seen.forEach((b) => b.cells && b.cells.forEach((c, k) => {
       if (!c) return;
-      const x = X(b.i0 - 0.5), high = LANE.h / LONG_ROWS;
-      lane += `<rect class="lanecell" x="${f(x)}" y="${f(top + LANE.h - (k + 1) * high)}" width="${f(X(b.i1 + 0.5) - x)}" height="${f(high)}" opacity="${(c / b.dirs / L.top).toFixed(2)}"/>`;
+      const shade = Math.max(1, Math.round(c / b.dirs / L.top * 16)), x = X(b.i0 - 0.5);
+      shades.set(shade, (shades.get(shade) || "") + `M${f(x)},${f(top + LANE.h - (k + 1) * high)}H${f(X(b.i1 + 0.5))}v${f(high)}H${f(x)}Z`);
     }));
+    shades.forEach((d, shade) => { lane += `<path class="lanecell" d="${d}" opacity="${(shade / 16).toFixed(3)}"/>`; });
     if (!L && at >= v0 - 0.5 && at <= v1 + 0.5) {''')
-rep('''  const dots = dotMarks((spec.dots || []).filter((d) => d.i >= a && d.i <= z)''', '''  const dots = L ? seen.filter((b) => b.gust != null)
-    .map((b) => `<circle class="gust" cx="${f(X((b.i0 + b.i1) / 2))}" cy="${f(Y(b.gust))}" r="1.6"/>`).join("")
-    : dotMarks((spec.dots || []).filter((d) => d.i >= a && d.i <= z)''')
+rep('''  const dots = dotMarks((spec.dots || []).filter((d) => d.i >= a && d.i <= z)''', '''  const dots = L ? dotMarks(seen.filter((b) => b.gust != null).map((b) => ({x: X((b.i0 + b.i1) / 2), y: Y(b.gust), r: 1.6, cls: "gust"})))
+    : dotMarks(between(spec.dots || [], a, z)''')
 rep('''  const cross = at >= v0 - 0.5 && at <= v1 + 0.5
     ? `<line class="cross"''', '''  const mine = L && L.bins[L.of[at]];
   const cross = mine ? (mine.i1 >= v0 && mine.i0 <= v1
@@ -502,7 +644,7 @@ rep('''  const cross = at >= v0 - 0.5 && at <= v1 + 0.5
     : at >= v0 - 0.5 && at <= v1 + 0.5
     ? `<line class="cross"''')
 rep('''  const label = `${spec.says} From ${chartClock''', '''  // The standouts' numbers, each over its own hour.
-  const S = CHAIN === "fc" ? null : standouts(id, spec, steps, view);
+  const S = CHAIN === "fc" || (OVER_DRAG && OVER_DRAG.key === id && OVER_DRAG.moved) ? null : standouts(id, spec, steps, view);
   const spots = !S ? [] : S.list.map((p, k) => ({k, x: X(p.i), y: Y(p.v), i: p.i})).filter((p) => p.i >= v0 && p.i <= v1)
     .sort((p, q) => p.x - q.x);
   const groups = [];
@@ -528,6 +670,48 @@ function chartReadout''', '''    + over + nums + sides + `</svg>`;
 
 function chartReadout''')
 rep(', hourly. Arrow keys step `', '${L ? `, by the ${unit}` : ", hourly"}. Arrow keys step `')
+
+# ---- The strip is not a swipe between the tabs, and a drag defers the page ----
+rep('''    PG.x0 = e.touches.length === 1 ? [t.clientX, t.clientY] : null;''', '''    const own = e.target.closest && e.target.closest("[data-overview]");
+    PG.x0 = e.touches.length === 1 && !own ? [t.clientX, t.clientY] : null;''')
+rep('''  if (GESTURE) return;
+  const shut = gated();''', '''  if (GESTURE) { GESTURE.owed = true; return; }
+  const shut = gated();''')
+
+# The page refits its swell rows, pills and heads at every change in either tab.
+# A chart holds none of them, and redraws many times a second under a finger:
+# each refit measured the whole page (29 ms of a 4x slowed phone's frame).
+rep('''if (typeof MutationObserver !== "undefined" && document.getElementById("now-conditions")) {
+  for (const strip of PAGE_CHAINS''', '''const pastCharts = (fit) => (records) => {
+  if (records.some(({target}) => !(target.closest && target.closest(".chart-body")))) fit();
+};
+if (typeof MutationObserver !== "undefined" && document.getElementById("now-conditions")) {
+  for (const strip of PAGE_CHAINS''')
+for name in ("fitTrains", "fitPills", "fitHeads", "fitSwellSpark"):
+    rep(f"    new MutationObserver(() => {name}(strip))", f"    new MutationObserver(pastCharts(() => {name}(strip)))")
+
+# ---- Shore direction's highlight goes over the columns beside it --------------
+rep('''    if (k === at) {
+      out += `<rect class="sh-on-hour" x="${f(x - 1)}" y="${t - 2}" width="${f(bw + 2)}" height="${f(bottom - t + 3)}" rx="2"/>`;
+    }
+  });
+  return `<svg class="series shore"''', '''    if (k === at) {
+      mark = `<rect class="sh-on-hour" x="${f(x - 1)}" y="${t - 2}" width="${f(bw + 2)}" height="${f(bottom - t + 3)}" rx="2"/>`;
+    }
+  });
+  out += mark;
+  return `<svg class="series shore"''')
+rep('''  const {w, h, l, r, t, b} = SHORE;
+  const plotW = w - l - r, bottom = h - b;
+  const slot = plotW / 24;
+  const Y = (share) => bottom - (bottom - t) * share;
+  const f = (v) => v.toFixed(1);
+  let out = "", labels = "";''', '''  const {w, h, l, r, t, b} = SHORE;
+  const plotW = w - l - r, bottom = h - b;
+  const slot = plotW / 24;
+  const Y = (share) => bottom - (bottom - t) * share;
+  const f = (v) => v.toFixed(1);
+  let out = "", labels = "", mark = "";''')
 
 # ---- The card round them -----------------------------------------------------
 rep('''    readout: `<div>${chartReadout(spec, at, steps)}</div>`,''', '''    readout: `<div>${L ? longReadout(spec, steps, L, at) : chartReadout(spec, at, steps)}</div>`,''')
@@ -558,12 +742,10 @@ rep('''  body.querySelector(".under").innerHTML = moving.under;
   const put = (sel, html) => { const el = body.querySelector(sel); if (el && el.kept !== html) { el.innerHTML = html; el.kept = html; } };
   put(".legend-slot", moving.legend);
   put("[data-stand-list]", moving.stand);
-  const strip = body.querySelector("[data-overview]"), win = strip && strip.querySelector("[data-ov-win]");
-  if (win) {
+  const strip = body.querySelector("[data-overview]");
+  if (strip) {
     const view = chartView(steps, key);
-    win.innerHTML = overviewBox(key, steps, view).svg;
-    strip.setAttribute("aria-valuenow", Math.round((view.v0 + view.v1) / 2));
-    strip.setAttribute("aria-valuetext", overviewSaid(steps, view));
+    overPlace(strip, key, steps, view);
   }
 }''')
 # A width change redraws the strip too, not only its box.
@@ -631,7 +813,9 @@ rep('''.chart .range-menu{display:flex;''', '''/* A long view: the band in the p
 .chart .legend .sw.lanecell{height:9px;width:14px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--ink))}
 .legend-slot{display:contents}
 /* The overview strip: the dates on screen boxed in ink, the rest dimmed. */
-.chart .overview{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:pointer;border-radius:4px}
+/* Its own drag both ways, as the play bars: the page never takes the finger. */
+.chart .plot,.chart .overview,.chart .readout{contain:layout}
+.chart .overview{touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;border-radius:4px}
 .chart .overview:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
 .over{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
 .over .ov-frame{fill:var(--paper)}
@@ -640,7 +824,9 @@ rep('''.chart .range-menu{display:flex;''', '''/* A long view: the band in the p
 .over .ov-band{fill:var(--soft)}
 .over .ov-off{fill:var(--paper);opacity:.6}
 .over .ov-box{fill:none;stroke:var(--ink);stroke-width:1.5}
-.over .ov-grip{fill:var(--ink)}
+.over .ov-grip{fill:var(--ink)} .over .ov-notch{fill:var(--card)}
+.over .ov-true{fill:var(--surf)}
+.overview.held .ov-box{stroke-width:2}
 /* The row under a chart, and the standouts it opens. */
 .chart .under-row{display:flex;align-items:center;gap:2px;align-self:stretch}
 .chart .under-row .grow{flex:1}
