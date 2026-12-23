@@ -1804,11 +1804,15 @@ a shared piece; the charts' clock is San Diego's.
     with a forecast build only, about 8 a day: the page takes its newest hours
     from the small files, and with every observed publish, 148 a day, the wind
     and tide archive alone would add some 13 MB a day to `nado-waves-forecast`.
-    (4) The page, both tabs. Not ported: `mock_head.html`, `mock_foot.html`, and
+    (4) The page, both tabs, the charts' clock with it: San Diego's, PST or
+    PDT for a reader elsewhere (item 74's leftover, in `patch_app.py`; on the
+    patched page no chart reads the device's zone). Not ported: `mock_head.html`, `mock_foot.html`, and
     `build_page.py`'s opening chart lists and its `fc-past` key, so each
     reader's own list of charts stays. (5) Outside the Charts card: the four
     refits skip changes inside charts, and the tab swipe skips drags on one.
-    (6) Tests: `CHARTS` in `test_coast_time.py` empties; new ones for the
+    (6) Tests: `CHARTS` in `test_coast_time.py` empties (its scan of
+    the patched page finds none left), and `dayClock` and `dayOnly` go, unused;
+    new ones for the
     archives, ranges, long views, standouts, strip and how far ahead; a trial of
     five test files on the "LIVE" half had 31 failures, each to be read as a
     possible fault before its test changes. (7) `docs.html`: Shore direction's
