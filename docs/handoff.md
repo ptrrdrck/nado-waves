@@ -1731,7 +1731,7 @@ a shared piece; the charts' clock is San Diego's.
     after a time for a reader elsewhere; dense dots drawn as one path (six
     years of wind took a redraw 1.5 s, now 0.08 s). Every range's day count
     matched a separate count from the METAR rows. Then the owner's
-    picks for exploring (2026-12-23), in `patch_explore.py`, LIVE only.
+    picks for exploring (2026-12-23), in `patch_explore.py`, on both tabs.
     **Long views**: past 3.2 hours a pixel, each San Diego day, week or month
     is a band from its lowest to its highest hour and a line at its median; a
     period with nothing is a gap, one short of hours says how many; gusts keep
@@ -1774,6 +1774,28 @@ a shared piece; the charts' clock is San Diego's.
     port (`forecast/windtide.py`,
     `publish.py`, the page, tests, docs.html, app_surface.md). The port adds
     a payload: the history file ends 2026-12-09, the live one carries on.
+    **The Forecast tab's history** (owner, 2026-12-23: "a longer historical
+    forecast vs measured experience", approved in this order), in
+    `patch_past.py`, with the strip, long views and standouts above. Forecast +
+    Observed, North vs. South, Swell trains and Tide go back to 2026-09-26, the
+    forecast log's first day; Wind to Sep 30, the first local forecast it holds;
+    Ensemble to January 2023. **How far ahead** (Latest, 1, 3 or 5 days) on
+    Forecast + Observed, North vs. South and Ensemble: the newest forecast made
+    at least that long before each hour, so the line stops that far past now.
+    It opens on Latest. Ranges gain 1M. As shown then, from `data/forecast_log/`
+    (never `46232_recomputed`), a missing hour a gap; no forecast-minus-observed
+    figure, and standouts are the biggest days, never the biggest misses. The
+    shown log keeps every third hour, so Wind's past names the hour it reads.
+    The ensemble's spread is only in the bulletins from 2026-02-25, and
+    46232's observed height is missing from January to mid-July 2026.
+    `build_past.py` writes three files: 32, 23 and 70 KB compressed. All 71,921
+    drawn values, 2,282 long periods and 40 standout lists matched a separate
+    recomputation from the logs. On a 4x slowed phone in Chromium a scrub runs
+    52 to 57 of 58 frames on every chart (Swell trains 21 at first: a layer per
+    see-through dot, now see-through ink, and dots that came and went), a strip
+    drag 30 to 43; at full speed 56 and 57. Never tried on an iPhone. The port
+    adds a builder for the three files beside `forecast/windtide.py`, run at
+    publish.
 74. **San Diego time everywhere else** -- built, branch
     claude/determined-bohr-xieaj1. Every clock time and day on the page and
     docs.html is San Diego's, PST or PDT after a time for a reader whose clock

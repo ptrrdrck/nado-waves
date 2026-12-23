@@ -1,6 +1,7 @@
 """The exploration features (owner's picks, 2026-12-23), as edits on top of
-patch_app.py's page: readable long views, standouts, the overview strip. LIVE
-only: the forecast is nine days and has no archive. Every edit must match once."""
+patch_app.py's page: readable long views, standouts, the overview strip, for any
+chart on either tab whose view says how (`say`, `ends`). Every edit must match
+once."""
 import sys
 src, dst = sys.argv[1:3]
 t = open(src, encoding="utf-8").read()
@@ -46,8 +47,15 @@ rep('// Dots in a crowd: over a few hundred,', r'''// LONG VIEWS (owner's pick, 
 const LONG_H_PER_PX = 3.2, LONG_BIN_PX = 2, LONG_ROWS = 12;
 const LONG_UNITS = [["day", 24], ["week", 168], ["month", 730.5]];
 const mainLine = (spec) => spec.lines.find((ln) => ln.cls === "main");
-function longUnit(spec, hours, plotW, always = false) {
-  if (CHAIN === "fc" || !spec.say || (!always && hours / plotW <= LONG_H_PER_PX)) return null;
+// The lines beside it. A forecast's fan of earlier runs is not one of them: it
+// is nine days wide, and eight more middles say nothing.
+const besides = (spec) => spec.lines.filter((ln) => ln.cls !== "main" && ln.cls !== "run");
+// Hours to a step: one on LIVE and the forecast's wind and tide, three on its swell.
+const perHours = (steps) => stepMs(steps) / HOUR_MS;
+// `span` in steps, as a chart's window is.
+function longUnit(spec, steps, span, plotW, always = false) {
+  const hours = span * perHours(steps);
+  if (!spec.say || !mainLine(spec) || (!always && hours / plotW <= (spec.longAt || LONG_H_PER_PX))) return null;
   return (LONG_UNITS.find(([, h]) => h * plotW / hours >= LONG_BIN_PX) || LONG_UNITS[2])[0];
 }
 function middleOf(list) {
@@ -60,19 +68,20 @@ function middleOf(list) {
 function longBins(spec, steps, unit) {
   const kept = spec.long || (spec.long = new Map());
   if (kept.has(unit)) return kept.get(unit);
-  const main = mainLine(spec).values, rest = spec.lines.filter((ln) => ln.cls !== "main");
+  const main = mainLine(spec).values, rest = besides(spec), per = stepMs(steps);
   const bins = [], of = new Int32Array(steps.length), t0 = Date.parse(steps[0].valid_utc);
   let key = null, b = null;
   for (let i = 0; i < steps.length; i++) {
-    const d = CoastTime.at(t0 + i * HOUR_MS);
+    const d = CoastTime.at(t0 + i * per);
     const k = unit === "day" ? d.day : unit === "week" ? Math.floor((d.day + 3) / 7) : d.y * 12 + d.m;
     if (k !== key) {
       key = k;
       b = {i0: i, i1: i, vals: [], rest: rest.map(() => []), tracks: (spec.tracks || []).map(() => []),
-           lo: null, hi: null, iLo: null, iHi: null, gust: null, iGust: null, cells: null, dirs: 0};
+           lo: null, hi: null, iLo: null, iHi: null, gust: null, iGust: null, cells: null, dirs: 0, due: 0};
       bins.push(b);
     }
     b.i1 = i;
+    if (!spec.due || spec.due(i)) b.due += 1;
     of[i] = bins.length - 1;
     const v = main[i];
     if (v != null) {
@@ -84,10 +93,10 @@ function longBins(spec, steps, unit) {
   }
   const binAt = (i) => bins[of[Math.max(0, Math.min(steps.length - 1, Math.round(i)))]];
   (spec.tracks || []).forEach((tr, r) => tr.points.forEach((p) => binAt(p.i).tracks[r].push(p.v)));
-  (spec.dots || []).forEach((d) => { const g = binAt(d.i); if (g.gust == null || d.v > g.gust) { g.gust = d.v; g.iGust = d.i; } });
+  (spec.dots || []).forEach((d) => { if (spec.longGust && d.cls !== spec.longGust.cls) return; const g = binAt(d.i); if (g.gust == null || d.v > g.gust) { g.gust = d.v; g.iGust = d.i; } });
   let top = 0, domain = null;
   if (spec.lane) {
-    const pts = (spec.lane.points || spec.lane.values.map((v, i) => ({i, v}))).filter((p) => p.v != null);
+    const pts = (spec.lane.points || spec.lane.values.map((v, i) => ({i, v}))).filter((p) => p.v != null && (!spec.lane.long || p.cls === spec.lane.long));
     domain = spec.lane.domain || laneDomain(pts.map((p) => p.v), 0, pts.length - 1);
     pts.forEach((p) => {
       const g = binAt(p.i);
@@ -147,26 +156,30 @@ function longName(steps, b, unit) {
 }
 function longReadout(spec, steps, L, i) {
   const b = L.bins[L.of[i]], stamp = `<b>${longName(steps, b, L.unit)}</b>`;
-  if (!b.n) return `${stamp} &middot; nothing held, left as a gap`;
+  if (!b.n && b.due) return `${stamp} &middot; nothing held, left as a gap`;
   const alone = b.n === 1;
   const when = (k) => { const ms = Date.parse(steps[k].valid_utc); return L.unit === "day"
     ? CoastTime.text(ms, {hour: "numeric"}) + CoastTime.zone(ms) : CoastTime.text(ms, {month: "short", day: "numeric"}); };
-  const total = b.i1 - b.i0 + 1, short = total - b.n;
-  const others = spec.lines.filter((ln) => ln.cls !== "main");
-  const parts = alone ? [`<span class="v">${spec.say(b.mid)}</span>, one hour held`]
-    : [`<span class="v">middle ${spec.say(b.mid)}</span>`, `low ${spec.say(b.lo)}`, `high ${spec.say(b.hi)}, ${when(b.iHi)}`];
-  if (b.gust != null) parts.push(`strongest gust ${spec.say(b.gust)}, ${when(b.iGust)}`);
-  others.forEach((ln, r) => { if (ln.cls !== "slow" && b.rest[r] != null) parts.push(`${ln.label}${alone ? "" : " middle"} ${spec.say(b.rest[r])}`); });
+  const total = b.due, short = total - b.n, first = spec.called ? `${spec.called} ` : "";
+  const others = besides(spec);
+  const parts = !b.n ? [spec.none || "nothing held"] : alone ? [`<span class="v">${first}${spec.say(b.mid)}</span>, one hour held`]
+    : [`<span class="v">${first}middle ${spec.say(b.mid)}</span>`, `low ${spec.say(b.lo)}`, `high ${spec.say(b.hi)}, ${when(b.iHi)}`];
+  if (b.gust != null) parts.push(`${spec.longGust ? spec.longGust.said : "strongest gust"} ${spec.say(b.gust)}, ${when(b.iGust)}`);
+  others.forEach((ln, r) => {
+    if (ln.cls === "slow" || b.rest[r] == null) return;
+    const text = `${ln.said || ln.label}${alone ? "" : " middle"} ${spec.say(b.rest[r])}`;
+    parts.push(ln.cls === "obs" ? `<span class="v obs">${text}</span>` : text);
+  });
   (spec.tracks || []).forEach((tr, r) => { if (b.tracks[r] != null) parts.push(`${tr.label} middle ${spec.say(b.tracks[r])}`); });
-  if (short) parts.push(`${short.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} hours missing`);
+  if (short > 0) parts.push(`${short.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} ${spec.each || "hours"} missing`);
   return `${stamp} &middot; ${parts.join(" &middot; ")}`;
 }
 function longLegend(spec, L) {
-  const items = [{cls: "main", label: `Middle of each ${L.unit}`}, {cls: "longband", label: "Its lowest to highest hour"},
-    ...spec.lines.filter((ln) => ln.cls !== "main").map((ln) => ({cls: ln.cls, label: `${ln.label}, middle`})),
+  const items = [{cls: "main", label: `${spec.called ? `${spec.called}, middle` : "Middle"} of each ${L.unit}`}, {cls: "longband", label: "Its lowest to highest hour"},
+    ...besides(spec).map((ln) => ({cls: ln.cls, label: `${ln.label}, middle`})),
     ...(spec.tracks || []).map((tr) => ({cls: tr.cls, label: `${tr.label}, middle`}))];
-  if ((spec.dots || []).length) items.push({cls: "gdot", label: "Strongest gust"});
-  if (spec.lane) items.push({cls: "lanecell", label: `${spec.lane.arcs.length ? "Buoy peak from" : "Direction it blows from"}, stronger for more hours`});
+  if ((spec.dots || []).length) items.push(spec.longGust ? {cls: "gdot obs", label: spec.longGust.label} : {cls: "gdot", label: "Strongest gust"});
+  if (spec.lane) items.push({cls: "lanecell", label: `${spec.lane.arcs.length ? "Buoy peak from" : spec.lane.called || "Direction it blows from"}, stronger for more hours`});
   (spec.legend || []).filter((x) => x.cls === "winband").forEach((x) => items.push(x));
   return items;
 }
@@ -178,27 +191,30 @@ function longLegend(spec, L) {
 // its hours. Tapping a row shows the days round it and picks the hour; the
 // list keeps the dates it was drawn from until the reader moves the chart, and
 // the same row, or Back, returns to them.
+// An end is [id, name] or, where it ranks something else than the line,
+// [id, name, {values, say, beside, at}]: `at` is where its number sits.
 const STAND_N = 5;
 const standOf = (key) => { const c = chartSlot(key); return c && (c.out || (c.out = {open: false, end: "hi", held: null, at: null})); };
 function standouts(key, spec, steps, view) {
   const out = standOf(key);
   if (!out || !out.open || !spec.ends) return null;
-  const t0 = Date.parse(steps[0].valid_utc), last = steps.length - 1;
-  const idx = (ms) => Math.max(0, Math.min(last, Math.round((ms - t0) / HOUR_MS)));
+  const t0 = Date.parse(steps[0].valid_utc), last = steps.length - 1, per = perHours(steps);
+  const idx = (ms) => Math.max(0, Math.min(last, Math.round((ms - t0) / stepMs(steps))));
   const a = out.held ? idx(out.held.from) : Math.max(0, Math.ceil(view.v0));
   const z = out.held ? idx(out.held.to) : Math.min(last, Math.floor(view.v1));
   const end = spec.ends.some(([id]) => id === out.end) ? out.end : spec.ends[0][0];
   const memo = spec.stand || (spec.stand = new Map()), id = `${a}|${z}|${end}`;
   if (!memo.has(id)) {
     if (memo.size > 40) memo.clear();
-    const p = spec.peak || mainLine(spec).values, sign = end === "lo" ? -1 : 1;
-    const sep = Math.round(Math.max(6, Math.min(72, (z - a) / 7)));
+    const how = spec.ends.find(([id]) => id === end)[2] || {};
+    const p = how.values || spec.peak || mainLine(spec).values, sign = end === "lo" ? -1 : 1;
+    const sep = Math.round(Math.max(6, Math.min(72, (z - a) * per / 7)) / per);
     // North bigger lists only hours North was.
     const fits = (v) => v != null && (spec.scale !== "diff" || v * sign > 0);
     const got = [];
     let best = -1, missing = 0;
     for (let i = a; i <= z; i++) {
-      if (p[i] == null) missing += 1;
+      if (p[i] == null && (how.held ? !how.held(i) : how.values || !spec.due || spec.due(i)) && !(how.values && spec.now != null && i > spec.now)) missing += 1;
       if (!fits(p[i])) continue;
       const v = p[i] * sign;
       if (best < 0 || v > p[best] * sign) best = i;
@@ -210,14 +226,14 @@ function standouts(key, spec, steps, view) {
     }
     if (best >= 0 && !got.includes(best)) got.push(best);
     got.sort((x, y) => (p[y] - p[x]) * sign || x - y);
-    memo.set(id, {a, z, missing, end, list: got.slice(0, STAND_N).map((i) => ({i, v: p[i]}))});
+    memo.set(id, {a, z, missing, end, how, list: got.slice(0, STAND_N).map((i) => ({i, v: p[i], at: how.at ? how.at(i) : p[i]}))});
   }
   return memo.get(id);
 }
 function standoutsBody(key, spec, steps, view) {
   const S = standouts(key, spec, steps, view);
   if (!S) return "";
-  const out = standOf(key), total = S.z - S.a + 1;
+  const out = standOf(key), say = S.how.say || spec.say, beside = S.how.beside || spec.beside;
   const ends = spec.ends.length < 2 ? `<span class="so-end">${spec.ends[0][1]}</span>`
     : `<div class="ranges" role="group" aria-label="Which standouts">${spec.ends.map(([id, label]) =>
       `<button type="button" data-stand-end="${id}" aria-pressed="${id === S.end}">${label}</button>`).join("")}</div>`;
@@ -226,10 +242,10 @@ function standoutsBody(key, spec, steps, view) {
     + (out.held ? `<button type="button" class="so-back" data-stand-back>Back</button>` : "") + `</div>`
     + (S.list.length ? `<ol class="so-list">${S.list.map(({i, v}, k) => { const iso = steps[i].valid_utc;
       return `<li><button type="button" data-stand="${iso}" aria-pressed="${!!out.held && out.at === iso}"><span class="so-n">${k + 1}</span>`
-        + `<span class="so-what"><b>${spec.say(v)}</b>${spec.beside ? ` ${spec.beside(i)}` : ""}</span>`
+        + `<span class="so-what"><b>${say(v)}</b>${beside ? ` ${beside(i)}` : ""}</span>`
         + `<span class="so-when">${chartDay(iso)}, ${CoastTime.text(Date.parse(iso), {hour: "numeric"})}${CoastTime.zone(Date.parse(iso))}</span></button></li>`; }).join("")}</ol>`
       : `<span class="chart-note">None in these dates.</span>`)
-    + (S.missing ? `<span class="chart-note">${S.missing.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} hours are missing, so a moment in them is not listed.</span>` : "");
+    + (S.missing ? `<span class="chart-note">${S.missing.toLocaleString("en-US")} ${S.how.each || spec.each || "hours"} in these dates ${S.missing === 1 ? "is" : "are"} missing, so a moment in ${S.missing === 1 ? "it" : "them"} is not listed.</span>` : "");
 }
 // Shows the days round a standout, or puts back the dates it was listed from.
 function standGo(key, iso) {
@@ -239,11 +255,11 @@ function standGo(key, iso) {
     out.held = null; out.at = null; CHART_AT = null;
     return;
   }
-  const t0 = view.t0;
-  if (!out.held) out.held = {win: winOf(key), from: t0 + Math.max(0, Math.ceil(view.v0)) * HOUR_MS, to: t0 + Math.floor(view.v1) * HOUR_MS};
+  const t0 = view.t0, per = stepMs(steps);
+  if (!out.held) out.held = {win: winOf(key), from: t0 + Math.max(0, Math.ceil(view.v0)) * per, to: t0 + Math.floor(view.v1) * per};
   const wide = (out.held.to - out.held.from) / HOUR_MS;
   const span = wide > 24 * 14 ? 168 : wide > 48 ? 24 : wide;
-  const end = Math.min(t0 + view.last * HOUR_MS, Math.max(t0 + span * HOUR_MS, ms + span / 2 * HOUR_MS));
+  const end = Math.min(t0 + view.last * per, Math.max(t0 + span * HOUR_MS, ms + span / 2 * HOUR_MS));
   if (span < wide) setWin(key, {from: end - span * HOUR_MS, to: end, follow: false});
   out.at = iso; CHART_AT = iso;
 }
@@ -263,6 +279,7 @@ OVER.y = OVER.h + OVER.b + OVER.r + 2;
 OVER.tall = OVER.h + OVER.b + OVER.knobs;
 const archiveState = (steps) => (steps.kind === "wt" ? WT_ALL_STATE : ALL_STATE);
 function wantArchive(steps) { if (steps.kind === "wt") wantWT(); else wantAll(); }
+const CHART_MIN = (steps) => CHART_MIN_H / perHours(steps);
 const overX = (key, steps) => { const {w, l, r} = chartDims(key); return (i) => l + i / (steps.length - 1) * (w - l - r); };
 // Where the box and its knobs are. `held` is the knob under a finger and how
 // far it sat from its edge: it keeps that, and the other makes way.
@@ -289,10 +306,11 @@ function overKnobs(strip, g, k0, k1) {
 }
 // Let go, the knobs glide to their places rather than hop.
 function overSettle(strip, key, was) {
+  const chain = CHAIN;
   const from = performance.now(), still = stillMotion();
   const step = () => {
     if (!strip.isConnected || (OVER_DRAG && OVER_DRAG.el === strip)) return;
-    const more = inChain("now", () => {
+    const more = inChain(chain, () => {
       const steps = chartSteps(key), g = overBox(key, steps, chartView(steps, key));
       const t = still ? 1 : Math.min(1, (performance.now() - from) / 160), e = 1 - (1 - t) ** 3;
       overKnobs(strip, g, was.k0 + (g.k0 - was.k0) * e, was.k1 + (g.k1 - was.k1) * e);
@@ -317,7 +335,7 @@ function overPlace(strip, key, steps, view, held = null) {
 const overviewSaid = (steps, view) => `${chartDay(steps[Math.max(0, Math.ceil(view.v0))].valid_utc)} to `
   + chartDay(steps[Math.min(steps.length - 1, Math.floor(view.v1))].valid_utc);
 function overviewStrip(key, spec, steps, view) {
-  if (CHAIN === "fc" || !spec.say || steps.length < 48) return "";
+  if (!spec.say || steps.length < 48) return "";
   if (CHART_OPEN) wantArchive(steps);
   const {w, l, r} = chartDims(key), last = steps.length - 1, plotW = w - l - r, f = (v) => v.toFixed(1);
   const frame = `<rect class="ov-frame" x="${l}" y="1" width="${plotW}" height="${OVER.h - 2}" rx="4"/>`;
@@ -327,7 +345,7 @@ function overviewStrip(key, spec, steps, view) {
   }
   const kept = spec.over || (spec.over = new Map());
   if (!kept.has(w)) {
-    const L = longBins(spec, steps, longUnit(spec, last, plotW, true)), held = L.bins.filter((b) => b.n);
+    const L = longBins(spec, steps, longUnit(spec, steps, last, plotW, true)), held = L.bins.filter((b) => b.n);
     const lo = Math.min(...held.map((b) => b.lo)), hi = Math.max(...held.map((b) => b.hi)), X = overX(key, steps);
     const Y = (v) => 4 + (OVER.h - 8) * (hi - v) / ((hi - lo) || 1);
     let edge = -Infinity;
@@ -350,7 +368,7 @@ function overviewStrip(key, spec, steps, view) {
 // Puts a window where asked, kept inside the archive.
 function chartMoveTo(key, steps, v0, span) {
   const last = steps.length - 1;
-  const s = Math.min(last, Math.max(CHART_MIN_H, span)), a = Math.max(0, Math.min(last - s, v0));
+  const s = Math.min(last, Math.max(CHART_MIN(steps), span)), a = Math.max(0, Math.min(last - s, v0));
   setChartView(steps, a, a + s, key);
 }
 // THE DRAG. A finger's moves are only noted; once a frame the box goes where
@@ -390,19 +408,20 @@ function overSet(d) {
     d.off = Math.sign(d.off0) * (Math.abs(d.off0) - take);
     dx += out * take;
   }
-  const by = dx / d.g.run * last, v0 = (d.from - t0) / HOUR_MS, v1 = (d.to - t0) / HOUR_MS;
-  if (d.part === "from") setChartView(steps, Math.max(0, Math.min(v1 - CHART_MIN_H, v0 + by)), v1, d.key);
-  else if (d.part === "to") setChartView(steps, v0, Math.min(last, Math.max(v0 + CHART_MIN_H, v1 + by)), d.key);
+  const per = stepMs(steps), least = CHART_MIN(steps);
+  const by = dx / d.g.run * last, v0 = (d.from - t0) / per, v1 = (d.to - t0) / per;
+  if (d.part === "from") setChartView(steps, Math.max(0, Math.min(v1 - least, v0 + by)), v1, d.key);
+  else if (d.part === "to") setChartView(steps, v0, Math.min(last, Math.max(v0 + least, v1 + by)), d.key);
   else chartMoveTo(d.key, steps, v0 + by, v1 - v0);
   return steps;
 }
 // Outside the box, it comes to the finger first.
 function overGo(d) {
-  const steps = chartSteps(d.key), span = (d.to - d.from) / HOUR_MS, t0 = Date.parse(steps[0].valid_utc);
+  const steps = chartSteps(d.key), per = stepMs(steps), span = (d.to - d.from) / per, t0 = Date.parse(steps[0].valid_utc);
   chartMoveTo(d.key, steps, (d.at - d.g.l) / d.g.run * d.g.last - span / 2, span);
   const view = chartView(steps, d.key);
-  d.from = t0 + view.v0 * HOUR_MS;
-  d.to = t0 + view.v1 * HOUR_MS;
+  d.from = t0 + view.v0 * per;
+  d.to = t0 + view.v1 * per;
   d.part = "move";
 }
 // Draws under a moving finger, as often as this device can: after a slow drawing
@@ -425,17 +444,17 @@ function paced(g, draw) {
 function drawPlot(body, key) {
   const steps = chartSteps(key), view = chartView(steps, key);
   body.querySelector(".plot").innerHTML = chartPlot(key, chartSpec(paneOf(key), chartModeFor(key), steps),
-    hourShown(steps, chartIndex(steps), view), steps, view);
+    hourShown(key, steps, chartIndex(steps), view), steps, view);
 }
 function overFrame() {
   const d = OVER_DRAG;
   if (!d) return;
   d.raf = 0;
-  const more = inChain("now", () => {
+  const more = inChain(d.chain, () => {
     if (d.x !== d.shown) {
       const steps = overSet(d), view = chartView(steps, d.key);
       overPlace(d.el, d.key, steps, view, d);
-      morph(d.read, `<div><b>${overviewSaid(steps, view)}</b><span> &middot; ${overSpan(view.v1 - view.v0)}</span></div>`);
+      morph(d.read, `<div><b>${overviewSaid(steps, view)}</b><span> &middot; ${overSpan((view.v1 - view.v0) * perHours(steps))}</span></div>`);
       d.shown = d.x;
       d.stale = true;
     }
@@ -452,7 +471,8 @@ function morph(el, html, svg = false) {
   const t = document.createElement("template");
   t.innerHTML = svg ? `<svg>${html}</svg>` : html;
   const next = svg ? t.content.firstChild : t.content;
-  const same = (a, b) => a.childNodes.length === b.childNodes.length && [...a.childNodes].every((n, k) => {
+  const words = (n) => n.nodeType === 1 && !n.firstElementChild;
+  const same = (a, b) => words(a) && words(b) || a.childNodes.length === b.childNodes.length && [...a.childNodes].every((n, k) => {
     const m = b.childNodes[k];
     return n.nodeName === m.nodeName && (n.nodeType !== 1
       || (n.attributes.length === m.attributes.length && [...m.attributes].every((q) => n.hasAttribute(q.name)) && same(n, m)));
@@ -461,7 +481,11 @@ function morph(el, html, svg = false) {
     const m = b.childNodes[k];
     if (n.nodeType !== 1) { if (n.data !== m.data) n.data = m.data; return; }
     for (const q of m.attributes) if (n.getAttribute(q.name) !== q.value) n.setAttribute(q.name, q.value);
-    copy(n, m);
+    // Its words change in place, down to none: a text put in or taken out counts
+    // as a new child, and the page is restyled for it too.
+    if (!words(n)) copy(n, m);
+    else if (n.childNodes.length !== 1) { if (m.firstChild || n.firstChild) n.textContent = m.textContent; }
+    else if (n.firstChild.data !== m.textContent) n.firstChild.data = m.textContent;
   });
   if (same(el, next)) copy(el, next); else el.replaceChildren(...next.childNodes);
 }
@@ -472,8 +496,8 @@ function chartPoint(body, at) {
   const g = body.querySelector("[data-hour]"), read = body.querySelector(".readout");
   if (!g || !mark || !read || steps.length < 2) return;
   const view = chartView(steps, key), spec = chartSpec(paneOf(key), chartModeFor(key), steps), {w, l, r} = chartDims(key);
-  at = hourShown(steps, at, view);
-  const unit = longUnit(spec, view.v1 - view.v0, w - l - r), L = unit ? longBins(spec, steps, unit) : null;
+  at = hourShown(key, steps, at, view);
+  const unit = longUnit(spec, steps, view.v1 - view.v0, w - l - r), L = unit ? longBins(spec, steps, unit) : null;
   morph(g, mark(at), true);
   morph(read, `<div>${L ? longReadout(spec, steps, L, at) : chartReadout(spec, at, steps)}</div>`);
 }
@@ -535,10 +559,10 @@ function wireOverview(strip) {
   listen(strip, "pointerdown", (e) => {
     const el = e.target.closest("[data-overview]");
     if (!el || OVER_DRAG || GESTURE || (e.pointerType === "mouse" && e.button !== 0)) return;
-    const key = keyOf(el), steps = chartSteps(key), view = chartView(steps, key), t0 = view.t0;
+    const key = keyOf(el), steps = chartSteps(key), view = chartView(steps, key), t0 = view.t0, per = stepMs(steps);
     const hit = overPart(el, key, steps, view, e), body = el.closest("[data-chart]");
     OVER_DRAG = {id: e.pointerId, el, key, body, part: hit.part, off: hit.off, off0: hit.off, at: hit.x, k: hit.k, g: hit.g, x0: e.clientX, x: e.clientX, shown: null,
-                 from: t0 + view.v0 * HOUR_MS, to: t0 + view.v1 * HOUR_MS, moved: false, raf: 0, drew: 0, rest: 0, stale: false,
+                 from: t0 + view.v0 * per, to: t0 + view.v1 * per, chain: CHAIN, moved: false, raf: 0, drew: 0, rest: 0, stale: false,
                  read: body.querySelector(".readout"), plot: body.querySelector(".plot"), hold: null};
     // The page's own redraws wait while a gesture runs (`drawPage`).
     GESTURE = {plot: el, body, pointers: new Map(), kind: "overview", at: null};
@@ -615,9 +639,10 @@ function wireOverview(strip) {
       out.end = hit.getAttribute("data-stand-end");
       chartRedraw(`${on}[data-stand-end="${out.end}"]`, {scroll: false});
     } else if (hit.hasAttribute("data-chart-latest")) {
-      const view = chartView(chartSteps(key), key);
-      out.held = null; out.at = null; CHART_AT = null;
-      setChartRange(view.v1 - view.v0, key);
+      const steps = chartSteps(key), view = chartView(steps, key);
+      if (out) { out.held = null; out.at = null; }
+      CHART_AT = null;
+      setChartRange((view.v1 - view.v0) * perHours(steps), key);
       keepCharts();
       chartRedraw(`${on}[data-overview]`, {scroll: false});
     } else {
@@ -638,19 +663,21 @@ function wireOverview(strip) {
 # With no hour picked, a chart moved off its newest hour reads out the newest
 # one on screen. A picked hour is the tab's, and stays.
 rep('''function chartMoving(key, at, steps, view) {
-''', '''function hourShown(steps, at, view) {
+''', '''function hourShown(key, steps, at, view) {
   const picked = CHART_AT != null && steps[at] && steps[at].valid_utc === CHART_AT;
-  if (CHAIN === "fc" || picked || (at >= view.v0 - 0.5 && at <= view.v1 + 0.5)) return at;
+  // The forecast's own window opens round the hour the page shows, and reads
+  // that hour wherever it is; a window the reader moved reads what is in it.
+  if ((CHAIN === "fc" && (!winOf(key) || winOf(key).follow)) || picked || (at >= view.v0 - 0.5 && at <= view.v1 + 0.5)) return at;
   return Math.max(0, Math.min(steps.length - 1, Math.floor(view.v1)));
 }
 function chartMoving(key, at, steps, view) {
-  at = hourShown(steps, at, view);
+  at = hourShown(key, steps, at, view);
 ''')
 rep('''    const from = chartIndex(steps);
-    const selector''', '''    const from = hourShown(steps, chartIndex(steps), view);
+    const selector''', '''    const from = hourShown(key, steps, chartIndex(steps), view);
     const selector''')
 # In a long view the arrow keys step a period, as a tap picks one.
-rep('''      const to = e.key === "ArrowLeft" ? Math.max(0, from - 1)''', '''      const dims = chartDims(key), unit = longUnit(chartSpec(paneOf(key), chartModeFor(key), steps), span, dims.w - dims.l - dims.r);
+rep('''      const to = e.key === "ArrowLeft" ? Math.max(0, from - 1)''', '''      const dims = chartDims(key), unit = longUnit(chartSpec(paneOf(key), chartModeFor(key), steps), steps, span, dims.w - dims.l - dims.r);
       const L = unit ? longBins(chartSpec(paneOf(key), chartModeFor(key), steps), steps, unit) : null;
       const beside = L && L.bins[L.of[from] + (e.key === "ArrowLeft" ? -1 : 1)];
       const to = L && (e.key === "ArrowLeft" || e.key === "ArrowRight")
@@ -659,10 +686,10 @@ rep('''      const to = e.key === "ArrowLeft" ? Math.max(0, from - 1)''', '''   
 
 # What a drawing walks: its own hours, never the whole archive's.
 rep('''  const {domain, ticks} = chartDomain(spec, a, z);
-  const [lo, hi] = domain;''', '''  const unit = longUnit(spec, v1 - v0, plotW);
+  const [lo, hi] = domain;''', '''  const unit = longUnit(spec, steps, v1 - v0, plotW);
   const L = unit ? longBins(spec, steps, unit) : null;
   const seen = L ? L.bins.slice(L.of[a], L.of[z] + 1) : [];
-  const {domain, ticks} = CHAIN === "fc" || !spec.say ? chartDomain(spec, a, z) : shownDomain(id, spec, a, z, L ? seen : null);
+  const {domain, ticks} = !spec.say || !mainLine(spec) ? chartDomain(spec, a, z) : shownDomain(id, spec, a, z, L ? seen : null);
   const [lo, hi] = domain;''')
 rep('''function chartPlot(id, spec, at,''', '''// The marks between two hours, out of a list in the hours' order.
 function between(list, a, z) {
@@ -678,6 +705,7 @@ function shownDomain(key, spec, a, z, seen) {
   if (seen) seen.forEach((b) => { take(b.lo); take(b.hi); take(b.gust); b.rest.forEach(take); b.tracks.forEach(take); });
   else {
     spec.lines.forEach((ln) => { for (let i = a; i <= z; i++) take(ln.values[i]); });
+    if (spec.band) for (let i = a; i <= z; i++) take(spec.band.hi[i]);
     between(spec.dots || [], a, z).forEach((d) => take(d.v));
     (spec.tracks || []).forEach((tr) => between(tr.points, a, z).forEach((p) => take(p.v)));
   }
@@ -732,16 +760,18 @@ rep('''  const Y = (v) => t + (bottom - t) * (hi - Math.max(lo, Math.min(hi, v))
 rep('if (spec.night && n > 1) {', 'if (spec.night && n > 1 && !L) {')
 rep('''  for (let i = a; i <= z; i++) {
     if (!steps[i].gap) continue;''', '''  for (let k = 0; k < seen.length; k++) {
-    if (seen[k].n) continue;
+    // Only a period that should hold something: not the days before a record.
+    const none = (b) => b && !b.n && b.due;
+    if (!none(seen[k])) continue;
     const from = seen[k].i0;
-    while (k + 1 < seen.length && !seen[k + 1].n) k++;
+    while (none(seen[k + 1])) k++;
     bands += `<rect class="gapband" x="${f(X(from - 0.5))}" y="${t}" width="${f(X(seen[k].i1 + 0.5) - X(from - 0.5))}" height="${bottom - t}"/>`;
   }
   for (let i = L ? z + 1 : a; i <= z; i++) {
     if (!steps[i].gap) continue;''')
 rep('''  const lines = (spec.tracks || []).map((tr) => trackPath''', '''  const lines = L ? longBand(seen, X, Y, "longband")
     + (spec.tracks || []).map((tr, k) => longLine(seen, (b) => b.tracks[k], X, Y, tr.cls)).join("")
-    + spec.lines.filter((ln) => ln.cls !== "main").map((ln, k) => longLine(seen, (b) => b.rest[k], X, Y, ln.cls)).join("")
+    + besides(spec).map((ln, k) => longLine(seen, (b) => b.rest[k], X, Y, ln.cls)).join("")
     + longLine(seen, (b) => b.mid, X, Y, "main")
     : (spec.tracks || []).map((tr) => trackPath''')
 rep('''    const [d0, d1] = spec.lane.domain || laneDomain(pts.map((p) => p.v), 0, pts.length - 1);''',
@@ -773,7 +803,7 @@ rep('''    const seen = new Set(), marks = [];
     }));
     shades.forEach((d, shade) => { lane += `<path class="lanecell" d="${d}" opacity="${(shade / 16).toFixed(3)}"/>`; });
     if (!L && at >= v0 - 0.5 && at <= v1 + 0.5) {''')
-rep('''  const dots = dotMarks((spec.dots || []).filter((d) => d.i >= a && d.i <= z)''', '''  const dots = L ? dotMarks(seen.filter((b) => b.gust != null).map((b) => ({x: X((b.i0 + b.i1) / 2), y: Y(b.gust), r: 1.6, cls: "gust"})))
+rep('''  const dots = dotMarks((spec.dots || []).filter((d) => d.i >= a && d.i <= z)''', '''  const dots = L ? dotMarks(seen.filter((b) => b.gust != null).map((b) => ({x: X((b.i0 + b.i1) / 2), y: Y(b.gust), r: 1.6, cls: spec.longGust ? spec.longGust.cls : "gust"})))
     : dotMarks(between(spec.dots || [], a, z)''')
 rep('''  const cross = at >= v0 - 0.5 && at <= v1 + 0.5
     ? `<line class="cross"''', '''  const mark = (at) => { const mine = L && L.bins[L.of[at]]; return mine ? (mine.i1 >= v0 && mine.i0 <= v1
@@ -782,8 +812,8 @@ rep('''  const cross = at >= v0 - 0.5 && at <= v1 + 0.5
     : at >= v0 - 0.5 && at <= v1 + 0.5
     ? `<line class="cross"''')
 rep('''  const label = `${spec.says} From ${chartClock''', '''  // The standouts' numbers, each over its own hour.
-  const S = CHAIN === "fc" || (OVER_DRAG && OVER_DRAG.key === id && OVER_DRAG.moved) ? null : standouts(id, spec, steps, view);
-  const spots = !S ? [] : S.list.map((p, k) => ({k, x: X(p.i), y: Y(p.v), i: p.i})).filter((p) => p.i >= v0 && p.i <= v1)
+  const S = (OVER_DRAG && OVER_DRAG.key === id && OVER_DRAG.moved) ? null : standouts(id, spec, steps, view);
+  const spots = !S ? [] : S.list.map((p, k) => ({k, x: X(p.i), y: Y(p.at), i: p.i})).filter((p) => p.i >= v0 && p.i <= v1)
     .sort((p, q) => p.x - q.x);
   const groups = [];
   spots.forEach((p) => {
@@ -827,9 +857,14 @@ rep('''    if (!L && at >= v0 - 0.5 && at <= v1 + 0.5) {
         const obs = p.cls && /\\bobs\\b/.test(p.cls) ? " obs" : "";
         laneHot += `<circle class="hot${obs}" cx="${f(X(at))}" cy="${f(D(p.v))}" r="3.5"/>`;
       });
-    }''', '''    if (!L) laneHot = (at) => pts.filter((p) => p.i === at).map((p) => {
-      const obs = p.cls && /\\bobs\\b/.test(p.cls) ? " obs" : "";
-      return `<circle class="hot${obs}" cx="${f(X(at))}" cy="${f(D(p.v))}" r="3.5"/>`;
+    }''', '''    // As many dots at every hour as the fullest has, the spare ones without a
+    // size: a dot that came and went would have the browser restyle the page.
+    const byHour = new Map();
+    if (!L) pts.forEach((p) => { if (byHour.has(p.i)) byHour.get(p.i).push(p); else byHour.set(p.i, [p]); });
+    const most = Math.max(0, ...[...byHour.values()].map((q) => q.length));
+    if (!L) laneHot = (at) => Array.from({length: most}, (_, k) => (byHour.get(at) || [])[k]).map((p) => {
+      const obs = p && p.cls && /\\bobs\\b/.test(p.cls) ? " obs" : "";
+      return `<circle class="hot${obs}" cx="${f(X(at))}" cy="${f(p ? D(p.v) : 0)}" r="${p ? 3.5 : 0}"/>`;
     }).join("");''')
 
 # ---- A chart's own gestures: note the finger, draw once a frame ---------------
@@ -935,20 +970,20 @@ rep('''  const {w, h, l, r, t, b} = SHORE;
 rep('''    readout: `<div>${chartReadout(spec, at, steps)}</div>`,''', '''    readout: `<div>${L ? longReadout(spec, steps, L, at) : chartReadout(spec, at, steps)}</div>`,''')
 rep('''  const note = chartNote(steps, key);
   return {''', '''  const note = chartNote(steps, key);
-  const {w, l, r} = chartDims(key), unit = longUnit(spec, view.v1 - view.v0, w - l - r);
+  const {w, l, r} = chartDims(key), unit = longUnit(spec, steps, view.v1 - view.v0, w - l - r);
   const L = unit ? longBins(spec, steps, unit) : null;
-  const out = CHAIN !== "fc" && spec.ends ? standOf(key) : null, W = winOf(key);
+  const out = spec.ends ? standOf(key) : null, W = winOf(key);
   return {
     legend: chartLegend(L ? {...spec, legend: longLegend(spec, L)} : spec),
-    stand: CHAIN === "fc" ? "" : standoutsBody(key, spec, steps, view) + (note ? `<span class="chart-note">${note}</span>` : ""),
+    stand: standoutsBody(key, spec, steps, view) + (note ? `<span class="chart-note">${note}</span>` : ""),
     over: () => overviewStrip(key, spec, steps, view),''')
 rep('''    under: `<div class="ranges" role="group" aria-label="How much time this chart shows">${chartRanges(key)}</div>`''',
     '''    under: `<div class="under-row">`
       + (out ? `<button type="button" class="so-toggle" data-stand-open aria-expanded="${out.open}">Standouts<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button>` : "")
       + `<span class="grow"></span>`
-      + (CHAIN !== "fc" && W && !W.follow ? `<button type="button" class="chart-latest" data-chart-latest>Latest</button>` : "")
+      + (W && !W.follow ? `<button type="button" class="chart-latest" data-chart-latest>${CHAIN === "fc" ? "Now" : "Latest"}</button>` : "")
       + `<div class="ranges" role="group" aria-label="How much time this chart shows">${chartRanges(key)}</div></div>`''')
-rep('''      + (note ? `<span class="chart-note">${note}</span>` : ""),''', '''      + (note && CHAIN === "fc" ? `<span class="chart-note">${note}</span>` : ""),''')
+rep('''      + (note ? `<span class="chart-note">${note}</span>` : ""),''', ''',''')
 rep('''    <div class="under">${moving.under}</div>
     ${chartLegend(spec)}''', '''    ${moving.over()}
     <div class="under">${moving.under}</div>
@@ -976,7 +1011,7 @@ rep('''    if (steps && steps.length > 1) chartUpdate(body, chartIndex(steps));
   });''')
 rep('''    wireCharts(strip);
 ''', '''    wireCharts(strip);
-    if (chain === "now") wireOverview(strip);
+    wireOverview(strip);
 ''')
 
 # ---- Moving by hand lets a standout go; the buttons keep the reader's place --
@@ -996,21 +1031,21 @@ function setChartRange(hours, key) {
 rep('''      setChartRange(rg.hours, key);
       keepCharts();''', '''      // Round the picked hour where it is on screen, or the middle of dates the
       // reader has moved to; else to the newest hour, as ever. Latest goes back.
-      const steps = chartSteps(key), view = CHAIN !== "fc" && steps.length > 1 ? chartView(steps, key) : null;
+      const steps = chartSteps(key), W = winOf(key), per = perHours(steps);
+      const view = steps.length > 1 && (CHAIN !== "fc" || (W && !W.follow)) ? chartView(steps, key) : null;
       const at = view && CHART_AT ? steps.findIndex((s) => s.valid_utc === CHART_AT) : -1;
       const mid = !view || !isFinite(rg.hours) ? null : at >= view.v0 && at <= view.v1 ? at
         : winOf(key) && !winOf(key).follow ? (view.v0 + view.v1) / 2 : null;
       if (mid == null) setChartRange(rg.hours, key);
-      else chartMoveTo(key, steps, mid - rg.hours / 2, rg.hours);
+      else chartMoveTo(key, steps, mid - rg.hours / per / 2, rg.hours / per);
       keepCharts();''')
 rep('''  const follow = !W || W.follow;
   return chartRangeList()''', '''  const follow = !W || W.follow || CHAIN !== "fc";
   return chartRangeList()''')
 # In a long view a tap picks a period: its highest hour stands for it.
 rep('''// The hour the chart reads out: the one the reader picked,''', '''function pickedHour(key, steps, i) {
-  if (CHAIN === "fc") return steps[i].valid_utc;
   const spec = chartSpec(paneOf(key), chartModeFor(key), steps), view = chartView(steps, key), {w, l, r} = chartDims(key);
-  const unit = longUnit(spec, view.v1 - view.v0, w - l - r);
+  const unit = longUnit(spec, steps, view.v1 - view.v0, w - l - r);
   if (!unit) return steps[i].valid_utc;
   const L = longBins(spec, steps, unit), b = L.bins[L.of[i]];
   return steps[b.iGust != null && b.gust >= b.hi ? b.iGust : b.iHi != null ? b.iHi : i].valid_utc;
