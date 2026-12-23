@@ -1417,10 +1417,10 @@ reload.
     wind is still off the sea." from sunset to sunset + 1 h.
     tide_wind_sun.md, that title.
 72. **A sea wind offshore at the breaks, and a variable wind** (owner's yes
-    on mock round 13, 2026-12-22) -- built: a second sentence naming the
-    breaks it is offshore at; VRB is "No pattern called", not Calm.
-    tide_wind_sun.md, that title. Open, the owner's: a Santa Ana's strength
-    sentence still calls a variable wind "calm".
+    on mock round 13, 2026-12-22) -- built, merged (PR #315): a second
+    sentence naming the breaks it is offshore at; VRB is "No pattern
+    called", not Calm. tide_wind_sun.md, that title. A Santa Ana's strength
+    sentence says "variable" too, on branch claude/eager-turing-mwbbze.
 
 ### Carryover prompts
 

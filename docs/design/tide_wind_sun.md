@@ -1821,9 +1821,9 @@ called": "The wind has no steady direction, so no pattern fits.", then
 hours, no pattern 4% to 5%. The offshore tiers and the pre-frontal,
 tropical and eddy rules come first, as before.
 `test_a_sea_wind_offshore_at_a_break_says_so`,
-`test_a_variable_wind_is_not_calm`. Left as it was: a Santa Ana's strength
-sentence still says "the wind there is calm" of a variable wind
-(`signs`, `PAT_WIND`).
+`test_a_variable_wind_is_not_calm`. A Santa Ana's or offshore flow's
+strength sentence, which called a variable wind "calm" too, says "the wind
+there is variable" (owner's yes, same day; `signs`, `PAT_WIND`).
 
 ### The shore box: "Light" on its own line, 14 under the name (2026-12-20)
 
