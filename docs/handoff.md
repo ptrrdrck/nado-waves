@@ -1743,11 +1743,20 @@ a shared piece; the charts' clock is San Diego's.
     "basically unusable"): the first one redrew the chart at every move, went
     into the pager's swipe mode, and had no handles on a range under 36 units,
     so pulling an edge of a week of wind slid it. Now the box follows the
-    finger every frame and the chart is drawn as often as the device can; the
-    box is never under 44 units, both edges on one scale, the true dates marked
-    in blue inside it; the scale only grows until the finger lifts;
+    finger every frame and the chart is drawn as often as the device can. Its
+    edges are the dates shown, exactly (owner: a box held wider than its
+    dates, with the true ones marked inside, was confusing and hid the data);
+    what a finger holds hangs under the strip, a knob to each edge, spread
+    apart when the edges are close. The knobs change the range, the strip
+    moves it. The scale only grows until the finger lifts;
     `touch-action: none`, and the pager's touch handlers skip it. In Chromium
-    a drag runs 60 frames a second, longest pause 19 ms (was 78). Two of its
+    a drag runs 60 frames a second, longest pause 19 ms (was 78). **Scrubbing** a chart (owner: glitchy
+    the same way) moves the hour's line and readout and never rebuilds them:
+    an element added inside a chart restyles the whole page through its
+    `:has()` rules (18.6 ms on a 4x slowed phone, 0.8 without). 54 to 57 of
+    58 frames there, 29 to 33 before; letting go no longer rebuilds the page.
+    A sideways scrub is kept from iOS's page scroll (`ownTouch`, untested on
+    one). It covers both tabs' charts. Two of these
     fixes reach past the charts and port with it: the four `MutationObserver`
     refits skip changes inside `.chart-body` (29 ms of every chart redraw on a
     4x slowed phone, plain scrubbing too), and `timeTicks` steps by days, not
