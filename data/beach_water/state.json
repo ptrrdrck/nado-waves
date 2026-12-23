@@ -5,16 +5,16 @@
       "status": "Advisory"
     },
     "EH-060": {
-      "priority": "",
-      "status": "Open"
+      "priority": "2",
+      "status": "Advisory"
     },
     "IB-079": {
       "priority": "2",
       "status": "Advisory"
     }
   },
-  "last_fetch_utc": "2026-12-23T19:07:24Z",
-  "last_ok_utc": "2026-12-23T19:07:24Z",
+  "last_fetch_utc": "2026-12-23T19:16:47Z",
+  "last_ok_utc": "2026-12-23T19:16:47Z",
   "legend": {
     "1": "Warning",
     "2": "Open",
