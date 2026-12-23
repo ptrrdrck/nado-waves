@@ -48,6 +48,10 @@ def coverage(marks, values):
             d = t.astimezone(LA); days[d.strftime("%Y-%m")][d.hour].add(d.day)
     return {m: [len(s) for s in days[m]] for m in sorted(days)}
 whole = lambda xs: [None if x is None else (int(x) if x == int(x) else x) for x in xs]
+# The recent file's wind is the archive's own last hours, so a reading only the
+# history holds (three hours since 2026-11-23) is not a gap in one of them.
+back = int((utc(wt["start_utc"]) - wm[0]).total_seconds() // 3600)
+wt["wind"] = {k: whole(wind[k][back:back + wt["hours"]]) for k in wt["wind"]}
 wt["coverage"] = {"wind": coverage(wm, wind["kt"]), "tide": coverage(tm, tide)}
 wt["reaches"] = {"wind": wm[0].strftime(ISO), "tide": tm[0].strftime(ISO)}
 json.dump(wt, open(site / "windtide.json", "w"), separators=(",", ":"))

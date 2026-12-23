@@ -5,6 +5,8 @@ claude.ai artifact "Charts Lab" (docs/handoff.md, Group 38). Nothing here ships.
 
 - `patch_app.py` the features, as edits to `app/forecast.html`; each must match
   exactly once. This is what gets ported.
+- `patch_explore.py` the exploration features on top of it, the same way:
+  readable long views, standouts, the overview strip. Ported with it.
 - `build_data.py SITE` adds each dataset's coverage to `SITE/windtide.json` and
   writes `SITE/windtide_all.json`, the whole wind and tide archive.
 - `build_page.py SITE` writes `SITE/index.html`: the patched page with every

@@ -1730,8 +1730,23 @@ a shared piece; the charts' clock is San Diego's.
     day), on Shore direction alone; `CoastTime`, San Diego time with PST or PDT
     after a time for a reader elsewhere; dense dots drawn as one path (six
     years of wind took a redraw 1.5 s, now 0.08 s). Every range's day count
-    matched a separate count from the METAR rows. Next: the owner's picks from
-    the exploration ideas, into the mock; then the port (`forecast/windtide.py`,
+    matched a separate count from the METAR rows. Then the owner's
+    picks for exploring (2026-12-23), in `patch_explore.py`, LIVE only.
+    **Long views**: past 3.2 hours a pixel, each San Diego day, week or month
+    is a band from its lowest to its highest hour and a line at its median; a
+    period with nothing is a gap, one short of hours says how many; gusts keep
+    the strongest, directions become shaded cells. **Standouts**: the five
+    biggest peaks in the dates on screen, one row a storm (no higher hour
+    within a seventh of the window, 6 to 72 h), tap to go there, Back to
+    return. **Overview strip**: the whole archive under each chart, the dates
+    boxed; drag, pull an edge or tap. It asks for the archive as the chart is
+    drawn, so an open Charts card always fetches it: 87 KB gzipped for wind and
+    tide, 59 for the swell's. With it, 1D/7D/1M keep the
+    reader's place and Latest goes to the newest hour. Every period and every
+    standout matched a separate count from the payloads. Seen in Chromium
+    only, never on an iPhone. Not picked yet: find days, how unusual, compare
+    two ranges, linked charts, event marks. Next: the owner's review, then the
+    port (`forecast/windtide.py`,
     `publish.py`, the page, tests, docs.html, app_surface.md). The port adds
     a payload: the history file ends 2026-12-09, the live one carries on.
 74. **San Diego time everywhere else** -- its own session (page-wide). A
