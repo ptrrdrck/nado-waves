@@ -354,8 +354,9 @@ def code(source: str) -> str:
         _lift(source, "const bareName = ", ";\n"),
         _lift(source, "function point(", "\n}\n"),
         _lift(source, "function compass(", "\n}\n"),
-        _lift(source, "const clock = ", "});"),
-        _lift(source, "const COAST_TZ = ", ";"),
+        # San Diego's clock (`CoastTime`) and the times written on it.
+        _between(source, "const clockBare = ", "// When a measurement was taken"),
+        _between(source, "const COAST_TZ = ", "const coastDay = "),
         _lift(source, "const coastDay = ", "format(new Date(ms));"),
         _lift(source, "const dayParts = ", "};\n"),
         _lift(source, "const dayText = ", ";\n"),

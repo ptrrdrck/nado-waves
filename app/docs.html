@@ -454,6 +454,10 @@ svg text{font-family:Archivo,system-ui,sans-serif}
       <h3>The page in one minute</h3>
       <p>From the top of the forecast page down. The figures are a real hour, noon on Monday
         28 September 2026, at the North break.</p>
+      <p>Times and days are San Diego's, wherever you read them. If your own clock reads
+        differently, PST or PDT follows the time: &ldquo;5:00 PM PST&rdquo;. Ages and countdowns
+        need no zone: they run from this moment. The Charts card's own clock is still your
+        device's.</p>
       <div class="card mock" aria-hidden="true">
         <div class="row"><span class="pin">1</span><span class="tabs"><span class="on">&ldquo;LIVE&rdquo;</span><span>Forecast</span></span></div>
         <div class="row"><span class="pin">2</span><span class="tabs"><span class="on">North</span><span>Center</span><span>South</span><span>Buoy</span></span></div>
@@ -3074,11 +3078,18 @@ $("pill-body").addEventListener("touchmove", (ev) => {
 // conclusion, and a value beginning "none" is marked.
 const NOW_REFRESH_MS = 5 * 60 * 1000;
 const FORECAST_REFRESH_MS = 60 * 60 * 1000;
+// San Diego's clock, as on the forecast page: PST or PDT after the time for a
+// reader whose own clock reads otherwise at that moment (owner's call,
+// 2026-12-23).
+const COAST_TZ = "America/Los_Angeles";
 function when(iso) {
-  return new Date(iso).toLocaleString(undefined, {
-    weekday: "long", month: "short", day: "numeric",
+  const d = new Date(iso), coast = {timeZone: COAST_TZ};
+  const away = d.toLocaleString("en-US", coast) !== d.toLocaleString("en-US");
+  const zone = d.toLocaleString("en-US", {...coast, timeZoneName: "short"}).split(" ").pop();
+  return d.toLocaleString(undefined, {
+    ...coast, weekday: "long", month: "short", day: "numeric",
     hour: "numeric", minute: "2-digit",
-  });
+  }) + (away ? ` ${zone}` : "");
 }
 function renderStanding(el, standing) {
   const keys = Object.keys(standing || {}).filter((k) => k !== "claim");

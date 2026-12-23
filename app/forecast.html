@@ -1235,6 +1235,16 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
    Briefing's line does the same. */
 .seek .seek-alert svg{position:relative;top:-1px}
 @media (max-width:386px){.seek.alerting .wd-long{display:none}.seek.alerting .wd-short{display:inline}}
+/* PST or PDT after the time, for a reader whose clock is not San Diego's
+   (`.away`): 31 px more (the widest hour needs 388 px, 412 with the
+   triangle), so the short weekday comes in sooner; then a whole hour loses
+   its ":00" (342, 366), and with the triangle under 350 px the weekday goes,
+   the date and "12 AM PST" staying. Measured in Chromium, 5 px to spare. */
+@media (max-width:393px){.seek.away .wd-long{display:none}.seek.away .wd-short{display:inline}}
+@media (max-width:417px){.seek.away.alerting .wd-long{display:none}.seek.away.alerting .wd-short{display:inline}}
+@media (max-width:346px){.seek.away .wt-00{display:none}}
+@media (max-width:370px){.seek.away.alerting .wt-00{display:none}}
+@media (max-width:349px){.seek.away.alerting .wd-short{display:none}}
 .seek-when svg{flex:none;width:13px;height:13px;color:var(--soft)}
 /* The real controls, invisible but on top, so a tap opens the native list:
    the day's over the day, the time's over the time. */
@@ -2732,26 +2742,28 @@ function pointsText(t) {
 }
 
 function when(iso) {
-  return new Date(iso).toLocaleString(undefined, {
+  const ms = new Date(iso).getTime();
+  return CoastTime.text(ms, {
     weekday: "long", month: "short", day: "numeric",
     hour: "numeric", minute: "2-digit",
-  });
+  }) + CoastTime.zone(ms);
 }
 // The hour line's own setting of the same moment: the day and the time in
 // ink, the date between them in the count's grey, as the Briefing line sets
 // "Briefing updated 7:16 AM".
 function whenLine(iso) {
-  const d = new Date(iso);
-  const day = (weekday) => d.toLocaleString(undefined, {weekday});
-  const date = d.toLocaleString(undefined, {month: "short", day: "numeric"});
-  const time = d.toLocaleString(undefined, {hour: "numeric", minute: "2-digit"});
+  const day = (weekday) => CoastTime.text(new Date(iso).getTime(), {weekday});
+  const date = onDay(iso);
   return `<span class="wd-long">${day("long")}</span><span class="wd-short">${day("short")}</span>`
     + ` <span class="count">${date}</span>`;
 }
 // The hour's time, apart at the row's right end beside earlier / later, as
 // far from them as the Briefing's time is from its caret, and in its grey
 // (owner's request, 2026-11-02).
-const whenTime = (iso) => new Date(iso).toLocaleString(undefined, {hour: "numeric", minute: "2-digit"});
+const whenTime = (iso) => clock(iso);
+// On the line itself, a whole hour's ":00" goes on a phone too narrow for it
+// beside PST or PDT (`.seek.away`): "5 PM PST".
+const whenTimeLine = (iso) => clock(iso).replace(/:00(?= [ap]\.?m)/i, '<span class="wt-00">:00</span>');
 
 // The build stamps an age into now.json and that number freezes the instant
 // the file is written — a page left open kept reporting the age it had at
@@ -2801,9 +2813,14 @@ function srcLines(lines, due = "") {
   return body ? `<div class="srcs">${body}</div>` : "";
 }
 
-const clock = (iso) => new Date(iso).toLocaleString(undefined, {
-  hour: "numeric", minute: "2-digit",
-});
+// A time on San Diego's clock (`CoastTime`): "8:00 AM", and for a reader whose
+// own clock differs then "8:00 AM PST". `clockBare` has no zone, for a place
+// that says it once; `clockHeld` never parts at a line's end; `clockShort`
+// drops a whole hour's ":00", "2 PM PST" (a 24-hour "14:00" keeps it).
+const clockBare = (iso) => CoastTime.text(new Date(iso).getTime(), {hour: "numeric", minute: "2-digit"});
+const clock = (iso) => clockBare(iso) + CoastTime.zone(new Date(iso).getTime());
+const clockHeld = (iso) => clock(iso).replace(/ (?=(?:AM|PM|PST|PDT)\b)/g, "\u00a0");
+const clockShort = (iso) => clock(iso).replace(/:00(?= [ap]\.?m)/i, "");
 
 // When a measurement was taken, and how long ago that is. The age is derived
 // here rather than read from the file for BRIEFING §18's reason, and it is the
@@ -3068,6 +3085,46 @@ function tideRate(tide) {
 // every slot; this only words them. Days are Coronado's own, in Pacific time,
 // whatever the reader's clock: the summary is about the beach.
 const COAST_TZ = "America/Los_Angeles";
+// SAN DIEGO TIME (owner's call, 2026-12-23): the page is about Coronado, so its
+// clock is Coronado's wherever it is read. `CoastTime.at` gives a moment's
+// parts on that clock; `zone` is " PST" or " PDT" for a reader whose own clock
+// reads otherwise at that moment, and nothing for one it matches. The offset
+// is asked of the browser once a UTC day (by the hour on the two days a year
+// it changes), because a chart walks 50,000 hours a draw.
+const CoastTime = (() => {
+  const DAY = 86400000, HOUR = 3600000, days = new Map(), hours = new Map(), starts = new Map();
+  const parts = new Intl.DateTimeFormat("en-US", {timeZone: COAST_TZ, hourCycle: "h23", year: "numeric",
+    month: "numeric", day: "numeric", hour: "numeric", minute: "numeric"});
+  const ask = (ms) => {
+    const p = Object.fromEntries(parts.formatToParts(new Date(ms)).map((x) => [x.type, Number(x.value)]));
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(ms / 60000) * 60000;
+  };
+  const start = (d) => { if (!starts.has(d)) starts.set(d, ask(d * DAY)); return starts.get(d); };
+  function offset(ms) {
+    const d = Math.floor(ms / DAY);
+    let o = days.get(d);
+    if (o === undefined) { o = start(d) === start(d + 1) ? start(d) : null; days.set(d, o); }
+    if (o !== null) return o;
+    const h = Math.floor(ms / HOUR);
+    if (!hours.has(h)) hours.set(h, ask(h * HOUR));
+    return hours.get(h);
+  }
+  function at(ms) {
+    const s = ms + offset(ms), d = new Date(s);
+    return {y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours(), min: d.getUTCMinutes(),
+            dow: d.getUTCDay(), day: Math.floor(s / DAY)};
+  }
+  const self = {
+    at, offset,
+    // The reader's own offset; a page can stand another reader in.
+    reader: (ms) => -new Date(ms).getTimezoneOffset() * 60000,
+    away: (ms) => self.reader(ms) !== offset(ms),
+    name: (ms) => (offset(ms) === -7 * HOUR ? "PDT" : "PST"),
+    zone: (ms) => (Number.isFinite(ms) && self.away(ms) ? ` ${self.name(ms)}` : ""),
+    text: (ms, o) => new Date(ms).toLocaleString(undefined, {timeZone: COAST_TZ, ...o}),
+  };
+  return self;
+})();
 const coastDay = (ms) => new Intl.DateTimeFormat("en-CA",
   {timeZone: COAST_TZ, year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date(ms));
 const dayParts = (key) => { const [y, m, d] = key.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
@@ -3196,8 +3253,8 @@ function phaseLater(s, isToday) {
 // the phase ("Building toward springs"), by a mark of the swings it means;
 // its fold the rest of the day's paragraph and, on Forecast, the later
 // two (`phaseLater`), set as the Pattern box's sentences, no dots between;
-// no caret when there is nothing to fold. LIVE: the reader's day at
-// Coronado; Forecast: the picked hour's day, none under an earlier run's
+// no caret when there is nothing to fold. LIVE: today at Coronado,
+// by the reader's real now; Forecast: the picked hour's day, none under an earlier run's
 // hour. One open state for both tabs, shut by default and kept through the
 // visit, as the Pattern box's.
 const phaseWave = (a0, a1) => {
@@ -3284,7 +3341,7 @@ const briefNum = (s) => `<b class="brief-num">${s}</b>`;
 // Its clock never parts from its AM / PM at a line's end; `briefAt` is the
 // same time without the ink, for Tanner Bank's plain lines.
 const briefAt = (iso, B) => (coastDay(Date.parse(iso)) === coastDay(Date.parse(B.built_utc))
-  ? clock(iso) : `${onDay(iso)}, ${clock(iso)}`).replace(/ (AM|PM)$/, "\u00a0$1");
+  ? clockHeld(iso) : `${onDay(iso)}, ${clockHeld(iso)}`);
 const briefWhen = (iso, B) => briefNum(briefAt(iso, B));
 // Temperatures, Fahrenheit first in whole degrees; the water's Celsius to
 // the tenth its buoy reports.
@@ -3319,8 +3376,8 @@ const ALERT_CLOCK = '<svg class="alert-clock" viewBox="0 0 24 24" fill="none" st
   + '<path d="M12 7.8v5l3.2 2"/></svg>';
 // "2 PM Sun", "2:30 PM Sun": always with its weekday, so a line reads the
 // same on every day it runs and a new day is no update.
-const alertClock = (iso) => `${clock(iso).replace(/:00(?= )/, "")} `
-  + new Date(iso).toLocaleString(undefined, {weekday: "short"});
+const alertClock = (iso) => `${clockShort(iso)} `
+  + CoastTime.text(new Date(iso).getTime(), {weekday: "short"});
 // "until 2 PM Sun"; "from 6 AM Sun until 2 PM Sun" when it starts after the
 // moment asked about; "in effect" when NWS gives no end.
 const alertWhen = (a, fromIso) => [
@@ -3552,7 +3609,7 @@ const briefCondText = (r) => `${r.label} ${r.value}${r.dir ? `, ${r.dir}` : ""}`
 // late, as the lab loads it each night (owner's call, 2026-10-29: in the
 // tapped text only, never in the row).
 const briefAgo = (iso, B) => (coastDay(Date.parse(iso)) === coastDay(Date.parse(B.built_utc) - 864e5)
-  ? `yesterday, ${clock(iso)}`.replace(/ (AM|PM)$/, "\u00a0$1") : briefAt(iso, B));
+  ? `yesterday, ${clockHeld(iso)}` : briefAt(iso, B));
 // What a tapped row says: when, by what, and against when.
 const briefRowWhen = (r, B, at = r.daysAgo ? briefAgo : briefAt) => r.when || [r.at ? at(r.at, B) : null, r.src,
   r.dir && r.was ? `${BRIEF_AGAINST[r.dir]} ${at(r.was, B)}` : null].filter(Boolean).join(" · ");
@@ -3588,11 +3645,13 @@ const wqNumber = (x) => (/^\d+$/.test(x) ? Number(x).toLocaleString("en-US") : x
 const wqResult = (r) => `${r.qualifier && r.qualifier !== "=" ? esc(r.qualifier) : ""}${esc(wqNumber(r.result))}`
   + `\u00a0${esc(WQ_UNITS[r.units] || r.units)}`;
 // The sample's own date and wall-clock time, as the county gives them
-// (Pacific): "Oct 28", "6:28 AM".
+// (Pacific): "Oct 28", "6:28 AM", with PST or PDT as `clock`'s.
 const wqDay = (key) => dayParts(key).toLocaleString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
-const wqClock = (hms) => {
+const wqClock = (key, hms) => {
   const [h, m] = hms.split(":").map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, "0")}\u00a0${h < 12 ? "AM" : "PM"}`;
+  const wall = dayParts(key).getTime() + ((h - 12) * 60 + m) * 60000;
+  const zone = CoastTime.zone(wall - CoastTime.offset(wall + 8 * 3600000));
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")}\u00a0${h < 12 ? "AM" : "PM"}${zone.replace(" ", "\u00a0")}`;
 };
 function briefWater(B) {
   const W = B.water_quality;
@@ -3609,7 +3668,7 @@ function briefWater(B) {
     const since = b.status === "Open" ? b.open_since_utc : e ? e.issued_utc : null;
     const when = [since ? `${b.status} since ${briefAt(since, B)}` : null,
       `${esc(b.name)} (${esc(b.station)})`,
-      lead ? `sampled ${wqDay(s.date)}, ${wqClock(s.time)}: ${esc(lead.parameter)} (${esc(lead.method)})` : null,
+      lead ? `sampled ${wqDay(s.date)}, ${wqClock(s.date, s.time)}: ${esc(lead.parameter)} (${esc(lead.method)})` : null,
       "County of San Diego DEHQ"];
     // The station's samples of the same result over 30 days (owner's
     // request, 2026-11-01; `briefing.wq_spark`), on a log scale -- they span
@@ -3655,10 +3714,10 @@ const briefHalf = (iso) => (Number(new Date(iso).toLocaleString("en-US",
 function briefTides(B) {
   const T = B.tide || {};
   return (T.turns || []).map((x, i) => ({key: `tide${i}`, label: `${briefHalf(x.valid_utc)} ${x.event}`,
-    value: briefLevel(x.height_m), dir: null, window: "", time: clock(x.valid_utc),
+    value: briefLevel(x.height_m), dir: null, window: "", time: clockBare(x.valid_utc),
     at: x.valid_utc, m: x.height_m, event: x.event}));
 }
-const briefTideText = (r) => `${r.label} ${r.value} at ${briefNum(r.time)}`;
+const briefTideText = (r) => `${r.label} ${r.value} at ${briefNum(clock(r.at))}`;
 // The now ring's cycle: 2.6 s growing to 3× while it fades, then 2 s of
 // rest (owner's choices, 2026-10-25, slowed from 2 s and 1 s the same day).
 const BRIEF_RING_GROW_MS = 2600, BRIEF_RING_REST_MS = 2000;
@@ -3860,7 +3919,7 @@ function briefTideChart(B, rows, W, nowMs = Date.now(), ring = true) {
 // Forecast's (`fcTideDay`) names its curve (`src`).
 function briefTideBlock(rows, B, {src = "", title = "Today's tide"} = {}) {
   const said = rows.map((r) => `${r.label} ${UNITS === "metric" ? `${r.m.toFixed(2)} metres`
-    : `${(r.m * FT_PER_M).toFixed(1)} feet`} at ${r.time}`).join(", ");
+    : `${(r.m * FT_PER_M).toFixed(1)} feet`} at ${clock(r.at)}`).join(", ");
   return `<div class="brief-tide" data-brief-tide${src ? `="${src}"` : ""}`
     + ` role="img" aria-label="${title}, predicted: ${said}"></div>`;
 }
@@ -3869,6 +3928,12 @@ function briefTideBlock(rows, B, {src = "", title = "Today's tide"} = {}) {
 // curve, which runs to the box's side edges. LIVE's "Today", "Predicted |
 // Harmonic +1.6 ft"; Forecast's "24 hr" alone, its card's own pills saying
 // the rest. No turn line on either: the curve's first turn in ink is it.
+// Its times are bare (four with a zone need ~390 px, a phone's chart has
+// 298), so its title says the zone once for a reader elsewhere: "Today (PST)".
+function tideZone(T) {
+  const ends = [T.start_utc, T.end_utc].map((iso) => Date.parse(iso)).filter(Number.isFinite);
+  return ends.some(CoastTime.away) ? ` (${[...new Set(ends.map(CoastTime.name))].join("/")})` : "";
+}
 function tideBox(title, pills, block, line = "") {
   return `<div class="offbox tide-box"><div class="chead"><div class="offbox-title">${tabLetters(title)}</div>`
     + `${pills}</div>${line}<div class="tide-day">${block}</div></div>`;
@@ -3907,7 +3972,7 @@ if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
 // Briefing's tide block, drawn under the card's reading in its box.
 function tideDay(B) {
   const rows = B && B.available ? briefTides(B) : [];
-  return rows.length ? tideBox("Today", headPills(harmonicPill((B.tide || {}).departure_m), "Predicted"),
+  return rows.length ? tideBox(`Today${tideZone(B.tide || {})}`, headPills(harmonicPill((B.tide || {}).departure_m), "Predicted"),
     briefTideBlock(rows, B), turnCountdownLine()) : "";
 }
 
@@ -4011,7 +4076,7 @@ function briefSunSaid(u, nowMs) {
   const mins = Math.max(1, Math.ceil((Date.parse(u.at) - nowMs) / 60000)), h = Math.floor(mins / 60), m = mins % 60;
   const left = h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`;
   const diff = u.rise || !u.day ? "" : briefSunDiff(u.day);
-  return `${u.rise ? "Sunrise" : "Sunset"} is at ${briefNum(clock(u.at).replace(/ (AM|PM)$/, "\u00a0$1"))},`
+  return `${u.rise ? "Sunrise" : "Sunset"} is at ${briefNum(clockHeld(u.at))},`
     + ` in ${briefNum(left)}${diff && `, ${diff}`}.`;
 }
 // "setting behind Point Loma, 7 min earlier at North, 6 min earlier at
@@ -4663,7 +4728,7 @@ function fcTideDay(step, tide) {
   const rows = briefTides(B);
   if (curve.length < 2 || !rows.length) return "";
   TIDE_CURVES.set("fc", {B, rows, at, ring: false});
-  return tideBox("24 hr", "", briefTideBlock(rows, B,
+  return tideBox(`24 hr${tideZone(B.tide)}`, "", briefTideBlock(rows, B,
     {src: "fc", title: `The tide around ${clock(step.valid_utc)}`}));
 }
 
@@ -5153,8 +5218,7 @@ function measuredLine(m, pick) {
 }
 
 // A moment inside a Forecast pill: "Oct 15 at 5:00 AM".
-const pillWhen = (iso) => `${new Date(iso).toLocaleDateString(undefined, {month: "short", day: "numeric"})}`
-  + ` at ${clock(iso)}`;
+const pillWhen = (iso) => `${onDay(iso)} at ${clock(iso)}`;
 
 // Which run a past hour's number came from, and how far ahead it was made:
 // the last pill of the swell's and the model wind's provenance,
@@ -5283,7 +5347,7 @@ const sea = (region) => {
   const r = (region || "").replace(/^the /, "");
   return r ? r[0].toUpperCase() + r.slice(1) : "";
 };
-const onDay = (iso) => new Date(iso).toLocaleString(undefined, {month: "short", day: "numeric"});
+const onDay = (iso) => CoastTime.text(new Date(iso).getTime(), {month: "short", day: "numeric"});
 // "A", "A and B", "A, B and C".
 const andList = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
@@ -6102,7 +6166,7 @@ document.addEventListener("keydown", (e) => {
 });
 // A reading's own time: "5:40 AM", or "Nov 9, 11:00 PM" on another day.
 const infoWhen = (iso) => (coastDay(Date.parse(iso)) === coastDay(Date.now())
-  ? clock(iso) : `${onDay(iso)}, ${clock(iso)}`).replace(/ (AM|PM)$/, "\u00a0$1");
+  ? clockHeld(iso) : `${onDay(iso)}, ${clockHeld(iso)}`);
 function buoyAbout(station, model = null) {
   const a = model || (BUOYS && BUOYS.about && BUOYS.about[station]);
   if (!a || !a.uses) return "";
@@ -9759,7 +9823,7 @@ function offDay(iso, nowMs) {
   return day === today ? "" : day === new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)
     ? "tomorrow" : onDay(iso);
 }
-const offClock = (iso) => clock(iso).replace(/ (AM|PM)$/, "\u00a0$1");
+const offClock = clockHeld;
 function offAt(iso, nowMs) {
   const day = offDay(iso, nowMs);
   return day === "tomorrow" ? `${offClock(iso)} tomorrow` : day ? `${day}, ${offClock(iso)}` : offClock(iso);
@@ -9773,7 +9837,10 @@ function offAt(iso, nowMs) {
 function offSpan([a, b], nowMs) {
   if (a === b) return offAt(a, nowMs);
   const da = offDay(a, nowMs), db = offDay(b, nowMs);
-  const pair = (x, y) => dashed(x, y, {open: true});
+  // One zone for the pair, after its last time, unless the clocks change between.
+  const zone = CoastTime.zone(Date.parse(b)).replace(" ", "\u00a0");
+  const once = zone && zone.trim() === CoastTime.zone(Date.parse(a)).trim();
+  const pair = (x, y) => dashed(once ? x.replace(zone, "") : x, y, {open: true});
   if ((da === db || !db) && da !== "tomorrow") return `${da ? `${da}, ` : ""}${pair(offClock(a), offClock(b))}`;
   if (db === "tomorrow" && (da === db || !da)) return `${pair(offClock(a), offClock(b))} tomorrow`;
   return pair(offAt(a, nowMs), offAt(b, nowMs));
@@ -10445,8 +10512,8 @@ function nwsSentence(R) {
   const N = R.nws, w = R.nws_word, c = R.comparison;
   if (!N || !c || c === "none") return "";
   const issued = N.issued_utc;
-  const t = new Date(issued).toDateString() === new Date(R.hour_utc).toDateString() ? clock(issued)
-    : `${new Date(issued).toLocaleDateString(undefined, {month: "short", day: "numeric"})}, ${clock(issued)}`;
+  const t = coastDay(Date.parse(issued)) === coastDay(Date.parse(R.hour_utc)) ? clock(issued)
+    : `${onDay(issued)}, ${clock(issued)}`;
   const measured = R.regime in {santa_ana: 1, offshore_flow: 1, prefrontal: 1, tropical: 1};
   const says = NWS_SAYS[w];
   if (c === "parting_measured") return `${NWS_NAME} (${t}), issued after it began, ${NWS_NOT_NAMED[R.regime] || "doesn’t name it"}.`;
@@ -10469,15 +10536,15 @@ const patWarn = () => `<svg class="pat-tri" viewBox="0 0 24 24" aria-hidden="tru
 // When a missing reading was last in: its time on the hour's own day, else
 // its date, month first.
 const patSince = (iso, hourIso) => (!iso ? ""
-  : new Date(iso).toDateString() === new Date(hourIso).toDateString() ? clock(iso)
-  : new Date(iso).toLocaleDateString(undefined, {month: "short", day: "numeric"}));
+  : coastDay(Date.parse(iso)) === coastDay(Date.parse(hourIso)) ? clock(iso) : onDay(iso));
 // An hour as the evidence says it: "noon", "midnight", "11 PM".
 function patHour(iso) {
-  const d = new Date(iso), h = d.getHours(), m = d.getMinutes();
-  return m === 0 && h === 12 ? "noon" : m === 0 && h === 0 ? "midnight" : clock(iso).replace(":00", "");
+  const ms = Date.parse(iso), {h, min} = CoastTime.at(ms);
+  const word = min === 0 && h === 12 ? "noon" : min === 0 && h === 0 ? "midnight" : "";
+  return word ? word + CoastTime.zone(ms) : clockShort(iso);
 }
 // A warning's end as NWS writes it: "noon Mon", "7 PM Tue".
-const patUntil = (iso) => `${patHour(iso)} ${new Date(iso).toLocaleString(undefined, {weekday: "short"})}`;
+const patUntil = (iso) => `${patHour(iso)} ${CoastTime.text(Date.parse(iso), {weekday: "short"})}`;
 const PAT_ZONES = {CAZ043: "coast", CAZ050: "valleys"};
 // The "why" sentence for the check that held (round 8's words).
 const PATTERN_WHY = {
@@ -11106,7 +11173,8 @@ function drawForecast() {
 
   const step = STEPS[CURSOR];
   $("when-label").innerHTML = whenLine(step.valid_utc);
-  $("when-time").textContent = whenTime(step.valid_utc);
+  $("when-time").innerHTML = whenTimeLine(step.valid_utc);
+  $("seek").classList.toggle("away", CoastTime.zone(Date.parse(step.valid_utc)) !== "");
   seekSync();
   $("earlier").disabled = CURSOR === 0;
   $("later").disabled = CURSOR === STEPS.length - 1;
@@ -12299,15 +12367,14 @@ function advancePastDefault() {
 }
 
 // The day and the time, two controls (owner's request and choices,
-// 2026-12-11). The days are grouped as the line writes them (the reader's
-// own zone, as `whenLine` and `whenTime` do); in Coronado's zone that is
-// the Week strip's day. Every day with an hour the picker offers is a day,
+// 2026-12-11). The days are San Diego's, as the line writes them
+// (`whenLine`) and as the Week strip's are, whatever the reader's zone. Every day with an hour the picker offers is a day,
 // and each offers every one of its hours, past ones too, so the two lists
 // hold exactly the hours earlier / later step through -- never
 // `day_before`'s, and never cut to daylight.
 let SEEK_DAYS = [];   // [{key, steps: [index into STEPS]}], oldest first
-const seekDayKey = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-const seekMinute = (iso) => { const d = new Date(iso); return d.getHours() * 60 + d.getMinutes(); };
+const seekDayKey = (iso) => coastDay(Date.parse(iso));
+const seekMinute = (iso) => { const d = CoastTime.at(Date.parse(iso)); return d.h * 60 + d.min; };
 function seekDays() {
   SEEK_DAYS = [];
   STEPS.forEach((step, n) => {
@@ -12315,9 +12382,8 @@ function seekDays() {
     if (!last || last.key !== key) SEEK_DAYS.push({key, steps: [n]}); else last.steps.push(n);
   });
   $("when").innerHTML = SEEK_DAYS.map((d) => {
-    const t = new Date(STEPS[d.steps[0]].valid_utc);
-    return `<option value="${d.key}">${t.toLocaleString(undefined, {weekday: "long"})} `
-      + `${t.toLocaleString(undefined, {month: "short", day: "numeric"})}</option>`;
+    const iso = STEPS[d.steps[0]].valid_utc;
+    return `<option value="${d.key}">${CoastTime.text(Date.parse(iso), {weekday: "long"})} ${onDay(iso)}</option>`;
   }).join("");
   $("when-hour").dataset.steps = "";
 }

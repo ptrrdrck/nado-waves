@@ -1085,8 +1085,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
        midnight "around 11:48 PM–12:05 AM tomorrow", the day said once
        with the time it belongs to (`offAt`, `offSpan`); any other day
        its date, "Dec 18, 11:48 PM–12:05 AM". "Tomorrow" is by the
-       READER's clock (BRIEFING §18), the build's day no longer: LIVE
-       redraws each minute, so a page open past midnight drops it.
+       reader's real now (BRIEFING §18), the build's day no longer: LIVE
+       redraws each minute, so a page open past midnight drops it. The
+       midnight is San Diego's, as every day on the page is ("San Diego
+       time").
      - **No forced break** (owner's pick and call; the arrows' words
        wrapped as one before): every line fills before it wraps, and
        nothing is held together but a clock and its AM / PM, the page's
@@ -1343,8 +1345,48 @@ dates, the wind rose's last reading, the sun's seasons ("until Feb 25").
 docs/tide_phase_wording.md is regenerated; docs.html's one quoted heading
 and its sun table follow. The formatters that take the reader's own locale
 (`when`, `whenLine`, `pillWhen`, `onDay`, `dayClock`, `dayOnly`, the charts'
-axis) are unchanged: in US English they already read month first.
+axis) are unchanged: in US English they already read month first. Since
+2026-12-23 all but the charts' write San Diego's time, in the reader's own
+format ("San Diego time").
 Comments and the design history keep the dates they were written with.
+
+## San Diego time (2026-12-23)
+
+Owner's call: the page is about Coronado, so every clock time and day on it,
+and docs.html's two, is San Diego's; a reader whose own clock reads otherwise
+AT THAT MOMENT sees PST or PDT after the time (Phoenix in winter, not in
+summer). It replaces the reader's own zone, which put some places in New
+York's time beside others already Coronado's (the Week strip, the phase, a
+tide's AM or PM).
+
+- **`CoastTime`** (from the Charts lab, item 73) is the one place that knows
+  the offset: `at` a moment's parts, `text` its words, `zone` the " PST" or
+  " PDT" and nothing at home. `clock` writes a time with it, `clockBare`
+  without, `clockHeld` unbroken at a line's end, `clockShort` "2 PM PST".
+  Only the zone is San Diego's: 12 or 24 hours and the date's order stay the
+  reader's locale's.
+- **A date with no time has no zone** ("Sent about Dec 19"), and a range says
+  it once, at its end, unless the clocks change inside it.
+- **The tide curve's title says it, not its times**: "Today (PST)", "24 hr
+  (PST)", "(PDT/PST)" on a day the clocks change. Four times with a zone need
+  about 390 px and a phone's chart has 298. At 320 px LIVE's pills drop under
+  that title.
+- **The Forecast date line** needs 31 px more, so for that reader (`.away`)
+  the short weekday comes in at 393 px, 417 with the NWS triangle; a whole
+  hour drops its ":00" at 346 and 370; and under 350 px with the triangle the
+  weekday goes, "Dec 30 12 AM PST". Measured in Chromium on the widest hour,
+  388 and 412 px for the long weekday, 5 px to spare.
+- **Ages, countdowns, greying and "next"** run against the reader's real now
+  (BRIEFING §18): an instant, the same in every zone.
+- **NWS's own headlines** are printed as NWS wrote them.
+- **The Charts card is not in it yet.** Its axis, readouts and Shore
+  direction keep the reader's clock until its port. Until then four of its
+  labels, which use `clock` and `when`, are San Diego's and say so.
+- **Tests**: `tests/test_coast_time.py` runs the page's functions from New
+  York, London and Phoenix, San Diego the control, round midnight and both
+  clock changes, and fails on any new formatter in the reader's zone outside
+  Charts. The rest of the suite runs in Pacific time and cannot see one.
+  Not checked in WebKit.
 
 ## The Forecast date line held under the tab bar (2026-12-11)
 
@@ -1470,9 +1512,9 @@ mock: day and time, two controls"); CSS `.seek-day` / `.seek-time`,
   with the triangle. A 375 px iPhone shows the long weekday without an
   alert and the short one with; 390 px and wider, the long one always.
 - **Which times each day offers**: exactly the hours the picker offered,
-  past ones included, grouped by the day as the line writes it (the
-  reader's own zone, as `whenLine` does; in Coronado's zone the Week
-  strip's day). Never `day_before`'s hours, and never cut to daylight: the
+  past ones included, grouped by the day as the line writes it: San
+  Diego's, the Week strip's day, wherever the page is read (the reader's
+  own zone until 2026-12-23). Never `day_before`'s hours, and never cut to daylight: the
   daylight rule is the Week strip's ranges and best hour, and the lists
   hold exactly what earlier / later step through. On 11 Dec's bundle: Wed
   Dec 9 from 4 AM (7 hours), Thursday to Wednesday 1 AM to 10 PM (8 each,

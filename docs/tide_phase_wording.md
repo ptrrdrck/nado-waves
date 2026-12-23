@@ -33,7 +33,7 @@ around Oct 17, …", `Late October` into "In late October, springs …". **No
 provenance follows them** (owner's call, 2026-10-14): what they stand on is
 said on `docs.html`, under "The tide's phase".
 
-- **On LIVE** the box is for the reader's day at Coronado, and its fold
+- **On LIVE** the box is for today at Coronado, and its fold
   holds the first paragraph alone.
 - **On Forecast** it is for the picked hour's day, its fold all three. Each
   of the run's own days has one. A past hour shows no box, because the
