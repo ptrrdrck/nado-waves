@@ -45,8 +45,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    CO-OPS's hourly prediction to 1.1 cm, and are read for the CYCLES only —
    the card's turns stay CO-OPS's hilo, with no fallback to a computed one.
    Wording generated from the page's code into `docs/tide_phase_wording.md`
-   (`forecast/tidephasewording.py`). LIVE: the reader's day at Coronado;
-   Forecast: the picked hour's day, none under a past hour.
+   (`forecast/tidephasewording.py`). LIVE: today at Coronado, by
+   the reader's real now; Forecast: the picked hour's day, none under a
+   past hour.
 
 ## The Phase box
 
@@ -74,8 +75,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      springs"), and **the fold the rest of that paragraph**, word for word
      (owner's request), set as the Pattern box's sentences. Both come from
      `phaseToday`, which `tidePhaseText` now builds its Today paragraph
-     from, so the two cannot drift; the generated wording is unchanged. The
-     reader's day at Coronado, by the reader's clock.
+     from, so the two cannot drift; the generated wording is unchanged.
+     Today at Coronado, by the reader's real now.
    - **A mark of the swings** in the Pattern box's symbol column (owner's
      pick of the mock's two, "use the marks"): two waves, big for spring
      tides, small for neap tides, growing toward springs, shrinking toward
@@ -121,7 +122,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      by how the number is said (`article`: "an" before 8, 11, 18 and
      80-89); and the picked day named where "that day" / "that week"
      were: "highs of … on Dec 23", "smaller extremes than Dec 23's", and
-     "today's" on the reader's day -- the build compares the later spring
+     "today's" when it is today at Coronado -- the build compares the later spring
      or neap's range with the picked day's own (`now_size`), never a
      week's.
    - Measured in Chromium at 320, 390 and 1440 px: 14.00 under the 24 hr

@@ -347,7 +347,7 @@ class TestTheStationBlock:
             units_js + f"\nUNITS = {json.dumps(units)};\n"
             + "const agedAttr = () => '';\n"
             + "const pad2 = (n) => String(n).padStart(2, '0');\n"
-            + "const clock = (iso) => iso.slice(11, 16);\n"
+            + "const clockHeld = (iso) => iso.slice(11, 16);\n"
             + "const onDay = (iso) => iso.slice(5, 10);\n"
             + "const coastDay = () => 'today';\n"
             + "let BI_TIMES = false;\n"
