@@ -1937,3 +1937,10 @@ Owner's requests and picks, 2026-12-24, from a test page and a mock.
     (app_surface.md, "A swell passes under the title"). **Open:** the final
     speed, a third of the quote's, was set from the owner's words and not yet
     seen by them.
+
+### Group 45: the Week card's tab -- merged (owner, 2026-12-24); branch claude/keen-galileo-2k63m8
+
+87. **A tab on the Week card's top edge while the hour's alerts are open**,
+    the Swell card's own (owner's request, 2026-12-24). app_surface.md, "The
+    Week card's tab while the alerts are open". **Open:** the owner's look, and
+    how it feels on an iPhone.

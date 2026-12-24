@@ -1799,6 +1799,45 @@ iPhone at the top of the page, so the same technique is used.
   run and up to 150 in others. **Not tried on an iPhone or in Safari by a
   session.**
 
+### The Week card's tab while the alerts are open (2026-12-24)
+
+Owner's request: the Week card "should grow a tray tab at its top edge when
+the date picker / alert area above it is opened, just like the Swell card on
+the Live tab when the briefing is opened". The same tab (`.brief-tray`; its
+drawing, size and lines are the Briefing's; briefing.md, "The tray"), in
+`#fc-panel` as `#fc-tray`. On the phone and the stack, where the alerts fold;
+not on the tablet and the console, which show them as plain lines. The
+triangle and the swipe work as before.
+
+- **What it does.** Dragged or flicked up, or tapped, it shuts the alerts; a
+  pull down gives 14 px. It is the swipe above (`wireFcPull`: a flick, or half
+  the way), heard from any pointer, and its own from the first touch: never
+  the page's scroll nor the swipe to LIVE. It grows and sinks on the fold's
+  slide, and under a finger over the last 48 px (`FC_TAB_SINK_PX`).
+- **Its room is in the fold.** The card stands `--brief-lift` (8 px) lower
+  while the alerts are open, as under the Briefing. That is the fold's own
+  bottom padding, so the slide, the pull and the scrolled hold carry it with
+  no code of their own. The panel's foot (18 px to 10) and the notes between
+  (8 px up) take it back: held down the page, the panel looks as it did.
+- **Through the panel's foot.** The tab stands 20 px over the card, 12 of them
+  inside the held panel, whose foot fades over those 12. While the alerts are
+  open that foot is clear, not faded, and fills in as you scroll as before
+  (`--fc-cover`). At the top of the page the tab is over the panel, so all of
+  it takes a finger; once the card slides under the panel, so does the tab
+  (`.under`). Down the page it is out of sight with the card, and the triangle
+  and the swipe on the held panel shut the alerts.
+- **A slide's rounding is made up** (`FC_OFF`). Scrolled, each frame of a
+  tap's slide is held by a scroll of whole pixels, and what was left over
+  added up: on the stack the cards moved 0.5 px as the alerts opened, 1.5 with
+  the 8 px more. Carried to the next frame, 0.5 again; 0 at 393 px.
+- Measured in Chromium with simulated touch, one alert at 320, 393 and 1000 px
+  and three at 393: 60 frames a second under the finger, the card at most 9 px
+  from it. At a quarter of the speed the same at 320 and 393 px, 44 on the
+  stack; let go, 37 to 60. Also taps, flicks, short pulls, a cancelled touch, redraws
+  in the middle, a note between, a mouse, the keyboard, reduced motion, and
+  the pages moving sideways. In WebKit: how it looks, and a tap. **Not tried
+  on an iPhone.**
+
 ## The Forecast date line's day and time (2026-12-11)
 
 Owner's request: the date line showed the day/date ("Friday Dec 11 ⌄") and
