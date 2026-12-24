@@ -7336,8 +7336,8 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert ".buoy-fold[hidden]" not in tray_css
         assert ".buoy-fold:last-child[hidden]" not in tray_css
         assert ":not([hidden])" not in tray_css
-        fold = self.fn("slideFold")
-        assert 'marginBottom: cs.marginBottom' in fold
+        assert "foldEnds(fold)" in self.fn("slideFold")
+        assert 'marginBottom: cs.marginBottom' in self.fn("foldEnds")
 
     def test_the_caret_sits_clear_of_the_tabs(self):
         # With the tray shut the caret's strip sits under the tabs, its
@@ -7538,6 +7538,14 @@ class TestTheDateLineIsHeldUnderTheTabBar:
                   "console.log(JSON.stringify(out));")
         assert self._run(script) == [["87px", 0], ["87px", 63]]
 
+    def test_under_a_finger_the_cards_are_held_where_the_pull_began(self):
+        # Held from frame to frame, what each scroll rounded off added up to
+        # 4 px over a pull there and back (2026-12-24).
+        script = ("els['fc-head'].dataset.mode = 'fixed'; scrollY = 150; els['fc-slot'].style.height = '24px';\n"
+                  "const at = els['fc-panel'].getBoundingClientRect().top; FC_PULL = {y0: at - 3}; fcHeadFit();\n"
+                  "console.log(JSON.stringify([scrolled]));")
+        assert self._run(script) == [66]
+
     def _run(self, script):
         node = shutil.which("node")
         if node is None:
@@ -7545,7 +7553,7 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         start = SOURCE.index("const FC_COVER_PX = 6;")
         code = SOURCE[start:SOURCE.index("function fcHeadSync() {", start)]
         prelude = (
-            "let scrollY = 0, paging = false, scrolled = 0;\n"
+            "let scrollY = 0, paging = false, scrolled = 0, FC_PULL = null;\n"
             "const PAGE_CHAINS = ['now', 'fc'];\n"
             "const PG = {on: false, at: 1, mem: [0, 0], run: null};\n"
             "const pagerOff = () => 0, scrollBy = (x, y) => { scrolled += y; };\n"

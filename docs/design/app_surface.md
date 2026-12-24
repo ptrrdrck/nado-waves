@@ -1601,6 +1601,50 @@ holds the hour and the NWS alert lines. On the console, which has no
 panel, both now read after the hour and its alerts rather than before
 them. `TestTheDateLineIsHeldUnderTheTabBar` pins the order.
 
+### The hour's folded alerts opened and shut by a swipe (2026-12-24)
+
+Owner's request: open a hidden NWS alert "with a swipe down, the way a swipe
+down now opens the Briefing on LIVE", from anywhere between the bottom edge
+of the date line's text and the top edge of "Week". The triangle still works.
+`wireFcPull`, on the phone and the stack, where the alerts fold
+(`fcAlertsFolded`); the way it follows is briefing.md's "The way open by a
+finger". Owner's answers before it was built: scrolled, it works from the
+held panel too; **a swipe up shuts it as well** (over leaving that to the
+triangle, at the cost that a swipe up begun there while an alert is open no
+longer scrolls the page); and the Briefing's swipe works cleanly on their
+iPhone at the top of the page, so the same technique is used.
+
+- **Where.** y 102.5 to 144 at the top of the page. The panel
+  (`#fc-head`, to 126.5) hears the touch itself, so nothing lies over the
+  native pickers (their boxes reach 107.5) and the arrows (112.5): a tap is
+  theirs as before. The card's 17.5 px are an empty strip (`#fc-pull`), and
+  the notes that can stand between (`#fc-warnings`, `#fc-stale`) hear it too,
+  each with the 18 px gap above it. Open, the zone has the alert's lines in it.
+- **Whose touch.** The first move settles it: down on the shut fold or up on
+  the open one is taken from the browser; anything else is the page's scroll
+  or the swipe to LIVE.
+- **Led by the finger.** The slide's own ends (`foldEnds`, `alertTriEnds`) as
+  paused animations whose time is the px open, so the panel's edge, the cards
+  and the two triangles move together and the triangle never passes the
+  panel's edge. The 6 px before a touch counts as a swipe (15 where the
+  browser holds the first moves back) are made up over the next few, not in
+  one jump. Let go, it runs on by the trays' spring (`trayWay`).
+- **What opens it.** A flick (180 px a second), or half the way: the fold is
+  40.5 px at 393 px wide, 63 at 320, and the trays' third would be 13 px.
+- **Scrolled**, the panel grows over the cards. They are held by where they
+  stood as the pull began, and the pull moves by whole pixels: held from
+  frame to frame, the scroll's rounding added up to 4 px there and back.
+- **A redraw** lands it first (`endFcPull`): where it was going if let go,
+  else where it was. It can also take the alert line from under the finger,
+  whose lift is then never heard; the next touch starts afresh.
+- Measured in Chromium with simulated touch, 393 x 720 and 1000 x 1300: 60
+  frames a second under the finger (54 at 1000 scrolled), the edge a median 4
+  px from it on a slow pull and 17 on a flick (Chromium holds the first 15 px
+  back), the cards still within 0.5 px when scrolled. At a quarter of the
+  speed, 393 px: 38 to 56 frames a second, the slowest frame 50 ms in that
+  run and up to 150 in others. **Not tried on an iPhone or in Safari by a
+  session.**
+
 ## The Forecast date line's day and time (2026-12-11)
 
 Owner's request: the date line showed the day/date ("Friday Dec 11 ⌄") and
