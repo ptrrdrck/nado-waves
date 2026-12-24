@@ -1881,3 +1881,8 @@ Owner's request, 2026-12-24, picked from a mock.
     changed and what was measured: app_surface.md, "The Swell card's tabs box
     and tray"; briefing.md, "Its join to the card". **Open:** the owner's
     go-ahead to merge, and a look at the join on an iPhone.
+79. **The Briefing opened by a swipe down** from between its line's text and
+    the Swell card's title -- built, in the mock for the owner to try.
+    briefing.md, "The way open by a finger". **Open:** how it feels on an
+    iPhone (Safari must give up its own pull at the top of the page), and
+    the go-ahead to merge with item 78.

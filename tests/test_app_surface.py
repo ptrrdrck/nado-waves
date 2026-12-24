@@ -5079,6 +5079,52 @@ class TestTheBriefing:
         assert 'for (const type of ["touchmove", "touchend"])' in wire and "{passive: false}" in wire
         assert "  wireBriefTray();\n" in SOURCE
 
+    def test_a_swipe_down_between_the_line_and_the_cards_title_opens_it(self):
+        """Owner's request, 2026-12-24: "anywhere between the bottom edge of
+        the briefing line text to the top edge of the swell card title text
+        line". A strip of its own there, 24 px up from the card's edge and
+        17.5 into it; a mouse and the wide layouts have none, and it is out of
+        the open fold's way."""
+        assert SOURCE.index('<section id="now-panel">') < SOURCE.index('id="brief-pull"') < SOURCE.index('id="brief-tray"')
+        rule = SOURCE[SOURCE.index("\n.brief-pull{"):]
+        rule = rule[:rule.index("}")]
+        assert "top:calc(-24px - var(--brief-off,0px));left:0;right:0;" in rule
+        assert "height:calc(41.5px + var(--brief-off,0px))" in rule
+        assert "\n#now-panel{position:relative}\n" in SOURCE
+        assert ".brief-open > .brief-pull{pointer-events:none}" in SOURCE
+        assert ':root:is([data-layout="stack"],[data-layout="console"]) .brief-pull{display:none}' in SOURCE
+        assert "@media (hover:hover) and (pointer:fine){.brief-pull{display:none}}" in SOURCE
+        assert "  wireBriefPull();\n" in SOURCE
+
+    def test_the_swipe_down_leaves_every_other_touch_alone(self):
+        """Up is the page's scroll, sideways the swipe between the tabs, and a
+        tap is for what lies under the strip: the line's own reach, the
+        card's pills. Settled on the first move, before the browser takes it."""
+        wire = self.BLOCK[self.BLOCK.index("function wireBriefPull"):]
+        wire = wire[:wire.index("\n}\n")]
+        assert "if (!e.cancelable || down <= 0 || down < Math.abs(touch.clientX - P.x0)) { P = null; return; }" in wire
+        assert wire.index("P = null; return; }") < wire.index("e.preventDefault()") < wire.index("holdBriefPull();")
+        assert "touch-action" not in SOURCE[SOURCE.index("\n.brief-pull{"):][:300]
+        assert 'strip.addEventListener("click"' in wire and "document.elementFromPoint(e.clientX, e.clientY)" in wire
+        assert "if (!p.moved) return;" in wire and "|| pagerBusy()) return;" in wire
+
+    def test_the_swipe_down_is_the_trays_drag_and_counts_only_once_let_go(self):
+        """The fold opens under the cards, held where they stood, and runs on
+        from the finger's speed as the tray's does; a pull that falls back
+        keeps nothing and leaves the update unread."""
+        fn = lambda name: self.BLOCK[self.BLOCK.index(f"function {name}"):].split("\n}\n")[0]
+        hold = fn("holdBriefPull")
+        assert "try { showBrief(true); } finally { BRIEF_LANDING = false; }" in hold
+        assert "keepBrief" not in hold and "setBriefOpen" not in hold
+        assert "placeBriefTray(d ? at : BRIEF_DRAG.run);" in hold
+        assert "if (d.pull && !shut) { d.pull = false; keepBrief(true); }" in fn("runBriefTray")
+        assert "if (BRIEF_DRAG && BRIEF_DRAG.pull) BRIEF_DRAG.shut = true;" in fn("endBriefTray")
+        assert "!trayShuts(down, BRIEF_DRAG.run, v)" in fn("wireBriefPull")
+        # Scrolled, the page stays where it is, open or fallen back.
+        assert "const run = Math.max(0, top - shutTop + (stay ? scrollY : 0));" in fn("holdBriefTray")
+        # No triangle flies over the cards that still cover its line.
+        assert "const lines = BRIEF_LANDING ? [] : " in fn("swapBriefTri")
+
     def test_a_redraw_or_the_line_ends_a_drag_first(self):
         """The cards never stay off their place: a closing under way lands,
         anything else goes back, before the page is redrawn or the line's tap
@@ -5295,7 +5341,9 @@ class TestTheBriefing:
         assert "const briefUnseen = (B) => Boolean(B && B.key) && stored(BRIEF_SEEN) !== B.key;" in self.BLOCK
         opened = self.BLOCK[self.BLOCK.index("function setBriefOpen"):]
         opened = opened[:opened.index("\n}\n")]
-        assert "if (open) briefSeen();" in opened
+        assert "  keepBrief(open);" in opened
+        kept = self.BLOCK[self.BLOCK.index("function keepBrief"):]
+        assert "if (open) briefSeen();" in kept[:kept.index("\n}\n")]
         assert "store(BRIEF_SEEN, BRIEFING.key);" in self.BLOCK
         assert 'if (brief && BRIEF_OPEN && !WIDE() && VIEW === "now") briefSeen();' in SOURCE
 
