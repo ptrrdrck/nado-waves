@@ -1443,9 +1443,13 @@ def water_quality_story(data_dir: Path, at: datetime) -> dict | None:
     in force behind it with the county's issue and lift times, and the
     station's newest sample, every result of that day. None before the
     first collection. A status read more than WQ_FRESH_H ago is withheld;
-    a sample is dated and stands."""
+    a sample is dated and stands. After the breaks, the registry's `bay`
+    stations (Glorietta Bay; owner's request, 2026-12-24) in the same shape
+    and the same list, `breaks`, though they are no break: a row like any
+    other. One has no row until the collector has first read it, so its
+    arrival is never a status that changed."""
 
-    from collector.beachwater import ARCHIVE, registry
+    from collector.beachwater import ARCHIVE, registry, stations
 
     root = Path(data_dir) / ARCHIVE
     state = _read(root / "state.json")
@@ -1455,8 +1459,11 @@ def water_quality_story(data_dir: Path, at: datetime) -> dict | None:
     fresh = checked is not None and timedelta(0) <= at - checked <= timedelta(hours=WQ_FRESH_H)
     events = _csv(root / "events.csv")
     out = []
-    for brk, v in registry()["breaks"].items():
+    reg = registry()
+    for brk, v in stations(reg).items():
         st = v["station"]
+        if brk not in reg["breaks"] and st not in (state.get("current") or {}):
+            continue
         current = (state.get("current") or {}).get(st) or {}
         status = current.get("status") if fresh else None
         mine = [e for e in events if e["station"] == st and e["issued_utc"] and _utc(e["issued_utc"]) <= at]

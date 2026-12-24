@@ -1,11 +1,14 @@
-"""Archive the county's beach water quality at Coronado's three breaks.
+"""Archive the county's beach water quality at Coronado: its three breaks and
+Glorietta Bay.
 
     python -m collector.beachwater
 
 The County of San Diego's Beach & Bay Water Quality Monitoring Program
 (DEHQ) samples Coronado at three stations, one per break (owner's request,
 2026-10-30; `beachwater.json`): Coronado North Beach (EH-060), Coronado Main
-Lifeguard Tower (EH-050, Center) and Avenida Lunar (IB-079, South). Its site,
+Lifeguard Tower (EH-050, Center) and Avenida Lunar (IB-079, South). A fourth,
+Glorietta Bay (EH-080), is on the bay side and is no break (owner's request,
+2026-12-24): it stands under `bay` in the registry, never under `breaks`. The site,
 `cosdapps.sandiegocounty.gov/sdbeachinfo`, is an OutSystems Reactive app
 (rebuilt July 2026): the pages are an empty shell, and the data is read the
 way the page reads it, from its screen services (`collector.probe_beachwater`,
@@ -75,6 +78,13 @@ NULL_TIME = "1900-01-01T00:00:00"
 
 def registry(path: Path = REGISTRY) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def stations(reg: dict) -> dict[str, dict]:
+    """Every station collected, by id: the breaks' in their order, then the
+    bay's, which are no break's."""
+
+    return {**reg["breaks"], **reg.get("bay", {})}
 
 
 class Refused(Exception):
@@ -434,11 +444,11 @@ def collect(data_dir: Path = DEFAULT_DATA_DIR, min_interval_min: float = 0) -> t
     try:
         client = Client(reg["base"]).start(state.get("scripts"))
         labels = legend(client)
-        stations = {v["station"] for v in reg["breaks"].values()}
+        ours = stations(reg)
         ev = [event_row(r) for r in events(client)]
         current: dict[str, tuple] = {}
         notes: dict[str, str] = {}
-        for brk, v in reg["breaks"].items():
+        for place, v in ours.items():
             raw = samples(client, v["site"])
             # Only the station's own rows: a filter the county changes must
             # not file another station's results under this one.
@@ -453,15 +463,15 @@ def collect(data_dir: Path = DEFAULT_DATA_DIR, min_interval_min: float = 0) -> t
                 notes[v["station"]] = note
                 print(f"::warning title=Beach water status, {v['station']}::{note}", file=sys.stderr)
             newest = max((r["sample_date"] for r in got), default="none")
-            lines.append(f"- {brk} {v['station']} (site {v['site']}): {label}; {len(got)} samples, {added} new, "
+            lines.append(f"- {place} {v['station']} (site {v['site']}): {label}; {len(got)} samples, {added} new, "
                          f"{conflicts} changed since archived (kept as first seen), newest {newest}")
             if foreign:
                 lines.append(f"  - rows from other stations: {foreign}")
             if note:
                 lines.append(f"  - **status cross-check**: {note}")
-        added = store_events(data_dir, ev, stations, seen)
+        added = store_events(data_dir, ev, {v["station"] for v in ours.values()}, seen)
         changed = store_status(data_dir, current, seen)
-        lines.append(f"- posting report: {len(ev)} rows, {added} new event rows at the three")
+        lines.append(f"- posting report: {len(ev)} rows, {added} new event rows at the {len(ours)} stations")
         if changed:
             lines.append(f"- status changed: {', '.join(changed)}")
     except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, Refused) as exc:

@@ -1061,6 +1061,25 @@ def test_water_quality_reads_each_breaks_status_newest_sample_and_open_since(tmp
     assert got["breaks"][1]["sample"] is None
 
 
+def test_glorietta_bay_is_the_last_row_once_read_and_its_arrival_is_no_update(tmp_path):
+    """Owner's request, 2026-12-24. Until the collector has read it the row
+    is not there, so the first status is not a status that changed."""
+    three = {st: {"priority": "", "status": "Open"} for st in ("EH-060", "EH-050", "IB-079")}
+    at = _at("2026-10-30T02:00:00Z")
+    _beach_water(tmp_path / "a", current=three)
+    before = bf.water_quality_story(tmp_path / "a", at)
+    assert [b["station"] for b in before["breaks"]] == ["EH-060", "EH-050", "IB-079"]
+    _beach_water(tmp_path / "b", current={**three, "EH-080": {"priority": "2", "status": "Advisory"}}, events=[
+        ("EH-080", "Advisory", "2026-10-29T18:00:00Z", "", "2026-10-29T18:30:00Z")], samples={"EH-080": [
+            ("8001", "2026-10-26", "Enterococcus", "ddPCR", "=", "310", "Copies/100ml", "2026-10-27T21:00:00Z")]})
+    after = bf.water_quality_story(tmp_path / "b", at)
+    bay = after["breaks"][3]
+    assert (bay["id"], bay["name"], bay["status"]) == ("glorietta_bay", "Glorietta Bay", "Advisory")
+    assert bay["event"]["issued_utc"] == "2026-10-29T18:00:00Z" and bay["sample"]["date"] == "2026-10-26"
+    kinds = {c["kind"] for c in bf._water_changes(before, after)}
+    assert kinds == {"water.sample"} and not kinds & set(bf.SHOWN)
+
+
 def test_an_advisory_carries_its_event_and_the_newest_lift_time_on_it(tmp_path):
     """A lift time moved later is a later row of the same issue; the page
     reads the newest."""

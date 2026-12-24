@@ -3713,6 +3713,10 @@ function briefCondRow(r, B) {
 // Tapped: since when, the station, when the sample was taken and what the
 // result is, and whose it is. Results as the county gives them, "<" kept,
 // "=" dropped.
+// After the breaks, Glorietta Bay (EH-080; owner's request, 2026-12-24): on
+// the bay side and no break, so its name is here and not in SHORT.
+// Sampled about weekly, not daily, so its sparkline is mostly dots.
+const WQ_LABEL = {...SHORT, glorietta_bay: "Glorietta"};
 const WQ_UNITS = {"Copies/100ml": "copies/100 mL", "MPN/100ml": "MPN/100 mL", "CFU/100ml": "CFU/100 mL"};
 const wqNumber = (x) => (/^\d+$/.test(x) ? Number(x).toLocaleString("en-US") : x);
 const wqResult = (r) => `${r.qualifier && r.qualifier !== "=" ? esc(r.qualifier) : ""}${esc(wqNumber(r.result))}`
@@ -3748,7 +3752,7 @@ function briefWater(B) {
     // 195 to 835,168 copies -- joined only on consecutive days, a sample
     // between two skipped days a dot.
     const spark = lead ? briefSpark(s.spark, s.window_h || 720, {gapH: 36, log: true, dots: true}) : "";
-    return {key: `wq-${b.id}`, label: SHORT[b.id] || b.id, status, sample, dir: lead ? s.change || null : null,
+    return {key: `wq-${b.id}`, label: WQ_LABEL[b.id] || b.id, status, sample, dir: lead ? s.change || null : null,
             trend: spark, window: spark ? briefWindow(s.window_h || 720) : "",
             when: when.filter(Boolean).join(" · ")};
   });

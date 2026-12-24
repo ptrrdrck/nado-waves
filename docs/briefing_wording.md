@@ -88,6 +88,7 @@ Pressure 30.05 inHg (1018 hPa)
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### B1: west swell rising at Tanner Bank, waves spread over two feet and the biggest just over the top one (a "+"), rain in the last hour
@@ -111,6 +112,7 @@ Rain 0.03 in (0.8 mm) in the last hour (rain), 0.11 in (2.8 mm) in 24 h
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### C1: two sectors offshore, each still to reach the breaks; rain earlier in the day only
@@ -134,6 +136,7 @@ Rain 0.00 in (0.0 mm) in the last hour, 0.24 in (6.1 mm) in 24 h
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### M1: a mix: every swell train at the breaks at half the biggest's height or more, a line each, one a train at the buoy
@@ -156,6 +159,7 @@ Pressure 30.05 inHg (1018 hPa)
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### WS1: a wind sea at half the biggest's height or more: the wind still driving it, said after its point (forecast.windsea, owner's call 2026-11-08); a short train the wind is not driving is a train like any other
@@ -178,6 +182,7 @@ Pressure 30.05 inHg (1018 hPa)
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### WS2: a wind sea the wind has let go of: 46086's wind drove it lately, not now, traced back as the same swell (forecast.windsea, owner's call 2026-11-30); italic on the page, and "(no longer driven by the offshore wind)" for a screen reader and this record
@@ -200,6 +205,7 @@ Pressure 30.05 inHg (1018 hPa)
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### H1: the lead train has no heading, and no status yet: their slots drop with their words
@@ -222,6 +228,7 @@ Pressure 30.05 inHg (1018 hPa)
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### D1: 46232 dark: the swell says so and nothing else
@@ -244,6 +251,7 @@ Pressure 30.05 inHg (1018 hPa)
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### W1: the water from Center's hub, yesterday's (the lab loads it each night); 46232 only when no hub has a reading
@@ -266,6 +274,7 @@ Pressure 30.05 inHg (1018 hPa)
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### W2: neither source current: the row says so, and tapped, when each last read, never a value
@@ -288,6 +297,7 @@ Pressure 30.05 inHg (1018 hPa)
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### K1: no water temperature, no KNZY report, a minus tide
@@ -303,6 +313,7 @@ PM high 5.6 ft (1.71 m) at 1:05 PM
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### A1: two NWS alerts in force, one with no end, and one that ended after the build, which drops
@@ -328,6 +339,7 @@ Pressure 30.05 inHg (1018 hPa)
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### A2: an NWS alert issued that starts after the build: said from when, after those in force (owner's call, 2026-11-25; LIVE only)
@@ -353,9 +365,10 @@ Pressure 30.05 inHg (1018 hPa)
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
-### R1: a General Rain Advisory at all three, the county's end ahead: until when, and the samples from before it
+### R1: a General Rain Advisory at all four, the county's end ahead: until when, and the samples from before it
 
 ```text
 [Briefing updated · 7:16 AM]
@@ -375,6 +388,7 @@ Pressure 30.05 inHg (1018 hPa)
 North Advisory until 11 AM Sat; 1,379 copies/100 mL on Oct 21, steady
 Center Advisory until 11 AM Sat; 793 copies/100 mL on Oct 21, up
 South Advisory until 11 AM Sat; <195 copies/100 mL on Oct 22, down
+Glorietta Advisory until 11 AM Sat; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### Z1: South closed with no end set, North's day of four results (the City of Coronado's lab), Center with no sample yet
@@ -397,6 +411,7 @@ Pressure 30.05 inHg (1018 hPa)
 North Open; 2,957 copies/100 mL on Oct 20
 Center Open; no sample yet
 South Closed; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### S1: the county's status last read too long ago: no status, when it was read, the samples kept
@@ -419,6 +434,7 @@ Pressure 30.05 inHg (1018 hPa)
 North Status not read since 2:35 AM; 1,379 copies/100 mL on Oct 21, steady
 Center Status not read since 2:35 AM; 793 copies/100 mL on Oct 21, up
 South Status not read since 2:35 AM; <195 copies/100 mL on Oct 22, down
+Glorietta Status not read since 2:35 AM; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### Y1: yesterday's update, read this morning
@@ -441,6 +457,7 @@ Pressure 30.05 inHg (1018 hPa)
 North Open; 1,379 copies/100 mL on Oct 21, steady
 Center Open; 793 copies/100 mL on Oct 21, up
 South Open; <195 copies/100 mL on Oct 22, down
+Glorietta Open; 310 copies/100 mL on Oct 19, steady
 ```
 
 ### X1: nothing built yet

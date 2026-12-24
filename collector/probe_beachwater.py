@@ -601,10 +601,10 @@ def coronado(out: list[str]) -> int:
     reg = bw.registry()
     client = bw.Client(reg["base"]).start()
     out.append(f"\n# Coronado through collector.beachwater: module {client.module_version}")
-    ours = {v["station"] for v in reg["breaks"].values()}
+    ours = {v["station"] for v in bw.stations(reg).values()}
     found = 0
 
-    for brk, v in reg["breaks"].items():
+    for brk, v in bw.stations(reg).items():
         got = bw.samples(client, v["site"])
         stations = sorted({(r.get("Site") or {}).get("StationID") for r in got})
         params = sorted({((r.get("Parameter") or {}).get("Label"), (r.get("AnalysisMethod") or {}).get("Label"),
@@ -636,7 +636,7 @@ def coronado(out: list[str]) -> int:
             break
         page += 1
     mine = sorted(k for k in keyed if k[0] in ours)
-    out.append(f"  {total} rows in all, {len(keyed)} distinct events, {len(mine)} at Coronado's three")
+    out.append(f"  {total} rows in all, {len(keyed)} distinct events, {len(mine)} at Coronado's {len(ours)} stations")
     for year in (2026, 2025):
         got = bw.rows(client.aggregate("SamplePostingReportBlock.GetSites", {**bw.POSTING_VARS, "YearFilter": year}))
         out.append(f"  YearFilter {year}: {len(got)} rows")

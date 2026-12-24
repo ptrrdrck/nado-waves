@@ -212,13 +212,14 @@ def test_an_alert_is_an_update():
     assert briefing.with_text({**briefingwording.QUIET, "alerts": [resent]})["update_words"] == alerted["update_words"]
 
 
-def test_water_quality_is_a_row_a_break_its_status_then_its_newest_sample(cases):
+def test_water_quality_is_a_row_a_station_its_status_then_its_newest_sample(cases):
     """Two lines (owner's call, 2026-10-30): the status, then the sample
     with no "Enterococcus", its arrow's word kept for the record."""
     assert cases["Q1"]["water_quality"] == [
         "North Open; 1,379 copies/100 mL on Oct 21, steady",
         "Center Open; 793 copies/100 mL on Oct 21, up",
-        "South Open; <195 copies/100 mL on Oct 22, down"]        # "<" kept, "=" dropped
+        "South Open; <195 copies/100 mL on Oct 22, down",         # "<" kept, "=" dropped
+        "Glorietta Open; 310 copies/100 mL on Oct 19, steady"]    # the bay's, after the breaks
 
 
 def test_an_advisory_says_the_countys_end_and_a_closure_with_none_says_none(cases):
@@ -243,7 +244,7 @@ def test_water_quality_words_are_an_update():
 
     quiet = briefing.with_text(briefingwording.QUIET)
     rain = briefing.with_text(next(b for cid, _, b in briefingwording.CASES if cid == "R1"))
-    assert quiet["update_words"][-3:] == quiet["text"]["water_quality"]
+    assert quiet["update_words"][-4:] == quiet["text"]["water_quality"]
     assert rain["update_words"] != quiet["update_words"]
 
 

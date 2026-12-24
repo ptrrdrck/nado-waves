@@ -533,6 +533,18 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    yet: how soon
    a sample or an advisory reaches the site (each result's `first_seen_utc`
    is in the payload for that).
+   **Glorietta Bay, a fourth row after the breaks'** (EH-080, site 14;
+   owner's request, 2026-12-24): on the bay side and no break, so it stands
+   under `bay` in `beachwater.json` (`beachwater.stations` is both groups)
+   and its page name, "Glorietta", is in `WQ_LABEL`, not `SHORT`. Collected,
+   worded and announced as the others: its status changing says "quality
+   status". In the payload it is the last of `water_quality.breaks`, though
+   no break. It has no row until the collector has first read it, so its
+   arrival is not an update. The county's own description says weekly,
+   April 1 to October 31, and its data does not stop there: read 24 Dec
+   2026, 35 samples since 22 May (all ddPCR Enterococcus), five of them in
+   December, a median 7 days apart (28 at the longest, 12 Nov to 10 Dec).
+   Only consecutive days are joined, so its sparkline is mostly dots.
    **Its spacing** (owner's settings, 2026-10-31, from a mock of options):
    18 px above each section's rule and 16 px below it (the stack layout's
    alerts rule the same), rows 6 px apart at a line height of 1.4, and 4 px
