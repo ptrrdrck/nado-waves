@@ -1516,7 +1516,8 @@ weight at D's size. **Owner's pick: that one ("K").** CSS "THE TITLE",
 - **The card titles' lettering**: Barlow Condensed 700, capitals, .1em
   apart, in ink, centred at 17 px. It takes 26 px (`--ttl-d`,
   `TITLE_ROOM`): its 12 px of capitals and the 14 to the bar.
-- **It scrolls away with the page.** The bar and the date line under it move
+- **It scrolls away with the page** (moved by the browser since the same day,
+  "The scroll itself moves the title", below). The bar and the date line under it move
   up into its room over the first 26 px of scroll, then stay where they have
   always stood, so a scrolled screen shows as much of the page as before.
 - **Between the tabs it follows the finger.** Each tab keeps its own scroll
@@ -1539,7 +1540,84 @@ weight at D's size. **Owner's pick: that one ("K").** CSS "THE TITLE",
   console, only the rail); scrolled past the title, the page in view and the
   bar are where they were. Not checked in WebKit by a session.
 
-### A tap breaks the title as a wave (2026-12-24)
+### The scroll itself moves the title, the bar and the date line (2026-12-24)
+
+Owner's report, on the iPhone (iOS 27.0.1, Safari): scrolling up or down, the
+title and the tabs on LIVE, and those and the date line on Forecast, start
+"glitchy" and "laggy". Reproduced before anything was changed, with a mark
+that scrolls with the page beside one that goes with the title, filmed frame by
+frame in Chromium, and put on the owner's phone as `lab/title.html` on the
+forecast repo, with a switch between three versions. **Owner's pick: scroll
+CSS; nothing jumped on their iPhone.**
+
+- **The cause.** All three were moved by script (`titlePlace`) from scroll
+  events, and script hears of a scroll after the browser has drawn it: the
+  title was one frame behind the page on every frame of a scroll, 4 px on a
+  slow drag and up to 25 on a flick, in either direction.
+- **A second one, on Forecast.** `--bar-att`, which squares the bar's corners,
+  was set on the root, so each step of a scroll restyled the whole page: 5 ms
+  against 0.14 on the bar alone, where it is now.
+- **The fix.** While a tab is at rest the browser ties the three to the
+  document's scroll (`animation-timeline: scroll()`, CSS "THE SCROLL MOVES
+  THEM", root class `ttl-run`), the same ways as `titlePlace`.
+- **Script still has them while the pages move sideways**, where their place
+  is between the two tabs' and the document does not scroll. `titleRun` lets go
+  before the first sideways move and gives them back two frames after a
+  landing, once the landing's own scroll has reached the animation, so neither
+  hand-over moves anything. The glide when the Briefing shuts is script's too.
+  An older Safari has no such CSS and keeps the script throughout.
+- **Not sticky**: no gap at all, but a landing scrolls the document, and the bar
+  jumped 26 px and the title 300 with it (iOS had also lost a sticky bar for
+  two frames, 2026-12-07); and the date line is inside the pager, where sticky
+  would hold to the pager.
+- **A third suspect not seen**: a scroll whose first move is more sideways than
+  down readies the pages for a swipe (`pagerMoving`), which would put the
+  date line's panel in its page as the scroll starts. It never happened in
+  Chromium. If the date line alone is still seen to jump, look there.
+- Measured in Chromium at 393 px, full and quarter speed, both tabs: the title
+  within 1 px of the page on every frame. The alert's swipe (at 0, 12 and 200
+  px), the Briefing shut from 120 px, tab taps and swipes: the same places and
+  the same steps as before. At rest and scrolled, every element where it was
+  at 320, 820, 1100 and 1400 px.
+
+### A swell passes under the title (2026-12-24)
+
+Owner's request: the footer quote's Swell on the title in place of the wave
+(below), on its own interval and when tapped. Three ways were mocked on the
+real page (the claude.ai artifact "Nado Waves mock: title over the tabs"): A,
+each letter lifted and set down, never fading; B, a trough and then the crest;
+C, as the quote does it, each fading out ahead of the crest and rising in. Each
+with a smaller and a full rise, every 15, 30 or 60 s or when the title comes
+back. **Owner's picks: A, the smaller rise, every 60 s, "a little faster than
+slow".** `TitleSwell`, `TITLE_SWELL`.
+
+- **The motion.** 4 px up, 0.7 under, and home, left to right. A letter takes
+  1920 ms and the crest 1440 ms across: the quote's 640 and 480 at a third of
+  the speed (the mock's slow was a quarter). 3.4 s in all.
+- **The letters are the title.** Each is a box of its own for good, and moves
+  itself. The quote lays copies over its text, and on the iPhone those sat up
+  to a pixel off it (quotes.md); here there is nothing to hand over to. A
+  box a letter loses the font's kerning, so this word's three pairs have
+  theirs written out: BE, EA, AC. Within 0.15 px of the plain text's width, no
+  pixel more than 65 grey levels apart at three times density.
+- **Room either side of each letter** (.3em, taken back by its margin): iOS cut
+  the quote's moving letters at their box.
+- **When it plays.** A minute from the end of the last, and only after a quiet
+  second: never under a finger, in a scroll or a swipe, with the title off the
+  screen or the page out of sight. What fell due meanwhile plays a second after
+  that ends. Nothing polls. A tap plays it at once, one at a time; with reduced
+  motion nothing plays.
+- **The title is still the button**, 44 px tall from the page's top to the bar,
+  and reads as one name to a screen reader.
+- Measured in Chromium: 60 frames a second at full and quarter speed, the
+  slowest frame 32 ms. The mock's was judged on the owner's iPhone.
+
+### A tap breaks the title as a wave (2026-12-24; off the page the same day)
+
+**Taken off the page for the swell above, and kept** (owner's request): the
+code, its CSS and its tests, word for word, in
+`docs/design/parked/title_wave.html`, which plays it when opened and says how
+to put it back. It was complete on the page at commit 21833822d.
 
 Owner's request: tapping the title should look like "a breaking wave coming
 forward toward the reader", a classic A-frame breaking from the middle out;
@@ -1648,7 +1726,7 @@ A, following the scroll.**
   the tabs and the date line.
 - **Only while the panel is held under the bar.** In its page (sliding,
   LIVE in view) the panel keeps its outline as it left, and the bar's
-  corners round again. A change of more than half the way in one call is
+  corners round again. (`--bar-att` is on the bar itself since 2026-12-24.) A change of more than half the way in one call is
   not the finger's (landing on a scrolled Forecast, leaving it) and eases
   over 220 ms (`fcBarAtt`, `.bar-ease`); a scroll follows the finger. The
   console has no pager and no outline.
