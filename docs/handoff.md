@@ -1942,8 +1942,10 @@ Owner's requests and picks, 2026-12-24, from a test page and a mock.
 
 87. **A tab on the Week card's top edge while the hour's alerts are open**,
     the Swell card's own (owner's request, 2026-12-24). app_surface.md, "The
-    Week card's tab while the alerts are open". **Open:** the owner's look, and
-    how it feels on an iPhone.
+    Week card's tab while the alerts are open". The owner saw the tab show over
+    the held panel on a fast scroll, 2026-12-24; fixed on the same branch, no
+    PR yet; same section. **Open:**
+    a fast flick on the owner's iPhone after the fix.
 
 ### Group 46: the break tabs' tray, shutting -- merged (owner, 2026-12-24); branch claude/lucid-ritchie-4qd020
 

@@ -7669,11 +7669,33 @@ class TestTheDateLineIsHeldUnderTheTabBar:
                   "console.log(JSON.stringify([worst <= .5, kept <= .5, FC_OFF]));")
         assert self._run(script) == [True, True, 0]
 
-    def test_the_tab_goes_under_the_panel_once_the_card_does(self):
-        # Over the panel's foot while the page is at its top, for the finger;
-        # from there on what slides beneath the panel slides beneath it.
+    def test_no_scroll_ever_draws_the_week_cards_tab_over_the_panel(self):
+        # Owner's report, 2026-12-24: on a fast scroll the tab showed over the
+        # alerts, the date line and the tabs. Script moved it under the panel,
+        # and script hears of a scroll late. So nothing about where it is drawn
+        # is script's: it is under the panel always, by the Briefing's z-index,
+        # and the browser fills the panel's clear foot in with the scroll.
+        assert "\n.fc-tray{top:-26px;height:35px}\n" in SOURCE
+        assert not re.search(r"\.fc-tray[^{}\n]*\{[^}]*z-index", SOURCE) and 'classList.toggle("under"' not in SOURCE
+        z = lambda sel: int(re.search(re.escape(sel) + r"\{[^}]*?z-index:(\d+)", SOURCE).group(1))
+        assert z("\n.brief-tray") == 1 < z(':root:not([data-layout="console"]) .fc-head') == 19
+        assert "@keyframes fc-fill{from{opacity:0}to{opacity:1}}" in SOURCE
+        fill = SOURCE[SOURCE.index(":root.ttl-run #fc-page.tabbed .fc-head"):][:220]
+        assert '[data-mode="fixed"]::after{animation:fc-fill 1s linear both;' in fill
+        px = lambda name: int(re.search(name + r" = (\d+);", SOURCE).group(1))
+        a = px("const TITLE_ROOM")
+        assert f"animation-timeline:scroll(root block);animation-range:{a}px {a + px('const FC_COVER_PX')}px}}" in fill
+
+    def test_the_panels_foot_lets_a_finger_through_to_the_tab_at_the_top_only(self):
+        # What script does set, late or not, is only what a touch lands on.
+        # Not with a note between: the tab is then clear of the panel, and the
+        # foot is part of where the alerts' swipe is heard.
+        assert ("#fc-page.tabbed .fc-slot:has(+ [hidden] + [hidden]) .fc-head:not(.down){pointer-events:none}\n"
+                "#fc-page.tabbed .fc-head-in{pointer-events:auto}") in SOURCE
+        after = SOURCE[SOURCE.index('id="fc-slot"'):SOURCE.index('<section id="fc-panel">')]
+        assert re.findall(r'<p class="\w+" id="([\w-]+)"', after) == ["fc-warnings", "fc-stale"]
         got = self._run("els['fc-head'].dataset.mode = 'fixed'; const out = [];\n"
-                        "for (const y of [0, 26, 27, 300]) { scrollY = y; fcHeadCover(); out.push(els['fc-tray'].under); }\n"
+                        "for (const y of [0, 26, 27, 300]) { scrollY = y; fcHeadCover(); out.push(els['fc-head'].down); }\n"
                         "console.log(JSON.stringify(out));")
         assert got == [False, False, True, True]
 
@@ -7699,9 +7721,10 @@ class TestTheDateLineIsHeldUnderTheTabBar:
             "              add: (c) => rootClass.add(c), remove: (c) => rootClass.delete(c)}}};\n"
             "const setTimeout = () => 0, clearTimeout = () => {};\n"
             "const els = {\n"
-            "  'fc-head': {dataset: {}, style: {setProperty(k, v) { els['fc-head'][k] = v; }}},\n"
+            "  'fc-head': {dataset: {}, style: {setProperty(k, v) { els['fc-head'][k] = v; }},\n"
+            "              classList: {toggle(c, on) { els['fc-head'][c] = on; }}},\n"
             "  'fc-slot': {style: {}, classList: {toggle() {}}},\n"
-            "  'fc-alerts': {}, 'fc-tray': {classList: {toggle(c, on) { els['fc-tray'][c] = on; }}},\n"
+            "  'fc-alerts': {},\n"
             "  // The alert line opened: the panel holds 87 px where its slot keeps 24.\n"
             "  'fc-head-in': {getBoundingClientRect: () => ({height: 87})},\n"
             "  // The first card sits under the slot: it moves down with the slot's\n"
@@ -7798,7 +7821,7 @@ class TestTheTitle:
         rules = rules[:rules.index("\n}\n")]
         assert ':root.ttl-run .wrap > nav.tabs,:root.ttl-run .fc-head[data-mode="fixed"]{animation:ttl-bar 1s linear both;' in rules
         assert ":root.ttl-run .wrap > .ttl{animation:ttl-away 1s linear both;" in rules
-        assert rules.count("animation-timeline:scroll(root block)") == 2
+        assert rules.count("animation-timeline:scroll(root block)") == 3   # the third: the Week card's tab's (`fc-fill`)
         assert "animation-range:0px 26px" in rules and "animation-range:0px 100px" in rules
 
     def test_the_browser_takes_them_two_frames_after_they_come_to_rest(self):
