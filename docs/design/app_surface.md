@@ -1531,6 +1531,40 @@ weight at D's size. **Owner's pick: that one ("K").** CSS "THE TITLE",
   console, only the rail); scrolled past the title, the page in view and the
   bar are where they were. Not checked in WebKit by a session.
 
+### A tap breaks the title as a wave (2026-12-24)
+
+Owner's request: tapping the title should look like "a breaking wave coming
+forward toward the reader", a classic A-frame breaking from the middle out;
+texture along the top of the text as it starts to break; white mist as it
+hits the baseline; the mist settles, "then the title text stands up again
+toward the reader like it's the next wave". Judged in the same mock over two
+rounds. **Owner's picks: the break at half speed with a full-speed stand-up
+after; the start of the break a barreling lip, not a crumbling one; blue**
+(over a grayscale). CSS "THE TITLE'S WAVE", `TitleWave`, `TITLE_WAVE`.
+
+- **What it draws.** A WebGL canvas made on the tap and hung from the title,
+  the word on it as a sheet of water. The title grows to 2.12 times its size
+  (less on a narrow screen), tallest in the middle. The lip is a second sheet
+  thrown from the crest: each part flies on from when it left, so it hangs in
+  a plunging wave's arc over a dark hollow, and white comes only where it
+  lands. Then whitewater, mist, and the word tipped up from flat, middle
+  first, onto the title's own place.
+- **Its clock** (`clock`): it leaves at full speed so the tap is answered,
+  eases to half, and goes back to full at the stand-up. The middle throws at
+  1.3 s, the ends are down by 3.4, the title starts to stand at 4.4, and it
+  is over at 5.5. Every frame is worked out from the time alone, so a slow
+  phone drops frames and is never late.
+- **The title is the button**, 44 px tall from the page's top to the bar. A
+  tap while it plays is let go; a drag begun on it scrolls and plays nothing.
+  With reduced motion, or no WebGL, nothing happens.
+- **The context is given back** at the end (and if a shader fails): the maps
+  need the page's few. Checked with three maps up and 20 plays: all three
+  alive.
+- Measured in Chromium on software graphics only: near 60 frames a second at
+  1x sharpness, about 30 at 3x (an earlier round), 0.3 to 0.4 s from the tap
+  to the first frame, nearly all of it building the shaders while the word
+  stands still. Not tried on an iPhone or in WebKit.
+
 ## The Forecast date line held under the tab bar (2026-12-11)
 
 Owner's request: on the Forecast tab, everything from the tab bar's bottom

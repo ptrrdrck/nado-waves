@@ -1049,7 +1049,7 @@ class TestTheSourceLine:
         # No heading until 2026-12-24, when the owner asked for this one
         # (`TestTheTitle`).
         assert SOURCE.count("<h1") == 1
-        assert '<h1 class="ttl" id="ttl"><span>Coronado Beach</span></h1>' in SOURCE
+        assert '<h1 class="ttl" id="ttl"><button type="button" class="ttl-tap"><span>Coronado Beach</span></button></h1>' in SOURCE
 
     def test_the_cycle_line_explains_itself_and_sits_with_the_forecast(self):
         """Forecast only, on docs.html inside the Forecast block. On the
@@ -7629,6 +7629,61 @@ class TestTheTitle:
     def test_the_console_holds_nothing(self):
         got = self._run("scrollY = 10; const a = at(); LAYOUT = 'console'; console.log(JSON.stringify([a, at()]));")
         assert got == [[-10, 16, 16], [0, 0, 0]]
+
+
+class TestTheTitlesWave:
+    """A tap on the title breaks it as a wave (owner's request and picks,
+    2026-12-24: a barreling A-frame, blue, breaking at half speed and standing
+    up at full). app_surface.md, "A tap breaks the title as a wave"."""
+
+    @staticmethod
+    def js():
+        start = SOURCE.index("const TITLE_WAVE = {")
+        return SOURCE[start:SOURCE.index('$("ttl").querySelector(".ttl-tap")', start)]
+
+    def _run(self, script, still="false"):
+        return json.loads(_node_run(f"const stillMotion = () => {still};\n" + self.js() + script))
+
+    def test_the_title_is_the_button_44_px_tall_and_the_wave_never_under_a_finger(self):
+        assert ('<h1 class="ttl" id="ttl"><button type="button" class="ttl-tap"><span>Coronado Beach</span></button></h1>') in SOURCE
+        # 18 over the title's 12, and the 14 down to the bar.
+        assert '.ttl-tap::after{content:"";position:absolute;inset:-18px 0 -14px;' in SOURCE
+        rule = SOURCE[SOURCE.index("\n.ttl-wave{"):]
+        assert "pointer-events:none" in rule[:rule.index("}")]
+        assert SOURCE.count("TitleWave.play(") == 1
+
+    def test_the_whitewater_falls_over_the_tab_bar(self):
+        # As strong as the rule that holds the title at the bar's own level
+        # (20), and after it; without it the bar cut the splash off.
+        held = SOURCE.index(':root:not([data-layout="console"]) .wrap > .ttl{position:fixed')
+        assert held < SOURCE.index(":root .wrap > .ttl.waving{z-index:21}")
+
+    def test_it_breaks_at_half_speed_and_stands_up_at_full(self):
+        rate = "const rate = (s) => +((TitleWave.clock(s + .01) - TitleWave.clock(s - .01)) / .02).toFixed(2);\n"
+        got = self._run(rate + "const at = (x) => { let s = 0; while (TitleWave.clock(s) < x) s += .001; return s; };\n"
+                        "const w = TITLE_WAVE, mid = at(w.break), ends = at(w.break + w.peel + w.fall), up = at(w.next);\n"
+                        "console.log(JSON.stringify({tap: rate(.02), breaking: [mid, ends].map(rate), standing: rate(up + .5), stands: up > ends, s: at(w.end)}));")
+        assert got["tap"] > .9                       # it answers the tap at once
+        assert .5 <= min(got["breaking"]) and max(got["breaking"]) < .52
+        assert got["standing"] > .98
+        assert got["stands"] and 5 < got["s"] < 6
+
+    def test_its_time_never_runs_back(self):
+        got = self._run("let ok = TitleWave.clock(0) === 0; for (let s = 0; s < 6; s += .001) ok = ok && TitleWave.clock(s + .001) > TitleWave.clock(s);\n"
+                        "console.log(JSON.stringify(ok));")
+        assert got is True
+
+    def test_reduced_motion_or_no_webgl_leaves_the_title_alone(self):
+        # Nothing of the page is so much as asked for: `null` would throw.
+        assert self._run("console.log(JSON.stringify([TitleWave.play(null), TitleWave.playing]));", still="true") == [False, False]
+        # A page that cannot draw it (here: nothing to draw on) throws inside.
+        assert self._run("console.log(JSON.stringify([TitleWave.play({querySelector() { throw new Error(); }}), TitleWave.playing]));") == [False, False]
+
+    def test_it_gives_its_context_back(self):
+        # The maps need the page's few WebGL contexts.
+        js = self.js()
+        assert "loseContext()" in js and js.count("free();") == 2
+        assert 'addEventListener("webglcontextlost"' in js
 
 
 class TestThePagerTurnsOn:

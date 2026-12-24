@@ -1896,13 +1896,14 @@ Owner's request, 2026-12-24, picked from a mock.
     loop: none of collect.yml's last 60 runs (from 1 Dec) lost a save, the
     rest not read; the owner's call.
 
-### Group 42: the page's title -- built, no PR yet; branch claude/nifty-volta-bx4c31
+### Group 42: the page's title and its wave -- merged (owner, 2026-12-24); branch claude/nifty-volta-bx4c31
 
 Owner's request, 2026-12-24, picked from a mock.
 
-81. **"Coronado Beach" over the tabs** -- built (the pick, "K", and what was
-    checked: app_surface.md, "The title"). **Open:** the owner's go-ahead to
-    merge; a look on an iPhone, above all the swipe between a tab at its top
-    and one scrolled.
-82. **A tap on the title breaks it as a wave** -- in the mock only, the
-    owner to judge it before it is built into the page.
+81. **"Coronado Beach" over the tabs** -- done (the pick, "K", and what was
+    checked: app_surface.md, "The title"). **Open:** a look on an iPhone,
+    above all the swipe between a tab at its top and one scrolled.
+82. **A tap on the title breaks it as a wave** -- done (the picks and what
+    was measured: app_surface.md, "A tap breaks the title as a wave").
+    **Open:** on an iPhone, how smooth it is and how soon it starts after the
+    tap; the session had no graphics chip to measure with.
