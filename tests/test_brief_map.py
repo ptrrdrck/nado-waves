@@ -29,9 +29,7 @@ def lift(start: str, stop: str) -> str:
 CODE = (lift("function wqNewest(B) {", "// THE MAP. ")
         + lift("const WQ_TOP = ", "// The seabed as one SVG")
         + lift("const WQ_REACH = ", "// The picked station's line opens")
-        + lift("  const MAP_THEMES = {", "  // The map's two other looks")
-        + "const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));\n"
-        + lift("  function bandColours(th, n) {", "\n  }\n") + "\n  }\n"
+        + lift("  const MAP_LOOKS = {", "  // The layer list")
         + f"const SITES = {json.dumps([{'id': i, 'at': [a, b]} for i, a, b in SITES])};\n")
 
 
@@ -80,20 +78,21 @@ def test_the_page_and_the_cut_are_one_plane():
     assert briefmap.scale(lat) == (STORED["kx"], STORED["ky"])
 
 
-def test_the_pictures_colours_are_the_break_maps():
-    """CSS variables, so the theme's change needs no redraw; mixed by the
-    maps' own `bandColours`, both themes, and every band the cut holds has one."""
-    bands = {band for kind, band, _ in STORED["paths"] if kind == "fill"}
-    assert bands == {-1, 0, 1, 2, 3}
+def test_the_pictures_colours_are_the_lines_only_look():
+    """CSS variables, so the theme's change needs no redraw: the maps' own
+    "Lines only" (`MAP_LOOKS.lines`; owner's pick, 2026-12-24), both themes,
+    the water one colour at every depth."""
     for theme, blocks in (("light", 1), ("dark", 2)):
-        # bandColours gives the land first, then the depths from the shallowest.
-        colours = run(f"bandColours(MAP_THEMES.{theme}, 12)")
-        land = run(f"MAP_THEMES.{theme}.land")
-        want = f"--wq-land:{land}; " + " ".join(f"--wq-b{b}:{colours[b + 1 if colours[0] == land else b]};" for b in range(4))
-        assert PAGE.count(want) == blocks, want
-        assert PAGE.count(f"--wq-coast:{run(f'MAP_THEMES.{theme}.coast')};") == blocks
-    for b in range(4):
-        assert f".wq-sea .b{b}{{fill:var(--wq-b{b})}}" in PAGE
+        look = run(f"MAP_LOOKS.lines.{theme}")
+        assert look["shallow"] == look["deep"]
+        rgb = ",".join(str(int(look["contour"][i:i + 2], 16)) for i in (1, 3, 5))
+        opacity = f"{look['contourOpacity']:g}".lstrip("0")
+        assert PAGE.count(f"--wq-land:{look['land']}; --wq-water:{look['shallow']};") == blocks
+        assert PAGE.count(f"--wq-line:rgba({rgb},{opacity}); --wq-coast:{look['coast']}; "
+                          f"--wq-coast-w:{look['coastWidth']};") == blocks
+        assert f".wq-sea .line{{stroke:var(--wq-line);stroke-width:{look['contourWidth']:g}".replace("0.", ".") in PAGE
+    assert ".wq-sea path{fill:var(--wq-water);" in PAGE and ".wq-sea .land{fill:var(--wq-land)}" in PAGE
+    assert "stroke-width:var(--wq-coast-w)}" in PAGE and "--wq-b" not in PAGE
 
 
 def test_simplifying_keeps_a_ring_closed_and_within_its_tolerance():
