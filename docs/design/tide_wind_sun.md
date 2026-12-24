@@ -1066,6 +1066,8 @@ Not built. For the owner's calls; the open questions are listed last.
   called". **(5) hPa in every Units setting** (owner's call, same day, from round 2's
   three versions): the number NWS quotes as "mb"; in inHg the lines are
   hundredths of an inch. A stated exception to `dual`, pinned by test.
+  (Reversed 2026-12-24: "The Pattern box's pressures follow the Units
+  setting", below.)
 - **Round 2's layout** (owner's notes on round 1): the shore line no longer
   changes with the picked break and the rose is gone. The breaks are their
   own area under a rule at the box's foot, North, Center, South as on the
@@ -1269,8 +1271,8 @@ real one from the archive under the classifier on the tiers and the fixed
   (`windRose`, `windRoses`, `WROSE`, `windReading`) and the `data-wind-for`
   tab-following. `patternBox` on LIVE under it; marks one grey; the NWS line
   greys on its own `data-aged-at` (issue + 12 h); a warning past its end is
-  dropped on the reader's clock. hPa in every Units setting, pinned by
-  `TestThePatternBox.test_hpa_in_every_units_setting`. Vocabulary pinned
+  dropped on the reader's clock. hPa in every Units setting (until
+  2026-12-24, below). Vocabulary pinned
   there too: eight words and "No pattern called", no eddy / trade /
   post-frontal, no percentage, NWS lines only under "NWS Discussion" pills
   or "NWS <warning>", never a sentence.
@@ -1864,3 +1866,25 @@ wind's "—" reads about 20: a dash has no tall ink. Both tabs, 320, 390,
 set by hand. Not checked in WebKit. Tests:
 `TestTheLocalWindOnTheForecastTab.test_light_is_on_a_line_of_its_own_so_the_roses_stay_in_line`,
 `TestTheCardSpacing.test_the_shore_boxs_name_to_its_side`.
+
+### The Pattern box's pressures follow the Units setting (2026-12-24)
+
+Owner's request: the desert's pressures in inHg, "at least for
+imperial/both". It reverses the call of 2026-12-13 (hPa on every setting, as
+NWS quotes them in mb). The pre-frontal line's 12 h fall follows too (owner's
+yes, same day), so the box never mixes units from one pattern to the next.
+
+**As built:** `patDiff` puts both through `dual`: "+0.14 inHg" on imperial,
+"+4.7 hPa" on metric, "+0.14 inHg (+4.7 hPa)" on both; the fall has no sign
+("down 0.18 inHg"). inHg to hundredths (0.34 hPa a step), which keeps the
+classes' lines apart: SAN-TPH's 5 and 8 hPa are 0.15 and 0.24, SAN-DAG's 2
+and 3 are 0.06 and 0.09. A difference that rounds to zero has no sign, since
+"+0.00" would claim a push the figure does not show. The rules, the payload
+(`san_tph_hpa`, `san_dag_hpa`, `hpa_12h`) and the docs page's rules table
+stay in hPa.
+
+**Measured** in Chromium on the published bundle of 2026-12-24 17:00Z (a
+real "Offshore flow"; the pre-frontal case set by hand), 320, 390 and 1280
+px, all three settings: nothing overflows, three lines at most but for the
+desert line on "both" at 320, four. Not checked in WebKit. Test:
+`TestThePatternBox.test_pressures_follow_the_units_setting`.

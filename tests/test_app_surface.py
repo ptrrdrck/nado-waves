@@ -7772,14 +7772,14 @@ class TestThePatternBox:
     by 2026-12-15; rounds 9-10, 2026-12-19; `windregime.box`): the class
     in nine words by its symbol, and in a fold shut by default one "why"
     sentence, one evidence line and NWS San Diego's sentence, all in this
-    project's own words, never NWS's text; the desert's pressures in hPa on
-    every Units setting; a warning outside the fold; the sentences pinned."""
+    project's own words, never NWS's text; its pressures in the
+    reader's units; a warning outside the fold; the sentences pinned."""
 
     REGIMES = ("santa_ana", "offshore_flow", "prefrontal", "behind_front", "tropical", "sea_breeze",
                "onshore_flow", "land_breeze", "calm", "other")
     LIFT = ("TAB_KERN", "headPills", "speed", "point", "ALERT_TRI", "PATTERN_WORDS", "NWS_NAME", "NWS_SAYS",
             "NWS_NOT_NAMED", "nwsSentence", "patWarn", "patSince", "patHour", "patUntil",
-            "PAT_ZONES", "PATTERN_WHY", "PAT_WIND", "patStrength", "PAT_STATIONS", "patPressures",
+            "PAT_ZONES", "PATTERN_WHY", "PAT_WIND", "patStrength", "PAT_STATIONS", "patDiff", "patPressures",
             "patEvidence", "patWhy", "patAngle", "sense", "patternBox")
     # The symbols' drawing, one block (its helpers span lines).
     SYMS = SOURCE[SOURCE.index("const PAT_WAVE = "):SOURCE.index("// NWS SAN DIEGO AS A SENTENCE")]
@@ -7793,7 +7793,7 @@ class TestThePatternBox:
         js = ("process.env.TZ = 'America/Los_Angeles';\n"
               + SOURCE[SOURCE.index("const MPH_PER_KT = "):SOURCE.index("\n", SOURCE.index("const MPH_PER_KT = ")) + 1]
               + UNITS_JS.replace('let UNITS = "both";', f'let UNITS = "{units}";')
-              + kern + "const fahrenheit = (c) => c * 9 / 5 + 32;\n"
+              + kern + "const fahrenheit = (c) => c * 9 / 5 + 32;\nconst HPA_PER_INHG = 33.8639;\n"
               + COAST + CLOCK + _lift("onDay") +
               "const agedAttr = (iso) => (iso ? ` data-aged-at=\"${iso}\"` : '');\n"
               "const CHAIN = 'now'; const pid = (id) => `${CHAIN}-${id}`;\n"
@@ -7823,6 +7823,7 @@ class TestThePatternBox:
     def _text(html):
         import re
         html = re.sub(r'<span class="sign">([\u2212+])</span>', r"\1", html)    # a raised sign, inline
+        html = re.sub(r'<span class="unit">(\([^<]*\))</span>', r"\1", html)    # "both"'s bracket, inline
         return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
 
     def _story(self, payloads, units="imperial"):
@@ -7872,7 +7873,7 @@ class TestThePatternBox:
         ])
         assert got[0] == {"class": "Pre-frontal southerly",
                           "why": "A front is coming: the pressure is falling, and the wind is a strong southerly.",
-                          "ev": "Pressure at North Island down 9.3 hPa in 12 h, the wind from S at 28 mph."}
+                          "ev": "Pressure at North Island down 0.27 inHg in 12 h, the wind from S at 28 mph."}
         assert got[1]["why"] == "Tropical air: humid, on a wind from E round to SW."
         assert got[1]["ev"] == "Dewpoint 65 °F, the wind from S."
         assert got[2]["why"] == "Daytime, and the wind is off the sea." and got[2]["ev"] == "The wind from S at noon."
@@ -8130,22 +8131,30 @@ class TestThePatternBox:
         for r, h, svg in zip(self.REGIMES, html, svgs):
             assert f'<div class="pat-head" data-pat-head>{svg}<span class="pat-class"' in h, r
 
-    def test_hpa_in_every_units_setting(self):
-        """The stated exception to `dual` (owner's call, 2026-12-13): the
-        number NWS quotes as "mb"; in inHg the lines would be hundredths.
-        Desert minus San Diego, so "+" pushes toward the coast."""
-        line = "Air pressure (vs. San Diego): Daggett, Mojave +4.7 hPa and Tonopah, Nevada +5.1 hPa."
-        for units in ("imperial", "metric", "both"):
-            got = self._story([self._payload()], units)[0]
-            assert got["ev"] == line, units
-            assert "inHg" not in self._text(self._box([self._payload()], units)[0])
+    def test_pressures_follow_the_units_setting(self):
+        """Owner's call, 2026-12-24 (it was hPa on every setting): inHg to
+        hundredths on imperial, hPa on metric, both in "both". Desert minus
+        San Diego, so "+" pushes toward the coast."""
+        lines = {"imperial": "Daggett, Mojave +0.14 inHg and Tonopah, Nevada +0.15 inHg.",
+                 "metric": "Daggett, Mojave +4.7 hPa and Tonopah, Nevada +5.1 hPa.",
+                 "both": "Daggett, Mojave +0.14 inHg (+4.7 hPa) and Tonopah, Nevada +0.15 inHg (+5.1 hPa)."}
+        prefrontal = self._payload(regime="prefrontal", measure={"kind": "tendency", "hpa_12h": -6.1}, signs=None)
+        falls = {"imperial": "down 0.18 inHg in 12 h", "metric": "down 6.1 hPa in 12 h",
+                 "both": "down 0.18 inHg (6.1 hPa) in 12 h"}
+        for units, line in lines.items():
+            desert, front = self._story([self._payload(), prefrontal], units)
+            assert desert["ev"] == "Air pressure (vs. San Diego): " + line, units
+            assert falls[units] in front["ev"], units
         other = self._payload(regime="offshore_flow", gradient={
             "san_tph_hpa": -6.2, "san_dag_hpa": 2.6, "hour_utc": "2026-12-13T22:00:00Z",
             "tph_last_utc": None, "dag_last_utc": None})
-        assert self._story([other])[0]["ev"] == ("Air pressure (vs. San Diego): Daggett, Mojave −2.6 hPa "
-                                                 "and Tonopah, Nevada +6.2 hPa.")
-        prefrontal = self._payload(regime="prefrontal", measure={"kind": "tendency", "hpa_12h": -6.1}, signs=None)
-        assert "down 6.1 hPa in 12 h" in self._story([prefrontal], "metric")[0]["ev"]
+        assert self._story([other])[0]["ev"] == ("Air pressure (vs. San Diego): Daggett, Mojave −0.08 inHg "
+                                                 "and Tonopah, Nevada +0.18 inHg.")
+        # A difference that rounds to nothing points neither way.
+        flat = self._payload(regime="offshore_flow", gradient={
+            "san_tph_hpa": -6.2, "san_dag_hpa": 0.1, "hour_utc": "2026-12-13T22:00:00Z",
+            "tph_last_utc": None, "dag_last_utc": None})
+        assert "Mojave 0.00 inHg (−0.1 hPa) and" in self._story([flat], "both")[0]["ev"]
         tropical = self._payload(regime="tropical", measure={"kind": "dewpoint", "c": 18.9}, signs=None)
         assert self._story([tropical])[0]["ev"].startswith("Dewpoint 66 °F")
         assert self._story([tropical], "metric")[0]["ev"].startswith("Dewpoint 19 °C")
@@ -8156,7 +8165,7 @@ class TestThePatternBox:
             "tph_last_utc": "2026-12-13T22:00:00Z", "dag_last_utc": "2026-12-13T21:00:00Z"})
         html = self._box([p])[0]
         assert ('Daggett, Mojave <span class="pat-late">not in since 1:00 PM</span> and Tonopah, Nevada '
-                '<span class="sign">+</span>6.6 hPa.') in html
+                '<span class="sign">+</span>0.19 inHg.') in html
 
     def test_the_story_lines_styles(self):
         """Round 8: the class at 15 px 600 ink (the first line of the Swell
