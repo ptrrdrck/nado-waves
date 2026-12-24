@@ -1867,7 +1867,7 @@ Owner's request, 2026-12-24, approved from a mock after four rounds.
     the newest; briefing.md. The first collection after it merges picks up
     the two known, Center's and South's of 22 Dec.
 
-### Group 40: the Briefing's height and its tray -- merged (PR #322); item 78 built (branch claude/festive-mccarthy-1y51o9)
+### Group 40: the Briefing's height and its tray -- merged (PR #322), items 78 and 79 after it
 
 Owner's request, 2026-12-24, picked from a mock.
 
@@ -1879,10 +1879,10 @@ Owner's request, 2026-12-24, picked from a mock.
 78. **The break tabs' tray on the same tab, and the Briefing's tab joined to
     its card** -- built, tried by the owner in the mock ("Looks good"). What
     changed and what was measured: app_surface.md, "The Swell card's tabs box
-    and tray"; briefing.md, "Its join to the card". **Open:** the owner's
-    go-ahead to merge, and a look at the join on an iPhone.
+    and tray"; briefing.md, "Its join to the card". Merged on
+    the owner's go-ahead, 2026-12-24. **Open:** a look at the join on an
+    iPhone.
 79. **The Briefing opened by a swipe down** from between its line's text and
-    the Swell card's title -- built, in the mock for the owner to try.
+    the Swell card's title -- merged with item 78 on the same go-ahead.
     briefing.md, "The way open by a finger". **Open:** how it feels on an
-    iPhone (Safari must give up its own pull at the top of the page), and
-    the go-ahead to merge with item 78.
+    iPhone (Safari must give up its own pull at the top of the page).
