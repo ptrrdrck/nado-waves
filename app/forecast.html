@@ -208,11 +208,14 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
    and heavier than the words round them, the metric in brackets left grey
    (same day). */
 .briefing{display:flex;flex-direction:column;gap:6px;padding:0 13px}
-/* Open, it is at most half the reader's screen (owner's call, 2026-10-16):
-   shorter, it is its own height; longer, it scrolls inside itself and the
-   rest is cut off at the cards' edge, so the cards never move down past
-   half a screen. dvh where the browser has it, so a phone's collapsing
-   toolbar does not leave it a bar too tall. At either end its scroll
+/* Open, it is its own height where the screen has the room (owner's choice,
+   2026-12-24; at most half the screen until then, still the least it may
+   have, and the rule in a browser without svh): longer, it scrolls inside
+   itself and the rest is cut off at the cards' edge. The room is the
+   screen's less what stands above the fold (--brief-from, `fitBriefRoom`),
+   the tray's lift and --brief-peek, the first card's title row, so the tray
+   that closes it is never off the screen. dvh and svh, so a phone's
+   collapsing toolbar does not leave it a bar too tall. At either end its scroll
    carries on to the page (owner's requests, 2026-10-23 and -24): a swipe
    down at its top reaches the page, so pull-to-refresh works from inside
    it, and a swipe up at its bottom scrolls on down the page. */
@@ -234,7 +237,7 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
    .wrap's 18 px -- to that card's top edge, so the next line shows there,
    and while more lies below, its last 44 px fade out. Scrolled to the end,
    the fade clears (`briefEdges`). The cards sit where they did: the reach
-   takes back the gap it covers, so it is still half a screen. */
+   takes back the gap it covers. */
 .briefing{--brief-reach:18px;--brief-top:12px;--brief-ink:3.5px}
 /* Nothing in it is ever drawn nearer its line than its first line's ink
    sits at rest, --brief-ink into its contents: 23 px under the line's text
@@ -243,6 +246,36 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
    under the line holds (owner's reports, 2026-10-31). */
 @property --brief-fade{syntax:"<length>";inherits:false;initial-value:0px}
 .briefing .fold-body.more-below{--brief-fade:44px}  /* BRIEF_FADE_PX */
+@supports (height:1svh){
+.briefing .fold-body{max-height:max(calc(50dvh + var(--brief-reach)),
+  calc(100svh - var(--brief-from,158px) - var(--brief-lift) - var(--brief-peek) - env(safe-area-inset-bottom,0px)))}
+}
+/* THE TRAY (owner's request and choices, 2026-12-24, from a mock): open, the
+   first card grows a tab from its top edge with two short lines on it, to
+   drag or flick up, or tap, to close the fold (`wireBriefTray`). The cards
+   stand --brief-lift lower for it. Its touch target is wider and taller than
+   what is drawn. What rises is clipped at the card's edge, so it grows out
+   of it. Not on the wide layouts, whose fold is always open. */
+:root{--brief-lift:8px;--brief-peek:48px}
+#now-panel.brief-open{position:relative;margin-top:var(--brief-lift)}
+/* Dragged up, the cards slide over the fold, which stays as it is; their
+   gaps are paper then, so it never shows between two of them. */
+#now-panel.brief-held{background:var(--paper);will-change:transform}
+.brief-tray{position:absolute;z-index:1;left:50%;top:-34px;transform:translateX(-50%);width:150px;height:43px;
+            margin:0;padding:0;border:0;background:none;color:var(--faint);cursor:grab;touch-action:none;
+            -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:root:is([data-layout="stack"],[data-layout="console"]) .brief-tray{display:none}
+.brief-tray:hover{color:var(--soft)}
+.brief-held > .brief-tray{color:var(--ink);cursor:grabbing}
+.brief-tray:focus{outline:none}
+.brief-tray:focus-visible .brief-tray-lines{outline:2px solid var(--surf);outline-offset:5px;border-radius:3px}
+.brief-tray-clip{position:absolute;inset:14px 0 8px;overflow:hidden;pointer-events:none}
+.brief-tray-rise{position:absolute;inset:0}
+.brief-tray-rise svg{position:absolute;left:50%;top:0;margin-left:-42px;display:block;overflow:visible}
+.brief-tray-rise .fill{fill:var(--card)}
+.brief-tray-rise .edge{fill:none;stroke:var(--line);stroke-width:1}
+.brief-tray-lines{position:absolute;left:50%;top:7px;margin-left:-11px;display:grid;gap:4px}
+.brief-tray-lines i{display:block;width:22px;height:2px;border-radius:1px;background:currentColor;transition:background .12s}
 /* Opening and closing it slides (owner's settings, same day): `slideBrief`
    grows or shrinks it from its bottom edge only, so the space under the
    line never closes up, and nothing that slides is drawn above where the
@@ -2431,6 +2464,13 @@ nav.tabs{position:relative}
          offshore/onshore reading is per-break, and that stays in each break's
          tab: the three shore normals span 27 degrees. -->
     <section id="now-panel">
+      <!-- The tray that closes the open Briefing (`wireBriefTray`). -->
+      <button type="button" class="brief-tray" id="brief-tray" aria-controls="brief-body"
+        aria-label="Close the Briefing" hidden><span class="brief-tray-clip"><span class="brief-tray-rise"><svg width="84"
+        height="22" viewBox="0 0 84 22" aria-hidden="true"><path class="fill"
+        d="M0 20Q6 20 6 14V9Q6 .5 14.5 .5H69.5Q78 .5 78 9V14Q78 20 84 20V22H0Z"/><path class="edge"
+        d="M0 20Q6 20 6 14V9Q6 .5 14.5 .5H69.5Q78 .5 78 9V14Q78 20 84 20"/></svg><span
+        class="brief-tray-lines"><i></i><i></i></span></span></span></button>
       <div class="conditions" id="now-conditions"></div>
     </section>
   </div>
@@ -4661,7 +4701,7 @@ function slideBriefCont(open) {
   if (!cont || !BRIEFING) return;
   if (BRIEF_CONT_MOVE) { BRIEF_CONT_MOVE.forEach((a) => a.cancel()); BRIEF_CONT_MOVE = null; }
   const want = open && briefRest(BRIEFING, BRIEF_FIT).length > 0;
-  const still = WIDE() || typeof cont.animate !== "function"
+  const still = BRIEF_LANDING || WIDE() || typeof cont.animate !== "function"
     || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   if (still || want === !cont.hidden) { cont.hidden = !want; return; }
   cont.hidden = false;
@@ -4707,6 +4747,7 @@ function setBriefOpen(open) {
   if (body) slideBrief(body, open);
   slideBriefCont(open);
   if (tri) swapBriefTri(open);
+  growBriefTray(open);
   if (open) briefSeen();
 }
 // The line's triangle and the alert lines' hand over (owner's request,
@@ -4796,8 +4837,9 @@ function slideBrief(body, open) {
   BRIEF_MOVES = [];
   body.classList.remove("moving");
   if (open) { body.hidden = false; wqMount(); }
+  if (open) fitBriefRoom();
   briefEdges(true);
-  const still = WIDE() || typeof body.animate !== "function"
+  const still = BRIEF_LANDING || WIDE() || typeof body.animate !== "function"
     || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   if (still) { body.hidden = !open; return; }
   const cs = getComputedStyle(body), h = body.getBoundingClientRect().height;
@@ -4823,6 +4865,234 @@ function slideBrief(body, open) {
     if (!open) body.hidden = true;
     briefEdges(true);
   };
+}
+// Where the open fold starts on the page, with the line carried on if it has
+// one: what its height is worked out from (--brief-from). From the page's own
+// top, not the screen's: a page beside the one in view is held off its place
+// (`pagerPlace`). Never read while the fold or that line is sliding.
+const briefSliding = () => Boolean(BRIEF_CONT_MOVE) || BRIEF_MOVES.some((a) => a.playState === "running");
+function fitBriefRoom() {
+  const body = $("brief-body"), cont = document.querySelector("[data-brief-cont]"), pager = $("pager");
+  if (!body || body.hidden || WIDE()) return;
+  const shut = cont && cont.hidden;
+  if (shut) cont.hidden = !briefRest(BRIEFING, BRIEF_FIT).length;
+  const from = pager.getBoundingClientRect().top + scrollY + (parseFloat(getComputedStyle(pager).paddingTop) || 0)
+    + body.getBoundingClientRect().top - $("now-page").getBoundingClientRect().top;
+  if (shut) cont.hidden = true;
+  document.documentElement.style.setProperty("--brief-from", `${Math.round(from)}px`);
+}
+
+// THE TRAY on the first card's top edge (owner's request and choices,
+// 2026-12-24, from a mock: the tab, two even lines, the fold as tall as the
+// screen has room for): dragged or flicked up, or tapped, it closes the open
+// Briefing. It grows and sinks on the fold's own slide. Under a finger the
+// cards move by a transform alone, over the fold, so nothing is laid out or
+// painted while it is down; let go, they run on from the finger's own speed
+// as an animation the browser can carry without the script, and landing, the
+// fold is closed for real and the transform dropped in the same frame.
+let BRIEF_LANDING = false;      // the drag has already moved everything: nothing slides
+let BRIEF_DRAG = null;          // the cards off their place: under a finger, or running on
+let BRIEF_TRAY_MOVES = [];
+const TRAY_RISE_PX = 20;        // how far the tab stands above the card
+const TRAY_SINK_PX = 34;        // the way left as it sinks into the card
+const TRAY_GIVE_PX = 14;        // the most the cards give to a pull down
+const trayShown = () => BRIEF_OPEN && !WIDE() && !$("briefing").hidden && Boolean($("brief-body"));
+const trayRise = () => $("brief-tray").querySelector(".brief-tray-rise");
+function syncBriefTray() {
+  BRIEF_TRAY_MOVES.forEach((a) => { a.onfinish = null; a.cancel(); });
+  BRIEF_TRAY_MOVES = [];
+  const on = trayShown();
+  $("now-panel").classList.toggle("brief-open", on);
+  $("brief-tray").hidden = !on;
+  $("brief-tray").style.pointerEvents = "";
+  if (on && !briefSliding()) fitBriefRoom();
+}
+function growBriefTray(open) {
+  const panel = $("now-panel"), tray = $("brief-tray");
+  syncBriefTray();
+  if (BRIEF_LANDING || WIDE() || typeof panel.animate !== "function"
+      || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  panel.classList.add("brief-open");
+  tray.hidden = false;
+  // On its way shut it passes over the Briefing's line, and must not take
+  // that line's taps.
+  tray.style.pointerEvents = open ? "" : "none";
+  const timing = {duration: BRIEF_SLIDE.ms, easing: BRIEF_SLIDE.ease, fill: "both"};
+  const down = {transform: `translateY(${TRAY_RISE_PX}px)`}, up = {transform: "translateY(0px)"};
+  const flat = {marginTop: "0px"}, lift = {marginTop: getComputedStyle(panel).marginTop};
+  BRIEF_TRAY_MOVES = [trayRise().animate(open ? [down, up] : [up, down], timing),
+                      panel.animate(open ? [flat, lift] : [lift, flat], timing)];
+  BRIEF_TRAY_MOVES[0].onfinish = syncBriefTray;
+}
+// Taken up: any slide under way ends first, and the way to go is measured.
+// Scrolled down the page, the cards stop where they are: closed, the page is
+// scrolled so that they stand there, never carried off the screen.
+function holdBriefTray() {
+  if (BRIEF_MOVES.length) BRIEF_MOVES[0].finish();
+  if (BRIEF_CONT_MOVE) BRIEF_CONT_MOVE.forEach((a) => a.finish());
+  if (BRIEF_MOVES.length) BRIEF_MOVES[0].onfinish();
+  if (BRIEF_CONT_MOVE) BRIEF_CONT_MOVE[0].onfinish();
+  if (BRIEF_TRAY_MOVES.length) syncBriefTray();
+  const top = $("now-panel").getBoundingClientRect().top;
+  const shutTop = document.querySelector("[data-brief-head]").getBoundingClientRect().bottom + scrollY
+    + (parseFloat(getComputedStyle($("now-page")).rowGap) || 0);
+  const run = Math.max(0, top - shutTop);
+  BRIEF_DRAG = {run, by: Math.max(0, shutTop - (top - run)) - scrollY, at: 0, shut: false, anims: [], way: null,
+                cont: document.querySelector("[data-brief-cont]")};
+}
+// What each moving part looks like with the cards `x` px up.
+const trayAt = (d, x) => ({
+  cards: {transform: `translate3d(0,${-x}px,0)`},
+  rise: {transform: `translateY(${TRAY_RISE_PX * (d.run ? Math.max(0, 1 - Math.max(0, d.run - x) / TRAY_SINK_PX) : 0)}px)`},
+  cont: {opacity: d.run ? Math.max(0, Math.min(1, (d.run - x - 24) / 50)) : 1},
+});
+function placeBriefTray(x) {
+  const d = BRIEF_DRAG, look = trayAt(d, x);
+  d.at = x;
+  $("now-panel").style.transform = look.cards.transform;
+  trayRise().style.transform = look.rise.transform;
+  if (d.cont) d.cont.style.opacity = look.cont.opacity;
+}
+function dropBriefTray() {
+  const d = BRIEF_DRAG;
+  if (!d) return;
+  BRIEF_DRAG = null;
+  d.anims.forEach((a) => { a.onfinish = null; a.cancel(); });
+  $("now-panel").style.transform = "";
+  trayRise().style.transform = "";
+  if (d.cont) d.cont.style.opacity = "";
+  $("brief-tray").style.pointerEvents = "";
+}
+function landBriefTray() {
+  const d = BRIEF_DRAG, tray = $("brief-tray");
+  dropBriefTray();
+  if (!d || !d.shut) return;
+  const keyed = document.activeElement === tray && tray.matches(":focus-visible");
+  const to = Math.max(0, scrollY + d.by);      // read before the page is shorter
+  BRIEF_LANDING = true;
+  try { setBriefOpen(false); } finally { BRIEF_LANDING = false; }
+  if (Math.abs(scrollY - to) > 0.5) scrollTo({top: to, behavior: "instant"});
+  const btn = document.querySelector("[data-brief-toggle]");
+  if (keyed && btn) btn.focus({preventScroll: true});
+}
+// A redraw, or a tap on the line, while the cards are off their place: a
+// closing under way lands first, anything else goes back.
+function endBriefTray() {
+  if (BRIEF_DRAG && BRIEF_DRAG.shut) landBriefTray(); else dropBriefTray();
+}
+// On to its end from the finger's own speed `v` (px a ms, up): a critically
+// damped spring, about as long as the fold's slide, worked out beforehand.
+const TRAY_SPRING = 0.028, TRAY_STEP_MS = 1000 / 60;
+function trayWay(from, goal, v) {
+  const x0 = from - goal, b = v + TRAY_SPRING * x0, way = [from];
+  for (let t = TRAY_STEP_MS; t < 700; t += TRAY_STEP_MS) {
+    const x = goal + (x0 + b * t) * Math.exp(-TRAY_SPRING * t);
+    if (goal > 0 ? x >= goal - 0.4 : Math.abs(x) < 0.4) break;
+    way.push(Math.max(-TRAY_GIVE_PX, x));
+  }
+  way.push(goal);
+  return way;
+}
+function runBriefTray(shut, v) {
+  const d = BRIEF_DRAG, panel = $("now-panel");
+  d.shut = shut;
+  if (shut) $("brief-tray").style.pointerEvents = "none";
+  d.way = trayWay(d.at, shut ? d.run : 0, v);
+  if (d.way.every((x) => Math.abs(x - d.way[0]) < 0.5) || typeof panel.animate !== "function"
+      || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    landBriefTray();
+    return;
+  }
+  const timing = {duration: (d.way.length - 1) * TRAY_STEP_MS, fill: "both"};
+  const looks = d.way.map((x) => trayAt(d, x));
+  d.anims = [panel.animate(looks.map((l) => l.cards), timing), trayRise().animate(looks.map((l) => l.rise), timing)];
+  if (d.cont) d.anims.push(d.cont.animate(looks.map((l) => l.cont), timing));
+  d.anims[0].onfinish = landBriefTray;
+}
+// How far up they are now, running on or not.
+function trayNow() {
+  const d = BRIEF_DRAG;
+  if (!d.anims.length) return d.at;
+  const at = (Number(d.anims[0].currentTime) || 0) / TRAY_STEP_MS, i = Math.min(d.way.length - 1, Math.floor(at));
+  const next = d.way[Math.min(d.way.length - 1, i + 1)];
+  return d.way[i] + (next - d.way[i]) * (at - i);
+}
+// Any real flick up closes it (180 px a second), or a third of the way.
+const trayShuts = (up, run, v) => (v > 0.18 && up > 8) || (v > -0.15 && run > 0 && up > run * 0.33);
+const TRAY_TAP_PX = 6;
+function wireBriefTray() {
+  const tray = $("brief-tray"), panel = $("now-panel");
+  let P = null, used = -1e9;
+  tray.addEventListener("pointerdown", (e) => {
+    if (P || (e.pointerType === "mouse" && e.button !== 0) || !trayShown()) return;
+    // Taken again on its way back down: from where it is.
+    const from = BRIEF_DRAG ? trayNow() : 0;
+    P = {id: e.pointerId, x0: e.clientX, y0: e.clientY + from, y: e.clientY, moved: false, raf: 0,
+         log: [[e.timeStamp, e.clientY]]};
+    tray.setPointerCapture(e.pointerId);
+    panel.classList.add("brief-held");        // the cards' layer is ready before they move
+    if (BRIEF_DRAG) { dropBriefTray(); holdBriefTray(); placeBriefTray(from); P.moved = true; }
+  });
+  tray.addEventListener("pointermove", (e) => {
+    if (!P || e.pointerId !== P.id) return;
+    P.y = e.clientY;
+    P.log.push([e.timeStamp, e.clientY]);
+    while (P.log.length > 2 && e.timeStamp - P.log[0][0] > 90) P.log.shift();
+    if (!P.moved) {
+      if (Math.hypot(e.clientX - P.x0, P.y - P.y0) < TRAY_TAP_PX) return;      // sideways is no tap either
+      P.moved = true;
+      holdBriefTray();
+    }
+    if (!P.raf) P.raf = requestAnimationFrame(() => {
+      if (!P) return;
+      P.raf = 0;
+      if (!BRIEF_DRAG) return;               // a redraw took it
+      const up = P.y0 - P.y;
+      placeBriefTray(up >= 0 ? Math.min(up, BRIEF_DRAG.run) : -TRAY_GIVE_PX * (1 - Math.exp(up / 40)));
+    });
+  });
+  const lift = (e) => {
+    if (!P || e.pointerId !== P.id) return;
+    const p = P, off = e.type === "pointercancel";
+    P = null;
+    cancelAnimationFrame(p.raf);
+    used = performance.now();
+    if (!p.moved) {
+      if (!off) { holdBriefTray(); runBriefTray(true, 0); }
+    } else if (BRIEF_DRAG) {
+      const a = p.log[0], b = p.log[p.log.length - 1];
+      const idle = e.timeStamp - b[0] > 80;  // held still before it was let go
+      const v = !idle && b[0] > a[0] ? (a[1] - b[1]) / (b[0] - a[0]) : 0, up = p.y0 - p.y;
+      if (up > 0) placeBriefTray(Math.min(up, BRIEF_DRAG.run));
+      runBriefTray(!off && trayShuts(up, BRIEF_DRAG.run, v), Math.max(-3, Math.min(5, v)));
+    }
+    const rest = () => {
+      if (P) return;
+      if (BRIEF_DRAG) requestAnimationFrame(rest); else panel.classList.remove("brief-held");
+    };
+    rest();
+  };
+  tray.addEventListener("pointerup", lift);
+  tray.addEventListener("pointercancel", lift);
+  // The keyboard and switch access; a finger's or a mouse's click is the tap above.
+  tray.addEventListener("click", () => {
+    if (performance.now() - used < 500 || BRIEF_DRAG || !trayShown()) return;
+    holdBriefTray();
+    runBriefTray(true, 0);
+  });
+  // The touch is the tray's alone: never the page's scroll, and never a click
+  // on what has moved under the finger once the fold is closed.
+  for (const type of ["touchmove", "touchend"]) {
+    tray.addEventListener(type, (e) => { if (e.cancelable) e.preventDefault(); }, {passive: false});
+  }
+  // The line wrapping anew, the page's font or a turned phone moves where the fold starts.
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => requestAnimationFrame(() => {
+      if (!trayShown() || P || BRIEF_DRAG || briefSliding()) return;
+      fitBriefRoom();
+      briefEdges(true);
+    })).observe($("briefing"));
+  }
 }
 // EVERY OTHER FOLD SLIDES THE SAME WAY (owner's settings, 2026-11-01, from
 // a mock of the real page): the calculation, the Charts lines, Origin, the
@@ -12669,6 +12939,7 @@ function drawForecast() {
 // The LIVE page: the Briefing, then the cards.
 function drawLive() {
   note();
+  endBriefTray();
   endBriefTri();
   const brief = briefingFold(BRIEFING);
   $("briefing").hidden = !brief;
@@ -12682,6 +12953,7 @@ function drawLive() {
   // A redraw keeps the reader's place in the open fold (owner's request,
   // 2026-10-24: every refresh put it back at its top).
   const briefBody = $("brief-body");
+  syncBriefTray();
   if (briefBody && BRIEF_SCROLL > 0) briefBody.scrollTop = BRIEF_SCROLL;
   briefEdges(true);
   // An update drawn into an open fold has been read; on a wide screen, where
@@ -13275,7 +13547,8 @@ function wirePager() {
     pagerWaitNow();
     pagerPlace(1 - PG.at);
     const t = e.touches[0];
-    const own = e.target.closest && e.target.closest("[data-overview], .chart-body .plot");
+    const own = e.target.closest && e.target.closest("[data-overview], .chart-body .plot")
+      || e.target.id === "brief-tray";
     PG.x0 = e.touches.length === 1 && !own ? [t.clientX, t.clientY] : null;
   }, {passive: true, capture: true});
   // A one-finger move that goes sideways is the pager's: the map's "two
@@ -13964,6 +14237,7 @@ function boot(data, observed, measured, series, windtide) {
     if (e.target.id === "brief-body") { BRIEF_SCROLL = e.target.scrollTop; briefEdges(false); }
   }, {capture: true, passive: true});
   window.addEventListener("resize", () => briefEdges(true), {passive: true});
+  wireBriefTray();
   $("fc-alerts").addEventListener("click", toggleAlert);
   $("fc-alert-toggle").addEventListener("click", toggleFcAlerts);
   $("briefing").addEventListener("pointerdown", (e) => {
@@ -13971,8 +14245,12 @@ function boot(data, observed, measured, series, windtide) {
   }, {passive: true});
   $("briefing").addEventListener("click", (e) => {
     // The line carried on is the line's, so it opens and shuts the fold
-    // as the line does (owner's request, 2026-11-02).
-    if (!WIDE() && e.target.closest("[data-brief-head], [data-brief-cont]") && !e.target.closest("a")) setBriefOpen(!BRIEF_OPEN);
+    // as the line does (owner's request, 2026-11-02). What was tapped is
+    // read first: a closing the tray has under way lands before the line
+    // turns it, and landing writes the line anew.
+    const line = !WIDE() && e.target.closest("[data-brief-head], [data-brief-cont]") && !e.target.closest("a");
+    endBriefTray();
+    if (line) setBriefOpen(!BRIEF_OPEN);
     toggleAlert(e);
     const row = e.target.closest("[data-brief-row]");
     if (row) {

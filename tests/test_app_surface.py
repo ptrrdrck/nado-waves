@@ -5023,13 +5023,94 @@ class TestTheBriefing:
         assert SOURCE.index('id="now-page"') < SOURCE.index('id="briefing"') < SOURCE.index('id="now-panel"')
         assert 'class="briefing"' in SOURCE and 'class="cond briefing' not in SOURCE
 
-    def test_open_it_is_at_most_half_the_screen_and_scrolls_inside(self):
-        """Owner's call, 2026-10-16: shorter than half the screen it is its
-        own height; longer, it scrolls within itself, cut at the cards."""
+    def test_open_it_is_as_tall_as_the_screen_has_room_for_and_scrolls_inside(self):
+        """Owner's choice, 2026-12-24 (at most half the screen from 2026-10-16
+        until then): its own height where that fits; longer, it scrolls within
+        itself, cut at the cards, which keep the tray and the first card's
+        title row on the screen. Half is the least it may have, and the rule
+        in a browser without svh."""
         rule = SOURCE[SOURCE.index(".briefing .fold-body{"):]
         rule = rule[:rule.index("}")]
         assert "max-height:calc(50dvh + var(--brief-reach))" in rule and "overflow-y:auto" in rule
         assert "height:" not in rule.replace("max-height:", "")
+        assert ("@supports (height:1svh){\n"
+                ".briefing .fold-body{max-height:max(calc(50dvh + var(--brief-reach)),\n"
+                "  calc(100svh - var(--brief-from,158px) - var(--brief-lift) - var(--brief-peek)"
+                " - env(safe-area-inset-bottom,0px)))}\n}") in SOURCE
+        assert ":root{--brief-lift:8px;--brief-peek:48px}" in SOURCE
+        # Later than the rule it takes over from, and the wide layouts, always
+        # open, keep no limit at all.
+        assert SOURCE.index(".briefing .fold-body{display:flex") < SOURCE.index("@supports (height:1svh){")
+        assert ':root[data-layout="console"] .briefing .fold-body{max-height:none' in SOURCE
+        # Where it starts is read from the page's own top: the page beside the
+        # one in view is held off its place. Never mid-slide.
+        room = self.BLOCK[self.BLOCK.index("function fitBriefRoom"):]
+        room = room[:room.index("\n}\n")]
+        assert '- $("now-page").getBoundingClientRect().top' in room
+        assert "if (on && !briefSliding()) fitBriefRoom();" in self.BLOCK
+
+    def test_a_tray_on_the_first_card_closes_it(self):
+        """Owner's request and choices, 2026-12-24, from a mock: the tab, two
+        even lines; dragged or flicked up, or tapped. A real button, named,
+        with a target larger than what is drawn; hidden with the fold shut
+        and on the wide layouts, whose fold is always open."""
+        tag = SOURCE[SOURCE.index('<button type="button" class="brief-tray"'):]
+        tag = tag[:tag.index("</button>")]
+        assert 'aria-label="Close the Briefing" hidden>' in tag and 'aria-controls="brief-body"' in tag
+        assert tag.count("<i></i>") == 2
+        assert SOURCE.index('<section id="now-panel">') < SOURCE.index('id="brief-tray"') < SOURCE.index('id="now-conditions"')
+        rule = SOURCE[SOURCE.index(".brief-tray{"):]
+        rule = rule[:rule.index("}")]
+        assert "width:150px;height:43px" in rule and "touch-action:none" in rule
+        assert ".brief-tray-lines i{display:block;width:22px;height:2px" in SOURCE
+        assert ':root:is([data-layout="stack"],[data-layout="console"]) .brief-tray{display:none}' in SOURCE
+        assert "const trayShown = () => BRIEF_OPEN && !WIDE()" in self.BLOCK
+
+    def test_the_drag_is_the_trays_alone(self):
+        """Never the page's scroll nor the swipe between the tabs, and no
+        click after it: closed at once, the tap's click landed on the line
+        that had moved under the finger and opened it again."""
+        swipe = SOURCE[SOURCE.index("const own = e.target.closest &&"):]
+        assert '|| e.target.id === "brief-tray";' in swipe[:swipe.index("PG.x0 =")]
+        wire = self.BLOCK[self.BLOCK.index("function wireBriefTray"):]
+        wire = wire[:wire.index("\n}\n")]
+        assert 'for (const type of ["touchmove", "touchend"])' in wire and "{passive: false}" in wire
+        assert "  wireBriefTray();\n" in SOURCE
+
+    def test_a_redraw_or_the_line_ends_a_drag_first(self):
+        """The cards never stay off their place: a closing under way lands,
+        anything else goes back, before the page is redrawn or the line's tap
+        turns the fold."""
+        live = SOURCE[SOURCE.index("function drawLive() {"):]
+        assert live.index("endBriefTray();") < live.index("const brief = briefingFold(BRIEFING);") < live.index("syncBriefTray();")
+        assert "    endBriefTray();\n    if (line) setBriefOpen(!BRIEF_OPEN);\n" in SOURCE
+
+    def test_let_go_the_cards_run_on_to_their_end(self):
+        """The spring, worked out beforehand so that the browser runs it: from
+        where the finger left them to the end, no further, in about the
+        fold's slide; and what counts as closing."""
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("node is not available")
+        code = self.BLOCK[self.BLOCK.index("const TRAY_SPRING"):self.BLOCK.index("function runBriefTray")]
+        shuts = self.BLOCK[self.BLOCK.index("const trayShuts"):]
+        code += "const TRAY_GIVE_PX = 14;" + shuts[:shuts.index("\n")]
+        out = subprocess.run([node, "-e", code + """
+          const ways = [[0, 545, 0], [60, 545, 0.9], [300, 545, 0.6], [540, 545, 5], [80, 0, 0], [80, 0, -3], [-14, 0, 0], [0, 0, 0]];
+          console.log(JSON.stringify({ways: ways.map(([a, b, v]) => trayWay(a, b, v)), step: TRAY_STEP_MS,
+            shuts: [trayShuts(60, 545, .9), trayShuts(9, 0, .3), trayShuts(200, 545, 0),
+                    trayShuts(50, 545, 0), trayShuts(300, 545, -.5), trayShuts(4, 545, 2), trayShuts(0, 0, 0)]}));
+        """], capture_output=True, text=True, check=True).stdout
+        got = json.loads(out)
+        assert got["shuts"] == [True, True, True, False, False, False, False]
+        for (start, goal, _), way in zip(
+                [(0, 545, 0), (60, 545, .9), (300, 545, .6), (540, 545, 5), (80, 0, 0), (80, 0, -3), (-14, 0, 0), (0, 0, 0)],
+                got["ways"], strict=True):
+            assert way[0] == start and way[-1] == goal
+            assert max(way) <= max(start, goal) and min(way) >= -14
+            assert (len(way) - 1) * got["step"] < 420
+            if goal:
+                assert way == sorted(way)
 
     def test_its_reach_is_the_gap_it_covers(self):
         """Owner's request, 2026-10-31: open, it reaches across the gap above
@@ -5925,7 +6006,7 @@ class TestTheWideLayouts:
         assert "WIDE()" in touched and 'document.visibilityState === "visible"' in touched
         for kind in ("pointerdown", "keydown", "wheel", "touchstart"):
             assert f'"{kind}"' in SOURCE[SOURCE.index("for (const kind of"):][:120]
-        assert "if (!WIDE() && e.target.closest(\"[data-brief-head], [data-brief-cont]\")" in SOURCE
+        assert 'const line = !WIDE() && e.target.closest("[data-brief-head], [data-brief-cont]")' in SOURCE
         assert "max-height:none;overflow:visible" in self.WIDE_CSS
 
     def test_a_wide_tab_picks_only_whose_charts_are_drawn(self):
