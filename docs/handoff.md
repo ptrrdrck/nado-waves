@@ -1912,14 +1912,28 @@ Owner's request, 2026-12-24, picked from a mock.
 Owner's request, 2026-12-24, picked from a mock.
 
 82. **"Coronado Beach" over the tabs** -- done (the pick, "K", and what was
-    checked: app_surface.md, "The title"). **Open:** a look on an iPhone,
-    above all the swipe between a tab at its top and one scrolled.
+    checked: app_surface.md, "The title"). Looked at on the owner's iPhone,
+    2026-12-24: it lagged the scroll (item 85).
 83. **A tap on the title breaks it as a wave** -- done (the picks and what
-    was measured: app_surface.md, "A tap breaks the title as a wave").
-    **Open:** on an iPhone, how smooth it is and how soon it starts after the
-    tap; the session had no graphics chip to measure with.
+    was measured: app_surface.md, "A tap breaks the title as a wave"). Off the
+    page since item 86, kept in `docs/design/parked/title_wave.html`.
 84. **The alert's swipe heard wherever the finger is on the panel** -- merged
     on the owner's word, 2026-12-24; same branch (item 81's swipe sometimes
     scrolled the page). app_surface.md, "The hour's folded
     alerts opened and shut by a swipe". **Open:** the cause is Chrome's; no
     session knows whether Safari did it too.
+
+### Group 44: the title's lag and its swell -- built, no PR yet; branch claude/exciting-einstein-zs14j1
+
+Owner's requests and picks, 2026-12-24, from a test page and a mock.
+
+85. **The laggy start of the title, tab bar and date line on a scroll** --
+    done: the browser moves them (app_surface.md, "The scroll itself moves the
+    title, the bar and the date line"). The owner tried the fix on their iPhone
+    (iOS 27.0.1, Safari) as `lab/title.html` on the forecast repo and saw
+    nothing jump. **Open:** take `lab/title.html` off that repo once merged,
+    on the owner's word.
+86. **The quote's swell on the title, the wave taken off and kept** -- done
+    (app_surface.md, "A swell passes under the title"). **Open:** the final
+    speed, a third of the quote's, was set from the owner's words and not yet
+    seen by them.

@@ -1049,7 +1049,7 @@ class TestTheSourceLine:
         # No heading until 2026-12-24, when the owner asked for this one
         # (`TestTheTitle`).
         assert SOURCE.count("<h1") == 1
-        assert '<h1 class="ttl" id="ttl"><button type="button" class="ttl-tap"><span>Coronado Beach</span></button></h1>' in SOURCE
+        assert '<h1 class="ttl" id="ttl"><button type="button" class="ttl-tap" aria-label="Coronado Beach">' in SOURCE
 
     def test_the_cycle_line_explains_itself_and_sits_with_the_forecast(self):
         """Forecast only, on docs.html inside the Forecast block. On the
@@ -7507,7 +7507,7 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         assert "const FC_ATTACH_PX = 24;" in SOURCE
         got = self._run("els['fc-head'].dataset.mode = 'fixed'; const out = [];\n"
                         "for (const y of [0, 26, 32, 38, 50, 300]) { scrollY = y; fcHeadCover();"
-                        " out.push([+els['fc-head']['--fc-att'], +rootVars['--bar-att']]); }\n"
+                        " out.push([+els['fc-head']['--fc-att'], +barVars['--bar-att']]); }\n"
                         "console.log(JSON.stringify(out));")
         assert got == [[0, 0], [0, 0], [0.25, 0.25], [0.5, 0.5], [1, 1], [1, 1]]
 
@@ -7517,13 +7517,13 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         got = self._run("els['fc-head'].dataset.mode = 'fixed'; scrollY = 300; fcHeadCover();\n"
                         "const ease0 = rootClass.has('bar-ease'); rootClass.clear();\n"
                         "els['fc-head'].dataset.mode = 'page'; fcHeadCover();\n"
-                        "console.log(JSON.stringify([ease0, +els['fc-head']['--fc-att'], +rootVars['--bar-att'],"
+                        "console.log(JSON.stringify([ease0, +els['fc-head']['--fc-att'], +barVars['--bar-att'],"
                         " rootClass.has('bar-ease')]));")
         assert got == [True, 1, 0, True]
 
     def test_without_a_pager_nothing_attaches(self):
         got = self._run("els['fc-head'].dataset.mode = 'static'; scrollY = 300; fcHeadCover();\n"
-                        "console.log(JSON.stringify([+els['fc-head']['--fc-att'], +rootVars['--bar-att']]));")
+                        "console.log(JSON.stringify([+els['fc-head']['--fc-att'], +barVars['--bar-att']]));")
         assert got == [0, 0]
         assert ':root:not([data-layout="console"]) .fc-head[data-mode="static"]::before{display:none}' in SOURCE
 
@@ -7574,11 +7574,13 @@ class TestTheDateLineIsHeldUnderTheTabBar:
             "const PAGE_CHAINS = ['now', 'fc'];\n"
             "const PG = {on: false, at: 1, mem: [0, 0], run: null};\n"
             "const pagerOff = () => 0, scrollBy = (x, y) => { scrolled += y; };\n"
-            "const rootVars = {}, rootClass = new Set();\n"
-            "const document = {documentElement: {\n"
+            "const barVars = {}, rootClass = new Set(), window = {};\n"
+            # The bar's corners are set on the bar: the root has no `style`
+            # here, so restyling the whole page at every scroll would throw.
+            "const bar = {style: {setProperty(k, v) { barVars[k] = v; }, getPropertyValue: (k) => barVars[k] || ''}};\n"
+            "const document = {querySelector: () => bar, documentElement: {\n"
             "  classList: {contains: (c) => c === 'paging' ? paging : rootClass.has(c),\n"
-            "              add: (c) => rootClass.add(c), remove: (c) => rootClass.delete(c)},\n"
-            "  style: {setProperty(k, v) { rootVars[k] = v; }, getPropertyValue: (k) => rootVars[k] || ''}}};\n"
+            "              add: (c) => rootClass.add(c), remove: (c) => rootClass.delete(c)}}};\n"
             "const setTimeout = () => 0, clearTimeout = () => {};\n"
             "const els = {\n"
             "  'fc-head': {dataset: {}, style: {setProperty(k, v) { els['fc-head'][k] = v; }}},\n"
@@ -7618,7 +7620,9 @@ class TestTheTitle:
         assert "const TITLE_ROOM = 26;" in SOURCE
         assert ("  padding-top:calc(18px + env(safe-area-inset-top,0px) + var(--ttl-d) + var(--tabs-h) + 18px)}") in SOURCE
 
-    def _run(self, script):
+    def _run(self, script, css=False):
+        """`css`: a browser that can tie an animation to the scroll itself;
+        without, script places them at every scroll, as in an older Safari."""
         start = SOURCE.index("const clamp01 = ")
         code = SOURCE[start:SOURCE.index("function fcHeadCover() {", start)]
         prelude = (
@@ -7629,6 +7633,13 @@ class TestTheTitle:
             "const els = {bar: el(), ttl: el(), 'fc-head': el(), pager: {scrollLeft: 0}};\n"
             "const document = {querySelector: () => els.bar}, $ = (id) => els[id];\n"
             "const px = (id) => +(/-?[\\d.]+/.exec(els[id].style.transform || '0')[0]);\n"
+            "const rootClass = new Set(), frames = [], timers = []; let now = 1000, moving = false;\n"
+            "document.documentElement = {classList: {contains: (c) => rootClass.has(c), add: (c) => rootClass.add(c), remove: (c) => rootClass.delete(c)}};\n"
+            "const performance = {now: () => now}, pagesMoving = () => moving, pagerOff = () => Math.abs(els.pager.scrollLeft - PG.at * 400);\n"
+            "const requestAnimationFrame = (f) => frames.push(f), cancelAnimationFrame = () => { frames.length = 0; };\n"
+            "const setTimeout = (f, ms) => timers.push([f, ms]);\n"
+            "const frame = () => frames.splice(0).forEach((f) => f());\n"
+            + ("const CSS = {supports: () => true}, window = {CSS};\n" if css else "const window = {};\n") +
             "const at = () => { titlePlace(); return [px('ttl'), px('bar'), px('fc-head')]; };\n"
         )
         return json.loads(_node_run(prelude + code + script))
@@ -7659,64 +7670,132 @@ class TestTheTitle:
         land = SOURCE[SOURCE.index("function landBriefTray() {"):]
         assert "titleGlide();" in land[:land.index("\n}\n")]
 
+    def test_at_rest_the_scroll_itself_moves_them(self):
+        # Owner's report, 2026-12-24: moved by script they were a frame behind
+        # the page all through a scroll. The browser's ways are `titlePlace`'s.
+        assert "@keyframes ttl-bar{from{transform:translateY(26px)}to{transform:translateY(0px)}}" in SOURCE
+        assert "@keyframes ttl-away{from{transform:translateY(0px)}to{transform:translateY(-100px)}}" in SOURCE
+        assert "const TITLE_GONE = 100;" in SOURCE
+        rules = SOURCE[SOURCE.index("@supports (animation-timeline:scroll()){"):]
+        rules = rules[:rules.index("\n}\n")]
+        assert ':root.ttl-run .wrap > nav.tabs,:root.ttl-run .fc-head[data-mode="fixed"]{animation:ttl-bar 1s linear both;' in rules
+        assert ":root.ttl-run .wrap > .ttl{animation:ttl-away 1s linear both;" in rules
+        assert rules.count("animation-timeline:scroll(root block)") == 2
+        assert "animation-range:0px 26px" in rules and "animation-range:0px 100px" in rules
+
+    def test_the_browser_takes_them_two_frames_after_they_come_to_rest(self):
+        # Until then script has them where they stand, so the hand-over is
+        # still; then script writes nothing more, but knows where the bar is.
+        got = self._run("const out = [at(), rootClass.size]; frame(); out.push(rootClass.size); frame(); out.push(rootClass.has('ttl-run'));\n"
+                        "scrollY = 10; out.push(at(), BAR_DOWN); console.log(JSON.stringify(out));", css=True)
+        assert got == [[0, 26, 26], 0, 0, True, [0, 26, 26], 16]
+
+    def test_it_lets_go_as_the_pages_move_and_never_mid_swipe(self):
+        got = self._run("scrollY = 10; at(); frame(); frame(); moving = true; const out = [at(), rootClass.size]; frame(); frame(); out.push(rootClass.size);\n"
+                        # Moved sideways before the second frame: never taken.
+                        "moving = false; at(); frame(); els.pager.scrollLeft = 200; frame(); out.push(rootClass.size);\n"
+                        "console.log(JSON.stringify(out));", css=True)
+        assert got == [[-10, 16, 16], 0, 0, 0]
+
+    def test_a_panel_put_in_its_page_keeps_no_place_of_the_bars(self):
+        got = self._run("at(); frame(); frame(); els['fc-head'].dataset.mode = 'page'; console.log(JSON.stringify([at()[2], rootClass.has('ttl-run')]));", css=True)
+        assert got == [0, True]
+
+    def test_a_glide_has_them_until_it_ends(self):
+        got = self._run("const stillMotion = () => false, moves = []; for (const k of ['bar', 'ttl']) els[k].animate = (f) => moves.push(f.map((x) => x.transform));\n"
+                        "scrollY = 300; at(); frame(); frame(); const out = [rootClass.size]; scrollY = 0; titleGlide(); out.push(rootClass.size, moves);\n"
+                        "frame(); frame(); out.push(rootClass.size); now += timers[0][1]; timers[0][0](); frame(); frame(); out.push(rootClass.size);\n"
+                        "console.log(JSON.stringify(out));", css=True)
+        assert got == [1, 0, [["translateY(0px)", "translateY(26px)"], ["translateY(-26px)", "translateY(0px)"]], 0, 1]
+
+    def test_an_older_browser_is_left_to_the_script(self):
+        got = self._run("at(); frame(); frame(); scrollY = 10; console.log(JSON.stringify([at(), rootClass.size]));")
+        assert got == [[-10, 16, 16], 0]
+
     def test_the_console_holds_nothing(self):
         got = self._run("scrollY = 10; const a = at(); LAYOUT = 'console'; console.log(JSON.stringify([a, at()]));")
         assert got == [[-10, 16, 16], [0, 0, 0]]
 
 
-class TestTheTitlesWave:
-    """A tap on the title breaks it as a wave (owner's request and picks,
-    2026-12-24: a barreling A-frame, blue, breaking at half speed and standing
-    up at full). app_surface.md, "A tap breaks the title as a wave"."""
-
-    @staticmethod
-    def js():
-        start = SOURCE.index("const TITLE_WAVE = {")
-        return SOURCE[start:SOURCE.index('$("ttl").querySelector(".ttl-tap")', start)]
+class TestTheTitlesSwell:
+    """A crest passes under "Coronado Beach" every minute and on a tap
+    (owner's picks, 2026-12-24: "A" of three, the smaller rise, a little
+    faster than the mock's slow). app_surface.md, "A swell passes under the
+    title". The wave it took the place of is kept, playing, in
+    docs/design/parked/title_wave.html."""
 
     def _run(self, script, still="false"):
-        return json.loads(_node_run(f"const stillMotion = () => {still};\n" + self.js() + script))
+        start = SOURCE.index("const TITLE_SWELL = {")
+        code = SOURCE[start:SOURCE.index("TitleSwell.next();", start)]
+        prelude = (
+            f"const stillMotion = () => {still}; let now = 0, top = 18, moving = false, timer = null, moves = [], ends = [];\n"
+            "const performance = {now: () => now}, pagesMoving = () => moving;\n"
+            "const setTimeout = (f, ms) => (timer = {f, at: now + ms}), clearTimeout = () => { timer = null; };\n"
+            "const on = {}, addEventListener = (t, f) => { on[t] = f; }, document = {hidden: false, addEventListener};\n"
+            "const letter = (i) => ({getBoundingClientRect: () => ({left: i * 10, width: 8}),"
+            " animate: (f, o) => { moves.push([f, o]); return {finished: new Promise((ok) => ends.push(ok))}; }});\n"
+            "const tap = {addEventListener: (t, f) => { on.tap = f; }};\n"
+            "const h1 = {querySelectorAll: () => [0, 1, 2].map(letter), querySelector: () => tap, getBoundingClientRect: () => ({top})};\n"
+            "const $ = (id) => id === 'ttl' ? h1 : {addEventListener: (t, f) => { on.pager = f; }};\n"
+            # Time runs to `t`, each timer on its way heard.
+            "const to = (t) => { while (timer && timer.at <= t) { const f = timer.f; now = timer.at; timer = null; f(); } now = t; };\n"
+            "const plays = () => moves.length / 3;\n"
+            "const land = async () => { ends.splice(0).forEach((f) => f()); for (let i = 0; i < 5; i++) await null; };\n"
+        )
+        return json.loads(_node_run(prelude + code + "(async () => {" + script + "})();"))
 
-    def test_the_title_is_the_button_44_px_tall_and_the_wave_never_under_a_finger(self):
-        assert ('<h1 class="ttl" id="ttl"><button type="button" class="ttl-tap"><span>Coronado Beach</span></button></h1>') in SOURCE
+    def test_the_title_is_the_button_44_px_tall_and_reads_as_one_name(self):
+        h1 = SOURCE[SOURCE.index('<h1 class="ttl"'):]
+        h1 = h1[:h1.index("</h1>")]
+        assert 'aria-label="Coronado Beach"><span aria-hidden="true">' in h1
+        assert "".join(re.findall(r'<span class="ttl-l[^>]*>(.)</span>', h1)) == "Coronado Beach"
         # 18 over the title's 12, and the 14 down to the bar.
         assert '.ttl-tap::after{content:"";position:absolute;inset:-18px 0 -14px;' in SOURCE
-        rule = SOURCE[SOURCE.index("\n.ttl-wave{"):]
-        assert "pointer-events:none" in rule[:rule.index("}")]
-        assert SOURCE.count("TitleWave.play(") == 1
 
-    def test_the_whitewater_falls_over_the_tab_bar(self):
-        # As strong as the rule that holds the title at the bar's own level
-        # (20), and after it; without it the bar cut the splash off.
-        held = SOURCE.index(':root:not([data-layout="console"]) .wrap > .ttl{position:fixed')
-        assert held < SOURCE.index(":root .wrap > .ttl.waving{z-index:21}")
+    def test_its_letters_stand_where_the_words_did(self):
+        # A box a letter loses the font's kerning: this word's three pairs have
+        # theirs written out. The room either side is iOS's (quotes.md).
+        assert ".ttl-l{display:inline-block;white-space:pre;padding:0 .3em;margin:0 -.3em}" in SOURCE
+        for cls, letter, em in (("be", "e", "- .003"), ("ea", "a", "+ .016"), ("ac", "c", "- .019")):
+            assert f".ttl-l.{cls}{{margin-left:calc(-.3em {em}em)}}" in SOURCE
+            assert f'<span class="ttl-l {cls}">{letter}</span>' in SOURCE
 
-    def test_it_breaks_at_half_speed_and_stands_up_at_full(self):
-        rate = "const rate = (s) => +((TitleWave.clock(s + .01) - TitleWave.clock(s - .01)) / .02).toFixed(2);\n"
-        got = self._run(rate + "const at = (x) => { let s = 0; while (TitleWave.clock(s) < x) s += .001; return s; };\n"
-                        "const w = TITLE_WAVE, mid = at(w.break), ends = at(w.break + w.peel + w.fall), up = at(w.next);\n"
-                        "console.log(JSON.stringify({tap: rate(.02), breaking: [mid, ends].map(rate), standing: rate(up + .5), stands: up > ends, s: at(w.end)}));")
-        assert got["tap"] > .9                       # it answers the tap at once
-        assert .5 <= min(got["breaking"]) and max(got["breaking"]) < .52
-        assert got["standing"] > .98
-        assert got["stands"] and 5 < got["s"] < 6
+    def test_the_crest_lifts_and_sets_down_and_never_fades(self):
+        got = self._run("TitleSwell.play(); console.log(JSON.stringify(moves));")
+        assert [o for _, o in got] == [{"duration": 1920, "delay": d} for d in (0, 720, 1440)]
+        frames = got[0][0]
+        assert frames[0]["transform"] == frames[-1]["transform"] == "translateY(0px)"
+        assert frames[1]["transform"] == "translateY(-4px)"
+        assert not any("opacity" in f for f in frames)
 
-    def test_its_time_never_runs_back(self):
-        got = self._run("let ok = TitleWave.clock(0) === 0; for (let s = 0; s < 6; s += .001) ok = ok && TitleWave.clock(s + .001) > TitleWave.clock(s);\n"
-                        "console.log(JSON.stringify(ok));")
-        assert got is True
+    def test_it_plays_each_minute_from_the_end_of_the_last(self):
+        got = self._run("TitleSwell.next(); const out = []; to(59999); out.push(plays()); to(60001); out.push(plays()); to(63000); await land();\n"
+                        "to(122999); out.push(plays()); to(123002); out.push(plays()); console.log(JSON.stringify(out));")
+        assert got == [0, 1, 1, 2]
 
-    def test_reduced_motion_or_no_webgl_leaves_the_title_alone(self):
-        # Nothing of the page is so much as asked for: `null` would throw.
-        assert self._run("console.log(JSON.stringify([TitleWave.play(null), TitleWave.playing]));", still="true") == [False, False]
-        # A page that cannot draw it (here: nothing to draw on) throws inside.
-        assert self._run("console.log(JSON.stringify([TitleWave.play({querySelector() { throw new Error(); }}), TitleWave.playing]));") == [False, False]
+    def test_it_waits_for_a_quiet_second(self):
+        got = self._run("const out = []; TitleSwell.next(); to(59500); on.touchstart({touches: [1]}); to(70000); out.push(plays());\n"   # held
+                        "on.touchend({touches: []}); to(70900); on.scroll(); to(71800); out.push(plays()); to(72000); out.push(plays());\n"
+                        "await land(); to(130000); top = -20; on.scroll(); to(200000); out.push(plays());\n"                                # away
+                        "top = 18; on.scroll(); to(201100); out.push(plays()); await land();\n"
+                        "to(261000); document.hidden = true; on.visibilitychange(); to(300000); out.push(plays());\n"                       # out of sight
+                        "document.hidden = false; on.visibilitychange(); to(301100); out.push(plays());\n"
+                        "console.log(JSON.stringify(out));")
+        assert got == [0, 0, 1, 1, 2, 2, 3]
 
-    def test_it_gives_its_context_back(self):
-        # The maps need the page's few WebGL contexts.
-        js = self.js()
-        assert "loseContext()" in js and js.count("free();") == 2
-        assert 'addEventListener("webglcontextlost"' in js
+    def test_a_tap_plays_it_once_at_a_time(self):
+        got = self._run("const out = [on.tap(), on.tap(), plays()]; await land(); out.push(on.tap()); console.log(JSON.stringify(out));")
+        assert got == [True, False, 1, True]
+
+    def test_reduced_motion_plays_nothing(self):
+        got = self._run("TitleSwell.next(); on.tap(); to(500000); console.log(JSON.stringify(plays()));", still="true")
+        assert got == 0
+
+    def test_the_wave_it_replaced_is_kept_whole(self):
+        kept = (APP.parent.parent / "docs" / "design" / "parked" / "title_wave.html").read_text(encoding="utf-8")
+        for part in ("/* PARKED CSS */", "/* PARKED JS */", "const TitleWave = (() => {", "class TestTheTitlesWave:", "21833822d"):
+            assert part in kept
+        assert "TitleWave" not in SOURCE
 
 
 class TestThePagerTurnsOn:
