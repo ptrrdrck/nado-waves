@@ -1407,7 +1407,8 @@ def water_quality_story(data_dir: Path, at: datetime) -> dict | None:
     archive cannot tell which are), with its issue and lift times, and the
     station's newest sample, every result of that day. None before the
     first collection. A status read more than WQ_FRESH_H ago is withheld;
-    a sample is dated and stands. After the breaks, the registry's `bay`
+    a sample is dated and stands, as the county last had it by `at`: one it
+    has corrected reads as corrected (owner's request, 2026-12-24). After the breaks, the registry's `bay`
     stations (Glorietta Bay; owner's request, 2026-12-24) in the same shape
     and the same list, `breaks`, though they are no break: a row like any
     other. One has no row until the collector has first read it, so its
@@ -1415,7 +1416,7 @@ def water_quality_story(data_dir: Path, at: datetime) -> dict | None:
     map has the station, [latitude, longitude], for the Briefing's (owner's
     request, 2026-12-24); None until it has been read."""
 
-    from collector.beachwater import ARCHIVE, registry, stations
+    from collector.beachwater import ARCHIVE, newest_samples, registry, stations
 
     root = Path(data_dir) / ARCHIVE
     state = _read(root / "state.json")
@@ -1440,8 +1441,8 @@ def water_quality_story(data_dir: Path, at: datetime) -> dict | None:
             latest[(e["event_type"], e["issued_utc"])] = e
         event = current.get("event") if status and status != "Open" else None
         lifted = [e["lifted_utc"] for e in latest.values() if e["lifted_utc"] and _utc(e["lifted_utc"]) <= at]
-        samples = [r for r in _csv(root / "samples" / f"{st}.csv")
-                   if r["sample_date"] and _utc(r["first_seen_utc"]) <= at]
+        samples = newest_samples([r for r in _csv(root / "samples" / f"{st}.csv")
+                                  if r["sample_date"] and _utc(r["first_seen_utc"]) <= at])
         sample = None
         if samples:
             day = max(r["sample_date"] for r in samples)

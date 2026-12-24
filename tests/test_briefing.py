@@ -1126,6 +1126,24 @@ def test_a_sample_not_yet_seen_at_the_moment_is_not_read(tmp_path):
     assert got["breaks"][2]["sample"]["date"] == "2026-10-29"
 
 
+def test_a_result_the_county_corrects_is_shown_corrected_from_when_it_was(tmp_path):
+    """Owner's request, 2026-12-24: Center's of 22 Dec was 4,436 and then
+    3,315, and the line under the map read "down from 4,436"."""
+    row = lambda sid, day, x, seen: (sid, day, "Enterococcus", "ddPCR", "=", x, "Copies/100ml", seen)
+    _beach_water(tmp_path, samples={"EH-050": [
+        row("10956", "2026-12-22", "4436", "2026-12-23T00:46:05Z"),
+        row("10963", "2026-12-23", "949", "2026-12-24T01:15:54Z"),
+        row("10956", "2026-12-22", "3315", "2026-12-24T06:00:00Z"),
+        row("10963", "2026-12-23", "8000", "2026-12-24T09:00:00Z")]})
+    center = lambda at: bf.water_quality_story(tmp_path, _at(at))["breaks"][1]["sample"]
+    said = lambda s: (s["results"][0]["result"], len(s["results"]), s["previous"]["result"], s["change"])
+    assert said(center("2026-12-24T05:00:00Z")) == ("949", 1, "4436", "down")
+    assert said(center("2026-12-24T07:00:00Z")) == ("949", 1, "3315", "down")
+    assert said(center("2026-12-24T10:00:00Z")) == ("8000", 1, "3315", "up")
+    # Never compared with its own first value, which has no day before it.
+    assert center("2026-12-23T12:00:00Z")["previous"] is None
+
+
 def test_a_samples_change_is_steady_within_the_ratio_either_side():
     row = lambda q, x: {"qualifier": q, "result": str(x)}
     assert bf.wq_change(row("=", 1379), None) is None

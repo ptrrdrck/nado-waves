@@ -26,8 +26,9 @@ runs 1-6):
 Two things are archived, each kept once:
 
 - **samples**: every result the county posts for each station, by its own
-  record id, with `first_seen_utc`; a result that comes back changed keeps
-  the first and is counted, never overwritten;
+  record id, with `first_seen_utc`; a result the county corrects is a new
+  row under the same id, both kept, the newest read (`newest_samples`;
+  owner's request, 2026-12-24);
 - **events**: each advisory, closure or warning the county lists for the
   stations, by station, type and issue time; its lift time is the county's
   and may be set at issue (a General Rain Advisory's 72 h) or later, so a
@@ -412,24 +413,37 @@ def _append(path: Path, fields, new: list[dict]) -> None:
         writer.writerows(new)
 
 
-def store_samples(data_dir: Path, station: str, got: list[dict], seen: str) -> tuple[int, int]:
-    """Append each sample not yet archived, by the county's own id. Returns
-    (added, conflicts): an id archived with other values keeps the first and
-    counts one conflict, never overwritten."""
+def newest_samples(rows: list[dict]) -> list[dict]:
+    """Each sample as the county last had it: of the rows under one id, the
+    newest seen. The rows before it are what it said until then."""
+
+    return list({r["sample_id"]: r for r in sorted(rows, key=lambda r: r["first_seen_utc"])}.values())
+
+
+def store_samples(data_dir: Path, station: str, got: list[dict], seen: str) -> tuple[int, list[str]]:
+    """Append each sample not yet archived, by the county's own id, and each
+    one it has changed since: a new row under the same id, the old one left
+    as it was. Returns how many are new, and what was corrected in words. A
+    result gone blank is no correction, and an id listed twice in one read
+    is unchanged while either row is the one archived, so it cannot add a
+    row every collection (neither seen in 496 samples to 24 Dec 2026)."""
 
     path = Path(data_dir) / ARCHIVE / "samples" / f"{station}.csv"
-    have = {r["sample_id"]: r for r in _read(path)}
-    new, conflicts = [], 0
+    have = {r["sample_id"]: r for r in newest_samples(_read(path))}
+    listed: dict[str, list[dict]] = {}
     for r in sorted(got, key=lambda x: (x["sample_date"], x["sample_time"], x["sample_id"])):
-        old = have.get(r["sample_id"])
-        if old is None:
-            row = {**r, "first_seen_utc": seen}
-            have[r["sample_id"]] = row
-            new.append(row)
-        elif any(old.get(k, "") != r[k] for k in SAMPLE_FIELDS[:-1]):
-            conflicts += 1
+        listed.setdefault(r["sample_id"], []).append(r)
+    new, corrected = [], []
+    for sid, versions in listed.items():
+        old, r = have.get(sid), versions[0]
+        if old is not None:
+            if not r["result"] or any(all(old.get(k, "") == v[k] for k in SAMPLE_FIELDS[:-1]) for v in versions):
+                continue
+            corrected.append(f"{sid} of {old['sample_date']}: " + ", ".join(
+                f"{k} {old.get(k, '')!r} to {r[k]!r}" for k in SAMPLE_FIELDS[:-1] if old.get(k, "") != r[k]))
+        new.append({**r, "first_seen_utc": seen})
     _append(path, SAMPLE_FIELDS, new)
-    return len(new), conflicts
+    return len(new) - len(corrected), corrected
 
 
 def store_events(data_dir: Path, got: list[dict], stations, seen: str) -> int:
@@ -512,7 +526,7 @@ def collect(data_dir: Path = DEFAULT_DATA_DIR, min_interval_min: float = 0) -> t
             foreign = sorted({str((r.get("Site") or {}).get("StationID")) for r in raw}
                              - {v["station"]})
             got = [sample_row(r) for r in raw if (r.get("Site") or {}).get("StationID") == v["station"]]
-            added, conflicts = store_samples(data_dir, v["station"], got, seen)
+            added, corrected = store_samples(data_dir, v["station"], got, seen)
             p = priority(client, v["site"])
             mine = in_force(ev, v["station"], now)
             label, note = status_of(mine, p)
@@ -523,7 +537,8 @@ def collect(data_dir: Path = DEFAULT_DATA_DIR, min_interval_min: float = 0) -> t
                 print(f"::warning title=Beach water status, {v['station']}::{note}", file=sys.stderr)
             newest = max((r["sample_date"] for r in got), default="none")
             lines.append(f"- {place} {v['station']} (site {v['site']}): {label}; {len(got)} samples, {added} new, "
-                         f"{conflicts} changed since archived (kept as first seen), newest {newest}")
+                         f"{len(corrected)} corrected by the county (both kept), newest {newest}")
+            lines += [f"  - corrected: {x}" for x in corrected]
             if foreign:
                 lines.append(f"  - rows from other stations: {foreign}")
             if note:

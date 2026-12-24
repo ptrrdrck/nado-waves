@@ -1848,7 +1848,7 @@ a shared piece; the charts' clock is San Diego's.
     empty, and docs.html and app_surface.md say San Diego's. Open: the owner's look on an iPhone set
     to another zone.
 
-### Group 39: the Briefing's water quality as a map -- merged (owner, 2026-12-24; PR #320, branch claude/elegant-lamport-42by87); item 76 open
+### Group 39: the Briefing's water quality as a map -- merged (owner, 2026-12-24; PR #320, branch claude/elegant-lamport-42by87); item 76 merged (PR #321)
 
 Owner's request, 2026-12-24, approved from a mock after four rounds.
 
@@ -1861,11 +1861,8 @@ Owner's request, 2026-12-24, approved from a mock after four rounds.
     **Open:** the owner's look on an iPhone, never tried on one; Warning's
     blue, estimated from descriptions of the county's sign, not from the sign
     (its PDFs are on a host a session cannot reach).
-76. **A result the county corrects keeps its first value** -- the owner's
-    call. `collector.beachwater` keeps each sample as first seen and only
-    counts a conflict. On 24 Dec 2026 the county's site had Center's Dec 22
-    result as 3,315 where the archive has 4,436, and South's as 4,023 where it
-    has 3,315; the line under the map now prints the earlier result ("down
-    from 4,436"), so the page can differ from the county's. Showing the
-    corrected value while keeping both in the archive would need a revision
-    row, not an overwrite.
+76. **A result the county corrects is shown corrected, both kept** -- done
+    (owner's request, 2026-12-24; PR #321).
+    `collector.beachwater` adds a row under the same id and the Briefing reads
+    the newest; briefing.md. The first collection after it merges picks up
+    the two known, Center's and South's of 22 Dec.

@@ -533,6 +533,13 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    yet: how soon
    a sample or an advisory reaches the site (each result's `first_seen_utc`
    is in the payload for that).
+   **A result the county corrects is shown corrected, both kept** (owner's
+   request, 2026-12-24; `beachwater.newest_samples`): a new row under the
+   same id, as a moved lift time is, where until then the first value stood
+   and the change was only counted. Of the 496 samples then archived the
+   county had changed two, both of 22 Dec: Center's 4,436 to 3,315, South's
+   3,315 to 4,023. A moment before the correction still reads the first
+   value, and a past Briefing's record keeps the words it had.
    **THE MAP, since 2026-12-24** (owner's request and design, from a mock in
    four rounds; `wqBlock`, `wqMount`, `wqSays`): the four rows gave way to
    the break folds' own seabed across the whole Briefing, to the cards' edges,
