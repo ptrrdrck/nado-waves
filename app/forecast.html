@@ -332,6 +332,25 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .fc-pull[hidden]{display:none}
 :root:not([data-layout="console"]) #fc-stale::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px}
 @media (hover:hover) and (pointer:fine){.fc-pull{display:none}}
+/* THE SAME TAB ON THE WEEK CARD (owner's request, 2026-12-24) while the
+   hour's alerts are open over it: the Briefing's, on the same --brief-lift of
+   extra room, dragged or flicked up, or tapped, to shut them (`wireFcPull`).
+   The room is the fold's own foot, so whatever moves the fold's edge moves
+   the card with it; the date line's panel and the notes that can stand
+   between take it back, and stand where they did. Its target ends at the
+   alerts' last line, whose link keeps its taps. The tab stands in the panel's
+   foot, which is clear there and not faded; over the panel at the page's
+   top, for the finger, and under it once the card slides beneath. */
+:root:is([data-layout="phone"],[data-layout="stack"]) #fc-alerts{padding-bottom:var(--brief-lift)}
+:root[data-layout="stack"] .fc-tray:not([hidden]){display:block}
+.fc-tray{z-index:20;top:-26px;height:35px}
+.fc-tray.under{z-index:1}
+.fc-tray .brief-tray-clip{top:6px}
+#fc-page.tabbed .fc-head{padding-bottom:calc(18px - var(--brief-lift));
+  background:linear-gradient(var(--paper) calc(100% - var(--fc-fade)),transparent calc(100% - var(--fc-fade)))}
+#fc-page.tabbed .fc-head::after{height:calc(var(--fc-fade) + 1px)}
+#fc-page.tabbed :is(#fc-warnings,#fc-stale){transform:translateY(calc(-1 * var(--brief-lift)))}
+#fc-page.tabbed .fc-pull{top:calc(-18px - var(--brief-lift));height:calc(35.5px + var(--brief-lift))}
 /* Opening and closing it slides (owner's settings, same day): `slideBrief`
    grows or shrinks it from its bottom edge only, so the space under the
    line never closes up, and nothing that slides is drawn above where the
@@ -541,8 +560,8 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 .alert .alert-fold-tri:focus-visible{outline:2px solid var(--surf);outline-offset:1px;border-radius:3px}
 /* While the alerts fold in or out, the triangles travel to and from the
    hour's line above: the fold's clip lets them past its top edge, and
-   keeps the bottom edge the slide moves. */
-#fc-alerts.fold-moving{overflow:visible;clip-path:inset(-200px -13px 0 -13px)}
+   keeps the bottom edge the slide moves, short of the tab's room. */
+#fc-alerts.fold-moving{overflow:visible;clip-path:inset(-200px -13px var(--brief-lift) -13px)}
 .alert-when{white-space:nowrap}
 .alert .tag{font:inherit;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;
             margin-left:3px;padding:0;border:0;background:none;cursor:pointer;white-space:nowrap}
@@ -2618,6 +2637,13 @@ nav.tabs{position:relative}
       <!-- Where a swipe on the Week card's top opens or shuts the hour's
            folded alerts (`wireFcPull`). -->
       <div class="fc-pull" id="fc-pull" aria-hidden="true" hidden></div>
+      <!-- The tab that shuts them, the Briefing's own (`syncFcTray`). -->
+      <button type="button" class="brief-tray fc-tray" id="fc-tray" aria-controls="fc-alerts"
+        aria-label="Hide NWS alerts" hidden><span class="brief-tray-clip"><span class="brief-tray-rise"><svg width="84"
+        height="24" viewBox="0 0 84 24" aria-hidden="true"><path class="fill"
+        d="M0 20.5Q6 20.5 6 14.5V9Q6 .5 14.5 .5H69.5Q78 .5 78 9V14.5Q78 20.5 84 20.5V24H0Z"/><path class="edge"
+        d="M0 20.5Q6 20.5 6 14.5V9Q6 .5 14.5 .5H69.5Q78 .5 78 9V14.5Q78 20.5 84 20.5"/></svg><span
+        class="brief-tray-lines"><i></i><i></i></span></span></span></button>
       <div class="conditions" id="fc-conditions"></div>
     </section>
   </div>
@@ -13314,6 +13340,7 @@ function drawForecast() {
   if (!FOLD_MOVES.has(alertFold)) alertFold.hidden = !alertsHere || (folded && !FC_ALERTS_OPEN);
   alertFold.innerHTML = alertsHere;
   $("fc-pull").hidden = !folded;
+  syncFcTray();
 
   const step = STEPS[CURSOR];
   $("when-label").innerHTML = whenLine(step.valid_utc);
@@ -13425,8 +13452,45 @@ function toggleFcAlerts() {
   if (FC_PULL) { runFcPull(!FC_ALERTS_OPEN, 0); return; }
   FC_ALERTS_OPEN = !FC_ALERTS_OPEN;
   $("fc-alert-toggle").setAttribute("aria-expanded", String(FC_ALERTS_OPEN));
-  slideFolds([$("fc-alerts")], FC_ALERTS_OPEN);
+  slideFolds([$("fc-alerts")], FC_ALERTS_OPEN, null, syncFcTray);
+  growFcTray(FC_ALERTS_OPEN);
   swapAlertTri(FC_ALERTS_OPEN);
+}
+// The tab on the Week card's top edge, there while the folded alerts show
+// (CSS "THE SAME TAB ON THE WEEK CARD"): it grows and sinks on their slide,
+// and turns back with it.
+let FC_TRAY_MOVES = [];
+function syncFcTray() {
+  const fold = $("fc-alerts"), on = fcAlertsFolded() && !fold.hidden && fold.childElementCount > 0;
+  if (!on || !FOLD_MOVES.has(fold)) {
+    FC_TRAY_MOVES.forEach((a) => a.cancel());
+    FC_TRAY_MOVES = [];
+    FC_OFF = 0;
+  }
+  $("fc-tray").hidden = !on;
+  $("fc-tray").style.pointerEvents = "";
+  $("fc-page").classList.toggle("tabbed", on);
+}
+// What moves with it, the alerts shut and open: the tab out of the card, and
+// the panel's foot and the notes up by its room, which the fold has taken.
+function fcTrayEnds() {
+  const lift = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--brief-lift")) || 0;
+  const y = (px) => ({transform: `translateY(${px}px)`});
+  return [[$("fc-tray").querySelector(".brief-tray-rise"), [y(TRAY_RISE_PX), y(0)]],
+          [$("fc-head"), [{paddingBottom: "18px"}, {paddingBottom: `${18 - lift}px`}]],
+          ...[$("fc-warnings"), $("fc-stale")].map((note) => [note, [y(0), y(-lift)]])];
+}
+function growFcTray(open) {
+  if (!FOLD_MOVES.has($("fc-alerts"))) return;               // nothing slid
+  if (FC_TRAY_MOVES.length) {
+    FC_TRAY_MOVES.forEach((a) => a.reverse());
+  } else {
+    syncFcTray();
+    FC_TRAY_MOVES = fcTrayEnds().map(([el, [shut, out]]) => el.animate(open ? [shut, out] : [out, shut],
+      {duration: FOLD_SLIDE.ms, easing: FOLD_SLIDE.ease, fill: "both"}));
+  }
+  // On its way shut it passes under the date line, whose taps are its own.
+  $("fc-tray").style.pointerEvents = open ? "" : "none";
 }
 // The triangle that shuts the fold, on each line (owner's request,
 // 2026-12-02): a button with its own label, replacing the plain mark in the
@@ -13512,6 +13576,7 @@ function swapAlertTri(open) {
 // with the finger. Let go, it runs on from there on the trays' spring. The
 // fold's state turns only once it is let go.
 let FC_PULL = null;             // the fold off its place: under a finger, or running on
+const FC_TAB_SINK_PX = 48;      // the way left as the tab sinks into the card: the whole of a one-line alert's
 function holdFcPull() {
   const fold = $("fc-alerts"), room = $("fc-head-in"), hourTri = $("fc-alert-toggle");
   const tall = () => room.getBoundingClientRect().height;
@@ -13528,18 +13593,20 @@ function holdFcPull() {
   fold.hidden = false;
   hourTri.hidden = false;
   $("seek").classList.add("alerting");
+  syncFcTray();
   const run = tall() - least, lines = [...fold.querySelectorAll(".alert-fold-tri")];
   const {shut, full, h} = foldEnds(fold), tris = alertTriEnds(hourTri, lines);
   // Past its full height it gives a little, the panel's foot alone.
   const all = run + TRAY_GIVE_PX, opt = {duration: all, fill: "both"};
-  const way = ([a, b], past = b) => [{...a, offset: 0}, {...b, offset: run / all}, {...past, offset: 1}];
+  const way = ([a, b], past = b, by = run) => [{...a, offset: 0}, {...b, offset: by / all}, {...past, offset: 1}];
   const most = {...full, height: h + TRAY_GIVE_PX + "px", minHeight: h + TRAY_GIVE_PX + "px"};
   fold.classList.add("fold-moving");
   FC_PULL = {run, at: 0, raf: 0, y0: scrollY > TITLE_ROOM ? y0 : null, anims: [
     fold.animate(way([shut, full], most), opt),
     ...[...fold.children].map((child) => child.animate(way([{opacity: 0}, {opacity: 1}]), opt)),
     hourTri.animate(way(tris.hour), opt),
-    ...lines.map((b, k) => b.animate(way(tris.lines[k]), opt))]};
+    ...lines.map((b, k) => b.animate(way(tris.lines[k]), opt)),
+    ...fcTrayEnds().map(([el, ends]) => el.animate(way(ends, ends[1], Math.min(run, FC_TAB_SINK_PX)), opt))]};
   FC_PULL.anims.forEach((a) => a.pause());
   placeFcPull(Math.max(0, Math.min(all, now - least)));
 }
@@ -13566,10 +13633,11 @@ function endFcPull() {
   const lines = [...fold.querySelectorAll(".alert-fold-tri")];
   dropFcPull();
   fold.hidden = !FC_ALERTS_OPEN;
+  syncFcTray();
   setSeekAlert(true, FC_ALERTS_OPEN);
   [hourTri, ...lines].forEach((b) => b.setAttribute("aria-expanded", String(FC_ALERTS_OPEN)));
   // Focus on the triangle that went is the other's now.
-  const to = FC_ALERTS_OPEN ? had === hourTri && lines[0] : lines.includes(had) && hourTri;
+  const to = FC_ALERTS_OPEN ? had === hourTri && lines[0] : [$("fc-tray"), ...lines].includes(had) && hourTri;
   if (to) to.focus({preventScroll: true});
 }
 // On to its end from the finger's own speed `v`, px a ms down the screen.
@@ -13577,6 +13645,7 @@ function runFcPull(open, v) {
   const d = FC_PULL, from = d.at, goal = open ? d.run : 0, sign = goal < from ? -1 : 1;
   cancelAnimationFrame(d.raf);
   FC_ALERTS_OPEN = open;
+  $("fc-tray").style.pointerEvents = open ? "" : "none";
   if (Math.abs(goal - from) < 0.5
       || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) { endFcPull(); return; }
   const way = trayWay(0, Math.abs(goal - from), Math.max(-3, Math.min(5, sign * v))), last = way.length - 1;
@@ -13596,7 +13665,7 @@ function runFcPull(open, v) {
 // 13 px of a fold this small, no more than a slip.
 const fcPullOpens = (x, run, v, by) => (Math.abs(v) > 0.18 && Math.abs(by) > 8 ? v > 0 : x > run * 0.5);
 function wireFcPull() {
-  const head = $("fc-head"), fold = $("fc-alerts");
+  const head = $("fc-head"), fold = $("fc-alerts"), tab = $("fc-tray");
   const moving = () => Boolean(FC_PULL) || FOLD_MOVES.has(fold);
   let P = null;
   const finger = (e) => P && [...e.changedTouches].find((touch) => touch.identifier === P.id);
@@ -13611,7 +13680,7 @@ function wireFcPull() {
     // On the date line, only from below its text: its box's foot is 6 px under it.
     if (panel && touch.clientY < $("seek").getBoundingClientRect().bottom - 6) return;
     P = {el: e.target, id: touch.identifier, x0: touch.clientX, y0: touch.clientY, y: touch.clientY, from: 0, late: 0,
-         ours: false, moved: false, raf: 0, log: [[e.timeStamp, touch.clientY]]};
+         ours: e.target === tab, moved: false, raf: 0, log: [[e.timeStamp, touch.clientY]]};
   };
   const move = (e) => {
     const touch = finger(e);
@@ -13631,7 +13700,8 @@ function wireFcPull() {
     P.log.push([e.timeStamp, P.y]);
     while (P.log.length > 2 && e.timeStamp - P.log[0][0] > 90) P.log.shift();
     if (!P.moved) {
-      if (Math.abs(by) < TRAY_TAP_PX) return;
+      // Sideways off the tab is no tap on it either.
+      if (Math.hypot(P.el === tab ? touch.clientX - P.x0 : 0, by) < TRAY_TAP_PX) return;
       const taken = moving();
       P.moved = true;
       holdFcPull();
@@ -13657,6 +13727,12 @@ function wireFcPull() {
     const p = P;
     P = null;
     cancelAnimationFrame(p.raf);
+    if (p.el === tab && !p.moved && e.type !== "touchcancel") {
+      const had = document.activeElement;
+      toggleFcAlerts();
+      // No focus to hand on: given by script alone, it drew its ring.
+      if (had === document.body) document.activeElement.blur();
+    }
     if (!p.moved) return;                    // a tap: what is under it has its own click
     if (e.cancelable) e.preventDefault();
     if (!FC_PULL) return;
@@ -13681,6 +13757,7 @@ function wireFcPull() {
   // followed from there, for this one touch. A tap stays the button's.
   document.addEventListener("touchstart", (e) => {
     const el = e.target, touch = e.touches[0];
+    if (el === tab) return;                  // over the panel's foot, and its own, below
     if (head.dataset.mode !== "fixed" || zone.some((part) => part.contains(el))) return;
     const at = head.getBoundingClientRect();
     if (touch.clientX < at.left || touch.clientX > at.right || touch.clientY > at.bottom) return;
@@ -13695,6 +13772,34 @@ function wireFcPull() {
     el.addEventListener("touchend", over);
     el.addEventListener("touchcancel", over);
   }, {passive: true});
+  // The tab, by a finger or a mouse, as the Briefing's (`wireBriefTray`): the
+  // same pull, but its own from the first touch -- never the page's scroll,
+  // the swipe to LIVE, or a click on what has moved under the finger.
+  let used = -1e9;
+  const asTouch = (hears, type) => (e) => {
+    const touches = [{identifier: `tab${e.pointerId}`, clientX: e.clientX, clientY: e.clientY}];
+    hears({type, target: tab, timeStamp: e.timeStamp, touches, changedTouches: touches, cancelable: false}, false);
+  };
+  tab.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    asTouch(start, "touchstart")(e);
+    if (!P || P.id !== `tab${e.pointerId}`) return;
+    tab.setPointerCapture(e.pointerId);
+    $("fc-panel").classList.add("brief-held");
+  });
+  tab.addEventListener("pointermove", asTouch(move, "touchmove"));
+  for (const [type, as] of [["pointerup", "touchend"], ["pointercancel", "touchcancel"]]) {
+    tab.addEventListener(type, (e) => {
+      used = performance.now();
+      asTouch(lift, as)(e);
+      if (!P) $("fc-panel").classList.remove("brief-held");
+    });
+  }
+  // The keyboard and switch access; a finger's or a mouse's click is the tap above.
+  tab.addEventListener("click", () => { if (performance.now() - used >= 500) toggleFcAlerts(); });
+  for (const type of ["touchmove", "touchend"]) {
+    tab.addEventListener(type, (e) => { if (e.cancelable) e.preventDefault(); }, {passive: false});
+  }
 }
 // A tapped alert shows NWS's headline under it, or hides it; its link goes
 // to NWS's page.
@@ -13851,6 +13956,7 @@ function fcHeadCover() {
   }
   const y = Math.max(0, fcY() - TITLE_ROOM);  // until then the bar moves up with the page
   head.style.setProperty("--fc-cover", String(clamp01(y / FC_COVER_PX)));
+  $("fc-tray").classList.toggle("under", y > 0);
   const att = head.dataset.mode === "static" ? 0 : clamp01(y / FC_ATTACH_PX);
   head.style.setProperty("--fc-att", String(att));
   fcBarAtt(att);
@@ -13879,6 +13985,7 @@ function fcBarAtt(att) {
 // anchors the scroll itself is never corrected twice. Run by a
 // ResizeObserver, which runs after layout and before paint: the cards and
 // the panel's edge move in the same frame.
+let FC_OFF = 0;                               // the px of a slide not yet made up
 function fcHeadFit() {
   const head = $("fc-head"), slot = $("fc-slot"), ref = $("fc-panel");
   const h = $("fc-head-in").getBoundingClientRect().height;
@@ -13886,13 +13993,18 @@ function fcHeadFit() {
   // Under a finger (`holdFcPull`), by the place it had as the pull began: a
   // scroll lands on whole pixels, and what each frame rounds off added up to
   // 4 px over a pull there and back.
-  const y0 = !hold ? 0 : FC_PULL && FC_PULL.y0 != null ? FC_PULL.y0 : ref.getBoundingClientRect().top;
+  const y0 = !hold ? 0 : FC_PULL && FC_PULL.y0 != null ? FC_PULL.y0 : ref.getBoundingClientRect().top - FC_OFF;
   slot.classList.toggle("empty", h < 0.5);
   slot.style.height = head.dataset.mode === "static" ? "" : `${h}px`;
   if (hold) {
     const d = ref.getBoundingClientRect().top - y0;
     // Never back into the title's room: the bar would come down with it.
     if (Math.abs(d) >= 0.5) scrollBy(0, Math.max(d, TITLE_ROOM - scrollY));
+    // On a tap's slide what a frame rounded off is made up in the next: they
+    // added up to 1.5 px. Not by the place it began at, as a pull's: a scroll
+    // begun in the middle would be taken back.
+    const off = ref.getBoundingClientRect().top - y0;
+    FC_OFF = FOLD_MOVES.has($("fc-alerts")) && Math.abs(off) < 1 ? off : 0;
   }
 }
 // Placed in its page once, on entering it, where it stands under the bar

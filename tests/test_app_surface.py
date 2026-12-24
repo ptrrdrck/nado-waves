@@ -7653,6 +7653,30 @@ class TestTheDateLineIsHeldUnderTheTabBar:
                   "console.log(JSON.stringify([scrolled]));")
         assert self._run(script) == [66]
 
+    def test_a_taps_slide_makes_up_what_each_scroll_rounds_off(self):
+        # The document scrolls by whole pixels. Left from frame to frame, the
+        # rest came to 1.5 px on the stack with the tab's 8 px in the fold
+        # (2026-12-24). A scroll begun in the middle is the reader's and stays;
+        # the slide over, nothing is owed.
+        script = ("els['fc-head'].dataset.mode = 'fixed'; scrollY = 150; els['fc-slot'].style.height = '24px';\n"
+                  "let tall = 24; els['fc-head-in'].getBoundingClientRect = () => ({height: tall});\n"
+                  "const top = () => els['fc-panel'].getBoundingClientRect().top, was = top(), out = [];\n"
+                  "scrollBy = (x, y) => { scrolled += Math.round(y); };\n"
+                  "FOLD_MOVES.set(els['fc-alerts'], {});\n"
+                  "for (let i = 1; i <= 10; i++) { tall += .4; fcHeadFit(); out.push(Math.abs(top() - was)); }\n"
+                  "const worst = Math.max(...out); scrolled += 30; tall += .4; fcHeadFit();\n"
+                  "const kept = Math.abs(top() - was + 30); FOLD_MOVES.clear(); fcHeadFit();\n"
+                  "console.log(JSON.stringify([worst <= .5, kept <= .5, FC_OFF]));")
+        assert self._run(script) == [True, True, 0]
+
+    def test_the_tab_goes_under_the_panel_once_the_card_does(self):
+        # Over the panel's foot while the page is at its top, for the finger;
+        # from there on what slides beneath the panel slides beneath it.
+        got = self._run("els['fc-head'].dataset.mode = 'fixed'; const out = [];\n"
+                        "for (const y of [0, 26, 27, 300]) { scrollY = y; fcHeadCover(); out.push(els['fc-tray'].under); }\n"
+                        "console.log(JSON.stringify(out));")
+        assert got == [False, False, True, True]
+
     def _run(self, script):
         node = shutil.which("node")
         if node is None:
@@ -7662,9 +7686,10 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         prelude = (
             "let scrollY = 0, paging = false, scrolled = 0, FC_PULL = null;\n"
             "const trayShift = () => 0;\n"
+            "const FOLD_MOVES = new Map();\n"
             "const PAGE_CHAINS = ['now', 'fc'];\n"
             "const PG = {on: false, at: 1, mem: [0, 0], run: null};\n"
-            "const pagerOff = () => 0, scrollBy = (x, y) => { scrolled += y; };\n"
+            "const pagerOff = () => 0; let scrollBy = (x, y) => { scrolled += y; };\n"
             "const barVars = {}, rootClass = new Set(), window = {};\n"
             # The bar's corners are set on the bar: the root has no `style`
             # here, so restyling the whole page at every scroll would throw.
@@ -7676,6 +7701,7 @@ class TestTheDateLineIsHeldUnderTheTabBar:
             "const els = {\n"
             "  'fc-head': {dataset: {}, style: {setProperty(k, v) { els['fc-head'][k] = v; }}},\n"
             "  'fc-slot': {style: {}, classList: {toggle() {}}},\n"
+            "  'fc-alerts': {}, 'fc-tray': {classList: {toggle(c, on) { els['fc-tray'][c] = on; }}},\n"
             "  // The alert line opened: the panel holds 87 px where its slot keeps 24.\n"
             "  'fc-head-in': {getBoundingClientRect: () => ({height: 87})},\n"
             "  // The first card sits under the slot: it moves down with the slot's\n"

@@ -5,6 +5,7 @@ these are built on the API's documented shape, never a live response."""
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import urllib.error
@@ -398,7 +399,7 @@ class TestThePage:
         assert 'aria-controls="fc-alerts"' in seek
         assert 'const fcAlertsFolded = () => LAYOUT === "phone" || LAYOUT === "stack";' in PAGE
         toggle = PAGE[PAGE.index("function toggleFcAlerts()"):]
-        assert 'slideFolds([$("fc-alerts")], FC_ALERTS_OPEN)' in toggle[:toggle.index("\n}\n")]
+        assert 'slideFolds([$("fc-alerts")], FC_ALERTS_OPEN, null, syncFcTray)' in toggle[:toggle.index("\n}\n")]
         assert "let FC_ALERTS_OPEN = false;" in PAGE
 
     def test_the_hour_triangle_and_the_lines_triangles_hand_over(self):
@@ -472,7 +473,7 @@ class TestThePage:
         scrolled the page. Judged by where the finger is; followed on that
         button for the one touch, so its scroll and its taps stay its own."""
         wire = self.pull("wireFcPull")
-        late = wire[wire.index('document.addEventListener("touchstart"'):]
+        late = wire[wire.index('document.addEventListener("touchstart"'):wire.index("  // The tab, by a finger or a mouse")]
         assert 'head.dataset.mode !== "fixed" || zone.some((part) => part.contains(el))) return;' in late
         assert "touch.clientY > at.bottom) return;" in late
         assert late.index("start(e, true);") < late.index("if (!P || P.el !== el) return;") < late.index("hear(el);")
@@ -490,6 +491,72 @@ class TestThePage:
         assert "FC_ALERTS_OPEN = open;" in self.pull("runFcPull")
         assert "FC_ALERTS_OPEN =" not in self.pull("holdFcPull") + self.pull("endFcPull")
         assert "if (FC_PULL) { runFcPull(!FC_ALERTS_OPEN, 0); return; }" in PAGE
+
+    def test_the_week_card_grows_the_briefings_tab_while_the_alerts_are_open(self):
+        """Owner's request, 2026-12-24: "just like the Swell card on the Live
+        tab when the briefing is opened". The Briefing's own tab, its drawing
+        and all, on the Week card; there while the folded alerts show, so on a
+        phone and the stack, never where they are plain lines."""
+        tag = lambda ident: PAGE[PAGE.index(f'id="{ident}"'):].split("</button>")[0]
+        mine, briefs = tag("fc-tray"), tag("brief-tray")
+        assert '<button type="button" class="brief-tray fc-tray" id="fc-tray" aria-controls="fc-alerts"' in PAGE
+        assert 'aria-label="Hide NWS alerts" hidden>' in mine
+        assert mine[mine.index("<span"):] == briefs[briefs.index("<span"):]
+        assert PAGE.index('<section id="fc-panel">') < PAGE.index('id="fc-tray"') < PAGE.index('id="fc-conditions"')
+        # The Briefing's rule hides its own on the stack, whose alerts do fold.
+        hides = PAGE.index(':root:is([data-layout="stack"],[data-layout="console"]) .brief-tray{display:none}')
+        assert hides < PAGE.index(':root[data-layout="stack"] .fc-tray:not([hidden]){display:block}')
+        sync = PAGE[PAGE.index("function syncFcTray() {"):].split("\n}\n")[0]
+        assert "on = fcAlertsFolded() && !fold.hidden && fold.childElementCount > 0;" in sync
+        assert '$("fc-tray").hidden = !on;' in sync and '$("fc-page").classList.toggle("tabbed", on);' in sync
+        draw = PAGE[PAGE.index("function drawForecast() {"):].split("\n}\n")[0]
+        assert draw.index("alertFold.innerHTML = alertsHere;") < draw.index("syncFcTray();")
+
+    def test_the_tabs_room_is_the_folds_and_nothing_else_moves_for_it(self):
+        """The Briefing's 8 px, in the fold's foot, so that whatever moves the
+        fold's edge moves the card and its tab; the panel and the notes take it
+        back. The tab stands 20 px over the card: 12 of them in the panel's
+        foot, clear and not faded there."""
+        assert ':root:is([data-layout="phone"],[data-layout="stack"]) #fc-alerts{padding-bottom:var(--brief-lift)}' in PAGE
+        assert "#fc-page.tabbed .fc-head{padding-bottom:calc(18px - var(--brief-lift));" in PAGE
+        assert ("background:linear-gradient(var(--paper) calc(100% - var(--fc-fade)),"
+                "transparent calc(100% - var(--fc-fade)))}") in PAGE
+        assert ("#fc-page.tabbed :is(#fc-warnings,#fc-stale)"
+                "{transform:translateY(calc(-1 * var(--brief-lift)))}") in PAGE
+        px = lambda name: int(re.search(name + r"(\d+)", PAGE).group(1))
+        assert px("const TRAY_RISE_PX = ") - px("--brief-lift:") == px("--fc-fade:") == 12
+        # Its target stops at the alerts' last line, whose link keeps its taps.
+        assert ".fc-tray{z-index:20;top:-26px;height:35px}" in PAGE and 18 + px("--brief-lift:") == 26
+        ends = PAGE[PAGE.index("function fcTrayEnds() {"):].split("\n}\n")[0]
+        assert "{paddingBottom: \"18px\"}, {paddingBottom: `${18 - lift}px`}" in ends
+
+    def test_the_tab_goes_with_the_fold_by_a_tap_and_by_a_finger(self):
+        """On the fold's own slide, turned round with it; led by the finger
+        with the rest, sinking over the last of the way as the Briefing's."""
+        grow = PAGE[PAGE.index("function growFcTray(open) {"):].split("\n}\n")[0]
+        assert "FC_TRAY_MOVES.forEach((a) => a.reverse());" in grow
+        assert "{duration: FOLD_SLIDE.ms, easing: FOLD_SLIDE.ease, fill: \"both\"}" in grow
+        hold = self.pull("holdFcPull")
+        assert "way(ends, ends[1], Math.min(run, FC_TAB_SINK_PX))" in hold
+        assert hold.index("endSeekAlert();") < hold.index("syncFcTray();") < hold.index("const run = tall() - least")
+        end = self.pull("endFcPull")
+        assert end.index("fold.hidden = !FC_ALERTS_OPEN;") < end.index("syncFcTray();")
+
+    def test_the_tabs_touch_is_its_own(self):
+        """As the Briefing's: any pointer, never the page's scroll nor the
+        swipe to LIVE; a tap shuts the fold once, a move sideways is no tap,
+        and the keyboard's click works."""
+        wire = self.pull("wireFcPull")
+        assert "ours: e.target === tab" in wire
+        assert "if (el === tab) return;" in wire          # not heard twice through the panel
+        assert "Math.hypot(P.el === tab ? touch.clientX - P.x0 : 0, by) < TRAY_TAP_PX" in wire
+        assert 'if (p.el === tab && !p.moved && e.type !== "touchcancel") {' in wire
+        assert 'tab.addEventListener("click", () => { if (performance.now() - used >= 500) toggleFcAlerts(); });' in wire
+        own = wire[wire.index("  // The tab, by a finger or a mouse"):]
+        assert "tab.setPointerCapture(e.pointerId);" in own
+        assert 'for (const type of ["touchmove", "touchend"])' in own and "{passive: false}" in own
+        # The pager leaves it alone by the class it shares.
+        assert '.brief-tray, .tray-toggle")' in PAGE
 
     def test_what_counts_as_opening_the_small_fold(self):
         """A flick decides, else the half it is in: the trays' third of the way
@@ -526,7 +593,7 @@ class TestThePage:
         handler = handler[:handler.index("\n}\n")]
         assert handler.index('.closest(".alert-fold-tri")') < handler.index('closest("[data-alert]")')
         # the fold's clip lets the triangles past its top edge while it moves
-        assert "#fc-alerts.fold-moving{overflow:visible;clip-path:inset(-200px -13px 0 -13px)}" in PAGE
+        assert "#fc-alerts.fold-moving{overflow:visible;clip-path:inset(-200px -13px var(--brief-lift) -13px)}" in PAGE
 
     def test_the_briefing_line_hands_its_triangle_to_the_alert_lines(self):
         """Owner's request, 2026-12-02: LIVE's Briefing does what the Forecast
