@@ -269,7 +269,13 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-held > .brief-tray{color:var(--ink);cursor:grabbing}
 .brief-tray:focus{outline:none}
 .brief-tray:focus-visible .brief-tray-lines{outline:2px solid var(--surf);outline-offset:5px;border-radius:3px}
-.brief-tray-clip{position:absolute;inset:14px 0 8px;overflow:hidden;pointer-events:none}
+/* Cut at the foot of the card's own line, and 2 px further in between the
+   tab's sides, so its fill always covers that line whole: cut level with it,
+   a pixel's rounding left a hairline across the tab's base (owner's report).
+   Tapered, so the tab's corners never show in there as it sinks. */
+.brief-tray-clip{position:absolute;inset:14px 0 8px;pointer-events:none;
+                 clip-path:polygon(0 -1px,100% -1px,100% 21px,calc(50% + 35px) 21px,calc(50% + 35px) 22px,
+                   calc(50% + 27px) 23px,calc(50% - 27px) 23px,calc(50% - 35px) 22px,calc(50% - 35px) 21px,0 21px)}
 .brief-tray-rise{position:absolute;inset:0}
 .brief-tray-rise svg{position:absolute;left:50%;top:0;margin-left:-42px;display:block;overflow:visible}
 .brief-tray-rise .fill{fill:var(--card)}
@@ -606,7 +612,10 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 .tray-toggle:focus{outline:none}
 .tray-toggle:focus-visible .brief-tray-lines{outline:2px solid var(--surf);outline-offset:5px;border-radius:3px}
 .tray-toggle svg{position:absolute;left:50%;top:0;margin-left:-42px;display:block;overflow:visible;pointer-events:none}
-.tray-toggle .fill{fill:var(--paper)}
+/* 2 px up into the box, as the Briefing's into its card, and the colour of
+   what it meets there: the open Buoys tray's foot is the card's. */
+.tray-toggle .fill{fill:var(--paper);transition:fill .24s}
+.cond[data-tray-open][data-tab="buoy"] .tray-toggle .fill{fill:var(--card)}
 .tray-toggle .edge{fill:none;stroke:var(--line);stroke-width:1}
 .tray-toggle .brief-tray-lines{top:6px;pointer-events:none}  /* 6 px in from its outer edge, as the Briefing's */
 /* The tray's first ink about 17.5 px under its edge, the card's rhythm round
@@ -2462,9 +2471,9 @@ nav.tabs{position:relative}
       <!-- The tray that closes the open Briefing (`wireBriefTray`). -->
       <button type="button" class="brief-tray" id="brief-tray" aria-controls="brief-body"
         aria-label="Close the Briefing" hidden><span class="brief-tray-clip"><span class="brief-tray-rise"><svg width="84"
-        height="22" viewBox="0 0 84 22" aria-hidden="true"><path class="fill"
-        d="M0 20Q6 20 6 14V9Q6 .5 14.5 .5H69.5Q78 .5 78 9V14Q78 20 84 20V22H0Z"/><path class="edge"
-        d="M0 20Q6 20 6 14V9Q6 .5 14.5 .5H69.5Q78 .5 78 9V14Q78 20 84 20"/></svg><span
+        height="24" viewBox="0 0 84 24" aria-hidden="true"><path class="fill"
+        d="M0 20.5Q6 20.5 6 14.5V9Q6 .5 14.5 .5H69.5Q78 .5 78 9V14.5Q78 20.5 84 20.5V24H0Z"/><path class="edge"
+        d="M0 20.5Q6 20.5 6 14.5V9Q6 .5 14.5 .5H69.5Q78 .5 78 9V14.5Q78 20.5 84 20.5"/></svg><span
         class="brief-tray-lines"><i></i><i></i></span></span></span></button>
       <div class="conditions" id="now-conditions"></div>
     </section>
@@ -11891,7 +11900,7 @@ function swellCard({label, buoy, station, stationName = null, others = [], cards
       </div>
       <button type="button" class="tray-toggle" data-tray-toggle aria-controls="${pid("swell-tray")}"
         aria-expanded="${TRAY_OPEN}" aria-label="${label} at the picked tab"><svg width="84" height="22"
-        viewBox="0 0 84 22" aria-hidden="true"><path class="fill" d="M0 .5Q6 .5 6 6.5V12Q6 20.5 14.5 20.5H69.5Q78 20.5 78 12V6.5Q78 .5 84 .5V0H0Z"/><path
+        viewBox="0 0 84 22" aria-hidden="true"><path class="fill" d="M0 .5Q6 .5 6 6.5V12Q6 20.5 14.5 20.5H69.5Q78 20.5 78 12V6.5Q78 .5 84 .5V0H77V-2H7V0H0Z"/><path
         class="edge" d="M0 .5Q6 .5 6 6.5V12Q6 20.5 14.5 20.5H69.5Q78 20.5 78 12V6.5Q78 .5 84 .5"/></svg><span
         class="brief-tray-lines"><i></i><i></i></span></button>
     </div>${srcLines(source)}`;

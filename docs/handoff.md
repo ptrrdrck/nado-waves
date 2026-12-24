@@ -1867,7 +1867,7 @@ Owner's request, 2026-12-24, approved from a mock after four rounds.
     the newest; briefing.md. The first collection after it merges picks up
     the two known, Center's and South's of 22 Dec.
 
-### Group 40: the Briefing's height and its tray -- built (branch claude/festive-mccarthy-1y51o9)
+### Group 40: the Briefing's height and its tray -- merged (PR #322); item 78 built (branch claude/festive-mccarthy-1y51o9)
 
 Owner's request, 2026-12-24, picked from a mock.
 
@@ -1876,3 +1876,8 @@ Owner's request, 2026-12-24, picked from a mock.
     picks, the numbers and what was checked: briefing.md, "The tray".
     **Open:** the owner's look on an iPhone (WebKit), above all how the flick
     feels; docs.html does not mention the tray (not asked for).
+78. **The break tabs' tray on the same tab, and the Briefing's tab joined to
+    its card** -- built, tried by the owner in the mock ("Looks good"). What
+    changed and what was measured: app_surface.md, "The Swell card's tabs box
+    and tray"; briefing.md, "Its join to the card". **Open:** the owner's
+    go-ahead to merge, and a look at the join on an iPhone.

@@ -78,6 +78,16 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    60, at most 30 px behind; let go, 59 and 53-55 (the line's own slide there,
    41-49). NOT tried on an iPhone.
 
+   *Its join to the card* (owner's report, 2026-12-24: "detached from the
+   swell card by a pixel or so, also causing a hairline at its base"). Its
+   edge was drawn to the top of the card's line, 0.46 px above the line's
+   middle wherever the card stood, and its fill was cut level with the
+   line's foot. The edge now meets the line (0.08 px at most), and the fill
+   runs 2 px into the card between the tab's sides, tapered so its corners
+   never show there as it sinks. The hairline does not appear in Chromium as
+   the page is; the tab set one device pixel up, as WebKit's rounding can,
+   shows it before the change and not after.
+
 ## The Briefing, continued (after the fold-slide paragraph, now in app_surface.md)
 
    A tapped row's detail that folds out below what it shows scrolls into

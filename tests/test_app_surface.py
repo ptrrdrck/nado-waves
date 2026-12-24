@@ -828,7 +828,8 @@ class TestWindAndTideAreHoisted:
         css = SOURCE[:SOURCE.index("</style>")]
         assert ".shorebox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;" in css
         assert "border:1px solid var(--line);border-radius:8px;background:var(--paper)}" in css
-        assert ".tabbox{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;" in css
+        assert (".tabbox-in{position:relative;display:flex;flex-direction:column;"
+                "border:1px solid var(--line);border-radius:8px;") in css
         assert "padding:4.6px 2px 6.4px" in css[css.index(".shore-cell{"):][:200]
         assert ".shore-side{font:500 15px/1.15 Archivo,sans-serif;color:var(--ink)}" in css
         assert ".tabbox .tab-h{font:500 15px/1.15 Archivo,sans-serif;" in css
@@ -1229,7 +1230,7 @@ class TestTheCalculationTable:
         assert 'aria-controls="${pid(`calc-${id}`)}"' in toggle
         assert 'aria-expanded="${CALC_OPEN}"' in toggle
         assert "<path d=\"M3.5 10 8 5.5 12.5 10\"/>" in toggle     # drawn pointing up
-        assert ':is(.calc-toggle,.tray-toggle):not([aria-expanded="true"]) svg{transform:rotate(-180deg)}' in SOURCE
+        assert '.calc-toggle:not([aria-expanded="true"]) svg{transform:rotate(-180deg)}' in SOURCE
         assert 'calc: "nado-waves.calc"' in SOURCE
         assert 'CALC_OPEN = recall(KEEP.calc) === "open";' in SOURCE
         assert ('if (e.target.closest("[data-calc-toggle]") || e.target.closest(".val-row"))'
@@ -5071,7 +5072,8 @@ class TestTheBriefing:
         click after it: closed at once, the tap's click landed on the line
         that had moved under the finger and opened it again."""
         swipe = SOURCE[SOURCE.index("const own = e.target.closest &&"):]
-        assert '|| e.target.id === "brief-tray";' in swipe[:swipe.index("PG.x0 =")]
+        assert ('"[data-overview], .chart-body .plot, .brief-tray, .tray-toggle")'
+                in swipe[:swipe.index("PG.x0 =")])
         wire = self.BLOCK[self.BLOCK.index("function wireBriefTray"):]
         wire = wire[:wire.index("\n}\n")]
         assert 'for (const type of ["touchmove", "touchend"])' in wire and "{passive: false}" in wire
@@ -6512,7 +6514,8 @@ class TestTheCardSpacing:
         assert ".cond:is(.week,.buoys-card){padding-top:10px}" in self.CSS
         # Every box keeps 6.5 below it, so on the card's 10 px the last
         # sits 16.5 from the edge; the next box's margin sets box to box.
-        assert ".tabbox{margin-bottom:6.5px}" in self.CSS
+        # The tabs box's own tab hangs in its margin.
+        assert ".tabbox{margin-bottom:21.5px}" in self.CSS
         assert "padding:11px 12px 8.25px;margin:-.5px 0 6.5px;" in self.CSS
         assert "padding:3px;margin:9.75px 0 6.5px;" in self.CSS
         assert ".cond.swell > .break-cols{margin-bottom:6.5px}" in self.CSS
@@ -6950,56 +6953,114 @@ class TestTheSwellCardsTabsBoxAndTray:
         # Shut on every load; kept across a redraw by the variable alone.
         assert "\nlet TRAY_OPEN = false;\n" in SOURCE
         assert "TRAY_OPEN" not in SOURCE[SOURCE.index("function remember("):][:400]
-        toggle = self.fn("setTrayOpen")
-        assert "slideFolds([tray], open" in toggle
+        assert "runTray(open, 0);" in self.fn("setTrayOpen")
 
-    def test_the_caret_or_the_picked_tab_opens_it(self):
+    def test_its_tab_or_the_picked_tab_opens_it(self):
         wire = self.fn("wireSwellTabs")
         # A tap on the picked tab is a tap on a Swell tab too: the charts go
         # to its break (owner's call, 2026-11-30).
         assert ('if (btn && tabId === SWELL_TAB && btn.closest("[data-tabbox]")) '
                 '{ setTrayOpen(!TRAY_OPEN); chartsFollow(tabId); }' in wire)
-        assert 'const caret = e.target.closest("[data-tray-toggle]");' in wire
-        assert "if (caret) setTrayOpen(!TRAY_OPEN, caret);" in wire
+        assert 'const grip = e.target.closest("[data-tray-toggle]");' in wire
+        assert "else if (grip) setTrayOpen(!TRAY_OPEN);" in wire
+        # A key's click only: a finger's tap is taken on its lift.
+        assert "if (grip && performance.now() - TRAY_PULLED_AT < 500) return;" in wire
+        assert "  wireTrayPull(strip);\n" in wire
 
-    def test_the_caret_is_the_boxs_foot_under_the_open_tray(self):
+    def test_the_tab_hangs_from_the_boxs_foot_under_the_open_tray(self):
         # Under the panes, not between them and the tabs (owner's call,
         # 2026-11-28), so the tray shuts from its foot as well as its tab.
         card = self.fn("swellCard")
         box = card[card.index('<div class="tabbox" data-tabbox>'):]
         box = box[:box.index("</div>${srcLines(source)}`")]
-        assert box.index("${strip}") < box.index('<div class="tab-tray" id="${pid("swell-tray")}"') < box.index(
-            '<button type="button" class="tray-toggle"')
-        # Opaque and above the tray, which keeps its top padding under a
-        # negative margin as it shuts; the map's controls under it.
-        assert ("position:relative;z-index:1;display:grid;place-items:center;width:100%;height:28.8px;"
-                in SOURCE)
+        assert (box.index('<div class="tabbox-in">') < box.index("${strip}")
+                < box.index('<div class="tab-tray" id="${pid("swell-tray")}"') < box.index("\n      </div>\n")
+                < box.index('<button type="button" class="tray-toggle"'))
+        # The box clips its tray, and the tab stands outside what it clips.
+        inner = SOURCE[SOURCE.index(".tabbox-in{"):]
+        assert "overflow:hidden" in inner[:inner.index("}")]
+        rule = SOURCE[SOURCE.index(".tray-toggle{"):]
+        rule = rule[:rule.index("}")]
+        assert "position:absolute;z-index:1;left:50%;top:calc(100% - 1px);" in rule
+        assert "touch-action:none" in rule
+        # The map's controls stay inside the tray's own stacking.
         assert ".tab-tray{isolation:isolate}" in SOURCE
 
-    def test_the_tray_keeps_its_top_edge_when_shut(self):
-        # A hairline across the caret's top open or shut (owner's call,
-        # 2026-11-28): under the tabs with the tray shut, the tray's foot with
-        # it open. Drawn, not a border, so it never moves the caret.
-        assert ('.tray-toggle::before{content:"";position:absolute;top:0;left:0;right:0;'
-                'border-top:1px solid var(--line)}') in SOURCE
-        assert ".tab-tray:not([hidden]) + .tray-toggle" not in SOURCE
+    def test_the_tab_is_the_briefings_upside_down(self):
+        """Owner's request, 2026-12-24: "the same flickable/tappable tab tray
+        we just built to close the briefing". One shape, two even lines, the
+        lines as far in from the tab's outer edge (their report on the mock:
+        they sat 2 px too low)."""
+        card, brief = self.fn("swellCard"), SOURCE[SOURCE.index('id="brief-tray"'):]
+        assert '<span\n        class="brief-tray-lines"><i></i><i></i></span></button>' in card
+        up = re.search(r'<path class="edge"\s+d="([^"]+)"', brief).group(1)
+        down = re.search(r'<path\s+class="edge" d="([^"]+)"', card).group(1)
+        points = lambda d, flip: [
+            (float(x), 21 - float(y) if flip else float(y)) for x, y in
+            re.findall(r"([\d.]+) ([\d.]+)", re.sub(r"V([\d.]+)", r"L6 \1", re.sub(r"H([\d.]+)", r"L\1 .5", d)))]
+        ys = lambda d, flip: sorted({y for _, y in points(d, flip)})
+        assert ys(up, False) == ys(down, True)
+        outer = lambda css: SOURCE[SOURCE.index(css):][:200]
+        assert "top:7px" in outer("\n.brief-tray-lines{")          # its edge at 0-1
+        assert "{top:6px" in outer(".tray-toggle .brief-tray-lines{")   # 6-14, its edge at 20-21
 
-    def test_the_caret_sits_midway_between_its_hairline_and_the_boxs_edge(self):
-        # 10.25 px of paper each side of its ink at 390: measured 10.5 / 10.0
-        # open and shut, pixel-snapped at 2x. Its ink on the same rows either
-        # way, so one padding; one height in every unit mode, so nothing
-        # jumps as the tray starts to move.
-        assert "padding:4px 0 2.8px;border:0;background:var(--paper);" in SOURCE
-        assert ".tabbox:has(.tab-m) .tray-toggle" not in SOURCE
-        assert '.tray-toggle[aria-expanded="true"]{' not in SOURCE
+    def test_neither_tab_leaves_a_hairline_at_its_base(self):
+        """Owner's report, 2026-12-24: the Briefing's tab stood off the card
+        "by a pixel or so", with a hairline at its base. Its edge runs into
+        the middle of the card's line, and its fill past the line."""
+        brief = SOURCE[SOURCE.index('id="brief-tray"'):][:900]
+        assert 'd="M0 20.5Q6 20.5 6 14.5V9' in brief and "V14.5Q78 20.5 84 20.5V24H0Z" in brief
+        clip = SOURCE[SOURCE.index(".brief-tray-clip{"):]
+        clip = clip[:clip.index("}")]
+        assert "overflow" not in clip and "calc(50% + 35px) 22px" in clip and "calc(50% - 27px) 23px" in clip
+        assert "V0H77V-2H7V0H0Z" in self.fn("swellCard")
+        assert '.cond[data-tray-open][data-tab="buoy"] .tray-toggle .fill{fill:var(--card)}' in SOURCE
+
+    def test_a_tap_a_flick_and_a_drag_are_one_slide(self):
+        run, pull = self.fn("runTray"), self.fn("wireTrayPull")
+        # The Briefing's tray's spring, its measure of a flick, its tap.
+        assert "trayWay(0, Math.abs(goal - from), v)" in run
+        assert "trayShuts(way * (p.y - p.y0), d.run, v)" in pull and "< TRAY_TAP_PX" in pull
+        assert "if (!TRAY_PULL) holdTray(toggle, true);" in self.fn("setTrayOpen")
+        # Only the tray's bottom margin moves: nothing in it is laid out again.
+        assert "d.tray.style.marginBottom = `${h - d.full}px`;" in self.fn("placeTray")
+        assert "prefers-reduced-motion: reduce" in run
+        # A tap is taken on the lift, turns a slide round, and no click follows.
+        assert "if (p.still) {\n      if (!off) setTrayOpen(!TRAY_OPEN);" in pull
+        assert 'listen(strip, "touchend"' in pull and "{passive: false}" in pull
+        # A redraw ends a drag, and the next touch is not lost to it.
+        assert SOURCE[SOURCE.index("function renderBreaks("):].split("\n")[1] == "  endTrayPull();"
+        assert "if (P && !P.toggle.isConnected) P = null;" in pull
+
+    def test_the_travelling_number_never_shows_over_the_tabs(self):
+        """Owner's calls, 2026-12-05 (shutting) and 2026-12-24 (opening): a
+        finger's pace showed it fading in over the tabs. Its holder starts at
+        the tray's top edge and clips it both ways."""
+        rule = SOURCE[SOURCE.index(".tray-head-clip{"):]
+        assert "overflow:hidden" in rule[:rule.index("}")]
+        slide = self.fn("slideTrayHead")
+        assert "const edge = rim.top + tray.clientTop;" in slide
+        assert "wrap.style.top = `${edge - box.top}px`;" in slide
+        assert '"clip"' not in slide
+
+    def test_a_maps_plate_is_sized_before_the_tray_is_and_wakes_nothing(self):
+        # Sized after, the first opening jumped from 122 to 457 px in mid-slide.
+        hold = self.fn("holdTray")
+        assert hold.index("swellMapSpace()") < hold.index("const full = ")
+        # A map hidden in a shut tray keeps its size, so opening rebuilds none.
+        assert "trackResize: false," in SOURCE
+        assert "if (!this.map || !w || !h || size === this.mapSize) return;" in SOURCE
+        assert "if (open && window.swellMapShow) window.swellMapShow();" in self.fn("landTray")
+        assert "if (this.wantPic && !TRAY_PULL) {" in SOURCE
+        assert "if (!this.picStale || TRAY_PULL) return;" in SOURCE
 
     def test_the_pages_carets_point_down_shut_and_up_open(self):
-        # Every fold's and the tray's (owner's call, 2026-11-28; up while
-        # closed before). Drawn up, turned about the middle of its ink, so it
+        # Every fold's (owner's call, 2026-11-28; up while closed before); the
+        # Swell card's tray has had a tab in its caret's place since
+        # 2026-12-24. Drawn up, turned about the middle of its ink, so it
         # sits on the rows a closed caret's ink did; clockwise as it opens.
-        card = self.fn("swellCard")
-        assert '<path d="M3.5 10 8 5.5 12.5 10"/></svg></button>' in card
-        assert ':is(.calc-toggle,.tray-toggle):not([aria-expanded="true"]) svg{transform:rotate(-180deg)}' in SOURCE
+        assert "M3.5 10 8 5.5 12.5 10" not in self.fn("swellCard")
+        assert '.calc-toggle:not([aria-expanded="true"]) svg{transform:rotate(-180deg)}' in SOURCE
         # The Standouts row's (2026-12-23) is drawn down, so it is down shut and
         # turned up open; about the middle of its own ink, 8.25 of 16, too.
         opened = '.so-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}'
@@ -7009,27 +7070,22 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert "transform-origin:7px 7.22px" in toggle[:toggle.index("}")]      # 8, 8.25 at 14/16
         assert 'svg{transform:rotate(180deg)}' not in SOURCE.replace(opened, "").replace(
             ".links .theme svg{transform:rotate(180deg)}", "")
-        for cls in (".calc-toggle", ".tray-toggle"):
-            rule = SOURCE[SOURCE.index(cls + " svg{"):]
-            assert "transform-origin:8px 7.75px;" in rule[:rule.index("}")]
-        # Every fold's caret is a calc-toggle or the tray's, and says its state.
-        assert SOURCE.count('<path d="M3.5 10 8 5.5 12.5 10"/>') == (
-            SOURCE.count('class="calc-toggle"') + SOURCE.count('class="tray-toggle"'))
+        rule = SOURCE[SOURCE.index(".calc-toggle svg{"):]
+        assert "transform-origin:8px 7.75px;" in rule[:rule.index("}")]
+        # Every fold's caret is a calc-toggle, and says its state.
+        assert SOURCE.count('<path d="M3.5 10 8 5.5 12.5 10"/>') == SOURCE.count('class="calc-toggle"')
 
-    def test_shut_from_its_caret_out_of_the_tabs_sight_the_caret_stays_put(self):
-        toggle = self.fn("setTrayOpen")
-        assert "function setTrayOpen(open, caret)" in toggle
-        # Only shutting, only from the caret, only with the tabs scrolled
-        # above the screen's top.
-        assert ("const keep = caret && !open && strip && strip.getBoundingClientRect().top < 0;"
-                in toggle)
-        # Whatever the caret moved, put back each frame while the tray slides;
-        # a newer tap lets go.
-        assert "if (pin !== TRAY_PIN) return;" in toggle
-        assert "const d = caret.getBoundingClientRect().top - y0;" in toggle
-        assert "window.scrollBy(0, d)" in toggle
-        assert "if (FOLD_MOVES.has(tray)) requestAnimationFrame(hold);" in toggle
-        assert toggle.index("const y0 = ") < toggle.index("slideFolds(") < toggle.index("hold();")
+    def test_shut_out_of_the_tabs_sight_the_box_ends_in_view(self):
+        # With the tabs scrolled under the page's bar (owner's call,
+        # 2026-11-28): tapped, its tab stays under the finger; dragged or
+        # flicked, it stops under the bar. The page scrolls the rest.
+        hold, run = self.fn("holdTray"), self.fn("runTray")
+        assert ("if (was) run = tabs.top >= head ? full : tapped ? 0 : "
+                "Math.max(0, Math.min(full, top - head - 12 - tabs.height));") in hold
+        assert "scrolls = !open && d.was && d.run < d.full - 0.5;" in run
+        # Whatever the tab moved, put back each frame.
+        assert "d.toggle.getBoundingClientRect().top - (y0 + (y1 - y0) * over)" in run
+        assert 'window.scrollBy({top: off, behavior: "instant"})' in run
 
     def test_each_tab_carries_its_height(self):
         card = self.fn("swellCard")
@@ -7322,19 +7378,18 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert '.cond.swell[data-buoy-pills][data-tab="buoy"]:not(:has(> .tabbox)) > .chead > :not(.lbl),' in SOURCE
         assert '${tray && TRAY_OPEN ? " data-tray-open" : ""}>' in self.fn("swellCard")
         # As the tray starts to open or shut (owner's call, 2026-11-27).
-        toggle = self.fn("setTrayOpen")
-        assert 'if (card) card.toggleAttribute("data-tray-open", open);' in toggle
-        assert toggle.index('toggleAttribute("data-tray-open", open)') < toggle.index("slideFolds(")
+        run = self.fn("runTray")
+        assert run.index('d.card.toggleAttribute("data-tray-open", open);') < run.index("const step = ")
 
     def test_the_box_sits_as_far_from_its_neighbours_as_the_range_from_the_title(self):
         # Since 2026-12-20 (owner's settings from the spacing mock; 18.5
         # since 2026-12-18): 20 px painted from the headline's last ink to
         # the box on both tabs (8 px card gap + 5.5; the ruler leaves
         # descenders out, so Forecast's line needs no margin of its own),
-        # 6.5 under every box.
+        # 6.5 under every box, and 15 more here for the tab that hangs there.
         assert ".swell-brief{margin-bottom:5.5px}" in SOURCE
         assert ".swell-brief.fc{" not in SOURCE
-        assert ".tabbox{margin-bottom:6.5px}" in SOURCE
+        assert ".tabbox{margin-bottom:21.5px}" in SOURCE
         assert ".cond.swell{gap:8px}" in SOURCE
 
 

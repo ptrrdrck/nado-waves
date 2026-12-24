@@ -185,7 +185,7 @@ class TestDragsAndTheRestOfThePage:
         """The first strip put the pager into its swipe mode under every drag
         (owner: "basically unusable")."""
 
-        touch = SOURCE[SOURCE.index('const own = e.target.closest && e.target.closest("[data-overview], .chart-body .plot")'):]
+        touch = SOURCE[SOURCE.index('const own = e.target.closest && e.target.closest("[data-overview], .chart-body .plot'):]
         assert touch[:260].count("!own") == 1
         assert ".chart .overview{touch-action:none" in SOURCE
         assert ".chart .plot{touch-action:pan-y" in SOURCE
