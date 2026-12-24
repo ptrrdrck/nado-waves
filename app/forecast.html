@@ -1421,33 +1421,36 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
 .chart .under{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .chart .ranges{display:flex;gap:2px}
 /* A long view: the band in the page's stronger line grey, the middle in ink. */
-.series .longband,.over .ov-band{fill:var(--line-strong)}
+.series .longband,.ov-strip .ov-band{fill:var(--line-strong)}
 .series .longband{opacity:.75}
 .series .longhot{fill:var(--ink);opacity:.12}
 .series .lanecell{fill:var(--ink)}
 .chart .legend .sw.longband{height:9px;border-radius:2px;background:var(--line-strong);opacity:.75}
 .chart .legend .sw.lanecell{height:9px;width:14px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--ink))}
 .legend-slot{display:contents}
-/* The overview strip: the dates on screen boxed in ink, the rest dimmed. */
+/* The overview strip: the dates on screen boxed in ink, the rest dimmed.
+   `ov-strip`, never `over`: that is the status of an overdue ring, dot and
+   count, and the strip's rule under that name drew an overdue ring as wide
+   as its card. */
 /* Its own drag both ways, as the play bars: the page never takes the finger. */
 .chart .readout,.chart .plot,.chart .overview{contain:layout}
 .chart .overview{touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;border-radius:4px}
 .chart .overview:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
-.over{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
-.over .ov-frame{fill:var(--paper)}
-.over .day{stroke:var(--line);stroke-width:1}
-.over .tick{font-size:10px;fill:var(--faint);font-variant-numeric:tabular-nums}
-.over .ov-band{fill:var(--soft)}
-.over .ov-off{fill:var(--paper);opacity:.6}
-.over .ov-box{fill:none;stroke:var(--ink);stroke-width:1.5}
-.over .ov-line{fill:none;stroke:var(--ink);stroke-width:1.25}
-.over .ov-knob{fill:var(--ink)}
+.ov-strip{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
+.ov-strip .ov-frame{fill:var(--paper)}
+.ov-strip .day{stroke:var(--line);stroke-width:1}
+.ov-strip .tick{font-size:10px;fill:var(--faint);font-variant-numeric:tabular-nums}
+.ov-strip .ov-band{fill:var(--soft)}
+.ov-strip .ov-off{fill:var(--paper);opacity:.6}
+.ov-strip .ov-box{fill:none;stroke:var(--ink);stroke-width:1.5}
+.ov-strip .ov-line{fill:none;stroke:var(--ink);stroke-width:1.25}
+.ov-strip .ov-knob{fill:var(--ink)}
 .overview.held .ov-box{stroke-width:2}
 /* The row under a chart, and the standouts it opens. */
 .chart .under-row{display:flex;align-items:center;gap:2px;align-self:stretch}
 .chart .under-row .grow{flex:1}
 .chart .legend .sw.gdot.obs{color:var(--measured);opacity:1}
-.over .ov-now{stroke:var(--ink);stroke-width:1;stroke-dasharray:2 2}
+.ov-strip .ov-now{stroke:var(--ink);stroke-width:1;stroke-dasharray:2 2}
 .lead-row{margin-top:2px}
 .lead-name{font-size:12px;font-weight:600;color:var(--soft);padding:2px;white-space:nowrap}
 .so-toggle,.chart-latest,.so-back{font:inherit;font-size:12px;font-weight:600;padding:2px 9px;border:0;border-radius:6px;
@@ -8825,7 +8828,7 @@ function overviewStrip(key, spec, steps, view) {
   const {w, l, r} = chartDims(key), last = steps.length - 1, plotW = w - l - r, f = (v) => v.toFixed(1);
   const frame = `<rect class="ov-frame" x="${l}" y="1" width="${plotW}" height="${OVER.h - 2}" rx="4"/>`;
   if (archiveState(steps) === "loading" || (spec.mini && PAST.trains.state === "loading")) {
-    return `<div class="overview" aria-hidden="true"><svg class="over" viewBox="0 0 ${w} ${OVER.tall}">${frame}`
+    return `<div class="overview" aria-hidden="true"><svg class="ov-strip" viewBox="0 0 ${w} ${OVER.tall}">${frame}`
       + `<text class="tick" x="${l + 6}" y="${OVER.h / 2 + 3.5}">Loading the archive…</text></svg></div>`;
   }
   const kept = spec.over || (spec.over = new Map());
@@ -8849,7 +8852,7 @@ function overviewStrip(key, spec, steps, view) {
   // Placed off the page once, so the strip's one drawing of the box is `overPlace`.
   const box = document.createElement("div");
   box.innerHTML = `<div class="overview" data-overview role="slider" tabindex="0" aria-label="Dates on the chart, within the whole archive" aria-valuemin="0">`
-    + `<svg class="over" viewBox="0 0 ${w} ${OVER.tall}">${frame}${kept.get(w)}${OVER_PARTS}</svg></div>`;
+    + `<svg class="ov-strip" viewBox="0 0 ${w} ${OVER.tall}">${frame}${kept.get(w)}${OVER_PARTS}</svg></div>`;
   overPlace(box.firstChild, key, steps, view);
   return box.innerHTML;
 }

@@ -6590,6 +6590,15 @@ class TestBuoyNamesAndTheOverdueDot:
         # The Forecast tab names its buoy too.
         assert "stationName: DATA.station_name," in SOURCE
 
+    def test_over_is_only_ever_an_overdue_status(self):
+        """The Charts card's overview strip was styled as `.over` too, whose
+        `width:100%` drew an overdue ring as wide as its card (live from
+        2026-12-23). No rule may take the bare class; the strip's is its own."""
+        css = re.sub(r"/\*.*?\*/", "", SOURCE[:SOURCE.index("</style>")], flags=re.S)
+        assert not re.search(r"(?:^|[\s,}>])\.over(?![\w-])", css)
+        assert '<svg class="over"' not in SOURCE
+        assert ".ov-strip{display:block;width:100%" in css
+
     def test_overdue_draws_no_ring(self):
         assert ".ring.over .arc" not in SOURCE
         assert "const left = over ? 0 : isDue" in SOURCE
