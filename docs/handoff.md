@@ -1866,3 +1866,13 @@ Owner's request, 2026-12-24, approved from a mock after four rounds.
     `collector.beachwater` adds a row under the same id and the Briefing reads
     the newest; briefing.md. The first collection after it merges picks up
     the two known, Center's and South's of 22 Dec.
+
+### Group 40: the Briefing's height and its tray -- built (branch claude/festive-mccarthy-1y51o9)
+
+Owner's request, 2026-12-24, picked from a mock.
+
+77. **The open Briefing as tall as the screen has room for, and a tray on the
+    Swell card that closes it** (drag or flick up, or tap) -- built. The
+    picks, the numbers and what was checked: briefing.md, "The tray".
+    **Open:** the owner's look on an iPhone (WebKit), above all how the flick
+    feels; docs.html does not mention the tray (not asked for).

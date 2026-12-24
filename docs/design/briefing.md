@@ -9,8 +9,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
 
    **The Briefing** (owner's request, 2026-10-16; reshaped 2026-10-17 and
    again 2026-10-22; `forecast/briefing.py`): a short read in a fold on the
-   BACKDROP above the LIVE cards, not a card, closed until opened (open, at
-   most half the screen, scrolling inside itself, its scroll carrying on to
+   BACKDROP above the LIVE cards, not a card, closed until opened (open, as
+   tall as the screen has room for since 2026-12-24, at most half of it until
+   then ("The tray", below), scrolling inside itself, its scroll carrying on to
    the page at either end — a swipe down at its top reaches the page so
    pull-to-refresh works from inside it, one up at its bottom scrolls on
    down the page; owner's requests, 2026-10-23 and -24; and a redraw keeps
@@ -29,6 +30,53 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    line's text with or without an alert, measured in painted pixels frozen
    mid-close and scrolled 0–35 px. No slide under reduced motion or on a
    wide screen.
+
+## The tray, and how tall the open Briefing may be
+
+   Owner's request, 2026-12-24, from a mock with four trays, three marks and
+   three heights: taller when open, and a small tray on the Swell card's top
+   edge "that shows it can be grabbed and moved up to flick the briefing
+   closed (it can also be tapped to close it)". The owner's picks: the TAB,
+   TWO EVEN LINES (22 px), FULL.
+
+   *Full* is the fold's own height where it fits. Where it does not, it stops
+   so that the tray and the first card's title row (`--brief-peek`, 48 px)
+   stay on the screen: 100svh less what stands above the fold
+   (`--brief-from`, `fitBriefRoom`), the cards' extra 8 px (`--brief-lift`)
+   and the safe area. Never under the old half screen, which a phone held
+   sideways still gets, and the whole rule where svh is unknown. Measured on
+   the day's Briefing (596 px, the water quality map in it): the fold went
+   from 348 to 468 px at 393 x 660, 378 to 528 at 393 x 720 and 444 to all
+   596 at 393 x 852. `--brief-from` is read from the page's own top, not the
+   screen's, because the page beside the one in view is held off its place,
+   and never mid-slide: a height worked out from a line still growing put the
+   tray under the screen's edge.
+
+   *The tray* (`#brief-tray`, `wireBriefTray`) is a button, 150 x 43 px to the
+   finger round a tab 84 x 20 px. It grows and sinks on the fold's own slide
+   when the line opens or shuts it. Under a finger the cards move by a
+   transform alone and slide OVER the fold, which is neither laid out nor
+   painted while it is down; the fold is closed for real, and the transform
+   dropped, in one frame at the end (`BRIEF_LANDING`: nothing slides twice).
+   A flick over 180 px a second closes it, or a third of the way; less falls
+   back; a pull down gives 14 px. Let go, the cards run on from the finger's
+   speed on a critically damped spring worked out beforehand and handed to the
+   browser as an animation: moved by the script frame by frame, as in the
+   mock, it fell to 11-43 frames a second at a quarter of the speed. Scrolled
+   down the page, the cards stay where they are and the page is scrolled to
+   suit. The touch is the tray's alone: not the page's scroll, not the swipe
+   to Forecast, and no click after it (closed at once, that click landed on
+   the line now under the finger and opened it again). A redraw, or a tap on
+   the line, ends a drag first (`endBriefTray`). From the keyboard it closes
+   and hands the focus to the line's button. Not on the wide layouts.
+
+   Checked in Chromium with simulated touch, 320 x 568 to 430 x 932, a phone
+   sideways and a tablet: every way of closing, falling back, a redraw and a
+   second touch in the middle, scrolled pages, reduced motion, a mouse, the
+   keyboard. At 393 x 720 the drag runs at 60 frames a second, the cards at
+   most 20 px behind the finger, and at a quarter of the speed about
+   60, at most 30 px behind; let go, 59 and 53-55 (the line's own slide there,
+   41-49). NOT tried on an iPhone.
 
 ## The Briefing, continued (after the fold-slide paragraph, now in app_surface.md)
 

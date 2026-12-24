@@ -473,8 +473,9 @@ class TestThePage:
         assert '<span class="brief-tri" aria-hidden="true"${BRIEF_OPEN ? " hidden" : ""}>${ALERT_TRI}</span>' in fold
         assert fold.index("${tri}<span data-brief-line>") > 0
         # the line opens and shuts the fold, wherever it is tapped, as before
-        assert ('if (!WIDE() && e.target.closest("[data-brief-head], [data-brief-cont]")'
-                ' && !e.target.closest("a")) setBriefOpen(!BRIEF_OPEN);') in PAGE
+        assert ('const line = !WIDE() && e.target.closest("[data-brief-head], [data-brief-cont]")'
+                ' && !e.target.closest("a");') in PAGE
+        assert "if (line) setBriefOpen(!BRIEF_OPEN);" in PAGE
         opener = PAGE[PAGE.index("function setBriefOpen(open)"):]
         opener = opener[:opener.index("\n}\n")]
         assert opener.index("fitBriefTri(open)") < opener.index("slideBrief(body, open)") < opener.index("swapBriefTri(open)")
