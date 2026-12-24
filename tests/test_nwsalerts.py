@@ -519,14 +519,14 @@ class TestThePage:
         foot, clear and not faded there."""
         assert ':root:is([data-layout="phone"],[data-layout="stack"]) #fc-alerts{padding-bottom:var(--brief-lift)}' in PAGE
         assert "#fc-page.tabbed .fc-head{padding-bottom:calc(18px - var(--brief-lift));" in PAGE
-        assert ("background:linear-gradient(var(--paper) calc(100% - var(--fc-fade)),"
-                "transparent calc(100% - var(--fc-fade)))}") in PAGE
+        assert ("background:linear-gradient(var(--paper) calc(100% - var(--fc-fade) - 1px),"
+                "transparent calc(100% - var(--fc-fade) - 1px))}") in PAGE
         assert ("#fc-page.tabbed :is(#fc-warnings,#fc-stale)"
                 "{transform:translateY(calc(-1 * var(--brief-lift)))}") in PAGE
         px = lambda name: int(re.search(name + r"(\d+)", PAGE).group(1))
         assert px("const TRAY_RISE_PX = ") - px("--brief-lift:") == px("--fc-fade:") == 12
         # Its target stops at the alerts' last line, whose link keeps its taps.
-        assert ".fc-tray{z-index:20;top:-26px;height:35px}" in PAGE and 18 + px("--brief-lift:") == 26
+        assert ".fc-tray{top:-26px;height:35px}" in PAGE and 18 + px("--brief-lift:") == 26
         ends = PAGE[PAGE.index("function fcTrayEnds() {"):].split("\n}\n")[0]
         assert "{paddingBottom: \"18px\"}, {paddingBottom: `${18 - lift}px`}" in ends
 

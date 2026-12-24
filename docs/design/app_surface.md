@@ -1860,19 +1860,30 @@ triangle and the swipe work as before.
   (8 px up) take it back: held down the page, the panel looks as it did.
 - **Through the panel's foot.** The tab stands 20 px over the card, 12 of them
   inside the held panel, whose foot fades over those 12. While the alerts are
-  open that foot is clear, not faded, and fills in as you scroll as before
-  (`--fc-cover`). At the top of the page the tab is over the panel, so all of
-  it takes a finger; once the card slides under the panel, so does the tab
-  (`.under`). Down the page it is out of sight with the card, and the triangle
-  and the swipe on the held panel shut the alerts.
+  open that foot is clear, not faded, and fills in as you scroll. The tab is
+  always under the panel; at the top of the page the panel's foot lets a
+  finger through to it (`.down`). Down the page it is out of sight with the
+  card, and the triangle and the swipe on the held panel shut the alerts.
+- **No script in where it is drawn** (owner's report, 2026-12-24, an hour after
+  it went live: on a fast scroll the tab "can show through the alert line area,
+  date picker line area, and tabs"). It was drawn over the panel at the page's
+  top and moved under by script, which hears of a scroll late: the faster the
+  flick, the further up it got first. The foot was filled in by script too, and
+  the Week card showed through it for as long. Now the first never changes and
+  the browser does the second with the scroll (`fc-fill`; script still does in
+  a browser without scroll timelines). Checked with the page's script kept from
+  hearing of any scroll, the tab painted red, from 0 to 130 px down: before, up
+  to all of it over the panel in Chromium and WebKit; after, none, at 393 px in
+  both and on the stack in Chromium. A scroll driven by a test's own script had
+  not shown it, because there the script is never late.
 - **A slide's rounding is made up** (`FC_OFF`). Scrolled, each frame of a
   tap's slide is held by a scroll of whole pixels, and what was left over
   added up: on the stack the cards moved 0.5 px as the alerts opened, 1.5 with
   the 8 px more. Carried to the next frame, 0.5 again; 0 at 393 px.
 - Measured in Chromium with simulated touch, one alert at 320, 393 and 1000 px
   and three at 393: 60 frames a second under the finger, the card at most 9 px
-  from it. At a quarter of the speed the same at 320 and 393 px, 44 on the
-  stack; let go, 37 to 60. Also taps, flicks, short pulls, a cancelled touch, redraws
+  from it. At a quarter of the speed the same at 320 and 393 px, 37 to 44
+  on the stack; let go, 30 to 60. Also taps, flicks, short pulls, a cancelled touch, redraws
   in the middle, a note between, a mouse, the keyboard, reduced motion, and
   the pages moving sideways. In WebKit: how it looks, and a tap. **Not tried
   on an iPhone.**

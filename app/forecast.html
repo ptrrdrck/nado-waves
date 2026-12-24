@@ -339,16 +339,20 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
    the card with it; the date line's panel and the notes that can stand
    between take it back, and stand where they did. Its target ends at the
    alerts' last line, whose link keeps its taps. The tab stands in the panel's
-   foot, which is clear there and not faded; over the panel at the page's
-   top, for the finger, and under it once the card slides beneath. */
+   foot, which is clear there and not faded, and always under the panel: put
+   over it at the page's top and back by script, it was drawn over the alerts,
+   the date line and the tabs on a fast scroll (owner's report, same day).
+   For the same reason the scroll itself fills that foot in ("THE SCROLL MOVES
+   THEM"). At the page's top the foot lets a finger through to the tab. */
 :root:is([data-layout="phone"],[data-layout="stack"]) #fc-alerts{padding-bottom:var(--brief-lift)}
 :root[data-layout="stack"] .fc-tray:not([hidden]){display:block}
-.fc-tray{z-index:20;top:-26px;height:35px}
-.fc-tray.under{z-index:1}
+.fc-tray{top:-26px;height:35px}
 .fc-tray .brief-tray-clip{top:6px}
 #fc-page.tabbed .fc-head{padding-bottom:calc(18px - var(--brief-lift));
-  background:linear-gradient(var(--paper) calc(100% - var(--fc-fade)),transparent calc(100% - var(--fc-fade)))}
-#fc-page.tabbed .fc-head::after{height:calc(var(--fc-fade) + 1px)}
+  background:linear-gradient(var(--paper) calc(100% - var(--fc-fade) - 1px),transparent calc(100% - var(--fc-fade) - 1px))}
+#fc-page.tabbed .fc-head::after{height:calc(var(--fc-fade) + 2px)}
+#fc-page.tabbed .fc-slot:has(+ [hidden] + [hidden]) .fc-head:not(.down){pointer-events:none}
+#fc-page.tabbed .fc-head-in{pointer-events:auto}
 #fc-page.tabbed :is(#fc-warnings,#fc-stale){transform:translateY(calc(-1 * var(--brief-lift)))}
 #fc-page.tabbed .fc-pull{top:calc(-18px - var(--brief-lift));height:calc(35.5px + var(--brief-lift))}
 /* Opening and closing it slides (owner's settings, same day): `slideBrief`
@@ -2232,11 +2236,16 @@ nav.tabs{position:relative}
    this. Every end is written out: WebKit has drawn a `none` end wrong. */
 @keyframes ttl-bar{from{transform:translateY(26px)}to{transform:translateY(0px)}}
 @keyframes ttl-away{from{transform:translateY(0px)}to{transform:translateY(-100px)}}
+@keyframes fc-fill{from{opacity:0}to{opacity:1}}
 @supports (animation-timeline:scroll()){
 :root.ttl-run .wrap > nav.tabs,:root.ttl-run .fc-head[data-mode="fixed"]{animation:ttl-bar 1s linear both;
   animation-timeline:scroll(root block);animation-range:0px 26px}
 :root.ttl-run .wrap > .ttl{animation:ttl-away 1s linear both;
   animation-timeline:scroll(root block);animation-range:0px 100px}
+/* The panel's foot under open alerts, clear for the Week card's tab: filled in
+   over FC_COVER_PX from TITLE_ROOM. */
+:root.ttl-run #fc-page.tabbed .fc-head[data-mode="fixed"]::after{animation:fc-fill 1s linear both;
+  animation-timeline:scroll(root block);animation-range:26px 32px}
 }
 .tab-thumb{display:none}
 :root:not([data-layout="console"]) .tab-thumb{display:block;position:absolute;top:3px;bottom:3px;left:3px;
@@ -13757,7 +13766,7 @@ function wireFcPull() {
   // followed from there, for this one touch. A tap stays the button's.
   document.addEventListener("touchstart", (e) => {
     const el = e.target, touch = e.touches[0];
-    if (el === tab) return;                  // over the panel's foot, and its own, below
+    if (el === tab) return;                  // through the panel's foot: its own, below
     if (head.dataset.mode !== "fixed" || zone.some((part) => part.contains(el))) return;
     const at = head.getBoundingClientRect();
     if (touch.clientX < at.left || touch.clientX > at.right || touch.clientY > at.bottom) return;
@@ -13956,7 +13965,7 @@ function fcHeadCover() {
   }
   const y = Math.max(0, fcY() - TITLE_ROOM);  // until then the bar moves up with the page
   head.style.setProperty("--fc-cover", String(clamp01(y / FC_COVER_PX)));
-  $("fc-tray").classList.toggle("under", y > 0);
+  head.classList.toggle("down", y > 0);       // its foot takes a finger again
   const att = head.dataset.mode === "static" ? 0 : clamp01(y / FC_ATTACH_PX);
   head.style.setProperty("--fc-att", String(att));
   fcBarAtt(att);
