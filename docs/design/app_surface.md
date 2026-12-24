@@ -163,7 +163,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    (12 px, ink, 500) -- 46232's on a line of its own on a phone, where its
    pills are the Swell card's, and on both tabs; 46047's and 46086's, and
    every wide Buoys-card column's, across from their own pills. **Overdue
-   is the red dot alone, no ring** (same day). **46047's bank is Tanner
+   is the red dot alone, no ring** (same day; since the Charts lab's
+   overview strip it was drawn as wide as its card, ~380 px, the strip's
+   `.over` size rule reaching every overdue mark: scoped to the strip,
+   2026-12-24). **46047's bank is Tanner
    Bank, singular** (owner's call, same day): NDBC's metadata says "Tanner
    Banks, CA" and keeps saying it in the fetched files and the archived
    Briefing lines; `live.NAME_FIXES` corrects it where the name is read,
