@@ -7339,8 +7339,8 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert ".buoy-fold[hidden]" not in tray_css
         assert ".buoy-fold:last-child[hidden]" not in tray_css
         assert ":not([hidden])" not in tray_css
-        fold = self.fn("slideFold")
-        assert 'marginBottom: cs.marginBottom' in fold
+        assert "foldEnds(fold)" in self.fn("slideFold")
+        assert 'marginBottom: cs.marginBottom' in self.fn("foldEnds")
 
     def test_the_caret_sits_clear_of_the_tabs(self):
         # With the tray shut the caret's strip sits under the tabs, its
@@ -7543,6 +7543,26 @@ class TestTheDateLineIsHeldUnderTheTabBar:
                   "console.log(JSON.stringify(out));")
         assert self._run(script) == [["87px", 0], ["87px", 63]]
 
+    def test_the_top_of_the_page_lasts_until_the_title_has_gone(self):
+        # In the title's 26 px the bar moves with the scroll, so a scroll that
+        # held the cards took the bar up 16 px as an alert opened (2026-12-24).
+        script = ("els['fc-head'].dataset.mode = 'fixed'; const out = [];\n"
+                  "for (const y of [10, 26, 27]) { scrollY = y; scrolled = 0; els['fc-slot'].style.height = '24px'; fcHeadFit();"
+                  " out.push(scrolled); }\n"
+                  # Shutting, 63 px shorter: back to where the title has just gone, no further.
+                  "scrollY = 40; scrolled = 0; els['fc-slot'].style.height = '150px'; fcHeadFit(); out.push(scrolled);\n"
+                  "console.log(JSON.stringify(out));")
+        assert self._run(script) == [0, 0, 63, -14]
+        assert "y0: scrollY > TITLE_ROOM ? y0 : null" in SOURCE
+
+    def test_under_a_finger_the_cards_are_held_where_the_pull_began(self):
+        # Held from frame to frame, what each scroll rounded off added up to
+        # 4 px over a pull there and back (2026-12-24).
+        script = ("els['fc-head'].dataset.mode = 'fixed'; scrollY = 150; els['fc-slot'].style.height = '24px';\n"
+                  "const at = els['fc-panel'].getBoundingClientRect().top; FC_PULL = {y0: at - 3}; fcHeadFit();\n"
+                  "console.log(JSON.stringify([scrolled]));")
+        assert self._run(script) == [66]
+
     def _run(self, script):
         node = shutil.which("node")
         if node is None:
@@ -7550,7 +7570,7 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         start = SOURCE.index("const FC_COVER_PX = 6;")
         code = SOURCE[start:SOURCE.index("function fcHeadSync() {", start)]
         prelude = (
-            "let scrollY = 0, paging = false, scrolled = 0;\n"
+            "let scrollY = 0, paging = false, scrolled = 0, FC_PULL = null;\n"
             "const PAGE_CHAINS = ['now', 'fc'];\n"
             "const PG = {on: false, at: 1, mem: [0, 0], run: null};\n"
             "const pagerOff = () => 0, scrollBy = (x, y) => { scrolled += y; };\n"
@@ -7625,6 +7645,19 @@ class TestTheTitle:
                         "PG.mem = [900, 0]; PG.at = 1; scrollY = 0; els['fc-head'].dataset.mode = 'fixed'; out.push(at());\n"
                         "console.log(JSON.stringify(out));")
         assert got == [[-100, 0, 0], [-50, 13, 0], [0, 26, 0], [0, 26, 26]]
+
+    def test_a_scroll_the_page_makes_itself_glides(self):
+        # The Briefing shut from down the page lands at the top: the title and
+        # the bar came down 26 px in one frame (2026-12-24).
+        glide = ("const stillMotion = () => STILL, moves = [];\n"
+                 "for (const k of ['bar', 'ttl']) els[k].animate = (f, o) => moves.push([k, ...f.map((x) => x.transform), o.duration]);\n"
+                 "scrollY = 300; at(); scrollY = 0; titleGlide(); const end = [px('ttl'), px('bar')]; titleGlide();\n"
+                 "console.log(JSON.stringify([end, moves]));")
+        assert self._run("const STILL = false;" + glide) == [[0, 26], [
+            ["bar", "translateY(0px)", "translateY(26px)", 220], ["ttl", "translateY(-26px)", "translateY(0px)", 220]]]
+        assert self._run("const STILL = true;" + glide) == [[0, 26], []]
+        land = SOURCE[SOURCE.index("function landBriefTray() {"):]
+        assert "titleGlide();" in land[:land.index("\n}\n")]
 
     def test_the_console_holds_nothing(self):
         got = self._run("scrollY = 10; const a = at(); LAYOUT = 'console'; console.log(JSON.stringify([a, at()]));")

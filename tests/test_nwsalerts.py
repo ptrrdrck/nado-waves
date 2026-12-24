@@ -413,7 +413,9 @@ class TestThePage:
         # the fold's own timing, never a number of its own
         assert "duration: FOLD_SLIDE.ms, easing: FOLD_SLIDE.ease" in swap
         # the hour's triangle leaves entirely: its width and the gap it left
-        assert 'width: "0px"' in swap and 'marginLeft: "-4px"' in swap
+        ends = PAGE[PAGE.index("function alertTriEnds("):PAGE.index("function swapAlertTri(open)")]
+        assert "alertTriEnds(hourTri, lines)" in swap
+        assert 'width: "0px"' in ends and 'marginLeft: "-4px"' in ends
         # a reversal reverses what moves; reduced motion swaps at once
         assert "run.anims.forEach((a) => a.reverse())" in swap
         assert "prefers-reduced-motion: reduce" in swap and 'typeof Element.prototype.animate !== "function"' in swap
@@ -433,6 +435,62 @@ class TestThePage:
         assert "if (!SEEK_ALERT_RUN) setSeekAlert(folded, FC_ALERTS_OPEN);" in draw
         assert 'classList.toggle("alerting", folded && !open)' in PAGE
         assert 'hidden = !folded || open' in PAGE
+
+    PULL = PAGE[PAGE.index("// THE SAME FOLD BY A FINGER"):PAGE.index("// A tapped alert shows NWS's headline")]
+
+    def pull(self, name):
+        return self.PULL[self.PULL.index(f"function {name}("):].split("\n}\n")[0]
+
+    def test_a_swipe_opens_and_shuts_the_folded_alerts(self):
+        """Owner's request, 2026-12-24: a swipe down from "anywhere between"
+        the date text's foot and the top of "Week"; up shuts it (their
+        answer). The panel hears it itself, so nothing lies over the native
+        pickers and the arrows; the strip is the card's part alone, there only
+        while an alert is folded, and never for a mouse."""
+        wire = self.pull("wireFcPull")
+        assert 'for (const el of [head, $("fc-warnings"), $("fc-stale"), $("fc-pull")])' in wire
+        assert 'touch.clientY < $("seek").getBoundingClientRect().bottom - 6) return;' in wire
+        assert PAGE.index('<section id="fc-panel">') < PAGE.index('id="fc-pull"') < PAGE.index('id="fc-conditions"')
+        assert ".fc-pull{position:absolute;z-index:1;top:-18px;left:0;right:0;height:35.5px;" in PAGE
+        assert "@media (hover:hover) and (pointer:fine){.fc-pull{display:none}}" in PAGE
+        assert '  $("fc-pull").hidden = !folded;\n' in PAGE and "  wireFcPull();\n" in PAGE
+
+    def test_the_swipe_leaves_every_other_touch_alone(self):
+        """Settled on the first move, before the browser takes it: down on the
+        shut fold, up on the open one; the rest scrolls the page or swipes to
+        LIVE, and a tap keeps its own click."""
+        wire = self.pull("wireFcPull")
+        assert "|| !(moving() || (by > 0) !== FC_ALERTS_OPEN)) { P = null; return; }" in wire
+        assert "Math.abs(by) < Math.abs(touch.clientX - P.x0)" in wire
+        assert wire.index("P = null; return; }") < wire.index("e.preventDefault()") < wire.index("holdFcPull();")
+        assert "if (!p.moved) return;" in wire and "|| pagerBusy()) return;" in wire
+        assert "!fcAlertsFolded() || !fold.childElementCount" in wire
+
+    def test_a_redraw_mid_swipe_leaves_nothing_off_its_place(self):
+        """It lands before the hour is drawn: where it was going if let go,
+        else where it was. The redraw can take the alert line from under the
+        finger, whose lift is then never heard: the next swipe still starts."""
+        draw = PAGE[PAGE.index("function drawForecast() {"):]
+        assert draw.startswith("function drawForecast() {\n  endFcPull();\n")
+        assert "if (P && P.moved && P.el.isConnected) return;" in self.pull("wireFcPull")
+        # the fold's state turns only once it is let go
+        assert "FC_ALERTS_OPEN = open;" in self.pull("runFcPull")
+        assert "FC_ALERTS_OPEN =" not in self.pull("holdFcPull") + self.pull("endFcPull")
+        assert "if (FC_PULL) { runFcPull(!FC_ALERTS_OPEN, 0); return; }" in PAGE
+
+    def test_what_counts_as_opening_the_small_fold(self):
+        """A flick decides, else the half it is in: the trays' third of the way
+        is 13 px of this one."""
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("node is not available")
+        line = self.PULL[self.PULL.index("const fcPullOpens"):].split("\n")[0]
+        out = subprocess.run([node, "-e", line + """
+          console.log(JSON.stringify([fcPullOpens(12, 40.5, .5, 12), fcPullOpens(25, 40.5, 0, 25),
+            fcPullOpens(14, 40.5, 0, 14), fcPullOpens(7, 40.5, .9, 7), fcPullOpens(30, 40.5, -.4, 30),
+            fcPullOpens(28, 40.5, -.5, -12), fcPullOpens(15, 40.5, 0, -25), fcPullOpens(27, 40.5, 0, -13)]));
+        """], capture_output=True, text=True, check=True).stdout
+        assert json.loads(out) == [True, True, False, False, False, False, False, True]
 
     def test_a_lines_triangle_is_the_fold_s_close_button_in_the_folded_layout_only(self):
         """The line's triangle is a real button (aria-controls, aria-expanded,
@@ -547,10 +605,9 @@ class TestThePage:
         assert ".alert .alert-fold-tri{position:relative;display:flex;align-items:flex-start;" in PAGE
         assert ".seek .seek-alert svg{position:relative;top:-1px}" in PAGE
         assert ".chart-head[data-brief-head] .brief-tri .alert-tri{margin-top:0;position:relative;top:-1px}" in PAGE
-        swap = PAGE[PAGE.index("function swapAlertTri(open)"):]
-        swap = swap[:swap.index("\n}\n")]
-        assert 'const at = mid(hourTri.querySelector("svg"));' in swap
-        assert 'at - mid(b.querySelector("svg"))' in swap
+        ends = PAGE[PAGE.index("function alertTriEnds("):PAGE.index("function swapAlertTri(open)")]
+        assert 'const at = mid(hourTri.querySelector("svg"));' in ends
+        assert 'at - mid(b.querySelector("svg"))' in ends
 
     def test_nws_words_are_escaped(self):
         row = PAGE[PAGE.index("const alertRow = "):]
