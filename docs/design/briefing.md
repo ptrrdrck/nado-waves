@@ -78,6 +78,36 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    60, at most 30 px behind; let go, 59 and 53-55 (the line's own slide there,
    41-49). NOT tried on an iPhone.
 
+   *The way open by a finger* (owner's request, 2026-12-24: "open the Briefing
+   with a downward swipe ... anywhere between the bottom edge of the briefing
+   line text to the top edge of the swell card title text line";
+   `wireBriefPull`). An empty strip the cards' width, from the foot of the
+   line's text (y 102.5 at the top of the page) to the top of "SWELL" (144),
+   41.5 px. The fold is opened at once under the cards, which are held where
+   they stood, and from there it is the tray's drag the other way round: the
+   same flick (180 px a second, or a third of the way), the same spring. Let
+   go too soon, it falls back, nothing is kept and the update stays unread.
+   Up from the strip is still the page's scroll and sideways the swipe to
+   Forecast: the first move settles which, and only a downward one is taken
+   from the browser (no `touch-action`, which has no "down only" in Safari).
+   A tap goes through to what is under it, so the line's reach below it and
+   the pills work as before. Scrolled, the page stays put. The alert's
+   triangle fades in place on the line; its copies do not fly, as the cards
+   still cover the lines they fly to. Measured with simulated touch at 393 x
+   720: 60 frames a second under the finger and after it, the cards within 27
+   px of it; at a quarter of the speed 37 to 58, with one frame of 133 ms as
+   the first pull lays the fold out. Not measured on WebKit.
+
+   *Its join to the card* (owner's report, 2026-12-24: "detached from the
+   swell card by a pixel or so, also causing a hairline at its base"). Its
+   edge was drawn to the top of the card's line, 0.46 px above the line's
+   middle wherever the card stood, and its fill was cut level with the
+   line's foot. The edge now meets the line (0.08 px at most), and the fill
+   runs 2 px into the card between the tab's sides, tapered so its corners
+   never show there as it sinks. The hairline does not appear in Chromium as
+   the page is; the tab set one device pixel up, as WebKit's rounding can,
+   shows it before the change and not after.
+
 ## The Briefing, continued (after the fold-slide paragraph, now in app_surface.md)
 
    A tapped row's detail that folds out below what it shows scrolls into
