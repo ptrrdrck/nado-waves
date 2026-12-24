@@ -269,13 +269,31 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-held > .brief-tray{color:var(--ink);cursor:grabbing}
 .brief-tray:focus{outline:none}
 .brief-tray:focus-visible .brief-tray-lines{outline:2px solid var(--surf);outline-offset:5px;border-radius:3px}
-.brief-tray-clip{position:absolute;inset:14px 0 8px;overflow:hidden;pointer-events:none}
+/* Cut at the foot of the card's own line, and 2 px further in between the
+   tab's sides, so its fill always covers that line whole: cut level with it,
+   a pixel's rounding left a hairline across the tab's base (owner's report).
+   Tapered, so the tab's corners never show in there as it sinks. */
+.brief-tray-clip{position:absolute;inset:14px 0 8px;pointer-events:none;
+                 clip-path:polygon(0 -1px,100% -1px,100% 21px,calc(50% + 35px) 21px,calc(50% + 35px) 22px,
+                   calc(50% + 27px) 23px,calc(50% - 27px) 23px,calc(50% - 35px) 22px,calc(50% - 35px) 21px,0 21px)}
 .brief-tray-rise{position:absolute;inset:0}
 .brief-tray-rise svg{position:absolute;left:50%;top:0;margin-left:-42px;display:block;overflow:visible}
 .brief-tray-rise .fill{fill:var(--card)}
 .brief-tray-rise .edge{fill:none;stroke:var(--line);stroke-width:1}
 .brief-tray-lines{position:absolute;left:50%;top:7px;margin-left:-11px;display:grid;gap:4px}
 .brief-tray-lines i{display:block;width:22px;height:2px;border-radius:1px;background:currentColor;transition:background .12s}
+/* THE WAY OPEN by a finger (owner's request, 2026-12-24): closed, a swipe
+   down from anywhere between the foot of the line's text and the top of the
+   first card's title. An empty layer the cards' width, 24 px up from the
+   card's edge and 17.5 px into it; a tap goes through to what is under it.
+   A mouse has no use for it, and it is not there under the open fold. */
+#now-panel{position:relative}
+.brief-pull{position:absolute;z-index:1;top:calc(-24px - var(--brief-off,0px));left:0;right:0;
+            height:calc(41.5px + var(--brief-off,0px));
+            -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.brief-open > .brief-pull{pointer-events:none}
+:root:is([data-layout="stack"],[data-layout="console"]) .brief-pull{display:none}
+@media (hover:hover) and (pointer:fine){.brief-pull{display:none}}
 /* Opening and closing it slides (owner's settings, same day): `slideBrief`
    grows or shrinks it from its bottom edge only, so the space under the
    line never closes up, and nothing that slides is drawn above where the
@@ -548,9 +566,10 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    again), holding what the picked tab showed before: a break's headline (its
    caret still folds the calculation), trains and map, the map edge to edge
    and its caption the box's foot. */
-.tabbox{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;
-        background:var(--paper);overflow:hidden}
-.tabbox > .subtabs{border:0;border-radius:0;background:transparent}
+.tabbox{position:relative}
+.tabbox-in{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;
+           background:var(--paper);overflow:hidden}
+.tabbox-in > .subtabs{border:0;border-radius:0;background:transparent}
 .tabbox .subtabs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4.6px 2px 6.4px}
 /* Centred by its ink, not its line boxes (owner's call, 2026-11-27): the
    caps' line box carries empty leading below them, so the name and height
@@ -584,36 +603,33 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
   transition:opacity .12s linear,transform .24s cubic-bezier(.05,.7,.1,1)}
 @media (prefers-reduced-motion: reduce){ .tabbox .tab-name,.tabbox .tab-h{transition:none} }
 /* The tray's headline height travelling to and from the picked tab's
-   (`slideTrayHead`): a copy over the box, placed from its left and top 0,
-   so the tray's slide never cuts it coming down; going up, its holder
-   (from the tray's top, under the hairline) clips it, so it passes under
-   the tabs rather than over them. */
-.tray-head-clip{position:absolute;left:0;top:0;z-index:2;pointer-events:none}
-.tray-head-clip.clip{overflow:hidden}
+   (`slideTrayHead`): a copy, placed from its left and top 0, in a holder
+   from the tray's top under the hairline that clips it, and the box clips
+   the holder. So it comes out from under the tabs and goes back under them,
+   never seen over them. */
+.tray-head-clip{position:absolute;left:0;top:0;z-index:2;overflow:hidden;pointer-events:none}
 .cond .val.tray-head-fly{position:absolute;left:0;top:0;margin:0;white-space:nowrap;animation:none}
-/* The caret its own strip, the box's foot (owner's calls, 2026-11-28):
-   under the open panes, and under the tabs with the tray shut, a hairline
-   across its top either way (the tray's top edge, kept when it is shut),
-   the box's own paper, and the caret between that hairline and the box's
-   edge, as much paper above its ink as under it: 10.25 px each side at
-   390, measured 10.5 / 10.0 painted. Its ink sits on the same rows open or
-   shut (the page's carets, below), so one padding serves both, and the
-   strip is one height in every unit mode, so nothing jumps as the tray
-   starts to move. It is opaque and above the tray, because a shutting fold
-   keeps its top padding under a negative margin (`slideFold`) and the
-   caret rides over it; the tray is its own stacking context so the map's
-   controls stay under the caret. The hairline is drawn, not a border, so
-   it never moves the caret. */
-.tray-toggle{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:28.8px;
-             padding:4px 0 2.8px;border:0;background:var(--paper);color:var(--soft);cursor:pointer}
-.tray-toggle::before{content:"";position:absolute;top:0;left:0;right:0;border-top:1px solid var(--line)}
+/* THE TAB that opens and shuts it: the Briefing's (`.brief-tray`), hanging
+   from the box's foot, two short lines on it. Dragged or flicked down it
+   opens the tray, up it shuts it, and a tap does either (`wireTrayPull`).
+   Its touch target is wider and taller than what is drawn, down into the
+   gap under it and never up over the tabs. The box clips its tray, which is
+   its own stacking context so the map's controls stay inside it. */
+.tray-toggle{position:absolute;z-index:1;left:50%;top:calc(100% - 1px);transform:translateX(-50%);width:150px;height:35px;
+             margin:0;padding:0;border:0;background:none;color:var(--faint);cursor:grab;touch-action:none;
+             -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tab-tray{isolation:isolate}
-.tray-toggle:hover{color:var(--ink)}
-.tray-toggle:focus-visible{outline:2px solid var(--surf);outline-offset:-2px}
-.tray-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
-                 stroke-linecap:round;stroke-linejoin:round;transform-origin:8px 7.75px;
-                 transition:transform .15s ease-out}
-@media (prefers-reduced-motion: reduce){ .tray-toggle svg{transition:none} }
+.tray-toggle:hover{color:var(--soft)}
+.tray-toggle.held{color:var(--ink);cursor:grabbing}
+.tray-toggle:focus{outline:none}
+.tray-toggle:focus-visible .brief-tray-lines{outline:2px solid var(--surf);outline-offset:5px;border-radius:3px}
+.tray-toggle svg{position:absolute;left:50%;top:0;margin-left:-42px;display:block;overflow:visible;pointer-events:none}
+/* 2 px up into the box, as the Briefing's into its card, and the colour of
+   what it meets there: the open Buoys tray's foot is the card's. */
+.tray-toggle .fill{fill:var(--paper);transition:fill .24s}
+.cond[data-tray-open][data-tab="buoy"] .tray-toggle .fill{fill:var(--card)}
+.tray-toggle .edge{fill:none;stroke:var(--line);stroke-width:1}
+.tray-toggle .brief-tray-lines{top:6px;pointer-events:none}  /* 6 px in from its outer edge, as the Briefing's */
 /* The tray's first ink about 17.5 px under its edge, the card's rhythm round
    the box (owner's call, 2026-11-27; it was 12.6 on a break, 13.3 on the
    Buoys tab): measured 17.3 on a break, 17.4 in Both, 17.3 on the Buoys tab. */
@@ -645,7 +661,7 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 .swell-brief .brief-spark.big{width:112px;height:28px}
 .swell-brief .brief-head:not(.tight) .brief-spark:not(.big),
 .swell-brief .brief-head.tight .brief-spark.big{display:none}
-.tabbox{margin-bottom:6.5px}
+.tabbox{margin-bottom:21.5px}
 /* THE OFFSHORE BOX (owner's design, 2026-11-28): the tabs box's hairline,
    paper and corners, its full width, under it on the card's rhythm (14 px
    between the boxes since 2026-12-20); its one title
@@ -1222,7 +1238,7 @@ button.chead-pills:focus-visible{outline:2px solid var(--surf);outline-offset:2p
    sat before; turned clockwise as it opens, as before. A select's arrow
    (the forecast hour's, a chart's picker) points down always: it marks a
    menu, not a fold. */
-:is(.calc-toggle,.tray-toggle):not([aria-expanded="true"]) svg{transform:rotate(-180deg)}
+.calc-toggle:not([aria-expanded="true"]) svg{transform:rotate(-180deg)}
 @media (prefers-reduced-motion: reduce){ .calc-toggle svg{transition:none} }
 /* The calculation, one effect per row. Heights in the leading train's ink and
    weight, the metric under the imperial so four columns fit a phone. */
@@ -2464,12 +2480,14 @@ nav.tabs{position:relative}
          offshore/onshore reading is per-break, and that stays in each break's
          tab: the three shore normals span 27 degrees. -->
     <section id="now-panel">
+      <!-- Where a swipe down opens the closed one (`wireBriefPull`). -->
+      <div class="brief-pull" id="brief-pull" aria-hidden="true"></div>
       <!-- The tray that closes the open Briefing (`wireBriefTray`). -->
       <button type="button" class="brief-tray" id="brief-tray" aria-controls="brief-body"
         aria-label="Close the Briefing" hidden><span class="brief-tray-clip"><span class="brief-tray-rise"><svg width="84"
-        height="22" viewBox="0 0 84 22" aria-hidden="true"><path class="fill"
-        d="M0 20Q6 20 6 14V9Q6 .5 14.5 .5H69.5Q78 .5 78 9V14Q78 20 84 20V22H0Z"/><path class="edge"
-        d="M0 20Q6 20 6 14V9Q6 .5 14.5 .5H69.5Q78 .5 78 9V14Q78 20 84 20"/></svg><span
+        height="24" viewBox="0 0 84 24" aria-hidden="true"><path class="fill"
+        d="M0 20.5Q6 20.5 6 14.5V9Q6 .5 14.5 .5H69.5Q78 .5 78 9V14.5Q78 20.5 84 20.5V24H0Z"/><path class="edge"
+        d="M0 20.5Q6 20.5 6 14.5V9Q6 .5 14.5 .5H69.5Q78 .5 78 9V14.5Q78 20.5 84 20.5"/></svg><span
         class="brief-tray-lines"><i></i><i></i></span></span></span></button>
       <div class="conditions" id="now-conditions"></div>
     </section>
@@ -4738,8 +4756,16 @@ let BRIEF_OPEN = false;
 // Where the open fold is scrolled to, so a redraw keeps the reader's place.
 let BRIEF_SCROLL = 0;
 function setBriefOpen(open) {
-  BRIEF_OPEN = open;
+  showBrief(open);
+  keepBrief(open);
+}
+// Kept for the next visit, and an update it shows is read.
+function keepBrief(open) {
   remember(KEEP.briefOpen, open ? "open" : "closed");
+  if (open) briefSeen();
+}
+function showBrief(open) {
+  BRIEF_OPEN = open;
   const btn = document.querySelector("[data-brief-toggle]");
   if (btn) btn.setAttribute("aria-expanded", String(open));
   const tri = fitBriefTri(open);
@@ -4748,7 +4774,6 @@ function setBriefOpen(open) {
   slideBriefCont(open);
   if (tri) swapBriefTri(open);
   growBriefTray(open);
-  if (open) briefSeen();
 }
 // The line's triangle and the alert lines' hand over (owner's request,
 // 2026-12-02), as the Forecast tab's hour line does (`swapAlertTri`), in
@@ -4794,8 +4819,8 @@ function swapBriefTri(open) {
   const ink = parseFloat(getComputedStyle($("briefing")).getPropertyValue("--brief-ink")) || 0;
   const edge = box.top + (parseFloat(cs.paddingTop) || 0) + ink - 4;
   // The alert lines' triangles where they rest, those scrolled above the
-  // fold's edge left alone.
-  const lines = [...body.querySelectorAll(".brief-alerts .alert-tri")]
+  // fold's edge left alone; none under a drag, whose cards cover them.
+  const lines = BRIEF_LANDING ? [] : [...body.querySelectorAll(".brief-alerts .alert-tri")]
     .filter((t) => t.getClientRects().length && t.getBoundingClientRect().top >= edge);
   const mid = (r) => r.top + r.height / 2;
   const at = mid(mark.getBoundingClientRect());
@@ -4926,8 +4951,9 @@ function growBriefTray(open) {
 }
 // Taken up: any slide under way ends first, and the way to go is measured.
 // Scrolled down the page, the cards stop where they are: closed, the page is
-// scrolled so that they stand there, never carried off the screen.
-function holdBriefTray() {
+// scrolled so that they stand there, never carried off the screen. Pulled
+// open instead (`stay`), the page is where it was and stays there.
+function holdBriefTray(stay) {
   if (BRIEF_MOVES.length) BRIEF_MOVES[0].finish();
   if (BRIEF_CONT_MOVE) BRIEF_CONT_MOVE.forEach((a) => a.finish());
   if (BRIEF_MOVES.length) BRIEF_MOVES[0].onfinish();
@@ -4936,7 +4962,7 @@ function holdBriefTray() {
   const top = $("now-panel").getBoundingClientRect().top;
   const shutTop = document.querySelector("[data-brief-head]").getBoundingClientRect().bottom + scrollY
     + (parseFloat(getComputedStyle($("now-page")).rowGap) || 0);
-  const run = Math.max(0, top - shutTop);
+  const run = Math.max(0, top - shutTop + (stay ? scrollY : 0));
   BRIEF_DRAG = {run, by: Math.max(0, shutTop - (top - run)) - scrollY, at: 0, shut: false, anims: [], way: null,
                 cont: document.querySelector("[data-brief-cont]")};
 }
@@ -4962,6 +4988,15 @@ function dropBriefTray() {
   trayRise().style.transform = "";
   if (d.cont) d.cont.style.opacity = "";
   $("brief-tray").style.pointerEvents = "";
+  reachBriefPull(null);
+}
+// The swipe's strip while the cards run shut (`wireBriefPull`): it goes with
+// them, so it reaches up over the way they have left, and a second swipe
+// from where the first began still lands on it.
+function reachBriefPull(px) {
+  const strip = $("brief-pull");
+  strip.style.pointerEvents = px == null ? "" : "auto";
+  strip.style.setProperty("--brief-off", `${Math.max(0, px || 0)}px`);
 }
 function landBriefTray() {
   const d = BRIEF_DRAG, tray = $("brief-tray");
@@ -4976,8 +5011,10 @@ function landBriefTray() {
   if (keyed && btn) btn.focus({preventScroll: true});
 }
 // A redraw, or a tap on the line, while the cards are off their place: a
-// closing under way lands first, anything else goes back.
+// closing under way lands first, anything else goes back: open under the
+// tray's drag, shut under a swipe down that has not been let go to open.
 function endBriefTray() {
+  if (BRIEF_DRAG && BRIEF_DRAG.pull) BRIEF_DRAG.shut = true;
   if (BRIEF_DRAG && BRIEF_DRAG.shut) landBriefTray(); else dropBriefTray();
 }
 // On to its end from the finger's own speed `v` (px a ms, up): a critically
@@ -4987,7 +5024,7 @@ function trayWay(from, goal, v) {
   const x0 = from - goal, b = v + TRAY_SPRING * x0, way = [from];
   for (let t = TRAY_STEP_MS; t < 700; t += TRAY_STEP_MS) {
     const x = goal + (x0 + b * t) * Math.exp(-TRAY_SPRING * t);
-    if (goal > 0 ? x >= goal - 0.4 : Math.abs(x) < 0.4) break;
+    if (goal > 0 ? x >= goal - 0.4 : from > 0 ? x < 0.4 : x > -0.4) break;
     way.push(Math.max(-TRAY_GIVE_PX, x));
   }
   way.push(goal);
@@ -4996,7 +5033,9 @@ function trayWay(from, goal, v) {
 function runBriefTray(shut, v) {
   const d = BRIEF_DRAG, panel = $("now-panel");
   d.shut = shut;
+  if (d.pull && !shut) { d.pull = false; keepBrief(true); }
   if (shut) $("brief-tray").style.pointerEvents = "none";
+  if (shut) reachBriefPull(d.run - d.at);
   d.way = trayWay(d.at, shut ? d.run : 0, v);
   if (d.way.every((x) => Math.abs(x - d.way[0]) < 0.5) || typeof panel.animate !== "function"
       || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
@@ -5020,6 +5059,16 @@ function trayNow() {
 // Any real flick up closes it (180 px a second), or a third of the way.
 const trayShuts = (up, run, v) => (v > 0.18 && up > 8) || (v > -0.15 && run > 0 && up > run * 0.33);
 const TRAY_TAP_PX = 6;
+// The finger's own speed as it was let go, px a ms down the screen: none if
+// it was held still first.
+const fingerSpeed = (log, now) => {
+  const a = log[0], b = log[log.length - 1];
+  return now - b[0] <= 80 && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0;
+};
+// The cards with a finger `up` px from where they stand open; pulled past
+// that, they give a little.
+const pullBriefTray = (up) => placeBriefTray(up >= 0 ? Math.min(up, BRIEF_DRAG.run)
+  : -TRAY_GIVE_PX * (1 - Math.exp(up / 40)));
 function wireBriefTray() {
   const tray = $("brief-tray"), panel = $("now-panel");
   let P = null, used = -1e9;
@@ -5047,8 +5096,7 @@ function wireBriefTray() {
       if (!P) return;
       P.raf = 0;
       if (!BRIEF_DRAG) return;               // a redraw took it
-      const up = P.y0 - P.y;
-      placeBriefTray(up >= 0 ? Math.min(up, BRIEF_DRAG.run) : -TRAY_GIVE_PX * (1 - Math.exp(up / 40)));
+      pullBriefTray(P.y0 - P.y);
     });
   });
   const lift = (e) => {
@@ -5060,9 +5108,7 @@ function wireBriefTray() {
     if (!p.moved) {
       if (!off) { holdBriefTray(); runBriefTray(true, 0); }
     } else if (BRIEF_DRAG) {
-      const a = p.log[0], b = p.log[p.log.length - 1];
-      const idle = e.timeStamp - b[0] > 80;  // held still before it was let go
-      const v = !idle && b[0] > a[0] ? (a[1] - b[1]) / (b[0] - a[0]) : 0, up = p.y0 - p.y;
+      const v = -fingerSpeed(p.log, e.timeStamp), up = p.y0 - p.y;
       if (up > 0) placeBriefTray(Math.min(up, BRIEF_DRAG.run));
       runBriefTray(!off && trayShuts(up, BRIEF_DRAG.run, v), Math.max(-3, Math.min(5, v)));
     }
@@ -5093,6 +5139,97 @@ function wireBriefTray() {
       briefEdges(true);
     })).observe($("briefing"));
   }
+}
+// THE WAY OPEN by a finger (owner's request, 2026-12-24): a swipe down from
+// between the closed line's text and the first card's title. The fold opens
+// at once under the cards, which are held where they stood, and from there it
+// is the tray's drag the other way round: down under the finger, on from its
+// speed. It counts as opened, kept and read, only once it is let go to open.
+function holdBriefPull() {
+  const d = BRIEF_DRAG, at = d ? trayNow() : 0;
+  if (d) {                                   // on its way shut: from where it is
+    dropBriefTray();
+  } else {
+    endBriefTri();
+    BRIEF_LANDING = true;
+    try { showBrief(true); } finally { BRIEF_LANDING = false; }
+  }
+  const pull = d ? d.pull : true;
+  holdBriefTray(pull);
+  BRIEF_DRAG.pull = pull;
+  placeBriefTray(d ? at : BRIEF_DRAG.run);
+}
+function wireBriefPull() {
+  const strip = $("brief-pull"), panel = $("now-panel");
+  let P = null;
+  const finger = (e) => P && [...e.changedTouches].find((touch) => touch.identifier === P.id);
+  strip.addEventListener("touchstart", (e) => {
+    if (P && P.moved) return;
+    P = null;
+    if (e.touches.length !== 1 || WIDE() || $("briefing").hidden || !$("brief-body") || pagerBusy()) return;
+    const touch = e.touches[0];
+    P = {id: touch.identifier, x0: touch.clientX, y0: touch.clientY, y: touch.clientY, from: 0,
+         ours: false, moved: false, raf: 0, log: [[e.timeStamp, touch.clientY]]};
+  }, {passive: true});
+  strip.addEventListener("touchmove", (e) => {
+    const touch = finger(e);
+    if (!touch) return;
+    const down = touch.clientY - P.y0;
+    // The first move settles whose it is, before the browser takes it: up is
+    // the page's scroll and sideways the swipe between the tabs, both the
+    // browser's own.
+    if (!P.ours) {
+      if (!e.cancelable || down <= 0 || down < Math.abs(touch.clientX - P.x0)) { P = null; return; }
+      P.ours = true;
+      PG.x0 = null;
+    }
+    if (e.cancelable) e.preventDefault();
+    P.y = touch.clientY;
+    P.log.push([e.timeStamp, P.y]);
+    while (P.log.length > 2 && e.timeStamp - P.log[0][0] > 90) P.log.shift();
+    if (!P.moved) {
+      if (down < TRAY_TAP_PX) return;
+      const taken = Boolean(BRIEF_DRAG);
+      P.moved = true;
+      panel.classList.add("brief-held");
+      holdBriefPull();
+      P.from = BRIEF_DRAG.at + (taken ? down : 0);
+    }
+    if (!P.raf) P.raf = requestAnimationFrame(() => {
+      if (!P) return;
+      P.raf = 0;
+      if (BRIEF_DRAG) pullBriefTray(P.from - (P.y - P.y0));       // else a redraw took it
+    });
+  }, {passive: false});
+  const lift = (e) => {
+    if (!finger(e)) return;
+    const p = P, down = p.y - p.y0;
+    P = null;
+    cancelAnimationFrame(p.raf);
+    if (!p.moved) return;                    // a tap: its click, below
+    if (e.cancelable) e.preventDefault();
+    if (BRIEF_DRAG) {
+      const v = fingerSpeed(p.log, e.timeStamp);
+      pullBriefTray(p.from - down);
+      runBriefTray(e.type === "touchcancel" || !trayShuts(down, BRIEF_DRAG.run, v), Math.max(-5, Math.min(3, -v)));
+    }
+    const rest = () => {
+      if (P && P.moved) return;
+      if (BRIEF_DRAG) requestAnimationFrame(rest); else panel.classList.remove("brief-held");
+    };
+    rest();
+  };
+  strip.addEventListener("touchend", lift, {passive: false});
+  strip.addEventListener("touchcancel", lift);
+  // A tap is for what lies under it: the line's own reach, the card's pills.
+  strip.addEventListener("click", (e) => {
+    const was = strip.style.pointerEvents;
+    strip.style.pointerEvents = "none";
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    strip.style.pointerEvents = was;
+    if (under) under.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true, view: window,
+                                                            clientX: e.clientX, clientY: e.clientY}));
+  });
 }
 // EVERY OTHER FOLD SLIDES THE SAME WAY (owner's settings, 2026-11-01, from
 // a mock of the real page): the calculation, the Charts lines, Origin, the
@@ -11413,42 +11550,13 @@ function tabHeight(m, aged = "") {
 // The swell card's tray, open or shut: shut on every load, kept across a
 // redraw (owner's design, 2026-11-27).
 let TRAY_OPEN = false;
-let TRAY_PIN = 0;
-function setTrayOpen(open, caret) {
-  TRAY_OPEN = open;
-  const pin = ++TRAY_PIN;
-  // The tray on the page it was opened on; the other page draws it open or
-  // shut as it comes into view.
-  const page = $(`${CHAIN}-page`) || document;
-  const btn = page.querySelector("[data-tray-toggle]");
-  if (btn) btn.setAttribute("aria-expanded", String(open));
-  const tray = pg(CHAIN, "swell-tray");
-  if (!tray) return;
-  // As the tray starts to open or shut (owner's call, 2026-11-27): 46232's
-  // pills move between the title row and Point Loma South's line, and the
-  // picked tab's height fades as its name slides to the tab's middle.
-  const box = page.querySelector("[data-tabbox]"), card = box && box.closest(".cond");
-  const at = trayHeadAt(box);
-  if (card) card.toggleAttribute("data-tray-open", open);
-  // Shut from its caret with the tabs scrolled out of sight, the page scrolls
-  // with the shutting tray, so the caret stays under the finger and the shut
-  // box ends in view (owner's call, 2026-11-28); with the tabs in sight the
-  // caret rises to them, as it does when the tab is tapped. Each frame puts
-  // back whatever the caret has moved, so a browser's own scroll anchoring
-  // is never added twice. Tapped again, the pin lets go.
-  const strip = box && box.querySelector(".subtabs");
-  const keep = caret && !open && strip && strip.getBoundingClientRect().top < 0;
-  const y0 = keep ? caret.getBoundingClientRect().top : 0;
-  slideFolds([tray], open, () => { if (SWELL_TAB === BUOY_TAB) roseShown(); });
-  slideTrayHead(tray, at, open);
-  if (!keep) return;
-  const hold = () => {
-    if (pin !== TRAY_PIN) return;
-    const d = caret.getBoundingClientRect().top - y0;
-    if (Math.abs(d) >= 0.5) window.scrollBy(0, d);
-    if (FOLD_MOVES.has(tray)) requestAnimationFrame(hold);
-  };
-  hold();
+// A tap on its tab, or on the picked tab again: the same slide a flick gives,
+// turned round if it is on its way.
+function setTrayOpen(open) {
+  const page = $(`${CHAIN}-page`) || document, toggle = page.querySelector("[data-tray-toggle]");
+  if (!toggle) { TRAY_OPEN = open; return; }
+  if (!TRAY_PULL) holdTray(toggle, true);
+  runTray(open, 0);
 }
 // The picked tab's height and the tray's headline hand over (owner's
 // request, 2026-12-05), as the Briefing's triangle does (`swapBriefTri`), in
@@ -11459,12 +11567,14 @@ function setTrayOpen(open, caret) {
 // the tab height's line to its own; shutting, it fades out moving up to that
 // line as the tab's comes back, passing under the tray's top edge rather
 // than over the tabs (owner's call, same day: fading out across the tabs,
-// most of all a tab right of the first, read as confusing). The tray's slide
-// clips anything above its top, so what travels is a copy over the box,
-// clipped at that edge only on the way up, while the number waits unseen. The
-// line is the tab height's resting one, read before the tray's attribute moves
-// it, and a tap in the middle reverses the run.
+// most of all a tab right of the first, read as confusing), and coming down
+// out from under it (the owner's report on the mock, 2026-12-24: under a finger it
+// goes no faster than the finger, and was seen over the tabs). The tray's
+// slide would cut its top, so what travels is a copy in a holder of its own,
+// clipped at that edge both ways, while the number waits unseen. The line is
+// the tab height's resting one, read before the tray's attribute moves it.
 let TRAY_HEAD_RUN = null;
+const TRAY_HEAD_MS = 1000;               // a scale only: the tray's place sets it
 function trayHeadAt(box) {
   const h = box && box.querySelector('.subtabs button[aria-selected="true"] .tab-h');
   if (!h || !h.getClientRects().length) return null;
@@ -11475,21 +11585,12 @@ function endTrayHead() {
   const run = TRAY_HEAD_RUN;
   if (!run) return;
   TRAY_HEAD_RUN = null;
-  run.anims.forEach((a) => { a.onfinish = null; a.cancel(); });
+  run.anims.forEach((a) => a.cancel());
   run.wrap.remove();
 }
 function slideTrayHead(tray, at, open) {
-  const run = TRAY_HEAD_RUN;
-  if (run && run.tray === tray && run.wrap.isConnected) {
-    if (run.open !== open) {
-      run.open = open;
-      run.wrap.classList.toggle("clip", !open);
-      run.anims.forEach((a) => a.reverse());
-    }
-    return;
-  }
   endTrayHead();
-  if (at == null || !FOLD_MOVES.has(tray)) return;
+  if (at == null) return;
   const pane = pg(CHAIN, `swell-pane-${SWELL_TAB}`), val = pane && pane.querySelector(".val");
   const num = val && val.querySelector(".val-h");
   if (!num || !num.getClientRects().length) return;
@@ -11501,7 +11602,6 @@ function slideTrayHead(tray, at, open) {
   const wrap = document.createElement("div");
   wrap.className = "tray-head-clip";
   wrap.setAttribute("aria-hidden", "true");
-  wrap.classList.toggle("clip", !open);
   tray.after(wrap);
   const box = wrap.getBoundingClientRect(), rim = tray.getBoundingClientRect();
   const edge = rim.top + tray.clientTop;
@@ -11513,14 +11613,177 @@ function slideTrayHead(tray, at, open) {
   const origin = copy.getBoundingClientRect();
   fly.style.left = `${r.left - origin.left}px`;
   fly.style.top = `${r.top - origin.top}px`;
-  const opt = {duration: FOLD_SLIDE.ms, easing: FOLD_SLIDE.ease, fill: "both"};
+  const opt = {duration: TRAY_HEAD_MS, fill: "both"};
   const up = {opacity: 0, transform: `translateY(${at - (r.top + r.height / 2)}px)`};
   const down = {opacity: 1, transform: "translateY(0px)"};
-  const next = {open, tray, wrap, anims: []};
-  next.anims.push(fly.animate(open ? [up, down] : [down, up], opt));
-  next.anims.push(num.animate([{opacity: 0}, {opacity: 0}], opt));
-  TRAY_HEAD_RUN = next;
-  next.anims[0].onfinish = () => endTrayHead();
+  TRAY_HEAD_RUN = {wrap, anims: [fly.animate([up, down], opt), num.animate([{opacity: 0}, {opacity: 0}], opt)]};
+  TRAY_HEAD_RUN.anims.forEach((a) => a.pause());
+  nearTrayHead(open ? 0 : 1);
+}
+// How far over it is: 0 at the tab, 1 in the tray.
+function nearTrayHead(near) {
+  if (TRAY_HEAD_RUN) TRAY_HEAD_RUN.anims.forEach((a) => { a.currentTime = TRAY_HEAD_MS * 0.999 * near; });
+}
+// THE TRAY'S SLIDE: its tab dragged or flicked down opens it, up shuts it, and
+// a tap does either, on the Briefing's tray's spring and its measure of a
+// flick. The tray stays laid out whole inside the box, which clips it: only
+// its bottom margin moves, so nothing in it is laid out again. Shutting with
+// the tabs scrolled out of sight, the page scrolls what the tab does not
+// rise, so the shut box ends in view: tapped, the tab stays under the finger;
+// dragged or flicked, it stops under the page's bar. The picked tab's height
+// hands over to the headline as a finger passes it, or over the whole of a
+// slide let go. The maps start once it has landed, never on its way.
+let TRAY_PULL = null;
+let TRAY_PULLED_AT = -1e9;               // a drag's own click is no tap; the next touch's is
+const TRAY_HEAD_PX = 56;                 // the first of the tray, where the height hands over
+function holdTray(toggle, tapped) {
+  const box = toggle.closest("[data-tabbox]"), tray = box.querySelector(".tab-tray");
+  const was = TRAY_OPEN, at = trayHeadAt(box);
+  tray.hidden = false;
+  if (!was) {
+    if (SWELL_TAB === BUOY_TAB) roseShown();
+    if (window.swellMapSpace) window.swellMapSpace();   // a map's height before it is measured
+  }
+  const full = tray.getBoundingClientRect().height;
+  if (!was) tray.style.marginBottom = `${-full}px`;
+  const top = toggle.getBoundingClientRect().top, tabs = box.querySelector(".subtabs").getBoundingClientRect();
+  const head = Math.max(document.querySelector(".tabs").getBoundingClientRect().bottom,
+    CHAIN === "fc" ? $("fc-head").getBoundingClientRect().bottom : 0);
+  let run = Math.min(full, Math.max(120, innerHeight - top));
+  if (was) run = tabs.top >= head ? full : tapped ? 0 : Math.max(0, Math.min(full, top - head - 12 - tabs.height));
+  TRAY_PULL = {toggle, tray, card: box.closest(".cond"), was, full, run, top, at: was ? full : 0,
+    near: was ? 1 : 0, open: was, raf: 0};
+  slideTrayHead(tray, at, !was);
+}
+function placeTray(h, near) {
+  const d = TRAY_PULL;
+  d.at = h;
+  d.near = near;
+  d.tray.style.marginBottom = `${h - d.full}px`;
+  nearTrayHead(near);
+}
+function landTray(open) {
+  const d = TRAY_PULL;
+  if (!d) return;
+  TRAY_PULL = null;
+  cancelAnimationFrame(d.raf);
+  endTrayHead();
+  TRAY_OPEN = open;
+  d.tray.style.marginBottom = "";
+  d.tray.hidden = !open;
+  d.card.toggleAttribute("data-tray-open", open);
+  d.toggle.setAttribute("aria-expanded", String(open));
+  d.toggle.classList.remove("held");
+  if (open && window.swellMapShow) window.swellMapShow();
+  if (open !== d.was && PG.on) pagerWaitSoon();
+}
+// A redraw, or a tap elsewhere on the card: where it was going, at once.
+const endTrayPull = () => { if (TRAY_PULL) landTray(TRAY_PULL.open); };
+function runTray(open, v) {
+  const d = TRAY_PULL, from = d.at, near = d.near, goal = open ? d.full : 0, way = trayWay(0, Math.abs(goal - from), v);
+  cancelAnimationFrame(d.raf);
+  d.open = TRAY_OPEN = open;
+  d.toggle.setAttribute("aria-expanded", String(open));
+  // As it starts (owner's call, 2026-11-27): the tab's name slides, and
+  // 46232's pills move between the title row and Point Loma South's line.
+  d.card.toggleAttribute("data-tray-open", open);
+  if (Math.abs(goal - from) < 0.5
+      || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) { landTray(open); return; }
+  // Shutting further than the tab rises: the page scrolls what is left. Each
+  // frame puts back what the tab has moved, so a browser's own scroll
+  // anchoring is never added twice.
+  const y0 = d.toggle.getBoundingClientRect().top, y1 = Math.min(y0, d.top - d.run), scrolls = !open && d.was && d.run < d.full - 0.5;
+  let t0 = 0;
+  const step = (now) => {
+    if (TRAY_PULL !== d) return;
+    if (!t0) t0 = now - TRAY_STEP_MS;
+    const i = (now - t0) / TRAY_STEP_MS, k = Math.floor(i), last = way.length - 1;
+    const x = k >= last ? way[last] : way[k] + (way[k + 1] - way[k]) * (i - k);
+    const h = Math.max(0, Math.min(d.full, open ? from + x : from - x)), over = (h - from) / (goal - from);
+    placeTray(h, near + ((open ? 1 : 0) - near) * over);
+    if (scrolls) {
+      const off = d.toggle.getBoundingClientRect().top - (y0 + (y1 - y0) * over);
+      if (Math.abs(off) >= 0.5) window.scrollBy({top: off, behavior: "instant"});
+    }
+    if (k >= last) { landTray(open); return; }
+    d.raf = requestAnimationFrame(step);
+  };
+  d.raf = requestAnimationFrame(step);
+}
+// A finger's own place on it.
+function dragTray(h) {
+  const d = TRAY_PULL, near = Math.max(0, Math.min(1, h / Math.min(d.full, TRAY_HEAD_PX)));
+  placeTray(h, near);
+  d.card.toggleAttribute("data-tray-open", near > 0.5);
+}
+function wireTrayPull(strip) {
+  let P = null;
+  listen(strip, "pointerdown", (e) => {
+    const toggle = e.target.closest("[data-tray-toggle]");
+    if (P && !P.toggle.isConnected) P = null;     // a redraw took it from under the finger
+    if (!toggle || P || (e.pointerType === "mouse" && e.button !== 0)) return;
+    TRAY_PULLED_AT = -1e9;
+    // Taken again on its way: from where it is.
+    const from = TRAY_PULL && TRAY_PULL.toggle === toggle ? TRAY_PULL : null;
+    P = {id: e.pointerId, toggle, x0: e.clientX, y0: e.clientY, y: e.clientY, moved: false, still: true, raf: 0,
+         at0: e.clientY, log: [[e.timeStamp, e.clientY]]};
+    toggle.setPointerCapture(e.pointerId);
+    toggle.classList.add("held");
+    if (from) {
+      cancelAnimationFrame(from.raf);
+      P.moved = true;
+      P.y0 += from.was ? from.full - from.at : -from.at;
+    }
+  });
+  listen(strip, "pointermove", (e) => {
+    if (!P || e.pointerId !== P.id) return;
+    P.y = e.clientY;
+    P.log.push([e.timeStamp, e.clientY]);
+    while (P.log.length > 2 && e.timeStamp - P.log[0][0] > 90) P.log.shift();
+    if (P.still && Math.hypot(e.clientX - P.x0, P.y - P.at0) < TRAY_TAP_PX) return;
+    P.still = false;
+    if (!P.moved) {
+      P.moved = true;
+      endTrayPull();
+      holdTray(P.toggle);
+    }
+    if (!P.raf) P.raf = requestAnimationFrame(() => {
+      if (!P) return;
+      P.raf = 0;
+      if (TRAY_PULL) dragTray(pulledTo(P));
+    });
+  });
+  // The tray's height with the finger where it is.
+  const pulledTo = (p) => {
+    const d = TRAY_PULL, by = d.was ? p.y0 - p.y : p.y - p.y0;
+    return d.was ? d.full - Math.max(0, Math.min(d.run, by)) : Math.max(0, Math.min(d.full, by));
+  };
+  const lift = (e) => {
+    if (!P || e.pointerId !== P.id) return;
+    const p = P, off = e.type === "pointercancel";
+    P = null;
+    cancelAnimationFrame(p.raf);
+    p.toggle.classList.remove("held");
+    TRAY_PULLED_AT = performance.now();
+    // A tap, taken on the lift: a click can be late, or never come. On a tray
+    // still sliding it turns it round.
+    if (p.still) {
+      if (!off) setTrayOpen(!TRAY_OPEN); else if (TRAY_PULL) runTray(TRAY_PULL.open, 0);
+      return;
+    }
+    const d = TRAY_PULL;
+    if (!d) return;                        // a redraw took it
+    const way = d.was ? -1 : 1, v = way * fingerSpeed(p.log, e.timeStamp);
+    dragTray(pulledTo(p));
+    const turns = !off && trayShuts(way * (p.y - p.y0), d.run, v);
+    runTray(turns ? !d.was : d.was, Math.max(-3, Math.min(5, turns ? v : -v)));
+  };
+  listen(strip, "pointerup", lift);
+  listen(strip, "pointercancel", lift);
+  // No click follows the finger, onto whatever has moved under it.
+  listen(strip, "touchend", (e) => {
+    if (e.target.closest("[data-tray-toggle]") && e.cancelable) e.preventDefault();
+  }, {passive: false});
 }
 // The Briefing's swell block as the Swell card's headline (owner's design,
 // 2026-11-27), its words and numbers the Briefing's own.
@@ -11763,11 +12026,15 @@ function swellCard({label, buoy, station, stationName = null, others = [], cards
   // shuts from its foot as well as from the tab.
   const box = !tray ? `${strip}${panes}${srcLines(source)}${after}`
     : `<div class="tabbox" data-tabbox>
+      <div class="tabbox-in">
       ${strip}
       <div class="tab-tray" id="${pid("swell-tray")}"${TRAY_OPEN ? "" : " hidden"}>${panes}${after}</div>
+      </div>
       <button type="button" class="tray-toggle" data-tray-toggle aria-controls="${pid("swell-tray")}"
-        aria-expanded="${TRAY_OPEN}" aria-label="${label} at the picked tab"><svg viewBox="0 0 16 16"
-        aria-hidden="true"><path d="M3.5 10 8 5.5 12.5 10"/></svg></button>
+        aria-expanded="${TRAY_OPEN}" aria-label="${label} at the picked tab"><svg width="84" height="22"
+        viewBox="0 0 84 22" aria-hidden="true"><path class="fill" d="M0 .5Q6 .5 6 6.5V12Q6 20.5 14.5 20.5H69.5Q78 20.5 78 12V6.5Q78 .5 84 .5V0H77V-2H7V0H0Z"/><path
+        class="edge" d="M0 .5Q6 .5 6 6.5V12Q6 20.5 14.5 20.5H69.5Q78 20.5 78 12V6.5Q78 .5 84 .5"/></svg><span
+        class="brief-tray-lines"><i></i><i></i></span></button>
     </div>${srcLines(source)}`;
 
   // 46232's pills leave the title row for Point Loma South's line on the
@@ -12501,16 +12768,19 @@ function selectSwellTab(id, {focus = false} = {}) {
 // Delegated once, on the strip, because the card is rebuilt on every render.
 // Arrow keys move along the row the way a tablist is expected to.
 function wireSwellTabs(strip) {
+  wireTrayPull(strip);
   listen(strip, "click", (e) => {
+    const grip = e.target.closest("[data-tray-toggle]");
+    if (grip && performance.now() - TRAY_PULLED_AT < 500) return;
     const btn = e.target.closest("[data-swell-tab]");
     // The picked tab tapped again opens or shuts the tray under the tabs,
-    // as its caret does (owner's design, 2026-11-27).
+    // as its own tab does (owner's design, 2026-11-27).
     const tabId = btn && btn.getAttribute("data-swell-tab");
     // Either way it is a tap on a Swell tab, so the charts go to its break.
     if (btn && tabId === SWELL_TAB && btn.closest("[data-tabbox]")) { setTrayOpen(!TRAY_OPEN); chartsFollow(tabId); }
-    else if (btn) selectSwellTab(tabId);
-    const caret = e.target.closest("[data-tray-toggle]");
-    if (caret) setTrayOpen(!TRAY_OPEN, caret);
+    else if (grip) setTrayOpen(!TRAY_OPEN);
+    else endTrayPull();
+    if (btn && tabId !== SWELL_TAB) selectSwellTab(tabId);
     // A card's title-row pills: the left pill's other text.
     const head = e.target.closest("[data-head-key]");
     if (head) tapHead(head.getAttribute("data-head-key"));
@@ -12799,6 +13069,7 @@ function replate() {
 }
 
 function renderBreaks(step) {
+  endTrayPull();
   const cards = CHAIN === "now" ? cardsForNow() : cardsForForecast(step);
   renderConditions(step, cards);
 }
@@ -13547,8 +13818,7 @@ function wirePager() {
     pagerWaitNow();
     pagerPlace(1 - PG.at);
     const t = e.touches[0];
-    const own = e.target.closest && e.target.closest("[data-overview], .chart-body .plot")
-      || e.target.id === "brief-tray";
+    const own = e.target.closest && e.target.closest("[data-overview], .chart-body .plot, .brief-tray, .tray-toggle");
     PG.x0 = e.touches.length === 1 && !own ? [t.clientX, t.clientY] : null;
   }, {passive: true, capture: true});
   // A one-finger move that goes sideways is the pager's: the map's "two
@@ -14238,6 +14508,7 @@ function boot(data, observed, measured, series, windtide) {
   }, {capture: true, passive: true});
   window.addEventListener("resize", () => briefEdges(true), {passive: true});
   wireBriefTray();
+  wireBriefPull();
   $("fc-alerts").addEventListener("click", toggleAlert);
   $("fc-alert-toggle").addEventListener("click", toggleFcAlerts);
   $("briefing").addEventListener("pointerdown", (e) => {
@@ -14942,6 +15213,16 @@ Promise.all([
       this.adopt(svg);
     }
 
+    // The map at its plate's size, only when that has changed: hidden in a
+    // shut tray it keeps the size and the picture it had, so opening the tray
+    // wakes nothing.
+    fitMap() {
+      const w = this.el.clientWidth, h = this.el.clientHeight, size = `${w} ${h} ${devicePixelRatio}`;
+      if (!this.map || !w || !h || size === this.mapSize) return;
+      this.mapSize = size;
+      this.map.resize();
+    }
+
     // The map as it last came to rest, for the waiting page's picture.
     grab() {
       const gl = this.map && this.map.getCanvas();
@@ -15010,7 +15291,7 @@ Promise.all([
         if (!this.map) {
           try { this.make(); } catch (e) { noMap(); return; }
         }
-        this.map.resize();
+        this.fitMap();
         if (!this.framed) {
           const v = VIEWS[this.id];
           if (v) {
@@ -15049,7 +15330,7 @@ Promise.all([
     preTurn() {
       if (view !== "map" || !this.map || !this.box.offsetWidth || this.svg.closest(".break-cols")) return;
       // Hidden, the map kept its last size: sized now, not a task later.
-      this.map.resize();
+      this.fitMap();
       if (lastTab && lastTab !== this && lastTab.id !== this.id) this.turnFrom(lastTab);
     }
 
@@ -15081,6 +15362,7 @@ Promise.all([
         center: ll(this.b.position), zoom: 11, bearing: this.b.normal,
         attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false,
         maxPitch: 0, maxZoom: MAX_ZOOM, cooperativeGestures: true, fadeDuration: 0, antialias: true,
+        trackResize: false,                 // `fitMap` does it, and never to nothing in a shut tray
         locale: {
           "CooperativeGesturesHandler.MobileHelpText": "Use two fingers to move the map",
           "CooperativeGesturesHandler.WindowsHelpText": "Use Ctrl + scroll to zoom the map",
@@ -15106,11 +15388,12 @@ Promise.all([
         this.paintFill();
         // The picture the waiting page shows (`stills`): taken on a frame
         // the map has just drawn, the only time WebGL's canvas can be read,
-        // once the map has come to rest.
-        if (this.wantPic) { this.wantPic = false; this.grab(); } else this.picStale = true;
+        // once the map has come to rest, and never while the Swell tray
+        // slides, which reading the canvas stalls.
+        if (this.wantPic && !TRAY_PULL) { this.wantPic = false; this.grab(); } else this.picStale = true;
       });
       map.on("idle", () => {
-        if (!this.picStale) return;
+        if (!this.picStale || TRAY_PULL) return;
         this.picStale = false;
         this.wantPic = true;
         map.triggerRepaint();
@@ -15122,7 +15405,7 @@ Promise.all([
       // A map made while its box had no size frames itself once it has one.
       new ResizeObserver(() => {
         if (!this.el.clientWidth) return;
-        map.resize();
+        this.fitMap();
         if (!this.framed) this.frame();
       }).observe(this.el);
       map.on("click", (e) => this.click(e));
@@ -15686,6 +15969,7 @@ Promise.all([
       if (!this.sliding) {
         this.plate.style.height = `${(this.box.classList.contains("on-map") ? this.hMap : this.hDraw).toFixed(2)}px`;
       }
+      this.fitMap();
     }
 
     // Map to drawing, where the map turns out not to be drawable after the
@@ -16194,13 +16478,16 @@ Promise.all([
   // A tab or chain switch reveals a drawing hidden when it was made.
   // A map a tab switch has just shown is set to the last break's bearing in
   // the click itself, so it is never painted at its own before it turns.
-  document.addEventListener("click", () => {
+  const shown = () => {
     faces.forEach((f) => f.preTurn());
     setTimeout(() => faces.forEach((f) => {
       if (f.box.isConnected && (view === "map" || !f.el.hidden)) f.show();
     }), 0);
     seaSoon();                               // a tab that shows a rose
-  });
+  };
+  document.addEventListener("click", () => { if (!TRAY_PULL) shown(); });
+  window.swellMapShow = shown;               // the Swell tray, once it has landed open
+  window.swellMapSpace = () => faces.forEach((f) => { if (f.box.isConnected && f.box.offsetWidth) f.space(); });
   // The plate follows its own break's trains (owner's call, 2026-11-11,
   // reversing 2026-11-08's one start height across the break tabs): a tab
   // with fewer trains has its plate higher, and nothing re-lines the tabs

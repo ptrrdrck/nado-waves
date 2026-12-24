@@ -884,8 +884,9 @@ longer historical forecast vs measured experience". Worked out in a mock
    **Every fold's caret points DOWN while closed and UP while open**
    (owner's call, 2026-11-28; it was the other way round, up closed and
    turned down open): the calculation's, the Briefing's, Origin's, both
-   kinds of Charts', each buoy's headline's, the tide's Phase's, and the
-   Swell card's tray's. One rule, `:is(.calc-toggle,.tray-toggle)`: the
+   kinds of Charts', each buoy's headline's, the tide's Phase's, and, until
+   2026-12-24, the Swell card's tray's (a tab with two lines now, below).
+   One rule, `.calc-toggle`: the
    caret is still drawn up (`M3.5 10 8 5.5 12.5 10`) and turned -180° while
    `aria-expanded` is not true, about the middle of its ink (4.5-11 of its
    16 px, `transform-origin: 8px 7.75px`), so a caret's ink sits on the
@@ -898,6 +899,50 @@ longer historical forecast vs measured experience". Worked out in a mock
    pins the rule, and that every caret drawn is a fold's button.
 
 ## The Swell card's tabs box and tray (LIVE, phone)
+
+   **Since 2026-12-24 the tray opens and shuts from a TAB hanging from the
+   box's foot, not a caret in a strip** (owner's request, "the same
+   flickable/tappable tab tray we just built to close the briefing", tried in
+   the mock and called good the same day; briefing.md, "The tray"). It
+   replaces the caret strip of 2026-11-28, described below, on both pages:
+   they share the card.
+
+   - **The shape** is the Briefing's upside down, 84 x 20 px with two even
+     lines, 150 x 35 px to the finger, down into the gap under the box and
+     never up over the tabs. The lines sit 6 px in from its outer edge on
+     both (they were 2 px too low in the first mock). The box keeps 21.5 px
+     under it where it kept 6.5, the tab hanging in the difference, and the
+     card is about 14 px shorter without the strip.
+   - **Dragged or flicked down it opens, up it shuts, a tap does either**
+     (`wireTrayPull`), on the Briefing's spring, its measure of a flick and
+     its tap; the picked tab tapped again still does too. All of them are
+     ONE slide (`holdTray`, `runTray`, `landTray`): only the tray's bottom
+     margin moves, so nothing in it is laid out again. A tap mid-slide turns
+     it round. A tap is taken on the lift, not on a click, which a browser
+     may drop just after a flick.
+   - **Shut with the tabs out of sight, the box still ends in view** (the
+     caret's rule, 2026-11-28): tapped, the tab stays under the finger;
+     dragged or flicked, it stops under the page's bar; the page scrolls the
+     rest.
+   - **The height hands over at the tabs' edge** (owner's report on the
+     mock): the travelling number is clipped at the tray's top both ways, so
+     it comes out from under the tabs as it goes back under them. On the
+     fold's 240 ms ease it had all but left the tabs by the first frame that
+     showed it; at a finger's pace it sat over them at up to 60%. Compared
+     pixel by pixel with and without it at 56 places, opening and shutting,
+     both pages, a break and Buoys: nothing over the tabs.
+   - **The maps no longer stall it.** A map in a shut tray keeps its size and
+     its picture (`fitMap`, `trackResize: false`), where opening rebuilt it
+     (35-100 ms) and read its canvas for the waiting page's picture (100-200
+     ms, now after the slide). Its plate is sized before the tray is
+     measured: the first opening after a load used to jump from 122 to 457
+     px mid-slide.
+   - **Neither tab leaves a hairline at its base** (owner's report on the
+     Briefing's): each tab's fill runs 2 px past the line it opens, and on an
+     open Buoys tray the tab takes the card's colour, as that tray's foot has.
+   - Measured with simulated touch at 393 x 720: 60 frames a second under the
+     finger and after it, the tab within 25 px of the finger; at a quarter of
+     the speed 25 to 45, about what the old tap did. Not measured on WebKit.
 
    **Since 2026-11-27 the LIVE Swell card on a phone is headline, tabs box,
    tray** (owner's design and calls, same day; branch
@@ -1043,6 +1088,7 @@ longer historical forecast vs measured experience". Worked out in a mock
      (below); the wide layouts took the headline on 2026-11-28 (below), with
      no tabs or tray.
 
+   (Superseded 2026-12-24 by the tab, above; the reasons still hold.)
    **Since 2026-11-28 the caret is the box's foot** (owner's calls, same
    day; mocked on the branch's own page with that day's published data,
    merged without a PR at the owner's word, the Tests workflow green on the

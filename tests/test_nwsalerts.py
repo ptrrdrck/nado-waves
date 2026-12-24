@@ -476,7 +476,7 @@ class TestThePage:
         assert ('const line = !WIDE() && e.target.closest("[data-brief-head], [data-brief-cont]")'
                 ' && !e.target.closest("a");') in PAGE
         assert "if (line) setBriefOpen(!BRIEF_OPEN);" in PAGE
-        opener = PAGE[PAGE.index("function setBriefOpen(open)"):]
+        opener = PAGE[PAGE.index("function showBrief(open)"):]
         opener = opener[:opener.index("\n}\n")]
         assert opener.index("fitBriefTri(open)") < opener.index("slideBrief(body, open)") < opener.index("swapBriefTri(open)")
         swap = PAGE[PAGE.index("function swapBriefTri(open)"):]
