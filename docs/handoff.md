@@ -1847,3 +1847,25 @@ a shared piece; the charts' clock is San Diego's.
     The Charts card joined it with item 73's port: `CHARTS` in that test is
     empty, and docs.html and app_surface.md say San Diego's. Open: the owner's look on an iPhone set
     to another zone.
+
+### Group 39: the Briefing's water quality as a map -- merged (owner, 2026-12-24; PR #320, branch claude/elegant-lamport-42by87); item 76 open
+
+Owner's request, 2026-12-24, approved from a mock after four rounds.
+
+75. **The map in place of the four water quality rows** -- built. The breaks'
+    seabed across the Briefing, a status pill on each station, the tapped
+    one's line under it; the county's own positions, read once a day. The
+    design, the owner's calls and what was checked: briefing.md, "THE MAP".
+    **On going live** the four lines are listed until a collection has saved
+    the positions (`state.json`'s `positions`), then the map comes by itself.
+    **Open:** the owner's look on an iPhone, never tried on one; Warning's
+    blue, estimated from descriptions of the county's sign, not from the sign
+    (its PDFs are on a host a session cannot reach).
+76. **A result the county corrects keeps its first value** -- the owner's
+    call. `collector.beachwater` keeps each sample as first seen and only
+    counts a conflict. On 24 Dec 2026 the county's site had Center's Dec 22
+    result as 3,315 where the archive has 4,436, and South's as 4,023 where it
+    has 3,315; the line under the map now prints the earlier result ("down
+    from 4,436"), so the page can differ from the county's. Showing the
+    corrected value while keeping both in the archive would need a revision
+    row, not an overwrite.

@@ -1411,7 +1411,9 @@ def water_quality_story(data_dir: Path, at: datetime) -> dict | None:
     stations (Glorietta Bay; owner's request, 2026-12-24) in the same shape
     and the same list, `breaks`, though they are no break: a row like any
     other. One has no row until the collector has first read it, so its
-    arrival is never a status that changed."""
+    arrival is never a status that changed. `at` is where the county's own
+    map has the station, [latitude, longitude], for the Briefing's (owner's
+    request, 2026-12-24); None until it has been read."""
 
     from collector.beachwater import ARCHIVE, registry, stations
 
@@ -1454,7 +1456,8 @@ def water_quality_story(data_dir: Path, at: datetime) -> dict | None:
                       "previous": {k: before[k] for k in ("sample_date", "qualifier", "result")} if before else None,
                       "results": [{k: r[k] for k in ("parameter", "method", "qualifier", "result", "units",
                                                      "first_seen_utc")} for r in todays]}
-        out.append({"id": brk, "station": st, "name": v["name"], "status": status,
+        out.append({"id": brk, "station": st, "name": v["name"],
+                    "at": (state.get("positions") or {}).get(st), "status": status,
                     "event": event, "open_since_utc": max(lifted) if status == "Open" and lifted else None,
                     "sample": sample})
     return {"checked_utc": _iso(checked), "fresh": fresh, "breaks": out}

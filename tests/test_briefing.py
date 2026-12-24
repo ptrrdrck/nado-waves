@@ -1078,6 +1078,21 @@ def test_glorietta_bay_is_the_last_row_once_read_and_its_arrival_is_no_update(tm
     assert kinds == {"water.sample"} and not kinds & set(bf.SHOWN)
 
 
+def test_a_station_carries_the_countys_position_or_none(tmp_path):
+    """For the map (2026-12-24). A state written before positions were read
+    has none, and the page lists the lines; it is never filled in."""
+    _beach_water(tmp_path)
+    at = _at("2026-10-30T02:00:00Z")
+    assert [b["at"] for b in bf.water_quality_story(tmp_path, at)["breaks"]] == [None] * 3
+    path = tmp_path / "beach_water" / "state.json"
+    path.write_text(json.dumps({**json.loads(path.read_text()), "positions": {"EH-050": [32.68184, -117.18526]}}))
+    before = bf.water_quality_story(tmp_path, at)
+    assert [b["at"] for b in before["breaks"]] == [None, [32.68184, -117.18526], None]
+    path.write_text(json.dumps({**json.loads(path.read_text()), "positions": {}}))
+    after = bf.water_quality_story(tmp_path, at)
+    assert bf._water_changes(before, after) == []                       # a position is no news
+
+
 def test_an_advisory_carries_the_posting_the_collector_read_as_in_force(tmp_path):
     """Owner's report, 2026-12-24: North under an Advisory with no "since".
     The county listed it twice, lifted and still open; the archive's two rows

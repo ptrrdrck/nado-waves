@@ -8,6 +8,8 @@ import csv
 import json
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
 from collector import beachwater as bw
 
 
@@ -36,7 +38,7 @@ def test_the_registry_holds_ids_never_a_coordinate():
     assert {k: v["station"] for k, v in reg["bay"].items()} == {"glorietta_bay": "EH-080"}
     assert list(bw.stations(reg)) == ["coronado_north", "coronado_center", "coronado_south", "glorietta_bay"]
     for v in bw.stations(reg).values():
-        assert set(v) == {"station", "site", "name"} and v["site"].isdigit()
+        assert set(v) == {"station", "site", "name"} and v["site"].isdigit()      # positions are read, never typed
 
 
 def test_a_scripts_aggregates_are_found_by_name_and_api_version():
@@ -166,6 +168,63 @@ class _Fake(bw.Client):
         return {"List": {"List": got[start:start + max_records]}}
 
 
+def _site(sid, name, lat, lon):
+    """One row of the county's map (HomeBlockNew.GetSiteById), as read on
+    24 Dec 2026: every site it samples, whatever SiteId is asked for."""
+    return {"Id": sid, "LocationName": name, "BeachName": "Coronado City Beaches", "Latitude": lat, "Longitude": lon}
+
+
+SITES = [_site("10", "Coronado North Beach", "32.685586", "-117.194319"),
+         _site("7", "Coronado Main Lifeguard Tower", "32.68184", "-117.18526"),
+         _site("121", "Avenida Lunar", "32.674066", "-117.1723"),
+         _site("14", "Glorietta Bay", "32.67521446", "-117.16818134"),
+         _site("3", "Cortez Ave", "32.5729", "-117.1328")]
+POSITIONS = {"EH-060": [32.685586, -117.194319], "EH-050": [32.68184, -117.18526],
+             "IB-079": [32.674066, -117.1723], "EH-080": [32.67521446, -117.16818134]}
+
+
+def test_a_position_is_the_countys_own_and_never_another_sites_or_nowhere():
+    """The registry's record id AND name: a renumbered site would put one
+    station's pill on another's beach. SampleBlock's copy of the call answers
+    0.0, 0.0, which is a position not read."""
+    ours = bw.stations(bw.registry())
+    assert bw.positions(_Fake({"HomeBlockNew.GetSiteById": SITES}), ours) == POSITIONS
+    renumbered = [_site("10", "Cortez Ave", "32.5729", "-117.1328"), *SITES[1:]]
+    assert "EH-060" not in bw.positions(_Fake({"HomeBlockNew.GetSiteById": renumbered}), ours)
+    blank = [_site("10", "Coronado North Beach", "0.0", "0.0"), _site("7", "Coronado Main Lifeguard Tower", "", None)]
+    assert bw.positions(_Fake({"HomeBlockNew.GetSiteById": blank}), ours) == {}
+
+
+def test_positions_are_read_daily_or_while_one_is_missing():
+    ours, now = bw.stations(bw.registry()), datetime(2026, 12, 24, 12, 0, tzinfo=timezone.utc)
+    read = {"positions": POSITIONS, "positions_utc": "2026-12-24T02:00:00Z"}
+    assert bw.positions_due({}, ours, now) and not bw.positions_due(read, ours, now)
+    assert bw.positions_due(read, ours, now + timedelta(days=1))
+    assert bw.positions_due({**read, "positions": {k: v for k, v in POSITIONS.items() if k != "EH-080"}}, ours, now)
+
+
+@pytest.mark.parametrize("fault", [bw.Refused("not in the site's scripts (renamed or removed?)"), TimeoutError(),
+                                   AttributeError("'list' object has no attribute 'get'")])
+def test_positions_not_read_cost_the_collection_nothing_and_the_last_ones_stand(tmp_path, monkeypatch, fault):
+    class NoMap(_Fake):
+        def aggregate(self, service, variables, max_records=1000, start=0):
+            if service == "HomeBlockNew.GetSiteById":
+                raise fault
+            return super().aggregate(service, variables, max_records, start)
+
+    fake = NoMap({"SampleBlock.GetSamples": [], "SamplePostingReportBlock.GetSites": [],
+                  "BlockLegend.GetLegends": [], "BlockMarkup.GetEvents": []})
+    monkeypatch.setattr(bw, "Client", lambda base: fake)
+    lines, code = bw.collect(tmp_path)
+    state = json.loads((tmp_path / "beach_water" / "state.json").read_text())
+    assert code == 0 and any("positions not read" in line for line in lines)
+    assert state["positions"] == {} and "positions_utc" not in state and "last_ok_utc" in state
+    bw.write_state(tmp_path, {**state, "positions": POSITIONS, "positions_utc": "2026-01-01T00:00:00Z"})
+    assert bw.collect(tmp_path)[1] == 0
+    kept = json.loads((tmp_path / "beach_water" / "state.json").read_text())
+    assert kept["positions"] == POSITIONS and kept["positions_utc"] == "2026-01-01T00:00:00Z"     # asked again next time
+
+
 def test_a_collection_files_only_a_stations_own_samples_and_pages_the_report(tmp_path, monkeypatch):
     sites = {v["site"]: v["station"] for v in bw.stations(bw.registry()).values()}
     report = [_event("IB-079", "Closure", f"2026-06-{d:02d}T17:37:00Z", f"2026-06-{d:02d}T23:00:00Z")
@@ -178,6 +237,7 @@ def test_a_collection_files_only_a_stations_own_samples_and_pages_the_report(tmp
         "SamplePostingReportBlock.GetSites": report,
         "BlockLegend.GetLegends": [{"Legend": {"Id": 2, "Label": "Open"}}, {"Legend": {"Id": 4, "Label": "Closed"}}],
         "BlockMarkup.GetEvents": lambda v: [{"PriorityMax": 2}] if v["SiteId"] == "121" else [],
+        "HomeBlockNew.GetSiteById": SITES,
     })
     monkeypatch.setattr(bw, "Client", lambda base: fake)
     lines, code = bw.collect(tmp_path)
@@ -195,7 +255,8 @@ def test_a_collection_files_only_a_stations_own_samples_and_pages_the_report(tmp
                                 "EH-080": {"priority": "", "status": "Open", "event": None},
                                 "IB-079": {"priority": "2", "status": "Advisory", "event": {
                                     "type": "Advisory", "issued_utc": "2026-10-30T22:42:00Z", "lifted_utc": None}}}
-    assert state["last_ok_utc"] == state["last_fetch_utc"]
+    assert state["last_ok_utc"] == state["last_fetch_utc"] == state["positions_utc"]
+    assert state["positions"] == POSITIONS
 
 
 def test_a_refusal_keeps_the_archive_and_says_so(tmp_path, monkeypatch):

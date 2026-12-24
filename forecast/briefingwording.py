@@ -75,22 +75,26 @@ QUIET = {
     "water_quality": {"checked_utc": "2026-10-22T14:05:00Z", "fresh": True, "breaks": [
         {"id": N, "station": "EH-060", "name": "Coronado North Beach", "status": "Open", "event": None,
          "open_since_utc": "2026-10-20T23:37:00Z",
-         "sample": {"date": "2026-10-21", "time": "06:28:00", "lead": 0, "change": "steady", "results": [
+         "sample": {"date": "2026-10-21", "time": "06:28:00", "lead": 0, "change": "steady",
+                    "previous": {"sample_date": "2026-10-20", "qualifier": "=", "result": "1187"}, "results": [
              {"parameter": "Enterococcus", "method": "ddPCR", "qualifier": "=", "result": "1379",
               "units": "Copies/100ml", "first_seen_utc": "2026-10-21T20:32:00Z"}]}},
         {"id": C, "station": "EH-050", "name": "Coronado Main Lifeguard Tower", "status": "Open", "event": None,
          "open_since_utc": "2026-10-20T23:49:00Z",
-         "sample": {"date": "2026-10-21", "time": "06:49:00", "lead": 0, "change": "up", "results": [
+         "sample": {"date": "2026-10-21", "time": "06:49:00", "lead": 0, "change": "up",
+                    "previous": {"sample_date": "2026-10-20", "qualifier": "=", "result": "410"}, "results": [
              {"parameter": "Enterococcus", "method": "ddPCR", "qualifier": "=", "result": "793",
               "units": "Copies/100ml", "first_seen_utc": "2026-10-21T20:32:00Z"}]}},
         {"id": S, "station": "IB-079", "name": "Avenida Lunar", "status": "Open", "event": None,
          "open_since_utc": "2026-10-20T23:49:00Z",
-         "sample": {"date": "2026-10-22", "time": "07:06:00", "lead": 0, "change": "down", "results": [
+         "sample": {"date": "2026-10-22", "time": "07:06:00", "lead": 0, "change": "down",
+                    "previous": {"sample_date": "2026-10-21", "qualifier": "=", "result": "631"}, "results": [
              {"parameter": "Enterococcus", "method": "ddPCR", "qualifier": "<", "result": "195",
               "units": "Copies/100ml", "first_seen_utc": "2026-10-22T14:05:00Z"}]}},
         {"id": G, "station": "EH-080", "name": "Glorietta Bay", "status": "Open", "event": None,
          "open_since_utc": None,
-         "sample": {"date": "2026-10-19", "time": "08:20:00", "lead": 0, "change": "steady", "results": [
+         "sample": {"date": "2026-10-19", "time": "08:20:00", "lead": 0, "change": "steady",
+                    "previous": {"sample_date": "2026-10-12", "qualifier": "=", "result": "285"}, "results": [
              {"parameter": "Enterococcus", "method": "ddPCR", "qualifier": "=", "result": "310",
               "units": "Copies/100ml", "first_seen_utc": "2026-10-20T20:32:00Z"}]}}]},
     "tide": {"day": "2026-10-22", "departure_m": 0.31, "turns": [
@@ -400,8 +404,9 @@ const words = (B, readAt) => {
   const p = briefingParts(B, readAt);
   return p ? {line: lineText(briefLine(B, readAt)), alerts: p.alerts.map((a) => text(alertText(a, B.built_utc))), swell: p.swell.map((r) => text(briefSwellText(r))),
               conditions: p.conditions.map((r) => text(briefCondText(r))), tides: p.tides.map((r) => text(briefTideText(r))),
-              water_quality: p.water_quality.map((r) => text(briefWaterText(r)))}
-           : {line: null, alerts: [], swell: [], conditions: [], tides: [], water_quality: []};
+              water_quality: p.water_quality.map((r) => text(briefWaterText(r))),
+              water_says: p.water_quality.map((r) => r.says.map(text).join(" "))}
+           : {line: null, alerts: [], swell: [], conditions: [], tides: [], water_quality: [], water_says: []};
 };
 """
 
@@ -443,20 +448,25 @@ def render_issue(built: dict, source: str | None = None) -> dict:
     """The words the page prints for one build, read on its own day, as
     `{"line", "swell", "conditions", "tides"}`, each block a list of lines.
     The line is null here: it carries the update's time, which only the
-    record decides (`briefing.settle`)."""
+    record decides (`briefing.settle`). The water quality's are its rows'
+    words, kept when the map took the rows' place (2026-12-24) so the record
+    reads on; the line a tapped station shows (`water_says`) says the same
+    readings and is not kept twice."""
 
     source = PAGE.read_text(encoding="utf-8") if source is None else source
     got = _node(code(source) + TEXT + f"""
 const B = {json.dumps({**built, "updated_utc": built["built_utc"], "key": built["built_utc"]})};
 console.log(JSON.stringify(words(B, Date.parse(B.built_utc))));
 """)
+    got.pop("water_says")
     return {**got, "line": None}
 
 
 #: The fold's order (owner's calls: the tide above the conditions, 2026-10-23;
-#: NWS's alerts the top line, 2026-10-24).
+#: NWS's alerts the top line, 2026-10-24). The water quality's lines are each
+#: station's as it is tapped on the map; one shows at a time.
 BLOCKS = (("alerts", "Alerts"), ("swell", "Swell"), ("tides", "Tides"), ("conditions", "Conditions"),
-          ("water_quality", "Water quality"))
+          ("water_says", "Water quality"))
 
 
 def permutations(rendered: dict[str, dict]) -> str:
@@ -498,7 +508,7 @@ the page will read as the page's again until that happens. The formula is in
 """
 
 #: Each line's number in the list, by its block.
-PREFIX = {"alerts": "AL", "swell": "SW", "conditions": "CO", "tides": "TI", "water_quality": "WQ"}
+PREFIX = {"alerts": "AL", "swell": "SW", "conditions": "CO", "tides": "TI", "water_says": "WQ"}
 
 
 def sentences(rendered: dict[str, dict]) -> str:

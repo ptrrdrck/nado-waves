@@ -33,6 +33,10 @@ Two things are archived, each kept once:
   and may be set at issue (a General Rain Advisory's 72 h) or later, so a
   changed lift time is a new row, both kept, the newest read.
 
+And each station's position, as the county's own map has it, is kept in
+state.json for the Briefing's map (owner's request, 2026-12-24; `positions`):
+read from the county, never typed.
+
 A day with no sample is a gap, never filled (a rain advisory stops sampling;
 a sample can fail). Denied at CONNECT from a Claude session: Actions only.
 """
@@ -66,6 +70,7 @@ BLOCKS = {
     "SamplePostingReportBlock": "MainFlow.SamplePostingReport",
     "BlockMarkup": "MainFlow.Home",
     "BlockLegend": "MainFlow.Home",
+    "HomeBlockNew": "MainFlow.Home",
 }
 MODULE = "CoSD_Beach_Water_CW"
 
@@ -233,6 +238,39 @@ def priority(client: Client, site: str) -> int | None:
     got = rows(client.aggregate("BlockMarkup.GetEvents", {"SiteId": site}, max_records=50))
     values = [int(r.get("PriorityMax") or 0) for r in got]
     return max(values) if values else None
+
+
+#: A station's position is read again once the last read is this old, and
+#: while any station has none: the county may move one.
+POSITION_DAYS = 1.0
+
+
+def positions(client: Client, ours: dict[str, dict]) -> dict[str, list[float]]:
+    """Each station's [latitude, longitude] as the county's own map has it,
+    by station code: one call, which answers with every site it samples (83
+    on 24 Dec 2026). A row counts only under both the record id and the name
+    the registry has for it, so a renumbered site is left out, never drawn as
+    another. `SampleBlock.GetSiteById` answers too, with 0.0 and 0.0: a
+    position not read, and left out as one."""
+
+    named = {(v["site"], v["name"]): v["station"] for v in ours.values()}
+    out = {}
+    for r in rows(client.aggregate("HomeBlockNew.GetSiteById", {})):
+        station = named.get((str(r.get("Id", "")), (r.get("LocationName") or "").strip()))
+        try:
+            at = [float(r["Latitude"]), float(r["Longitude"])]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if station and at[0] and at[1]:
+            out[station] = at
+    return out
+
+
+def positions_due(state: dict, ours: dict[str, dict], now) -> bool:
+    last = parse_iso(state.get("positions_utc"))
+    held = state.get("positions") or {}
+    return (last is None or any(v["station"] not in held for v in ours.values())
+            or (now - last).total_seconds() >= POSITION_DAYS * 86400)
 
 
 # ------------------------------------------------------------------ the status
@@ -490,6 +528,25 @@ def collect(data_dir: Path = DEFAULT_DATA_DIR, min_interval_min: float = 0) -> t
                 lines.append(f"  - rows from other stations: {foreign}")
             if note:
                 lines.append(f"  - **status cross-check**: {note}")
+        # Only the map's: a position not read costs the collection nothing,
+        # and the last one read stands.
+        if positions_due(state, ours, now):
+            try:
+                got = positions(client, ours)
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError, TypeError, AttributeError,
+                    Refused) as exc:
+                got = {}
+                lines.append(f"- positions not read: {type(exc).__name__}: {exc}")
+            missing = sorted(v["station"] for v in ours.values() if v["station"] not in got)
+            if missing:
+                print(f"::warning title=Beach water positions::not read for {', '.join(missing)}", file=sys.stderr)
+            was = state.get("positions") or {}
+            moved = sorted(st for st, at in got.items() if st in was and was[st] != at)
+            if moved:
+                lines.append(f"- the county moved: {', '.join(f'{st} {was[st]} to {got[st]}' for st in moved)}")
+            state["positions"] = {**was, **got}
+            if not missing:
+                state["positions_utc"] = seen
         added = store_events(data_dir, ev, {v["station"] for v in ours.values()}, seen)
         changed = store_status(data_dir, current, seen)
         lines.append(f"- posting report: {len(ev)} rows, {added} new event rows at the {len(ours)} stations")
