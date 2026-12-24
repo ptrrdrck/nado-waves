@@ -1848,7 +1848,7 @@ a shared piece; the charts' clock is San Diego's.
     empty, and docs.html and app_surface.md say San Diego's. Open: the owner's look on an iPhone set
     to another zone.
 
-### Group 39: the Briefing's water quality as a map -- merged (owner, 2026-12-24; PR #320, branch claude/elegant-lamport-42by87); item 76 built, not merged
+### Group 39: the Briefing's water quality as a map -- merged (owner, 2026-12-24; PR #320, branch claude/elegant-lamport-42by87); item 76 merged (PR #321)
 
 Owner's request, 2026-12-24, approved from a mock after four rounds.
 
@@ -1861,8 +1861,8 @@ Owner's request, 2026-12-24, approved from a mock after four rounds.
     **Open:** the owner's look on an iPhone, never tried on one; Warning's
     blue, estimated from descriptions of the county's sign, not from the sign
     (its PDFs are on a host a session cannot reach).
-76. **A result the county corrects is shown corrected, both kept** -- built
-    (owner's request, 2026-12-24; branch claude/elegant-lamport-42by87).
+76. **A result the county corrects is shown corrected, both kept** -- done
+    (owner's request, 2026-12-24; PR #321).
     `collector.beachwater` adds a row under the same id and the Briefing reads
     the newest; briefing.md. The first collection after it merges picks up
     the two known, Center's and South's of 22 Dec.
