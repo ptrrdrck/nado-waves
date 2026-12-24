@@ -314,7 +314,6 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-spark{display:block;width:64px;height:18px;overflow:visible;fill:none;stroke:var(--faint);
              stroke-width:1.2;stroke-linejoin:round}
 .brief-spark circle{fill:var(--ink);stroke:none}
-.brief-spark circle.lone{fill:var(--faint)}
 @media (max-width:360px){.brief-spark{width:44px}}
 .brief-bars rect{fill:var(--faint);stroke:none}
 .brief-bars rect.base{fill:var(--line)}
@@ -324,16 +323,12 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-when{font-size:12px;color:var(--faint);padding-left:83px;margin-top:-3px}
 /* The county's water quality (owner's request, 2026-10-30): the ledger's
    rows on two grid lines, the status on the first and the newest sample on
-   the second, its arrowhead in the conditions' arrow column beside it,
-   and the samples' 30 days a sparkline in the conditions' sparkline column
-   on the FIRST line, as every ledger row's is (owner's request, 2026-11-01):
-   beside the sample it took the line's width and pushed the date onto a
-   third line at 390 px, and ran into the result at 320. */
+   the second, its arrowhead in the conditions' arrow column beside it. No
+   sparkline (owner's request, 2026-12-24), so both take the row's width. */
 .brief-row.brief-wq + .brief-row.brief-wq,
 .brief-row.brief-wq + .brief-when + .brief-row.brief-wq{margin-top:4px}
 .brief-row.brief-wq .brief-key{grid-column:1;grid-row:1}
-.brief-row.brief-wq .wq-status{grid-column:3;grid-row:1}
-.brief-row.brief-wq .wq-trend{grid-column:4;grid-row:1}
+.brief-row.brief-wq .wq-status{grid-column:3 / 5;grid-row:1}
 .brief-row.brief-wq .wq-dir{grid-column:2;grid-row:2}
 .brief-row.brief-wq .wq-sample{grid-column:3 / 5;grid-row:2}
 /* The day's tide as a curve (owner's choice, 2026-10-23): greys and ink,
@@ -3597,15 +3592,14 @@ const briefWindow = (h) => (h >= 48 ? `${Math.round(h / 24)} d` : `${h} h`);
 // newest reading, and `dot` puts the ink dot on the reading at that time
 // instead of the newest (the Forecast tab's headline: the 24 h from the
 // picked hour, its dot on that hour).
-function briefSpark(points, windowH, {gapH = 1.5, log = false, dots = false, w = 64, h = 18, cls = "",
+function briefSpark(points, windowH, {gapH = 1.5, w = 64, h = 18, cls = "",
                                       start = null, dot = null} = {}) {
   if (start != null) points = (points || []).filter((p) => p[0] >= start && p[0] <= start + windowH * 3600);
   if (!points || points.length < 2) return "";
   const W = w, H = h, t1 = start != null ? start + windowH * 3600 : points[points.length - 1][0],
     t0 = t1 - windowH * 3600;
-  const val = log ? (v) => Math.log10(Math.max(v, 1)) : (v) => v;
-  const ys = points.map((p) => val(p[1])), lo = Math.min(...ys), hi = Math.max(...ys);
-  const X = (t) => 1 + (t - t0) / (t1 - t0) * (W - 4), Y = (v) => H - 2 - (hi > lo ? (val(v) - lo) / (hi - lo) : 0.5) * (H - 4);
+  const ys = points.map((p) => p[1]), lo = Math.min(...ys), hi = Math.max(...ys);
+  const X = (t) => 1 + (t - t0) / (t1 - t0) * (W - 4), Y = (v) => H - 2 - (hi > lo ? (v - lo) / (hi - lo) : 0.5) * (H - 4);
   const runs = [[]];
   points.forEach((p, i) => {
     if (i && p[0] - points[i - 1][0] > gapH * 3600) runs.push([]);
@@ -3613,8 +3607,7 @@ function briefSpark(points, windowH, {gapH = 1.5, log = false, dots = false, w =
   });
   const last = dot != null ? points.find((p) => p[0] === dot) : points[points.length - 1];
   return `<svg class="brief-spark${cls ? ` ${cls}` : ""}" viewBox="0 0 ${W} ${H}" aria-hidden="true">`
-    + runs.map((r) => (r.length > 1 ? `<polyline points="${r.map((q) => q.join(",")).join(" ")}"/>`
-      : dots ? `<circle class="lone" cx="${r[0][0]}" cy="${r[0][1]}" r="1"/>` : "")).join("")
+    + runs.map((r) => (r.length > 1 ? `<polyline points="${r.map((q) => q.join(",")).join(" ")}"/>` : "")).join("")
     + (last ? `<circle cx="${X(last[0]).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="2.2"/>` : "") + "</svg>";
 }
 // Rain's week: a bar a Pacific day, today's in ink; a day with no reports
@@ -3715,7 +3708,6 @@ function briefCondRow(r, B) {
 // "=" dropped.
 // After the breaks, Glorietta Bay (EH-080; owner's request, 2026-12-24): on
 // the bay side and no break, so its name is here and not in SHORT.
-// Sampled about weekly, not daily, so its sparkline is mostly dots.
 const WQ_LABEL = {...SHORT, glorietta_bay: "Glorietta"};
 const WQ_UNITS = {"Copies/100ml": "copies/100 mL", "MPN/100ml": "MPN/100 mL", "CFU/100ml": "CFU/100 mL"};
 const wqNumber = (x) => (/^\d+$/.test(x) ? Number(x).toLocaleString("en-US") : x);
@@ -3747,13 +3739,7 @@ function briefWater(B) {
       `${esc(b.name)} (${esc(b.station)})`,
       lead ? `sampled ${wqDay(s.date)}, ${wqClock(s.date, s.time)}: ${esc(lead.parameter)} (${esc(lead.method)})` : null,
       "County of San Diego DEHQ"];
-    // The station's samples of the same result over 30 days (owner's
-    // request, 2026-11-01; `briefing.wq_spark`), on a log scale -- they span
-    // 195 to 835,168 copies -- joined only on consecutive days, a sample
-    // between two skipped days a dot.
-    const spark = lead ? briefSpark(s.spark, s.window_h || 720, {gapH: 36, log: true, dots: true}) : "";
     return {key: `wq-${b.id}`, label: WQ_LABEL[b.id] || b.id, status, sample, dir: lead ? s.change || null : null,
-            trend: spark, window: spark ? briefWindow(s.window_h || 720) : "",
             when: when.filter(Boolean).join(" · ")};
   });
 }
@@ -3764,7 +3750,6 @@ function briefWaterRow(r, B) {
   return `<button type="button" class="brief-row brief-wq" data-brief-row="${r.key}" aria-expanded="${open}">`
     + `<span class="brief-key">${r.label}</span><span class="brief-val wq-status">${r.status}</span>`
     + `<span class="brief-dir wq-dir">${briefArrow(r.dir)}</span><span class="brief-val wq-sample">${r.sample}</span>`
-    + `<span class="brief-trend wq-trend">${r.trend}<span class="brief-window">${r.window}</span></span>`
     + `</button><div class="brief-when"${open ? "" : " hidden"}>${briefRowWhen(r, B)}</div>`;
 }
 // A row's words, for the record and docs/briefing_wording.md: the status,

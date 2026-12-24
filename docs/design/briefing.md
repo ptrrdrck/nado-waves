@@ -490,7 +490,16 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    conditions' on TWO grid lines (owner's calls, 2026-10-30; `briefWaterRow`):
    the status the county has POSTED, Open / Advisory / Warning / Closed: the
    worst of its events in force in the posting report as just read
-   (`beachwater.in_force`, `status_of`), else Open. **The map's PriorityMax
+   (`beachwater.in_force`, `status_of`), else Open. **The event behind it,
+   for "until" and "since", is the collector's too** (`beachwater.standing`,
+   kept in state.json; owner's report, 2026-12-24: North's Advisory of 23
+   Dec, in force, had lost its "since"). The county lists one advisory
+   several times with different lift times (407 of 1,536 issues that day);
+   North's stood both lifted at 21:08Z and open, and the map's PriorityMax 2
+   agreed it was in force. events.csv keeps that and an open row later
+   lifted as the same two rows, so the story read it as lifted; only the
+   report as just read can say. It stands while any copy does, to the
+   latest end. **The map's PriorityMax
    is NOT the legend's id** (owner's report, 2026-10-31: South showed Open
    for a day under an Advisory issued 30 Oct 22:42Z, its PriorityMax 2 read
    as the legend's 2, Open; Closed is 4 in both, which is why it passed); it
@@ -507,18 +516,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    MEASURED on the archive to 30 Oct (median day-to-day change x1.9 at all
    three; x1.5 calls 30-34% steady, a third each way; the county posts no
    duplicates, so the test's own repeatability is not measured), a "<" a
-   change only when its limit is beyond the ratio. **Its samples' sparkline**
-   (owner's request, 2026-11-01; `briefing.wq_spark`, `WQ_SPARK_D`): every
-   result of the lead's parameter and method over 30 days to the newest
-   sample, on a LOG scale (195 to 835,168 copies since May), joined only
-   between consecutive days, a sample with a day skipped either side a
-   faint dot, a "<" at its limit; on the row's FIRST line, in the
-   conditions' sparkline column, with "30 d". Beside the sample it took
-   that line's width and put the date on a third line at 390 px; on the
-   first line, "Advisory until 6 PM Tue" wraps instead (at 320 and 390),
-   which happens only while a lift time is set. 30 days, not 14: the 30 days
-   to 31 Oct held 13 samples at North and Center and 23 at South, the 14
-   days 9, 9 and 11. Nothing to backfill: the county's site serves samples from 21 May
+   change only when its limit is beyond the ratio. **No sparkline** (owner's
+   request, 2026-12-24): its samples over 30 days, on a log scale, stood on
+   the row's first line from 2026-11-01 to then. Nothing to backfill: the county's site serves samples from 21 May
    2026, when its records begin, and the first collection took them all. A status read more than
    `WQ_FRESH_H` (3 h) ago is not said: "Status not read since …". Tapped:
    "Open since Oct 28, 4:37 PM · Coronado North Beach (EH-060) · sampled
@@ -544,7 +544,6 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    April 1 to October 31, and its data does not stop there: read 24 Dec
    2026, 35 samples since 22 May (all ddPCR Enterococcus), five of them in
    December, a median 7 days apart (28 at the longest, 12 Nov to 10 Dec).
-   Only consecutive days are joined, so its sparkline is mostly dots.
    **Its spacing** (owner's settings, 2026-10-31, from a mock of options):
    18 px above each section's rule and 16 px below it (the stack layout's
    alerts rule the same), rows 6 px apart at a line height of 1.4, and 4 px

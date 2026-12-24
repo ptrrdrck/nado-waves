@@ -332,7 +332,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         events.csv, the four stations' advisories, closures
                         and warnings, a moved lift time a new row;
                         status.csv, each status change as first seen;
-                        state.json, the last read and each station's status
+                        state.json, the last read, each station's status
+                        and the event behind it
                         (collector.beachwater, its one writer)
     data/briefings/     YYYY-MM.jsonl: every Briefing update, as built and as
                         worded (18–22 Oct: the Morning / Midday issues).

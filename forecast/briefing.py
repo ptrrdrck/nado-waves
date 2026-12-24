@@ -87,7 +87,7 @@ import json
 import math
 import re
 import sys
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -869,10 +869,6 @@ def unsparked(line: dict) -> dict:
             t.pop("spark", None)
             t.pop("days", None)
     (line.get("swell") or {}).pop("spark", None)
-    for b in (line.get("water_quality") or {}).get("breaks") or []:
-        if isinstance(b.get("sample"), dict):
-            b["sample"].pop("spark", None)
-            b["sample"].pop("window_h", None)
     for key in ("curve", "nights"):
         (line.get("tide") or {}).pop(key, None)
     return line
@@ -1344,10 +1340,6 @@ def tide_story(now: dict, data_dir: Path, at: datetime) -> dict:
 #: some eighteen missed reads.
 WQ_FRESH_H = 3.0
 
-#: The county's event types by the legend's label for the same status.
-WQ_EVENT_STATUS = {"Advisory": "Advisory", "Closure": "Closed", "Warning": "Warning"}
-
-
 #: A sample within this factor of the station's previous one is steady
 #: (owner's request, 2026-10-30: the arrow beside the newest result).
 #: Measured on the archive to 30 Oct 2026 (ddPCR Enterococcus, consecutive
@@ -1357,13 +1349,6 @@ WQ_EVENT_STATUS = {"Advisory": "Advisory", "Closure": "Closed", "Warning": "Warn
 #: 53-55% steady, x1.25 19-20%. The county posts no duplicate samples, so
 #: the test's own repeatability is NOT measured here.
 WQ_STEADY_RATIO = 1.5
-
-#: The sample sparkline's window (owner's request, 2026-11-01): 30 days to
-#: the newest sample. Samples are daily at best and the county skips days
-#: (a rain advisory's 72 h, a failed sample): the 30 days to 31 Oct 2026
-#: held 13 at North and Center and 23 at South, the 14 days to then 9, 9
-#: and 11.
-WQ_SPARK_D = 30
 
 
 def wq_lead(results: list[dict]) -> int:
@@ -1408,28 +1393,6 @@ def wq_change(new: dict, old: dict | None) -> str | None:
     return "steady"
 
 
-def wq_spark(samples: list[dict], lead: dict, day: str) -> list[list]:
-    """The sparkline's points: every sample of the lead result's parameter
-    and method over the WQ_SPARK_D days to `day`, as [epoch s, result] at
-    its Pacific date and time, one a sample id. A "<" result is drawn at its
-    limit, as the row states it; a day with no sample has no point."""
-
-    first = (date.fromisoformat(day) - timedelta(days=WQ_SPARK_D - 1)).isoformat()
-    pts = {}
-    for r in samples:
-        if ((r["parameter"], r["method"]) != (lead["parameter"], lead["method"])
-                or not first <= r["sample_date"] <= day):
-            continue
-        try:
-            v = float(r["result"])
-        except ValueError:
-            continue
-        t = datetime.combine(date.fromisoformat(r["sample_date"]),
-                             time.fromisoformat(r["sample_time"] or "00:00:00"), tzinfo=LOCAL_TZ)
-        pts[r["sample_id"]] = [int(t.timestamp()), v]
-    return sorted(pts.values())
-
-
 def _csv(path: Path) -> list[dict]:
     if not path.exists():
         return []
@@ -1440,7 +1403,8 @@ def _csv(path: Path) -> list[dict]:
 def water_quality_story(data_dir: Path, at: datetime) -> dict | None:
     """Each break's water quality as the county posts it (owner's request,
     2026-10-30; collector.beachwater): the status it has posted, the event
-    in force behind it with the county's issue and lift times, and the
+    in force behind it as the collector read it (`beachwater.standing`: the
+    archive cannot tell which are), with its issue and lift times, and the
     station's newest sample, every result of that day. None before the
     first collection. A status read more than WQ_FRESH_H ago is withheld;
     a sample is dated and stands. After the breaks, the registry's `bay`
@@ -1472,13 +1436,7 @@ def water_quality_story(data_dir: Path, at: datetime) -> dict | None:
         latest: dict[tuple, dict] = {}
         for e in sorted(mine, key=lambda e: e["first_seen_utc"]):
             latest[(e["event_type"], e["issued_utc"])] = e
-        in_force = [e for e in latest.values() if not e["lifted_utc"] or _utc(e["lifted_utc"]) > at]
-        event = None
-        if status and status != "Open":
-            match = [e for e in in_force if WQ_EVENT_STATUS.get(e["event_type"]) == status]
-            if match:
-                e = max(match, key=lambda e: e["issued_utc"])
-                event = {"type": e["event_type"], "issued_utc": e["issued_utc"], "lifted_utc": e["lifted_utc"] or None}
+        event = current.get("event") if status and status != "Open" else None
         lifted = [e["lifted_utc"] for e in latest.values() if e["lifted_utc"] and _utc(e["lifted_utc"]) <= at]
         samples = [r for r in _csv(root / "samples" / f"{st}.csv")
                    if r["sample_date"] and _utc(r["first_seen_utc"]) <= at]
@@ -1493,7 +1451,6 @@ def water_quality_story(data_dir: Path, at: datetime) -> dict | None:
             before = max(earlier, key=lambda r: (r["sample_date"], r["sample_time"])) if earlier else None
             sample = {"date": day, "time": min(r["sample_time"] for r in todays), "lead": lead,
                       "change": wq_change(todays[lead], before),
-                      "spark": wq_spark(samples, todays[lead], day), "window_h": WQ_SPARK_D * 24,
                       "previous": {k: before[k] for k in ("sample_date", "qualifier", "result")} if before else None,
                       "results": [{k: r[k] for k in ("parameter", "method", "qualifier", "result", "units",
                                                      "first_seen_utc")} for r in todays]}

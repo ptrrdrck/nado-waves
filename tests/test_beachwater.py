@@ -190,10 +190,11 @@ def test_a_collection_files_only_a_stations_own_samples_and_pages_the_report(tmp
     with (tmp_path / "beach_water" / "events.csv").open() as fh:
         assert len(list(csv.DictReader(fh))) == 29
     state = json.loads((tmp_path / "beach_water" / "state.json").read_text())
-    assert state["current"] == {"EH-050": {"priority": "", "status": "Open"},
-                                "EH-060": {"priority": "", "status": "Open"},
-                                "EH-080": {"priority": "", "status": "Open"},
-                                "IB-079": {"priority": "2", "status": "Advisory"}}
+    assert state["current"] == {"EH-050": {"priority": "", "status": "Open", "event": None},
+                                "EH-060": {"priority": "", "status": "Open", "event": None},
+                                "EH-080": {"priority": "", "status": "Open", "event": None},
+                                "IB-079": {"priority": "2", "status": "Advisory", "event": {
+                                    "type": "Advisory", "issued_utc": "2026-10-30T22:42:00Z", "lifted_utc": None}}}
     assert state["last_ok_utc"] == state["last_fetch_utc"]
 
 
@@ -241,3 +242,21 @@ def test_the_worst_in_force_wins_and_a_disagreeing_map_is_said():
     assert label == "Open" and "not yet seen" in note
     label, note = bw.status_of([adv], None)
     assert label == "Advisory" and "nothing in force" in note
+
+
+def test_an_advisory_listed_lifted_and_open_stands_on_its_open_copy():
+    """North's of 23 Dec 2026, as the report listed it; and a rain
+    advisory's copies, the latest end in force the one said."""
+    at = datetime(2026, 12, 24, 2, 45, tzinfo=timezone.utc)
+    ev = [bw.event_row(_event("EH-060", "Advisory", "2026-12-23T18:41:00Z")),
+          bw.event_row(_event("EH-060", "Advisory", "2026-12-23T18:41:00Z", "2026-12-23T21:08:55.06Z"))]
+    for listed in (ev, ev[::-1]):
+        held = bw.in_force(listed, "EH-060", at)
+        assert bw.status_of(held, 2) == ("Advisory", None)
+        assert bw.standing(held, "Advisory") == {"type": "Advisory", "issued_utc": "2026-12-23T18:41:00Z",
+                                                 "lifted_utc": None}
+    rain = [bw.event_row(_event("EH-060", "Advisory", "2026-12-23T18:00:00Z", f"2026-12-{d}T18:00:00Z"))
+            for d in (26, 27, 23)]
+    assert bw.standing(bw.in_force(rain, "EH-060", at), "Advisory")["lifted_utc"] == "2026-12-27T18:00:00Z"
+    assert bw.standing([], "Open") is None
+    assert bw.standing(held, "Closed") is None            # only the map says so: no posting to name
