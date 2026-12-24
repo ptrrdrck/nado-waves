@@ -1905,3 +1905,15 @@ Owner's request, 2026-12-24, picked from a mock.
     no session has tried it in Safari: the feel of so short a pull, and that a
     tap near the foot of the day, the time and the arrows still works.
     docs.html does not mention it (not asked for).
+
+### Group 43: the page's title and its wave -- merged (owner, 2026-12-24); branch claude/nifty-volta-bx4c31
+
+Owner's request, 2026-12-24, picked from a mock.
+
+82. **"Coronado Beach" over the tabs** -- done (the pick, "K", and what was
+    checked: app_surface.md, "The title"). **Open:** a look on an iPhone,
+    above all the swipe between a tab at its top and one scrolled.
+83. **A tap on the title breaks it as a wave** -- done (the picks and what
+    was measured: app_surface.md, "A tap breaks the title as a wave").
+    **Open:** on an iPhone, how smooth it is and how soon it starts after the
+    tap; the session had no graphics chip to measure with.

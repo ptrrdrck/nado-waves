@@ -1045,8 +1045,11 @@ class TestUnits:
 
 
 class TestTheSourceLine:
-    def test_the_page_has_no_title_heading(self):
-        assert "<h1>" not in SOURCE
+    def test_the_pages_one_heading_is_the_beachs_name(self):
+        # No heading until 2026-12-24, when the owner asked for this one
+        # (`TestTheTitle`).
+        assert SOURCE.count("<h1") == 1
+        assert '<h1 class="ttl" id="ttl"><button type="button" class="ttl-tap"><span>Coronado Beach</span></button></h1>' in SOURCE
 
     def test_the_cycle_line_explains_itself_and_sits_with_the_forecast(self):
         """Forecast only, on docs.html inside the Forecast block. On the
@@ -7484,10 +7487,12 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         assert "background:linear-gradient(var(--paper) calc(100% - var(--fc-fade)),transparent)" in SOURCE
         assert "const FC_COVER_PX = 6;" in SOURCE
         got = self._run("const out = [];\n"
-                        "for (const y of [0, 3, 6, 40]) { scrollY = y; fcHeadCover(); out.push(+els['fc-head']['--fc-cover']); }\n"
-                        "PG.on = true; PG.at = 0; PG.mem = [500, 3]; scrollY = 500; fcHeadCover(); out.push(+els['fc-head']['--fc-cover']);\n"
+                        "for (const y of [0, 26, 29, 32, 66]) { scrollY = y; fcHeadCover(); out.push(+els['fc-head']['--fc-cover']); }\n"
+                        "PG.on = true; PG.at = 0; PG.mem = [500, 29]; scrollY = 500; fcHeadCover(); out.push(+els['fc-head']['--fc-cover']);\n"
                         "console.log(JSON.stringify(out));")
-        assert got == [0, 0.5, 1, 1, 0.5]   # last: LIVE in view, Forecast's own place
+        # From where the title is gone and the bar stops (26 px), since nothing
+        # slides under the panel before that. Last: LIVE in view, Forecast's own place.
+        assert got == [0, 0, 0.5, 1, 1, 0.5]
 
     def test_scrolled_an_outline_attaches_it_to_the_bar(self):
         # Owner's pick, 2026-12-15 ("A" of five, following the scroll): the
@@ -7501,10 +7506,10 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         assert "border-bottom-left-radius:calc(var(--r) * (1 - var(--bar-att,0)))" in SOURCE
         assert "const FC_ATTACH_PX = 24;" in SOURCE
         got = self._run("els['fc-head'].dataset.mode = 'fixed'; const out = [];\n"
-                        "for (const y of [0, 6, 12, 24, 300]) { scrollY = y; fcHeadCover();"
+                        "for (const y of [0, 26, 32, 38, 50, 300]) { scrollY = y; fcHeadCover();"
                         " out.push([+els['fc-head']['--fc-att'], +rootVars['--bar-att']]); }\n"
                         "console.log(JSON.stringify(out));")
-        assert got == [[0, 0], [0.25, 0.25], [0.5, 0.5], [1, 1], [1, 1]]
+        assert got == [[0, 0], [0, 0], [0.25, 0.25], [0.5, 0.5], [1, 1], [1, 1]]
 
     def test_the_bar_lets_go_when_the_page_carries_the_panel(self):
         # In its page the panel keeps its outline as it left; the bar's
@@ -7537,6 +7542,18 @@ class TestTheDateLineIsHeldUnderTheTabBar:
                   " out.push([els['fc-slot'].style.height, scrolled]); }\n"
                   "console.log(JSON.stringify(out));")
         assert self._run(script) == [["87px", 0], ["87px", 63]]
+
+    def test_the_top_of_the_page_lasts_until_the_title_has_gone(self):
+        # In the title's 26 px the bar moves with the scroll, so a scroll that
+        # held the cards took the bar up 16 px as an alert opened (2026-12-24).
+        script = ("els['fc-head'].dataset.mode = 'fixed'; const out = [];\n"
+                  "for (const y of [10, 26, 27]) { scrollY = y; scrolled = 0; els['fc-slot'].style.height = '24px'; fcHeadFit();"
+                  " out.push(scrolled); }\n"
+                  # Shutting, 63 px shorter: back to where the title has just gone, no further.
+                  "scrollY = 40; scrolled = 0; els['fc-slot'].style.height = '150px'; fcHeadFit(); out.push(scrolled);\n"
+                  "console.log(JSON.stringify(out));")
+        assert self._run(script) == [0, 0, 63, -14]
+        assert "y0: scrollY > TITLE_ROOM ? y0 : null" in SOURCE
 
     def test_under_a_finger_the_cards_are_held_where_the_pull_began(self):
         # Held from frame to frame, what each scroll rounded off added up to
@@ -7578,6 +7595,128 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         out = subprocess.run([node, "-e", prelude + code + script],
                              capture_output=True, text=True, check=True).stdout
         return json.loads(out)
+
+
+class TestTheTitle:
+    """"Coronado Beach" over the tab bar (owner's pick, 2026-12-24: "K" of
+    eleven in the mock "Nado Waves mock: title over the tabs"): the card
+    titles' lettering at 17 px, centred, scrolling away with the page; the bar
+    and the date line under it move up into its room, then stay.
+    app_surface.md, "The title"."""
+
+    def test_it_is_the_card_titles_lettering_at_17_px(self):
+        rule = SOURCE[SOURCE.index("\n.ttl{"):]
+        rule = rule[:rule.index("}")]
+        for part in ('font-family:"Barlow Condensed",Archivo,sans-serif', "font-weight:700", "font-size:17px",
+                     "text-transform:uppercase", "letter-spacing:.1em", "text-align:center", "color:var(--ink)"):
+            assert part in rule
+        assert SOURCE.index('id="ttl"') < SOURCE.index('<nav class="tabs"')
+
+    def test_its_room_is_written_once_in_each_language(self):
+        # 12 px of capitals and 14 to the bar, under the 18 the bar had over it.
+        assert ":root{--ttl-h:12px;--ttl-d:26px}" in SOURCE
+        assert "const TITLE_ROOM = 26;" in SOURCE
+        assert ("  padding-top:calc(18px + env(safe-area-inset-top,0px) + var(--ttl-d) + var(--tabs-h) + 18px)}") in SOURCE
+
+    def _run(self, script):
+        start = SOURCE.index("const clamp01 = ")
+        code = SOURCE[start:SOURCE.index("function fcHeadCover() {", start)]
+        prelude = (
+            "let scrollY = 0, LAYOUT = 'phone';\n"
+            "const paged = () => LAYOUT !== 'console', pagerW = () => 400;\n"
+            "const PG = {on: true, at: 0, mem: [0, 0]};\n"
+            "const el = () => ({style: {}, dataset: {mode: 'fixed'}});\n"
+            "const els = {bar: el(), ttl: el(), 'fc-head': el(), pager: {scrollLeft: 0}};\n"
+            "const document = {querySelector: () => els.bar}, $ = (id) => els[id];\n"
+            "const px = (id) => +(/-?[\\d.]+/.exec(els[id].style.transform || '0')[0]);\n"
+            "const at = () => { titlePlace(); return [px('ttl'), px('bar'), px('fc-head')]; };\n"
+        )
+        return json.loads(_node_run(prelude + code + script))
+
+    def test_it_scrolls_away_and_the_bar_stops_where_it_stood_without_it(self):
+        got = self._run("console.log(JSON.stringify([-40, 0, 10, 26, 60, 900].map((y) => { scrollY = y; return at(); })));")
+        assert got == [[0, 26, 26], [0, 26, 26], [-10, 16, 16], [-26, 0, 0], [-60, 0, 0], [-100, 0, 0]]
+
+    def test_between_the_tabs_it_goes_from_ones_place_to_the_others(self):
+        # LIVE scrolled away, Forecast at its top: half way across, half way
+        # down; landed (the document's scroll now Forecast's), nothing moves.
+        got = self._run("scrollY = 900; const out = [at()]; els['fc-head'].dataset.mode = 'page';\n"
+                        "for (const x of [200, 400]) { els.pager.scrollLeft = x; out.push(at()); }\n"
+                        "PG.mem = [900, 0]; PG.at = 1; scrollY = 0; els['fc-head'].dataset.mode = 'fixed'; out.push(at());\n"
+                        "console.log(JSON.stringify(out));")
+        assert got == [[-100, 0, 0], [-50, 13, 0], [0, 26, 0], [0, 26, 26]]
+
+    def test_a_scroll_the_page_makes_itself_glides(self):
+        # The Briefing shut from down the page lands at the top: the title and
+        # the bar came down 26 px in one frame (2026-12-24).
+        glide = ("const stillMotion = () => STILL, moves = [];\n"
+                 "for (const k of ['bar', 'ttl']) els[k].animate = (f, o) => moves.push([k, ...f.map((x) => x.transform), o.duration]);\n"
+                 "scrollY = 300; at(); scrollY = 0; titleGlide(); const end = [px('ttl'), px('bar')]; titleGlide();\n"
+                 "console.log(JSON.stringify([end, moves]));")
+        assert self._run("const STILL = false;" + glide) == [[0, 26], [
+            ["bar", "translateY(0px)", "translateY(26px)", 220], ["ttl", "translateY(-26px)", "translateY(0px)", 220]]]
+        assert self._run("const STILL = true;" + glide) == [[0, 26], []]
+        land = SOURCE[SOURCE.index("function landBriefTray() {"):]
+        assert "titleGlide();" in land[:land.index("\n}\n")]
+
+    def test_the_console_holds_nothing(self):
+        got = self._run("scrollY = 10; const a = at(); LAYOUT = 'console'; console.log(JSON.stringify([a, at()]));")
+        assert got == [[-10, 16, 16], [0, 0, 0]]
+
+
+class TestTheTitlesWave:
+    """A tap on the title breaks it as a wave (owner's request and picks,
+    2026-12-24: a barreling A-frame, blue, breaking at half speed and standing
+    up at full). app_surface.md, "A tap breaks the title as a wave"."""
+
+    @staticmethod
+    def js():
+        start = SOURCE.index("const TITLE_WAVE = {")
+        return SOURCE[start:SOURCE.index('$("ttl").querySelector(".ttl-tap")', start)]
+
+    def _run(self, script, still="false"):
+        return json.loads(_node_run(f"const stillMotion = () => {still};\n" + self.js() + script))
+
+    def test_the_title_is_the_button_44_px_tall_and_the_wave_never_under_a_finger(self):
+        assert ('<h1 class="ttl" id="ttl"><button type="button" class="ttl-tap"><span>Coronado Beach</span></button></h1>') in SOURCE
+        # 18 over the title's 12, and the 14 down to the bar.
+        assert '.ttl-tap::after{content:"";position:absolute;inset:-18px 0 -14px;' in SOURCE
+        rule = SOURCE[SOURCE.index("\n.ttl-wave{"):]
+        assert "pointer-events:none" in rule[:rule.index("}")]
+        assert SOURCE.count("TitleWave.play(") == 1
+
+    def test_the_whitewater_falls_over_the_tab_bar(self):
+        # As strong as the rule that holds the title at the bar's own level
+        # (20), and after it; without it the bar cut the splash off.
+        held = SOURCE.index(':root:not([data-layout="console"]) .wrap > .ttl{position:fixed')
+        assert held < SOURCE.index(":root .wrap > .ttl.waving{z-index:21}")
+
+    def test_it_breaks_at_half_speed_and_stands_up_at_full(self):
+        rate = "const rate = (s) => +((TitleWave.clock(s + .01) - TitleWave.clock(s - .01)) / .02).toFixed(2);\n"
+        got = self._run(rate + "const at = (x) => { let s = 0; while (TitleWave.clock(s) < x) s += .001; return s; };\n"
+                        "const w = TITLE_WAVE, mid = at(w.break), ends = at(w.break + w.peel + w.fall), up = at(w.next);\n"
+                        "console.log(JSON.stringify({tap: rate(.02), breaking: [mid, ends].map(rate), standing: rate(up + .5), stands: up > ends, s: at(w.end)}));")
+        assert got["tap"] > .9                       # it answers the tap at once
+        assert .5 <= min(got["breaking"]) and max(got["breaking"]) < .52
+        assert got["standing"] > .98
+        assert got["stands"] and 5 < got["s"] < 6
+
+    def test_its_time_never_runs_back(self):
+        got = self._run("let ok = TitleWave.clock(0) === 0; for (let s = 0; s < 6; s += .001) ok = ok && TitleWave.clock(s + .001) > TitleWave.clock(s);\n"
+                        "console.log(JSON.stringify(ok));")
+        assert got is True
+
+    def test_reduced_motion_or_no_webgl_leaves_the_title_alone(self):
+        # Nothing of the page is so much as asked for: `null` would throw.
+        assert self._run("console.log(JSON.stringify([TitleWave.play(null), TitleWave.playing]));", still="true") == [False, False]
+        # A page that cannot draw it (here: nothing to draw on) throws inside.
+        assert self._run("console.log(JSON.stringify([TitleWave.play({querySelector() { throw new Error(); }}), TitleWave.playing]));") == [False, False]
+
+    def test_it_gives_its_context_back(self):
+        # The maps need the page's few WebGL contexts.
+        js = self.js()
+        assert "loseContext()" in js and js.count("free();") == 2
+        assert 'addEventListener("webglcontextlost"' in js
 
 
 class TestThePagerTurnsOn:

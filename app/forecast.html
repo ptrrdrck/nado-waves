@@ -98,8 +98,29 @@ body{
    author `display` would otherwise beat `hidden`. */
 .page{display:contents}
 .page[hidden]{display:none}
-h1{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:700;font-size:34px;
-   line-height:1.02;letter-spacing:.01em;margin:0;text-wrap:balance}
+/* THE TITLE (owner's pick, 2026-12-24: "K" of eleven in the mock "Nado Waves
+   mock: title over the tabs"): the card titles' lettering at 17 px, centred
+   over the tab bar. As tall as its capitals (`--ttl-h`), so the 18 px over it
+   and the 14 under it are painted; `--ttl-d` is the room it takes, how far
+   the bar stands lower with the page at its top (`titlePlace`). */
+:root{--ttl-h:12px;--ttl-d:26px}
+.ttl{margin:0;height:var(--ttl-h);line-height:var(--ttl-h);text-align:center;white-space:nowrap;
+     font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:700;font-size:17px;
+     text-transform:uppercase;letter-spacing:.1em;color:var(--ink)}
+/* The last letter's spacing taken back, so its ink is centred. */
+/* THE TITLE'S WAVE (a tap on the title; `TitleWave`). The title is the
+   button: 44 px of it, from the page's top to the tab bar. The wave's canvas
+   hangs from the title, over the bar and never under a finger; the word
+   itself steps aside while it plays. */
+.ttl-tap{position:relative;display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:none;
+  font:inherit;line-height:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer}
+.ttl-tap::after{content:"";position:absolute;inset:-18px 0 -14px;border-radius:8px}
+.ttl-tap:focus-visible{outline:none}
+.ttl-tap:focus-visible::after{outline:2px solid var(--surf);outline-offset:-4px}
+.ttl-tap > span{position:relative;top:-.8px;margin-right:-.1em}
+.ttl.waving .ttl-tap > span{color:transparent}
+.ttl-wave{position:absolute;display:block;max-width:none;pointer-events:none}
+:root[data-layout="console"] .wrap > .ttl{position:relative}
 h2{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:700;font-size:21px;
    letter-spacing:.01em;margin:0}
 .lbl{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;
@@ -1950,7 +1971,6 @@ a{color:var(--surf)}
 select{font:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--line-strong);
        background:var(--card);color:var(--ink)}
 @media(max-width:380px){
-  h1{font-size:29px}
   /* Four tabs in 290 px, and the fallback font is wider than Barlow. */
   .subtabs button{font-size:13px;letter-spacing:.02em;padding:6px 2px}
 }
@@ -2041,7 +2061,7 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
    through, so Wind, Tide and Sun stack in the rail while the swell stays
    one rendered strip, its delegated handlers where they were. */
 :root[data-layout="console"] .wrap{display:grid;grid-template-columns:clamp(300px,24vw,360px) minmax(0,1fr);
-  grid-template-rows:repeat(14,auto) 1fr;column-gap:24px;row-gap:0;align-items:start}
+  grid-template-rows:repeat(15,auto) 1fr;column-gap:24px;row-gap:0;align-items:start}
 :root[data-layout="console"] :is(#now-panel,#fc-panel),:root[data-layout="console"] .conditions{display:contents}
 :root[data-layout="console"] .wrap > *,:root[data-layout="console"] .wrap > :where(.page) > *,
   :root[data-layout="console"] .wrap > :where(.pager) > :where(.page) > *,
@@ -2128,7 +2148,7 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 :root{--col:560px}
 :root[data-layout="tablet"]{--col:760px}
 :root[data-layout="stack"]{--col:1180px}
-:root:not([data-layout="console"]) .wrap{max-width:none;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+:root:not([data-layout="console"]) .wrap{max-width:none;padding-top:calc(18px + env(safe-area-inset-top,0px) + var(--ttl-d))}
 :root:not([data-layout="console"]) .wrap > :not(.pager),
 :root:not([data-layout="console"]) .page > *{width:100%;max-width:var(--col);margin-inline:auto}
 :root:is([data-layout="tablet"],[data-layout="stack"]) :is(.wrap,.page) > :is(.links,.quote){max-width:560px;
@@ -2158,8 +2178,16 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 :root:not([data-layout="console"]) .wrap > nav.tabs{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));
   left:0;right:0;width:calc(100% - 32px);height:var(--tabs-h);z-index:20}
 :root:not([data-layout="console"]) .wrap:has(> nav.tabs:not([hidden])){
-  padding-top:calc(18px + env(safe-area-inset-top,0px) + var(--tabs-h) + 18px)}
+  padding-top:calc(18px + env(safe-area-inset-top,0px) + var(--ttl-d) + var(--tabs-h) + 18px)}
 nav.tabs{position:relative}
+/* The title stands where the bar's top was, and scrolls away with the page:
+   fixed, and moved by `titlePlace`, because what goes with it does too. The
+   bar and the date line under it keep the places written here and are held
+   `--ttl-d` lower while the page is at its top; scrolled that far, they are
+   where they were before there was a title. */
+:root:not([data-layout="console"]) .wrap > .ttl{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));
+  left:0;right:0;width:calc(100% - 32px);z-index:20}
+:root .wrap > .ttl.waving{z-index:21}         /* its whitewater falls over the bar */
 .tab-thumb{display:none}
 :root:not([data-layout="console"]) .tab-thumb{display:block;position:absolute;top:3px;bottom:3px;left:3px;
   width:calc(50% - 3px);border-radius:calc(var(--r) - 3px);background:var(--card);box-shadow:var(--shadow);
@@ -2437,6 +2465,7 @@ nav.tabs{position:relative}
 </style>
 
 <div class="wrap">
+  <h1 class="ttl" id="ttl"><button type="button" class="ttl-tap"><span>Coronado Beach</span></button></h1>
   <!-- Two evidence chains, not two views of one. Now is built only from
        measurements; Forecast is built only from a model. They share the
        geometry and nothing else, which is why each carries its own
@@ -5020,7 +5049,10 @@ function landBriefTray() {
   const to = Math.max(0, scrollY + d.by);      // read before the page is shorter
   BRIEF_LANDING = true;
   try { setBriefOpen(false); } finally { BRIEF_LANDING = false; }
-  if (Math.abs(scrollY - to) > 0.5) scrollTo({top: to, behavior: "instant"});
+  if (Math.abs(scrollY - to) > 0.5) {
+    scrollTo({top: to, behavior: "instant"});
+    titleGlide();
+  }
   const btn = document.querySelector("[data-brief-toggle]");
   if (keyed && btn) btn.focus({preventScroll: true});
 }
@@ -13428,7 +13460,7 @@ function holdFcPull() {
   const way = ([a, b], past = b) => [{...a, offset: 0}, {...b, offset: run / all}, {...past, offset: 1}];
   const most = {...full, height: h + TRAY_GIVE_PX + "px", minHeight: h + TRAY_GIVE_PX + "px"};
   fold.classList.add("fold-moving");
-  FC_PULL = {run, at: 0, raf: 0, y0: scrollY > 0 ? y0 : null, anims: [
+  FC_PULL = {run, at: 0, raf: 0, y0: scrollY > TITLE_ROOM ? y0 : null, anims: [
     fold.animate(way([shut, full], most), opt),
     ...[...fold.children].map((child) => child.animate(way([{opacity: 0}, {opacity: 1}]), opt)),
     hourTri.animate(way(tris.hour), opt),
@@ -13636,13 +13668,51 @@ function fcHeadMode() {
 // The Forecast tab's own place in the document's scroll.
 const fcY = () => (PG.on && PG.at !== fcAt() ? PG.mem[fcAt()] : scrollY);
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
+// THE TITLE OVER THE TAB BAR (owner's pick, 2026-12-24; CSS "THE TITLE"). It
+// scrolls away with the page, and the bar and the date line held under it
+// move up into its room, then stay. Each tab keeps its own place in the
+// document's scroll, so while the pages move sideways the title and the bar go
+// from one tab's place to the other's with them, and a landing moves neither.
+const TITLE_ROOM = 26;                        // --ttl-d
+const TITLE_GONE = 100;                       // scrolled this far it is off the screen, status bar and all
+const barLift = (y) => Math.max(0, Math.min(y, TITLE_ROOM));
+let BAR_DOWN = 0;                             // how far under its CSS place the bar stands now
+function titlePlace() {
+  const bar = document.querySelector("nav.tabs"), title = $("ttl"), head = $("fc-head");
+  const by = (el, v) => { el.style.transform = Math.abs(v) < 0.01 ? "" : `translateY(${v}px)`; };
+  if (!paged()) {
+    BAR_DOWN = 0;
+    for (const el of [bar, title, head]) by(el, 0);
+    return;
+  }
+  const ys = PG.on ? PG.mem.map((y, i) => (i === PG.at ? scrollY : y)) : [scrollY, scrollY];
+  const f = PG.on ? clamp01($("pager").scrollLeft / pagerW()) : 0;
+  const mix = (g) => g(ys[0]) + (g(ys[1]) - g(ys[0])) * f;
+  BAR_DOWN = TITLE_ROOM - mix(barLift);
+  by(bar, BAR_DOWN);
+  by(head, head.dataset.mode === "fixed" ? BAR_DOWN : 0);
+  by(title, -mix((y) => Math.max(0, Math.min(y, TITLE_GONE))));
+}
+// The page has just put itself back near its top (the Briefing shut from down
+// the page): the title and the bar come down into place over 220 ms, where a
+// finger's scroll would have led them.
+function titleGlide() {
+  const was = BAR_DOWN;
+  titlePlace();
+  const by = BAR_DOWN - was;
+  if (Math.abs(by) < 1 || stillMotion()) return;
+  for (const el of [document.querySelector("nav.tabs"), $("ttl")]) {
+    const at = parseFloat(el.style.transform.slice("translateY(".length)) || 0;
+    el.animate([{transform: `translateY(${at - by}px)`}, {transform: `translateY(${at}px)`}], {duration: 220, easing: "ease-out"});
+  }
+}
 function fcHeadCover() {
   const head = $("fc-head");
   if (head.dataset.mode === "page") {         // kept as it left: its page carries it
     fcBarAtt(0);                              // the bar's corners round again
     return;
   }
-  const y = fcY();
+  const y = Math.max(0, fcY() - TITLE_ROOM);  // until then the bar moves up with the page
   head.style.setProperty("--fc-cover", String(clamp01(y / FC_COVER_PX)));
   const att = head.dataset.mode === "static" ? 0 : clamp01(y / FC_ATTACH_PX);
   head.style.setProperty("--fc-att", String(att));
@@ -13662,8 +13732,8 @@ function fcBarAtt(att) {
   }
   root.style.setProperty("--bar-att", String(att));
 }
-// The panel's room follows what it holds. At the page's top the cards below
-// move with its edge; scrolled at all, they stay where they are and the
+// The panel's room follows what it holds. At the page's top, until the title
+// has scrolled away, the cards below move with its edge; from there on they stay where they are and the
 // panel grows over them, shrinking back the same way (owner's report,
 // 2026-12-11: scrolled, an alert opening pushed the Week card down). Held
 // by the first card's place on screen, not by the change, so a browser that
@@ -13673,7 +13743,7 @@ function fcBarAtt(att) {
 function fcHeadFit() {
   const head = $("fc-head"), slot = $("fc-slot"), ref = $("fc-panel");
   const h = $("fc-head-in").getBoundingClientRect().height;
-  const hold = head.dataset.mode === "fixed" && scrollY > 0;
+  const hold = head.dataset.mode === "fixed" && scrollY > TITLE_ROOM;
   // Under a finger (`holdFcPull`), by the place it had as the pull began: a
   // scroll lands on whole pixels, and what each frame rounds off added up to
   // 4 px over a pull there and back.
@@ -13682,7 +13752,8 @@ function fcHeadFit() {
   slot.style.height = head.dataset.mode === "static" ? "" : `${h}px`;
   if (hold) {
     const d = ref.getBoundingClientRect().top - y0;
-    if (Math.abs(d) >= 0.5) scrollBy(0, d);
+    // Never back into the title's room: the bar would come down with it.
+    if (Math.abs(d) >= 0.5) scrollBy(0, Math.max(d, TITLE_ROOM - scrollY));
   }
 }
 // Placed in its page once, on entering it, where it stands under the bar
@@ -13697,14 +13768,342 @@ function fcHeadSync() {
     const bar = document.querySelector("nav.tabs").getBoundingClientRect();
     const r = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--r")) || 0;
     head.dataset.mode = "page";
-    head.style.top = `${bar.bottom - r - $("fc-slot").getBoundingClientRect().top}px`;
+    // Under the bar as this tab has it, wherever the bar is on the way to.
+    const bottom = bar.bottom - BAR_DOWN + TITLE_ROOM - barLift(fcY());
+    head.style.top = `${bottom - r - $("fc-slot").getBoundingClientRect().top}px`;
   } else if (mode !== "page") {
     head.dataset.mode = mode;
     head.style.top = "";
   }
+  titlePlace();
   fcHeadFit();
   fcHeadCover();
 }
+
+// THE TITLE'S WAVE (owner's request and picks, 2026-12-24; CSS "THE TITLE'S
+// WAVE"; app_surface.md, "A tap breaks the title as a wave"). A tap on
+// "Coronado Beach" swells it toward the reader, breaks it from the middle out
+// (an A-frame, its lip thrown over a hollow), lets it fall to mist and stands
+// it up again as the next wave. WebGL on a canvas over the header, the word
+// drawn as a sheet of water: every frame is worked out from the time alone,
+// so a dropped frame skips and never slows it. Made on the tap and let go when
+// it ends, because the maps need the page's few contexts. With reduced
+// motion, or where it cannot be drawn, the title stays as it is.
+const TITLE_WAVE = {
+  break: 0.80,        // s: the middle starts to throw
+  peel: 0.62,         // from the middle out to the ends
+  fall: 0.44,         // a lip from the crest to the baseline
+  next: 2.35,         // the next wave starts to stand up
+  stand: 0.80,
+  end: 3.35,
+  near: 2.12,         // how much nearer it breaks: times its size at rest
+};
+const TitleWave = (() => {
+  const rgb = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h.trim()); const n = parseInt(m ? m[1] : "16232B", 16); return [n >> 16, (n >> 8) & 255, n & 255].map((v) => v / 255); };
+  const tone = (deep, crest, shade, hollow, mist, thin) => ({deep: rgb(deep), crest: rgb(crest), foam: [1, 1, 1], shade: rgb(shade), hollow: rgb(hollow), mist, thin});
+  const TONES = {
+    light: tone("#0E4C95", "#58AEE6", "#86AECB", "#08264A", [.95, .62], .6),
+    dark: tone("#2F7FCB", "#BFE0FB", "#7FA9C8", "#04101A", [.74, .74], 1.1),
+  };
+  const NOISE = `
+    float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+      return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
+    float fbm(vec2 p){ float a = .5, v = 0.; for (int i = 0; i < 5; i++) { v += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.1; a *= .5; } return v; }`;
+  // Shared by every shader: how near the wave is, and how far each place
+  // along it has broken (0 the lip starts to throw, 1 it lands).
+  const TIME = `
+    const highp float EYE = 10.;
+    uniform highp float uT; uniform highp vec4 uW; uniform highp vec4 uR; uniform highp vec2 uHalf; uniform highp vec2 uO; uniform highp vec2 uView;
+    float peel(float u){ return (sqrt(u * u + .05) - .2236) / .8011; }
+    float near(float t){ float p = clamp(t / (uW.x + uW.y), 0., 1.); return mix(1., uR.z, p * p * (3. - 2. * p)); }
+    float jack(float t){ float p = clamp((t - .12) / (uW.x - .12), 0., 1.); return p * p * (3. - 2. * p); }
+    float broke(float u, float t){ return (t - uW.x - uW.y * peel(u)) / uW.z; }
+    float peak(float u){ return max(0., 1. - pow(min(1.2, abs(u)), 1.5)); }`;
+  // The wave is two sheets. The face (aP.y 0 to 1, baseline to cap) carries
+  // the word. The lip (aP.y 2 to 3, crest to tip) is thrown from its crest:
+  // each part of it flies on from the moment it left, so the sheet hangs in
+  // the arc a plunging wave throws, with the hollow of the barrel under it.
+  const LIP = `
+    const highp float UP = .16, OUT = .60;
+    float lipAt(float a){ return 1. + UP * a - (1. + UP) * a * a; }
+    float swell(float t, float u){ return 1. + jack(t) * (.50 * peak(u) - .05); }`;
+  const SHEET_V = `precision highp float; attribute vec2 aP; varying vec2 vP; varying float vAge, vB, vLen, vUp;
+    ${TIME} ${LIP} ${NOISE}
+    const float D = 100.;
+    void main(){
+      float u = aP.x, s = aP.y, t = uT, S = near(t), b = broke(u, t), J = jack(t);
+      float L = uHalf.y * swell(t, u), y = 0., z = 0., up = 1., age = 0.;
+      if (t < uR.x) {
+        L *= 1. - .45 * smoothstep(1., 1.5, b);
+        float lean = L * .16 * J * smoothstep(-.9, .1, b);
+        if (s < 1.5) { y = s * L; z = lean * s * s * s; }
+        else {
+          age = (s - 2.) * clamp(b, 0., 1.06);
+          y = max(lipAt(age) * L, -.6);
+          z = lean + OUT * L * age;
+          y += (noise(vec2(u * 11., t * 2.)) - .5) * 2.2 * smoothstep(.0, .5, age);
+        }
+      } else {                                 // the next wave: from flat on the water to upright
+        float p = clamp((t - uR.x - .16 * abs(u)) / uR.y, 0., 1.), q = 1. - p;
+        up = 1. - q * q * q * (1. + 2.6 * p) - .075 * sin(p * 9.4) * q * 1.6 * p;
+        float a = 1.54 * (1. - up);
+        S = mix(.80, 1., 1. - q * q);
+        L = uHalf.y * (1. + .5 * sin(3.1416 * min(1., p * 1.15)) * (1. - p) * (.4 + peak(u)));
+        y = min(s, 1.06) * L * cos(a); z = -min(s, 1.06) * L * sin(a);
+        b = -9.;
+      }
+      float k = D / (D / S - z);
+      vec2 at = vec2(uO.x + u * uHalf.x * k, uO.y - EYE + (EYE - y) * k);
+      vP = aP; vAge = age; vB = b; vLen = L; vUp = up;
+      gl_Position = vec4(at.x / uView.x * 2. - 1., 1. - at.y / uView.y * 2., 0., 1.);
+    }`;
+  const SHEET_F = `precision highp float; varying vec2 vP; varying float vAge, vB, vLen, vUp;
+    uniform sampler2D uTex; uniform vec4 uMap; uniform vec3 uInk, uDeep, uCrest, uFoam, uShade, uHollow; uniform float uThin;
+    ${TIME} ${LIP} ${NOISE}
+    float word(float u, float s){ return texture2D(uTex, vec2(uMap.x + u * uMap.y, uMap.z - s * uMap.w), -.6).a; }
+    void main(){
+      float u = vP.x, s = vP.y, J = jack(uT), x = u * uHalf.x, b = clamp(vB, 0., 1.);
+      if (uT >= uR.x) {
+        float wet = (1. - vUp) * .9;
+        vec3 c = mix(uInk, mix(uDeep, uCrest, clamp(s, 0., 1.)), clamp(wet * 1.3, 0., 1.));
+        float a = s < 1.5 ? word(u, s) * smoothstep(0., .22, vUp) : 0.;
+        gl_FragColor = vec4(c, 1.) * a; return;
+      }
+      float ends = 1. - smoothstep(.985, 1.03, abs(u)), gone = 1. - smoothstep(1.04, 1.42, vB + (noise(vec2(x * .5, s * 9.)) - .5) * .25);
+      if (s < 1.5) {
+        // The face: long lines of water drawn up it, light through the top.
+        float lines = fbm(vec2(x * .85, s * vLen * .10 - uT * 1.5));
+        vec3 face = mix(uDeep, uCrest, clamp(pow(max(s, 0.), 1.6) * .80 + (lines - .5) * .75, 0., 1.));
+        float thin = smoothstep(-1.1, .1, vB) * smoothstep(.62, 1.02, s);
+        face = mix(face, uFoam, thin * (.12 + .55 * lines) * uThin);
+        vec3 c = mix(uInk, face, J * smoothstep(-.1, .55, s + J * .35));
+        // The hollow: the lip's shade, deepest right under it.
+        float tip = lipAt(b), in_ = smoothstep(.03, .30, vB);
+        float shade = in_ * exp(-max(0., tip - s) * 2.1);
+        c = mix(c, uHollow, .80 * shade);
+        float w = word(u, s), hole = shade * .62 * ends * step(s, 1.) * smoothstep(-.02, .16, s);
+        float a = max(w, hole) * gone;
+        c = mix(uHollow, c, w / max(max(w, hole), .001));
+        gl_FragColor = vec4(c, 1.) * a; return;
+      }
+      // The lip: one smooth sheet, glassy, lit where it rolls over the top.
+      float r = s - 2., len = vAge * vLen;
+      float flow = fbm(vec2(x * .62 + 9., len * .07 - uT * 1.1)), silk = noise(vec2(x * 1.9, len * .10 - uT * 2.6));
+      float strokes = word(u + (flow - .5) * .012, .90);
+      float roll = smoothstep(.0, .10, vAge) * (1. - smoothstep(.16, .46, vAge)), clear = smoothstep(.40, 1., r) * smoothstep(.15, .5, b);
+      float glass = clamp(.10 + .66 * roll + .34 * clear + (flow - .5) * (.45 + .5 * r) + (silk - .5) * .20 - .22 * strokes * (1. - b), 0., 1.);
+      vec3 c = mix(mix(uDeep, uShade, .42), uFoam, glass);
+      // Its edge: a thin bright rim that frays only as it comes down.
+      float fray = noise(vec2(x * .07, uT * 1.5)) * .12 * b + (noise(vec2(x * .30, uT * 3.)) * .6 + noise(vec2(x * .9, uT * 5.)) * .4) * (.02 + .14 * b * b * b * b);
+      float edge = 1. - fray - r;
+      float rim = 1. - smoothstep(.0, .05 + .11 * b, edge);
+      c = mix(c, uFoam, rim);
+      // It lands: the white climbs back up it.
+      float churn = fbm(vec2(x * .30, len * .22 + uT * 2.)), white = smoothstep(.0, .30, (vB - .80) * 1.7 - (1. - r) * .55 + (churn - .5) * .5);
+      c = mix(c, mix(uShade, uFoam, clamp(.62 + (churn - .45) * 2.6, 0., 1.)), white);
+      float film = mix(strokes, 1., smoothstep(.10, .40, vB + (flow - .5) * .22));
+      float a = film * smoothstep(0., .035, edge) * ends * smoothstep(.0, .12, vB) * gone;
+      gl_FragColor = vec4(c, 1.) * clamp(a, 0., 1.) * mix(1., .97, r);
+    }`;
+  const MIST_V = `precision highp float; attribute vec2 aP; varying vec2 vAt; uniform highp vec2 uView;
+    void main(){ vAt = vec2(aP.x * .5 + .5, .5 - aP.y * .5) * uView; gl_Position = vec4(aP, 0., 1.); }`;
+  const MIST_F = `precision highp float; varying vec2 vAt; uniform vec3 uFoam, uShade; uniform vec2 uMist;
+    ${TIME} ${NOISE}
+    float cloudTop(float a, float u){ return uHalf.y * (1. - exp(-a / .22)) * mix(2.5 + .6 * peak(u), .62, smoothstep(.25, 1.35, a)); }
+    void main(){
+      float t = uT, S = near(t), x = vAt.x - uO.x, u = x / (uHalf.x * S);
+      float torn = (noise(vec2(x * .20, 3.)) - .5) * .05 + (noise(vec2(x * .06, vAt.y * .12 + 9.)) - .5) * .05;
+      float a = t - (uW.x + uW.y * peel(u) + uW.z * .95) + torn;
+      if (a <= 0.) discard;
+      float burst = 1. - exp(-a / .10), calm = exp(-a * 1.2), old = smoothstep(.12, .75, a);
+      float floorY = uO.y - EYE + EYE * S * mix(1.20, .66, smoothstep(.5, 1.7, a));
+      float reach = 1. - smoothstep(.94, 1.26, abs(u));
+      float h = floorY - vAt.y;
+      if (h > uHalf.y * 5.5 || h < -16.) discard;
+      float side = x / (abs(x) + 26.);
+      // The whitewater: what the lip throws up where it lands.
+      float plume = .50 + 1. * noise(vec2(x * .11, t * 2.2 + 3.));
+      float tall = uHalf.y * burst * mix(1., .25, smoothstep(.14, .85, a)) * (1.45 + .6 * peak(u)) * plume;
+      float under = 1. - smoothstep(0., .5 + 7. * burst * (.6 + .7 * noise(vec2(x * .17, 7.))), -h);
+      float body = (h > 0. ? 1. - smoothstep(tall * .12, tall * 1.25 + .5, h) : under) * reach;
+      if (reach <= 0. || (body <= 0. && h > cloudTop(a, u) * 2.4)) discard;
+      vec2 q = vec2(x * .050, vAt.y * .072) + vec2(-side * .35 * (1. - calm), 1.35 * (1. - calm));
+      vec2 w = body > 0. && a < 1.2 ? vec2(fbm(q * 1.3 + vec2(0., t * .35)), fbm(q * 1.3 + vec2(5.2, -t * .25))) : vec2(.5);
+      float white = 1. - smoothstep(.45, 1.15, a), n = .5, lit = .5;
+      if (white > 0. && body > 0.) { n = fbm(q * 1.5 + w * 1.25); lit = fbm(q * 1.5 + w * 1.25 + vec2(-.16, -.30)); }
+      float foam = smoothstep(0., .34, body * 1.18 - (1. - n) * mix(.35, 1.25, old)) * (1. - smoothstep(.25, .95, a + (.5 - n) * .4)) * smoothstep(0., .07, a + (n - .5) * .08);
+      // The mist: finer, slower, higher at first, then lying down on the baseline.
+      float cloud = cloudTop(a, u);
+      vec2 m = vec2(x * .021, vAt.y * .040) + vec2(-side * .30 * (1. - calm) + t * .05, .9 * (1. - calm));
+      float puff = fbm(m * 1.6 + vec2(fbm(m * 1.4 + t * .16), fbm(m * 1.4 + 4.7 - t * .13)) * 1.1);
+      float veil = h > 0. ? exp(-h * h / (cloud * cloud * .62 + .5)) : exp(-h * h / (9. + 14. * burst));
+      veil *= reach * smoothstep(.24, .70, puff + veil * .20) * (1. - smoothstep(.95, 1.75, a + (.5 - puff) * .7)) * smoothstep(0., .18, a);
+      veil *= 1. - smoothstep(uW.w - .75, uW.w - .12, t);
+      vec3 cf = mix(uShade, uFoam, clamp(.62 + (n - lit) * 3.2 + (1. - body) * .25, 0., 1.));
+      vec3 cm = mix(uShade, uFoam, clamp(uMist.y + (puff - .5) * .9 + h * .012, 0., 1.));
+      float am = veil * uMist.x, af = foam * .97;
+      gl_FragColor = vec4(cf * af + cm * am * (1. - af), af + am * (1. - af));
+    }`;
+  const DROP_V = `precision highp float; attribute vec4 aR; varying float vA, vC; uniform float uPx;
+    ${TIME}
+    void main(){
+      float u = aR.x * 1.02, crest = step(aR.w, .08), k = fract(aR.w * 37.7), S = near(uT);
+      float at = uW.x + uW.y * peel(u) + uW.z * mix(.97 + k * .22, .10 + k * .7, crest), a = uT - at;
+      float life = mix(.55, .40, crest) * (.6 + .7 * aR.z);
+      float L = uHalf.y * (1. + .44 * peak(u)) * S;
+      vec2 p = vec2(uO.x + u * uHalf.x * S, uO.y - EYE + EYE * S - crest * L * mix(1., .72, k));
+      vec2 v = mix(vec2(aR.y * 54., -54. - 66. * aR.z), vec2(aR.y * 20. + sign(u) * 8., -14. - 34. * aR.z), crest);
+      p += v * a + vec2(0., 170. * a * a * .5);
+      vC = aR.z; vA = a > 0. && a < life ? smoothstep(0., .04, a) * (1. - smoothstep(life * .45, life, a)) : 0.;
+      gl_PointSize = (.8 + 1.3 * k * k * k) * uPx * 1.2;
+      gl_Position = vA > 0. ? vec4(p.x / uView.x * 2. - 1., 1. - p.y / uView.y * 2., 0., 1.) : vec4(3., 3., 0., 1.);
+    }`;
+  const DROP_F = `precision highp float; varying float vA, vC; uniform vec3 uFoam, uShade;
+    void main(){ float r = length(gl_PointCoord - .5) * 2.; float a = (1. - smoothstep(.45, 1., r)) * vA * .9; gl_FragColor = vec4(mix(uShade, uFoam, .35 + .65 * vC), 1.) * a; }`;
+
+  // The word as the page sets it, letter by letter where the page put each,
+  // on a power-of-two picture (it is drawn smaller than it is made).
+  function picture(span) {
+    const node = span.firstChild, text = node.data, box = document.createRange(), cs = getComputedStyle(span);
+    const at = [...text].map((ch, i) => { box.setStart(node, i); box.setEnd(node, i + 1); const r = box.getBoundingClientRect(); return [ch, r.left]; });
+    box.selectNodeContents(span);
+    const all = box.getBoundingClientRect(), space = parseFloat(cs.letterSpacing) || 0;
+    const left = all.left, width = all.width - space;
+    const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 128;
+    const c = cv.getContext("2d"), pad = 5, k = 1024 / (width + 2 * pad), size = parseFloat(cs.fontSize);
+    c.font = `${cs.fontWeight} ${size * k}px ${cs.fontFamily}`;
+    c.textBaseline = "alphabetic";
+    const cap = .7 * size * k, base = 64 + cap / 2;   // Barlow Condensed's capitals: .7 of its size
+    for (const [ch, x] of at) c.fillText(ch.toUpperCase(), (x - left + pad) * k, base);
+    // `map`: where u in -1..1 and s in 0..1 (baseline to cap) fall on it.
+    return {cv, half: width / 2, cap: cap / k, mid: left + width / 2, map: [.5, width / 2 * k / 1024, base / 128, cap / 128]};
+  }
+
+  let run = null;
+  function make(h1) {
+    const span = h1.querySelector("span"), pic = picture(span), at = h1.getBoundingClientRect();
+    const tone = TONES[shownTheme() === "dark" ? "dark" : "light"], ink = rgb(getComputedStyle(document.documentElement).getPropertyValue("--ink"));
+    const room = Math.min(innerWidth, 520), px = Math.min(3, devicePixelRatio || 1);
+    // The baseline: the title's own box is as tall as its capitals.
+    const up = Math.max(24, Math.min(110, at.bottom)), W = room, H = up + 58;
+    const cv = document.createElement("canvas");
+    cv.className = "ttl-wave"; cv.setAttribute("aria-hidden", "true");
+    cv.width = Math.round(W * px); cv.height = Math.round(H * px);
+    const left = Math.max(0, Math.min(innerWidth - W, pic.mid - W / 2));
+    cv.style.cssText = `width:${W}px;height:${H}px;left:${left - at.left}px;top:${at.height - up}px`;
+    const gl = cv.getContext("webgl", {alpha: true, premultipliedAlpha: true, antialias: true, depth: false});
+    if (!gl) return null;
+    const free = () => { const lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext(); };
+    const prog = (vs, fs) => {
+      const p = gl.createProgram();
+      for (const [kind, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+        const s = gl.createShader(kind); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s);
+      }
+      gl.bindAttribLocation(p, 0, "aP"); gl.bindAttribLocation(p, 0, "aR");
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { free(); throw new Error("the title's wave: " + gl.getProgramInfoLog(p)); }
+      const u = {};
+      for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+      return {p, u};
+    };
+    const buf = (kind, data) => { const b = gl.createBuffer(); gl.bindBuffer(kind, b); gl.bufferData(kind, data, gl.STATIC_DRAW); return b; };
+    const sheet = prog(SHEET_V, SHEET_F), mist = prog(MIST_V, MIST_F), drop = prog(DROP_V, DROP_F);
+    const NX = 160, pts = [], idx = [], rows = [];
+    for (let j = 0; j <= 12; j++) rows.push(-.05 + 1.11 * j / 12);
+    for (let j = 0; j <= 34; j++) rows.push(2 + j / 34);
+    for (const r of rows) for (let i = 0; i <= NX; i++) pts.push(-1.06 + 2.12 * i / NX, r);
+    // From the baseline up, so the lip, thrown in front, is drawn last.
+    for (let j = 0; j < rows.length - 1; j++) if (j !== 12) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + NX + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+    const mesh = buf(gl.ARRAY_BUFFER, new Float32Array(pts)), order = buf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx));
+    const quad = buf(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
+    const DROPS = 640, seed = new Float32Array(DROPS * 4);
+    for (let i = 0; i < seed.length; i += 4) seed.set([Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random(), Math.random()], i);
+    const spray = buf(gl.ARRAY_BUFFER, seed);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic.cv);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.enableVertexAttribArray(0);
+    // No wider than the screen where it breaks.
+    const near = Math.min(TITLE_WAVE.near, (Math.min(innerWidth, 460) - 44) / (2 * pic.half));
+    const w = TITLE_WAVE;
+    const set = ({p, u}, t) => {
+      gl.useProgram(p);
+      gl.uniform1f(u.uT, t);
+      gl.uniform4f(u.uW, w.break, w.peel, w.fall, w.end);
+      if (u.uR) gl.uniform4f(u.uR, w.next, w.stand, near, 0);
+      if (u.uHalf) gl.uniform2f(u.uHalf, pic.half, pic.cap);
+      if (u.uO) gl.uniform2f(u.uO, pic.mid - left, up);
+      gl.uniform2f(u.uView, W, H);
+      if (u.uFoam) gl.uniform3fv(u.uFoam, tone.foam);
+      if (u.uShade) gl.uniform3fv(u.uShade, tone.shade);
+    };
+    const draw = (t) => {
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      const breaking = t > w.break - .6 && t < w.next + .4;
+      set(sheet, t);
+      gl.uniform4fv(sheet.u.uMap, pic.map);
+      gl.uniform3fv(sheet.u.uInk, ink); gl.uniform3fv(sheet.u.uDeep, tone.deep); gl.uniform3fv(sheet.u.uCrest, tone.crest); gl.uniform3fv(sheet.u.uHollow, tone.hollow); gl.uniform1f(sheet.u.uThin, tone.thin);
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, order);
+      gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+      if (!breaking && t < w.next) return;
+      set(mist, t); gl.uniform2fv(mist.u.uMist, tone.mist);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      set(drop, t); gl.uniform1f(drop.u.uPx, px);
+      gl.bindBuffer(gl.ARRAY_BUFFER, spray); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.POINTS, 0, DROPS);
+    };
+    h1.append(cv);
+    return {cv, draw, gl, raf: 0, done() {
+      cancelAnimationFrame(this.raf);
+      h1.classList.remove("waving");
+      cv.remove();
+      run = null;
+      free();
+    }};
+  }
+  // The wave's own time at `s` seconds after the tap: it leaves at full speed,
+  // swells, breaks and settles at half, and the next one stands up at full.
+  function clock(s) {
+    const slow = .5 * s + .15 * (1 - Math.exp(-s / .3)), turn = (TITLE_WAVE.next - .15) / .5;
+    return s < turn ? slow : TITLE_WAVE.next + (s - turn) - .06 * (1 - Math.exp(-(s - turn) / .12));
+  }
+  // One at a time: a tap while it plays is let go.
+  function play(h1) {
+    if (run || stillMotion()) return false;
+    try { run = make(h1); } catch (e) { run = null; }
+    if (!run) return false;
+    const mine = run;
+    mine.cv.addEventListener("webglcontextlost", () => { if (run === mine) mine.done(); });
+    // Every shader is built and drawn once, unseen, before the first frame, so
+    // the phone's one hitch falls while the word still stands at rest.
+    mine.draw(TITLE_WAVE.break + .5);
+    mine.gl.readPixels(0, 0, 1, 1, mine.gl.RGBA, mine.gl.UNSIGNED_BYTE, new Uint8Array(4));
+    mine.draw(0);
+    let t0 = null;
+    const step = (now) => {
+      if (run !== mine) return;
+      if (t0 == null) t0 = now;
+      const t = clock((now - t0) / 1000);
+      if (t >= TITLE_WAVE.end) { mine.done(); return; }
+      mine.draw(t);
+      h1.classList.add("waving");
+      mine.raf = requestAnimationFrame(step);
+    };
+    mine.raf = requestAnimationFrame(step);
+    return true;
+  }
+  return {play, make, clock, get playing() { return Boolean(run); }};
+})();
+$("ttl").querySelector(".ttl-tap").addEventListener("click", () => TitleWave.play($("ttl")));
 
 // THE PAGER (handoff item 41, step 2; owner's calls, 2026-12-06). On the
 // phone, the tablet and the stack the two pages sit side by side in the
@@ -14057,8 +14456,9 @@ function wirePager() {
   if (window.ResizeObserver) new ResizeObserver(fcHeadFit).observe($("fc-head-in"));
   addEventListener("scroll", () => {
     if ($("fc-head").dataset.mode !== fcHeadMode()) fcHeadSync();
-    else fcHeadCover();
+    else { titlePlace(); fcHeadCover(); }
   }, {passive: true});
+  pager.addEventListener("scroll", titlePlace, {passive: true});
   addEventListener("touchend", () => requestAnimationFrame(fcHeadSync), {passive: true});
   addEventListener("resize", fcHeadSync);
   fcHeadSync();
