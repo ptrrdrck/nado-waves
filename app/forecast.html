@@ -98,8 +98,17 @@ body{
    author `display` would otherwise beat `hidden`. */
 .page{display:contents}
 .page[hidden]{display:none}
-h1{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:700;font-size:34px;
-   line-height:1.02;letter-spacing:.01em;margin:0;text-wrap:balance}
+/* THE TITLE (owner's pick, 2026-12-24: "K" of eleven in the mock "Nado Waves
+   mock: title over the tabs"): the card titles' lettering at 17 px, centred
+   over the tab bar. As tall as its capitals (`--ttl-h`), so the 18 px over it
+   and the 14 under it are painted; `--ttl-d` is the room it takes, how far
+   the bar stands lower with the page at its top (`titlePlace`). */
+:root{--ttl-h:12px;--ttl-d:26px}
+.ttl{margin:0;height:var(--ttl-h);line-height:var(--ttl-h);text-align:center;white-space:nowrap;
+     font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:700;font-size:17px;
+     text-transform:uppercase;letter-spacing:.1em;color:var(--ink)}
+/* The last letter's spacing taken back, so its ink is centred. */
+.ttl > span{position:relative;top:-.8px;margin-right:-.1em}
 h2{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:700;font-size:21px;
    letter-spacing:.01em;margin:0}
 .lbl{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;text-transform:uppercase;
@@ -1938,7 +1947,6 @@ a{color:var(--surf)}
 select{font:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--line-strong);
        background:var(--card);color:var(--ink)}
 @media(max-width:380px){
-  h1{font-size:29px}
   /* Four tabs in 290 px, and the fallback font is wider than Barlow. */
   .subtabs button{font-size:13px;letter-spacing:.02em;padding:6px 2px}
 }
@@ -2029,7 +2037,7 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
    through, so Wind, Tide and Sun stack in the rail while the swell stays
    one rendered strip, its delegated handlers where they were. */
 :root[data-layout="console"] .wrap{display:grid;grid-template-columns:clamp(300px,24vw,360px) minmax(0,1fr);
-  grid-template-rows:repeat(14,auto) 1fr;column-gap:24px;row-gap:0;align-items:start}
+  grid-template-rows:repeat(15,auto) 1fr;column-gap:24px;row-gap:0;align-items:start}
 :root[data-layout="console"] :is(#now-panel,#fc-panel),:root[data-layout="console"] .conditions{display:contents}
 :root[data-layout="console"] .wrap > *,:root[data-layout="console"] .wrap > :where(.page) > *,
   :root[data-layout="console"] .wrap > :where(.pager) > :where(.page) > *,
@@ -2116,7 +2124,7 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 :root{--col:560px}
 :root[data-layout="tablet"]{--col:760px}
 :root[data-layout="stack"]{--col:1180px}
-:root:not([data-layout="console"]) .wrap{max-width:none;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+:root:not([data-layout="console"]) .wrap{max-width:none;padding-top:calc(18px + env(safe-area-inset-top,0px) + var(--ttl-d))}
 :root:not([data-layout="console"]) .wrap > :not(.pager),
 :root:not([data-layout="console"]) .page > *{width:100%;max-width:var(--col);margin-inline:auto}
 :root:is([data-layout="tablet"],[data-layout="stack"]) :is(.wrap,.page) > :is(.links,.quote){max-width:560px;
@@ -2146,8 +2154,15 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 :root:not([data-layout="console"]) .wrap > nav.tabs{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));
   left:0;right:0;width:calc(100% - 32px);height:var(--tabs-h);z-index:20}
 :root:not([data-layout="console"]) .wrap:has(> nav.tabs:not([hidden])){
-  padding-top:calc(18px + env(safe-area-inset-top,0px) + var(--tabs-h) + 18px)}
+  padding-top:calc(18px + env(safe-area-inset-top,0px) + var(--ttl-d) + var(--tabs-h) + 18px)}
 nav.tabs{position:relative}
+/* The title stands where the bar's top was, and scrolls away with the page:
+   fixed, and moved by `titlePlace`, because what goes with it does too. The
+   bar and the date line under it keep the places written here and are held
+   `--ttl-d` lower while the page is at its top; scrolled that far, they are
+   where they were before there was a title. */
+:root:not([data-layout="console"]) .wrap > .ttl{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));
+  left:0;right:0;width:calc(100% - 32px);z-index:20}
 .tab-thumb{display:none}
 :root:not([data-layout="console"]) .tab-thumb{display:block;position:absolute;top:3px;bottom:3px;left:3px;
   width:calc(50% - 3px);border-radius:calc(var(--r) - 3px);background:var(--card);box-shadow:var(--shadow);
@@ -2425,6 +2440,7 @@ nav.tabs{position:relative}
 </style>
 
 <div class="wrap">
+  <h1 class="ttl" id="ttl"><span>Coronado Beach</span></h1>
   <!-- Two evidence chains, not two views of one. Now is built only from
        measurements; Forecast is built only from a model. They share the
        geometry and nothing else, which is why each carries its own
@@ -13440,13 +13456,38 @@ function fcHeadMode() {
 // The Forecast tab's own place in the document's scroll.
 const fcY = () => (PG.on && PG.at !== fcAt() ? PG.mem[fcAt()] : scrollY);
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
+// THE TITLE OVER THE TAB BAR (owner's pick, 2026-12-24; CSS "THE TITLE"). It
+// scrolls away with the page, and the bar and the date line held under it
+// move up into its room, then stay. Each tab keeps its own place in the
+// document's scroll, so while the pages move sideways the title and the bar go
+// from one tab's place to the other's with them, and a landing moves neither.
+const TITLE_ROOM = 26;                        // --ttl-d
+const TITLE_GONE = 100;                       // scrolled this far it is off the screen, status bar and all
+const barLift = (y) => Math.max(0, Math.min(y, TITLE_ROOM));
+let BAR_DOWN = 0;                             // how far under its CSS place the bar stands now
+function titlePlace() {
+  const bar = document.querySelector("nav.tabs"), title = $("ttl"), head = $("fc-head");
+  const by = (el, v) => { el.style.transform = Math.abs(v) < 0.01 ? "" : `translateY(${v}px)`; };
+  if (!paged()) {
+    BAR_DOWN = 0;
+    for (const el of [bar, title, head]) by(el, 0);
+    return;
+  }
+  const ys = PG.on ? PG.mem.map((y, i) => (i === PG.at ? scrollY : y)) : [scrollY, scrollY];
+  const f = PG.on ? clamp01($("pager").scrollLeft / pagerW()) : 0;
+  const mix = (g) => g(ys[0]) + (g(ys[1]) - g(ys[0])) * f;
+  BAR_DOWN = TITLE_ROOM - mix(barLift);
+  by(bar, BAR_DOWN);
+  by(head, head.dataset.mode === "fixed" ? BAR_DOWN : 0);
+  by(title, -mix((y) => Math.max(0, Math.min(y, TITLE_GONE))));
+}
 function fcHeadCover() {
   const head = $("fc-head");
   if (head.dataset.mode === "page") {         // kept as it left: its page carries it
     fcBarAtt(0);                              // the bar's corners round again
     return;
   }
-  const y = fcY();
+  const y = Math.max(0, fcY() - TITLE_ROOM);  // until then the bar moves up with the page
   head.style.setProperty("--fc-cover", String(clamp01(y / FC_COVER_PX)));
   const att = head.dataset.mode === "static" ? 0 : clamp01(y / FC_ATTACH_PX);
   head.style.setProperty("--fc-att", String(att));
@@ -13498,11 +13539,14 @@ function fcHeadSync() {
     const bar = document.querySelector("nav.tabs").getBoundingClientRect();
     const r = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--r")) || 0;
     head.dataset.mode = "page";
-    head.style.top = `${bar.bottom - r - $("fc-slot").getBoundingClientRect().top}px`;
+    // Under the bar as this tab has it, wherever the bar is on the way to.
+    const bottom = bar.bottom - BAR_DOWN + TITLE_ROOM - barLift(fcY());
+    head.style.top = `${bottom - r - $("fc-slot").getBoundingClientRect().top}px`;
   } else if (mode !== "page") {
     head.dataset.mode = mode;
     head.style.top = "";
   }
+  titlePlace();
   fcHeadFit();
   fcHeadCover();
 }
@@ -13858,8 +13902,9 @@ function wirePager() {
   if (window.ResizeObserver) new ResizeObserver(fcHeadFit).observe($("fc-head-in"));
   addEventListener("scroll", () => {
     if ($("fc-head").dataset.mode !== fcHeadMode()) fcHeadSync();
-    else fcHeadCover();
+    else { titlePlace(); fcHeadCover(); }
   }, {passive: true});
+  pager.addEventListener("scroll", titlePlace, {passive: true});
   addEventListener("touchend", () => requestAnimationFrame(fcHeadSync), {passive: true});
   addEventListener("resize", fcHeadSync);
   fcHeadSync();

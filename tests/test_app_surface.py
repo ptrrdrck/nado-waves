@@ -1045,8 +1045,11 @@ class TestUnits:
 
 
 class TestTheSourceLine:
-    def test_the_page_has_no_title_heading(self):
-        assert "<h1>" not in SOURCE
+    def test_the_pages_one_heading_is_the_beachs_name(self):
+        # No heading until 2026-12-24, when the owner asked for this one
+        # (`TestTheTitle`).
+        assert SOURCE.count("<h1") == 1
+        assert '<h1 class="ttl" id="ttl"><span>Coronado Beach</span></h1>' in SOURCE
 
     def test_the_cycle_line_explains_itself_and_sits_with_the_forecast(self):
         """Forecast only, on docs.html inside the Forecast block. On the
@@ -7484,10 +7487,12 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         assert "background:linear-gradient(var(--paper) calc(100% - var(--fc-fade)),transparent)" in SOURCE
         assert "const FC_COVER_PX = 6;" in SOURCE
         got = self._run("const out = [];\n"
-                        "for (const y of [0, 3, 6, 40]) { scrollY = y; fcHeadCover(); out.push(+els['fc-head']['--fc-cover']); }\n"
-                        "PG.on = true; PG.at = 0; PG.mem = [500, 3]; scrollY = 500; fcHeadCover(); out.push(+els['fc-head']['--fc-cover']);\n"
+                        "for (const y of [0, 26, 29, 32, 66]) { scrollY = y; fcHeadCover(); out.push(+els['fc-head']['--fc-cover']); }\n"
+                        "PG.on = true; PG.at = 0; PG.mem = [500, 29]; scrollY = 500; fcHeadCover(); out.push(+els['fc-head']['--fc-cover']);\n"
                         "console.log(JSON.stringify(out));")
-        assert got == [0, 0.5, 1, 1, 0.5]   # last: LIVE in view, Forecast's own place
+        # From where the title is gone and the bar stops (26 px), since nothing
+        # slides under the panel before that. Last: LIVE in view, Forecast's own place.
+        assert got == [0, 0, 0.5, 1, 1, 0.5]
 
     def test_scrolled_an_outline_attaches_it_to_the_bar(self):
         # Owner's pick, 2026-12-15 ("A" of five, following the scroll): the
@@ -7501,10 +7506,10 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         assert "border-bottom-left-radius:calc(var(--r) * (1 - var(--bar-att,0)))" in SOURCE
         assert "const FC_ATTACH_PX = 24;" in SOURCE
         got = self._run("els['fc-head'].dataset.mode = 'fixed'; const out = [];\n"
-                        "for (const y of [0, 6, 12, 24, 300]) { scrollY = y; fcHeadCover();"
+                        "for (const y of [0, 26, 32, 38, 50, 300]) { scrollY = y; fcHeadCover();"
                         " out.push([+els['fc-head']['--fc-att'], +rootVars['--bar-att']]); }\n"
                         "console.log(JSON.stringify(out));")
-        assert got == [[0, 0], [0.25, 0.25], [0.5, 0.5], [1, 1], [1, 1]]
+        assert got == [[0, 0], [0, 0], [0.25, 0.25], [0.5, 0.5], [1, 1], [1, 1]]
 
     def test_the_bar_lets_go_when_the_page_carries_the_panel(self):
         # In its page the panel keeps its outline as it left; the bar's
@@ -7570,6 +7575,60 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         out = subprocess.run([node, "-e", prelude + code + script],
                              capture_output=True, text=True, check=True).stdout
         return json.loads(out)
+
+
+class TestTheTitle:
+    """"Coronado Beach" over the tab bar (owner's pick, 2026-12-24: "K" of
+    eleven in the mock "Nado Waves mock: title over the tabs"): the card
+    titles' lettering at 17 px, centred, scrolling away with the page; the bar
+    and the date line under it move up into its room, then stay.
+    app_surface.md, "The title"."""
+
+    def test_it_is_the_card_titles_lettering_at_17_px(self):
+        rule = SOURCE[SOURCE.index("\n.ttl{"):]
+        rule = rule[:rule.index("}")]
+        for part in ('font-family:"Barlow Condensed",Archivo,sans-serif', "font-weight:700", "font-size:17px",
+                     "text-transform:uppercase", "letter-spacing:.1em", "text-align:center", "color:var(--ink)"):
+            assert part in rule
+        assert SOURCE.index('id="ttl"') < SOURCE.index('<nav class="tabs"')
+
+    def test_its_room_is_written_once_in_each_language(self):
+        # 12 px of capitals and 14 to the bar, under the 18 the bar had over it.
+        assert ":root{--ttl-h:12px;--ttl-d:26px}" in SOURCE
+        assert "const TITLE_ROOM = 26;" in SOURCE
+        assert ("  padding-top:calc(18px + env(safe-area-inset-top,0px) + var(--ttl-d) + var(--tabs-h) + 18px)}") in SOURCE
+
+    def _run(self, script):
+        start = SOURCE.index("const clamp01 = ")
+        code = SOURCE[start:SOURCE.index("function fcHeadCover() {", start)]
+        prelude = (
+            "let scrollY = 0, LAYOUT = 'phone';\n"
+            "const paged = () => LAYOUT !== 'console', pagerW = () => 400;\n"
+            "const PG = {on: true, at: 0, mem: [0, 0]};\n"
+            "const el = () => ({style: {}, dataset: {mode: 'fixed'}});\n"
+            "const els = {bar: el(), ttl: el(), 'fc-head': el(), pager: {scrollLeft: 0}};\n"
+            "const document = {querySelector: () => els.bar}, $ = (id) => els[id];\n"
+            "const px = (id) => +(/-?[\\d.]+/.exec(els[id].style.transform || '0')[0]);\n"
+            "const at = () => { titlePlace(); return [px('ttl'), px('bar'), px('fc-head')]; };\n"
+        )
+        return json.loads(_node_run(prelude + code + script))
+
+    def test_it_scrolls_away_and_the_bar_stops_where_it_stood_without_it(self):
+        got = self._run("console.log(JSON.stringify([-40, 0, 10, 26, 60, 900].map((y) => { scrollY = y; return at(); })));")
+        assert got == [[0, 26, 26], [0, 26, 26], [-10, 16, 16], [-26, 0, 0], [-60, 0, 0], [-100, 0, 0]]
+
+    def test_between_the_tabs_it_goes_from_ones_place_to_the_others(self):
+        # LIVE scrolled away, Forecast at its top: half way across, half way
+        # down; landed (the document's scroll now Forecast's), nothing moves.
+        got = self._run("scrollY = 900; const out = [at()]; els['fc-head'].dataset.mode = 'page';\n"
+                        "for (const x of [200, 400]) { els.pager.scrollLeft = x; out.push(at()); }\n"
+                        "PG.mem = [900, 0]; PG.at = 1; scrollY = 0; els['fc-head'].dataset.mode = 'fixed'; out.push(at());\n"
+                        "console.log(JSON.stringify(out));")
+        assert got == [[-100, 0, 0], [-50, 13, 0], [0, 26, 0], [0, 26, 26]]
+
+    def test_the_console_holds_nothing(self):
+        got = self._run("scrollY = 10; const a = at(); LAYOUT = 'console'; console.log(JSON.stringify([a, at()]));")
+        assert got == [[-10, 16, 16], [0, 0, 0]]
 
 
 class TestThePagerTurnsOn:

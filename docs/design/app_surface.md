@@ -1505,6 +1505,32 @@ tide's AM or PM).
   clock changes, and fails on any new formatter in the reader's zone. The rest of the suite runs in Pacific time and cannot see one.
   Not checked in WebKit.
 
+## The title (2026-12-24)
+
+Owner's request: a title, "Coronado Beach", above the LIVE / Forecast tabs.
+Mocked on the real page and its data (the claude.ai artifact "Nado Waves
+mock: title over the tabs"): ten styles, then the owner's combination, A's
+weight at D's size. **Owner's pick: that one ("K").** CSS "THE TITLE",
+`titlePlace`. It is the page's one `h1`; until now the page had none.
+
+- **The card titles' lettering**: Barlow Condensed 700, capitals, .1em
+  apart, in ink, centred at 17 px. It takes 26 px (`--ttl-d`,
+  `TITLE_ROOM`): its 12 px of capitals and the 14 to the bar.
+- **It scrolls away with the page.** The bar and the date line under it move
+  up into its room over the first 26 px of scroll, then stay where they have
+  always stood, so a scrolled screen shows as much of the page as before.
+- **Between the tabs it follows the finger.** Each tab keeps its own scroll
+  place, so one can be at its top with the title showing and the other
+  scrolled: on the way across, the title, the bar and the date line stand
+  between the two by how far the page has moved, and nothing jumps on
+  landing.
+- **On the console** (no pager) it is the first line of the tabs' rail and
+  the main column does not move.
+- Checked in Chromium against master at 320, 390, 820, 1100 and 1400 px, both
+  tabs: at the top everything is 26 px lower and nothing else moves (on the
+  console, only the rail); scrolled past the title, the page in view and the
+  bar are where they were. Not checked in WebKit by a session.
+
 ## The Forecast date line held under the tab bar (2026-12-11)
 
 Owner's request: on the Forecast tab, everything from the tab bar's bottom

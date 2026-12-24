@@ -1895,3 +1895,14 @@ Owner's request, 2026-12-24, picked from a mock.
     wave-forecast-archive.yml and the map and shoreline jobs keep the old
     loop: none of collect.yml's last 60 runs (from 1 Dec) lost a save, the
     rest not read; the owner's call.
+
+### Group 42: the page's title -- built, no PR yet; branch claude/nifty-volta-bx4c31
+
+Owner's request, 2026-12-24, picked from a mock.
+
+81. **"Coronado Beach" over the tabs** -- built (the pick, "K", and what was
+    checked: app_surface.md, "The title"). **Open:** the owner's go-ahead to
+    merge; a look on an iPhone, above all the swipe between a tab at its top
+    and one scrolled.
+82. **A tap on the title breaks it as a wave** -- in the mock only, the
+    owner to judge it before it is built into the page.
