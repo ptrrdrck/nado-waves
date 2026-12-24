@@ -37,10 +37,10 @@ try {
      sea green before that). Set from --surf, so the two cannot drift apart:
      5.5:1 on the light card, 6.6:1 on the dark. */
   --measured:var(--surf);
-  /* The Briefing's water quality map: `MAP_THEMES`' land, first four depth
-     bands, contour and shoreline, as `bandColours` mixes them. */
-  --wq-land:#e9e0cc; --wq-b0:#d6ecf4; --wq-b1:#c4dde9; --wq-b2:#b3cfdf; --wq-b3:#a3c2d5;
-  --wq-line:rgba(23,63,92,.22); --wq-coast:#7d6d50;
+  /* The Briefing's water quality map: `MAP_LOOKS.lines`' land, water (one
+     colour at every depth), contour and shoreline. */
+  --wq-land:#e3e8e6; --wq-water:#f6f8f7;
+  --wq-line:rgba(22,35,43,.35); --wq-coast:#16232b; --wq-coast-w:1.3;
   --shadow:0 1px 2px rgba(22,35,43,.08), 0 4px 14px rgba(22,35,43,.06);
   --r:10px;
 }
@@ -52,8 +52,8 @@ try {
     --sand:#8C7A55; --sand-deep:#A8935F;
     --signal:#FF6B6B; --signal-wash:#3A1C1C;
     --ok:#5FBF86; --wk-heat-ink:#0E1A20;
-    --wq-land:#38362f; --wq-b0:#3a6d85; --wq-b1:#336178; --wq-b2:#2e586e; --wq-b3:#295064;
-    --wq-line:rgba(166,205,224,.28); --wq-coast:#d9ceb6;
+    --wq-land:#1d2c34; --wq-water:#132029;
+    --wq-line:rgba(201,215,221,.45); --wq-coast:#e4ece9; --wq-coast-w:1.4;
     --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
     color-scheme:dark;
   }
@@ -69,8 +69,8 @@ try {
   --sand:#8C7A55; --sand-deep:#A8935F;
   --signal:#FF6B6B; --signal-wash:#3A1C1C;
   --ok:#5FBF86; --wk-heat-ink:#0E1A20;
-  --wq-land:#38362f; --wq-b0:#3a6d85; --wq-b1:#336178; --wq-b2:#2e586e; --wq-b3:#295064;
-  --wq-line:rgba(166,205,224,.28); --wq-coast:#d9ceb6;
+  --wq-land:#1d2c34; --wq-water:#132029;
+  --wq-line:rgba(201,215,221,.45); --wq-coast:#e4ece9; --wq-coast-w:1.4;
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
 }
 /* No double-tap zoom anywhere (owner's request, 2026-10-25): a page this
@@ -388,16 +388,15 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-water + .brief-block.brief-wqmap{border-top:0;padding-top:0;margin-top:9px}
 .brief-block.brief-wqmap{gap:0}
 .brief-block.brief-wqmap + .brief-block{margin-top:14px}
-.wqm{position:relative;margin:0 -13px;overflow:hidden;border-radius:var(--r);background:var(--wq-b1);
+.wqm{position:relative;margin:0 -13px;overflow:hidden;border-radius:var(--r);background:var(--wq-water);
      cursor:pointer;isolation:isolate}
 .wqm.drawn{background:var(--wq-land)}
 .wq-sea{position:absolute;inset:0;z-index:-1;width:100%;height:100%;display:block;pointer-events:none}
-.wq-sea path{fill-rule:evenodd;stroke:none}
-.wq-sea .land{fill:var(--wq-land)} .wq-sea .b0{fill:var(--wq-b0)} .wq-sea .b1{fill:var(--wq-b1)}
-.wq-sea .b2{fill:var(--wq-b2)} .wq-sea .b3{fill:var(--wq-b3)}
+.wq-sea path{fill:var(--wq-water);fill-rule:evenodd;stroke:none}
+.wq-sea .land{fill:var(--wq-land)}
 .wq-sea .line,.wq-sea .coast{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
 .wq-sea .line{stroke:var(--wq-line);stroke-width:.8}
-.wq-sea .coast{stroke:var(--wq-coast);stroke-width:1.1}
+.wq-sea .coast{stroke:var(--wq-coast);stroke-width:var(--wq-coast-w)}
 .wq-credit{position:absolute;top:4px;right:9px;font-size:9.5px;line-height:12px;color:var(--ink);opacity:.62;
            pointer-events:none}
 /* A status: the status dot's own green and red, a yellow of their strength
@@ -413,11 +412,11 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 /* Picked: a thin line round it, the map showing in the gap (owner's call). */
 .wqp.on::after{content:"";position:absolute;inset:-3.5px;border:1.5px solid var(--ink);border-radius:13.5px}
 /* Its name and newest result, clear of the lines they cross. */
-.wql{--halo:var(--wq-b1);position:absolute;display:flex;flex-direction:column;margin:0;padding:0;border:0;
+.wql{--halo:var(--wq-water);position:absolute;display:flex;flex-direction:column;margin:0;padding:0;border:0;
      background:none;font:inherit;font-size:13px;line-height:16px;color:var(--ink);text-align:left;
      white-space:nowrap;cursor:pointer;text-shadow:0 0 2px var(--halo),0 0 2px var(--halo),0 0 3px var(--halo),
      0 0 4px var(--halo),0 0 5px var(--halo)}
-.wql.at-coronado_north{--halo:var(--wq-land)} .wql.at-glorietta_bay{--halo:var(--wq-b0)}
+.wql.at-coronado_north{--halo:var(--wq-land)}
 .wql:focus{outline:none} .wql:focus-visible{outline:2px solid var(--surf);outline-offset:3px;border-radius:3px}
 .wql .name{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;letter-spacing:.08em;
            text-transform:uppercase}

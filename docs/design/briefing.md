@@ -652,9 +652,12 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    *The picture* is `data/seabed_vector/briefing.json` (`forecast.briefmap`),
    the regional and nearshore vectors cut to the widest view and simplified
    to 3 m: 36 KB, 9.5 KB compressed, one SVG, against the map library and
-   420 KB. Its colours are `MAP_THEMES`' first bands as CSS variables, pinned
-   by `tests/test_brief_map.py`. It is always in colour, as the roses' sea
-   is, whatever the maps' own look is set to.
+   420 KB. It is LINES ONLY (owner's pick, 2026-12-24, from the mock "Nado
+   Waves mock: water quality map", over Color, which it was until then, and
+   Grayscale): `MAP_LOOKS.lines`' land, contours and shoreline, the water one
+   colour at every depth, as CSS variables pinned by
+   `tests/test_brief_map.py`. It is always so, whatever the maps' own look
+   is set to.
    *With no picture or no position* every station's line is listed
    (`.wq-line.listed`): the page as it stands before the first collection
    with positions, or when the file is not fetched. While it is on its way
