@@ -1283,7 +1283,7 @@ reload.
     - The rebase loop in collect-beach-inputs.yml's push: a conflicting
       rebase leaves HEAD at the remote tip, so the next `git push` "succeeds"
       with nothing and the run goes green without publishing. Seen in code,
-      not in a run.
+      not in a run. (Seen in two runs on 2026-12-24 and fixed: item 78.)
 
 ### Group 32: the swell headline's top to the nearest foot, a "+" when rounded down -- branch claude/sleepy-ramanujan-v4i6u6
 
@@ -1876,3 +1876,13 @@ Owner's request, 2026-12-24, picked from a mock.
     picks, the numbers and what was checked: briefing.md, "The tray".
     **Open:** the owner's look on an iPhone (WebKit), above all how the flick
     feels; docs.html does not mention the tray (not asked for).
+
+### Group 41: the collection job's save -- built, no PR yet; branch claude/elegant-lamport-42by87
+
+78. **A collection never loses its save silently, nor waits ten minutes after
+    a merge** -- built, no PR yet (owner's request, 2026-12-24; branch
+    claude/elegant-lamport-42by87). infrastructure.md, "A collection that
+    cannot save its rows is red". collect.yml, backfill.yml,
+    wave-forecast-archive.yml and the map and shoreline jobs keep the old
+    loop: none of collect.yml's last 60 runs (from 1 Dec) lost a save, the
+    rest not read; the owner's call.
