@@ -1923,7 +1923,7 @@ Owner's request, 2026-12-24, picked from a mock.
     alerts opened and shut by a swipe". **Open:** the cause is Chrome's; no
     session knows whether Safari did it too.
 
-### Group 44: the title's lag and its swell -- built, no PR yet; branch claude/exciting-einstein-zs14j1
+### Group 44: the title's lag and its swell -- merged (PR #330, 2026-12-24); branch claude/exciting-einstein-zs14j1
 
 Owner's requests and picks, 2026-12-24, from a test page and a mock.
 
@@ -1931,9 +1931,8 @@ Owner's requests and picks, 2026-12-24, from a test page and a mock.
     done: the browser moves them (app_surface.md, "The scroll itself moves the
     title, the bar and the date line"). The owner tried the fix on their iPhone
     (iOS 27.0.1, Safari) as `lab/title.html` on the forecast repo and saw
-    nothing jump. **Open:** take `lab/title.html` off that repo once merged,
-    on the owner's word.
+    nothing jump. The test page was taken down after the merge.
 86. **The quote's swell on the title, the wave taken off and kept** -- done
-    (app_surface.md, "A swell passes under the title"). **Open:** the final
-    speed, a third of the quote's, was set from the owner's words and not yet
-    seen by them.
+    (app_surface.md, "A swell passes under the title"). The final
+    speed, a third of the quote's, was set from the owner's words and put on
+    the test page before the owner had it merged.
