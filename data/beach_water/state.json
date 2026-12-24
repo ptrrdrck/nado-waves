@@ -1,20 +1,32 @@
 {
   "current": {
     "EH-050": {
+      "event": null,
       "priority": "",
       "status": "Open"
     },
     "EH-060": {
+      "event": {
+        "issued_utc": "2026-12-23T18:41:00Z",
+        "lifted_utc": null,
+        "type": "Advisory"
+      },
       "priority": "2",
       "status": "Advisory"
     },
+    "EH-080": {
+      "event": null,
+      "priority": "",
+      "status": "Open"
+    },
     "IB-079": {
+      "event": null,
       "priority": "",
       "status": "Open"
     }
   },
-  "last_fetch_utc": "2026-12-24T02:46:00Z",
-  "last_ok_utc": "2026-12-24T02:46:00Z",
+  "last_fetch_utc": "2026-12-24T02:56:02Z",
+  "last_ok_utc": "2026-12-24T02:56:02Z",
   "legend": {
     "1": "Warning",
     "2": "Open",
