@@ -1944,3 +1944,15 @@ Owner's requests and picks, 2026-12-24, from a test page and a mock.
     the Swell card's own (owner's request, 2026-12-24). app_surface.md, "The
     Week card's tab while the alerts are open". **Open:** the owner's look, and
     how it feels on an iPhone.
+
+### Group 46: the break tabs' tray, shutting -- merged (owner, 2026-12-24); branch claude/lucid-ritchie-4qd020
+
+Owner's report, 2026-12-24, on both LIVE and Forecast. app_surface.md, "The
+Swell card's tabs box and tray".
+
+88. **The hanging tab over the picked tab's shadow** (Center or North picked)
+    -- done: the shadow falls on it.
+89. **The page jumping as the tray shuts**, swiped or tapped -- done: one
+    scroll, as it lands, where there were up to 20. **Open:** the owner's try
+    on an iPhone, where it was seen; reproduced and measured in Chromium, and
+    its landings checked in Playwright's WebKit (`/opt/pw-webkit`), only.

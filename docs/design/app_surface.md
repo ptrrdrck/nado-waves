@@ -922,8 +922,47 @@ longer historical forecast vs measured experience". Worked out in a mock
      may drop just after a flick.
    - **Shut with the tabs out of sight, the box still ends in view** (the
      caret's rule, 2026-11-28): tapped, the tab stays under the finger;
-     dragged or flicked, it stops under the page's bar; the page scrolls the
-     rest.
+     dragged or flicked, it stops under the page's bar; the page above comes
+     down the rest.
+   - **Shutting scrolls the page once, as it lands** (owner's report,
+     2026-12-24: closing it "causes a lot of page jumping whether swiping or
+     tapping"). It had scrolled the page on every frame to answer its own
+     layout. A scroll lands on whole pixels and the tray does not, so the tab
+     and every card under it went up and down by up to a pixel, up to 11 times
+     a close, and a tap near the page's top held the tab still, then threw it
+     up 78 px in one frame when the page ran out of scroll. Now the whole way
+     is worked out as it starts (`holdTray`: `run` the tab's, `drop` the
+     page's, never more than the page has scrolled nor less than a shorter
+     page gives up at its foot), the page is held down by `top` in the same
+     layout as the tray's margin (`placeTray`, in quarter pixels, which the
+     layout holds exactly), and landing, that becomes its scroll in one task
+     (`landTray`), as the pager does it (`pagerSwap`; `top`, not a transform,
+     for the pager's reason). Meanwhile the pager keeps its height
+     (`trayShort`) and the title, the bar and the date line stand where the
+     landing will have them (`pageY`), so they come down with the page: script
+     has them for the slide, as in a sideways swipe ("The scroll itself moves
+     the title, the bar and the date line"), because the page moves and its
+     scroll does not.
+     Under a finger the page above comes down as the tab rises, where it used
+     to wait for the finger to let go; with less than 120 px to rise the tab
+     goes slower than the finger. The pages moved sideways, or a redraw, land
+     it first: a tap on the other tab mid-slide left that tab's tray open.
+     Measured in Chromium over 36 closes on each version (both pages, Center
+     and Buoys, the tab at 660, 420 and 200 px, tapped and flicked): up to 20
+     scrolls a close before, one after; the most anything goes back on itself
+     0.1 px; the tab 0.2 px from the finger at most where it has the room;
+     60 frames a second, and at a quarter of the speed no slower than before.
+     Playwright's WebKit lands on the same places with the one scroll. NOT
+     tried on an iPhone, where the jumping was reported.
+   - **The picked tab's shadow falls on the hanging tab** (owner's report,
+     same day: with a middle tab picked, "you can see the tray tab's
+     background sitting on top of their shadow"). Its fill runs 2 px up into
+     the box (below) and covered the shadow there. The tabs now stand over
+     it and the tray over both (`z-index` 1, 2, 3), so the fill still meets
+     the box and nothing shows of it; the tabs are cut to the box's inside
+     and the hanging tab's outline, and the shadow fades out over it. What
+     clips the tray is a room of its own (`.tray-room`), no longer the box.
+     The same change took a 2 px notch out of the map's foot mid-slide.
    - **The height hands over at the tabs' edge** (owner's report on the
      mock): the travelling number is clipped at the tray's top both ways, so
      it comes out from under the tabs as it goes back under them. On the
