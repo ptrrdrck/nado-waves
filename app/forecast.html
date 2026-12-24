@@ -600,8 +600,20 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    and its caption the box's foot. */
 .tabbox{position:relative}
 .tabbox-in{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;
-           background:var(--paper);overflow:hidden}
-.tabbox-in > .subtabs{border:0;border-radius:0;background:transparent}
+           background:var(--paper)}
+/* Over the tab that hangs from the box (`.tray-toggle`), so the picked tab's
+   shadow falls on it as on the box; cut to the box's inside and the tab's
+   shape, so it falls on nothing else. The tray, over both, covers it. */
+.tabbox-in > .subtabs{position:relative;z-index:2;border:0;border-radius:0;background:transparent;
+  clip-path:polygon(0 7px,2px 2px,7px 0,calc(100% - 7px) 0,calc(100% - 2px) 2px,100% 7px,
+    100% calc(100% - 7px),calc(100% - 2px) calc(100% - 2px),calc(100% - 7px) 100%,
+    calc(50% + 42px) 100%,calc(50% + 39px) calc(100% + 1px),calc(50% + 37.5px) calc(100% + 2px),
+    calc(50% + 36.4px) calc(100% + 3.8px),calc(50% + 36px) calc(100% + 6.5px),calc(50% + 36px) calc(100% + 16px),
+    calc(50% - 36px) calc(100% + 16px),calc(50% - 36px) calc(100% + 6.5px),calc(50% - 36.4px) calc(100% + 3.8px),
+    calc(50% - 37.5px) calc(100% + 2px),calc(50% - 39px) calc(100% + 1px),calc(50% - 42px) 100%,
+    7px 100%,2px calc(100% - 2px),0 calc(100% - 7px))}
+/* What clips the tray, on its slide and at the box's foot. */
+.tray-room{position:relative;z-index:3;overflow:hidden;border-radius:0 0 7px 7px}
 .tabbox .subtabs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4.6px 2px 6.4px}
 /* Centred by its ink, not its line boxes (owner's call, 2026-11-27): the
    caps' line box carries empty leading below them, so the name and height
@@ -636,8 +648,8 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 @media (prefers-reduced-motion: reduce){ .tabbox .tab-name,.tabbox .tab-h{transition:none} }
 /* The tray's headline height travelling to and from the picked tab's
    (`slideTrayHead`): a copy, placed from its left and top 0, in a holder
-   from the tray's top under the hairline that clips it, and the box clips
-   the holder. So it comes out from under the tabs and goes back under them,
+   from the tray's top under the hairline that clips it, and the tray's room
+   clips the holder. So it comes out from under the tabs and goes back under them,
    never seen over them. */
 .tray-head-clip{position:absolute;left:0;top:0;z-index:2;overflow:hidden;pointer-events:none}
 .cond .val.tray-head-fly{position:absolute;left:0;top:0;margin:0;white-space:nowrap;animation:none}
@@ -645,8 +657,8 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    from the box's foot, two short lines on it. Dragged or flicked down it
    opens the tray, up it shuts it, and a tap does either (`wireTrayPull`).
    Its touch target is wider and taller than what is drawn, down into the
-   gap under it and never up over the tabs. The box clips its tray, which is
-   its own stacking context so the map's controls stay inside it. */
+   gap under it and never up over the tabs. The tray is its own stacking
+   context, so the map's controls stay inside it. */
 .tray-toggle{position:absolute;z-index:1;left:50%;top:calc(100% - 1px);transform:translateX(-50%);width:150px;height:35px;
              margin:0;padding:0;border:0;background:none;color:var(--faint);cursor:grab;touch-action:none;
              -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -656,8 +668,9 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 .tray-toggle:focus{outline:none}
 .tray-toggle:focus-visible .brief-tray-lines{outline:2px solid var(--surf);outline-offset:5px;border-radius:3px}
 .tray-toggle svg{position:absolute;left:50%;top:0;margin-left:-42px;display:block;overflow:visible;pointer-events:none}
-/* 2 px up into the box, as the Briefing's into its card, and the colour of
-   what it meets there: the open Buoys tray's foot is the card's. */
+/* 2 px up into the box, as the Briefing's into its card, under the tabs and
+   the tray, and the colour of what it meets there: the open Buoys tray's foot
+   is the card's. */
 .tray-toggle .fill{fill:var(--paper);transition:fill .24s}
 .cond[data-tray-open][data-tab="buoy"] .tray-toggle .fill{fill:var(--card)}
 .tray-toggle .edge{fill:none;stroke:var(--line);stroke-width:1}
@@ -11677,11 +11690,15 @@ function nearTrayHead(near) {
 }
 // THE TRAY'S SLIDE: its tab dragged or flicked down opens it, up shuts it, and
 // a tap does either, on the Briefing's tray's spring and its measure of a
-// flick. The tray stays laid out whole inside the box, which clips it: only
+// flick. The tray stays laid out whole inside its room, which clips it: only
 // its bottom margin moves, so nothing in it is laid out again. Shutting with
-// the tabs scrolled out of sight, the page scrolls what the tab does not
-// rise, so the shut box ends in view: tapped, the tab stays under the finger;
-// dragged or flicked, it stops under the page's bar. The picked tab's height
+// the tabs scrolled out of sight, the page above comes down by what the tab
+// does not rise, so the shut box ends in view: tapped, the tab stays under the
+// finger; dragged or flicked, it stops under the page's bar. The page is not
+// scrolled on the way (owner's report, 2026-12-24: "a lot of page jumping"):
+// it is held down by `top`, laid out with the margin in one frame, under the
+// finger too, and landing, that becomes its scroll in one task, as the pager's
+// does (`pagerSwap`). The picked tab's height
 // hands over to the headline as a finger passes it, or over the whole of a
 // slide let go. The maps start once it has landed, never on its way.
 let TRAY_PULL = null;
@@ -11700,19 +11717,46 @@ function holdTray(toggle, tapped) {
   const top = toggle.getBoundingClientRect().top, tabs = box.querySelector(".subtabs").getBoundingClientRect();
   const head = Math.max(document.querySelector(".tabs").getBoundingClientRect().bottom,
     CHAIN === "fc" ? $("fc-head").getBoundingClientRect().bottom : 0);
-  let run = Math.min(full, Math.max(120, innerHeight - top));
-  if (was) run = tabs.top >= head ? full : tapped ? 0 : Math.max(0, Math.min(full, top - head - 12 - tabs.height));
-  TRAY_PULL = {toggle, tray, card: box.closest(".cond"), was, full, run, top, at: was ? full : 0,
-    near: was ? 1 : 0, open: was, raf: 0};
+  let run = Math.min(full, Math.max(120, innerHeight - top)), drop = 0;
+  if (was) {
+    if (tabs.top < head) drop = tapped ? full : Math.min(full, head + 12 - tabs.top);
+    // At least what a page this much shorter must give up at its foot, at most
+    // what it has scrolled; whole pixels, as a scroll is.
+    const foot = scrollY + innerHeight - (document.documentElement.scrollHeight - full);
+    drop = Math.max(0, Math.floor(Math.min(scrollY, Math.max(drop, foot))));
+    run = full - drop;
+  }
+  // `run`: how far the tab moves, and `drop` the page above it. `pull`: the
+  // finger's way for the whole of it. `short` and `shift`: how much of the
+  // tray is shut now, and how far down the page is held for it.
+  TRAY_PULL = {toggle, tray, card: box.closest(".cond"), page: toggle.closest(".page"), was, full, run, drop,
+    pull: was ? Math.max(120, run) : full, short: 0, shift: 0, at: was ? full : 0, near: was ? 1 : 0, open: was, raf: 0};
   slideTrayHead(tray, at, !was);
 }
+// Quarter pixels, which the layout holds exactly: the margin and the page's
+// place add up to the tab's own to the last bit, so what stands still does.
 function placeTray(h, near) {
-  const d = TRAY_PULL;
+  const d = TRAY_PULL, quarter = (v) => Math.round(v * 4) / 4;
   d.at = h;
   d.near = near;
-  d.tray.style.marginBottom = `${h - d.full}px`;
+  const shut = h > 0 ? quarter(d.full - h) : d.full;
+  d.tray.style.marginBottom = `${-shut}px`;
+  if (d.was) {
+    d.short = shut;
+    d.shift = h > 0 ? shut - quarter(shut * d.run / d.full) : d.drop;
+    if (d.drop) {
+      pagerHold(d.page, d.shift);
+      titlePlace();
+      fcHeadCover();
+    }
+  }
   nearTrayHead(near);
 }
+// How far down the page in view is held by a tray shutting on it, and how much
+// shorter it is so far: the pager keeps its height until the tray has landed,
+// so no browser moves the scroll to fit a shorter page on the way.
+const trayShift = () => (TRAY_PULL ? TRAY_PULL.shift : 0);
+const trayShort = () => (TRAY_PULL ? TRAY_PULL.short : 0);
 function landTray(open) {
   const d = TRAY_PULL;
   if (!d) return;
@@ -11720,11 +11764,19 @@ function landTray(open) {
   cancelAnimationFrame(d.raf);
   endTrayHead();
   TRAY_OPEN = open;
+  const to = scrollY - (d.was && !open ? d.drop : 0);      // read before the page is shorter
   d.tray.style.marginBottom = "";
   d.tray.hidden = !open;
   d.card.toggleAttribute("data-tray-open", open);
   d.toggle.setAttribute("aria-expanded", String(open));
   d.toggle.classList.remove("held");
+  if (d.was) {
+    if (d.drop) pagerHold(d.page, null);
+    if (to !== scrollY) scrollTo({top: to, behavior: "instant"});
+    if (PG.on) pagerFit();
+    titlePlace();
+    fcHeadCover();
+  }
   if (open && window.swellMapShow) window.swellMapShow();
   if (open !== d.was && PG.on) pagerWaitSoon();
 }
@@ -11740,10 +11792,6 @@ function runTray(open, v) {
   d.card.toggleAttribute("data-tray-open", open);
   if (Math.abs(goal - from) < 0.5
       || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) { landTray(open); return; }
-  // Shutting further than the tab rises: the page scrolls what is left. Each
-  // frame puts back what the tab has moved, so a browser's own scroll
-  // anchoring is never added twice.
-  const y0 = d.toggle.getBoundingClientRect().top, y1 = Math.min(y0, d.top - d.run), scrolls = !open && d.was && d.run < d.full - 0.5;
   let t0 = 0;
   const step = (now) => {
     if (TRAY_PULL !== d) return;
@@ -11752,10 +11800,6 @@ function runTray(open, v) {
     const x = k >= last ? way[last] : way[k] + (way[k + 1] - way[k]) * (i - k);
     const h = Math.max(0, Math.min(d.full, open ? from + x : from - x)), over = (h - from) / (goal - from);
     placeTray(h, near + ((open ? 1 : 0) - near) * over);
-    if (scrolls) {
-      const off = d.toggle.getBoundingClientRect().top - (y0 + (y1 - y0) * over);
-      if (Math.abs(off) >= 0.5) window.scrollBy({top: off, behavior: "instant"});
-    }
     if (k >= last) { landTray(open); return; }
     d.raf = requestAnimationFrame(step);
   };
@@ -11783,7 +11827,7 @@ function wireTrayPull(strip) {
     if (from) {
       cancelAnimationFrame(from.raf);
       P.moved = true;
-      P.y0 += from.was ? from.full - from.at : -from.at;
+      P.y0 += from.was ? (from.full - from.at) * from.pull / from.full : -from.at;
     }
   });
   listen(strip, "pointermove", (e) => {
@@ -11804,10 +11848,11 @@ function wireTrayPull(strip) {
       if (TRAY_PULL) dragTray(pulledTo(P));
     });
   });
-  // The tray's height with the finger where it is.
+  // The tray's height with the finger where it is: shutting, the tab keeps to
+  // the finger, and the page above comes down as it rises.
   const pulledTo = (p) => {
-    const d = TRAY_PULL, by = d.was ? p.y0 - p.y : p.y - p.y0;
-    return d.was ? d.full - Math.max(0, Math.min(d.run, by)) : Math.max(0, Math.min(d.full, by));
+    const d = TRAY_PULL, by = Math.max(0, Math.min(d.pull, d.was ? p.y0 - p.y : p.y - p.y0)) * d.full / d.pull;
+    return d.was ? d.full - by : by;
   };
   const lift = (e) => {
     if (!P || e.pointerId !== P.id) return;
@@ -11826,8 +11871,8 @@ function wireTrayPull(strip) {
     if (!d) return;                        // a redraw took it
     const way = d.was ? -1 : 1, v = way * fingerSpeed(p.log, e.timeStamp);
     dragTray(pulledTo(p));
-    const turns = !off && trayShuts(way * (p.y - p.y0), d.run, v);
-    runTray(turns ? !d.was : d.was, Math.max(-3, Math.min(5, turns ? v : -v)));
+    const turns = !off && trayShuts(way * (p.y - p.y0), d.was ? d.pull : d.run, v);
+    runTray(turns ? !d.was : d.was, Math.max(-3, Math.min(5, turns ? v : -v)) * d.full / d.pull);
   };
   listen(strip, "pointerup", lift);
   listen(strip, "pointercancel", lift);
@@ -12079,7 +12124,9 @@ function swellCard({label, buoy, station, stationName = null, others = [], cards
     : `<div class="tabbox" data-tabbox>
       <div class="tabbox-in">
       ${strip}
+      <div class="tray-room">
       <div class="tab-tray" id="${pid("swell-tray")}"${TRAY_OPEN ? "" : " hidden"}>${panes}${after}</div>
+      </div>
       </div>
       <button type="button" class="tray-toggle" data-tray-toggle aria-controls="${pid("swell-tray")}"
         aria-expanded="${TRAY_OPEN}" aria-label="${label} at the picked tab"><svg width="84" height="22"
@@ -13197,6 +13244,7 @@ function show(only = null) {
     PG.queue = PG.queue == null ? (only || "both") : PG.queue === only ? only : "both";
     return;
   }
+  if (only == null || only === viewChain()) endTrayPull();     // it moves the page's place: before that is held
   const back = only == null || only === viewChain() ? holdPlace() : () => {};
   drawPage(only);
   back();
@@ -13698,8 +13746,11 @@ function fcHeadMode() {
   if (!PG.on) return "static";
   return !pagesMoving() && PG.at === fcAt() && pagerOff() <= 1 ? "fixed" : "page";
 }
+// The document's scroll as the page in view stands: a tray shutting holds the
+// page further down than it is scrolled, until it lands (`landTray`).
+const pageY = () => scrollY - trayShift();
 // The Forecast tab's own place in the document's scroll.
-const fcY = () => (PG.on && PG.at !== fcAt() ? PG.mem[fcAt()] : scrollY);
+const fcY = () => (PG.on && PG.at !== fcAt() ? PG.mem[fcAt()] : pageY());
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 // THE TITLE OVER THE TAB BAR (owner's pick, 2026-12-24; CSS "THE TITLE"). It
 // scrolls away with the page, and the bar and the date line held under it
@@ -13718,7 +13769,7 @@ function titlePlace() {
     for (const el of [bar, title, head]) by(el, 0);
     return;
   }
-  const ys = PG.on ? PG.mem.map((y, i) => (i === PG.at ? scrollY : y)) : [scrollY, scrollY];
+  const ys = PG.on ? PG.mem.map((y, i) => (i === PG.at ? pageY() : y)) : [pageY(), pageY()];
   const f = PG.on ? clamp01($("pager").scrollLeft / pagerW()) : 0;
   const mix = (g) => g(ys[0]) + (g(ys[1]) - g(ys[0])) * f;
   BAR_DOWN = TITLE_ROOM - mix(barLift);
@@ -14183,15 +14234,16 @@ function pagerHold(el, dy) {
   el.style.top = dy == null ? "" : `${dy}px`;
 }
 // The waiting page at its own place: as if the document were scrolled to it.
+// The page in view at its own, but under a tray shutting (`placeTray`).
 function pagerPlace(i) {
-  pagerHold(pageAt(i), i === PG.at ? null : scrollY - PG.mem[i]);
+  pagerHold(pageAt(i), i === PG.at ? trayShift() || null : scrollY - PG.mem[i]);
 }
 // The pager is as tall as the page in view; while the pages move, a screen
 // taller (`pagerMoving`).
 const pagerReach = () => document.documentElement.classList.contains("paging")
   ? Math.max(innerHeight, screen.width, screen.height) : 0;
 function pagerFit() {
-  $("pager").style.height = `${pageAt(PG.at).getBoundingClientRect().height + pagerReach()}px`;
+  $("pager").style.height = `${pageAt(PG.at).getBoundingClientRect().height + trayShort() + pagerReach()}px`;
   pagerPlace(0);
   pagerPlace(1);
 }
@@ -14253,6 +14305,7 @@ function pagerSync() {
 // Landed on page p: the offset it arrived with becomes the document's
 // scroll, and the page left is held at the place it had, in one task.
 function pagerSwap(p) {
+  endTrayPull();
   const q = PG.at;
   PG.mem[q] = scrollY;
   PG.at = p;
@@ -14339,6 +14392,7 @@ function pagerFootCopy() {
 // under Safari's toolbar). The document grows below the screen, so nothing
 // in view moves; `pagerCalm` takes it back.
 function pagerMoving() {
+  if (TRAY_PULL) { endTrayPull(); pagerWaitNow(); }     // landed first, and the page coming in drawn with it
   if (!document.documentElement.classList.contains("paging")) {
     document.documentElement.classList.add("paging");
     if (PG.on) pagerFit();

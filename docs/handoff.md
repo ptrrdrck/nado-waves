@@ -1923,3 +1923,15 @@ Owner's request, 2026-12-24, picked from a mock.
     scrolled the page). app_surface.md, "The hour's folded
     alerts opened and shut by a swipe". **Open:** the cause is Chrome's; no
     session knows whether Safari did it too.
+
+### Group 44: the break tabs' tray, shutting -- built, not merged; branch claude/lucid-ritchie-4qd020
+
+Owner's report, 2026-12-24, on both LIVE and Forecast. app_surface.md, "The
+Swell card's tabs box and tray".
+
+85. **The hanging tab over the picked tab's shadow** (Center or North picked)
+    -- done: the shadow falls on it.
+86. **The page jumping as the tray shuts**, swiped or tapped -- done: one
+    scroll, as it lands, where there were up to 20. **Open:** the owner's try
+    on an iPhone, where it was seen; reproduced and measured in Chromium, and
+    its landings checked in Playwright's WebKit (`/opt/pw-webkit`), only.

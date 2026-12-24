@@ -7027,15 +7027,36 @@ class TestTheSwellCardsTabsBoxAndTray:
         assert (box.index('<div class="tabbox-in">') < box.index("${strip}")
                 < box.index('<div class="tab-tray" id="${pid("swell-tray")}"') < box.index("\n      </div>\n")
                 < box.index('<button type="button" class="tray-toggle"'))
-        # The box clips its tray, and the tab stands outside what it clips.
-        inner = SOURCE[SOURCE.index(".tabbox-in{"):]
-        assert "overflow:hidden" in inner[:inner.index("}")]
+        # The tray's room clips it, and the tab stands outside what it clips.
+        assert box.index('<div class="tray-room">') < box.index('<div class="tab-tray"')
+        room = SOURCE[SOURCE.index(".tray-room{"):]
+        assert "overflow:hidden" in room[:room.index("}")]
         rule = SOURCE[SOURCE.index(".tray-toggle{"):]
         rule = rule[:rule.index("}")]
         assert "position:absolute;z-index:1;left:50%;top:calc(100% - 1px);" in rule
         assert "touch-action:none" in rule
         # The map's controls stay inside the tray's own stacking.
         assert ".tab-tray{isolation:isolate}" in SOURCE
+
+    def test_the_picked_tabs_shadow_falls_on_the_hanging_tab(self):
+        """Owner's report, 2026-12-24: with Center or North picked, "you can
+        see the tray tab's background sitting on top of their shadow". The
+        tabs are over the hanging tab, the tray over both; and what cuts the
+        shadow is the tabs' own shape, not a clip on the box."""
+        rule = lambda css: SOURCE[SOURCE.index(css):][:SOURCE[SOURCE.index(css):].index("}")]
+        layer = lambda css: int(re.search(r"z-index:(\d+)", rule(css)).group(1))
+        assert layer("\n.tray-toggle{") < layer("\n.tabbox-in > .subtabs{") < layer("\n.tray-room{")
+        assert "overflow" not in rule("\n.tabbox-in{")
+        # Down to 16 px under the box between the tab's sides, and nowhere else.
+        shape = rule("\n.tabbox-in > .subtabs{").split("clip-path:")[1]
+        below = re.findall(r"calc\(50% ([+-]) ([\d.]+)px\) (?:calc\(100% \+ ([\d.]+)px\)|100%)", shape)
+        half = {(sign, float(y or 0)): float(x) for sign, x, y in below}
+        assert max(y for _, y in half) == 16
+        assert all(half[("+", y)] == half[("-", y)] for _, y in half)
+        # The tab's drawn edge: its flare from 42 px out to 36, then straight.
+        for (_, y), x in half.items():
+            t = min(1, max(0, y - .5) / 6) ** .5
+            assert abs(x - (36 + 6 * (1 - t) ** 2)) < 0.55, (x, y)
 
     def test_the_tab_is_the_briefings_upside_down(self):
         """Owner's request, 2026-12-24: "the same flickable/tappable tab tray
@@ -7071,10 +7092,10 @@ class TestTheSwellCardsTabsBoxAndTray:
         run, pull = self.fn("runTray"), self.fn("wireTrayPull")
         # The Briefing's tray's spring, its measure of a flick, its tap.
         assert "trayWay(0, Math.abs(goal - from), v)" in run
-        assert "trayShuts(way * (p.y - p.y0), d.run, v)" in pull and "< TRAY_TAP_PX" in pull
+        assert "trayShuts(way * (p.y - p.y0), d.was ? d.pull : d.run, v)" in pull and "< TRAY_TAP_PX" in pull
         assert "if (!TRAY_PULL) holdTray(toggle, true);" in self.fn("setTrayOpen")
         # Only the tray's bottom margin moves: nothing in it is laid out again.
-        assert "d.tray.style.marginBottom = `${h - d.full}px`;" in self.fn("placeTray")
+        assert "d.tray.style.marginBottom = `${-shut}px`;" in self.fn("placeTray")
         assert "prefers-reduced-motion: reduce" in run
         # A tap is taken on the lift, turns a slide round, and no click follows.
         assert "if (p.still) {\n      if (!off) setTrayOpen(!TRAY_OPEN);" in pull
@@ -7130,13 +7151,82 @@ class TestTheSwellCardsTabsBoxAndTray:
         # With the tabs scrolled under the page's bar (owner's call,
         # 2026-11-28): tapped, its tab stays under the finger; dragged or
         # flicked, it stops under the bar. The page scrolls the rest.
-        hold, run = self.fn("holdTray"), self.fn("runTray")
-        assert ("if (was) run = tabs.top >= head ? full : tapped ? 0 : "
-                "Math.max(0, Math.min(full, top - head - 12 - tabs.height));") in hold
-        assert "scrolls = !open && d.was && d.run < d.full - 0.5;" in run
-        # Whatever the tab moved, put back each frame.
-        assert "d.toggle.getBoundingClientRect().top - (y0 + (y1 - y0) * over)" in run
-        assert 'window.scrollBy({top: off, behavior: "instant"})' in run
+        # tabs in sight: the tab rises all the way, the page stays
+        got = self._shut(tabs=122, tapped=True)
+        assert (got["run"], got["drop"], got["scrolls"]) == (480.625, 0, [])
+        # tapped with them out of sight: the tab stands still, to the quarter
+        got = self._shut(tabs=-200, tapped=True)
+        assert got["drop"] == 480 and max(abs(y) for y in got["tab"]) <= 0.75
+        # dragged or flicked: the tabs end 12 px under the bar (its foot at 66)
+        got = self._shut(tabs=-200, tapped=False)
+        assert got["drop"] == 278 and -200 + got["drop"] == 66 + 12
+        # never past the page's top
+        assert self._shut(tabs=-200, tapped=True, scroll=150)["drop"] == 150
+        # nor short of what the page gives up at its foot: 1400 - 480.625 px
+        # of it left under a 720 px screen scrolled 640
+        assert self._shut(tabs=122, tapped=True, scroll=640, height=1400)["drop"] == 440
+
+    def _shut(self, **case):
+        """The tray shut from open, 480.625 px of it, a step at a time and
+        landed: where the tab went, and every scroll the page made."""
+        case = {"scroll": 900, "height": 4000, "tapped": True, **case}
+        fns = "\n".join(self.fn(name) for name in ("holdTray", "placeTray", "landTray"))
+        shift = SOURCE[SOURCE.index("const trayShift = "):SOURCE.index("function landTray(")]
+        js = (
+            "const C = " + json.dumps(case) + ", FULL = 480.625, TABS = 56;\n"
+            "let TRAY_OPEN = true, TRAY_PULL = null, SWELL_TAB = 'mid', CHAIN = 'now', scrollY = C.scroll;\n"
+            "const BUOY_TAB = 'buoy', TRAY_HEAD_PX = 56, innerHeight = 720, window = {}, scrolls = [], fits = [];\n"
+            "const PG = {on: true}, none = () => {}, cancelAnimationFrame = none, roseShown = none, trayHeadAt = () => null;\n"
+            "const slideTrayHead = none, nearTrayHead = none, endTrayHead = none, titlePlace = none, fcHeadCover = none;\n"
+            "const pagerWaitSoon = none, pagerFit = () => fits.push(trayShort());\n"
+            "const page = {style: {}}, pagerHold = (el, dy) => { el.style.top = dy == null ? '' : `${dy}px`; };\n"
+            "const scrollTo = ({top, behavior}) => { scrolls.push([top, behavior]); scrollY = top; };\n"
+            "const off = () => (parseFloat(page.style.top) || 0) + C.scroll - scrollY;\n"
+            "const tray = {style: {}, hidden: false, getBoundingClientRect: () => ({height: FULL})};\n"
+            "const open = () => (tray.hidden ? 0 : FULL + (parseFloat(tray.style.marginBottom) || 0));\n"
+            "const tabs = {getBoundingClientRect: () => ({top: C.tabs + off(), height: TABS})};\n"
+            "const card = {toggleAttribute: none};\n"
+            "const box = {querySelector: (q) => (q === '.tab-tray' ? tray : tabs), closest: () => card};\n"
+            "const toggle = {closest: (q) => (q === '.page' ? page : box), setAttribute: none, classList: {remove: none},\n"
+            "  getBoundingClientRect: () => ({top: C.tabs + off() + TABS + open()})};\n"
+            "const document = {querySelector: () => ({getBoundingClientRect: () => ({bottom: 66})}),\n"
+            "  documentElement: {scrollHeight: C.height}};\n"
+            + fns + "\n" + shift +
+            "const y = () => toggle.getBoundingClientRect().top, y0 = y(), tab = [], short = [];\n"
+            "holdTray(toggle, C.tapped); const d = TRAY_PULL;\n"
+            "for (let k = 1; k <= 60; k++) { placeTray(FULL * (1 - k / 60), 0); tab.push(y() - y0); short.push(trayShort()); }\n"
+            "const early = scrolls.length; landTray(false);\n"
+            "console.log(JSON.stringify({run: d.run, drop: d.drop, tab, landed: y() - y0, early, scrolls, short,\n"
+            "  top: page.style.top || '', fits}));"
+        )
+        return json.loads(_node_run(js))
+
+    def test_shutting_scrolls_the_page_once_as_it_lands(self):
+        """Owner's report, 2026-12-24: closing the tray "causes a lot of page
+        jumping whether swiping or tapping". It scrolled the page on every
+        frame against its own layout, up to 20 times, and what should stand
+        still went up and down by up to a pixel."""
+        for case in ({"tabs": -200, "tapped": True}, {"tabs": -200, "tapped": False},
+                     {"tabs": -200, "tapped": True, "scroll": 150}):
+            got = self._shut(**case)
+            assert got["early"] == 0 and got["scrolls"] == [[case.get("scroll", 900) - got["drop"], "instant"]]
+            # the tab only ever rises, and landing moves nothing
+            assert all(b <= a for a, b in zip([0] + got["tab"], got["tab"]))
+            assert got["landed"] == got["tab"][-1] == -got["run"]
+            assert got["top"] == ""
+            # the pager is told what the tray has given up until it lands
+            assert got["short"][-1] == 480.625 and got["fits"] == [0]
+        for name in ("runTray", "dragTray", "placeTray"):
+            assert "scroll" not in self.fn(name).replace("scrolled", "")
+        # The page's height, place, title and date line count it meanwhile.
+        assert "trayShort() + pagerReach()" in self.fn("pagerFit")
+        assert "i === PG.at ? trayShift() || null : " in self.fn("pagerPlace")
+        assert "const pageY = () => scrollY - trayShift();" in SOURCE
+        assert "i === PG.at ? pageY() : y" in self.fn("titlePlace")
+        # The pages moved, or the page redrawn, under it: it lands first.
+        assert "endTrayPull(); pagerWaitNow();" in self.fn("pagerMoving")
+        assert "  endTrayPull();\n" in self.fn("pagerSwap")
+        assert self.fn("show").index("endTrayPull()") < self.fn("show").index("holdPlace()")
 
     def test_each_tab_carries_its_height(self):
         card = self.fn("swellCard")
@@ -7571,6 +7661,7 @@ class TestTheDateLineIsHeldUnderTheTabBar:
         code = SOURCE[start:SOURCE.index("function fcHeadSync() {", start)]
         prelude = (
             "let scrollY = 0, paging = false, scrolled = 0, FC_PULL = null;\n"
+            "const trayShift = () => 0;\n"
             "const PAGE_CHAINS = ['now', 'fc'];\n"
             "const PG = {on: false, at: 1, mem: [0, 0], run: null};\n"
             "const pagerOff = () => 0, scrollBy = (x, y) => { scrolled += y; };\n"
@@ -7623,6 +7714,7 @@ class TestTheTitle:
         code = SOURCE[start:SOURCE.index("function fcHeadCover() {", start)]
         prelude = (
             "let scrollY = 0, LAYOUT = 'phone';\n"
+            "const pageY = () => scrollY;\n"
             "const paged = () => LAYOUT !== 'console', pagerW = () => 400;\n"
             "const PG = {on: true, at: 0, mem: [0, 0]};\n"
             "const el = () => ({style: {}, dataset: {mode: 'fixed'}});\n"
