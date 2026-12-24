@@ -1895,3 +1895,13 @@ Owner's request, 2026-12-24, picked from a mock.
     wave-forecast-archive.yml and the map and shoreline jobs keep the old
     loop: none of collect.yml's last 60 runs (from 1 Dec) lost a save, the
     rest not read; the owner's call.
+
+### Group 42: the Forecast's folded alerts by a swipe -- built, in the mock; branch claude/dreamy-ride-zpyp7q
+
+81. **A hidden NWS alert opened by a swipe down, and shut by one up**, from
+    between the date line's text and the top of "Week" (owner's request,
+    2026-12-24). app_surface.md, "The hour's folded alerts opened and shut by
+    a swipe". **Open:** the owner's try of the mock on an iPhone (the feel of
+    so short a pull, and that a tap near the foot of the day, the time and
+    the arrows still works); no PR until they say "PR and merge". docs.html
+    does not mention it (not asked for).
