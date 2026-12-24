@@ -867,9 +867,6 @@ def test_the_record_keeps_the_arrows_not_the_sparklines():
     assert kept["conditions"]["trends"] == {"air": {"dir": "up"}, "rain": {}}
     assert kept["swell"] == {"trend": "building", "window_h": 24}
     assert kept["tide"] == {"day": "2026-10-23", "turns": []}
-    wq = bf.unsparked({"water_quality": {"breaks": [{"sample": {"date": "d", "spark": [[1, 2.0]], "window_h": 720}},
-                                                    {"sample": None}]}})
-    assert wq["water_quality"]["breaks"] == [{"sample": {"date": "d"}}, {"sample": None}]
     assert line["conditions"]["trends"]["air"]["spark"]                  # the page's copy is untouched
 
 
@@ -1061,24 +1058,40 @@ def test_water_quality_reads_each_breaks_status_newest_sample_and_open_since(tmp
     assert got["breaks"][1]["sample"] is None
 
 
-def test_an_advisory_carries_its_event_and_the_newest_lift_time_on_it(tmp_path):
-    """A lift time moved later is a later row of the same issue; the page
-    reads the newest."""
-    _beach_water(tmp_path, current={"IB-079": {"priority": "3", "status": "Advisory"}}, events=[
-        ("IB-079", "Advisory", "2026-10-23T18:00:00Z", "2026-10-26T18:00:00Z", "2026-10-23T18:30:00Z"),
-        ("IB-079", "Advisory", "2026-10-23T18:00:00Z", "2026-10-27T18:00:00Z", "2026-10-25T20:00:00Z")])
-    got = bf.water_quality_story(tmp_path, _at("2026-10-26T20:00:00Z") + timedelta(0))
-    south = got["breaks"][2]
-    # the state was read at 2026-10-30, after the moment asked about: not fresh, so no status
-    assert south["status"] is None
-    _beach_water(tmp_path / "b", read="2026-10-26T19:30:00Z",
-                 current={"IB-079": {"priority": "3", "status": "Advisory"}}, events=[
-        ("IB-079", "Advisory", "2026-10-23T18:00:00Z", "2026-10-26T18:00:00Z", "2026-10-23T18:30:00Z"),
-        ("IB-079", "Advisory", "2026-10-23T18:00:00Z", "2026-10-27T18:00:00Z", "2026-10-25T20:00:00Z")])
-    south = bf.water_quality_story(tmp_path / "b", _at("2026-10-26T20:00:00Z"))["breaks"][2]
-    assert south["status"] == "Advisory"
-    assert south["event"] == {"type": "Advisory", "issued_utc": "2026-10-23T18:00:00Z",
-                              "lifted_utc": "2026-10-27T18:00:00Z"}
+def test_glorietta_bay_is_the_last_row_once_read_and_its_arrival_is_no_update(tmp_path):
+    """Owner's request, 2026-12-24. Until the collector has read it the row
+    is not there, so the first status is not a status that changed."""
+    three = {st: {"priority": "", "status": "Open"} for st in ("EH-060", "EH-050", "IB-079")}
+    at = _at("2026-10-30T02:00:00Z")
+    _beach_water(tmp_path / "a", current=three)
+    before = bf.water_quality_story(tmp_path / "a", at)
+    assert [b["station"] for b in before["breaks"]] == ["EH-060", "EH-050", "IB-079"]
+    _beach_water(tmp_path / "b", current={**three, "EH-080": {
+        "priority": "2", "status": "Advisory",
+        "event": {"type": "Advisory", "issued_utc": "2026-10-29T18:00:00Z", "lifted_utc": None}}}, samples={"EH-080": [
+            ("8001", "2026-10-26", "Enterococcus", "ddPCR", "=", "310", "Copies/100ml", "2026-10-27T21:00:00Z")]})
+    after = bf.water_quality_story(tmp_path / "b", at)
+    bay = after["breaks"][3]
+    assert (bay["id"], bay["name"], bay["status"]) == ("glorietta_bay", "Glorietta Bay", "Advisory")
+    assert bay["event"]["issued_utc"] == "2026-10-29T18:00:00Z" and bay["sample"]["date"] == "2026-10-26"
+    kinds = {c["kind"] for c in bf._water_changes(before, after)}
+    assert kinds == {"water.sample"} and not kinds & set(bf.SHOWN)
+
+
+def test_an_advisory_carries_the_posting_the_collector_read_as_in_force(tmp_path):
+    """Owner's report, 2026-12-24: North under an Advisory with no "since".
+    The county listed it twice, lifted and still open; the archive's two rows
+    read as one advisory lifted, so the story takes the collector's word."""
+    event = {"type": "Advisory", "issued_utc": "2026-12-23T18:41:00Z", "lifted_utc": None}
+    rows = [("EH-060", "Advisory", "2026-12-23T18:41:00Z", "", "2026-12-23T19:16:47Z"),
+            ("EH-060", "Advisory", "2026-12-23T18:41:00Z", "2026-12-23T21:08:55Z", "2026-12-23T21:17:17Z")]
+    _beach_water(tmp_path, read="2026-12-24T02:15:58Z", events=rows,
+                 current={"EH-060": {"priority": "2", "status": "Advisory", "event": event}})
+    north = bf.water_quality_story(tmp_path, _at("2026-12-24T02:17:00Z"))["breaks"][0]
+    assert north["status"] == "Advisory" and north["event"] == event
+    # Read too long ago, neither the status nor its event is said.
+    north = bf.water_quality_story(tmp_path, _at("2026-12-24T06:00:00Z"))["breaks"][0]
+    assert north["status"] is None and north["event"] is None
 
 
 def test_a_status_read_too_long_ago_is_withheld_and_a_sample_is_not(tmp_path):
@@ -1128,20 +1141,3 @@ def test_the_sample_carries_its_lead_its_change_and_when_it_was_first_read(tmp_p
     assert s["results"][s["lead"]]["method"] == "ddPCR"
     assert s["results"][s["lead"]]["first_seen_utc"] == "2026-10-28T20:32:00Z"
     assert s["change"] == "steady" and s["previous"]["result"] == "2000"
-
-
-def test_the_sample_sparkline_is_its_lead_results_samples_over_30_days(tmp_path):
-    """Owner's request, 2026-11-01: every sample of the newest one's
-    parameter and method over WQ_SPARK_D days to its date, at its Pacific
-    time; never another method's, never a day it did not have."""
-    rows = [(str(100 + d), f"2026-10-{d:02d}", "Enterococcus", "ddPCR", "=", str(1000 + d), "Copies/100ml",
-             f"2026-10-{d:02d}T20:00:00Z") for d in (1, 2, 3, 4, 5, 9, 28)]
-    rows += [("90", "2026-09-29", "Enterococcus", "ddPCR", "=", "5", "Copies/100ml", "2026-09-29T20:00:00Z"),
-             ("200", "2026-10-28", "Enterococcus", "Enterolert", "<", "10", "MPN/100ml", "2026-10-28T20:00:00Z"),
-             ("201", "2026-10-29", "Enterococcus", "ddPCR", "<", "195", "Copies/100ml", "2026-10-29T20:00:00Z")]
-    _beach_water(tmp_path, samples={"EH-060": rows})
-    s = bf.water_quality_story(tmp_path, _at("2026-10-30T02:00:00Z"))["breaks"][0]["sample"]
-    assert bf.WQ_SPARK_D == 30 and s["window_h"] == 720
-    assert [v for _, v in s["spark"]] == [1001, 1002, 1003, 1004, 1005, 1009, 1028, 195]   # 29 Sep is day 31 to 29 Oct
-    first = datetime.fromtimestamp(s["spark"][0][0], bf.LOCAL_TZ)
-    assert (first.date().isoformat(), first.strftime("%H:%M")) == ("2026-10-01", "06:28")

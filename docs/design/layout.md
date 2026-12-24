@@ -71,7 +71,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         probe_sharklab.py (what that ERDDAP serves; its
                         --hubs history and --temps comparison — BRIEFING §47),
                         beachwater.py + beachwater.json (the county's beach
-                        water quality at each break's station, through the
+                        water quality at each break's station and Glorietta
+                        Bay's, through the
                         site's OutSystems screen services: samples, the
                         posting report's advisories / closures / warnings,
                         and each station's status from the events in force
@@ -328,10 +329,11 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         one writer)
     data/beach_water/   samples/<station>.csv, each sample once by the
                         county's id (date and time Pacific, as given);
-                        events.csv, the three stations' advisories, closures
+                        events.csv, the four stations' advisories, closures
                         and warnings, a moved lift time a new row;
                         status.csv, each status change as first seen;
-                        state.json, the last read and each station's status
+                        state.json, the last read, each station's status
+                        and the event behind it
                         (collector.beachwater, its one writer)
     data/briefings/     YYYY-MM.jsonl: every Briefing update, as built and as
                         worded (18–22 Oct: the Morning / Midday issues).

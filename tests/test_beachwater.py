@@ -1,5 +1,5 @@
 """collector.beachwater: the county's water quality at Coronado's three
-stations, read through the site's own screen services, each sample and
+breaks and Glorietta Bay, read through the site's own screen services, each sample and
 event kept once, each status change logged."""
 
 from __future__ import annotations
@@ -32,7 +32,10 @@ def test_the_registry_holds_ids_never_a_coordinate():
     assert reg["base"] == "https://cosdapps.sandiegocounty.gov/sdbeachinfo"
     assert set(reg["breaks"]) == {"coronado_north", "coronado_center", "coronado_south"}
     assert {v["station"] for v in reg["breaks"].values()} == {"EH-060", "EH-050", "IB-079"}
-    for v in reg["breaks"].values():
+    # Glorietta Bay is on the bay side: collected, and never a break.
+    assert {k: v["station"] for k, v in reg["bay"].items()} == {"glorietta_bay": "EH-080"}
+    assert list(bw.stations(reg)) == ["coronado_north", "coronado_center", "coronado_south", "glorietta_bay"]
+    for v in bw.stations(reg).values():
         assert set(v) == {"station", "site", "name"} and v["site"].isdigit()
 
 
@@ -164,7 +167,7 @@ class _Fake(bw.Client):
 
 
 def test_a_collection_files_only_a_stations_own_samples_and_pages_the_report(tmp_path, monkeypatch):
-    sites = {v["site"]: v["station"] for v in bw.registry()["breaks"].values()}
+    sites = {v["site"]: v["station"] for v in bw.stations(bw.registry()).values()}
     report = [_event("IB-079", "Closure", f"2026-06-{d:02d}T17:37:00Z", f"2026-06-{d:02d}T23:00:00Z")
               for d in range(1, 29)] * 40                                   # 1,120 rows: two pages
     # South's of 30 Oct 2026: an Advisory with no end, the map reading 2.
@@ -179,7 +182,7 @@ def test_a_collection_files_only_a_stations_own_samples_and_pages_the_report(tmp
     monkeypatch.setattr(bw, "Client", lambda base: fake)
     lines, code = bw.collect(tmp_path)
     assert code == 0, lines
-    for station in ("EH-060", "EH-050", "IB-079"):
+    for station in ("EH-060", "EH-050", "IB-079", "EH-080"):
         with (tmp_path / "beach_water" / "samples" / f"{station}.csv").open() as fh:
             assert [r["result"] for r in csv.DictReader(fh)] == ["420"]       # IB-050's row is not filed here
     assert any("rows from other stations: ['IB-050']" in line for line in lines)
@@ -187,9 +190,11 @@ def test_a_collection_files_only_a_stations_own_samples_and_pages_the_report(tmp
     with (tmp_path / "beach_water" / "events.csv").open() as fh:
         assert len(list(csv.DictReader(fh))) == 29
     state = json.loads((tmp_path / "beach_water" / "state.json").read_text())
-    assert state["current"] == {"EH-050": {"priority": "", "status": "Open"},
-                                "EH-060": {"priority": "", "status": "Open"},
-                                "IB-079": {"priority": "2", "status": "Advisory"}}
+    assert state["current"] == {"EH-050": {"priority": "", "status": "Open", "event": None},
+                                "EH-060": {"priority": "", "status": "Open", "event": None},
+                                "EH-080": {"priority": "", "status": "Open", "event": None},
+                                "IB-079": {"priority": "2", "status": "Advisory", "event": {
+                                    "type": "Advisory", "issued_utc": "2026-10-30T22:42:00Z", "lifted_utc": None}}}
     assert state["last_ok_utc"] == state["last_fetch_utc"]
 
 
@@ -237,3 +242,21 @@ def test_the_worst_in_force_wins_and_a_disagreeing_map_is_said():
     assert label == "Open" and "not yet seen" in note
     label, note = bw.status_of([adv], None)
     assert label == "Advisory" and "nothing in force" in note
+
+
+def test_an_advisory_listed_lifted_and_open_stands_on_its_open_copy():
+    """North's of 23 Dec 2026, as the report listed it; and a rain
+    advisory's copies, the latest end in force the one said."""
+    at = datetime(2026, 12, 24, 2, 45, tzinfo=timezone.utc)
+    ev = [bw.event_row(_event("EH-060", "Advisory", "2026-12-23T18:41:00Z")),
+          bw.event_row(_event("EH-060", "Advisory", "2026-12-23T18:41:00Z", "2026-12-23T21:08:55.06Z"))]
+    for listed in (ev, ev[::-1]):
+        held = bw.in_force(listed, "EH-060", at)
+        assert bw.status_of(held, 2) == ("Advisory", None)
+        assert bw.standing(held, "Advisory") == {"type": "Advisory", "issued_utc": "2026-12-23T18:41:00Z",
+                                                 "lifted_utc": None}
+    rain = [bw.event_row(_event("EH-060", "Advisory", "2026-12-23T18:00:00Z", f"2026-12-{d}T18:00:00Z"))
+            for d in (26, 27, 23)]
+    assert bw.standing(bw.in_force(rain, "EH-060", at), "Advisory")["lifted_utc"] == "2026-12-27T18:00:00Z"
+    assert bw.standing([], "Open") is None
+    assert bw.standing(held, "Closed") is None            # only the map says so: no posting to name

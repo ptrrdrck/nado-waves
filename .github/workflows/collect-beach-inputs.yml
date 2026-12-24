@@ -281,8 +281,8 @@ jobs:
             python -m collector.sharklab --min-interval-min 60
           fi
 
-      # The county's beach water quality at the three breaks (owner's
-      # request, 2026-10-30): each station's samples and status, and the
+      # The county's beach water quality at the three breaks and Glorietta
+      # Bay (owner's requests, 2026-10-30 and 2026-12-24): each station's samples and status, and the
       # advisories, closures and warnings it posts, each kept once
       # (collector.beachwater, its one writer). The site is an OutSystems
       # app read through its own screen services, denied from a session;

@@ -149,23 +149,29 @@ WQ2. Center Open; 793 copies/100 mL on Oct 21, up  (Q1, B1, C1, M1, WS1, WS2, H1
 
 WQ3. South Open; <195 copies/100 mL on Oct 22, down  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, K1, A1, A2, Y1)
 
-WQ4. North Advisory until 11 AM Sat; 1,379 copies/100 mL on Oct 21, steady  (R1)
+WQ4. Glorietta Open; 310 copies/100 mL on Oct 19, steady  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, K1, A1, A2, Z1, Y1)
 
-WQ5. Center Advisory until 11 AM Sat; 793 copies/100 mL on Oct 21, up  (R1)
+WQ5. North Advisory until 11 AM Sat; 1,379 copies/100 mL on Oct 21, steady  (R1)
 
-WQ6. South Advisory until 11 AM Sat; <195 copies/100 mL on Oct 22, down  (R1)
+WQ6. Center Advisory until 11 AM Sat; 793 copies/100 mL on Oct 21, up  (R1)
 
-WQ7. North Open; 2,957 copies/100 mL on Oct 20  (Z1)
+WQ7. South Advisory until 11 AM Sat; <195 copies/100 mL on Oct 22, down  (R1)
 
-WQ8. Center Open; no sample yet  (Z1)
+WQ8. Glorietta Advisory until 11 AM Sat; 310 copies/100 mL on Oct 19, steady  (R1)
 
-WQ9. South Closed; <195 copies/100 mL on Oct 22, down  (Z1)
+WQ9. North Open; 2,957 copies/100 mL on Oct 20  (Z1)
 
-WQ10. North Status not read since 2:35 AM; 1,379 copies/100 mL on Oct 21, steady  (S1)
+WQ10. Center Open; no sample yet  (Z1)
 
-WQ11. Center Status not read since 2:35 AM; 793 copies/100 mL on Oct 21, up  (S1)
+WQ11. South Closed; <195 copies/100 mL on Oct 22, down  (Z1)
 
-WQ12. South Status not read since 2:35 AM; <195 copies/100 mL on Oct 22, down  (S1)
+WQ12. North Status not read since 2:35 AM; 1,379 copies/100 mL on Oct 21, steady  (S1)
+
+WQ13. Center Status not read since 2:35 AM; 793 copies/100 mL on Oct 21, up  (S1)
+
+WQ14. South Status not read since 2:35 AM; <195 copies/100 mL on Oct 22, down  (S1)
+
+WQ15. Glorietta Status not read since 2:35 AM; 310 copies/100 mL on Oct 19, steady  (S1)
 
 ## The cases
 
@@ -182,7 +188,7 @@ WQ12. South Status not read since 2:35 AM; <195 copies/100 mL on Oct 22, down  (
 - **K1**: no water temperature, no KNZY report, a minus tide
 - **A1**: two NWS alerts in force, one with no end, and one that ended after the build, which drops
 - **A2**: an NWS alert issued that starts after the build: said from when, after those in force (owner's call, 2026-11-25; LIVE only)
-- **R1**: a General Rain Advisory at all three, the county's end ahead: until when, and the samples from before it
+- **R1**: a General Rain Advisory at all four, the county's end ahead: until when, and the samples from before it
 - **Z1**: South closed with no end set, North's day of four results (the City of Coronado's lab), Center with no sample yet
 - **S1**: the county's status last read too long ago: no status, when it was read, the samples kept
 - **Y1**: yesterday's update, read this morning

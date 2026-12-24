@@ -1,11 +1,14 @@
-"""Archive the county's beach water quality at Coronado's three breaks.
+"""Archive the county's beach water quality at Coronado: its three breaks and
+Glorietta Bay.
 
     python -m collector.beachwater
 
 The County of San Diego's Beach & Bay Water Quality Monitoring Program
 (DEHQ) samples Coronado at three stations, one per break (owner's request,
 2026-10-30; `beachwater.json`): Coronado North Beach (EH-060), Coronado Main
-Lifeguard Tower (EH-050, Center) and Avenida Lunar (IB-079, South). Its site,
+Lifeguard Tower (EH-050, Center) and Avenida Lunar (IB-079, South). A fourth,
+Glorietta Bay (EH-080), is on the bay side and is no break (owner's request,
+2026-12-24): it stands under `bay` in the registry, never under `breaks`. The site,
 `cosdapps.sandiegocounty.gov/sdbeachinfo`, is an OutSystems Reactive app
 (rebuilt July 2026): the pages are an empty shell, and the data is read the
 way the page reads it, from its screen services (`collector.probe_beachwater`,
@@ -75,6 +78,13 @@ NULL_TIME = "1900-01-01T00:00:00"
 
 def registry(path: Path = REGISTRY) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def stations(reg: dict) -> dict[str, dict]:
+    """Every station collected, by id: the breaks' in their order, then the
+    bay's, which are no break's."""
+
+    return {**reg["breaks"], **reg.get("bay", {})}
 
 
 class Refused(Exception):
@@ -274,6 +284,24 @@ def status_of(events: list[dict], priority_max: int | None) -> tuple[str, str | 
     return label, note
 
 
+def standing(events: list[dict], status: str) -> dict | None:
+    """The posting behind a status: of a station's events in force
+    (`in_force`), the newest issue of that status's type, with the latest end
+    any of its copies in force has, none at all being the latest. The county
+    lists one advisory several times with different lift times (407 of 1,536
+    issues on 24 Dec 2026), and it stands while any copy does. Only the
+    report as just read can say which are in force: the archive keeps an open
+    copy listed beside a lifted one, and an open row later lifted, as the
+    same two rows (owner's report, 2026-12-24: North's Advisory, in force,
+    had lost its "since"). None when only the map gave the status."""
+
+    held = [e for e in events if EVENT_STATUS.get(e["event_type"]) == status]
+    if not held:
+        return None
+    e = max(held, key=lambda e: (e["issued_utc"], e["lifted_utc"] or "~"))
+    return {"type": e["event_type"], "issued_utc": e["issued_utc"], "lifted_utc": e["lifted_utc"] or None}
+
+
 # ------------------------------------------------------------------ the archive
 
 ARCHIVE = "beach_water"
@@ -434,11 +462,12 @@ def collect(data_dir: Path = DEFAULT_DATA_DIR, min_interval_min: float = 0) -> t
     try:
         client = Client(reg["base"]).start(state.get("scripts"))
         labels = legend(client)
-        stations = {v["station"] for v in reg["breaks"].values()}
+        ours = stations(reg)
         ev = [event_row(r) for r in events(client)]
         current: dict[str, tuple] = {}
         notes: dict[str, str] = {}
-        for brk, v in reg["breaks"].items():
+        held: dict[str, dict | None] = {}
+        for place, v in ours.items():
             raw = samples(client, v["site"])
             # Only the station's own rows: a filter the county changes must
             # not file another station's results under this one.
@@ -447,21 +476,23 @@ def collect(data_dir: Path = DEFAULT_DATA_DIR, min_interval_min: float = 0) -> t
             got = [sample_row(r) for r in raw if (r.get("Site") or {}).get("StationID") == v["station"]]
             added, conflicts = store_samples(data_dir, v["station"], got, seen)
             p = priority(client, v["site"])
-            label, note = status_of(in_force(ev, v["station"], now), p)
+            mine = in_force(ev, v["station"], now)
+            label, note = status_of(mine, p)
+            held[v["station"]] = standing(mine, label)
             current[v["station"]] = (str(p) if p is not None else "", label)
             if note:
                 notes[v["station"]] = note
                 print(f"::warning title=Beach water status, {v['station']}::{note}", file=sys.stderr)
             newest = max((r["sample_date"] for r in got), default="none")
-            lines.append(f"- {brk} {v['station']} (site {v['site']}): {label}; {len(got)} samples, {added} new, "
+            lines.append(f"- {place} {v['station']} (site {v['site']}): {label}; {len(got)} samples, {added} new, "
                          f"{conflicts} changed since archived (kept as first seen), newest {newest}")
             if foreign:
                 lines.append(f"  - rows from other stations: {foreign}")
             if note:
                 lines.append(f"  - **status cross-check**: {note}")
-        added = store_events(data_dir, ev, stations, seen)
+        added = store_events(data_dir, ev, {v["station"] for v in ours.values()}, seen)
         changed = store_status(data_dir, current, seen)
-        lines.append(f"- posting report: {len(ev)} rows, {added} new event rows at the three")
+        lines.append(f"- posting report: {len(ev)} rows, {added} new event rows at the {len(ours)} stations")
         if changed:
             lines.append(f"- status changed: {', '.join(changed)}")
     except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, Refused) as exc:
@@ -471,7 +502,8 @@ def collect(data_dir: Path = DEFAULT_DATA_DIR, min_interval_min: float = 0) -> t
         return lines + [f"FAILED: {type(exc).__name__}: {exc}"], 2 if denied else 1
     state.update({"last_ok_utc": seen, "module_version": client.module_version, "scripts": client.scripts,
                   "legend": {str(k): v for k, v in sorted(labels.items())},
-                  "current": {st: {"priority": p, "status": label, **({"note": notes[st]} if st in notes else {})}
+                  "current": {st: {"priority": p, "status": label, "event": held[st],
+                                   **({"note": notes[st]} if st in notes else {})}
                               for st, (p, label) in sorted(current.items())}})
     state.pop("last_error", None)
     write_state(data_dir, state)
