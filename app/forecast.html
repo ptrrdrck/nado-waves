@@ -13525,7 +13525,7 @@ function wireFcPull() {
   const moving = () => Boolean(FC_PULL) || FOLD_MOVES.has(fold);
   let P = null;
   const finger = (e) => P && [...e.changedTouches].find((touch) => touch.identifier === P.id);
-  const start = (e) => {
+  const start = (e, panel = head.contains(e.target)) => {
     // A redraw can take the alert line from under the finger, and its lift is
     // then never heard here.
     if (P && P.moved && P.el.isConnected) return;
@@ -13534,7 +13534,7 @@ function wireFcPull() {
     if (e.touches.length !== 1 || !fcAlertsFolded() || !fold.childElementCount || pagerBusy()) return;
     const touch = e.touches[0];
     // On the date line, only from below its text: its box's foot is 6 px under it.
-    if (head.contains(e.target) && touch.clientY < $("seek").getBoundingClientRect().bottom - 6) return;
+    if (panel && touch.clientY < $("seek").getBoundingClientRect().bottom - 6) return;
     P = {el: e.target, id: touch.identifier, x0: touch.clientX, y0: touch.clientY, y: touch.clientY, from: 0, late: 0,
          ours: false, moved: false, raf: 0, log: [[e.timeStamp, touch.clientY]]};
   };
@@ -13590,12 +13590,36 @@ function wireFcPull() {
     const v = fingerSpeed(p.log, e.timeStamp);
     runFcPull(e.type === "touchcancel" ? FC_ALERTS_OPEN : fcPullOpens(pulledTo(p), FC_PULL.run, v, p.y - p.y0), v);
   };
-  for (const el of [head, $("fc-warnings"), $("fc-stale"), $("fc-pull")]) {
-    el.addEventListener("touchstart", start, {passive: true});
+  const hear = (el) => {
     el.addEventListener("touchmove", move, {passive: false});
     el.addEventListener("touchend", lift, {passive: false});
     el.addEventListener("touchcancel", lift);
+  };
+  const zone = [head, $("fc-warnings"), $("fc-stale"), $("fc-pull")];
+  for (const el of zone) {
+    el.addEventListener("touchstart", (e) => start(e), {passive: true});
+    hear(el);
   }
+  // A finger on the held panel's plain foot, a button of the card under it
+  // within a few px of its edge: Chrome gives the touch to the button, and the
+  // swipe scrolled the page instead. The finger is on the panel, so it is
+  // followed from there, for this one touch. A tap stays the button's.
+  document.addEventListener("touchstart", (e) => {
+    const el = e.target, touch = e.touches[0];
+    if (head.dataset.mode !== "fixed" || zone.some((part) => part.contains(el))) return;
+    const at = head.getBoundingClientRect();
+    if (touch.clientX < at.left || touch.clientX > at.right || touch.clientY > at.bottom) return;
+    start(e, true);
+    if (!P || P.el !== el) return;
+    hear(el);
+    const over = (end) => {
+      if ([...end.touches].some((left) => left.identifier === touch.identifier)) return;
+      el.removeEventListener("touchmove", move);
+      for (const [type, heard] of [["touchend", lift], ["touchcancel", lift], ["touchend", over], ["touchcancel", over]]) el.removeEventListener(type, heard);
+    };
+    el.addEventListener("touchend", over);
+    el.addEventListener("touchcancel", over);
+  }, {passive: true});
 }
 // A tapped alert shows NWS's headline under it, or hides it; its link goes
 // to NWS's page.
