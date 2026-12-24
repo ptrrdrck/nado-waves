@@ -37,6 +37,10 @@ try {
      sea green before that). Set from --surf, so the two cannot drift apart:
      5.5:1 on the light card, 6.6:1 on the dark. */
   --measured:var(--surf);
+  /* The Briefing's water quality map: `MAP_THEMES`' land, first four depth
+     bands, contour and shoreline, as `bandColours` mixes them. */
+  --wq-land:#e9e0cc; --wq-b0:#d6ecf4; --wq-b1:#c4dde9; --wq-b2:#b3cfdf; --wq-b3:#a3c2d5;
+  --wq-line:rgba(23,63,92,.22); --wq-coast:#7d6d50;
   --shadow:0 1px 2px rgba(22,35,43,.08), 0 4px 14px rgba(22,35,43,.06);
   --r:10px;
 }
@@ -48,6 +52,8 @@ try {
     --sand:#8C7A55; --sand-deep:#A8935F;
     --signal:#FF6B6B; --signal-wash:#3A1C1C;
     --ok:#5FBF86; --wk-heat-ink:#0E1A20;
+    --wq-land:#38362f; --wq-b0:#3a6d85; --wq-b1:#336178; --wq-b2:#2e586e; --wq-b3:#295064;
+    --wq-line:rgba(166,205,224,.28); --wq-coast:#d9ceb6;
     --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
     color-scheme:dark;
   }
@@ -63,6 +69,8 @@ try {
   --sand:#8C7A55; --sand-deep:#A8935F;
   --signal:#FF6B6B; --signal-wash:#3A1C1C;
   --ok:#5FBF86; --wk-heat-ink:#0E1A20;
+  --wq-land:#38362f; --wq-b0:#3a6d85; --wq-b1:#336178; --wq-b2:#2e586e; --wq-b3:#295064;
+  --wq-line:rgba(166,205,224,.28); --wq-coast:#d9ceb6;
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
 }
 /* No double-tap zoom anywhere (owner's request, 2026-10-25): a page this
@@ -284,9 +292,8 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-signal path{fill:none;stroke:var(--faint);stroke-width:1.3;stroke-linecap:round}
 .quiet-signal path{opacity:.35}
 /* The spacing (owner's settings, 2026-10-31, from a mock of options): rows
-   6 px apart at a line height of 1.4, and 4 px more between the water
-   breaks' two-line rows. Each section's rule painted 14 px under the last
-   words and 20 over the next words, the sun block's marks, or a row's
+   6 px apart at a line height of 1.4. Each section's rule painted 14 px
+   under the last words and 20 over the next words, the sun block's marks, or a row's
    (its sparkline left out), the card spacing's settings of 2026-12-20 (it
    was 18 and 16 px of box). The stack layout draws its own rules. */
 .brief-block + .brief-block{border-top:1px solid var(--line);padding-top:16px;margin-top:5.5px}
@@ -321,16 +328,57 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-window{font-size:10.5px;color:var(--faint);letter-spacing:.04em;min-width:22px}
 .brief-window:empty{display:none}
 .brief-when{font-size:12px;color:var(--faint);padding-left:83px;margin-top:-3px}
-/* The county's water quality (owner's request, 2026-10-30): the ledger's
-   rows on two grid lines, the status on the first and the newest sample on
-   the second, its arrowhead in the conditions' arrow column beside it. No
-   sparkline (owner's request, 2026-12-24), so both take the row's width. */
-.brief-row.brief-wq + .brief-row.brief-wq,
-.brief-row.brief-wq + .brief-when + .brief-row.brief-wq{margin-top:4px}
-.brief-row.brief-wq .brief-key{grid-column:1;grid-row:1}
-.brief-row.brief-wq .wq-status{grid-column:3 / 5;grid-row:1}
-.brief-row.brief-wq .wq-dir{grid-column:2;grid-row:2}
-.brief-row.brief-wq .wq-sample{grid-column:3 / 5;grid-row:2}
+/* The county's water quality on the break folds' seabed (owner's design,
+   2026-12-24, from a mock; docs/design/briefing.md), under the water's row
+   with no rule between. The map runs to the cards' edges, past the
+   Briefing's 13 px, which the fold would clip: so the fold is that much
+   wider, and its own padding puts everything else back. */
+.briefing .fold-body{margin-left:-13px;margin-right:-13px;padding-left:13px;padding-right:13px}
+.brief-water + .brief-block.brief-wqmap{border-top:0;padding-top:0;margin-top:9px}
+.brief-block.brief-wqmap{gap:0}
+.brief-block.brief-wqmap + .brief-block{margin-top:14px}
+.wqm{position:relative;margin:0 -13px;overflow:hidden;border-radius:var(--r);background:var(--wq-b1);
+     cursor:pointer;isolation:isolate}
+.wqm.drawn{background:var(--wq-land)}
+.wq-sea{position:absolute;inset:0;z-index:-1;width:100%;height:100%;display:block;pointer-events:none}
+.wq-sea path{fill-rule:evenodd;stroke:none}
+.wq-sea .land{fill:var(--wq-land)} .wq-sea .b0{fill:var(--wq-b0)} .wq-sea .b1{fill:var(--wq-b1)}
+.wq-sea .b2{fill:var(--wq-b2)} .wq-sea .b3{fill:var(--wq-b3)}
+.wq-sea .line,.wq-sea .coast{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.wq-sea .line{stroke:var(--wq-line);stroke-width:.8}
+.wq-sea .coast{stroke:var(--wq-coast);stroke-width:1.1}
+.wq-credit{position:absolute;top:4px;right:9px;font-size:9.5px;line-height:12px;color:var(--ink);opacity:.62;
+           pointer-events:none}
+/* A status: the status dot's own green and red, a yellow of their strength
+   between them (OKLCH .82 .153 90) for an advisory, and a warning in the
+   blue and orange of the county's sign (owner's calls, 2026-12-24), the
+   orange its edge, which keeps the blue off the water. One dark ink on all
+   of them, both themes: 5.8:1 at the least. */
+.wqp{position:absolute;box-sizing:border-box;height:20px;padding:0 9px;border-radius:10px;font-size:12.5px;
+     font-weight:600;line-height:20px;white-space:nowrap;color:#16232B;pointer-events:none}
+.wq-is-open{background:var(--dot-ok)} .wq-is-advisory{background:#EABF35} .wq-is-closed{background:var(--dot-over)}
+.wq-is-warning{background:#64BBF1;box-shadow:inset 0 0 0 2px #F2832D}
+.wqp.wq-is-unread{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
+/* Picked: a thin line round it, the map showing in the gap (owner's call). */
+.wqp.on::after{content:"";position:absolute;inset:-3.5px;border:1.5px solid var(--ink);border-radius:13.5px}
+/* Its name and newest result, clear of the lines they cross. */
+.wql{--halo:var(--wq-b1);position:absolute;display:flex;flex-direction:column;margin:0;padding:0;border:0;
+     background:none;font:inherit;font-size:13px;line-height:16px;color:var(--ink);text-align:left;
+     white-space:nowrap;cursor:pointer;text-shadow:0 0 2px var(--halo),0 0 2px var(--halo),0 0 3px var(--halo),
+     0 0 4px var(--halo),0 0 5px var(--halo)}
+.wql.at-coronado_north{--halo:var(--wq-land)} .wql.at-glorietta_bay{--halo:var(--wq-b0)}
+.wql:focus{outline:none} .wql:focus-visible{outline:2px solid var(--surf);outline-offset:3px;border-radius:3px}
+.wql .name{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;letter-spacing:.08em;
+           text-transform:uppercase}
+/* The picked site's line, set as the sunrise and sunset's is, its last
+   sentence as a tapped row's (owner's calls, same day). */
+.brief-sun.wq-line{padding-top:12px}
+.wq-line.listed{cursor:auto} .wq-line.listed:first-child{padding-top:0}
+.wq-line .says,.wq-line .src{display:block}
+.wq-line .says + .says{margin-top:2px}
+.wq-line .src{font-size:12px;color:var(--faint);margin-top:2px}
+.wq-mark{display:block;width:10px;height:10px;border-radius:5px;margin:6px 0 0 3px}
+.wq-mark.wq-is-unread{background:var(--faint)}
 /* The day's tide as a curve (owner's choice, 2026-10-23): greys and ink,
    the hours gone grey, nights shaded as the Tide card's charts are. On the
    Tide card since 2026-11-29, without the sun's row (owner's request: the
@@ -1919,6 +1967,8 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 :root[data-layout="stack"] .briefing .brief-block + .brief-block{border-top:0;padding-top:0;margin-top:0}
 :root[data-layout="stack"] .briefing .brief-sunblock{grid-column:1/-1;border-bottom:1px solid var(--line);
   padding-bottom:7.5px;margin-bottom:14px}
+/* The water quality map across both, under them. */
+:root[data-layout="stack"] .briefing .brief-block.brief-wqmap{grid-column:1/-1;order:1;margin-top:14px}
 /* Open on a wide screen: never cut to half of it. */
 :root[data-layout="stack"] .briefing .fold-body,
 :root[data-layout="console"] .briefing .fold-body{max-height:none;overflow:visible;
@@ -3691,28 +3741,22 @@ function briefCondRow(r, B) {
 }
 
 // The county's beach water quality (owner's request, 2026-10-30;
-// `briefing.water_quality_story`): a row a break, set as the conditions'
-// ledger, on two lines (owner's calls, same day). The first, its status --
-// the county's posted advisory, warning or closure in force, else Open
-// (`collector.beachwater.status_of`; owner's report, 2026-10-31) -- with
-// the county's own lift time while it lies ahead ("until 11 AM Mon": a
-// General Rain Advisory is issued with its end). The second, the station's
-// newest sample, "1,379 copies/100 mL on Oct 28": the result in ink --
-// Enterococcus by ddPCR where the day has both methods, named only when it
-// is not Enterococcus -- and the day it was taken, with an arrowhead in the
-// conditions' arrow column against the sample before it
-// (`briefing.wq_change`, steady within x1.5 either side). A status read
-// more than the build's limit ago is not said; when it was read is.
-// Tapped: since when, the station, when the sample was taken and what the
-// result is, and whose it is. Results as the county gives them, "<" kept,
-// "=" dropped.
-// After the breaks, Glorietta Bay (EH-080; owner's request, 2026-12-24): on
-// the bay side and no break, so its name is here and not in SHORT.
+// `briefing.water_quality_story`), on the break folds' own seabed since
+// 2026-12-24 (owner's design, from a mock; docs/design/briefing.md): each of
+// its stations a pill saying the status -- the county's posted advisory,
+// warning or closure in force, else Open (`collector.beachwater.status_of`)
+// -- on the station's own spot, its name and newest result beside it, and
+// the picked one's line under the map (`wqSays`). A row a station until
+// then, whose words are still the record's (`briefWaterText`), so the map
+// was no update. The newest result is Enterococcus by ddPCR where the day
+// has both methods, as the county gives it, "<" kept, "=" dropped.
+// Glorietta Bay (EH-080; owner's request, 2026-12-24) is on the bay side and
+// no break, so its name is here and not in SHORT.
 const WQ_LABEL = {...SHORT, glorietta_bay: "Glorietta"};
 const WQ_UNITS = {"Copies/100ml": "copies/100 mL", "MPN/100ml": "MPN/100 mL", "CFU/100ml": "CFU/100 mL"};
 const wqNumber = (x) => (/^\d+$/.test(x) ? Number(x).toLocaleString("en-US") : x);
-const wqResult = (r) => `${r.qualifier && r.qualifier !== "=" ? esc(r.qualifier) : ""}${esc(wqNumber(r.result))}`
-  + `\u00a0${esc(WQ_UNITS[r.units] || r.units)}`;
+const wqCount = (r) => `${r.qualifier && r.qualifier !== "=" ? esc(r.qualifier) : ""}${esc(wqNumber(r.result))}`;
+const wqResult = (r) => `${wqCount(r)}\u00a0${esc(WQ_UNITS[r.units] || r.units)}`;
 // The sample's own date and wall-clock time, as the county gives them
 // (Pacific): "Oct 28", "6:28 AM", with PST or PDT as `clock`'s.
 const wqDay = (key) => dayParts(key).toLocaleString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
@@ -3722,39 +3766,218 @@ const wqClock = (key, hms) => {
   const zone = CoastTime.zone(wall - CoastTime.offset(wall + 8 * 3600000));
   return `${h % 12 || 12}:${String(m).padStart(2, "0")}\u00a0${h < 12 ? "AM" : "PM"}${zone.replace(" ", "\u00a0")}`;
 };
+const wqOn = (key) => wqDay(key).replace(" ", "\u00a0");
+const wqLead = (b) => (b.sample && b.sample.results.length ? b.sample.results[b.sample.lead || 0] : null);
+// Named only when it is not Enterococcus.
+const wqWhat = (r) => (r.parameter === "Enterococcus" ? "" : `${esc(r.parameter)} `);
+const wqUntil = (b, B) => (b.event && b.event.lifted_utc && Date.parse(b.event.lifted_utc) > Date.parse(B.built_utc)
+  ? ` until ${alertClock(b.event.lifted_utc)}` : "");
 function briefWater(B) {
   const W = B.water_quality;
   if (!W) return [];
-  const built = Date.parse(B.built_utc);
   return (W.breaks || []).map((b) => {
-    const e = b.event, s = b.sample;
-    const until = e && e.lifted_utc && Date.parse(e.lifted_utc) > built ? ` until ${alertClock(e.lifted_utc)}` : "";
-    const status = b.status ? `${briefNum(b.status)}${until}`
+    const status = b.status ? `${briefNum(b.status)}${wqUntil(b, B)}`
       : W.checked_utc ? `Status not read since ${briefAt(W.checked_utc, B)}` : "Status not read yet";
-    const lead = s && s.results.length ? s.results[s.lead || 0] : null;
-    const sample = lead ? `${lead.parameter === "Enterococcus" ? "" : `${esc(lead.parameter)} `}`
-      + `${briefNum(wqResult(lead))} on\u00a0${wqDay(s.date).replace(" ", "\u00a0")}` : "no sample yet";
-    const since = b.status === "Open" ? b.open_since_utc : e ? e.issued_utc : null;
-    const when = [since ? `${b.status} since ${briefAt(since, B)}` : null,
-      `${esc(b.name)} (${esc(b.station)})`,
-      lead ? `sampled ${wqDay(s.date)}, ${wqClock(s.date, s.time)}: ${esc(lead.parameter)} (${esc(lead.method)})` : null,
-      "County of San Diego DEHQ"];
-    return {key: `wq-${b.id}`, label: WQ_LABEL[b.id] || b.id, status, sample, dir: lead ? s.change || null : null,
-            when: when.filter(Boolean).join(" · ")};
+    const lead = wqLead(b);
+    const sample = lead ? `${wqWhat(lead)}${briefNum(wqResult(lead))} on\u00a0${wqOn(b.sample.date)}` : "no sample yet";
+    return {id: b.id, label: WQ_LABEL[b.id] || b.id, status, sample, dir: lead ? b.sample.change || null : null,
+            says: wqSays(b, B)};
   });
 }
-// A row: its name and status on the first grid line, the sample and its
-// arrowhead on the second; tapped, what it says.
-function briefWaterRow(r, B) {
-  const open = BRIEF_ROWS.has(r.key);
-  return `<button type="button" class="brief-row brief-wq" data-brief-row="${r.key}" aria-expanded="${open}">`
-    + `<span class="brief-key">${r.label}</span><span class="brief-val wq-status">${r.status}</span>`
-    + `<span class="brief-dir wq-dir">${briefArrow(r.dir)}</span><span class="brief-val wq-sample">${r.sample}</span>`
-    + `</button><div class="brief-when"${open ? "" : " hidden"}>${briefRowWhen(r, B)}</div>`;
-}
-// A row's words, for the record and docs/briefing_wording.md: the status,
-// then the sample and its arrow's word.
+// A station's words, for the record: the status, then the sample and its
+// arrow's word, as its row said them until the map.
 const briefWaterText = (r) => `${r.label} ${r.status}; ${r.sample}${r.dir ? `, ${r.dir}` : ""}`;
+// The line under the map (owner's words, 2026-12-24): "Center is Open, with
+// 949 copies/100 mL on Dec 23, down from 4,436 on Dec 22.", the county's own
+// end said while it lies ahead ("under an Advisory until 11 AM Mon"), and up,
+// down or about the same against the sample before it (`briefing.wq_change`,
+// steady within x1.5 either side); "Status since 10:41 AM, sampled at
+// 8:25 AM."; then the station, the test and whose it is. A status read too
+// long ago is not said; when it was read is.
+function wqSays(b, B) {
+  const name = WQ_LABEL[b.id] || b.id, r = wqLead(b), s = b.sample, W = B.water_quality;
+  const is = {Open: "is", Closed: "is", Advisory: "is under an", Warning: "is under a"}[b.status] || "is";
+  let sample = ", with no sample yet";
+  if (r) {
+    const p = s.previous, was = p ? `${wqCount(p)} on ${wqOn(p.sample_date)}` : "";
+    const turn = {up: `, up from ${was}`, down: `, down from ${was}`, steady: `, about the same as ${was}`}[p && s.change];
+    sample = `${wqWhat(r)}${briefNum(wqResult(r))} on ${briefNum(wqOn(s.date))}${turn || ""}`;
+    sample = b.status ? `, with ${sample}` : `; its newest sample had ${sample}`;
+  }
+  const since = b.status === "Open" ? b.open_since_utc : b.status && b.event ? b.event.issued_utc : null;
+  return [
+    (b.status ? `${name} ${is} ${briefNum(b.status)}${wqUntil(b, B)}`
+      : W.checked_utc ? `${name}\u2019s status has not been read since ${briefAt(W.checked_utc, B)}`
+        : `${name}\u2019s status has not been read yet`) + `${sample}.`,
+    (since ? `Status since ${briefAt(since, B)}` : "")
+      + (r ? `${since ? ", sampled" : "Sampled"} at ${wqClock(s.date, s.time)}` : "") + ".",
+    [`${esc(b.name)} (${esc(b.station)})`, r && `${esc(r.parameter)} (${esc(r.method)})`,
+      "County of San Diego DEHQ"].filter(Boolean).join(", ") + ".",
+  ].filter((x) => x !== ".");
+}
+// The station whose news is newest, picked until the reader picks (owner's
+// call, 2026-12-24): its status changing, or a result reaching us; results
+// that came together, the one sampled last.
+function wqNewest(B) {
+  const built = Date.parse(B.built_utc);
+  const at = (iso) => { const ms = Date.parse(iso || ""); return ms <= built ? ms : 0; };
+  const news = ((B.water_quality || {}).breaks || []).map((b) => {
+    const since = b.status === "Open" ? b.open_since_utc : b.status && b.event ? b.event.issued_utc : null, s = b.sample;
+    return {id: b.id, ms: Math.max(at(since), ...((s && s.results) || []).map((r) => at(r.first_seen_utc))),
+            taken: s ? `${s.date} ${s.time}` : ""};
+  });
+  news.sort((p, q) => q.ms - p.ms || (q.taken > p.taken ? 1 : q.taken < p.taken ? -1 : 0));
+  return news.length ? news[0].id : null;
+}
+const wqTone = (status) => ({Open: "wq-is-open", Advisory: "wq-is-advisory", Warning: "wq-is-warning",
+  Closed: "wq-is-closed"}[status] || "wq-is-unread");
+
+// THE MAP. `WQ_PICK` is the picked station and `WQ_TAPPED` whether the reader
+// picked it, both kept across a redraw, not a reload. `WQ_SEABED` is the
+// seabed cut for it (`forecast.briefmap`), fetched with the page's other
+// payloads: null until it answers, false when it did not. The pills stand on
+// their stations without it, so only the picture waits. With no seabed, or
+// a station the county's position has not been read for, there is no map to
+// draw, and every station's line is listed instead.
+let WQ_PICK = null, WQ_TAPPED = false, WQ_SEABED = null, WQ_H = 208, WQ_SITES = [];
+const wqLine = (b, says) => `<span class="wq-mark ${wqTone(b.status)}" aria-hidden="true"></span><span>${
+  says.map((x, i) => `<span class="${i === says.length - 1 ? "src" : "says"}">${x}</span>`).join("")}</span>`;
+function wqBlock(B, rows) {
+  const sites = B.water_quality.breaks;
+  if (WQ_SEABED === false || !sites.every((b) => b.at)) {
+    return `<div class="brief-block brief-wqmap">${sites.map((b, i) =>
+      `<div class="brief-sun wq-line listed">${wqLine(b, rows[i].says)}</div>`).join("")}</div>`;
+  }
+  if (!WQ_TAPPED) WQ_PICK = wqNewest(B);
+  const i = sites.findIndex((b) => b.id === WQ_PICK);
+  return `<div class="brief-block brief-wqmap"><div class="wqm" role="group" aria-label="Water quality by station"`
+    + ` style="height:${WQ_H}px"></div><button type="button" class="brief-sun wq-line" id="wq-line"${i < 0 ? " hidden" : ""}>`
+    + `${i < 0 ? "" : wqLine(sites[i], rows[i].says)}</button></div>`;
+}
+// Where the map sits: North's station WEST px in from the left and Glorietta's
+// EAST px in from the right, room for their words; never nearer than MPP
+// metres a pixel, and then centred. In pixels, x and y of each station.
+const WQ_TOP = 26, WQ_WEST = 18, WQ_EAST = 90, WQ_MPP = 9.4;
+const WQ_KX = 93788, WQ_KY = 110898.8;      // metres a degree at Coronado, as the cut's (`briefmap.scale`)
+function wqFit(sites, width) {
+  const lon = sites.map((b) => b.at[1] * WQ_KX), lat = sites.map((b) => -b.at[0] * WQ_KY);
+  const x0 = Math.min(...lon), across = Math.max(...lon) - x0, room = width - WQ_WEST - WQ_EAST;
+  const mpp = Math.max(WQ_MPP, across / room);
+  const left = x0 - (WQ_WEST + Math.max(0, (room - across / mpp) / 2)) * mpp, top = Math.min(...lat) - WQ_TOP * mpp;
+  return {mpp, left, top, at: lon.map((x, i) => [(x - left) / mpp, (lat[i] - top) / mpp])};
+}
+// The seabed as one SVG, made once and moved into each redraw's map.
+let WQ_SEA = null;
+function wqSea(F, width, height) {
+  const D = WQ_SEABED;
+  if (!D) return;
+  if (!WQ_SEA || WQ_SEA.from !== D) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "wq-sea");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.innerHTML = D.paths.map(([kind, band, d]) =>
+      `<path class="${kind !== "fill" ? kind : band < 0 ? "land" : `b${band}`}" d="${d}"/>`).join("");
+    WQ_SEA = {from: D, svg};
+  }
+  WQ_SEA.svg.setAttribute("viewBox", `${F.left - D.origin[1] * WQ_KX} ${F.top + D.origin[0] * WQ_KY} `
+    + `${width * F.mpp} ${height * F.mpp}`);
+  return WQ_SEA.svg;
+}
+// A pill covers its station, which is WQ_IN px in from its left end, or from
+// its right (South's, clear of Glorietta's). The words: North's right of the
+// pill, Center's and South's under theirs, Glorietta's over, each on its
+// pill's left edge (owner's placements, 2026-12-24). The map is as tall as
+// they need.
+const WQ_IN = 9, WQ_EDGE = 8, WQ_FROM_RIGHT = new Set(["coronado_south"]);
+const WQ_WORDS = {
+  coronado_north: (p, h) => [p.l + p.w + 8, p.t + (p.h - h) / 2],
+  glorietta_bay: (p, h) => [p.l + 1, p.t - h - 5],
+  under: (p) => [p.l + 1, p.t + p.h + 5],
+};
+function wqMount() {
+  const m = document.querySelector(".briefing .wqm"), width = m ? m.clientWidth : 0;
+  if (!width || !BRIEFING) return;
+  const sites = BRIEFING.water_quality.breaks, F = wqFit(sites, width);
+  const held = (l, w) => Math.max(WQ_EDGE, Math.min(l, width - WQ_EDGE - w));
+  const focus = m.contains(document.activeElement) ? document.activeElement.dataset.wq : null;
+  m.innerHTML = `<span class="wq-credit">Seabed USGS CoNED</span>` + sites.map((b) => {
+    const r = wqLead(b), on = b.id === WQ_PICK, name = WQ_LABEL[b.id] || b.id, status = b.status || "Not read";
+    const said = r ? `${wqCount(r)} · ${wqOn(b.sample.date)}` : "No sample";
+    return `<span class="wqp ${wqTone(b.status)}${on ? " on" : ""}" aria-hidden="true">${status}</span>`
+      + `<button type="button" class="wql at-${b.id}" data-wq="${b.id}" aria-expanded="${on}" aria-controls="wq-line"`
+      + ` aria-label="${name}, ${status}, ${said}"><span class="name">${name}</span><span>${said}</span></button>`;
+  }).join("");
+  const pills = [...m.querySelectorAll(".wqp")], words = [...m.querySelectorAll(".wql")];
+  // Every size read before anything moves: one layout, not eight.
+  const size = (el) => ({w: el.offsetWidth, h: el.offsetHeight});
+  const P = pills.map(size), L = words.map(size);
+  WQ_SITES = sites.map((b, i) => {
+    const [x, y] = F.at[i], p = P[i], w = L[i];
+    p.l = held(WQ_FROM_RIGHT.has(b.id) ? x + WQ_IN - p.w : x - WQ_IN, p.w);
+    p.t = y - p.h / 2;
+    const [l, t] = (WQ_WORDS[b.id] || WQ_WORDS.under)(p, w.h);
+    w.l = held(l, w.w);
+    w.t = Math.max(6, t);
+    return {id: b.id, pill: p, words: w};
+  });
+  WQ_H = Math.round(Math.max(...WQ_SITES.flatMap((s) => [s.pill.t + s.pill.h, s.words.t + s.words.h])) + 8);
+  WQ_SITES.forEach((s, i) => {
+    pills[i].style.cssText = `left:${s.pill.l}px;top:${s.pill.t}px`;
+    words[i].style.cssText = `left:${s.words.l}px;top:${s.words.t}px`;
+  });
+  m.style.height = `${WQ_H}px`;
+  const picture = wqSea(F, width, WQ_H);
+  if (picture) m.prepend(picture);
+  m.classList.toggle("drawn", !!picture);
+  if (focus) m.querySelector(`[data-wq="${focus}"]`).focus({preventScroll: true});
+}
+const WQ_WIDTH = new WeakMap();
+const wqResize = typeof ResizeObserver === "undefined" ? null
+  : new ResizeObserver((entries) => entries.forEach(({target, contentRect}) => {
+    if (contentRect.width && WQ_WIDTH.get(target) !== contentRect.width) {
+      WQ_WIDTH.set(target, contentRect.width);
+      wqMount();
+    }
+  }));
+function fitWaterMap() {
+  const m = document.querySelector(".briefing .wqm");
+  if (wqResize) wqResize.disconnect();
+  if (!m) return;
+  WQ_WIDTH.set(m, m.clientWidth);
+  wqMount();
+  if (wqResize) wqResize.observe(m);
+}
+// Laid out again once the page's fonts are in, its words measured in them.
+if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => wqMount());
+}
+// A tap takes the station whose pill or words are nearest it, within a
+// finger's reach. `WQ_DOWN` is where the finger landed: a phone's browser
+// moves a tap's click onto the nearest button, which can be the words of the
+// station next to the one tapped.
+const WQ_REACH = 22;
+let WQ_DOWN = null;
+function wqTapped(e, m) {
+  if (e.detail === 0) return (e.target.closest("[data-wq]") || {dataset: {}}).dataset.wq;      // a key's
+  const r = m.getBoundingClientRect(), at = WQ_DOWN || e, x = at.clientX - r.left, y = at.clientY - r.top;
+  const off = (q) => Math.hypot(Math.max(q.l - x, 0, x - q.l - q.w), Math.max(q.t - y, 0, y - q.t - q.h));
+  const near = WQ_SITES.map((s) => [Math.min(off(s.pill), off(s.words)), s.id]).sort((p, q) => p[0] - q[0])[0];
+  return near && near[0] <= WQ_REACH ? near[1] : null;
+}
+// The picked station's line opens under the map, and goes when it, or the
+// station, is tapped again.
+function wqPick(id) {
+  const line = $("wq-line"), i = BRIEFING.water_quality.breaks.findIndex((b) => b.id === id);
+  if (!line || i < 0) return;
+  const was = WQ_PICK;
+  WQ_TAPPED = true;
+  WQ_PICK = id === was ? null : id;
+  if (WQ_PICK) line.innerHTML = wqLine(BRIEFING.water_quality.breaks[i], briefWater(BRIEFING)[i].says);
+  wqMount();
+  const settled = () => { briefEdges(false); if (WQ_PICK) briefReveal(line); };
+  if (was && WQ_PICK) { line.hidden = false; settled(); } else slideFolds([line], !!WQ_PICK, null, settled);
+}
 
 // The day's turns, AM / PM by each turn's own clock (predicted, with the
 // gauge's departure, as the card's). Drawn as the day's curve (owner's
@@ -4572,7 +4795,7 @@ function slideBrief(body, open) {
   BRIEF_MOVES.forEach((a) => a.cancel());
   BRIEF_MOVES = [];
   body.classList.remove("moving");
-  if (open) body.hidden = false;
+  if (open) { body.hidden = false; wqMount(); }
   briefEdges(true);
   const still = WIDE() || typeof body.animate !== "function"
     || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -4717,9 +4940,9 @@ function briefingFold(B) {
   if (!parts) return "";
   // NWS's alerts the top line (owner's call, 2026-10-24); the tide above
   // the conditions (owner's call, 2026-10-23); then the water, its
-  // temperature over the county's water quality at each break, and the
-  // other conditions under it, a block of their own (owner's request,
-  // 2026-10-31, replacing water quality last).
+  // temperature over the county's water quality (its map since 2026-12-24),
+  // and the other conditions under it, a block of their own (owner's
+  // request, 2026-10-31, replacing water quality last).
   const waterRows = parts.conditions.filter((r) => r.key === "water");
   const otherRows = parts.conditions.filter((r) => r.key !== "water");
   const sun = briefSunBlock(B, nowMs);
@@ -4733,9 +4956,8 @@ function briefingFold(B) {
     // from the alerts to the day's sunrise and sunset, which stayed: the
     // next of the two since 2026-12-20.
     sun && `<div class="brief-block brief-sunblock">${sun}</div>`,
-    (waterRows.length || parts.water_quality.length)
-      && `<div class="brief-block brief-cond brief-water">${waterRows.map((r) => briefCondRow(r, B)).join("")}`
-       + `${parts.water_quality.map((r) => briefWaterRow(r, B)).join("")}</div>`,
+    waterRows.length && `<div class="brief-block brief-cond brief-water">${waterRows.map((r) => briefCondRow(r, B)).join("")}</div>`,
+    parts.water_quality.length && wqBlock(B, parts.water_quality),
     otherRows.length && `<div class="brief-block brief-cond">${otherRows.map((r) => briefCondRow(r, B)).join("")}</div>`,
   ].filter(Boolean);
   if (!blocks.length) return "";
@@ -12452,6 +12674,7 @@ function drawLive() {
   $("briefing").hidden = !brief;
   $("briefing").innerHTML = brief;
   fitBriefLine();
+  fitWaterMap();
   if (briefLineResize) {
     briefLineResize.disconnect();
     if (brief) briefLineResize.observe(document.querySelector("[data-brief-line]"));
@@ -13364,6 +13587,19 @@ function refreshBriefing() {
     .catch(() => null);
 }
 
+// The water quality map's seabed (`forecast.briefmap`): fetched once a visit,
+// and asked for again with each refresh only while it has not answered.
+function refreshWaterMap() {
+  if (WQ_SEABED) return Promise.resolve(null);
+  const lost = () => (WQ_SEABED === false ? null
+    : {name: "watermap", chain: "now", flash: false, adopt: () => { WQ_SEABED = false; }});
+  return fetch(fresh(`${SEABED}briefing.json`), {cache: "no-store"})
+    .then((r) => (r.ok ? r.json() : null))
+    .then((got) => (!got || !got.paths ? lost()
+      : {name: "watermap", chain: "now", flash: false, adopt: () => { WQ_SEABED = got; }}))
+    .catch(lost);
+}
+
 // Rebuilt with every collection from the alerts it archives; drawn on the
 // Forecast tab alone, without the flash, as a line above the cards.
 function refreshAlerts() {
@@ -13492,7 +13728,7 @@ let REFRESH_TICKS = 0;
 function refreshTick() {
   REFRESH_TICKS += 1;
   const due = [refreshNow, refreshMeasured, refreshSeries, refreshWindTide, refreshOrigins,
-    refreshBuoys, refreshBriefing, refreshAlerts];
+    refreshBuoys, refreshBriefing, refreshWaterMap, refreshAlerts];
   if (REFRESH_TICKS % FORECAST_EVERY === 0) due.push(refreshSeriesAll, refreshForecast, ...ARCHIVE_REFRESHERS);
   refreshTogether(due);
 }
@@ -13730,6 +13966,9 @@ function boot(data, observed, measured, series, windtide) {
   window.addEventListener("resize", () => briefEdges(true), {passive: true});
   $("fc-alerts").addEventListener("click", toggleAlert);
   $("fc-alert-toggle").addEventListener("click", toggleFcAlerts);
+  $("briefing").addEventListener("pointerdown", (e) => {
+    WQ_DOWN = {clientX: e.clientX, clientY: e.clientY};
+  }, {passive: true});
   $("briefing").addEventListener("click", (e) => {
     // The line carried on is the line's, so it opens and shuts the fold
     // as the line does (owner's request, 2026-11-02).
@@ -13743,6 +13982,8 @@ function boot(data, observed, measured, series, windtide) {
       if (open) BRIEF_ROWS.add(row.dataset.briefRow); else BRIEF_ROWS.delete(row.dataset.briefRow);
       if (open) briefReveal(row.nextElementSibling);
     }
+    const map = e.target.closest(".wqm");
+    if (map) wqPick(wqTapped(e, map)); else if (e.target.closest("#wq-line")) wqPick(WQ_PICK);
   });
 
   // The wide screen's Briefing is read when the reader is at the page.
@@ -13754,7 +13995,7 @@ function boot(data, observed, measured, series, windtide) {
 
   if (!adoptForecast(data, null)) return;
   // The payloads the first draw does without, filled as one update.
-  refreshTogether([refreshOrigins, refreshBuoys, refreshBriefing, refreshAlerts]);
+  refreshTogether([refreshOrigins, refreshBuoys, refreshBriefing, refreshWaterMap, refreshAlerts]);
 
   $("when").onchange = (e) => { const i = seekDayPick(e.target.value); if (i != null) choose(i); };
   $("when-hour").onchange = (e) => {

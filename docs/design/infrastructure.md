@@ -168,6 +168,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   (SiteId is ignored and every station came back), and only a station's
   own rows are filed under it; the posting report pages past 1,000 rows
   and lists an event once per beach group, its free text differing.
+  Positions come from `HomeBlockNew.GetSiteById`, every site in one call;
+  `SampleBlock.GetSiteById` has the same fields and answers 0.0, 0.0.
   Probe allow-list only: run 3's deny-list let a server action named
   MigrateSample through (refused for want of a role). Denied from a
   session; not in the staleness alert. **Read EVERY collection** (owner's

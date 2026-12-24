@@ -68,6 +68,8 @@ none, so `load_grid` reads each grid as the rays do, with the imaged outlines
 `retrieved_utc` and the island outlines' fingerprint, so a test can tell when
 a grid has been fetched again, or the islands changed, and the seabed not
 redrawn. The bathymetry workflows redraw it after every fetch.
+`briefing.json` is the Briefing's water quality map, cut from two of these
+files (`forecast.briefmap`), and redrawn with them.
 Derived but tracked, as `data/series/` is: a collection cannot build it.
 """
 
@@ -85,6 +87,7 @@ import numpy as np
 
 from collector.datums import datums_path, mhw_above_msl_m
 
+from . import briefmap
 from . import utm as U
 from .mapdata import fingerprint
 from .raytrace import BATHY_DIR, ISLANDS_FILE, Grid, with_islands
@@ -351,6 +354,8 @@ def build(out: Path = OUT_DIR, directory: Path = BATHY_DIR) -> dict:
                                   "sha": fingerprint(path)})
         print(f"{name}: from zoom {minzoom}, {len(feats)} features, {path.stat().st_size / 1e3:.0f} KB")
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+    if all((out / f"{t}.geojson").exists() for t in briefmap.TIERS):
+        briefmap.build(out)
     return manifest
 
 
@@ -377,7 +382,7 @@ def check(out: Path = OUT_DIR, directory: Path = BATHY_DIR) -> list[str]:
         f = out / tier["file"]
         if not f.exists() or f.stat().st_size != tier["bytes"] or fingerprint(f) != tier.get("sha"):
             problems.append(f"{tier['name']}: {f.name} missing or not the file the manifest names")
-    return problems
+    return problems + briefmap.check(out)
 
 
 def main(argv: list[str] | None = None) -> int:

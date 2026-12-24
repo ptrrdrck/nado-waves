@@ -533,6 +533,56 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    yet: how soon
    a sample or an advisory reaches the site (each result's `first_seen_utc`
    is in the payload for that).
+   **THE MAP, since 2026-12-24** (owner's request and design, from a mock in
+   four rounds; `wqBlock`, `wqMount`, `wqSays`): the four rows gave way to
+   the break folds' own seabed across the whole Briefing, to the cards' edges,
+   as tall as its words need (175-217 px). Each station is a PILL saying its
+   status, on its own spot, with its name and newest result ("949 · Dec 23")
+   beside it. The owner's calls: the Status design of five; Open the status
+   dot's green, Closed its red, Advisory a yellow of their strength
+   (`#EABF35`, OKLCH .82 .153 90), Warning "the same hues of blue and orange
+   like its sign" -- blue `#64BBF1`, orange `#F2832D` as the edge. The orange
+   is the hue of the county site's own warning icon (`#FF8000`); the blue is
+   ESTIMATED from descriptions of the sign, which has not been seen. No
+   outline round the map; the picked pill a thin ink line with the map
+   showing in the gap; North's words right of its pill, Center's and South's
+   under, Glorietta's over, all left-aligned; Center's pill running right
+   from its station (`WQ_FROM_RIGHT` is South's alone), clear of North's.
+   The line under the map is the sunrise line's style, in the owner's words:
+   "Center is Open, with 949 copies/100 mL on Dec 23, down from 4,436 on
+   Dec 22." / "Status since 10:41 AM, sampled at 8:25 AM." / and, small and
+   faint, "Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR),
+   County of San Diego DEHQ." The station open at first is the most recently
+   updated (`wqNewest`: its status changing, or a result's `first_seen_utc`;
+   a tie goes to the one sampled last), until the reader taps one, which
+   holds for the visit. The sample's arrowhead is gone: the line says it.
+   **The record's words did not change** (`briefWaterText`), so the map was
+   no update.
+   *Where a station is* is the county's: `beachwater.positions` reads its
+   own map's `HomeBlockNew.GetSiteById` once a day into state.json, matched
+   by record id AND name, and the payload carries it as `at`
+   (`SampleBlock.GetSiteById` answers 0.0, 0.0: not a position). Read
+   24 Dec 2026: EH-060 32.685586, -117.194319; EH-050 32.68184, -117.18526;
+   IB-079 32.674066, -117.1723; EH-080 32.675214, -117.168181.
+   *The picture* is `data/seabed_vector/briefing.json` (`forecast.briefmap`),
+   the regional and nearshore vectors cut to the widest view and simplified
+   to 3 m: 36 KB, 9.5 KB compressed, one SVG, against the map library and
+   420 KB. Its colours are `MAP_THEMES`' first bands as CSS variables, pinned
+   by `tests/test_brief_map.py`. It is always in colour, as the roses' sea
+   is, whatever the maps' own look is set to.
+   *With no picture or no position* every station's line is listed
+   (`.wq-line.listed`): the page as it stands before the first collection
+   with positions, or when the file is not fetched. While it is on its way
+   the pills stand on plain water.
+   *A tap* takes the pill or words nearest where the finger LANDED, within
+   22 px (`wqTapped`): a phone's browser moves a tap's click to the nearest
+   button, and a tap on Center's mark picked North's words. Checked in
+   Chromium with simulated touch, 320 to 1,700 px, light and dark, every
+   status and the longest counts: nothing overlaps, every pill covers its
+   station, and a sideways swipe on the map turns the page and picks
+   nothing. A tap is drawn in 20-30 ms (110-160 at a quarter of the speed);
+   that swipe's frames are the old page's, at a quarter speed too (mean 18.5
+   ms against 18.8). NOT tried on an iPhone.
    **Glorietta Bay, a fourth row after the breaks'** (EH-080, site 14;
    owner's request, 2026-12-24): on the bay side and no break, so it stands
    under `bay` in `beachwater.json` (`beachwater.stations` is both groups)

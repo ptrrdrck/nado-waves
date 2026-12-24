@@ -1902,7 +1902,7 @@ class TestAnUpdateLandsOnce:
         assert 'document.addEventListener("visibilitychange", () => landUpdate([]));' in SOURCE
 
     def test_the_first_fill_does_not_flash(self):
-        assert "refreshTogether([refreshOrigins, refreshBuoys, refreshBriefing, refreshAlerts]);" in SOURCE
+        assert "refreshTogether([refreshOrigins, refreshBuoys, refreshBriefing, refreshWaterMap, refreshAlerts]);" in SOURCE
         assert "flash: BUOYS != null" in _body("refreshBuoys")
 
     def test_a_redraw_carries_a_running_flash(self):
@@ -2156,8 +2156,9 @@ class TestTheCdnCannotServeAStalePayload:
 
         # 19 since 2026-11-10: the Swell card map's map.json and fill.json;
         # 20 since 2026-12-01: quotes.json; 23 since 2026-12-23: the charts'
-        # archives, windtide_all.json, the forecast's three, and their refresh.
-        assert SOURCE.count('{cache: "no-store"}') == 23
+        # archives, windtide_all.json, the forecast's three, and their refresh;
+        # 24 since 2026-12-24: the Briefing's water quality map.
+        assert SOURCE.count('{cache: "no-store"}') == 24
 
     def test_fresh_appends_without_breaking_an_existing_query(self):
         """`SOURCE` is overridable via `?data=`, so the URL may already carry a
@@ -5301,13 +5302,36 @@ class TestTheBriefing:
         bars = self.BLOCK[self.BLOCK.index("function briefBars"):]
         assert 'if (d[1] == null) return "";' in bars[:bars.index("\n}\n")]
 
-    def test_a_water_quality_row_has_no_sparkline(self):
-        """Owner's request, 2026-12-24, reversing 2026-11-01's: the status and
-        the sample take the row's width; the water temperature keeps its line."""
-        water = self.BLOCK[self.BLOCK.index("function briefWater(B)"):self.BLOCK.index("const briefWaterText")]
-        assert "briefSpark" not in water and "brief-trend" not in water
-        assert ".brief-row.brief-wq .wq-status{grid-column:3 / 5;grid-row:1}" in SOURCE
-        assert ".brief-row.brief-wq .wq-sample{grid-column:3 / 5;grid-row:2}" in SOURCE
+    def test_the_water_quality_is_a_map_with_the_picked_stations_line(self):
+        """Owner's design, 2026-12-24, in place of a row a station: the words
+        and the picking are run in tests/test_brief_map.py; this is where it
+        stands and what it falls back to."""
+        for gone in ("briefWaterRow", "brief-wq ", "wq-status", "wq-sample"):
+            assert gone not in SOURCE, gone
+        block = self.BLOCK[self.BLOCK.index("function wqBlock(B, rows)"):]
+        block = block[:block.index("\n}\n")]
+        # No picture, or a station with no position: every line, listed.
+        assert "if (WQ_SEABED === false || !sites.every((b) => b.at)) {" in block
+        assert 'class="brief-sun wq-line listed"' in block and "if (!WQ_TAPPED) WQ_PICK = wqNewest(B);" in block
+        # Laid out as the fold opens, before its height is measured, and on
+        # every redraw before the reader's place in the fold is put back.
+        assert "if (open) { body.hidden = false; wqMount(); }" in SOURCE
+        live = SOURCE[SOURCE.index("function drawLive() {"):]
+        assert live.index("fitWaterMap();") < live.index("briefBody.scrollTop = BRIEF_SCROLL")
+        # A tap goes by where the finger landed, not the browser's button.
+        assert 'WQ_DOWN = {clientX: e.clientX, clientY: e.clientY};' in SOURCE
+        assert "wqPick(wqTapped(e, map))" in SOURCE
+        # Warning wears its sign's two colours, and no outline round the map.
+        assert ".wq-is-warning{background:#64BBF1;box-shadow:inset 0 0 0 2px #F2832D}" in SOURCE
+        rule = SOURCE[SOURCE.index("\n.wqm{") + 1:]
+        assert "border:" not in rule[:rule.index("}")] and "box-shadow" not in rule[:rule.index("}")]
+
+    def test_the_maps_seabed_is_one_of_the_pages_payloads(self):
+        fetch = SOURCE[SOURCE.index("function refreshWaterMap() {"):]
+        fetch = fetch[:fetch.index("\n}\n")]
+        assert 'fetch(fresh(`${SEABED}briefing.json`), {cache: "no-store"})' in fetch
+        assert "if (WQ_SEABED) return Promise.resolve(null);" in fetch          # once a visit
+        assert SOURCE.count("refreshBriefing, refreshWaterMap, refreshAlerts]") == 2
 
     def test_the_tides_are_the_days_curve_whose_words_are_unchanged(self):
         """Owner's choices, 2026-10-23: the day's curve, strictly today, each

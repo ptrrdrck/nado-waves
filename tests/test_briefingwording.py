@@ -2,6 +2,7 @@
 (docs/briefing_wording.md, docs/briefing_sentences.md). Pins the docs to the
 page, and the claims the formula exists to get right."""
 
+import json
 import re
 import shutil
 
@@ -181,7 +182,7 @@ def test_the_model_never_appears(cases):
 
 def test_nothing_built_draws_no_fold(cases):
     assert cases["X1"] == {"line": None, "alerts": [], "swell": [], "conditions": [], "tides": [],
-                           "water_quality": []}
+                           "water_quality": [], "water_says": []}
 
 
 def test_nws_alerts_are_the_top_line_by_nws_name_and_end(cases):
@@ -237,6 +238,43 @@ def test_a_day_of_several_results_leads_with_the_one_the_story_picked(cases):
 def test_a_status_read_too_long_ago_is_not_said_and_when_it_was_read_is(cases):
     for row in cases["S1"]["water_quality"]:
         assert "Open" not in row and "Status not read since 2:35 AM" in row and "copies/100 mL on" in row
+
+
+def test_a_tapped_stations_line_is_in_the_owners_words(cases):
+    """2026-12-24: the reading, then since when and when it was sampled, then
+    the station, the test and whose it is."""
+    north, center, south, bay = cases["Q1"]["water_says"]
+    assert center == ("Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. "
+                      "Status since Oct 20, 4:49 PM, sampled at 6:49 AM. "
+                      "Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.")
+    assert "about the same as 1,187 on Oct 20." in north and "with <195 copies/100 mL on Oct 22, down from 631" in south
+    assert " Sampled at 8:20 AM. Glorietta Bay (EH-080), " in bay          # no "since" known: none said
+    assert cases["R1"]["water_says"][0].startswith("North is under an Advisory until 11 AM Sat, with 1,379 ")
+    north, center, south, _ = cases["Z1"]["water_says"]
+    assert north.startswith("North is Open, with 2,957 copies/100 mL on Oct 20. ")      # no sample before it: no turn
+    assert center == ("Center is Open, with no sample yet. Status since Oct 20, 4:49 PM. "
+                      "Coronado Main Lifeguard Tower (EH-050), County of San Diego DEHQ.")
+    assert south.startswith("South is Closed, with ") and "until" not in south
+    for line in cases["S1"]["water_says"]:
+        assert "\u2019s status has not been read since 2:35 AM; its newest sample had " in line
+        assert "Open" not in line and "Status since" not in line
+    warned = {**briefingwording.QUIET, "water_quality": briefingwording._water(**{
+        briefingwording.N: {"status": "Warning", "event": briefingwording.RAIN, "open_since_utc": None}})}
+    assert says(warned)[0].startswith("North is under a Warning until 11 AM Sat, with ")
+
+
+def says(built):
+    got = briefingwording._node(briefingwording.code(briefingwording.PAGE.read_text(encoding="utf-8"))
+                                + briefingwording.TEXT + f"""
+const B = {json.dumps({**built, "updated_utc": built["built_utc"], "key": built["built_utc"]})};
+console.log(JSON.stringify(words(B, Date.parse(B.built_utc))));
+""")
+    return got["water_says"]
+
+
+def test_the_maps_line_is_not_kept_in_the_record():
+    """The record's words are the rows', so the map was no update."""
+    assert "water_says" not in briefingwording.render_issue(briefingwording.QUIET)
 
 
 def test_water_quality_words_are_an_update():
