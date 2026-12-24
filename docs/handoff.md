@@ -1848,7 +1848,7 @@ a shared piece; the charts' clock is San Diego's.
     empty, and docs.html and app_surface.md say San Diego's. Open: the owner's look on an iPhone set
     to another zone.
 
-### Group 39: the Briefing's water quality as a map -- built, no PR yet; branch claude/elegant-lamport-42by87
+### Group 39: the Briefing's water quality as a map -- merged (owner, 2026-12-24; PR #320, branch claude/elegant-lamport-42by87); item 76 open
 
 Owner's request, 2026-12-24, approved from a mock after four rounds.
 
