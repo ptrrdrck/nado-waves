@@ -1917,3 +1917,8 @@ Owner's request, 2026-12-24, picked from a mock.
     was measured: app_surface.md, "A tap breaks the title as a wave").
     **Open:** on an iPhone, how smooth it is and how soon it starts after the
     tap; the session had no graphics chip to measure with.
+84. **The alert's swipe heard wherever the finger is on the panel** -- merged
+    on the owner's word, 2026-12-24; same branch (item 81's swipe sometimes
+    scrolled the page). app_surface.md, "The hour's folded
+    alerts opened and shut by a swipe". **Open:** the cause is Chrome's; no
+    session knows whether Safari did it too.

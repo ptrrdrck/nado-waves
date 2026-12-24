@@ -1697,6 +1697,14 @@ iPhone at the top of the page, so the same technique is used.
   panel's edge. The 6 px before a touch counts as a swipe (15 where the
   browser holds the first moves back) are made up over the next few, not in
   one jump. Let go, it runs on by the trays' spring (`trayWay`).
+- **By where the finger is, not what the browser names.** Scrolled, a swipe up
+  sometimes scrolled the page and left the alert open. Chrome hands a touch
+  on the panel's plain foot to a button of the card under it when the
+  button's edge is within a few px: 8 of 820 touches tried down the page, all
+  in the panel's last 6 px, opening and shutting alike. A touch inside the
+  held panel is now followed on whatever element it was given to, for that
+  touch alone; a tap there is still the button's (owner's go-ahead,
+  2026-12-24).
 - **What opens it.** A flick (180 px a second), or half the way: the fold is
   40.5 px at 393 px wide, 63 at 320, and the trays' third would be 13 px.
 - **Scrolled**, the panel grows over the cards. They are held by where they

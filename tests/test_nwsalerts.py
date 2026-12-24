@@ -448,8 +448,8 @@ class TestThePage:
         pickers and the arrows; the strip is the card's part alone, there only
         while an alert is folded, and never for a mouse."""
         wire = self.pull("wireFcPull")
-        assert 'for (const el of [head, $("fc-warnings"), $("fc-stale"), $("fc-pull")])' in wire
-        assert 'touch.clientY < $("seek").getBoundingClientRect().bottom - 6) return;' in wire
+        assert 'const zone = [head, $("fc-warnings"), $("fc-stale"), $("fc-pull")];\n  for (const el of zone) {' in wire
+        assert 'if (panel && touch.clientY < $("seek").getBoundingClientRect().bottom - 6) return;' in wire
         assert PAGE.index('<section id="fc-panel">') < PAGE.index('id="fc-pull"') < PAGE.index('id="fc-conditions"')
         assert ".fc-pull{position:absolute;z-index:1;top:-18px;left:0;right:0;height:35.5px;" in PAGE
         assert "@media (hover:hover) and (pointer:fine){.fc-pull{display:none}}" in PAGE
@@ -465,6 +465,19 @@ class TestThePage:
         assert wire.index("P = null; return; }") < wire.index("e.preventDefault()") < wire.index("holdFcPull();")
         assert "if (!p.moved) return;" in wire and "|| pagerBusy()) return;" in wire
         assert "!fcAlertsFolded() || !fold.childElementCount" in wire
+
+    def test_a_finger_on_the_panel_is_heard_wherever_the_browser_sends_it(self):
+        """Owner's go-ahead, 2026-12-24. Chrome gives a touch on the panel's
+        plain foot to a button of the card just under its edge, and the swipe
+        scrolled the page. Judged by where the finger is; followed on that
+        button for the one touch, so its scroll and its taps stay its own."""
+        wire = self.pull("wireFcPull")
+        late = wire[wire.index('document.addEventListener("touchstart"'):]
+        assert 'head.dataset.mode !== "fixed" || zone.some((part) => part.contains(el))) return;' in late
+        assert "touch.clientY > at.bottom) return;" in late
+        assert late.index("start(e, true);") < late.index("if (!P || P.el !== el) return;") < late.index("hear(el);")
+        assert late.rstrip().endswith("}, {passive: true});")          # the page's own scroll never waits for it
+        assert 'el.removeEventListener("touchmove", move);' in late
 
     def test_a_redraw_mid_swipe_leaves_nothing_off_its_place(self):
         """It lands before the hour is drawn: where it was going if let go,
