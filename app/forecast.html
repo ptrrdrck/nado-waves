@@ -12647,10 +12647,20 @@ function patStrength(S, rh) {
   if (S.dry) return `It has partly reached North Island: ${air}, but ${wind}.`;
   return `It hasn’t reached North Island: ${wind}, and ${air}.`;
 }
-// The evidence line: the desert's pressures for the offshore classes, in
-// hPa on every Units setting (the number NWS quotes as "mb"; owner's call,
-// 2026-12-13), desert minus San Diego, so "+" pushes toward the coast; KNZY's
-// own reading for the rest, at the classified hour (`knzy`).
+// The evidence line: the desert's pressures for the offshore classes, desert
+// minus San Diego, so "+" pushes toward the coast; KNZY's own reading for the
+// rest, at the classified hour (`knzy`). A pressure difference follows the
+// Units setting (owner's call, 2026-12-24; it was hPa on every one), inHg to
+// hundredths: the classes' own lines, 5 and 8 hPa, are 0.15 and 0.24. The
+// rules stay in hPa (`forecast/windregime.py`). One that rounds to zero has
+// no sign.
+function patDiff(hpa, signed = true) {
+  const put = (v, n, unit) => {
+    const size = Math.abs(v).toFixed(n);
+    return `${signed && Number(size) ? SIGN[v > 0 ? "+" : "−"] : ""}${size} ${unit}`;
+  };
+  return dual(put(hpa / HPA_PER_INHG, 2, "inHg"), put(hpa, 1, "hPa"));
+}
 const PAT_STATIONS = [["san_dag_hpa", "dag_last_utc", "Daggett, Mojave"],
                       ["san_tph_hpa", "tph_last_utc", "Tonopah, Nevada"]];
 function patPressures(R) {
@@ -12660,8 +12670,7 @@ function patPressures(R) {
       const since = patSince(G[last], R.hour_utc);
       return `${name} <span class="pat-late">not in${since ? ` since ${since}` : ""}</span>`;
     }
-    const v = -G[key];
-    return `${name} ${v > 0 ? SIGN["+"] : v < 0 ? SIGN["−"] : ""}${Math.abs(v).toFixed(1)} hPa`;
+    return `${name} ${patDiff(-G[key])}`;
   }).join(" and ") + ".";
 }
 function patEvidence(R) {
@@ -12671,7 +12680,7 @@ function patEvidence(R) {
   switch (R.regime) {
     case "santa_ana": case "offshore_flow": return patPressures(R);
     case "prefrontal":
-      return M.hpa_12h == null ? "" : `Pressure at North Island down ${Math.abs(M.hpa_12h).toFixed(1)} hPa in 12 h`
+      return M.hpa_12h == null ? "" : `Pressure at North Island down ${patDiff(M.hpa_12h, false)} in 12 h`
         + (from && K.kt != null ? `, the wind from ${from} at ${speed(K.kt)}.` : ".");
     // The shift's own time, off the report's remark (round 11). Never "off the
     // sea": the shore box can read "Offshore" at North in the same wind.

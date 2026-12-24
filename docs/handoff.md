@@ -1568,7 +1568,8 @@ wait for Tests, don't merge." to each.
     its word only; score "front or southerly"; eddy / post-frontal read as
     the next rule. Round 2 of the mock: breaks in their own row, no rose,
     the gradient as two desert gauges.
-    Units: hPa in every setting (owner's call, 2026-12-13).
+    Units: the reader's setting (owner's call, 2026-12-24; hPa in every
+    setting before).
     **The "now" label fixed, tiers refitted (2026-12-13, same branch,
     report only; tide_wind_sun.md "The 'now' label fixed, and the tiers
     refitted"; BRIEFING §65; evidence in the notes'
