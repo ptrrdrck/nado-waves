@@ -333,7 +333,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         state.json, the last fetch (collector.sharklab, its
                         one writer)
     data/beach_water/   samples/<station>.csv, each sample once by the
-                        county's id (date and time Pacific, as given);
+                        county's id (date and time Pacific, as given), one
+                        it corrects a new row, the newest read;
                         events.csv, the four stations' advisories, closures
                         and warnings, a moved lift time a new row;
                         status.csv, each status change as first seen;

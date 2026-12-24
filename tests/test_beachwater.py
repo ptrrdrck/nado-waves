@@ -56,18 +56,40 @@ def test_the_sites_times_are_whole_seconds_utc_and_its_null_date_is_empty():
     assert bw.utc_text("1900-01-01T00:00:00") == "" and bw.utc_text(None) == ""
 
 
-def test_samples_are_kept_once_by_the_countys_id_and_a_changed_one_is_counted(tmp_path):
+def _archived(tmp_path, station="IB-079"):
+    with (tmp_path / "beach_water" / "samples" / f"{station}.csv").open() as fh:
+        return list(csv.DictReader(fh))
+
+
+def test_samples_are_kept_once_by_the_countys_id_and_a_corrected_one_is_a_new_row(tmp_path):
+    """Owner's request, 2026-12-24: show the county's corrected results, keep
+    both on file."""
     got = [bw.sample_row(_sample("7669", "2026-10-27", "195", "<")),
            bw.sample_row(_sample("7785", "2026-10-28", "420"))]
     assert got[0]["qualifier"] == "<" and got[0]["units"] == "Copies/100ml"
-    assert bw.store_samples(tmp_path, "IB-079", got, "2026-10-30T01:23:01Z") == (2, 0)
-    assert bw.store_samples(tmp_path, "IB-079", got, "2026-10-30T02:00:00Z") == (0, 0)
+    assert bw.store_samples(tmp_path, "IB-079", got, "2026-10-30T01:23:01Z") == (2, [])
+    assert bw.store_samples(tmp_path, "IB-079", got, "2026-10-30T02:00:00Z") == (0, [])
     changed = [dict(got[1], result="421")]
-    assert bw.store_samples(tmp_path, "IB-079", changed, "2026-10-30T03:00:00Z") == (0, 1)
-    with (tmp_path / "beach_water" / "samples" / "IB-079.csv").open() as fh:
-        kept = list(csv.DictReader(fh))
-    assert [r["result"] for r in kept] == ["195", "420"]
-    assert {r["first_seen_utc"] for r in kept} == {"2026-10-30T01:23:01Z"}
+    assert bw.store_samples(tmp_path, "IB-079", changed, "2026-10-30T03:00:00Z") == (
+        0, ["7785 of 2026-10-28: result '420' to '421'"])
+    assert bw.store_samples(tmp_path, "IB-079", changed, "2026-10-30T04:00:00Z") == (0, [])      # once, not each read
+    kept = _archived(tmp_path)
+    assert [(r["sample_id"], r["result"], r["first_seen_utc"]) for r in kept] == [
+        ("7669", "195", "2026-10-30T01:23:01Z"), ("7785", "420", "2026-10-30T01:23:01Z"),
+        ("7785", "421", "2026-10-30T03:00:00Z")]
+    assert [r["result"] for r in bw.newest_samples(kept)] == ["195", "421"]
+    # Corrected back: said again, and read as the county has it.
+    assert bw.store_samples(tmp_path, "IB-079", [got[1]], "2026-10-30T05:00:00Z")[1]
+    assert [r["result"] for r in bw.newest_samples(_archived(tmp_path))] == ["195", "420"]
+
+
+def test_a_blank_or_a_twice_listed_sample_is_no_correction(tmp_path):
+    one = bw.sample_row(_sample("7785", "2026-10-28", "420"))
+    other = dict(one, result="9")
+    bw.store_samples(tmp_path, "IB-079", [one], "2026-10-30T01:23:01Z")
+    for got in ([dict(one, result="")], [other, one], [one, other]):
+        assert bw.store_samples(tmp_path, "IB-079", got, "2026-10-30T02:00:00Z") == (0, [])
+    assert len(_archived(tmp_path)) == 1
 
 
 def test_an_event_listed_in_several_groups_is_kept_once_and_a_moved_lift_is_a_new_row(tmp_path):
