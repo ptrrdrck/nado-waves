@@ -6691,6 +6691,15 @@ class TestBuoyNamesAndTheOverdueDot:
         assert "const left = over ? 0 : isDue" in SOURCE
         assert ' stroke-dasharray="0 ${RING_C.toFixed(2)}"/>' in self.fn("statusRing")
 
+    def test_the_overview_strip_never_sizes_an_overdue_mark(self):
+        """An overdue dot, the Briefing's and the "Overdue" words carry the
+        class the overview strip's drawing does. Its size rule, once written
+        for the bare class, drew the 12 px dot as wide as its card."""
+        assert ".overview > .over{display:block;width:100%;" in SOURCE
+        assert not re.search(r"(?m)^\.over\{|[},]\s*\.over\{", SOURCE)
+        assert SOURCE.count('<svg class="over"') == len(re.findall(
+            r'<div class="overview"[^>]*>(?:`\s*\+ `)?<svg class="over"', SOURCE))
+
     def test_tanner_bank_is_singular_where_it_is_read(self):
         from forecast import live
         assert live.NAME_FIXES == {"Tanner Banks": "Tanner Bank"}
