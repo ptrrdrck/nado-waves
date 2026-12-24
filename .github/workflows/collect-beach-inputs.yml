@@ -105,7 +105,15 @@ jobs:
     timeout-minutes: 15
 
     steps:
+      # The branch's tip as the job starts, never the commit that triggered
+      # it. Runs queue behind each other (the concurrency group), and a queued
+      # run on its trigger's commit is from BEFORE the run ahead of it pushed:
+      # both then add their rows to the same files, and the second's cannot go
+      # on the first's. Two of 100 collections lost their save so
+      # (docs/design/infrastructure.md).
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v6
         with:
@@ -504,16 +512,39 @@ jobs:
             -m "data: archive beach inputs (spectra, wind, tide)" \
             -m "${rows} row(s) added. Automated commit from .github/workflows/collect-beach-inputs.yml."
 
-          # Another run may have pushed since checkout. Rebase and retry: the
-          # NDBC real-time feed retains 45 days and a lost run is lost history.
+          # Another job may have pushed since checkout: put this run's commit on
+          # the new tip and push again. The NDBC real-time feed retains 45 days
+          # and a lost run is lost history.
+          #
+          # --depth=1, never a plain fetch or pull: this checkout holds one
+          # commit, so once a pull request has merged, a plain fetch brings the
+          # whole history down with the merge (10 minutes, twice, on
+          # 2026-12-24), and the page waits for it.
+          #
+          # A commit that will not go on the tip is a red run. `git pull
+          # --rebase || true` left HEAD on the remote's tip, and the next push
+          # said "Everything up-to-date" with this run's rows in none of it.
+          mine=$(git rev-parse HEAD)
           for attempt in 1 2 3 4; do
             if git push origin "HEAD:${BRANCH}"; then
               echo "Pushed on attempt ${attempt}."
               exit 0
             fi
-            echo "Push failed (attempt ${attempt}); rebasing and retrying."
-            git pull --rebase --autostash origin "${BRANCH}" || true
+            echo "Push failed (attempt ${attempt}); moving this run's rows onto the new ${BRANCH}."
             sleep $((2 ** attempt))
+            git fetch --quiet --depth=1 origin "${BRANCH}" || continue
+            git reset --quiet --hard FETCH_HEAD
+            if ! git cherry-pick --no-commit "${mine}"; then
+              git status --short --untracked-files=no
+              echo "::error title=Beach inputs not saved::Another commit changed the same rows; this run's are not on ${BRANCH}"
+              exit 1
+            fi
+            # A push can land and still be reported as failed.
+            if git diff --cached --quiet; then
+              echo "This run's rows are already on ${BRANCH}."
+              exit 0
+            fi
+            git commit --quiet --reuse-message="${mine}"
           done
 
           echo "::error title=Beach inputs push failed::Could not push archived inputs"
@@ -521,15 +552,15 @@ jobs:
 
       # Keep the update: data/briefings/YYYY-MM.jsonl, append-only, this step
       # its one writer. Worked in a worktree of the branch's NEWEST tip, never
-      # the checkout: a queued run checked out before the last run pushed would
-      # not see that run's update, and would keep it twice. Sparse, so only
-      # data/briefings is written out. A line is added only when the build's
-      # alert, swell, tide or water quality words differ from the newest kept
-      # line's (briefing.settle), announced only when the Briefing's line names
-      # the change; a rejected push re-appends on the new tip and never
-      # rebases (CLAUDE.md). Every collection, update or not, then rewrites the
-      # page's briefing.json: this build's words, the last announced update's
-      # time.
+      # the checkout: one from before another update was pushed would not see
+      # it, and would keep it twice. Fetched one commit deep, as the step
+      # above, and sparse, so only data/briefings is written out. A line is
+      # added only when the build's alert, swell, tide or water quality words
+      # differ from the newest kept line's (briefing.settle), announced only
+      # when the Briefing's line names the change; a rejected push re-appends
+      # on the new tip and never rebases (CLAUDE.md). Every collection, update
+      # or not, then rewrites the page's briefing.json: this build's words,
+      # the last announced update's time.
       - name: Record the briefing
         if: ${{ !inputs.skip_commit }}
         continue-on-error: true
@@ -541,7 +572,7 @@ jobs:
           rec="${RUNNER_TEMP}/briefings"
           built=data/live/briefing_built.json
           for attempt in 1 2 3 4; do
-            git fetch --quiet origin "${BRANCH}"
+            git fetch --quiet --depth=1 origin "${BRANCH}"
             git worktree remove --force "${rec}" 2>/dev/null || rm -rf "${rec}"
             git worktree add --quiet --no-checkout --detach "${rec}" FETCH_HEAD
             git -C "${rec}" sparse-checkout set --no-cone /data/briefings/

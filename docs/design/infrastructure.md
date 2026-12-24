@@ -238,7 +238,28 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   "Everything up-to-date" as success and lost the build's rows. `forecast.yml`
   and `seed-shown.yml` now reset to the new tip and re-run their idempotent
   append; `model-bias.yml` aborts loudly. The same `|| true` loop is still in
-  the collectors' workflows, where each file has a single writer.
+  the other collectors' workflows, where each file has a single writer.
+- **A collection that cannot save its rows is red, and a checkout one commit
+  deep is only ever fetched one commit deep** (owner's request, 2026-12-24).
+  collect-beach-inputs.yml had both faults of the two entries above, and a
+  single writer did not save it from them: a queued run started on the commit
+  that triggered it, from before the run ahead pushed, so both added rows to
+  the same files. The rebase conflicted, `|| true` carried on, and the push
+  said "Everything up-to-date". Read from the logs: 2 of 100 collections to
+  24 Dec lost their save so (24 Dec 00:05Z and 05:55Z), both green; the second had the county's two corrected water quality results,
+  which the 06:05Z run read again.
+  And `git pull` in that checkout, after a pull request had merged with a
+  merge commit, fetched the whole history the merge reaches: 10.5 minutes in
+  each of the two collections that overlapped a merge (#321, #322), the page
+  waiting on it with the job's 15-minute limit near. Reproduced from a
+  session: over 578 MB and unfinished at 30 s, against 53 MB and 11 s at
+  `--depth=1`; with no merge between, the two cost the same.
+  Now it checks out `github.ref_name`, and a rejected push puts the run's one
+  commit on the new tip (`fetch --depth=1`, `cherry-pick`); rows another
+  commit changed too are a red run naming the files, never overwritten.
+  `tests/test_workflow_runtime.py` runs the step itself against a repository
+  with a history. The working tree moves to the new tip, as the rebase moved
+  it, so the publish after it ships the newest page.
 - **CO-OPS's corrections to the measured tide are applied and logged, as
   NDBC's are.** Until 2026-12-09 `collector.tide` kept the first value served
   for every 6-minute sample and dropped every re-read. On 13 Nov CO-OPS
