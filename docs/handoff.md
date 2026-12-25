@@ -1958,3 +1958,21 @@ Swell card's tabs box and tray".
     scroll, as it lands, where there were up to 20. **Open:** the owner's try
     on an iPhone, where it was seen; reproduced and measured in Chromium, and
     its landings checked in Playwright's WebKit (`/opt/pw-webkit`), only.
+
+### Group 47: the page pulled down from the open Briefing -- test page built, nothing in the app; branch claude/sweet-bell-788170
+
+90. **A swipe down in the open Briefing, at its top, pulls the whole page
+    down to reload it** (owner's request, 2026-12-25). The page has asked the
+    browser for this since 2026-10-23 and Chromium does it, through the pager
+    too (page at 60 px, a swipe down in the Briefing scrolled it to 20); the
+    owner's iPhone does not. Two suspects, not told apart: the pager, a second
+    scroll box between the Briefing and the page since 2026-12-06, or iOS
+    itself stretching the inner box when the page is at its top. Test page
+    `mocks/brief_pull` (README: four versions, and what each result means),
+    built as `lab/pull.html`. Its version 4 is a pull of our own (`pull.js`),
+    checked in Chromium with simulated touch at 393 x 720 (60 frames a second,
+    also at a quarter of the speed, at most 18 px behind) and its handlers in
+    Playwright's WebKit. **Open:** the owner's yes to `lab/pull.html` on the
+    forecast repo's master, their run on the iPhone, then the fix it picks.
+    Ported, `pull.js` is for iOS only: Android's own pull already works.
+    Take `lab/pull.html` off once done.
