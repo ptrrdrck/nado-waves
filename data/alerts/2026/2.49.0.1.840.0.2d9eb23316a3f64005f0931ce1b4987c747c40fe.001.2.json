@@ -1,0 +1,87 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2d9eb23316a3f64005f0931ce1b4987c747c40fe.001.2",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2d9eb23316a3f64005f0931ce1b4987c747c40fe.001.2",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.2d9eb23316a3f64005f0931ce1b4987c747c40fe.001.2",
+        "areaDesc": "San Diego County Coastal Areas",
+        "geocode": {
+            "SAME": [
+                "006073"
+            ],
+            "UGC": [
+                "CAZ043"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043"
+        ],
+        "references": [],
+        "sent": "2026-12-26T12:40:00-08:00",
+        "effective": "2026-12-26T12:40:00-08:00",
+        "onset": "2026-12-27T04:00:00-08:00",
+        "expires": "2026-12-27T06:15:00-08:00",
+        "ends": "2026-12-31T16:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Minor",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "High Surf Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "High Surf Advisory issued December 26 at 12:40PM PST until December 31 at 4:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...For the Coastal Flood Advisory, minor coastal flooding\nexpected due to tides around 6.5 ft MLLW and elevated to high\nsurf. For the High Surf Advisory, large breaking waves of 4-8\nft, with sets up to 10 ft.\n\n* WHERE...San Diego County Coastal Areas.\n\n* WHEN...For the Coastal Flood Advisory, until 2 PM PST Sunday.\nFor the High Surf Advisory, from 4 AM Sunday to 4 PM PST\nThursday.\n\n* IMPACTS...Roads may be closed. Low lying property including\nhomes, businesses, and some critical infrastructure may be\ninundated. Some shoreline erosion will occur. Dangerous\nswimming and surfing conditions and localized beach erosion.\n\n* ADDITIONAL DETAILS...Surf of 3-6 ft with sets to 7 ft expected\ntoday. Surf is expected to increase further into Sunday when\nsets up to 8-9 ft are expected. A brief decrease in surf is\nexpected on Monday before surf increases again for Tuesday\nthrough at least Thursday. Sets up to 10 ft possible during this\ntime period.",
+        "instruction": "If travel is required, allow extra time as some roads may be\nclosed. Do not drive around barricades or through water of\nunknown depth. Take the necessary actions to protect flood-prone\nproperty.\n\nInexperienced swimmers should remain out of the water due to\ndangerous surf conditions.",
+        "response": "Avoid",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "CFWSGX"
+            ],
+            "WMOidentifier": [
+                "WHUS46 KSGX 262040"
+            ],
+            "NWSheadline": [
+                "COASTAL FLOOD ADVISORY REMAINS IN EFFECT UNTIL 2 PM PST SUNDAY... ...HIGH SURF ADVISORY REMAINS IN EFFECT FROM 4 AM SUNDAY TO 4 PM PST THURSDAY"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.CON.KSGX.SU.Y.0011.261227T1200Z-270101T0000Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-31T16:00:00-08:00"
+            ],
+            "expiredReferences": [
+                "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a36844d38e985fe3fcfa3b53488e06a699b8c6ab.001.2,2026-12-26T01:35:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.08cd5ac232140cf4b15bc69d9bb14225c8dae23d.001.1,2026-12-25T12:18:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "SUY"
+            ]
+        }
+    }
+}
