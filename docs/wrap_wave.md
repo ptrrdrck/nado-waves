@@ -4,7 +4,7 @@ Written by `python -m forecast.wrapwave --write` (handoff item 27f). **Report on
 
 The model: `forecast.parabolic`, Berkhoff's mild-slope equation one way along a march axis, the square root by a 16-term rotated Padé approximant exact in the local depth, energy-flux variable, run backward from each start point by its exact adjoint; on the chain's own seabed and islands, read at the chain's own start points (module docstrings for the full design).
 
-**Result.** At Imperial Beach, against CDIP 155, the model-fed chain is 1.018 of observed on big W-WNW hours (shipped 1.03) and 1.040 on all (1.06): the gate passed, and model over shipped there is 0.996. At Center and South the median headline, model over rays, is 0.955 and 0.943 (0.951 and 0.918 with the flagged frames on the rays); wrap energy 0.81 / 0.83, direct window 1.17 / 1.06. **The falsifier: not decided.**
+**Result.** At Imperial Beach, against CDIP 155, the model-fed chain is 1.018 of observed on big W-WNW hours (shipped 1.03) and 1.040 on all (1.06): the gate passed, and model over shipped there is 0.996. At Center and South the median headline, model over rays, is 0.955 and 0.943 (0.951 and 0.918 with the flagged frames on the rays); wrap energy 0.81 / 0.83, direct window 1.17 / 1.06. **The falsifier: not decided.** A noise found in the model's readings afterwards is worth 0.1-0.2% of that headline (step 1's last section).
 
 ## Step 1: the model's own controls
 
@@ -70,6 +70,25 @@ Center and South, offshore headings 255-290° (the core of the big-westerly wrap
 | axis 45° (−20°) | 0.977 / 0.995 / 0.986 | 0.981 / 0.992 / 0.987 |
 | axis 85° (+20°) | 1.000 / 0.977 / 0.988 | 1.017 / 0.989 / 1.001 |
 | margins 6 Fresnel widths | 1.000 / 1.000 / 1.000 | 1.001 / 1.002 / 1.002 |
+
+### The noise in one reading
+
+Found on 2026-12-26, after the runs in this report. The quarter powers that read a start point were solved from their series, too ill-conditioned at 16 terms for double precision, so they, and with them a frame's energy, depended on the processor. They are now the exact Gauss-Jacobi form, the same on all six processor types tried (OpenBLAS's kernels, forced on one machine). Waves that travel were not affected (to about 1e-3); only components too short to travel, which the model should lose at once and does not quite. **Every number in this report was computed with the earlier coefficients.**
+
+What that is worth: four frames (the 45° and 65° axes at 0.06 Hz, the 65° and 85° at 0.05 Hz, the middle sub-frequency) read several ways in one march, against a reading that keeps only the travelling waves (by eigen-decomposition). Center's and South's energy over the headings each frame carries, with the earlier coefficients of two processors, off that reading by:
+
+| axis | one frame at one sub-frequency, rms |
+|---|---|
+| 45° | 0.2% |
+| 65° | 2.1% |
+| 85° | 3.5% |
+
+- **No bias is seen**: 0.997 and 1.002 of that reading (the two processors) and 0.993 (the exact form), each with a standard error of about 1% in energy, 0.5% in height. A smaller bias than that would not show on four frames.
+- **In the headline's median the noise leaves 0.1-0.2%**, carried through the big-westerly hours' own energy shares. The exact form reads as noisily, so a re-run would be repeatable, not sharper.
+- **The verdict does not turn on it.** South's as-run 0.943 is close enough to the 0.95 line for a bias that small to matter, but its second reading, 0.918, is 3 points under that line and the two must agree; and Center's 0.95 is as far from being named.
+- **The known answers were re-run with the exact form and still hold.** The breakwater and the flux kept are the same at every digit printed above; the planar beach's worst energy is 0.54% (0.44% above) and its worst direction 0.22° (0.26°), against lines of 1.5% and 1°.
+- Imperial Beach's frames were not re-read. Its gate has room: 1.018 against a line at 1.06, 0.996 against ±0.03.
+- North is off by 2-50% on the same frames, one more reason it is in no verdict.
 
 ## Step 2: Imperial Beach against CDIP 155 (2024)
 

@@ -1195,6 +1195,36 @@ def _qs(q, n: int = 2) -> str:
     return f"{q[0]:.{n}f} [{q[1]:.{n}f}, {q[2]:.{n}f}]"
 
 
+#: Measured once, on 2026-12-26 (BRIEFING §66; scripts in the notes
+#: repository), after the runs this report prints; not recomputed by it.
+READING_NOISE = [
+    "### The noise in one reading", "",
+    "Found on 2026-12-26, after the runs in this report. The quarter powers that read a start point were solved from "
+    "their series, too ill-conditioned at 16 terms for double precision, so they, and with them a frame's energy, "
+    "depended on the processor. They are now the exact Gauss-Jacobi form, the same on all six processor types tried "
+    "(OpenBLAS's kernels, forced on one machine). Waves that travel were not affected (to about 1e-3); only components too short to travel, which the model should lose "
+    "at once and does not quite. **Every number in this report was computed with the earlier coefficients.**", "",
+    "What that is worth: four frames (the 45° and 65° axes at 0.06 Hz, the 65° and 85° at 0.05 Hz, the middle "
+    "sub-frequency) read several ways in one march, against a reading that keeps only the travelling waves (by "
+    "eigen-decomposition). Center's and South's energy over the headings each frame carries, with the earlier "
+    "coefficients of two processors, off that reading by:", "",
+    "| axis | one frame at one sub-frequency, rms |", "|---|---|",
+    "| 45° | 0.2% |", "| 65° | 2.1% |", "| 85° | 3.5% |", "",
+    "- **No bias is seen**: 0.997 and 1.002 of that reading (the two processors) and 0.993 (the exact form), each "
+    "with a standard error of about 1% in energy, 0.5% in height. A smaller bias than that would not show on four "
+    "frames.",
+    "- **In the headline's median the noise leaves 0.1-0.2%**, carried through the big-westerly hours' own energy "
+    "shares. The exact form reads as noisily, so a re-run would be repeatable, not sharper.",
+    "- **The verdict does not turn on it.** South's as-run 0.943 is close enough to the 0.95 line for a bias that "
+    "small to matter, but its second reading, 0.918, is 3 points under that line and the two must agree; and "
+    "Center's 0.95 is as far from being named.",
+    "- **The known answers were re-run with the exact form and still hold.** The breakwater and the flux kept are "
+    "the same at every digit printed above; the planar beach's worst energy is 0.54% (0.44% above) and its worst "
+    "direction 0.22° (0.26°), against lines of 1.5% and 1°.",
+    "- Imperial Beach's frames were not re-read. Its gate has room: 1.018 against a line at 1.06, 0.996 against ±0.03.",
+    "- North is off by 2-50% on the same frames, one more reason it is in no verdict.", ""]
+
+
 def report_controls(known: dict, ctrl: dict) -> list[str]:
     from . import parabolic as pb
 
@@ -1589,9 +1619,10 @@ def write_report(path: Path = OUT) -> Path:
                  "flagged frames on the rays)" if v2 else "")
               + f"; wrap energy {med(v1, 'coronado_center', 'wrap'):.2f} / {med(v1, 'coronado_south', 'wrap'):.2f}, "
               f"direct window {med(v1, 'coronado_center', 'direct'):.2f} / {med(v1, 'coronado_south', 'direct'):.2f}. "
-              f"**The falsifier: {final}.**", ""]
+              f"**The falsifier: {final}.** A noise found in the model's readings afterwards is worth 0.1-0.2% of that "
+              "headline (step 1's last section).", ""]
     if KNOWN.exists():
-        L += report_controls(known_answers(), control_summary())
+        L += report_controls(known_answers(), control_summary()) + READING_NOISE
     if IB_RESULT.exists():
         L += json.loads(IB_RESULT.read_text()).get("report", [])
     if CORONADO_RESULT.exists():

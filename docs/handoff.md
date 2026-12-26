@@ -453,11 +453,16 @@ sections).
        clears, South misses by under a point, nothing nears the naming
        line. The method is a few per cent against the factor of about two.
        Nothing shipped or fitted.
+       Since (2026-12-26): Tests failed on another processor, and the cause
+       was the model's own reading of a start point, noisy by 2-4% of a
+       frame's energy; now the same on every processor. It is worth 0.1-0.2%
+       of the headline and the verdict does not turn on it (chain.md, the
+       same bullet), so the runs were not repeated.
        Not pursued while item 27 waits on the log: step 1's controls on the
        85°-axis frames (287.5-325°, the deep shadow, a median 8% of the
        shipped 5 m energy, where the methods differ most), which have only
-       the overlap check. They would firm South's reading, but neither
-       reading is near a line.
+       the overlap check. They would firm South's reading, but its two
+       readings (0.943 / 0.918) would both have to clear.
 
 Open, the owner's calls:
 

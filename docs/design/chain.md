@@ -774,6 +774,16 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   the shipped 5 m energy) are its least controlled part. Precompute-side
   only (scipy, `requirements-precompute.txt`); its cached runs are
   `data/live/mildslope/`.
+  **A frame's reading is noisy (2026-12-26)**: the quarter powers that read
+  a start point were solved from their series, ill-conditioned at 16 terms,
+  so a frame's energy depended on the processor. They are now the exact
+  Gauss-Jacobi form (never solve them from the series again); every number
+  above predates it. Waves that travel were never affected. What leaks in
+  from components too short to travel stays, with either form: 0.2 / 2.1 /
+  3.5% of a frame's energy on the 45 / 65 / 85° axes, no bias seen (standard
+  error 1%), 0.1-0.2% in the headline's median. The verdict stands: South's
+  second reading (0.918) is 3 points under the clearing line, Center's 0.95
+  far from being named. So a re-run would be repeatable, not sharper.
 
 ## Bottom friction is Madsen's, tabulated
 
