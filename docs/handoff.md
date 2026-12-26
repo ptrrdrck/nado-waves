@@ -144,7 +144,7 @@ roses' seabed"; docs.html's roses section updated (owner's yes).
    the bar redrawn as the break map's fill bar, ft / s back in the
    bottom-right corner. Without WebGL the rose stays on the card as before.
 
-### Group 6: the height overstated on big westerly days (branches claude/sharp-turing-3iyub6, claude/madsen-friction, claude/surfzone-breaking-depth-71qxse, claude/blissful-pasteur-nb8x2k)
+### Group 6: the height overstated on big westerly days -- desk work done, waits on the beach log (item 27e; branches claude/sharp-turing-3iyub6, claude/madsen-friction, claude/surfzone-breaking-depth-71qxse, claude/blissful-pasteur-nb8x2k)
 
 The owner's report, 2026-11-17, with no logged observation: the LIVE
 headline reads high across the beach, more so as a share on big days.
@@ -270,7 +270,8 @@ sections).
     the hand-over box were updated (owner's yes, 2026-11-18).
 
 27. **Big westerly days at Coronado: what the chain over-applies or leaves
-    out** -- open, the owner's plan of 2026-11-21. The owner saw the headline
+    out** -- the desk work is done; **it waits on the beach log, e below**
+    (owner, 2026-12-26). The owner's plan of 2026-11-21. The owner saw the headline
     high on 17 Nov (BRIEFING §56: 46232 3.1-3.7 m from 280-296°), before
     Madsen (§57) and the earlier surf zone (§58) shipped; there has been no
     big westerly day since, so neither is yet seen against one. Item 24d
@@ -408,8 +409,27 @@ sections).
        sentence on diffraction now in the owner's wording (2026-11-22):
        islands by the nearest clear ray, headlands across the strip beside
        the edge, weighted evenly.
-    e. **The beach log**: the owner's big-westerly sessions across breaks,
-       the long-run judge (`docs/observation_log.md`).
+    e. **The beach log** -- what item 27 waits on (owner, 2026-12-26); no
+       more model against model. The report that opened this is one look on
+       17 Nov, unlogged, the day before Madsen shipped: whether the headline
+       still reads high is not known. No real entry existed on 2026-12-26
+       (`data/beach_log/` empty; the phone form's store held three
+       rehearsals of 14 Sept). Wanted (`docs/observation_log.md`): sweeps
+       of all three breaks in one trip on big westerly days, before the app
+       is opened, and a couple on south swell as the control. From 21 Nov to
+       25 Dec, 23 days had big westerly hours (`westerlygap.selected`, coast
+       dates), 16 of them between 7 AM and 4 PM. What the rows would say:
+       - Center and South too big against North, on westerlies only: the
+         wrap; of its stages only a rough bed is large enough (§63).
+       - Sets smaller than the headline at all three, on south swell too:
+         the breaking (from 7-10 m in, never tested), or how a significant
+         height reads against a face.
+       - Neither: Madsen and the surf zone's start did it; close the item.
+       When there are rows: import them (`data/beach_log/README.md`) and
+       propose how they will be judged before running it (Opus, high effort:
+       careful, a few eye-read sessions are easy to overclaim). The chain's
+       between-break numbers are not quoted to the owner until the rows are
+       in: the owner is the observer.
     f. **The ray method round the tip** -- done, report only: **not
        decided** (2026-12-19; BRIEFING §66, `docs/wrap_wave.md`, chain.md
        "Through a model that refracts and diffracts together"; branch
@@ -433,11 +453,11 @@ sections).
        clears, South misses by under a point, nothing nears the naming
        line. The method is a few per cent against the factor of about two.
        Nothing shipped or fitted.
-       Open, the owner's call: the 85°-axis frames (287.5-325°, the deep
-       shadow, a median 8% of the shipped 5 m energy, where the methods
-       differ most) have only the overlap check; step 1's controls on that
-       frame would firm South's reading (Opus, high effort: careful, the
-       method is built), though neither reading is near a line.
+       Not pursued while item 27 waits on the log: step 1's controls on the
+       85°-axis frames (287.5-325°, the deep shadow, a median 8% of the
+       shipped 5 m energy, where the methods differ most), which have only
+       the overlap check. They would firm South's reading, but neither
+       reading is near a line.
 
 Open, the owner's calls:
 
@@ -445,12 +465,13 @@ Open, the owner's calls:
 - How the HEADLINE reads when `outside_start` is true: moot on the archive
   since item 26 (no hour flagged); it would take a sea above 46232 ≈ 5.8 m
   at South. Still the number, with the note under the calculation table.
-- The westerly half of the excess (the wrap round Point Loma): items 24,
-  27a-d and 27f done; the comb, the fill's heading, kelp and the charted
-  rock's roughness are excluded as its stage, and a model that refracts and
-  diffracts together keeps four fifths of the wrap (27f: not decided, a few
-  per cent). Left: a rough bed the chart does not show (§63), and the
-  beach log (27e), the only judge of the headline.
+- The westerly half of the excess (the wrap round Point Loma): waits on the
+  beach log (27e; owner, 2026-12-26), the only judge of the headline. The
+  desk work is done (items 24, 27a-d and 27f): the comb, the fill's heading
+  and the charted rock's roughness are excluded as its stage, kelp is parked
+  with nothing to test it by, and a model that refracts and diffracts
+  together keeps four fifths of the wrap (27f: not decided, a few per
+  cent). Left on the desk: only a rough bed the chart does not show (§63).
 - Item 24d: whether to switch any leg to MOP, or adjust the height. At the
   one observed site the shipped chain is 1.06x (1.02x on days >= 2 m), MOP
   about right in total but ~25% low on long-period south swell; neither
