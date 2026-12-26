@@ -1972,7 +1972,8 @@ Swell card's tabs box and tray".
     built as `lab/pull.html`. Its version 4 is a pull of our own (`pull.js`),
     checked in Chromium with simulated touch at 393 x 720 (60 frames a second,
     also at a quarter of the speed, at most 18 px behind) and its handlers in
-    Playwright's WebKit. **Open:** the owner's yes to `lab/pull.html` on the
-    forecast repo's master, their run on the iPhone, then the fix it picks.
+    Playwright's WebKit. `lab/pull.html` went on the forecast repo's
+    master on the owner's yes, 2026-12-25 (commit 6576f60). **Open:** their
+    run on the iPhone, then the fix it picks.
     Ported, `pull.js` is for iOS only: Android's own pull already works.
     Take `lab/pull.html` off once done.
