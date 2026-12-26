@@ -347,7 +347,7 @@ class TestTheStationBlock:
             units_js + f"\nUNITS = {json.dumps(units)};\n"
             + "const agedAttr = () => '';\n"
             + "const pad2 = (n) => String(n).padStart(2, '0');\n"
-            + "const clock = (iso) => iso.slice(11, 16);\n"
+            + "const clockHeld = (iso) => iso.slice(11, 16);\n"
             + "const onDay = (iso) => iso.slice(5, 10);\n"
             + "const coastDay = () => 'today';\n"
             + "let BI_TIMES = false;\n"
@@ -386,6 +386,8 @@ class TestTheStationBlock:
 
     @staticmethod
     def _plain(line):
+        # A range's raised dash (`dashed`) is one item, as it reads.
+        line = re.sub(r'<span class="dashed">([^<]*)<span class="rdash"[^>]*>\u2013</span>([^<]*)</span>', "\\1\u2013\\2", line)
         text = re.sub(r"<[^>]+>", "|", line).replace("&deg;", "°").replace("&nbsp;", " ")
         text = text.replace("&#8599;", "↗").replace("&middot;", "·")
         return [t for t in (x.strip() for x in text.split("|")) if t]
@@ -890,7 +892,7 @@ class TestTheHeightChart:
         assert "(ms - t0) / HOUR_MS" in tracks                # fractional, never snapped
         assert "join: 0.75" in tracks                          # > 45 min apart is a gap
         spec = _fn("buildSpec")
-        assert "`${tr.label} ${height(p.v)} at ${clock(p.t)}`" in spec
+        assert "`${tr.label} ${height(p.v)} at ${chartTime(p.t)}`" in spec     # San Diego's clock
         assert "Math.abs(p.i - i) <= 0.5" in spec
         assert "(spec.tracks || []).map((tr) => trackPath(tr, a, z, X, Y, plotW))" in PAGE
         assert ".series .ln.other{stroke:var(--faint)" in PAGE

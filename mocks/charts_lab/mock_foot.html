@@ -1,0 +1,34 @@
+<div class="lab"><span><b>Charts lab.</b> Real data, held at <span id="lab-at"></span>.</span>
+  <label for="lab-tz">Read from <select id="lab-tz"><option value="">Your own clock</option><option value="America/Los_Angeles">San Diego</option>
+  <option value="America/New_York">New York</option><option value="Pacific/Honolulu">Honolulu</option><option value="Europe/London">London</option></select></label></div>
+<p class="lab-drag" id="lab-drag">Last drag: none yet.</p>
+<script>
+// MOCK ONLY: how the last drag on a strip or a chart ran on this device, since no session can
+// run an iPhone. Read out loud, it says which fault is left, if any.
+(() => {
+  let d = null;
+  const out = document.getElementById("lab-drag");
+  const tick = (t) => {
+    if (!d) return;
+    if (d.t) { d.n += 1; d.worst = Math.max(d.worst, t - d.t); }
+    d.t = t;
+    requestAnimationFrame(tick);
+  };
+  const end = (how) => (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    const s = (performance.now() - d.from) / 1000;
+    if (d.moves > 3) out.textContent = `Last drag, on ${d.on}: ${Math.round(d.n / s)} frames a second, longest pause ${Math.round(d.worst)} ms, `
+      + `${d.moves} moves, ${how}, page moved ${Math.round(Math.abs(scrollY - d.y))} px, ${e.pointerType}.`;
+    d = null;
+  };
+  addEventListener("pointerdown", (e) => {
+    const at = !d && e.target.closest && e.target.closest("[data-overview], .chart-body .plot");
+    if (!at) return;
+    d = {on: at.matches(".plot") ? "a chart" : "the strip", id: e.pointerId, from: performance.now(), t: 0, n: 0, worst: 0, moves: 0, y: scrollY};
+    requestAnimationFrame(tick);
+  }, true);
+  addEventListener("pointermove", (e) => { if (d && e.pointerId === d.id) d.moves += 1; }, true);
+  addEventListener("pointerup", end("finished"), true);
+  addEventListener("pointercancel", end("taken away by the browser"), true);
+})();
+</script>

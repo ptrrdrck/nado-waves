@@ -38,7 +38,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         tide.py (9410170 — measured, hourly predicted, and
                         CO-OPS's own hilo TURNS in a third file),
                         harcon.py (NOAA's harmonic constants for 9410170,
-                        as served, monthly; the phase fold's — §41),
+                        as served, monthly; the Phase box's — §41),
                         datums.py (NOAA's tidal datums for 9410170, as
                         served, monthly; the map's coast is their MHW — §53),
                         tidestations.py (every CO-OPS station near the breaks,
@@ -71,12 +71,15 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         probe_sharklab.py (what that ERDDAP serves; its
                         --hubs history and --temps comparison — BRIEFING §47),
                         beachwater.py + beachwater.json (the county's beach
-                        water quality at each break's station, through the
+                        water quality at each break's station and Glorietta
+                        Bay's, through the
                         site's OutSystems screen services: samples, the
                         posting report's advisories / closures / warnings,
                         and each station's status from the events in force
                         (the map's PriorityMax a cross-check), each kept once, every
-                        collection -> data/beach_water/; the registry holds the
+                        collection -> data/beach_water/; where each station
+                        stands, from the county's own map, once a day; the
+                        registry holds the
                         county's station codes and site ids, never a
                         coordinate; Actions only — BRIEFING §48),
                         probe_beachwater.py (how that site serves its data,
@@ -164,8 +167,13 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         data/series/ (series-archive.yml only)      [built]
       windtide.py       the measured wind and tide each hour, and the
                         next day's predicted tide, for the Wind and Tide
-                        cards' charts; read from the archives   [built]
-      tidephase.py      the Tide card's phase fold: spring / neap and the
+                        cards' charts; read from the archives, and every
+                        hour they hold into windtide_all.json   [built]
+      forecasthistory.py  what the page forecast for every third hour since
+                        the log began, at 0, 1, 3 and 5 days ahead, beside
+                        what was measured; the trains; GEFS-Wave from 2023:
+                        the Forecast charts' three archives      [built]
+      tidephase.py      the Tide card's Phase box: spring / neap and the
                         declination from NOAA's constants, the Moon's
                         events, the card's turns as evidence; pure Python;
                         never a turn or a height for the card     [built]
@@ -222,6 +230,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         grids, its coast at mean high water (the chart's)
                         from the stored grid, the sea's water only, into
                         data/seabed_vector/; `--check`              [built]
+      briefmap.py       the Briefing's water quality map, cut from two of
+                        those files (standard library; run by it, or alone
+                        with `--check`)                            [built]
       mapdata.py        the map's map.json: geomviz's model, the other
                         buoys, the tile manifest                  [built]
       geomviz.py        draws the vertices the model uses, the ray to each
@@ -297,7 +308,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
       residual.py       is the remaining error recoverable? (it was not, before)
       beachverify.py    does the log agree with the geometry, and the control
     data/live/          forecast.json, now.json, measured.json, series.json,
-                        series_all.json, windtide.json, origins.json,
+                        series_all.json, windtide.json, windtide_all.json,
+                        forecast_all.json, trains_all.json,
+                        ensemble_all.json, origins.json,
                         buoys.json, briefing.json, alerts.json, fill.json
                         and map.json, what the app surface
                         reads (derived, gitignored)
@@ -320,11 +333,13 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         state.json, the last fetch (collector.sharklab, its
                         one writer)
     data/beach_water/   samples/<station>.csv, each sample once by the
-                        county's id (date and time Pacific, as given);
-                        events.csv, the three stations' advisories, closures
+                        county's id (date and time Pacific, as given), one
+                        it corrects a new row, the newest read;
+                        events.csv, the four stations' advisories, closures
                         and warnings, a moved lift time a new row;
                         status.csv, each status change as first seen;
-                        state.json, the last read and each station's status
+                        state.json, the last read, each station's status
+                        and the event behind it, and its position
                         (collector.beachwater, its one writer)
     data/briefings/     YYYY-MM.jsonl: every Briefing update, as built and as
                         worded (18–22 Oct: the Morning / Midday issues).
@@ -352,7 +367,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         _observed (measured), _predicted (hourly harmonic),
                         _turns (the harmonic model's own highs and lows),
                         _harcon.json (NOAA's harmonic constants, as
-                        served: the phase fold reads them) and
+                        served: the Phase box reads them) and
                         _datums.json (NOAA's tidal datums, as served: the
                         map's coast is drawn at their MHW)
     data/shoreline/     NOAA ENC coastline, one file per chart band AND
@@ -376,7 +391,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         GMRT having left two of them out; the grids as fetched
                         are never edited.
     data/seabed_vector/ the Swell card map's seabed, <grid>.geojson and
-                        manifest.json (forecast.seabedvector); derived but
+                        manifest.json (forecast.seabedvector), and
+                        briefing.json, the Briefing's cut of them
+                        (forecast.briefmap); derived but
                         tracked, redrawn by the bathymetry workflows (and
                         by hand when NOAA's datums or the island outlines
                         change: `--check` fails)

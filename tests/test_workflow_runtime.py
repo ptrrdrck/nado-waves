@@ -213,6 +213,38 @@ def test_a_dark_46232_does_not_stop_the_wind_and_tide_charts():
         assert step.index(later) > step.index("forecast.now ||"), later
 
 
+def test_a_slow_iem_cannot_cancel_the_collection():
+    """On 2026-12-21 IEM stopped answering at 15:25Z. The regime-label step is
+    continue-on-error, but its collectors retry for longer than the job's
+    15 minutes, so the job timeout fired first: every collection was
+    cancelled before it published and every LIVE card went overdue. The step
+    takes ~4 s; its own timeout leaves the rest of the job its time."""
+
+    text = (WORKFLOWS / "collect-beach-inputs.yml").read_text(encoding="utf-8")
+    job = int(re.search(r"\n    timeout-minutes: (\d+)\n", text).group(1))
+    step = _step("collect-beach-inputs.yml", "Regime labels (NWS San Diego, via IEM)")
+    assert "continue-on-error: true" in step
+    bound = re.search(r"\n        timeout-minutes: (\d+)\n", step)
+    assert bound and int(bound.group(1)) <= job // 2, "the step must leave the job its time"
+
+
+def test_every_optional_collection_step_has_its_own_timeout():
+    """continue-on-error lets a step fail, not hang: without its own bound a
+    hung optional step runs the job into its timeout and the publish never
+    happens (2026-12-21, IEM). Every such step is bounded, and no bound may
+    take more than half the job."""
+
+    text = (WORKFLOWS / "collect-beach-inputs.yml").read_text(encoding="utf-8")
+    job = int(re.search(r"\n    timeout-minutes: (\d+)\n", text).group(1))
+    names = re.findall(r"\n      - name: (.+)\n", text)
+    optional = [n for n in names if "continue-on-error: true" in _step("collect-beach-inputs.yml", n)]
+    assert len(optional) >= 20, optional
+    for name in optional:
+        bound = re.search(r"\n        timeout-minutes: (\d+)\n", _step("collect-beach-inputs.yml", name))
+        assert bound, f"{name} has no timeout-minutes"
+        assert int(bound.group(1)) <= job // 2, name
+
+
 def test_a_queued_archive_run_builds_on_the_newest_tip():
     """Three of 25 archive runs (10-12 Nov) rebuilt on the commit that
     triggered them, from before the run queued ahead of them pushed, and
@@ -221,3 +253,125 @@ def test_a_queued_archive_run_builds_on_the_newest_tip():
     text = (WORKFLOWS / "series-archive.yml").read_text(encoding="utf-8")
     assert "concurrency:\n  group: series-archive" in text
     assert "- uses: actions/checkout@v5\n        with:\n          ref: ${{ github.ref_name }}" in text
+
+
+# ------------------------------------------------- a collection keeps its save
+
+def test_a_queued_collection_starts_from_the_newest_tip():
+    """On 2026-12-24 the 05:55Z collection, queued behind a slow one, ran on
+    the commit that triggered it and lost its save to the run ahead of it."""
+
+    text = (WORKFLOWS / "collect-beach-inputs.yml").read_text(encoding="utf-8")
+    assert "concurrency:\n  group: beach-inputs\n  cancel-in-progress: false" in text
+    assert "- uses: actions/checkout@v5\n        with:\n          ref: ${{ github.ref_name }}" in text
+    commands = "\n".join(ln for ln in text.splitlines() if not ln.strip().startswith("#"))
+    assert "git pull" not in commands
+    fetches = re.findall(r"git fetch .*", commands)
+    assert len(fetches) == 2 and all("--depth=1" in f for f in fetches), fetches
+
+
+class _Save:
+    """The step "Commit and push" run as Actions runs it, on a one-commit
+    checkout of a repository with a history, `sleep` stubbed out."""
+
+    STATE = "data/beach_water/state.json"
+    ROWS = "data/tide/9410170_observed.csv"
+
+    def __init__(self, tmp_path: Path):
+        self.tmp, self.origin = tmp_path, tmp_path / "origin.git"
+        self.bin = tmp_path / "bin"
+        self.bin.mkdir()
+        self._tool("sleep", "exit 0")
+        self.env = {"PATH": f"{self.bin}:/usr/local/bin:/usr/bin:/bin", "HOME": str(tmp_path), "BRANCH": "master",
+                    "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
+                    **{f"GIT_{who}_{what}": v for who in ("AUTHOR", "COMMITTER")
+                       for what, v in (("NAME", "other"), ("EMAIL", "other@example.invalid"))}}
+        self.git(tmp_path, "init", "-q", "--bare", "-b", "master", str(self.origin))
+        self.other = tmp_path / "other"
+        self.git(tmp_path, "clone", "-q", f"file://{self.origin}", str(self.other))
+        self.git(self.other, "checkout", "-q", "-b", "master")
+        for i in range(12):
+            self.commit({self.STATE: "read 0\n", self.ROWS: "t0\n", "app/page.html": f"page {i}\n",
+                         # One missing pathspec and `git add` stages none of them.
+                         **{f"data/{d}/x.csv": "x\n" for d in ("spectra", "wind", "besttracks")}}, f"history {i}")
+        self.git(self.other, "push", "-q", "origin", "master")
+        self.run = tmp_path / "run"
+        self.git(tmp_path, "clone", "-q", "--depth=1", f"file://{self.origin}", str(self.run))
+
+    def _tool(self, name, body):
+        (self.bin / name).write_text(f"#!/bin/bash\n{body}\n")
+        (self.bin / name).chmod(0o755)
+
+    def git(self, where, *args) -> str:
+        got = subprocess.run(["git", *args], cwd=where, env=self.env, capture_output=True, text=True)
+        assert got.returncode == 0, got.stderr
+        return got.stdout
+
+    def write(self, where, files):
+        for name, text in files.items():
+            (where / name).parent.mkdir(parents=True, exist_ok=True)
+            (where / name).write_text(text)
+
+    def commit(self, files, message):
+        self.write(self.other, files)
+        self.git(self.other, "add", "-A")
+        self.git(self.other, "commit", "-q", "-m", message)
+
+    def merge_a_pull_request(self):
+        """A branch from the middle of the history, merged with a merge
+        commit: what made the old step fetch every commit there is."""
+
+        self.git(self.other, "checkout", "-q", "-b", "feature", "HEAD~6")
+        self.commit({"app/new.html": "new page\n"}, "a feature")
+        self.git(self.other, "checkout", "-q", "master")
+        self.git(self.other, "merge", "-q", "--no-ff", "-m", "Merge pull request", "feature")
+        self.git(self.other, "push", "-q", "origin", "master")
+
+    def save(self):
+        step = _step("collect-beach-inputs.yml", "Commit and push")
+        script = "\n".join(ln[10:] for ln in step[step.index("        run: |\n") + 15:].splitlines())
+        return subprocess.run(["bash", "-e", "-c", script], cwd=self.run, env=self.env, capture_output=True, text=True)
+
+    def saved(self, name):
+        return self.git(self.origin, "show", f"master:{name}")
+
+
+def test_a_collection_overtaken_by_a_merge_is_saved_without_the_history(tmp_path):
+    repo = _Save(tmp_path)
+    repo.write(repo.run, {repo.STATE: "read 1\n", repo.ROWS: "t0\nt1\n"})
+    repo.merge_a_pull_request()
+    got = repo.save()
+    assert got.returncode == 0 and "Pushed on attempt 2." in got.stdout, got.stdout + got.stderr
+    assert (repo.saved(repo.STATE), repo.saved(repo.ROWS)) == ("read 1\n", "t0\nt1\n")
+    assert repo.saved("app/new.html") == "new page\n"
+    # The publish step ships the page from this checkout: the merged one.
+    assert (repo.run / "app/new.html").exists()
+    assert int(repo.git(repo.run, "rev-list", "--count", "HEAD")) == 2, "the history came down with the merge"
+    assert repo.git(repo.origin, "log", "-1", "--format=%s", "master") == "data: archive beach inputs (spectra, wind, tide)\n"
+
+
+def test_a_collection_that_cannot_be_saved_is_red_and_never_says_pushed(tmp_path):
+    """The 05:55Z run of 2026-12-24 ended "Pushed on attempt 2." with its
+    corrected water quality results in no commit."""
+
+    repo = _Save(tmp_path)
+    repo.write(repo.run, {repo.STATE: "read 2\n", repo.ROWS: "t0\nt2\n"})
+    repo.commit({repo.STATE: "read 1\n", repo.ROWS: "t0\nt1\n"}, "the run ahead")
+    repo.git(repo.other, "push", "-q", "origin", "master")
+    got = repo.save()
+    assert got.returncode == 1, got.stdout
+    assert "::error title=Beach inputs not saved::" in got.stdout and "Pushed" not in got.stdout
+    assert repo.STATE in got.stdout and repo.ROWS in got.stdout                       # which files, in the log
+    assert repo.saved(repo.ROWS) == "t0\nt1\n"
+
+
+def test_a_push_that_landed_and_was_reported_failed_is_not_an_error(tmp_path):
+    repo = _Save(tmp_path)
+    real = subprocess.run(["which", "git"], capture_output=True, text=True).stdout.strip()
+    repo._tool("git", f'if [ "$1" = push ] && [ ! -e {tmp_path}/cut ]; then\n'
+                      f'  {real} "$@"; touch {tmp_path}/cut; exit 1\nfi\nexec {real} "$@"')
+    repo.write(repo.run, {repo.STATE: "read 1\n"})
+    got = repo.save()
+    assert got.returncode == 0 and "already on master" in got.stdout, got.stdout + got.stderr
+    assert repo.saved(repo.STATE) == "read 1\n"
+    assert repo.git(repo.origin, "log", "--format=%s", "-2", "master").splitlines()[1] == "history 11"

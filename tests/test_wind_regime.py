@@ -392,12 +392,13 @@ class TestReportParsing:
 
 
 def _hour(local_hour=3, deg=270, kt=8, dew=10.0, tph=None, dag=None, tend=None, coast=(), rain=False,
-          day=(2026, 7, 1)):
+          day=(2026, 7, 1), shift=None):
     from datetime import timedelta
     at = datetime(*day, local_hour, tzinfo=wr.LOCAL).astimezone(UTC)
     rep = lambda d, k: wr.Report(at, d, k, None, False, 20.0, dew, 1013.0, None, rain)
     h = wr.Hour(at=at, knzy=rep(deg, kt), grad_tph=tph, grad_dag=dag, tendency12=tend,
-                coast={s: rep(d, 6) for s, d in zip(wr.COAST_NORTH, coast)})
+                coast={s: rep(d, 6) for s, d in zip(wr.COAST_NORTH, coast)},
+                shift=at - timedelta(hours=shift) if shift is not None else None)
     return h
 
 
@@ -433,7 +434,15 @@ class TestRules:
         assert wr.classify(_hour(local_hour=3, deg=40, kt=5)) == "land_breeze"
         assert wr.classify(_hour(local_hour=3, deg=290, kt=5)) == "onshore_flow"
         assert wr.classify(_hour(local_hour=14, deg=200, kt=6)) == "sea_breeze"
-        assert wr.classify(_hour(kt=1)) == "calm"
+        assert wr.classify(_hour(kt=0)) == "calm"
+
+    def test_a_variable_wind_is_not_calm(self):
+        """Owner's report, 2026-12-22: VRB at 3 kt read "Calm", "No wind to
+        speak of." It is a wind no rule can place; 0 kt alone is calm."""
+        h = _hour(local_hour=14, deg=None, kt=3)
+        h.knzy.variable = True
+        assert wr.classify(h) == wr.box_class(h) == "other"
+        assert wr.box(at=datetime(2026, 12, 23, 4, 5, tzinfo=UTC))["regime"] == "other"
 
     def test_the_land_breeze_starts_an_hour_after_sunset(self):
         """Owner's call, 2026-12-17 (BRIEFING §65): the evening start follows
@@ -448,6 +457,55 @@ class TestRules:
         assert wr.classify(_hour(local_hour=9, deg=0, kt=7, day=dec)) == "land_breeze"
         assert wr.classify(_hour(local_hour=10, deg=0, kt=7, day=dec)) == "other"
         assert wr.classify(_hour(local_hour=18, deg=0, kt=11, day=dec)) == "other"
+
+    def test_behind_a_front(self):
+        """A shift logged at KNZY and 10 kt sustained from WSW round to N,
+        after the tiers and the pre-frontal rule (BRIEFING §65, 2026-12-22;
+        built on the owner's yes, mock round 11)."""
+        C = lambda **k: wr.classify(_hour(**{"local_hour": 13, "deg": 290, "kt": 17, "shift": 4, **k}))
+        assert C() == "behind_front" and C(shift=None) == "sea_breeze"
+        assert C(kt=10) == "behind_front" and C(kt=9) != "behind_front"
+        assert C(deg=250) == C(deg=350) == "behind_front"
+        assert "behind_front" not in (C(deg=240), C(deg=360))
+        assert C(tph=wr.TIER_OFF_TPH) == "offshore_flow"
+        assert C(tend=3.0) == "behind_front"          # before the unshown post-frontal rule
+        assert wr.box_class(_hour(local_hour=13, deg=290, kt=17, shift=4)) == "behind_front"
+        gusty = _hour(local_hour=13, deg=290, kt=9, shift=4)
+        gusty.knzy.gust_kt = 20                       # sustained, as tested; never a gust
+        assert wr.classify(gusty) != "behind_front"
+
+    def test_a_wind_shifts_time_is_the_remarks_own(self):
+        at = datetime(2026, 12, 21, 17, 52, tzinfo=UTC)
+        S = lambda rmk, at=at: wr.wind_shift(f"METAR KNZY 211752Z 30020G30KT 5SM -RA A2996 RMK AO2 {rmk}", at)
+        assert S("PK WND 29030/1748 WSHFT 1639 RAB50 SLP146") == datetime(2026, 12, 21, 16, 39, tzinfo=UTC)
+        assert S("WSHFT 39") == datetime(2026, 12, 21, 17, 39, tzinfo=UTC)
+        assert S("SLP146") is None and S("WSHFT 2561") is None
+        assert S("WSHFT 2350", datetime(2026, 12, 22, 0, 10, tzinfo=UTC)) == datetime(2026, 12, 21, 23, 50, tzinfo=UTC)
+
+    def test_a_shift_lasts_twelve_hours_from_the_last_report_of_it(self):
+        """21 Dec 2026, the front that went uncalled, from the archive: the
+        17:52Z report is the last to carry the 16:39Z shift."""
+        hours = {h.at: h for h in wr.hourly(history=False)}
+        H = lambda d, h: hours[datetime(2026, 12, d, h, tzinfo=UTC)]
+        assert H(21, 16).shift is None and wr.box_class(H(21, 16)) == "onshore_flow"
+        assert H(21, 17).shift == H(22, 3).shift == datetime(2026, 12, 21, 16, 39, tzinfo=UTC)
+        called = [t for t, h in hours.items() if datetime(2026, 12, 21, 12, tzinfo=UTC) <= t
+                  <= datetime(2026, 12, 22, 3, tzinfo=UTC) and wr.box_class(h) == "behind_front"]
+        assert called[0].hour == 17 and len(called) == 11
+
+    def test_the_sea_breeze_ends_an_hour_after_sunset(self):
+        """Owner's calls, 2026-12-22: it ran to 7 PM on the clock, then to
+        sunset, now to sunset + 1 h, where the land breeze's hours begin.
+        21 Dec 2026 sunset is 4:47 PM, so 5 PM is in and 6 PM is not; 1
+        Jul's is seconds past 8 PM, so 9 PM is in and 10 PM is not. The
+        10 AM start stays."""
+        dec, jul = (2026, 12, 21), (2026, 7, 1)
+        assert wr.classify(_hour(local_hour=16, deg=290, kt=9, day=dec)) == "sea_breeze"
+        assert wr.classify(_hour(local_hour=17, deg=290, kt=9, day=dec)) == "sea_breeze"
+        assert wr.classify(_hour(local_hour=18, deg=290, kt=9, day=dec)) == "onshore_flow"
+        assert wr.classify(_hour(local_hour=21, deg=290, kt=9, day=jul)) == "sea_breeze"
+        assert wr.classify(_hour(local_hour=22, deg=290, kt=9, day=jul)) == "onshore_flow"
+        assert wr.classify(_hour(local_hour=9, deg=290, kt=9, day=dec)) == "onshore_flow"
 
     def test_a_report_without_wind_is_no_data_not_calm(self):
         h = _hour()
@@ -628,7 +686,34 @@ class TestTheBox:
         _write_box_data(tmp_path, tph=lambda i: 1012.0, dag=lambda i: 1013.0,
                         disc=[(_utc(19, 0), "front", "A cold front moves through today.")])
         assert wr.box(tmp_path, at=BOX_AT)["comparison"] == "none"
-        assert set(wr.ONE_WAY) == {"prefrontal", "tropical"}
+        assert set(wr.ONE_WAY) == {"prefrontal", "behind_front", "tropical"}
+
+    def test_behind_a_front_nws_confirms_or_is_not_mentioned(self):
+        """Owner's call, 2026-12-22: NWS naming no front is not news, and the
+        box then has no NWS line. From the archive: 9 AM (NWS had named the
+        front at 2:47 AM) and 1 PM (its 10:50 AM discussion does not)."""
+        got = wr.box(at=datetime(2026, 12, 21, 17, 5, tzinfo=UTC))
+        assert (got["regime"], got["comparison"], got["nws_word"]) == ("behind_front", "agree", "front")
+        assert got["measure"] == {"kind": "shift", "shift_utc": "2026-12-21T16:39:00Z"}
+        got = wr.box(at=datetime(2026, 12, 21, 21, 5, tzinfo=UTC))
+        assert (got["regime"], got["comparison"], got["nws_word"]) == ("behind_front", "none", None)
+        assert got["since_utc"] == "2026-12-21T17:00:00Z"
+
+    def test_the_sea_breezes_hours_are_in_the_payload(self):
+        """22 Dec 2026, 10 AM, KNZY from 350: onshore flow inside the sea
+        breeze's hours, which run to 5:47 PM."""
+        at = lambda *a: wr.box(at=datetime(2026, 12, *a, 5, tzinfo=UTC))
+        got = at(22, 18)
+        assert (got["regime"], got["sea_breeze_hours"]) == ("onshore_flow", True)
+        assert [at(22, 17)["sea_breeze_hours"], at(23, 1)["sea_breeze_hours"], at(23, 2)["sea_breeze_hours"]] \
+            == [False, True, False]
+
+    def test_daytime_is_the_suns(self):
+        """22 Dec 2026, from the archive: sunrise 6:47 AM, a land breeze
+        from 5 to 8 AM; 5 PM the day before is after sunset (4:47 PM)."""
+        got = {h: wr.box(at=datetime(2026, 12, 22, h, 5, tzinfo=UTC)) for h in (1, 14, 15, 16)}
+        assert [got[h]["regime"] for h in (14, 15, 16)] == ["land_breeze"] * 3
+        assert {h: b["daytime"] for h, b in got.items()} == {1: False, 14: False, 15: True, 16: True}
 
     def test_eddy_and_post_frontal_hours_read_as_the_next_rule(self):
         post = _hour(local_hour=14, deg=300, kt=15, tend=3.0)
@@ -668,7 +753,8 @@ class TestTheBox:
         assert s(self._knzy(210, 3, rh=15)) == {"land": False, "dry": True, "wind": "sea"}
         assert s(self._knzy(300, 14, rh=30)) == {"land": False, "dry": False, "wind": "sea"}
         assert s(self._knzy(90, 2, rh=20))["wind"] == "calm"           # 2 kt is not over 2
-        assert s(self._knzy(None, 4, rh=20, variable=True))["wind"] == "calm"
+        # A variable wind is off no side, and not calm (owner's yes, 2026-12-22).
+        assert s(self._knzy(None, 4, rh=20, variable=True)) == {"land": False, "dry": True, "wind": "variable"}
         assert s(self._knzy(160, 7, rh=50)) == {"land": False, "dry": False, "wind": "not_land"}
         # 330-350 is both sectors: off the land wins, as the sign is checked first.
         assert s(self._knzy(340, 8, rh=50))["wind"] == "land"

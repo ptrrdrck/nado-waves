@@ -546,7 +546,7 @@ class TestATrainsPetals:
 
         read = PAGE[PAGE.index("function roseReadout("):]
         read = read[:read.index("\n}\n")]
-        assert "roseRange(station, k)" in read
+        assert "roseRange(station, k, true)" in read          # its dash drawn
         shown = " ".join(re.findall(r"`[^`]*`", read)).lower()
         assert "train" not in re.sub(r"\$\{[^}]*\}", "", shown)
         assert 'data-rose-train="${i}"' in PAGE

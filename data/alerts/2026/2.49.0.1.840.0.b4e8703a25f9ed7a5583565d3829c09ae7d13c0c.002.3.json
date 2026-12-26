@@ -1,0 +1,97 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b4e8703a25f9ed7a5583565d3829c09ae7d13c0c.002.3",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b4e8703a25f9ed7a5583565d3829c09ae7d13c0c.002.3",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.b4e8703a25f9ed7a5583565d3829c09ae7d13c0c.002.3",
+        "areaDesc": "San Diego County Coastal Areas",
+        "geocode": {
+            "SAME": [
+                "006073"
+            ],
+            "UGC": [
+                "CAZ043"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043"
+        ],
+        "references": [
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.f1c874bfbfb4b79ec0f5ef2e484ba0aac7f970ff.001.3",
+                "identifier": "urn:oid:2.49.0.1.840.0.f1c874bfbfb4b79ec0f5ef2e484ba0aac7f970ff.001.3",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-12-20T02:30:00-08:00"
+            }
+        ],
+        "sent": "2026-12-20T11:41:00-08:00",
+        "effective": "2026-12-20T11:41:00-08:00",
+        "onset": "2026-12-22T04:00:00-08:00",
+        "expires": "2026-12-21T04:15:00-08:00",
+        "ends": "2026-12-24T15:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Possible",
+        "urgency": "Future",
+        "event": "Coastal Flood Watch",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Coastal Flood Watch issued December 20 at 11:41AM PST until December 24 at 3:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...For the High Surf Advisory, large breaking waves 4 to 8\nfeet with local sets to around 10 feet. For the Coastal Flood\nAdvisory until early Tuesday morning, minor to locally\nmoderate coastal flooding expected due to high tides and\nelevated to high surf. For the Coastal Flood Watch, increased\nimpacts with higher tides leading to moderate to locally\nsignificant coastal flooding possible.\n\n* WHERE...San Diego County Coastal Areas.\n\n* WHEN...For the High Surf Advisory, until 2 PM PST Tuesday. For\nthe Coastal Flood Advisory, until 4 AM PST Tuesday. For the\nCoastal Flood Watch, from 4 AM PST Tuesday through Thursday\nafternoon.\n\n* IMPACTS...Numerous roads may be closed. Low lying property\nincluding homes, businesses, and some critical infrastructure\nmay be inundated. Some shoreline erosion may occur. Dangerous\nswimming and surfing conditions.\n\n* ADDITIONAL DETAILS...Surf briefly decreases through Monday\nmorning, but a high tide around 7.5 feet MLLW Monday morning\nwill continue the minor coastal flood threat. Surf quickly\nincreases again along with strong onshore winds for Monday\nafternoon into Tuesday morning. This, along with a further\nincrease in tides, will exacerbate the coastal flood threat\nTuesday. By Tuesday, tides are expected to be approaching 8.0 ft\nMLLW. While surf will be minimal Wed-Thu, tides over 8.0 ft MLLW\nare expected Wednesday Dec 23 through Friday Dec 25, peaking\nThu Dec 24. Tide predictions have been corrected based on\ncurrent trends.",
+        "instruction": "If travel is required, allow extra time as some roads may be\nclosed. Do not drive around barricades or through water of\nunknown depth. Take the necessary actions to protect flood-prone\nproperty.\n\nAvoid beaches during high tides. Beach-goers should stay back from\nthe water during high and rising tide times due to the risk for\nsneaker waves, waves that move much farther up the beach than\nexpected. These waves can knock people over and drag them into the\nocean. Never turn your back on the ocean.\n\nInexperienced swimmers should remain out of the water due to\ndangerous surf conditions.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "CFWSGX"
+            ],
+            "WMOidentifier": [
+                "WHUS46 KSGX 201941"
+            ],
+            "NWSheadline": [
+                "COASTAL FLOOD ADVISORY REMAINS IN EFFECT UNTIL 4 AM PST TUESDAY... ...HIGH SURF ADVISORY REMAINS IN EFFECT UNTIL 2 PM PST TUESDAY... ...COASTAL FLOOD WATCH REMAINS IN EFFECT FROM EARLY TUESDAY MORNING THROUGH THURSDAY AFTERNOON"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "EAS-ORG": [
+                "WXR"
+            ],
+            "VTEC": [
+                "/O.CON.KSGX.CF.A.0002.261222T1200Z-261224T2300Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-24T15:00:00-08:00"
+            ],
+            "expiredReferences": [
+                "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b351d6fbab5957a7636851f3dd9e93547d47fde1.001.3,2026-12-19T19:05:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.473ca826af184257fbe8f322b550f02079f4fc9a.001.3,2026-12-19T11:54:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.d3f3691d8ce649c2092f3e1daf68a05390a05c94.001.3,2026-12-19T04:23:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.0c73f7eb17f92921f382759a71b8511ffc33113a.001.3,2026-12-18T19:35:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.8c932f7a5eaec1264ecdcf6676a2339af6f87b92.001.3,2026-12-18T13:04:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.cdc325d5ae4bca6681ab85482a028125ee361e29.001.3,2026-12-18T00:38:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.248c0c165791dd3f8fd178f31e2075105caf8448.001.2,2026-12-17T10:29:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "CFA"
+            ],
+            "NationalWeatherService": [
+                "CFA"
+            ]
+        }
+    }
+}

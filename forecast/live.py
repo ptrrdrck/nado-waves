@@ -804,8 +804,7 @@ def build(
             last = rows[-1].valid_utc.astimezone(tidephase.LOCAL_TZ).date()
             forecast.tide_phase = tidephase.block(
                 data_dir, [first + timedelta(days=k) for k in range((last - first).days + 1)],
-                [t.as_dict() for t in all_turns],
-                now=datetime.strptime(generated, ISO).replace(tzinfo=timezone.utc))
+                [t.as_dict() for t in all_turns])
         except Exception as exc:  # noqa: BLE001 -- see above
             forecast.warnings.append(f"no tide phase: {type(exc).__name__}: {exc}")
         try:

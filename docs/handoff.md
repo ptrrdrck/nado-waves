@@ -571,7 +571,8 @@ at Stack, nights shaded). With it the Wind, Tide and Sun cards' type at the
 Swell card's sizes, and the curve's heights 15 px, times 14 px, widths
 measured, a leader per turn. briefing.md "The day's tide to the Tide card;
 the sun a strip", tide_wind_sun.md's last two sections, docs.html
-`#tide-day`. The sun strip's times are still 11.5 px, unasked.
+`#tide-day`. (The sun strip's times went to 16 px on 2026-12-10; the strip
+itself went on 2026-12-20, group 34.)
 
 ### Group 10: one Charts card a tab -- built, PR open (branch claude/card-chart-fold-redesign-45lq2y)
 
@@ -1292,7 +1293,7 @@ reload.
     - The rebase loop in collect-beach-inputs.yml's push: a conflicting
       rebase leaves HEAD at the remote tip, so the next `git push` "succeeds"
       with nothing and the run goes green without publishing. Seen in code,
-      not in a run.
+      not in a run. (Seen in two runs on 2026-12-24 and fixed: item 80.)
 
 ### Group 32: the swell headline's top to the nearest foot, a "+" when rounded down -- branch claude/sleepy-ramanujan-v4i6u6
 
@@ -1314,6 +1315,122 @@ reload.
     both tabs (`alerts.segments`' `since_utc`, `in_force`, `fcAlerts`),
     with a pure reorder named `alert.order`, kept and never said, which
     turned the record test green again (red on master from that update).
+60. **The range's "+" on its dash's line** (owner's report, 2026-12-19:
+    "a pixel low"; briefing.md, the headline's "+" section, last bullet)
+    -- built and merged to master without a PR (owner's call): `plusTop`,
+    `.plus` raised 0.015 em by a transform; in Chromium every "+" now on
+    the device-pixel row nearest the dash's middle (3x headline 1.26 low
+    → 0.26 low). Superseded by item 61.
+61. **The range's dash and "+" on the figures' centre, spaced by a table**
+    (owner's report, 2026-12-19, on the iPhone: both "a bit low", the dash
+    "too close to the 6"; briefing.md, the headline's "+" section, last
+    bullet) -- built and merged to master without a PR (owner's call,
+    2026-12-20, as for item 60): `rangeDrawn` and `DASH_GAP`, the dash
+    raised 0.0725 em and the "+" 0.0875 em, the space beside each set by
+    the digit next to it (the owner's pick, option C of a mock on the
+    iPhone, 0.01 em more after a 2). The span hypothesis was falsified on
+    the phone: Safari keeps only 40 of Archivo's 80 units in plain "4–6".
+    Then (owner's request, 2026-12-20, same branch) every dashed number on
+    the page through `dashed` and every minus and sign through `SIGN`,
+    `drawSigns` and, in SVG, `svgSigned`: the Offshore lines, Buoys, rose,
+    readouts, notes, swell window, tide, fill caption, chart axes. Letters
+    in a span spaced by the same rule. Chromium: all within 1 device px
+    at 3x, layout unchanged.
+    Open: the owner's look on the iPhone (WebKit unmeasured).
+
+### Group 33: the card spacing, round two -- merged without a PR (owner's word, 2026-12-20, after Tests passed on the branch; branch claude/inspiring-maxwell-pvm1yq)
+
+62. **The owner's spacing settings** (owner's call, 2026-12-20, from the
+    claude.ai artifact "Nado Waves mock: spacing", rebuilt that morning on
+    the live page, wide layouts included) -- built: 16.5 to a card's foot,
+    22 title to headline, 20 headline to box, 14 box to box, 14 inside a
+    box and its sides 12, the Briefing 14 above a rule and 20 below it
+    (app_surface.md "The card spacing, round two"; `TestTheCardSpacing`).
+    The mock now measures as the page does (ring, sparklines, signal mark
+    and the map's labels left out; the wide Briefing's side-by-side blocks
+    and the break columns read right). Open: the owner's look on the
+    iPhone (WebKit unmeasured). **The stack layout's two Briefing rules
+    take 14 / 20 too** (owner's yes, 2026-12-22, same branch), and the
+    mock is rebuilt on the finished page the same day.
+    **A box's title to its first line and its foot at 15** (owner's
+    settings, 2026-12-22, same branch, merged without a PR; app_surface.md,
+    same section), the mock rebuilt after it. Open: whether the shore box's
+    break name to its first line (14, group 35) follows to 15.
+
+### Group 34: the Briefing's sun, one sentence -- branch claude/blissful-mendel-r62smd
+
+63. **The sun strip gone; the next sunrise or sunset as a sentence**
+    (owner's request, 2026-12-20) -- built: "Sunrise is at 6:46 AM, in
+    8 h 23 min." after sunset, "Sunset is at 4:47 PM, in 3 h 12 min,
+    setting behind Point Loma, 1 min earlier at North." after sunrise, by
+    the reader's clock; the icon 16 px on the first line as the Tide and
+    wind-pattern boxes hang theirs; one tap. briefing.md "The sun: one
+    sentence, the next of the two"; `TestTheSunSeason`; docs.html's sun
+    lines. Open: the owner's look on an iPhone (WebKit unmeasured); the
+    icon stays in ink where those boxes' marks are grey (not asked).
+
+### Group 35: the Wind card's shore box, refined -- merged without a PR (owner's word, 2026-12-20, after Tests passed on the branch; branch claude/sharp-babbage-9ikiyq)
+
+64. **"Light" on its own line, and 14 under the break's name** (owner's
+    requests, 2026-12-20) -- built: a light wind's side always breaks
+    after "Light", so the three roses stay in line (light is one speed for
+    all three breaks on either tab); `.shore-name` 6 px under it, the
+    name's ink 14.00 over the side's at 390 px. tide_wind_sun.md "The
+    shore box: "Light" on its own line, 14 under the name". Open: the
+    owner's look on an iPhone (WebKit unmeasured).
+
+### Group 36: the Phase box on the Tide card, both tabs -- item 65 merged (PR #306, 2026-12-21); item 66 on branch claude/inspiring-franklin-5ro1nc
+
+65. **The Phase box under the Today box** (owner's design and calls,
+    2026-12-21, from the mock "Nado Waves mock: Phase box on the Tide
+    card") -- built: the Pattern box's frame and type, "Predicted |
+    Astronomical", the Forecast fold's Today paragraph split into the line
+    (the phase) and the fold (the rest), a mark of the swings, the open
+    state kept as Pattern's. tide_wind_sun.md "The Phase box on LIVE";
+    `TestThePhaseBox`; docs.html's tide phase and next-turn paragraphs.
+    Open: the owner's look on an iPhone (WebKit unmeasured). CLAUDE.md's
+    rule reworded to "The LIVE tab's modelled things, the day's tide … and
+    its phase" (owner's yes, same day).
+66. **The Phase box on Forecast, replacing the fold** (owner's request
+    and calls, 2026-12-21) -- built: under the 24 hr box, "Astronomical"
+    alone, the line the phase, the fold the Moon's sentence then the next
+    spring or neap and the one after, each heading folded into its first
+    words, no dots ("In late December, neaps at last quarter moon (Dec 30)
+    …"); one open state for both tabs. The fold, its state, styles and
+    `SHOW_LIVE_PHASE` gone; docs/tide_phase_wording.md regenerated with its
+    formula rewritten; docs.html's tide phase section. Open: the owner's
+    look on an iPhone (WebKit unmeasured).
+67. **The Phase box's fold, refined** (owner's requests, 2026-12-21) --
+    built: paragraphs 6 px further apart; "an 8.9 ft swing"; "on Dec 23"
+    and "than Dec 23's" / "today's" for "that day" and "this week" / "that
+    week". tide_wind_sun.md "The Phase box", its follow-up bullet.
+
+### Group 37: the sea breeze to sunset, behind a front, the land breeze's morning -- items 68 and 69 merged (PR #312, notes PR #52, 2026-12-22); item 70 (PR #313); item 71 (PR #314); item 72 on branch claude/eager-turing-mwbbze
+
+68. **"Sea breeze" ends at sunset** (owner's yes, 2026-12-22) -- built:
+    `classify`, docs.html's rule line, the regime report re-run.
+    tide_wind_sun.md "The sea breeze ends at sunset, and behind a front".
+69. **"Behind a front"** -- measured, passed its test, built the same day
+    on the owner's calls on round 11 (symbol A; NWS silent, say nothing;
+    the words as drawn). Open: the owner's look on an iPhone (WebKit
+    unmeasured). Same section; notes
+    `evidence/2026-12-22-regime-behind-front/`; the mock is the claude.ai
+    artifact "Nado Waves mock: the wind-pattern box", round 11 at the top.
+    **Owner's call, same day:** no NWS front line when the box calls no
+    front; NWS on LIVE confirms, it does not forecast.
+
+70. **The land breeze's sentence after sunrise** (owner's report and yes,
+    2026-12-22) -- built, merged (PR #313): "Morning, and a light wind off the land." from
+    sunrise to the rule's 10 AM end. tide_wind_sun.md, that title.
+71. **The sea breeze runs an hour past sunset** (owner's question and yes,
+    2026-12-22; supersedes 68's end at sunset) -- built, merged (PR #314): "Evening, and the
+    wind is still off the sea." from sunset to sunset + 1 h.
+    tide_wind_sun.md, that title.
+72. **A sea wind offshore at the breaks, and a variable wind** (owner's yes
+    on mock round 13, 2026-12-22) -- built, merged (PR #315): a second
+    sentence naming the breaks it is offshore at; VRB is "No pattern
+    called", not Calm. tide_wind_sun.md, that title. A Santa Ana's strength
+    sentence says "variable" too, on branch claude/eager-turing-mwbbze.
 
 ### Carryover prompts
 
@@ -1461,7 +1578,8 @@ wait for Tests, don't merge." to each.
     its word only; score "front or southerly"; eddy / post-frontal read as
     the next rule. Round 2 of the mock: breaks in their own row, no rose,
     the gradient as two desert gauges.
-    Units: hPa in every setting (owner's call, 2026-12-13).
+    Units: the reader's setting (owner's call, 2026-12-24; hPa in every
+    setting before).
     **The "now" label fixed, tiers refitted (2026-12-13, same branch,
     report only; tide_wind_sun.md "The 'now' label fixed, and the tiers
     refitted"; BRIEFING §65; evidence in the notes'
@@ -1598,4 +1716,255 @@ wait for Tests, don't merge." to each.
     320-1280 px, 17 hours shut and open: foot 11.98-12.02, the rule 17.50
     both sides, every symbol's ink middle within 0.06 px of the cap middle
     (the drop 0.41 over by design). Not yet seen on the owner's iPhone.
+    **The fold in the Offshore sentence's type (2026-12-20, owner's
+    request; tide_wind_sun.md, same title):** the why, evidence and NWS
+    sentences at `.off-due`'s 14.5 px soft on the page's line; the class
+    line 13.5 over the first sentence, as an Offshore swell line over its
+    sentence; 13.5 between sentences; foot and rule kept. With it, a
+    number's sign no longer parts from its number anywhere (`.sign` raised
+    by position, not a box; briefing.md's "+" section). Both on master.
+    Open: the owner's look on an iPhone (WebKit).
     **Open:** a better eddy label (sounding or profiler) and pre-frontal one.
+
+### Group 38: the Charts card for research, and San Diego time -- built, no PR yet; branch claude/stoic-archimedes-4ad5xw (holds claude/sleepy-noether-1klqwi)
+
+Owner's requests, 2026-12-21 and -23: "All" is the whole archive on every
+chart; Shore direction keeps seasons through a range menu of its own, built as
+a shared piece; the charts' clock is San Diego's.
+
+73. **The Charts lab** -- ported into the app, both tabs (2026-12-23, the
+    owner's go-ahead on the list below); not merged, no PR until the owner asks.
+    How it works now: app_surface.md, "The charts' whole archive". The mock's
+    patches no longer apply to the page, which has moved on from them.
+    **Faults the port turned up, all fixed on the page and not in the mock:**
+    an hour no forecast had covered would have been filled from the newest run;
+    the ensemble's past hours could read a run's own first hours back; a page
+    left open two days drew hours as missing that were not (the archives were
+    fetched once); up to a few observed hours were lost where `measured.json`'s
+    48 h meet the archive; the Standouts caret hopped half a pixel as it
+    turned. In the builder, the tide's departure was scaled to the coast twice
+    (12 mm). **Checked:** every drawn value, long period and standout against a
+    separate reading of the raw logs, none wrong; every chart's strip, scrub
+    and pinch at every range at full and 4x slowed speed (the figures are in
+    app_surface.md). **Open:** the owner's look on an iPhone, never tried on
+    one: the strip's knobs, a sideways scrub that drifts up or down
+    (`ownTouch`), and the first swipe between tabs with charts open.
+    **The mock, as it was** (`mocks/charts_lab/`, and the claude.ai artifact
+    "Charts Lab"): `windtide_all.json` (KNZY's
+    wind from 2021 out of `data/wind/history/`, the gauge's tide from
+    2026-09-17; 742 KB, 87 KB gzipped), fetched only when a chart or range
+    reaches past the 31 days; `Ranges`, the shared range piece, knowing only a
+    dataset's coverage (per San Diego month, days held at each hour of the
+    day), on Shore direction alone; `CoastTime`, San Diego time with PST or PDT
+    after a time for a reader elsewhere; dense dots drawn as one path (six
+    years of wind took a redraw 1.5 s, now 0.08 s). Every range's day count
+    matched a separate count from the METAR rows. Then the owner's
+    picks for exploring (2026-12-23), in `patch_explore.py`, on both tabs.
+    **Long views**: past 3.2 hours a pixel, each San Diego day, week or month
+    is a band from its lowest to its highest hour and a line at its median; a
+    period with nothing is a gap, one short of hours says how many; gusts keep
+    the strongest, directions become shaded cells. **Standouts**: the five
+    biggest peaks in the dates on screen, one row a storm (no higher hour
+    within a seventh of the window, 6 to 72 h), tap to go there, Back to
+    return. **Overview strip**: the whole archive under each chart, the dates
+    boxed; drag, pull a handle or tap. Rebuilt the same day (owner: glitchy,
+    "basically unusable"): the first one redrew the chart at every move, went
+    into the pager's swipe mode, and had no handles on a range under 36 units,
+    so pulling an edge of a week of wind slid it. Now the box follows the
+    finger every frame and the chart is drawn as often as the device can. Its
+    edges are the dates shown, exactly (owner: a box held wider than its
+    dates, with the true ones marked inside, was confusing and hid the data);
+    what a finger holds hangs under the strip, a knob to each edge, spread
+    apart when the edges are close. The knobs change the range, the strip
+    moves it. The scale only grows until the finger lifts;
+    `touch-action: none`, and the pager's touch handlers skip it. In Chromium
+    a drag runs 60 frames a second, longest pause 19 ms (was 78). **Scrubbing** a chart (owner: glitchy
+    the same way) moves the hour's line and readout and never rebuilds them:
+    an element added inside a chart restyles the whole page through its
+    `:has()` rules (18.6 ms on a 4x slowed phone, 0.8 without). 54 to 57 of
+    58 frames there, 29 to 33 before; letting go no longer rebuilds the page.
+    A sideways scrub is kept from iOS's page scroll (`ownTouch`, untested on
+    one). It covers both tabs' charts. Two of these
+    fixes reach past the charts and port with it: the four `MutationObserver`
+    refits skip changes inside `.chart-body` (29 ms of every chart redraw on a
+    4x slowed phone, plain scrubbing too), and `timeTicks` steps by days, not
+    all 52,000 hours. The mock's foot says how the last drag ran, for the
+    owner's iPhone. It asks for the archive as the chart is
+    drawn, so an open Charts card always fetches it: 87 KB gzipped for wind and
+    tide, 59 for the swell's. With it, 1D/7D/1M keep the
+    reader's place and Latest goes to the newest hour. Every period and every
+    standout matched a separate count from the payloads. Seen in Chromium
+    only, never on an iPhone. Shore direction's highlight is drawn over the
+    columns beside it (its right edge was under the next one's outline; the
+    app has the same fault, fixed by the port). Height's grey weeks before
+    mid-September are a buoy outage (owner): they stay a gap. Not picked yet: find days, how unusual, compare
+    two ranges, linked charts, event marks. Next: the owner's review, then the
+    port (`forecast/windtide.py`,
+    `publish.py`, the page, tests, docs.html, app_surface.md). The port adds
+    a payload: the history file ends 2026-12-09, the live one carries on.
+    **The Forecast tab's history** (owner, 2026-12-23: "a longer historical
+    forecast vs measured experience", approved in this order), in
+    `patch_past.py`, with the strip, long views and standouts above. Forecast +
+    Observed, North vs. South, Swell trains and Tide go back to 2026-09-26, the
+    forecast log's first day; Wind to Sep 30, the first local forecast it holds;
+    Ensemble to January 2023. **How far ahead** (Latest, 1, 3 or 5 days) on
+    Forecast + Observed, North vs. South and Ensemble: the newest forecast made
+    at least that long before each hour, so the line stops that far past now.
+    It opens on Latest. Ranges gain 1M. As shown then, from `data/forecast_log/`
+    (never `46232_recomputed`), a missing hour a gap; no forecast-minus-observed
+    figure, and standouts are the biggest days, never the biggest misses. The
+    shown log keeps every third hour, so Wind's past names the hour it reads.
+    The ensemble's spread is only in the bulletins from 2026-02-25, and
+    46232's observed height is missing from January to mid-July 2026.
+    `build_past.py` writes three files: 32, 23 and 70 KB compressed. All 71,921
+    drawn values, 2,282 long periods and 40 standout lists matched a separate
+    recomputation from the logs. On a 4x slowed phone in Chromium a scrub runs
+    52 to 57 of 58 frames on every chart (Swell trains 21 at first: a layer per
+    see-through dot, now see-through ink, and dots that came and went), a strip
+    drag 30 to 43; at full speed 56 and 57. Never tried on an iPhone.
+    **The port, as listed and done** (owner on the mock, 2026-12-23: "Looks
+    good"; go-ahead the same day). One job for both tabs, by running the three patches
+    on `app/forecast.html`. (1) `forecast/windtide.py` writes
+    `windtide_all.json` and gives `windtide.json` the ranges' day counts; its 31
+    days read the history file too, so a few hours now gaps show KNZY's reports.
+    (2) `build_past.py` becomes a builder in `forecast/`, reading the clock from
+    the build and not a mock's file. (3) `publish.py` ships the four new files
+    with a forecast build only, about 8 a day: the page takes its newest hours
+    from the small files, and with every observed publish, 148 a day, the wind
+    and tide archive alone would add some 13 MB a day to `nado-waves-forecast`.
+    (4) The page, both tabs, the charts' clock with it: San Diego's, PST or
+    PDT for a reader elsewhere (item 74's leftover, in `patch_app.py`; on the
+    patched page no chart reads the device's zone). Not ported: `mock_head.html`, `mock_foot.html`, and
+    `build_page.py`'s opening chart lists and its `fc-past` key, so each
+    reader's own list of charts stays. (5) Outside the Charts card: the four
+    refits skip changes inside charts, and the tab swipe skips drags on one.
+    (6) Tests: `CHARTS` in `test_coast_time.py` empties (its scan of
+    the patched page finds none left), and `dayClock` and `dayOnly` go, unused;
+    new ones for the
+    archives, ranges, long views, standouts, strip and how far ahead; a trial of
+    five test files on the "LIVE" half had 31 failures, each to be read as a
+    possible fault before its test changes. (7) `docs.html`: Shore direction's
+    hours, "your device's", "reach back a month", the new features. (8)
+    `app_surface.md`, `chain.md`, `layout.md`, this file. The session "Charts
+    lab CoastTime migration" (claude/great-faraday-r6l8vf) planned the "LIVE"
+    half; its branch holds nothing this one lacks, and its list is folded in.
+74. **San Diego time everywhere else** -- built, branch
+    claude/determined-bohr-xieaj1. Every clock time and day on the page and
+    docs.html is San Diego's, PST or PDT after a time for a reader whose clock
+    differs; ages and countdowns stay on the reader's real now (BRIEFING §18).
+    app_surface.md, "San Diego time"; `tests/test_coast_time.py` runs it from
+    New York, London and Phoenix. `CoastTime` is the page's own now, so the
+    lab's `patch_app.py` no longer adds it: pull this before patching again.
+    The Charts card joined it with item 73's port: `CHARTS` in that test is
+    empty, and docs.html and app_surface.md say San Diego's. Open: the owner's look on an iPhone set
+    to another zone.
+
+### Group 39: the Briefing's water quality as a map -- merged (owner, 2026-12-24; PR #320, branch claude/elegant-lamport-42by87); item 76 merged (PR #321)
+
+Owner's request, 2026-12-24, approved from a mock after four rounds.
+
+75. **The map in place of the four water quality rows** -- built. The breaks'
+    seabed across the Briefing, a status pill on each station, the tapped
+    one's line under it; the county's own positions, read once a day. The
+    design, the owner's calls and what was checked: briefing.md, "THE MAP".
+    **On going live** the four lines are listed until a collection has saved
+    the positions (`state.json`'s `positions`), then the map comes by itself.
+    **Open:** the owner's look on an iPhone, never tried on one; Warning's
+    blue, estimated from descriptions of the county's sign, not from the sign
+    (its PDFs are on a host a session cannot reach).
+76. **A result the county corrects is shown corrected, both kept** -- done
+    (owner's request, 2026-12-24; PR #321).
+    `collector.beachwater` adds a row under the same id and the Briefing reads
+    the newest; briefing.md. The first collection after it merges picks up
+    the two known, Center's and South's of 22 Dec.
+
+### Group 40: the Briefing's height and its tray -- merged (PR #322), items 78 and 79 after it
+
+Owner's request, 2026-12-24, picked from a mock.
+
+77. **The open Briefing as tall as the screen has room for, and a tray on the
+    Swell card that closes it** (drag or flick up, or tap) -- built. The
+    picks, the numbers and what was checked: briefing.md, "The tray".
+    **Open:** the owner's look on an iPhone (WebKit), above all how the flick
+    feels; docs.html does not mention the tray (not asked for).
+78. **The break tabs' tray on the same tab, and the Briefing's tab joined to
+    its card** -- built, tried by the owner in the mock ("Looks good"). What
+    changed and what was measured: app_surface.md, "The Swell card's tabs box
+    and tray"; briefing.md, "Its join to the card". Merged on
+    the owner's go-ahead, 2026-12-24. **Open:** a look at the join on an
+    iPhone.
+79. **The Briefing opened by a swipe down** from between its line's text and
+    the Swell card's title -- merged with item 78 on the same go-ahead.
+    briefing.md, "The way open by a finger". **Open:** how it feels on an
+    iPhone (Safari must give up its own pull at the top of the page).
+
+### Group 41: the collection job's save -- merged (owner, 2026-12-24); branch claude/elegant-lamport-42by87
+
+80. **A collection never loses its save silently, nor waits ten minutes after
+    a merge** -- done (owner's request, 2026-12-24). infrastructure.md, "A collection that
+    cannot save its rows is red". collect.yml, backfill.yml,
+    wave-forecast-archive.yml and the map and shoreline jobs keep the old
+    loop: none of collect.yml's last 60 runs (from 1 Dec) lost a save, the
+    rest not read; the owner's call.
+
+### Group 42: the Forecast's folded alerts by a swipe -- merged (owner, 2026-12-24); branch claude/dreamy-ride-zpyp7q
+
+81. **A hidden NWS alert opened by a swipe down, and shut by one up**, from
+    between the date line's text and the top of "Week" (owner's request,
+    2026-12-24). app_surface.md, "The hour's folded alerts opened and shut by
+    a swipe". Merged on the owner's "PR and merge" after the mock. **Open:**
+    no session has tried it in Safari: the feel of so short a pull, and that a
+    tap near the foot of the day, the time and the arrows still works.
+    docs.html does not mention it (not asked for).
+
+### Group 43: the page's title and its wave -- merged (owner, 2026-12-24); branch claude/nifty-volta-bx4c31
+
+Owner's request, 2026-12-24, picked from a mock.
+
+82. **"Coronado Beach" over the tabs** -- done (the pick, "K", and what was
+    checked: app_surface.md, "The title"). Looked at on the owner's iPhone,
+    2026-12-24: it lagged the scroll (item 85).
+83. **A tap on the title breaks it as a wave** -- done (the picks and what
+    was measured: app_surface.md, "A tap breaks the title as a wave"). Off the
+    page since item 86, kept in `docs/design/parked/title_wave.html`.
+84. **The alert's swipe heard wherever the finger is on the panel** -- merged
+    on the owner's word, 2026-12-24; same branch (item 81's swipe sometimes
+    scrolled the page). app_surface.md, "The hour's folded
+    alerts opened and shut by a swipe". **Open:** the cause is Chrome's; no
+    session knows whether Safari did it too.
+
+### Group 44: the title's lag and its swell -- built, no PR yet; branch claude/exciting-einstein-zs14j1
+
+Owner's requests and picks, 2026-12-24, from a test page and a mock.
+
+85. **The laggy start of the title, tab bar and date line on a scroll** --
+    done: the browser moves them (app_surface.md, "The scroll itself moves the
+    title, the bar and the date line"). The owner tried the fix on their iPhone
+    (iOS 27.0.1, Safari) as `lab/title.html` on the forecast repo and saw
+    nothing jump. **Open:** take `lab/title.html` off that repo once merged,
+    on the owner's word.
+86. **The quote's swell on the title, the wave taken off and kept** -- done
+    (app_surface.md, "A swell passes under the title"). **Open:** the final
+    speed, a third of the quote's, was set from the owner's words and not yet
+    seen by them.
+
+### Group 45: the Week card's tab -- merged (owner, 2026-12-24); branch claude/keen-galileo-2k63m8
+
+87. **A tab on the Week card's top edge while the hour's alerts are open**,
+    the Swell card's own (owner's request, 2026-12-24). app_surface.md, "The
+    Week card's tab while the alerts are open". The owner saw the tab show over
+    the held panel on a fast scroll, 2026-12-24; fixed and merged
+    the same day, on the owner's word; same section. **Open:**
+    a fast flick on the owner's iPhone after the fix.
+
+### Group 46: the break tabs' tray, shutting -- merged (owner, 2026-12-24); branch claude/lucid-ritchie-4qd020
+
+Owner's report, 2026-12-24, on both LIVE and Forecast. app_surface.md, "The
+Swell card's tabs box and tray".
+
+88. **The hanging tab over the picked tab's shadow** (Center or North picked)
+    -- done: the shadow falls on it.
+89. **The page jumping as the tray shuts**, swiped or tapped -- done: one
+    scroll, as it lands, where there were up to 20. **Open:** the owner's try
+    on an iPhone, where it was seen; reproduced and measured in Chromium, and
+    its landings checked in Playwright's WebKit (`/opt/pw-webkit`), only.

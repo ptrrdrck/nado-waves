@@ -55,7 +55,9 @@ def position(spots=None) -> tuple[float, float]:
     return spot.position
 
 
-LAND_BREEZE_LAG = timedelta(hours=1)
+#: Where the wind's evening hands over, after sunset: the sea breeze's hours
+#: end and the land breeze's begin (the second fitted, BRIEFING §65).
+EVENING_LAG = timedelta(hours=1)
 
 
 @functools.lru_cache(maxsize=None)
@@ -68,6 +70,17 @@ def sunset(day: date) -> datetime:
     t = _sun(day, lat, lon, False)
     if t is None:
         raise ValueError(f"no sunset on {day}")
+    return t
+
+
+@functools.lru_cache(maxsize=None)
+def sunrise(day: date) -> datetime:
+    """`sunset`'s pair: NOAA's sunrise at the same break and date, UTC."""
+
+    lat, lon = position()
+    t = _sun(day, lat, lon, True)
+    if t is None:
+        raise ValueError(f"no sunrise on {day}")
     return t
 
 

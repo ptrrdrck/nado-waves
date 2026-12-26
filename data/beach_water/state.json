@@ -1,20 +1,28 @@
 {
   "current": {
     "EH-050": {
+      "event": null,
       "priority": "",
       "status": "Open"
     },
     "EH-060": {
+      "event": null,
+      "priority": "",
+      "status": "Open"
+    },
+    "EH-080": {
+      "event": null,
       "priority": "",
       "status": "Open"
     },
     "IB-079": {
+      "event": null,
       "priority": "",
       "status": "Open"
     }
   },
-  "last_fetch_utc": "2026-12-19T22:05:57Z",
-  "last_ok_utc": "2026-12-19T22:05:57Z",
+  "last_fetch_utc": "2026-12-26T05:15:52Z",
+  "last_ok_utc": "2026-12-26T05:15:52Z",
   "legend": {
     "1": "Warning",
     "2": "Open",
@@ -22,6 +30,25 @@
     "4": "Closed"
   },
   "module_version": "5t9EIKEuMHTjeTfWxDiBLQ",
+  "positions": {
+    "EH-050": [
+      32.68184,
+      -117.18526
+    ],
+    "EH-060": [
+      32.685586,
+      -117.194319
+    ],
+    "EH-080": [
+      32.67521446,
+      -117.16818134
+    ],
+    "IB-079": [
+      32.674066,
+      -117.1723
+    ]
+  },
+  "positions_utc": "2026-12-25T05:36:52Z",
   "scripts": {
     "/sdbeachinfo/scripts/CoSD_Beach_Water_CW.MainFlow.BlockLegend.mvc.js": {
       "services": {
@@ -52,6 +79,47 @@
         ]
       },
       "version": "?8bbb1SlOBxHotfwhfFnnbQ"
+    },
+    "/sdbeachinfo/scripts/CoSD_Beach_Water_CW.MainFlow.HomeBlockNew.mvc.js": {
+      "services": {
+        "HomeBlockNew.GetAdvisoriesCount": [
+          "screenservices/CoSD_Beach_Water_CW/MainFlow/HomeBlockNew/ScreenDataSetGetAdvisoriesCount",
+          "Ufw27FWC15qIwi2cc1UVJg"
+        ],
+        "HomeBlockNew.GetCities": [
+          "screenservices/CoSD_Beach_Water_CW/MainFlow/HomeBlockNew/ScreenDataSetGetCities",
+          "oigg7CaGgJeuVY8EusaaGw"
+        ],
+        "HomeBlockNew.GetClosures": [
+          "screenservices/CoSD_Beach_Water_CW/MainFlow/HomeBlockNew/ScreenDataSetGetClosures",
+          "fzADOoA1UvfYyVafdDqw6A"
+        ],
+        "HomeBlockNew.GetRegionsCentral": [
+          "screenservices/CoSD_Beach_Water_CW/MainFlow/HomeBlockNew/ScreenDataSetGetRegionsCentral",
+          "YR_jVx+A0Wk0bmbmAc4sPw"
+        ],
+        "HomeBlockNew.GetRegionsNort": [
+          "screenservices/CoSD_Beach_Water_CW/MainFlow/HomeBlockNew/ScreenDataSetGetRegionsNort",
+          "HNfVnhG0x9SDRU3QzBWxNg"
+        ],
+        "HomeBlockNew.GetRegionsSouth": [
+          "screenservices/CoSD_Beach_Water_CW/MainFlow/HomeBlockNew/ScreenDataSetGetRegionsSouth",
+          "qODKo2mkg35+bMTjiHtiuQ"
+        ],
+        "HomeBlockNew.GetRegionsToFilter": [
+          "screenservices/CoSD_Beach_Water_CW/MainFlow/HomeBlockNew/ScreenDataSetGetRegionsToFilter",
+          "esGHADy39RimiiTujOWIpQ"
+        ],
+        "HomeBlockNew.GetSiteById": [
+          "screenservices/CoSD_Beach_Water_CW/MainFlow/HomeBlockNew/ScreenDataSetGetSiteById",
+          "dPYSR+2HPtITJ2nn6p+WaQ"
+        ],
+        "HomeBlockNew.GetWarnings": [
+          "screenservices/CoSD_Beach_Water_CW/MainFlow/HomeBlockNew/ScreenDataSetGetWarnings",
+          "EvSUckNbXYU9bj+oujVJ+w"
+        ]
+      },
+      "version": "?1JJP_dkS5CJVCM9ZrqRmug"
     },
     "/sdbeachinfo/scripts/CoSD_Beach_Water_CW.MainFlow.SampleBlock.mvc.js": {
       "services": {

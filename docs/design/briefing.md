@@ -9,8 +9,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
 
    **The Briefing** (owner's request, 2026-10-16; reshaped 2026-10-17 and
    again 2026-10-22; `forecast/briefing.py`): a short read in a fold on the
-   BACKDROP above the LIVE cards, not a card, closed until opened (open, at
-   most half the screen, scrolling inside itself, its scroll carrying on to
+   BACKDROP above the LIVE cards, not a card, closed until opened (open, as
+   tall as the screen has room for since 2026-12-24, at most half of it until
+   then ("The tray", below), scrolling inside itself, its scroll carrying on to
    the page at either end — a swipe down at its top reaches the page so
    pull-to-refresh works from inside it, one up at its bottom scrolls on
    down the page; owner's requests, 2026-10-23 and -24; and a redraw keeps
@@ -29,6 +30,83 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    line's text with or without an alert, measured in painted pixels frozen
    mid-close and scrolled 0–35 px. No slide under reduced motion or on a
    wide screen.
+
+## The tray, and how tall the open Briefing may be
+
+   Owner's request, 2026-12-24, from a mock with four trays, three marks and
+   three heights: taller when open, and a small tray on the Swell card's top
+   edge "that shows it can be grabbed and moved up to flick the briefing
+   closed (it can also be tapped to close it)". The owner's picks: the TAB,
+   TWO EVEN LINES (22 px), FULL.
+
+   *Full* is the fold's own height where it fits. Where it does not, it stops
+   so that the tray and the first card's title row (`--brief-peek`, 48 px)
+   stay on the screen: 100svh less what stands above the fold
+   (`--brief-from`, `fitBriefRoom`), the cards' extra 8 px (`--brief-lift`)
+   and the safe area. Never under the old half screen, which a phone held
+   sideways still gets, and the whole rule where svh is unknown. Measured on
+   the day's Briefing (596 px, the water quality map in it): the fold went
+   from 348 to 468 px at 393 x 660, 378 to 528 at 393 x 720 and 444 to all
+   596 at 393 x 852. `--brief-from` is read from the page's own top, not the
+   screen's, because the page beside the one in view is held off its place,
+   and never mid-slide: a height worked out from a line still growing put the
+   tray under the screen's edge.
+
+   *The tray* (`#brief-tray`, `wireBriefTray`) is a button, 150 x 43 px to the
+   finger round a tab 84 x 20 px. It grows and sinks on the fold's own slide
+   when the line opens or shuts it. Under a finger the cards move by a
+   transform alone and slide OVER the fold, which is neither laid out nor
+   painted while it is down; the fold is closed for real, and the transform
+   dropped, in one frame at the end (`BRIEF_LANDING`: nothing slides twice).
+   A flick over 180 px a second closes it, or a third of the way; less falls
+   back; a pull down gives 14 px. Let go, the cards run on from the finger's
+   speed on a critically damped spring worked out beforehand and handed to the
+   browser as an animation: moved by the script frame by frame, as in the
+   mock, it fell to 11-43 frames a second at a quarter of the speed. Scrolled
+   down the page, the cards stay where they are and the page is scrolled to
+   suit. The touch is the tray's alone: not the page's scroll, not the swipe
+   to Forecast, and no click after it (closed at once, that click landed on
+   the line now under the finger and opened it again). A redraw, or a tap on
+   the line, ends a drag first (`endBriefTray`). From the keyboard it closes
+   and hands the focus to the line's button. Not on the wide layouts.
+
+   Checked in Chromium with simulated touch, 320 x 568 to 430 x 932, a phone
+   sideways and a tablet: every way of closing, falling back, a redraw and a
+   second touch in the middle, scrolled pages, reduced motion, a mouse, the
+   keyboard. At 393 x 720 the drag runs at 60 frames a second, the cards at
+   most 20 px behind the finger, and at a quarter of the speed about
+   60, at most 30 px behind; let go, 59 and 53-55 (the line's own slide there,
+   41-49). NOT tried on an iPhone.
+
+   *The way open by a finger* (owner's request, 2026-12-24: "open the Briefing
+   with a downward swipe ... anywhere between the bottom edge of the briefing
+   line text to the top edge of the swell card title text line";
+   `wireBriefPull`). An empty strip the cards' width, from the foot of the
+   line's text (y 102.5 at the top of the page) to the top of "SWELL" (144),
+   41.5 px. The fold is opened at once under the cards, which are held where
+   they stood, and from there it is the tray's drag the other way round: the
+   same flick (180 px a second, or a third of the way), the same spring. Let
+   go too soon, it falls back, nothing is kept and the update stays unread.
+   Up from the strip is still the page's scroll and sideways the swipe to
+   Forecast: the first move settles which, and only a downward one is taken
+   from the browser (no `touch-action`, which has no "down only" in Safari).
+   A tap goes through to what is under it, so the line's reach below it and
+   the pills work as before. Scrolled, the page stays put. The alert's
+   triangle fades in place on the line; its copies do not fly, as the cards
+   still cover the lines they fly to. Measured with simulated touch at 393 x
+   720: 60 frames a second under the finger and after it, the cards within 27
+   px of it; at a quarter of the speed 37 to 58, with one frame of 133 ms as
+   the first pull lays the fold out. Not measured on WebKit.
+
+   *Its join to the card* (owner's report, 2026-12-24: "detached from the
+   swell card by a pixel or so, also causing a hairline at its base"). Its
+   edge was drawn to the top of the card's line, 0.46 px above the line's
+   middle wherever the card stood, and its fill was cut level with the
+   line's foot. The edge now meets the line (0.08 px at most), and the fill
+   runs 2 px into the card between the tab's sides, tapered so its corners
+   never show there as it sinks. The hairline does not appear in Chromium as
+   the page is; the tab set one device pixel up, as WebKit's rounding can,
+   shows it before the change and not after.
 
 ## The Briefing, continued (after the fold-slide paragraph, now in app_surface.md)
 
@@ -490,7 +568,16 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    conditions' on TWO grid lines (owner's calls, 2026-10-30; `briefWaterRow`):
    the status the county has POSTED, Open / Advisory / Warning / Closed: the
    worst of its events in force in the posting report as just read
-   (`beachwater.in_force`, `status_of`), else Open. **The map's PriorityMax
+   (`beachwater.in_force`, `status_of`), else Open. **The event behind it,
+   for "until" and "since", is the collector's too** (`beachwater.standing`,
+   kept in state.json; owner's report, 2026-12-24: North's Advisory of 23
+   Dec, in force, had lost its "since"). The county lists one advisory
+   several times with different lift times (407 of 1,536 issues that day);
+   North's stood both lifted at 21:08Z and open, and the map's PriorityMax 2
+   agreed it was in force. events.csv keeps that and an open row later
+   lifted as the same two rows, so the story read it as lifted; only the
+   report as just read can say. It stands while any copy does, to the
+   latest end. **The map's PriorityMax
    is NOT the legend's id** (owner's report, 2026-10-31: South showed Open
    for a day under an Advisory issued 30 Oct 22:42Z, its PriorityMax 2 read
    as the legend's 2, Open; Closed is 4 in both, which is why it passed); it
@@ -507,18 +594,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    MEASURED on the archive to 30 Oct (median day-to-day change x1.9 at all
    three; x1.5 calls 30-34% steady, a third each way; the county posts no
    duplicates, so the test's own repeatability is not measured), a "<" a
-   change only when its limit is beyond the ratio. **Its samples' sparkline**
-   (owner's request, 2026-11-01; `briefing.wq_spark`, `WQ_SPARK_D`): every
-   result of the lead's parameter and method over 30 days to the newest
-   sample, on a LOG scale (195 to 835,168 copies since May), joined only
-   between consecutive days, a sample with a day skipped either side a
-   faint dot, a "<" at its limit; on the row's FIRST line, in the
-   conditions' sparkline column, with "30 d". Beside the sample it took
-   that line's width and put the date on a third line at 390 px; on the
-   first line, "Advisory until 6 PM Tue" wraps instead (at 320 and 390),
-   which happens only while a lift time is set. 30 days, not 14: the 30 days
-   to 31 Oct held 13 samples at North and Center and 23 at South, the 14
-   days 9, 9 and 11. Nothing to backfill: the county's site serves samples from 21 May
+   change only when its limit is beyond the ratio. **No sparkline** (owner's
+   request, 2026-12-24): its samples over 30 days, on a log scale, stood on
+   the row's first line from 2026-11-01 to then. Nothing to backfill: the county's site serves samples from 21 May
    2026, when its records begin, and the first collection took them all. A status read more than
    `WQ_FRESH_H` (3 h) ago is not said: "Status not read since …". Tapped:
    "Open since Oct 28, 4:37 PM · Coronado North Beach (EH-060) · sampled
@@ -533,6 +611,77 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    yet: how soon
    a sample or an advisory reaches the site (each result's `first_seen_utc`
    is in the payload for that).
+   **A result the county corrects is shown corrected, both kept** (owner's
+   request, 2026-12-24; `beachwater.newest_samples`): a new row under the
+   same id, as a moved lift time is, where until then the first value stood
+   and the change was only counted. Of the 496 samples then archived the
+   county had changed two, both of 22 Dec: Center's 4,436 to 3,315, South's
+   3,315 to 4,023. A moment before the correction still reads the first
+   value, and a past Briefing's record keeps the words it had.
+   **THE MAP, since 2026-12-24** (owner's request and design, from a mock in
+   four rounds; `wqBlock`, `wqMount`, `wqSays`): the four rows gave way to
+   the break folds' own seabed across the whole Briefing, to the cards' edges,
+   as tall as its words need (175-217 px). Each station is a PILL saying its
+   status, on its own spot, with its name and newest result ("949 · Dec 23")
+   beside it. The owner's calls: the Status design of five; Open the status
+   dot's green, Closed its red, Advisory a yellow of their strength
+   (`#EABF35`, OKLCH .82 .153 90), Warning "the same hues of blue and orange
+   like its sign" -- blue `#64BBF1`, orange `#F2832D` as the edge. The orange
+   is the hue of the county site's own warning icon (`#FF8000`); the blue is
+   ESTIMATED from descriptions of the sign, which has not been seen. No
+   outline round the map; the picked pill a thin ink line with the map
+   showing in the gap; North's words right of its pill, Center's and South's
+   under, Glorietta's over, all left-aligned; Center's pill running right
+   from its station (`WQ_FROM_RIGHT` is South's alone), clear of North's.
+   The line under the map is the sunrise line's style, in the owner's words:
+   "Center is Open, with 949 copies/100 mL on Dec 23, down from 4,436 on
+   Dec 22." / "Status since 10:41 AM, sampled at 8:25 AM." / and, small and
+   faint, "Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR),
+   County of San Diego DEHQ." The station open at first is the most recently
+   updated (`wqNewest`: its status changing, or a result's `first_seen_utc`;
+   a tie goes to the one sampled last), until the reader taps one, which
+   holds for the visit. The sample's arrowhead is gone: the line says it.
+   **The record's words did not change** (`briefWaterText`), so the map was
+   no update.
+   *Where a station is* is the county's: `beachwater.positions` reads its
+   own map's `HomeBlockNew.GetSiteById` once a day into state.json, matched
+   by record id AND name, and the payload carries it as `at`
+   (`SampleBlock.GetSiteById` answers 0.0, 0.0: not a position). Read
+   24 Dec 2026: EH-060 32.685586, -117.194319; EH-050 32.68184, -117.18526;
+   IB-079 32.674066, -117.1723; EH-080 32.675214, -117.168181.
+   *The picture* is `data/seabed_vector/briefing.json` (`forecast.briefmap`),
+   the regional and nearshore vectors cut to the widest view and simplified
+   to 3 m: 36 KB, 9.5 KB compressed, one SVG, against the map library and
+   420 KB. It is LINES ONLY (owner's pick, 2026-12-24, from the mock "Nado
+   Waves mock: water quality map", over Color, which it was until then, and
+   Grayscale): `MAP_LOOKS.lines`' land, contours and shoreline, the water one
+   colour at every depth, as CSS variables pinned by
+   `tests/test_brief_map.py`. It is always so, whatever the maps' own look
+   is set to.
+   *With no picture or no position* every station's line is listed
+   (`.wq-line.listed`): the page as it stands before the first collection
+   with positions, or when the file is not fetched. While it is on its way
+   the pills stand on plain water.
+   *A tap* takes the pill or words nearest where the finger LANDED, within
+   22 px (`wqTapped`): a phone's browser moves a tap's click to the nearest
+   button, and a tap on Center's mark picked North's words. Checked in
+   Chromium with simulated touch, 320 to 1,700 px, light and dark, every
+   status and the longest counts: nothing overlaps, every pill covers its
+   station, and a sideways swipe on the map turns the page and picks
+   nothing. A tap is drawn in 20-30 ms (110-160 at a quarter of the speed);
+   that swipe's frames are the old page's, at a quarter speed too (mean 18.5
+   ms against 18.8). NOT tried on an iPhone.
+   **Glorietta Bay, a fourth row after the breaks'** (EH-080, site 14;
+   owner's request, 2026-12-24): on the bay side and no break, so it stands
+   under `bay` in `beachwater.json` (`beachwater.stations` is both groups)
+   and its page name, "Glorietta", is in `WQ_LABEL`, not `SHORT`. Collected,
+   worded and announced as the others: its status changing says "quality
+   status". In the payload it is the last of `water_quality.breaks`, though
+   no break. It has no row until the collector has first read it, so its
+   arrival is not an update. The county's own description says weekly,
+   April 1 to October 31, and its data does not stop there: read 24 Dec
+   2026, 35 samples since 22 May (all ddPCR Enterococcus), five of them in
+   December, a median 7 days apart (28 at the longest, 12 Nov to 10 Dec).
    **Its spacing** (owner's settings, 2026-10-31, from a mock of options):
    18 px above each section's rule and 16 px below it (the stack layout's
    alerts rule the same), rows 6 px apart at a line height of 1.4, and 4 px
@@ -837,6 +986,146 @@ three rounds:
   768, 0.83 at 834–940; Both 0.78 at 700, 0.86 at 744, 0.93 at 834–940;
   imperial and 1000 px up untouched. It follows a resize both ways
   without a draw (1000 → 744 → 1000 px: 1 → 0.77 → 1).
+- **The "+" on the dash's line** (owner's report, same day: "the plus
+  sign seems to be sitting a pixel low. It should be exactly even with the
+  range's dash"). Archivo draws the plus's bar 0.015 em under the en dash's
+  middle, at 600 and at 400 alike (canvas, 400 px: dash 0.270 em over the
+  baseline, plus bar 0.255): 0.4 px in the 27 px headline, 1.2 device px
+  on a 3x phone. `plusTop` draws the "+" in a `.plus` span, raised
+  0.015 em by `transform`, the number and its "+" held in a
+  `white-space:nowrap` span (an inline-block may break from its number);
+  the words, tags stripped, keep a bare "6+", and the record's wording is
+  unchanged. Tried and dropped: `position:relative; top` (snapped to a
+  whole CSS pixel, 0.5 px high), `vertical-align` (grew the line box, the
+  headline 0.4 px lower), `vertical-align` with `line-height:0`
+  (overshot). In the week strip each drawn line is one span, because the
+  cell is a flex column and an element of its own would stand on a line
+  of its own (the first try split "3–4+ ft" over three). Measured
+  (Chromium, 834 px, Both, the painted pixels, the plus's stroke taken
+  out), the plus's bar against the dash's middle, in device px: at 3x the
+  headline 1.26 low → 0.26 low, its bracket 0.66 low → 0.34 high, the
+  week cell 0.70 low → 0.30 high, its bracket 0.34 low (unmoved); at 2x
+  the headline 0.81 low → 0.19 high, the rest unmoved (0.37–0.54 low).
+  Chromium sets text on whole device pixels vertically, so a raise under
+  half a pixel moves nothing and one over moves a whole one: every "+" now
+  sits on the pixel row nearest its dash's middle, the closest a screen
+  can draw it. Layout unchanged (the headline's box, 29.7 px, and the
+  next row's top to the hundredth; a week cell 42 px). WebKit unmeasured.
+- **The dash and "+" on the figures' centre, spaced by a table of our
+  own** (owner's report, same day, on the iPhone: "the swell range's '+'
+  and the en dash's line both now look like they are sitting a bit low
+  from the vertical center of the numbers. And the dash is too close to
+  the 6"; asked to check every pairing's spacing too). Archivo centres its
+  figures at 0.343 em (flat tops 686 units), its en dash at 0.2705 (the
+  lowercase centre) and its "+" at 0.2555, at 400 and 600 alike: the dash
+  sat 0.0725 em low, and the "+", raised only to the dash's line, as low.
+  Both are raised by a transform (`.rdash` 0.0725 em, `.plus` 0.0875 em).
+  - *The crowded 6, a hypothesis falsified.* The guess was the "+" fix's
+    span: Chromium kerns through a plain span, WebKit was assumed not to,
+    so "–6" would lose Archivo's +40. A test page measured it in the
+    owner's Safari (WebKit, iOS, 3x): plain "4–6" kept 40 of its 80 units
+    of dash kerning, and the 6 in a span lost nothing more. Safari drops
+    one of the two pairs even in plain text, always has; which one was not
+    measured (both sit in one class-kerning subtable of the font), the
+    owner's report points at "–6", and WebKit measuring text in pieces
+    split at the break after a dash would explain it (unverified).
+  - *Why a table.* A raised dash is an element of its own, which no
+    browser kerns across, and Archivo's table was drawn for the dash's
+    old height anyway: raised, "4–" opens from 37 to 122 units of ink gap
+    (the 4's crossbar drops out of the dash's band) and "–9" closes from
+    88 to 53. The font has no dash kerning for its tabular figures at all,
+    so the week cells' dash was never kerned. `rangeDrawn` sets the space
+    beside the dash by the digit before it and the digit after it, and
+    before the "+" by the top's last digit, in thousandths of an em, so
+    Chromium and Safari draw the same.
+  - *The table, the owner's pick from a mock* (2026-12-20, every pair
+    0-9 by 0-9 and each digit before a "+", in the headline, its bracket
+    and a week cell, on the iPhone): option C, halfway between Archivo's
+    own dash kerning (A) and even white beside the raised dash (B), with
+    0.01 em more after a 2 ("a leading 2 appears ever so slightly too
+    tight to the dash"; Archivo's own value for that pair). The white:
+    the digit's ink to its edge, averaged over rows 0.2 em above and below
+    the raised centre, each counted to 0.16 em deep (0.16 em plus the
+    plus's side bearing for "+"), even white setting the 0's margin at
+    Archivo's +40. Not measured optics: regressed on Archivo's own table
+    at the dash's drawn height the measure explains a quarter of it
+    (R² 0.24), so the options bracketed a choice the owner made by eye.
+    Before the dash 40/-10/10/30/20/20/20/-50/25/40, after it
+    40/-10/5/5/25/20/40/-30/25/20, before the "+" 0/-10/-10/-10/-10/0/0/
+    -10/-10/0, for digits 0-9. One table everywhere: the headline's
+    (600), the bracket's (400) and the week cells' tabular tables differ
+    by 0.01 em at most, a third of a CSS pixel at 27 px. Measured from
+    Google's static files and from the variable font Safari is served,
+    instanced at 400 and 600: identical metrics, kerning and tables.
+  - *Held together.* The range is one `white-space:nowrap` span: a line
+    can no longer part after its dash. The words, tags stripped, keep a
+    bare "4–6+", which `_RANGE` reads.
+  - *Measured* (Chromium, the published bundle of 2026-12-19, Both,
+    painted pixels, the glyph's centre less its digits' centre, in device
+    px, + low): the headline's dash and "+" at 3x +5.97 / +5.97 → -0.02 /
+    -0.02, at 2x +3.94 / +3.54 → -0.06 / -0.46; its bracket at 3x
+    +3.30 / +3.00 → +0.30 / 0.00; the week cell's feet line at 3x
+    +3.08 / +2.63 → +0.08 / -0.37, its metric line +2.26 / +1.77 →
+    -0.74 / -0.23 (whole pixel rows). Layout unchanged at 393 and 834 px
+    (the headline's box 29.69 px and the next row 32.69 px under its top;
+    a week cell 37.8 / 42 px). WebKit unmeasured; the owner's look on the
+    iPhone is the check.
+  - *Every dashed and signed number, the same way* (owner's request,
+    2026-12-20: "The dash placement should be fixed in the Offshore swell
+    lines too. And other examples of dashed numbers?", then "yes, all of
+    it including the minus signs"). The table moved out of the headline
+    into `DASH_GAP` and `dashed(a, b)`, which every range on the page now
+    draws through: the Offshore box and Briefing lines (a band in
+    seconds, a clock span), the Buoys tab's "Usually out 5–20 min", the
+    rose's legend and readout, the earlier-runs readout, the Ensemble note,
+    the swell window's degrees, the tide note's day span and the map's
+    fill caption. A minus and a sign's "+" sit on the same centre
+    (`.sign`, 0.0875 em): tide levels, the Harmonic pill, the calculation
+    table, the chart readouts, the pressure lines and every chart axis.
+    - *Letters by the same rule* (option C's halfway, at 600): before the
+      dash M 10; after it J -20, F 10, M 10, A -15, S 0, O 20, N 10, D 10
+      (month names in a day span, PM and AM in a clock span).
+    - *SVG text holds no spans.* A chart's tick and the Briefing tide
+      level raise the sign with a pair of `tspan`s, `dy` -0.0875 em and
+      back (`svgSigned`).
+    - *Words that are also plain text stay plain.* An aria label, the
+      record `briefingwording.text()` writes, and the headline fit that
+      splits at spaces all read the words, so the dash is drawn at display
+      (`drawDashes`, `drawSigns`), never stored.
+    - *A clock span may part after its dash, never before* (owner's call,
+      2026-12-19): `dashed(..., {open: true})` holds the dash to the time
+      before it only. A number pair is held whole.
+    - *A minus that rounds to zero shows no sign* (`fixedSigned`): "-0.0"
+      was a toFixed artefact and reads as "0.0".
+    - *Measured* (Chromium, the bundle of 2026-12-19, Both, 393 px, 3x,
+      painted pixels, the glyph's centre less its figures' centre): every
+      dash and sign on both tabs, the folded panels re-set in their own
+      computed fonts, within 1 device px. The largest, -0.028 em at
+      11.5 px (the week cell's metric line), is the pixel snapping of
+      small text and moves with the line's position. A chart tick at
+      10 px -0.006 em, the tide level at 15 px -0.001 em. A sweep of the
+      rendered page, folded panels included, found no figure dash or
+      sign left unraised. Layout against master unchanged on both tabs at
+      393 and 834 px (the foot's quote is drawn at random and set aside).
+    - *A sign never parts from its number* (owner's call, 2026-12-20,
+      after the Pattern box's evidence line, in its new 14.5 px, broke
+      between "Nevada +" and "9.1 hPa" at 390 px). `.sign` was an
+      inline-block raised by a transform, and a line may break either side
+      of a box of its own; it is now raised by `position: relative`, the
+      same 0.0875 em, so it is text again and the line-breaking rules hold
+      a sign to the figure after it (a "+" or "−" before a digit is never a
+      break). The range's trailing "+" (`.plus`) stays a box: `DASH_GAP`
+      spaces it on that footing, and `dashed` already holds it.
+      *Measured* (Chromium, the bundle of 2026-12-20 06:28Z, clock and the
+      foot's quote pinned): "+" and "−" before every digit at 400 and 600,
+      100 px, the figure where it was to 0 px and the sign's ink where it
+      was; a 60 px sample pixel-identical. Full pages against the inline-
+      block build at 390 and 1280 px, both tabs: pixel-identical but for
+      the Pattern line now wrapping before "+9.1" (and a 2/255 flicker in
+      the tide curve's live dot); every element's box the same at 320-1280
+      px but the Harmonic pill's inner span, whose reported box reaches
+      1.05 px higher over the raised sign (no background or border; the
+      pill unchanged). WebKit unmeasured.
 
 ## Alerts in force longest first, through every reissue (2026-12-19)
 
@@ -866,3 +1155,89 @@ three rounds:
   the record test (`test_every_kept_update_names_its_changes...`, red on
   master from that update); it now reads `alert.order`, and so will the
   first build after the merge, which moves the High Surf Advisory back.
+
+## The sun: one sentence, the next of the two (2026-12-20)
+
+Owner's request, 2026-12-20: "remove the day strip and rework the Setting
+sentence like this: (sunrise symbol) Sunrise is at 6:46 AM, in 8 h 23 min.
+(Sunset symbol) Sunset is at 4:46 PM, in 11 h X min, setting behind Point
+Loma, 1 min earlier at North. Sunset sentence appears after the sun has
+risen, and sunrise after the sun has set."
+
+- **One sentence, no strip** (`briefSunBlock`, `briefSunNext`,
+  `briefSunSaid`, `.brief-sun`): the strip of 2026-11-29 (the day a bar,
+  its nights, the icons over their times, the open dot for now) and the
+  line under it are gone, with `briefSunStrip`, `fitBriefSun`,
+  `drawBriefSun`, `BRIEF_SUNSTRIP_H`, `BRIEF_SUN_ICON`, `briefSunTimes`,
+  `briefSunDay` and `.brief-sundiff`. After sunset "Sunrise is at 6:46 AM,
+  in 8 h 23 min."; after sunrise "Sunset is at 4:47 PM, in 3 h 12 min,
+  setting behind Point Loma, 1 min earlier at North." The Point Loma
+  clause is 2026-12-11's line, lower case, closing a sunset's sentence;
+  nothing follows a sunrise's (no break is behind anything at sunrise:
+  the survey has no skyline east of the breaks). The time, the countdown
+  and each clause's minutes bold with their units (the line had bolded
+  the minutes' number alone; one sentence reads one way).
+- **The reader's clock, not the briefing's day** (asked and answered,
+  same day). The rule "the strip's day, not the reader's clock"
+  (2026-12-10) existed so the line under the strip agreed with the
+  sunset the strip printed; with no strip that reason is gone, and a
+  countdown can only be read against now. What the rule protected is
+  kept: a sunset of LIVE's carries its own day (`key`, `day`), so the
+  clause and the seasons are always that sunset's. LIVE's `sun.days`
+  hold the build's day and the next (`sunset.block([today, today + 1])`),
+  so after dark the next sunrise is there; past the briefing's day too,
+  which after midnight, until the next build, is yesterday (the strip
+  then drew yesterday, with no dot). Without LIVE's days, the briefing's
+  night edges (`briefSuns`, forecast.daylight), with no clause and no
+  seasons; with nothing ahead, no sentence. The 10-minute agreement test
+  between the two computations went with the strip, which drew the
+  shading from one and the times from the other. A switch at sunrise or
+  sunset announces nothing: the sun is not one of `briefing.SHOWN`'s
+  kinds. Nor is it one of `briefingParts` any more, which are the
+  briefing's own and which the record's wording runs without LIVE
+  (`forecast.briefingwording`): the fold draws it.
+- **The countdown** is the Tide card's next turn's (`turnCountdown`),
+  without its "~" (owner's example): whole minutes rounded up, so never
+  "0 min"; "8 h", "45 min", "8 h 23 min"; a number keeps its unit, and
+  the clock its AM / PM, at a line's end. On the second (`tickSun`, beside
+  `tickTurn`): the minute's redraw keeps the page load's phase and would
+  leave "in 1 min" up for most of a minute after the sun was down. The
+  words change in place; when the next event changes, `show("now")`.
+  Checked with a running clock: "in 2 min" at 4:44:10 PM, "in 1 min" at
+  4:45:05, "Sunrise is at 6:46 AM, in 14 h." at 4:46:05, the tap kept open
+  across the switch.
+- **The icon on the first line** (owner's correction of the restatement:
+  "the icon on the first line only, like in the wind pattern and tide
+  today boxes"), 16 px to match those boxes (owner's call; 20 on the
+  strip): the same grid, a 16 px column 8 px from the words, the icon 3 px
+  down as `.brief-signal` is. Its ink's middle sits on the first line's
+  cap middle, 0.12-0.13 px under it painted at 320, 360, 390 and 430 px
+  (Chromium, 4x, the 20 Dec 06:16Z bundle). Still in ink (the times' ink,
+  2026-10-24), where those boxes' marks are grey; the stroke 1.9 of 24 is
+  1.27 px at 16, theirs 1.3.
+- **One tap** (`data-brief-row="sun"`): "Computed · the sea horizon at
+  Center", and under it on a sunset the seasons ("North behind Point Loma
+  all year. Center in the sea until Feb 1. South in the sea until Feb
+  25."), both under the words (`.brief-when-sun`, 24 px in). The line's
+  own tap (`data-brief-row="sunset"`) is gone.
+- **The fold's clip** (2026-12-11's rule stands): first in the fold, the
+  icon's arrow tip would sit 0.87 px under the clip on paper, and
+  Chromium draws the icon on a whole CSS pixel, up to half a pixel off
+  its layout: 0.5 px painted at 320. Half a pixel over the block when it
+  is first (`.brief-sunblock:first-child`) clears it by 1.37 on paper,
+  1.25-1.5 painted at the four widths (the strip's fix: 1.21, 1.0-1.7).
+  `test_the_icon_clears_the_folds_clip` fails without it.
+- **After a block, 20 to the icon** (the card spacing's 20, 2026-12-20):
+  `.brief-block + .brief-sunblock` 15.63 px (15.29 over the strip's
+  20 px icons), the rule 20.0 px over the icon's ink on paper, as the
+  15.29 was over the strip's; 19.5-20.25 painted at the four widths.
+  The words' ink is 0.75 px lower.
+- **Measured** at 390 on the bundle above, the block's box: 23 px first in
+  the fold with the sunrise sentence on one line (69.5 with the strip),
+  61.6 after an alert with a sunset's two, the rule and its padding
+  included (85.8); tapped, a sunset's adds the two grey lines' three. The stack layout's band and the console's rail
+  carry the sentence unchanged (1000 and 1280 px looked at). Not checked
+  in WebKit (not installed in the session).
+- **docs.html** (owner's yes, same day): `#briefing`'s "The sun", the
+  overview's line, `#sun-point-loma` and `#sun-season` describe the
+  sentence.

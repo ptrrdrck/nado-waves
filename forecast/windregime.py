@@ -28,6 +28,7 @@ the report counts how often six years of discussions name them.
 from __future__ import annotations
 
 import argparse
+import bisect
 import csv
 import math
 import re
@@ -52,6 +53,7 @@ COAST_NORTH = ("KCRQ", "KSNA", "KLAX")
 NEAREST_MIN = 30
 
 SLP = re.compile(r"\bSLP(\d{3})\b")
+WSHFT = re.compile(r"\bWSHFT (\d{2})?(\d{2})\b")
 CLOUD = re.compile(r"\b(BKN|OVC|VV)(\d{3})\b")
 
 
@@ -66,6 +68,24 @@ def slp_hpa(raw: str) -> float | None:
         return None
     n = int(m.group(1))
     return (1000.0 if n < 500 else 900.0) + n / 10
+
+
+def wind_shift(raw: str, at: datetime) -> datetime | None:
+    """When a report's `WSHFT` remark says the wind shifted (HHMM, or the
+    minutes alone within the report's hour), the last such time at or before
+    the report; None with no remark or an impossible time. A report repeats
+    the remark for as long as it applies, so its own time is not the shift's."""
+
+    m = WSHFT.search(raw)
+    if not m:
+        return None
+    hour, minute = at.hour if m[1] is None else int(m[1]), int(m[2])
+    if hour > 23 or minute > 59:
+        return None
+    t = at.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if t > at:
+        t -= timedelta(hours=1) if m[1] is None else timedelta(days=1)
+    return t
 
 
 def ceiling_ft(raw: str) -> int | None:
@@ -89,6 +109,7 @@ class Report:
     slp: float | None
     ceiling: int | None
     rain: bool
+    shift_at: datetime | None = None    # the wind shift its remark logs
 
 
 def _int(value: str) -> int | None:
@@ -121,14 +142,16 @@ def station_reports(data_dir: Path, station: str, *, history: bool = True) -> li
         row = rows[stamp]
         raw = row["raw"]
         met = parse_metar(raw)
+        stamped = datetime.strptime(stamp, ISO).replace(tzinfo=timezone.utc)
         out.append(Report(
-            at=datetime.strptime(stamp, ISO).replace(tzinfo=timezone.utc),
+            at=stamped,
             wind_from=_int(row.get("wind_from_deg")),
             wind_kt=_int(row.get("wind_kt")),
             gust_kt=_int(row.get("gust_kt")),
             variable=row.get("variable") == "1",
             air_c=met["air_c"], dew_c=met["dew_c"], slp=slp_hpa(raw),
-            ceiling=ceiling_ft(raw), rain=bool(met["kinds"])))
+            ceiling=ceiling_ft(raw), rain=bool(met["kinds"]),
+            shift_at=wind_shift(raw, stamped)))
     return out
 
 
@@ -160,6 +183,9 @@ class Hour:
     along: float | None = None
     tendency12: float | None = None
     coast: dict[str, Report | None] = field(default_factory=dict)
+    #: The shift logged by KNZY's last report with a `WSHFT` remark, routine
+    #: or special, in the `SHIFT_WINDOW_H` hours up to this one.
+    shift: datetime | None = None
 
     @property
     def local(self) -> datetime:
@@ -183,20 +209,26 @@ def hourly(data_dir: Path = DEFAULT_DATA_DIR, *, history: bool = True) -> list[H
     """One row per hour KNZY reported, with the regional differences where
     both stations reported that hour too."""
 
-    st = {s: by_hour(station_reports(data_dir, s, history=history)) for s in STATIONS}
+    reports = {s: station_reports(data_dir, s, history=history) for s in STATIONS}
+    st = {s: by_hour(rs) for s, rs in reports.items()}
+    shifts = [r for r in reports["KNZY"] if r.shift_at is not None]
+    logged = [r.at for r in shifts]
     knzy = st["KNZY"]
     out = []
     for at in sorted(knzy):
         san = st["KSAN"].get(at)
         k = knzy[at]
         before = knzy.get(at - timedelta(hours=12))
+        i = bisect.bisect_right(logged, at)
+        recent = i and at - logged[i - 1] <= timedelta(hours=SHIFT_WINDOW_H)
         out.append(Hour(
             at=at, knzy=k,
             grad_tph=_diff(san, st["KTPH"].get(at)),
             grad_dag=_diff(san, st["KDAG"].get(at)),
             along=_diff(san, st["KLAX"].get(at)),
             tendency12=_diff(k, before),
-            coast={s: st[s].get(at) for s in COAST_NORTH}))
+            coast={s: st[s].get(at) for s in COAST_NORTH},
+            shift=shifts[i - 1].shift_at if recent else None))
     return out
 
 
@@ -540,6 +572,12 @@ FALLING_12H = -1.0     # KNZY's pressure fell this much in 12 h: a system approa
 RISING_12H = 2.0       # ... rose this much: one has passed (not swept)
 PREFRONTAL_KT = 12     # KNZY's southerly at least this, wind or gust
 POSTFRONTAL_KT = 12
+#: Behind a front (BRIEFING §65, 2026-12-22): KNZY logged a wind shift this
+#: recently, and its wind is sustained at this or more from `BEHIND`. Fixed
+#: before its test, never fitted.
+SHIFT_WINDOW_H = 12
+BEHIND_KT = 10
+BEHIND = (250, 350)        # WSW round to N
 EDDY_COAST_MIN = 2     # of KCRQ, KSNA, KLAX reporting a southerly
 EDDY_KT = 3
 TROPICAL_DEW_C = 18.0
@@ -568,7 +606,7 @@ def _speed(r: Report | None) -> int:
     return max(r.wind_kt or 0, r.gust_kt or 0)
 
 
-REGIMES = ("santa_ana", "offshore_flow", "prefrontal", "postfrontal", "tropical", "eddy",
+REGIMES = ("santa_ana", "offshore_flow", "prefrontal", "behind_front", "postfrontal", "tropical", "eddy",
            "calm", "sea_breeze", "onshore_flow", "land_breeze", "other", "no data")
 
 
@@ -578,6 +616,13 @@ def offshore_gradient(h: Hour) -> bool | None:
 
     t = tier(h)
     return None if t is None else t in TIERS
+
+
+def sea_breeze_hours(h: Hour) -> bool:
+    """10 AM to sunset + 1 h, local."""
+
+    return (10 <= h.local.hour
+            and h.at < daylight.sunset(h.local.date()) + daylight.EVENING_LAG)
 
 
 def classify(h: Hour, skip: tuple[str, ...] = ()) -> str:
@@ -598,6 +643,10 @@ def classify(h: Hour, skip: tuple[str, ...] = ()) -> str:
     if h.tendency12 is not None and h.tendency12 <= FALLING_12H and _in(SOUTHERLY, d) \
             and kt >= PREFRONTAL_KT:
         return "prefrontal"
+    if h.shift is not None and not k.variable and _in(BEHIND, d) and k.wind_kt >= BEHIND_KT:
+        # Sustained, not gusts, as tested. It names a front that has passed:
+        # its silence says nothing (12% / 19% of the days NWS names one).
+        return "behind_front"
     if "postfrontal" not in skip and h.tendency12 is not None and h.tendency12 >= RISING_12H \
             and _in(NORTHWEST, d) and kt >= POSTFRONTAL_KT:
         return "postfrontal"
@@ -612,16 +661,22 @@ def classify(h: Hour, skip: tuple[str, ...] = ()) -> str:
         # wind too. Not while a system approaches: its southerly is
         # pre-frontal however light it is at KNZY.
         return "eddy"
-    if kt <= 2 or k.variable:
+    if kt == 0:
         return "calm"
-    if 10 <= local < 19 and _in(ONSHORE_DAY, d):
+    if k.variable:
+        # A wind, 3-6 kt at KNZY, with no direction for a rule to read; it
+        # was "calm" until the owner's report of 2026-12-22.
+        return "other"
+    day_over = h.at >= daylight.sunset(h.local.date()) + daylight.EVENING_LAG
+    if sea_breeze_hours(h) and _in(ONSHORE_DAY, d):
+        # To sunset + 1 h, where the land breeze's hours begin: it fades
+        # after sunset, it does not stop (owner's calls, 2026-12-22).
         return "sea_breeze"
     if _in(ONSHORE, d):
         # Onshore outside the sea breeze's hours: the Pacific High's flow
         # and the marine layer, light at night.
         return "onshore_flow"
-    if (local < 10 or h.at >= daylight.sunset(h.local.date()) + daylight.LAND_BREEZE_LAG) \
-            and _in(OFFSHORE, d) and kt <= 10:
+    if (local < 10 or day_over) and _in(OFFSHORE, d) and kt <= 10:
         # From sunset + 1 h (BRIEFING §65: it follows the sun, 2 h apart
         # summer to winter against 4-5 h on the clock) to 10 AM, which the
         # sun did not move.
@@ -1089,6 +1144,7 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
     sa = predicted_days(counts, "santa_ana")
     either = {d for d, c in counts.items() if c.get("santa_ana", 0) + c.get("offshore_flow", 0) >= MIN_HOURS}
     pre = predicted_days(counts, "prefrontal")
+    behind = predicted_days(counts, "behind_front")
     rows = [
         ("Santa Ana / discussions, named now", score(sa, disc.named["santa_ana"], covered & disc.covered, TRAIN_YEARS),
          score(sa, disc.named["santa_ana"], covered & disc.covered, TEST_YEARS)),
@@ -1110,6 +1166,9 @@ def report(data_dir: Path = DEFAULT_DATA_DIR, *, today: date | None = None) -> s
         ("pre-frontal / discussions, front or southerly named now",
          score(pre, disc.named["front"] | disc.named["southerly"], covered & disc.covered, TRAIN_YEARS),
          score(pre, disc.named["front"] | disc.named["southerly"], covered & disc.covered, TEST_YEARS)),
+        ("behind a front / discussions, front named now",
+         score(behind, disc.named["front"], covered & disc.covered, TRAIN_YEARS),
+         score(behind, disc.named["front"], covered & disc.covered, TEST_YEARS)),
         ("pre-frontal / onshore warnings, San Diego", score(pre, lab.onshore_warn_sd, covered & lab.warn_covered, TRAIN_YEARS),
          score(pre, lab.onshore_warn_sd, covered & lab.warn_covered, TEST_YEARS)),
     ]
@@ -1240,6 +1299,7 @@ COMPARED = {
     "santa_ana": ("santa_ana", "offshore"),
     "offshore_flow": ("santa_ana", "offshore"),
     "prefrontal": ("front", "southerly"),
+    "behind_front": ("front",),
     "tropical": ("tropical",),
 }
 #: Compared one way only, measured -> named: a parting when the class holds
@@ -1247,11 +1307,13 @@ COMPARED = {
 #: hold (owner's calls, 2026-12-13: NWS names a front or a southerly on 130 /
 #: 134 days and the rules call 14% / 16% of them; tropical, the rules call
 #: 25% / 26% of NWS's tropical days).
-ONE_WAY = ("prefrontal", "tropical")
+ONE_WAY = ("prefrontal", "behind_front", "tropical")
 #: No "measured, not named" parting from the offshore-flow tier alone: at
 #: 61% / 45% agreement NWS's silence there is not news (owner's call (a),
 #: 2026-12-13), and the box then shows no NWS line at all (round 3, A).
-SILENT_OK = ("offshore_flow",)
+#: Nor from behind a front (owner's call, 2026-12-22): NWS names one for
+#: about half of its events.
+SILENT_OK = ("offshore_flow", "behind_front")
 #: Wind warnings for San Diego's coast and valleys, their names as NWS
 #: writes them.
 WARNING_NAMES = {"WI": "Wind Advisory", "HW": "High Wind Warning",
@@ -1289,15 +1351,14 @@ def knzy_reading(h: Hour) -> dict:
 
 def signs(h: Hour) -> dict:
     """The two signs that an offshore class has reached KNZY. `wind` is the
-    sentence's wind clause: "land" (off the land), "calm" (calm or
-    variable), "sea" (from `ONSHORE`: still off the sea), else "not_land".
+    sentence's wind clause: "land" (off the land), "calm", "variable", "sea" (from `ONSHORE`: still off the sea), else "not_land".
     `dry` is None with no humidity reading: the air is then never called
     dry, and the sentence states the wind alone."""
 
     k = h.knzy
-    calm = k.variable or k.wind_kt is None or k.wind_kt <= LAND_KT
-    land = not calm and _in(OFFSHORE, k.wind_from)
-    wind = ("land" if land else "calm" if calm
+    calm = k.wind_kt is None or k.wind_kt <= LAND_KT
+    land = not calm and not k.variable and _in(OFFSHORE, k.wind_from)
+    wind = ("land" if land else "calm" if calm else "variable" if k.variable
             else "sea" if _in(ONSHORE, k.wind_from) else "not_land")
     rh = h.rh
     return {"land": land, "dry": None if rh is None else round(rh) < DRY_RH, "wind": wind}
@@ -1405,6 +1466,8 @@ def box(data_dir: Path = DEFAULT_DATA_DIR, *, at: datetime) -> dict | None:
     measure = None
     if regime == "prefrontal":
         measure = {"kind": "tendency", "hpa_12h": now.tendency12}
+    elif regime == "behind_front":
+        measure = {"kind": "shift", "shift_utc": _iso(now.shift)}
     elif regime == "tropical":
         measure = {"kind": "dewpoint", "c": now.knzy.dew_c}
     have_grad = now.grad_tph is not None or now.grad_dag is not None
@@ -1441,6 +1504,11 @@ def box(data_dir: Path = DEFAULT_DATA_DIR, *, at: datetime) -> dict | None:
         "regime": regime,
         "since_utc": _iso(since),
         "measure": measure,
+        # The sun up at the classified hour. The land breeze runs on past
+        # sunrise and the sea breeze past sunset; their sentences do not.
+        "daytime": daylight.sunrise(now.local.date()) <= now.at < daylight.sunset(now.local.date()),
+        # Onshore flow from past the sea breeze's sector falls inside these.
+        "sea_breeze_hours": sea_breeze_hours(now),
         "gradient": {
             "san_tph_hpa": now.grad_tph,
             "san_dag_hpa": now.grad_dag,

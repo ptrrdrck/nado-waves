@@ -1,0 +1,86 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.35433f6dcba8436d930216a0eb7da87086a95751.001.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.35433f6dcba8436d930216a0eb7da87086a95751.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.35433f6dcba8436d930216a0eb7da87086a95751.001.1",
+        "areaDesc": "San Diego County Coastal Areas; San Diego County Inland Valleys",
+        "geocode": {
+            "SAME": [
+                "006073"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ050"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ050"
+        ],
+        "references": [],
+        "sent": "2026-12-21T13:58:00-08:00",
+        "effective": "2026-12-21T13:58:00-08:00",
+        "onset": "2026-12-21T23:00:00-08:00",
+        "expires": "2026-12-21T22:45:00-08:00",
+        "ends": "2026-12-22T09:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Cold Weather Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Cold Weather Advisory issued December 21 at 1:58PM PST until December 22 at 9:00AM PST by NWS San Diego CA",
+        "description": "* WHAT...For the Wind Advisory, northwest winds 10 to 20 mph with\ngusts to 35 mph expected. Gusts to 45 mph near the coast. For the\nCold Weather Advisory, very cold temperatures as low as 32\nexpected.\n\n* WHERE...San Diego County Coastal Areas and San Diego County\nValleys.\n\n* WHEN...For the Wind Advisory, until 4 AM PST Tuesday. For the Cold\nWeather Advisory, from 11 PM this evening to 9 AM PST Tuesday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Minor\ntree damage possible. Very cold temperatures can lead to\nhypothermia with prolonged exposure.\n\n* ADDITIONAL DETAILS...Strongest wind gusts will likely occur at the\ncoast; coldest temperatures likely for the interior valleys.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.\n\nSecure outdoor objects.\n\nUse caution while traveling outside. Wear appropriate clothing, a\nhat, and gloves.\n\nMake sure outdoor animals have a warm, dry shelter, food, and\nunfrozen water.\n\nMake frequent checks on older family, friends, and neighbors. Ensure\nportable heaters are used correctly. Do not use generators or grills\ninside.\n\nIf you do not have heat in your home or lack shelter, you can call\n211 or visit 211ca.org for assistance locating appropriate shelter\nfrom the cold.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "NPWSGX"
+            ],
+            "WMOidentifier": [
+                "WWUS76 KSGX 212158"
+            ],
+            "NWSheadline": [
+                "COLD WEATHER ADVISORY IN EFFECT FROM 11 PM THIS EVENING TO 9 AM PST TUESDAY... ...WIND ADVISORY REMAINS IN EFFECT UNTIL 4 AM PST TUESDAY"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.NEW.KSGX.CW.Y.0001.261222T0700Z-261222T1700Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-22T09:00:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "CWY"
+            ]
+        }
+    }
+}

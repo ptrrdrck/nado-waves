@@ -85,9 +85,10 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### B1: west swell rising at Tanner Bank, waves spread over two feet and the biggest just over the top one (a "+"), rain in the last hour
@@ -108,9 +109,10 @@ Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 Rain 0.03 in (0.8 mm) in the last hour (rain), 0.11 in (2.8 mm) in 24 h
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### C1: two sectors offshore, each still to reach the breaks; rain earlier in the day only
@@ -131,9 +133,10 @@ Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 Rain 0.00 in (0.0 mm) in the last hour, 0.24 in (6.1 mm) in 24 h
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### M1: a mix: every swell train at the breaks at half the biggest's height or more, a line each, one a train at the buoy
@@ -153,9 +156,10 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### WS1: a wind sea at half the biggest's height or more: the wind still driving it, said after its point (forecast.windsea, owner's call 2026-11-08); a short train the wind is not driving is a train like any other
@@ -175,9 +179,10 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### WS2: a wind sea the wind has let go of: 46086's wind drove it lately, not now, traced back as the same swell (forecast.windsea, owner's call 2026-11-30); italic on the page, and "(no longer driven by the offshore wind)" for a screen reader and this record
@@ -197,9 +202,10 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### H1: the lead train has no heading, and no status yet: their slots drop with their words
@@ -219,9 +225,10 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### D1: 46232 dark: the swell says so and nothing else
@@ -241,9 +248,10 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### W1: the water from Center's hub, yesterday's (the lab loads it each night); 46232 only when no hub has a reading
@@ -263,9 +271,10 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### W2: neither source current: the row says so, and tapped, when each last read, never a value
@@ -285,9 +294,10 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### K1: no water temperature, no KNZY report, a minus tide
@@ -300,9 +310,10 @@ South Open; <195 copies/100 mL on Oct 22, down
 AM low −0.7 ft (−0.21 m) at 6:40 AM
 PM high 5.6 ft (1.71 m) at 1:05 PM
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### A1: two NWS alerts in force, one with no end, and one that ended after the build, which drops
@@ -325,9 +336,10 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### A2: an NWS alert issued that starts after the build: said from when, after those in force (owner's call, 2026-11-25; LIVE only)
@@ -350,12 +362,13 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
-### R1: a General Rain Advisory at all three, the county's end ahead: until when, and the samples from before it
+### R1: a General Rain Advisory at all four, the county's end ahead: until when, and the samples from before it
 
 ```text
 [Briefing updated · 7:16 AM]
@@ -372,9 +385,10 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Advisory until 11 AM Sat; 1,379 copies/100 mL on Oct 21, steady
-Center Advisory until 11 AM Sat; 793 copies/100 mL on Oct 21, up
-South Advisory until 11 AM Sat; <195 copies/100 mL on Oct 22, down
+North is under an Advisory until 11 AM Sat, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 21, 11:00 AM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is under an Advisory until 11 AM Sat, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 21, 11:00 AM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is under an Advisory until 11 AM Sat, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 21, 11:00 AM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is under an Advisory until 11 AM Sat, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Status since Oct 21, 11:00 AM, sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### Z1: South closed with no end set, North's day of four results (the City of Coronado's lab), Center with no sample yet
@@ -394,9 +408,10 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Open; 2,957 copies/100 mL on Oct 20
-Center Open; no sample yet
-South Closed; <195 copies/100 mL on Oct 22, down
+North is Open, with 2,957 copies/100 mL on Oct 20. Status since Oct 20, 4:37 PM, sampled at 8:16 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with no sample yet. Status since Oct 20, 4:49 PM. Coronado Main Lifeguard Tower (EH-050), County of San Diego DEHQ.
+South is Closed, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 15, 3:46 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### S1: the county's status last read too long ago: no status, when it was read, the samples kept
@@ -416,9 +431,10 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Status not read since 2:35 AM; 1,379 copies/100 mL on Oct 21, steady
-Center Status not read since 2:35 AM; 793 copies/100 mL on Oct 21, up
-South Status not read since 2:35 AM; <195 copies/100 mL on Oct 22, down
+North’s status has not been read since 2:35 AM; its newest sample had 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center’s status has not been read since 2:35 AM; its newest sample had 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South’s status has not been read since 2:35 AM; its newest sample had <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta’s status has not been read since 2:35 AM; its newest sample had 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### Y1: yesterday's update, read this morning
@@ -438,9 +454,10 @@ Air 61 °F (16 °C), down
 Humidity 88%, steady
 Pressure 30.05 inHg (1018 hPa)
 
-North Open; 1,379 copies/100 mL on Oct 21, steady
-Center Open; 793 copies/100 mL on Oct 21, up
-South Open; <195 copies/100 mL on Oct 22, down
+North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.
+Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.
+South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.
+Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.
 ```
 
 ### X1: nothing built yet

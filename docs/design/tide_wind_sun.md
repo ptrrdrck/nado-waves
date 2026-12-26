@@ -1,16 +1,20 @@
-_Read before touching the Wind or Tide cards, the sun's season line in the Briefing, the tide phase fold, tide direction / turns / rate, or the bay-to-coast tide transfer._
+_Read before touching the Wind or Tide cards, the sun's season line in the Briefing, the tide's Phase box, tide direction / turns / rate, or the bay-to-coast tide transfer._
 
 # Wind, tide and sun
 
 Moved verbatim from CLAUDE.md on 2026-11-14 (the context-reduction
 restructure); CLAUDE.md keeps the one-line rule and points here.
 
-## The Tide card's phase fold
+## The Tide card's phase fold (gone since 2026-12-21)
+
+   _History: replaced on both tabs by the Phase box on 2026-12-21 (owner's
+   request); the fold's words live on in it, its later paragraphs'
+   headings folded into their first words. See "The Phase box" below._
 
    **The Tide card's phase fold** (owner's request, 2026-10-11;
    `forecast/tidephase.py`, BRIEFING §41), on the Forecast tab only since
    2026-10-20 (owner's request: off LIVE "for now", `SHOW_LIVE_PHASE`
-   brings it back), at the card's foot (right above its Charts line until
+   brings it back; LIVE has its own Phase box since 2026-12-21, below), at the card's foot (right above its Charts line until
    2026-11-30, when every chart moved into the one Charts card) under a
    rule of its own, its caret like Origin's: the line is
    a fixed title, "Phase" (owner's edit, same day, replacing the phase
@@ -41,8 +45,101 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    CO-OPS's hourly prediction to 1.1 cm, and are read for the CYCLES only —
    the card's turns stay CO-OPS's hilo, with no fallback to a computed one.
    Wording generated from the page's code into `docs/tide_phase_wording.md`
-   (`forecast/tidephasewording.py`). LIVE: the reader's day at Coronado;
-   Forecast: the picked hour's day, none under a past hour.
+   (`forecast/tidephasewording.py`). LIVE: today at Coronado, by
+   the reader's real now; Forecast: the picked hour's day, none under a
+   past hour.
+
+## The Phase box
+
+   **The Phase box** (owner's design and calls, 2026-12-21, from the
+   claude.ai mock "Nado Waves mock: Phase box on the Tide card", round 1, on
+   the bundle of 21 Dec 04:06Z; `phaseBox`, `TestThePhaseBox`): on LIVE's
+   Tide card, under the Today box, the Wind card's Pattern box in frame and
+   type, its `.patbox` rules whole (owner's request: "the same styling as
+   the Pattern box"). Built on LIVE first (PR #306), the Forecast fold
+   unchanged beside it; the same day on Forecast too, replacing the fold
+   (below, "On Forecast").
+
+   - **Title "Phase", pills "Predicted | Astronomical"** (owner's call:
+     "Predicted | [the source]", asking for a name that joins or simplifies
+     NOAA's harmonic constants and the computed Moon). "Astronomical" is
+     Claude's pick of that join: the tide's cycles as the Sun and Moon drive
+     them, which is what both sources describe, the page's existing word
+     ("Harmonic prediction: the tide worked out from its astronomical
+     constituents", docs.html's glossary). It names what the phase stands
+     on, as "Classified" does the Pattern box's; the day's pair the fold
+     quotes is the card's own turns with the departure, as docs.html says.
+     Laid out as the Today box's pills, "Predicted" the lead.
+   - **The line is the first sentence of the Forecast fold's Today
+     paragraph**, the phase without its full stop ("Building toward
+     springs"), and **the fold the rest of that paragraph**, word for word
+     (owner's request), set as the Pattern box's sentences. Both come from
+     `phaseToday`, which `tidePhaseText` now builds its Today paragraph
+     from, so the two cannot drift; the generated wording is unchanged.
+     Today at Coronado, by the reader's real now.
+   - **A mark of the swings** in the Pattern box's symbol column (owner's
+     pick of the mock's two, "use the marks"): two waves, big for spring
+     tides, small for neap tides, growing toward springs, shrinking toward
+     neaps, each drawn with its ink's middle at y = 8 as the Pattern marks
+     are, in their grey and stroke.
+   - **Open state as the Pattern box's** (owner's call): shut by default,
+     kept through the visit (`KEEP.phaseBoxOpen`), its own, apart from the
+     Forecast fold's `PHASE_OPEN`.
+   - **No caret without a rest** (owner's OK): a day with no Moon sentence
+     has the line alone, no tap and no fold, on the foot as a shut box sits.
+   - Measured in Chromium at 320, 390 and 1440 px: 14.00 under the Today
+     box (Pattern's 14 under the shore box), title to line as Pattern's
+     (21.2 box px both), the foot the same shut and with no fold. Not
+     measured on WebKit.
+
+   **On Forecast** (owner's request and calls, 2026-12-21, after PR #306;
+   built without a mock: the same box):
+
+   - **Under the 24 hr box, replacing the fold** at the card's foot; the
+     picked hour's day at Coronado, none under an earlier run's hour, as the
+     fold. The fold's code, its open state (`PHASE_OPEN`), its styles and
+     `SHOW_LIVE_PHASE` went with it; `tidePhaseText` became `phaseToday`
+     and `phaseLater`, which `forecast.tidephasewording` runs.
+   - **Pills "Astronomical" alone** (owner's pick of two offered): the
+     24 hr box says no "Predicted" either, everything on the tab being a
+     model.
+   - **The line the phase; the fold the rest of the day's paragraph, then
+     the next spring or neap and the one after** (owner's request: "all
+     the phase text beyond the first paragraph", the Moon's sentence kept
+     on the owner's yes), set as the Pattern box's sentences, **without the
+     dots** between them and **with each heading folded into its first
+     words** (owner's request): "Spring tide around Dec 24, coinciding
+     with …", "In late December, neaps at last quarter moon (Dec 30) and
+     with declination growing, …". The bare "at last quarter" became "at
+     last quarter moon", as the day's paragraph names it (owner's question,
+     "I thought last quarter was referring to the moon?"), so a quarter is
+     never read as the calendar's; the comma after "neaps" came out.
+   - **One open state for both tabs** (`PHASE_BOX_OPEN`), as the fold had
+     one; the LIVE box unchanged.
+   - **Follow-up, same day** (owner's requests): the fold's paragraphs
+     6 px further apart than the Pattern box's sentences (7.75 box px
+     against 1.75, the Phase box alone); "an 8.9 ft swing", the article
+     by how the number is said (`article`: "an" before 8, 11, 18 and
+     80-89); and the picked day named where "that day" / "that week"
+     were: "highs of … on Dec 23", "smaller extremes than Dec 23's", and
+     "today's" when it is today at Coronado -- the build compares the later spring
+     or neap's range with the picked day's own (`now_size`), never a
+     week's.
+   - Measured in Chromium at 320, 390 and 1440 px: 14.00 under the 24 hr
+     box. Every other styled element on both tabs (64 at a phone's widths,
+     60 wide) computes the same as before the fold's CSS came out, the
+     `:not(.phase-entry …)` guards' specificity included. Not measured on
+     WebKit.
+
+   **One phase per day, read at noon** (owner's report, 2026-12-21: LIVE said
+   "Spring tides" and Forecast "Building toward springs" of the same day).
+   Until then today was read at the build's own time and every other day at
+   noon. The spring peaked on Dec 25 at 01Z, so its 72 h window opened at
+   5 PM Pacific on the 21st: LIVE's build fell after that, Forecast's
+   before. `tidephase.block` and `summary` now take no `now`: every day,
+   today included, is read at noon Pacific, which is where `PHASE_WINDOW_H`
+   was measured. The phase, the Moon's declination and the later paragraphs'
+   comparison no longer change within a day.
 
 ## The Sun card (gone since 2026-11-30)
 
@@ -969,6 +1066,8 @@ Not built. For the owner's calls; the open questions are listed last.
   called". **(5) hPa in every Units setting** (owner's call, same day, from round 2's
   three versions): the number NWS quotes as "mb"; in inHg the lines are
   hundredths of an inch. A stated exception to `dual`, pinned by test.
+  (Reversed 2026-12-24: "The Pattern box's pressures follow the Units
+  setting", below.)
 - **Round 2's layout** (owner's notes on round 1): the shore line no longer
   changes with the picked break and the rose is gone. The breaks are their
   own area under a rule at the box's foot, North, Center, South as on the
@@ -1172,8 +1271,8 @@ real one from the archive under the classifier on the tiers and the fixed
   (`windRose`, `windRoses`, `WROSE`, `windReading`) and the `data-wind-for`
   tab-following. `patternBox` on LIVE under it; marks one grey; the NWS line
   greys on its own `data-aged-at` (issue + 12 h); a warning past its end is
-  dropped on the reader's clock. hPa in every Units setting, pinned by
-  `TestThePatternBox.test_hpa_in_every_units_setting`. Vocabulary pinned
+  dropped on the reader's clock. hPa in every Units setting (until
+  2026-12-24, below). Vocabulary pinned
   there too: eight words and "No pattern called", no eddy / trade /
   post-frontal, no percentage, NWS lines only under "NWS Discussion" pills
   or "NWS <warning>", never a sentence.
@@ -1358,7 +1457,7 @@ halfway between night and 1-4 PM; 2021-23 fitted, 2024-26 once.
   read Land breeze. The 10-11 AM winter hours stay "other".
 
 **Built (2026-12-17, owner's yes).** `classify`'s land breeze runs from
-sunset + 1 h (`daylight.sunset` of the hour's local date, `LAND_BREEZE_LAG`)
+sunset + 1 h (`daylight.sunset` of the hour's local date, now `EVENING_LAG`)
 to 10 AM; docs.html's rule line reads "sunset + 1 h to 10 AM"; a test pins
 15 Dec 2026 6 PM, KNZY N 7 kt, as land_breeze (5 PM not, July 8 PM not).
 Re-run over 2021-26: +50 hours called land_breeze (49 in Nov-Feb), -4
@@ -1517,3 +1616,275 @@ Not checked in WebKit by a session. Tests: `TestThePatternBox` (the NWS
 sentences, the fold, the symbols, the warning outside the fold),
 `TestTheCardSpacing.test_the_pattern_box`; docs.html "The Pattern box"
 rewritten for the symbol, the fold and the sentence.
+
+### The fold in the Offshore sentence's type (2026-12-20)
+
+**The owner's request:** the words inside the Pattern box's fold set as
+the sentence under a swell's line in the Offshore box, the black ones grey
+too; and the class line to the fold's first sentence spaced as a swell's
+line is to its sentence.
+
+**As built:** the why, the evidence and NWS San Diego's sentence lose
+their own types (14 px ink, 13 px soft, 14 px ink, all on a 1.4 line) for
+the Offshore sentence's (`.off-due`): 14.5 px on `.pat-body`, the box's
+soft grey and the page's 1.5 line inherited. `.pat-late` keeps its faint
+grey, and an aged line still goes faint. The class line is unchanged
+(15 px 600 ink).
+
+**The spacing**, painted, the line's baseline to the next words' cap top:
+a swell's line to its sentence reads 13.5 px, and the class line to the
+first sentence read 18.5. Now 13.5 (`.pat-body` margin 1.375 → -4.625; it
+still starts 1.375 under the class line's 24 px row, so nothing overlaps
+the tap). Between the fold's sentences 13.5 (13.59 why to evidence, 13.19
+evidence to NWS before; the new line alone would have made them 15.75).
+The foot (14) and the rule above a warning (17.5) are kept: the last line's
+margin is now -1.16 px, whatever line ends the fold. Shut, nothing moves.
+
+**Measured** in Chromium, the page's own fonts, the published bundle of
+2026-12-20 06:28Z staged with an Offshore swell put in by hand and the
+clock pinned, five classes (calm with NWS; Santa Ana with a warning;
+onshore flow with the desert pressures not in; "other" without NWS; a
+front with the why alone), shut and open, at 320, 390, 1000 and 1280 px:
+every gap within 0.01 px of 13.5 / 13.5 / 14 / 17.5, and every shut box
+the same height as before. Not checked in WebKit by a session. Tests:
+`TestThePatternBox.test_the_story_lines_styles`,
+`TestTheCardSpacing.test_the_pattern_box`.
+
+### The Pattern box's warning in the sentences' type (2026-12-21)
+
+**The owner's request:** an NWS wind warning's gap to its triangle the
+same as the class line's to its symbol, its words in the type of the
+fold's sentences, and "until" its end, not "to" ("until 4 AM Tue").
+
+**As built:** `.pat-w` takes the class line's grid, a 16 px column and
+8 px to the words (it was a flex row, 6 px), the 15 px triangle centred in
+the column as the symbols are; the words therefore start 24 px in, on the
+fold's sentences. Its type is theirs: 14.5 px, the box's soft grey and the
+page's 1.5 line (it was 13 px on a 1.3 line). `patternBox` writes
+"NWS Wind Advisory, valleys, until noon Mon".
+
+**The spacing**, painted, rebuilt for the new line and kept to the
+rules: the triangle's ink middle on the first line's cap middle
+(-0.01 px; its margin 1 → 2.5); the rule to the words' cap top 17.50 (the
+rule's bottom margin 8.44 → 6.5); 13.5 between two warnings, baseline to
+cap top, as between the fold's sentences (margin 5 → -4.25); 14.00 from a
+wrapped warning's last baseline to the foot (last margin .72 → -1.16), and
+a one-line warning's triangle 14.00 from the foot, its words then 15.25
+(the triangle's reserve 3.63 → 5.5).
+
+**Measured** in Chromium, the page's own fonts, the published bundle of
+2026-12-21 staged (onshore flow with a Wind Advisory for coast and
+valleys, which wraps) and the same hour re-rendered with one one-line
+warning and with two, at 320, 390, 768 and 1280 px: every figure above to
+0.01 px. The triangle's ink is 8.83 px from its words; the Pattern
+symbols' ink is 8.8-9.4 px from theirs (tropical's narrower mark 11.6),
+the column and the 8 px being what they share. Not checked in WebKit by a
+session. docs.html still quotes "to noon Mon" (left for the owner's call).
+Tests: `TestThePatternBox.test_the_warning_stays_outside_the_fold`,
+`test_the_warning_mark_is_the_briefings_triangle_in_the_marks_grey`,
+`TestTheCardSpacing.test_the_pattern_box`.
+
+### The sea breeze ends at sunset, and behind a front (2026-12-22)
+
+**The owner's report:** on 21 Dec the box read "Sea breeze", "Daytime, and
+the wind is off the sea.", after dark; and a front came through and no
+pattern was called for it.
+
+**What happened.** The sea breeze ran 10 AM to 7 PM on the clock; sunset
+was 4:47 PM. The front crossed KNZY at 8:37-8:39 AM (its own `WSHFT`): SW
+8 kt became WNW 15-22 kt, gusts past 30, and the box read "Onshore flow",
+"Sea breeze", "Onshore flow". Before it, 6-9 kt and a flat barometer, so
+`prefrontal` did not hold; after it, the pressure did not rise 2 hPa in
+12 h, so even `postfrontal`, which the box skips, did not either.
+
+**1. Built (owner's yes): `sea_breeze` runs from 10 AM to sunset**
+(`daylight.sunset` of the hour's local date), the hours after it
+`onshore_flow`. No lag is fitted: it is what the box's word "Daytime"
+means. The 10 AM start stays. Over 2021-26, 505 hours leave it (October to
+March, 84 a year) and 1,007 join it (summer, 7 PM to sunset, 168 a year);
+its share of hours 26% to 27%, December-February 17% to 15%, June-August
+33% to 37% (`docs/wind_regime.md`). docs.html's rule line says "10 AM to
+sunset". Superseded the same day: it now runs an hour past sunset (below).
+
+**2. Measured, then built the same day: "Behind a front".** The rule, fixed before the
+test: `WSHFT` at KNZY in the last 12 h, KNZY from 250-350 at 10 kt or more,
+neither tier, not pre-frontal. Its agreement with NWS had already been
+seen, so it was judged on signs the rule does not use, against brisk
+westerlies with no wind shift; falsifier committed first (notes
+`evidence/2026-12-22-regime-behind-front/`, BRIEFING §65 addendum).
+**Passed:** rain, drier air and a pressure dip, two of the three, in 75% of
+40 events against 9% of the control (2021-23, 88% / 8%; 2024-26, 67% / 7%);
+the bar was half, and 25 points over the control. About 7 events and 40
+hours a year, December-May mostly, all "Sea breeze" or "Onshore flow" now.
+A quarter of its events do not look like a front by those signs, and it
+calls 12% / 19% of the days NWS names one: a call says something, silence
+does not.
+
+**The owner's calls (mock round 11):** the symbol A, the pre-frontal
+front's line with the wind drawn behind it (over B, an upright front, and
+C, open pips); **NWS silent, the box says nothing** (NWS names a front in
+48% of its events, so its silence is not news: `SILENT_OK`, as offshore
+flow); the words as drawn, though a quarter of the calls may not be fronts.
+
+**As built.** `classify`'s `behind_front`, after the tiers and pre-frontal,
+before the post-frontal rule the box skips; the same 247 hours the test
+measured. `wind_shift` reads the remark's own time (`WSHFT 1639`), which
+the evidence line shows; the 12 h run from the last report carrying the
+remark, as tested. `measure` {`kind`: "shift", `shift_utc`}. Compared with
+NWS's "front", one way only. A ninth word for the box ("eight words" above
+is the count before it). Never "off the sea": with the wind from 320 the
+shore box reads "Offshore" at North. `test_behind_a_front` (both files),
+`test_behind_a_front_nws_confirms_or_is_not_mentioned`.
+
+**3. Not built (owner's call): NWS naming a front when the box calls
+none.** "If NWS line says front and the pattern does not, that feels like
+pure forecast on the Live page, as opposed to NWS representing a
+confirmation." The NWS sentence stays a check on a pattern the box has
+called; the 13 Dec one-way rule for a front stands.
+
+### The land breeze after sunrise is "Morning" (2026-12-22)
+
+**The owner's report:** the box said "Night, and a light wind off the
+land." after sunrise (6:47 AM; the 7 and 8 AM hours). The class was right,
+the sentence was not. The rule runs to 10 AM because the wind does: its
+rate fades about 3 h after sunrise (16 Dec, above). About 147 hours a year,
+a quarter of the class, fall after sunrise (406 of 1,656 hours in 2021-23,
+475 of 1,783 in 2024-26), and in 86% / 87% of them the wind was off the
+land at some hour of the 6 before it. Ending the class at sunrise, as the
+sea breeze ends at sunset, would have made them "No pattern called".
+
+**Built (owner's yes):** the sentence alone. `windregime.box` gives
+`daytime` (sunrise to sunset at the classified hour's local date,
+`daylight.sunrise`); a land breeze by day reads "Morning, and a light wind
+off the land.". The class, its hours, its evidence and the moon stay: one
+symbol a class, and it stands for the pattern, not the hour.
+`test_the_land_breeze_after_sunrise_is_not_night`,
+`test_daytime_is_the_suns`.
+
+### The sea breeze runs an hour past sunset, "Evening" (2026-12-22)
+
+**The owner's question**, after the land breeze's morning: should the sea
+breeze have been treated the same way, its sentence changed and not its
+hours? Yes: at sunset the name changed and the wind did not. KNZY from
+180-330 over 2 kt, by hours after sunset, 2021-23 / 2024-26:
+
+| the hour | share of hours |
+|---|---|
+| last before sunset | 89% / 89% |
+| first after | 80% / 83% |
+| second | 69% / 67% |
+| third | 60% / 59% |
+| tenth on | 31-40% / 31-39% |
+
+Of the evenings that ended in a sea breeze (821 / 821), it still blew an
+hour later on 91% / 89% and four hours later on 51% / 48%. It fades, with
+no edge to put an end at. Less wrong than the morning's: the name it took,
+"Onshore flow", was true.
+
+**Built (owner's yes):** `sea_breeze` from 10 AM to sunset + 1 h
+(`daylight.EVENING_LAG`), where the land breeze's fitted hours begin, so
+the two hand over at one moment. The hour is that handover, not a measured
+end of the sea breeze. From sunset the sentence is "Evening, and the wind
+is still off the sea."; the evidence line and the sun symbol stay. 1,517
+hours over 2021-26 leave `onshore_flow` for it, about 250 a year; its share
+of hours 27% to 30%, onshore flow's 24% to 21% (`docs/wind_regime.md`).
+`test_the_sea_breeze_ends_an_hour_after_sunset`,
+`test_the_sea_breeze_after_sunset_is_not_daytime`.
+
+### A sea wind that is offshore at the breaks, and a variable wind (2026-12-22)
+
+**The clash.** On 22 Dec at 10 AM the box read "Onshore flow" under three
+"Offshore"s, KNZY from 350. The classes' sectors are KNZY's (sea to its
+west and south, S to 350); the shore box is each break's normal (194, 214,
+221). From 310 North is offshore, from 330 all three. About 540 hours a
+year of sea breeze (330 only) and onshore flow (330-350) are offshore at
+all three.
+
+**What was tried (mock rounds 12-13).** Is there a pattern in 330-350? No:
+two spells in three last an hour; the wind is off the sea both before and
+after in about half the hours, going from sea to land in a quarter. The
+owner refused "Northerly wind" (it restates the direction) and a new name
+altogether; "Cross-shore flow" would have clashed with "Offshore" too.
+"No pattern called" would have gone from 4% to about 10% of hours.
+
+**Built (owner's yes):** the names stay, and a second sentence follows the
+usual one: "It's angled enough to blow offshore at North." / "... at all
+three breaks." `patAngle` uses the shore box's own `sense` and the breaks'
+normals, on the classified hour's wind, so the two boxes share one rule;
+they can still differ when a report newer than the hour is in. "At North
+Island" was mocked in the class sentences and refused. Onshore flow inside
+the sea breeze's hours (340-350, about 40 a year by day) drops "outside
+the sea breeze's hours": `box` gives `sea_breeze_hours`.
+
+**A variable wind is not Calm (owner's report).** VRB at 3 kt read "Calm",
+"No wind to speak of." `calm` is now 0 kt alone (KNZY's archive has no
+steady 1-2 kt); VRB, 3-6 kt and 553 hours over 2021-26, is "No pattern
+called": "The wind has no steady direction, so no pattern fits.", then
+"The variable wind at 8 PM." (the owner's words). Calm 12% to 11% of
+hours, no pattern 4% to 5%. The offshore tiers and the pre-frontal,
+tropical and eddy rules come first, as before.
+`test_a_sea_wind_offshore_at_a_break_says_so`,
+`test_a_variable_wind_is_not_calm`. A Santa Ana's or offshore flow's
+strength sentence, which called a variable wind "calm" too, says "the wind
+there is variable" (owner's yes, same day; `signs`, `PAT_WIND`).
+
+### The shore box: "Light" on its own line, 14 under the name (2026-12-20)
+
+**The owner's requests:** "Light offshore" broken onto two lines so the
+three roses stay in line (it had only ever been seen beside "Light
+cross-shore", which wraps and pushed that break's rose down); and the
+break's name to its side's first line 14 px, as a box's title is to its
+first line.
+
+**Why one rule covers every case:** "Light" is the wind's speed at
+`LIGHT_KT` or under, and the speed is one number on a tab: KNZY's on LIVE,
+the NWS grid's one point at the hour on Forecast (`localWindBlock` gives
+all three breaks the same hour). So all three sides take "Light" or none
+do, and with "Light" always on a line of its own the three cells always
+have the same number of lines. A one-word side ("Offshore", "Cross-shore",
+"Onshore", "—") stays one line. Before, at 390 px, South's rose sat
+17.2 px under North's and Center's.
+
+**As built:** `windShore` joins a side's words with " <br>" (the space kept
+for a screen reader; it does not move the centring, within 0.01 px);
+`.shore-name` 6 px under it. The cost: at 1000 px the three light sides
+used to fit one line each, so the box is a line taller there when the wind
+is light (116.2 → 133.5 px), as it already was at 390 and 1280; with the
+name's margin every box is 6 px taller (139.5 at 390).
+
+**The 14, measured** painted, the name's ink foot to the side's first ink,
+on a pixel ruler that reads the Pattern box's title gap 14.00 and the
+Offshore box's 14.33 at 3x (14.17 / 14.50 at 6x): 7.67 before (7.33 at
+320). Chromium sets each line's baseline on a whole pixel, so 6, 6.33 and
+6.5 all paint 14 at 390, and a fraction could paint 13 or 15 by where the
+box falls on the page: the margin is whole. At 6x, 390 px: 14.00 for
+"Light", 14.00 "Cross-shore", 13.83 "Offshore" (its round O rises over
+the cap line); 13.5–13.67 at 320, where the side is 14 px; 13.67 at 3x on
+the wide layouts against the Pattern box's 14.00 there. A calm or variable
+wind's "—" reads about 20: a dash has no tall ink. Both tabs, 320, 390,
+1000 and 1280 px, the bundle of 2026-12-20 14:26Z staged with the wind
+set by hand. Not checked in WebKit. Tests:
+`TestTheLocalWindOnTheForecastTab.test_light_is_on_a_line_of_its_own_so_the_roses_stay_in_line`,
+`TestTheCardSpacing.test_the_shore_boxs_name_to_its_side`.
+
+### The Pattern box's pressures follow the Units setting (2026-12-24)
+
+Owner's request: the desert's pressures in inHg, "at least for
+imperial/both". It reverses the call of 2026-12-13 (hPa on every setting, as
+NWS quotes them in mb). The pre-frontal line's 12 h fall follows too (owner's
+yes, same day), so the box never mixes units from one pattern to the next.
+
+**As built:** `patDiff` puts both through `dual`: "+0.14 inHg" on imperial,
+"+4.7 hPa" on metric, "+0.14 inHg (+4.7 hPa)" on both; the fall has no sign
+("down 0.18 inHg"). inHg to hundredths (0.34 hPa a step), which keeps the
+classes' lines apart: SAN-TPH's 5 and 8 hPa are 0.15 and 0.24, SAN-DAG's 2
+and 3 are 0.06 and 0.09. A difference that rounds to zero has no sign, since
+"+0.00" would claim a push the figure does not show. The rules, the payload
+(`san_tph_hpa`, `san_dag_hpa`, `hpa_12h`) and the docs page's rules table
+stay in hPa.
+
+**Measured** in Chromium on the published bundle of 2026-12-24 17:00Z (a
+real "Offshore flow"; the pre-frontal case set by hand), 320, 390 and 1280
+px, all three settings: nothing overflows, three lines at most but for the
+desert line on "both" at 320, four. Not checked in WebKit. Test:
+`TestThePatternBox.test_pressures_follow_the_units_setting`.

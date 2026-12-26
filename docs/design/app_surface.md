@@ -52,6 +52,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    scroll-snap (`scroll-snap-stop: always`): iOS's paging, flick and
    bounce, nothing tuned by us. A swipe starts anywhere, over text and
    controls; what keeps its own sideways drag is the charts (`pan-y`), the
+   strip under each (`none`; since 2026-12-23 the pager's touch handlers skip
+   a drag that starts on either, or it went into swipe mode under it), the
    week strip (`contain`) and the play bars (`none`); a one-finger drag on
    the map pages (the map's "two fingers" screen is held clear while the
    pages move). **The console has no pager**: its tabs switch at once.
@@ -161,7 +163,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    (12 px, ink, 500) -- 46232's on a line of its own on a phone, where its
    pills are the Swell card's, and on both tabs; 46047's and 46086's, and
    every wide Buoys-card column's, across from their own pills. **Overdue
-   is the red dot alone, no ring** (same day). **46047's bank is Tanner
+   is the red dot alone, no ring** (same day; since the Charts lab's
+   overview strip it was drawn as wide as its card, ~380 px, the strip's
+   `.over` size rule reaching every overdue mark: scoped to the strip,
+   2026-12-24). **46047's bank is Tanner
    Bank, singular** (owner's call, same day): NDBC's metadata says "Tanner
    Banks, CA" and keeps saying it in the fetched files and the archived
    Briefing lines; `live.NAME_FIXES` corrects it where the name is read,
@@ -297,8 +302,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    3-hourly after, so its line `bridge`s the model's own spacing, never a
    measured gap. Read from the archives, not rebuilt: today's chain cannot
    change a past hour. Each has a second view (owner's request, 2026-10-01):
-   *Shore direction* (owner's name) — per hour of the reader's day, over
-   every day counted, how often the wind at the open swell tab's break was
+   *Shore direction* (owner's name) — per hour of San Diego's day (the
+   reader's until 2026-12-23), over every day counted, how often the wind at the open swell tab's break was
    offshore / cross / onshore / calm, by the card's own `sense()` against
    that break's normal over KNZY's hours, in greys only, the readout saying
    "over N days" because a bar is many days' one reading, not one hour's —
@@ -409,6 +414,71 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    neither scrolls the page to it; after a view is picked the rebuilt menu
    takes the focus back only with a fine pointer (`pointer: coarse` not
    matched), for the keyboard.
+
+## The charts' whole archive (2026-12-23)
+
+Owner: "I want to be able to do research based on all of the data", then "a
+longer historical forecast vs measured experience". Worked out in a mock
+(`mocks/charts_lab/`), picked feature by feature, ported whole.
+
+- **"All" is everything held.** "LIVE": swell from 2026-08-04
+  (`series_all.json`), wind from January 2021 (KNZY's METARs,
+  `data/wind/history/`, the live file carrying on where it ends) and tide from
+  2026-09-17 (`windtide_all.json`). Forecast: the forecast log's first day,
+  2026-09-26 (`forecast_all.json`, `trains_all.json`; the local wind from Sep
+  30, the first the log holds), and GEFS-Wave's from January 2023
+  (`ensemble_all.json`). Builders: `forecast/windtide.py`,
+  `forecast/forecasthistory.py`.
+- **Fetched when a chart asks**, never on opening the page. An open Charts
+  card asks, because the strip draws the whole archive. **Published with a
+  forecast build only** (`publish.HISTORY`), about 8 a day: with every observed
+  publish, 148 a day, the wind and tide file alone would add some 13 MB a day
+  to `nado-waves-forecast`. The page takes its newest hours from the small
+  files, and fetches the archives again once a newer build is out
+  (`ARCHIVE_REFRESHERS`): a page left open past the small files' reach drew
+  the hours between as missing, though they were not.
+- **Past forecast hours are what the page said then**, read from
+  `data/forecast_log/`, never `46232_recomputed`. An hour no forecast covered
+  is a gap, never filled from the newest run, and the ensemble's past hours
+  never read the run's own first hours back. No forecast-minus-observed
+  figure, and the standouts are the biggest days, never the biggest misses.
+- **How far ahead** (`LEADS`: Latest, 1, 3, 5 days) on Forecast + Observed,
+  North vs. South and Ensemble: the newest forecast out at least that long
+  before each hour, so the line stops that far past now.
+- **Observed hours have two sources that meet**: `measured.json`'s 48 h and
+  the archive. Where the small file holds nothing for an hour the archive has,
+  the archive's is drawn (`fcLongSteps`); the join lost up to a few hours.
+- **Long views** (`longBins`, `longUnit`): past `LONG_H_PER_PX` (3.2 hours a
+  pixel) each San Diego day, week or month is a band from its lowest hour to
+  its highest and a line at its median. A period with nothing is a gap; one
+  short of hours says how many. Gusts keep the strongest; directions are
+  shaded cells. Dots in a crowd are one path (`dotMarks`).
+- **Standouts** (`standouts`): the five biggest peaks in the dates on screen,
+  one row a storm: no higher hour within a seventh of the window, 6 to 72 h.
+- **`Ranges`** is a shared piece that knows only a dataset's coverage (per San
+  Diego month, the days held at each hour): last 7 or 31 days, a month or a
+  season in one year or every year, All. Only Shore direction has it.
+- **The overview strip**: the whole archive under each chart, the dates shown
+  boxed, exactly (owner: a box held wider than its dates was confusing). The
+  strip moves the box; a knob to each edge, under the strip and spread apart
+  when the edges are close, changes the range.
+- **How a drag stays smooth.** The box follows the finger every frame and the
+  chart is drawn as often as the device can (`paced`); the scale only grows
+  until the finger lifts. A scrub moves the hour's line and the readout and
+  never rebuilds them (`morph`): one element added inside a chart restyles the
+  whole page through its `:has()` rules, 18.6 ms on a 4x slowed phone against
+  0.8. For the same reason the page's `MutationObserver` refits skip changes
+  inside `.chart-body` (`pastCharts`), 29 ms of every redraw there. A sideways
+  scrub is kept from iOS's page scroll (`ownTouch`).
+- **Measured in Chromium** at 390 px with simulated touch: all twelve charts
+  with a strip, at six ranges from the narrowest to All, five gestures each
+  (the strip, either knob, a scrub, a pinch), 348 runs. At full speed every
+  one ran 60 frames a second, longest pause 17 ms, and the box and its knobs
+  were never more than 13 px from the finger, the travel of a frame or two. At
+  a 4x slowed CPU a scrub kept 56 or better and a strip drag averaged 55 to 57
+  and never fell under 40 (a pinch 49), longest pause 117 ms, never more than
+  28 px behind. None moved the tabs, scrolled the page or was left holding.
+  Never tried on an iPhone.
 
 ## Chart descriptions, refresh, the delivery repository, vocabulary
 
@@ -814,8 +884,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    **Every fold's caret points DOWN while closed and UP while open**
    (owner's call, 2026-11-28; it was the other way round, up closed and
    turned down open): the calculation's, the Briefing's, Origin's, both
-   kinds of Charts', each buoy's headline's, the tide's Phase's, and the
-   Swell card's tray's. One rule, `:is(.calc-toggle,.tray-toggle)`: the
+   kinds of Charts', each buoy's headline's, the tide's Phase's, and, until
+   2026-12-24, the Swell card's tray's (a tab with two lines now, below).
+   One rule, `.calc-toggle`: the
    caret is still drawn up (`M3.5 10 8 5.5 12.5 10`) and turned -180° while
    `aria-expanded` is not true, about the middle of its ink (4.5-11 of its
    16 px, `transform-origin: 8px 7.75px`), so a caret's ink sits on the
@@ -828,6 +899,89 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    pins the rule, and that every caret drawn is a fold's button.
 
 ## The Swell card's tabs box and tray (LIVE, phone)
+
+   **Since 2026-12-24 the tray opens and shuts from a TAB hanging from the
+   box's foot, not a caret in a strip** (owner's request, "the same
+   flickable/tappable tab tray we just built to close the briefing", tried in
+   the mock and called good the same day; briefing.md, "The tray"). It
+   replaces the caret strip of 2026-11-28, described below, on both pages:
+   they share the card.
+
+   - **The shape** is the Briefing's upside down, 84 x 20 px with two even
+     lines, 150 x 35 px to the finger, down into the gap under the box and
+     never up over the tabs. The lines sit 6 px in from its outer edge on
+     both (they were 2 px too low in the first mock). The box keeps 21.5 px
+     under it where it kept 6.5, the tab hanging in the difference, and the
+     card is about 14 px shorter without the strip.
+   - **Dragged or flicked down it opens, up it shuts, a tap does either**
+     (`wireTrayPull`), on the Briefing's spring, its measure of a flick and
+     its tap; the picked tab tapped again still does too. All of them are
+     ONE slide (`holdTray`, `runTray`, `landTray`): only the tray's bottom
+     margin moves, so nothing in it is laid out again. A tap mid-slide turns
+     it round. A tap is taken on the lift, not on a click, which a browser
+     may drop just after a flick.
+   - **Shut with the tabs out of sight, the box still ends in view** (the
+     caret's rule, 2026-11-28): tapped, the tab stays under the finger;
+     dragged or flicked, it stops under the page's bar; the page above comes
+     down the rest.
+   - **Shutting scrolls the page once, as it lands** (owner's report,
+     2026-12-24: closing it "causes a lot of page jumping whether swiping or
+     tapping"). It had scrolled the page on every frame to answer its own
+     layout. A scroll lands on whole pixels and the tray does not, so the tab
+     and every card under it went up and down by up to a pixel, up to 11 times
+     a close, and a tap near the page's top held the tab still, then threw it
+     up 78 px in one frame when the page ran out of scroll. Now the whole way
+     is worked out as it starts (`holdTray`: `run` the tab's, `drop` the
+     page's, never more than the page has scrolled nor less than a shorter
+     page gives up at its foot), the page is held down by `top` in the same
+     layout as the tray's margin (`placeTray`, in quarter pixels, which the
+     layout holds exactly), and landing, that becomes its scroll in one task
+     (`landTray`), as the pager does it (`pagerSwap`; `top`, not a transform,
+     for the pager's reason). Meanwhile the pager keeps its height
+     (`trayShort`) and the title, the bar and the date line stand where the
+     landing will have them (`pageY`), so they come down with the page: script
+     has them for the slide, as in a sideways swipe ("The scroll itself moves
+     the title, the bar and the date line"), because the page moves and its
+     scroll does not.
+     Under a finger the page above comes down as the tab rises, where it used
+     to wait for the finger to let go; with less than 120 px to rise the tab
+     goes slower than the finger. The pages moved sideways, or a redraw, land
+     it first: a tap on the other tab mid-slide left that tab's tray open.
+     Measured in Chromium over 36 closes on each version (both pages, Center
+     and Buoys, the tab at 660, 420 and 200 px, tapped and flicked): up to 20
+     scrolls a close before, one after; the most anything goes back on itself
+     0.1 px; the tab 0.2 px from the finger at most where it has the room;
+     60 frames a second, and at a quarter of the speed no slower than before.
+     Playwright's WebKit lands on the same places with the one scroll. NOT
+     tried on an iPhone, where the jumping was reported.
+   - **The picked tab's shadow falls on the hanging tab** (owner's report,
+     same day: with a middle tab picked, "you can see the tray tab's
+     background sitting on top of their shadow"). Its fill runs 2 px up into
+     the box (below) and covered the shadow there. The tabs now stand over
+     it and the tray over both (`z-index` 1, 2, 3), so the fill still meets
+     the box and nothing shows of it; the tabs are cut to the box's inside
+     and the hanging tab's outline, and the shadow fades out over it. What
+     clips the tray is a room of its own (`.tray-room`), no longer the box.
+     The same change took a 2 px notch out of the map's foot mid-slide.
+   - **The height hands over at the tabs' edge** (owner's report on the
+     mock): the travelling number is clipped at the tray's top both ways, so
+     it comes out from under the tabs as it goes back under them. On the
+     fold's 240 ms ease it had all but left the tabs by the first frame that
+     showed it; at a finger's pace it sat over them at up to 60%. Compared
+     pixel by pixel with and without it at 56 places, opening and shutting,
+     both pages, a break and Buoys: nothing over the tabs.
+   - **The maps no longer stall it.** A map in a shut tray keeps its size and
+     its picture (`fitMap`, `trackResize: false`), where opening rebuilt it
+     (35-100 ms) and read its canvas for the waiting page's picture (100-200
+     ms, now after the slide). Its plate is sized before the tray is
+     measured: the first opening after a load used to jump from 122 to 457
+     px mid-slide.
+   - **Neither tab leaves a hairline at its base** (owner's report on the
+     Briefing's): each tab's fill runs 2 px past the line it opens, and on an
+     open Buoys tray the tab takes the card's colour, as that tray's foot has.
+   - Measured with simulated touch at 393 x 720: 60 frames a second under the
+     finger and after it, the tab within 25 px of the finger; at a quarter of
+     the speed 25 to 45, about what the old tap did. Not measured on WebKit.
 
    **Since 2026-11-27 the LIVE Swell card on a phone is headline, tabs box,
    tray** (owner's design and calls, same day; branch
@@ -973,6 +1127,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
      (below); the wide layouts took the headline on 2026-11-28 (below), with
      no tabs or tray.
 
+   (Superseded 2026-12-24 by the tab, above; the reasons still hold.)
    **Since 2026-11-28 the caret is the box's foot** (owner's calls, same
    day; mocked on the branch's own page with that day's published data,
    merged without a PR at the owner's word, the Tests workflow green on the
@@ -1085,8 +1240,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
        midnight "around 11:48 PM–12:05 AM tomorrow", the day said once
        with the time it belongs to (`offAt`, `offSpan`); any other day
        its date, "Dec 18, 11:48 PM–12:05 AM". "Tomorrow" is by the
-       READER's clock (BRIEFING §18), the build's day no longer: LIVE
-       redraws each minute, so a page open past midnight drops it.
+       reader's real now (BRIEFING §18), the build's day no longer: LIVE
+       redraws each minute, so a page open past midnight drops it. The
+       midnight is San Diego's, as every day on the page is ("San Diego
+       time").
      - **No forced break** (owner's pick and call; the arrows' words
        wrapped as one before): every line fills before it wraps, and
        nothing is held together but a clock and its AM / PM, the page's
@@ -1323,6 +1480,14 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    - `forecast/publish.py` ships `app/quotes.json` as `quotes.json` in both
      builds.
 
+## A range's dash and a sign on the figures' centre (2026-12-20)
+
+Every range draws its dash through `dashed` (`DASH_GAP` spaces it), every
+minus or sign's "+" before a figure through `SIGN` / `drawSigns`, and SVG
+text through `svgSigned`: Archivo sets both low of its figures. The full
+story, measurements and the owner's picks: briefing.md, the headline's "+"
+section, last bullets.
+
 ## Dates month first (2026-12-10)
 
 Owner's call, 2026-12-10: "dates should be month/day like Feb 25 not
@@ -1334,9 +1499,196 @@ card's phase fold ("Around Oct 17", "New moon is Oct 10"), the Briefing's
 dates, the wind rose's last reading, the sun's seasons ("until Feb 25").
 docs/tide_phase_wording.md is regenerated; docs.html's one quoted heading
 and its sun table follow. The formatters that take the reader's own locale
-(`when`, `whenLine`, `pillWhen`, `onDay`, `dayClock`, `dayOnly`, the charts'
-axis) are unchanged: in US English they already read month first.
+(`when`, `whenLine`, `pillWhen`, `onDay`, the charts'
+axis) are unchanged: in US English they already read month first. Since
+2026-12-23 all of them write San Diego's time, in the reader's own
+format ("San Diego time").
 Comments and the design history keep the dates they were written with.
+
+## San Diego time (2026-12-23)
+
+Owner's call: the page is about Coronado, so every clock time and day on it,
+and docs.html's two, is San Diego's; a reader whose own clock reads otherwise
+AT THAT MOMENT sees PST or PDT after the time (Phoenix in winter, not in
+summer). It replaces the reader's own zone, which put some places in New
+York's time beside others already Coronado's (the Week strip, the phase, a
+tide's AM or PM).
+
+- **`CoastTime`** (from the Charts lab, item 73) is the one place that knows
+  the offset: `at` a moment's parts, `text` its words, `zone` the " PST" or
+  " PDT" and nothing at home. `clock` writes a time with it, `clockBare`
+  without, `clockHeld` unbroken at a line's end, `clockShort` "2 PM PST".
+  Only the zone is San Diego's: 12 or 24 hours and the date's order stay the
+  reader's locale's.
+- **A date with no time has no zone** ("Sent about Dec 19"), and a range says
+  it once, at its end, unless the clocks change inside it.
+- **The tide curve's title says it, not its times**: "Today (PST)", "24 hr
+  (PST)", "(PDT/PST)" on a day the clocks change. Four times with a zone need
+  about 390 px and a phone's chart has 298. At 320 px LIVE's pills drop under
+  that title.
+- **The Forecast date line** needs 31 px more, so for that reader (`.away`)
+  the short weekday comes in at 393 px, 417 with the NWS triangle; a whole
+  hour drops its ":00" at 346 and 370; and under 350 px with the triangle the
+  weekday goes, "Dec 30 12 AM PST". Measured in Chromium on the widest hour,
+  388 and 412 px for the long weekday, 5 px to spare.
+- **Ages, countdowns, greying and "next"** run against the reader's real now
+  (BRIEFING §18): an instant, the same in every zone.
+- **NWS's own headlines** are printed as NWS wrote them.
+- **The Charts card is in it** since its port (item 73, same day):
+  `chartClock`, `chartTime` and `chartDay` write its axis, readouts, strip and
+  standouts, and days begin at San Diego's midnight. Shore direction's hours
+  are San Diego's, "6 AM PT" for a reader elsewhere, because its days may hold
+  both PST and PDT. `dayClock` and `dayOnly` went, unused.
+- **Tests**: `tests/test_coast_time.py` runs the page's functions from New
+  York, London and Phoenix, San Diego the control, round midnight and both
+  clock changes, and fails on any new formatter in the reader's zone. The rest of the suite runs in Pacific time and cannot see one.
+  Not checked in WebKit.
+
+## The title (2026-12-24)
+
+Owner's request: a title, "Coronado Beach", above the LIVE / Forecast tabs.
+Mocked on the real page and its data (the claude.ai artifact "Nado Waves
+mock: title over the tabs"): ten styles, then the owner's combination, A's
+weight at D's size. **Owner's pick: that one ("K").** CSS "THE TITLE",
+`titlePlace`. It is the page's one `h1`; until now the page had none.
+
+- **The card titles' lettering**: Barlow Condensed 700, capitals, .1em
+  apart, in ink, centred at 17 px. It takes 26 px (`--ttl-d`,
+  `TITLE_ROOM`): its 12 px of capitals and the 14 to the bar.
+- **It scrolls away with the page** (moved by the browser since the same day,
+  "The scroll itself moves the title", below). The bar and the date line under it move
+  up into its room over the first 26 px of scroll, then stay where they have
+  always stood, so a scrolled screen shows as much of the page as before.
+- **Between the tabs it follows the finger.** Each tab keeps its own scroll
+  place, so one can be at its top with the title showing and the other
+  scrolled: on the way across, the title, the bar and the date line stand
+  between the two by how far the page has moved, and nothing jumps on
+  landing.
+- **"The page's top" lasts until the title has gone** (26 px) for the
+  Forecast's date line: until then an alert opening pushes the cards down,
+  and from there on the cards are held and the panel grows over them.
+  Counted from the first pixel, as before the title, the scroll that held the
+  cards took the bar up under the finger (16 px, measured at 10 px down).
+- **When the page puts itself back at its top** (the Briefing shut from down
+  the page) the title and the bar glide in over 220 ms (`titleGlide`); left
+  to the scroll they jumped 26 px in one frame.
+- **On the console** (no pager) it is the first line of the tabs' rail and
+  the main column does not move.
+- Checked in Chromium against master at 320, 390, 820, 1100 and 1400 px, both
+  tabs: at the top everything is 26 px lower and nothing else moves (on the
+  console, only the rail); scrolled past the title, the page in view and the
+  bar are where they were. Not checked in WebKit by a session.
+
+### The scroll itself moves the title, the bar and the date line (2026-12-24)
+
+Owner's report, on the iPhone (iOS 27.0.1, Safari): scrolling up or down, the
+title and the tabs on LIVE, and those and the date line on Forecast, start
+"glitchy" and "laggy". Reproduced before anything was changed, with a mark
+that scrolls with the page beside one that goes with the title, filmed frame by
+frame in Chromium, and put on the owner's phone as `lab/title.html` on the
+forecast repo, with a switch between three versions. **Owner's pick: scroll
+CSS; nothing jumped on their iPhone.**
+
+- **The cause.** All three were moved by script (`titlePlace`) from scroll
+  events, and script hears of a scroll after the browser has drawn it: the
+  title was one frame behind the page on every frame of a scroll, 4 px on a
+  slow drag and up to 25 on a flick, in either direction.
+- **A second one, on Forecast.** `--bar-att`, which squares the bar's corners,
+  was set on the root, so each step of a scroll restyled the whole page: 5 ms
+  against 0.14 on the bar alone, where it is now.
+- **The fix.** While a tab is at rest the browser ties the three to the
+  document's scroll (`animation-timeline: scroll()`, CSS "THE SCROLL MOVES
+  THEM", root class `ttl-run`), the same ways as `titlePlace`.
+- **Script still has them while the pages move sideways**, where their place
+  is between the two tabs' and the document does not scroll. `titleRun` lets go
+  before the first sideways move and gives them back two frames after a
+  landing, once the landing's own scroll has reached the animation, so neither
+  hand-over moves anything. The glide when the Briefing shuts is script's too.
+  An older Safari has no such CSS and keeps the script throughout.
+- **Not sticky**: no gap at all, but a landing scrolls the document, and the bar
+  jumped 26 px and the title 300 with it (iOS had also lost a sticky bar for
+  two frames, 2026-12-07); and the date line is inside the pager, where sticky
+  would hold to the pager.
+- **A third suspect not seen**: a scroll whose first move is more sideways than
+  down readies the pages for a swipe (`pagerMoving`), which would put the
+  date line's panel in its page as the scroll starts. It never happened in
+  Chromium. If the date line alone is still seen to jump, look there.
+- Measured in Chromium at 393 px, full and quarter speed, both tabs: the title
+  within 1 px of the page on every frame. The alert's swipe (at 0, 12 and 200
+  px), the Briefing shut from 120 px, tab taps and swipes: the same places and
+  the same steps as before. At rest and scrolled, every element where it was
+  at 320, 820, 1100 and 1400 px.
+
+### A swell passes under the title (2026-12-24)
+
+Owner's request: the footer quote's Swell on the title in place of the wave
+(below), on its own interval and when tapped. Three ways were mocked on the
+real page (the claude.ai artifact "Nado Waves mock: title over the tabs"): A,
+each letter lifted and set down, never fading; B, a trough and then the crest;
+C, as the quote does it, each fading out ahead of the crest and rising in. Each
+with a smaller and a full rise, every 15, 30 or 60 s or when the title comes
+back. **Owner's picks: A, the smaller rise, every 60 s, "a little faster than
+slow".** `TitleSwell`, `TITLE_SWELL`.
+
+- **The motion.** 4 px up, 0.7 under, and home, left to right. A letter takes
+  1920 ms and the crest 1440 ms across: the quote's 640 and 480 at a third of
+  the speed (the mock's slow was a quarter). 3.4 s in all.
+- **The letters are the title.** Each is a box of its own for good, and moves
+  itself. The quote lays copies over its text, and on the iPhone those sat up
+  to a pixel off it (quotes.md); here there is nothing to hand over to. A
+  box a letter loses the font's kerning, so this word's three pairs have
+  theirs written out: BE, EA, AC. Within 0.15 px of the plain text's width, no
+  pixel more than 65 grey levels apart at three times density.
+- **Room either side of each letter** (.3em, taken back by its margin): iOS cut
+  the quote's moving letters at their box.
+- **When it plays.** A minute from the end of the last, and only after a quiet
+  second: never under a finger, in a scroll or a swipe, with the title off the
+  screen or the page out of sight. What fell due meanwhile plays a second after
+  that ends. Nothing polls. A tap plays it at once, one at a time; with reduced
+  motion nothing plays.
+- **The title is still the button**, 44 px tall from the page's top to the bar,
+  and reads as one name to a screen reader.
+- Measured in Chromium: 60 frames a second at full and quarter speed, the
+  slowest frame 32 ms. The mock's was judged on the owner's iPhone.
+
+### A tap breaks the title as a wave (2026-12-24; off the page the same day)
+
+**Taken off the page for the swell above, and kept** (owner's request): the
+code, its CSS and its tests, word for word, in
+`docs/design/parked/title_wave.html`, which plays it when opened and says how
+to put it back. It was complete on the page at commit 21833822d.
+
+Owner's request: tapping the title should look like "a breaking wave coming
+forward toward the reader", a classic A-frame breaking from the middle out;
+texture along the top of the text as it starts to break; white mist as it
+hits the baseline; the mist settles, "then the title text stands up again
+toward the reader like it's the next wave". Judged in the same mock over two
+rounds. **Owner's picks: the break at half speed with a full-speed stand-up
+after; the start of the break a barreling lip, not a crumbling one; blue**
+(over a grayscale). CSS "THE TITLE'S WAVE", `TitleWave`, `TITLE_WAVE`.
+
+- **What it draws.** A WebGL canvas made on the tap and hung from the title,
+  the word on it as a sheet of water. The title grows to 2.12 times its size
+  (less on a narrow screen), tallest in the middle. The lip is a second sheet
+  thrown from the crest: each part flies on from when it left, so it hangs in
+  a plunging wave's arc over a dark hollow, and white comes only where it
+  lands. Then whitewater, mist, and the word tipped up from flat, middle
+  first, onto the title's own place.
+- **Its clock** (`clock`): it leaves at full speed so the tap is answered,
+  eases to half, and goes back to full at the stand-up. The middle throws at
+  1.3 s, the ends are down by 3.4, the title starts to stand at 4.4, and it
+  is over at 5.5. Every frame is worked out from the time alone, so a slow
+  phone drops frames and is never late.
+- **The title is the button**, 44 px tall from the page's top to the bar. A
+  tap while it plays is let go; a drag begun on it scrolls and plays nothing.
+  With reduced motion, or no WebGL, nothing happens.
+- **The context is given back** at the end (and if a shader fails): the maps
+  need the page's few. Checked with three maps up and 20 plays: all three
+  alive.
+- Measured in Chromium on software graphics only: near 60 frames a second at
+  1x sharpness, about 30 at 3x (an earlier round), 0.3 to 0.4 s from the tap
+  to the first frame, nearly all of it building the shaders while the word
+  stands still. Not tried on an iPhone or in WebKit.
 
 ## The Forecast date line held under the tab bar (2026-12-11)
 
@@ -1413,7 +1765,7 @@ A, following the scroll.**
   the tabs and the date line.
 - **Only while the panel is held under the bar.** In its page (sliding,
   LIVE in view) the panel keeps its outline as it left, and the bar's
-  corners round again. A change of more than half the way in one call is
+  corners round again. (`--bar-att` is on the bar itself since 2026-12-24.) A change of more than half the way in one call is
   not the finger's (landing on a scrolled Forecast, leaving it) and eases
   over 220 ms (`fcBarAtt`, `.bar-ease`); a scroll follows the finger. The
   console has no pager and no outline.
@@ -1433,6 +1785,108 @@ it should: it sits under the banner, as it did inside the panel. The panel
 holds the hour and the NWS alert lines. On the console, which has no
 panel, both now read after the hour and its alerts rather than before
 them. `TestTheDateLineIsHeldUnderTheTabBar` pins the order.
+
+### The hour's folded alerts opened and shut by a swipe (2026-12-24)
+
+Owner's request: open a hidden NWS alert "with a swipe down, the way a swipe
+down now opens the Briefing on LIVE", from anywhere between the bottom edge
+of the date line's text and the top edge of "Week". The triangle still works.
+`wireFcPull`, on the phone and the stack, where the alerts fold
+(`fcAlertsFolded`); the way it follows is briefing.md's "The way open by a
+finger". Owner's answers before it was built: scrolled, it works from the
+held panel too; **a swipe up shuts it as well** (over leaving that to the
+triangle, at the cost that a swipe up begun there while an alert is open no
+longer scrolls the page); and the Briefing's swipe works cleanly on their
+iPhone at the top of the page, so the same technique is used.
+
+- **Where.** y 102.5 to 144 at the top of the page. The panel
+  (`#fc-head`, to 126.5) hears the touch itself, so nothing lies over the
+  native pickers (their boxes reach 107.5) and the arrows (112.5): a tap is
+  theirs as before. The card's 17.5 px are an empty strip (`#fc-pull`), and
+  the notes that can stand between (`#fc-warnings`, `#fc-stale`) hear it too,
+  each with the 18 px gap above it. Open, the zone has the alert's lines in it.
+- **Whose touch.** The first move settles it: down on the shut fold or up on
+  the open one is taken from the browser; anything else is the page's scroll
+  or the swipe to LIVE.
+- **Led by the finger.** The slide's own ends (`foldEnds`, `alertTriEnds`) as
+  paused animations whose time is the px open, so the panel's edge, the cards
+  and the two triangles move together and the triangle never passes the
+  panel's edge. The 6 px before a touch counts as a swipe (15 where the
+  browser holds the first moves back) are made up over the next few, not in
+  one jump. Let go, it runs on by the trays' spring (`trayWay`).
+- **By where the finger is, not what the browser names.** Scrolled, a swipe up
+  sometimes scrolled the page and left the alert open. Chrome hands a touch
+  on the panel's plain foot to a button of the card under it when the
+  button's edge is within a few px: 8 of 820 touches tried down the page, all
+  in the panel's last 6 px, opening and shutting alike. A touch inside the
+  held panel is now followed on whatever element it was given to, for that
+  touch alone; a tap there is still the button's (owner's go-ahead,
+  2026-12-24).
+- **What opens it.** A flick (180 px a second), or half the way: the fold is
+  40.5 px at 393 px wide, 63 at 320, and the trays' third would be 13 px.
+- **Scrolled**, the panel grows over the cards. They are held by where they
+  stood as the pull began, and the pull moves by whole pixels: held from
+  frame to frame, the scroll's rounding added up to 4 px there and back.
+- **A redraw** lands it first (`endFcPull`): where it was going if let go,
+  else where it was. It can also take the alert line from under the finger,
+  whose lift is then never heard; the next touch starts afresh.
+- Measured in Chromium with simulated touch, 393 x 720 and 1000 x 1300: 60
+  frames a second under the finger (54 at 1000 scrolled), the edge a median 4
+  px from it on a slow pull and 17 on a flick (Chromium holds the first 15 px
+  back), the cards still within 0.5 px when scrolled. At a quarter of the
+  speed, 393 px: 38 to 56 frames a second, the slowest frame 50 ms in that
+  run and up to 150 in others. **Not tried on an iPhone or in Safari by a
+  session.**
+
+### The Week card's tab while the alerts are open (2026-12-24)
+
+Owner's request: the Week card "should grow a tray tab at its top edge when
+the date picker / alert area above it is opened, just like the Swell card on
+the Live tab when the briefing is opened". The same tab (`.brief-tray`; its
+drawing, size and lines are the Briefing's; briefing.md, "The tray"), in
+`#fc-panel` as `#fc-tray`. On the phone and the stack, where the alerts fold;
+not on the tablet and the console, which show them as plain lines. The
+triangle and the swipe work as before.
+
+- **What it does.** Dragged or flicked up, or tapped, it shuts the alerts; a
+  pull down gives 14 px. It is the swipe above (`wireFcPull`: a flick, or half
+  the way), heard from any pointer, and its own from the first touch: never
+  the page's scroll nor the swipe to LIVE. It grows and sinks on the fold's
+  slide, and under a finger over the last 48 px (`FC_TAB_SINK_PX`).
+- **Its room is in the fold.** The card stands `--brief-lift` (8 px) lower
+  while the alerts are open, as under the Briefing. That is the fold's own
+  bottom padding, so the slide, the pull and the scrolled hold carry it with
+  no code of their own. The panel's foot (18 px to 10) and the notes between
+  (8 px up) take it back: held down the page, the panel looks as it did.
+- **Through the panel's foot.** The tab stands 20 px over the card, 12 of them
+  inside the held panel, whose foot fades over those 12. While the alerts are
+  open that foot is clear, not faded, and fills in as you scroll. The tab is
+  always under the panel; at the top of the page the panel's foot lets a
+  finger through to it (`.down`). Down the page it is out of sight with the
+  card, and the triangle and the swipe on the held panel shut the alerts.
+- **No script in where it is drawn** (owner's report, 2026-12-24, an hour after
+  it went live: on a fast scroll the tab "can show through the alert line area,
+  date picker line area, and tabs"). It was drawn over the panel at the page's
+  top and moved under by script, which hears of a scroll late: the faster the
+  flick, the further up it got first. The foot was filled in by script too, and
+  the Week card showed through it for as long. Now the first never changes and
+  the browser does the second with the scroll (`fc-fill`; script still does in
+  a browser without scroll timelines). Checked with the page's script kept from
+  hearing of any scroll, the tab painted red, from 0 to 130 px down: before, up
+  to all of it over the panel in Chromium and WebKit; after, none, at 393 px in
+  both and on the stack in Chromium. A scroll driven by a test's own script had
+  not shown it, because there the script is never late.
+- **A slide's rounding is made up** (`FC_OFF`). Scrolled, each frame of a
+  tap's slide is held by a scroll of whole pixels, and what was left over
+  added up: on the stack the cards moved 0.5 px as the alerts opened, 1.5 with
+  the 8 px more. Carried to the next frame, 0.5 again; 0 at 393 px.
+- Measured in Chromium with simulated touch, one alert at 320, 393 and 1000 px
+  and three at 393: 60 frames a second under the finger, the card at most 9 px
+  from it. At a quarter of the speed the same at 320 and 393 px, 37 to 44
+  on the stack; let go, 30 to 60. Also taps, flicks, short pulls, a cancelled touch, redraws
+  in the middle, a note between, a mouse, the keyboard, reduced motion, and
+  the pages moving sideways. In WebKit: how it looks, and a tap. **Not tried
+  on an iPhone.**
 
 ## The Forecast date line's day and time (2026-12-11)
 
@@ -1462,9 +1916,9 @@ mock: day and time, two controls"); CSS `.seek-day` / `.seek-time`,
   with the triangle. A 375 px iPhone shows the long weekday without an
   alert and the short one with; 390 px and wider, the long one always.
 - **Which times each day offers**: exactly the hours the picker offered,
-  past ones included, grouped by the day as the line writes it (the
-  reader's own zone, as `whenLine` does; in Coronado's zone the Week
-  strip's day). Never `day_before`'s hours, and never cut to daylight: the
+  past ones included, grouped by the day as the line writes it: San
+  Diego's, the Week strip's day, wherever the page is read (the reader's
+  own zone until 2026-12-23). Never `day_before`'s hours, and never cut to daylight: the
   daylight rule is the Week strip's ranges and best hour, and the lists
   hold exactly what earlier / later step through. On 11 Dec's bundle: Wed
   Dec 9 from 4 AM (7 hours), Thursday to Wednesday 1 AM to 10 PM (8 each,
@@ -1489,7 +1943,90 @@ mock: day and time, two controls"); CSS `.seek-day` / `.seek-time`,
   the day for another day, the time for another hour that day; a new day
   keeps the time shown, or the nearest it offers.
 
+## The card spacing, round two (2026-12-20)
+
+   **Since 2026-12-20, the owner's own settings from the artifact "Nado
+   Waves mock: spacing"**, rebuilt that morning on the live page (bundle of
+   2026-12-20 04:37Z, clock pinned), seven settings moved from preset A and
+   the rest left at "today"; wide layouts included (owner's word). Painted
+   pixels, as below.
+
+   | Gap | 2026-12-18 | Now |
+   |---|---|---|
+   | Last ink or box to the card's edge | 17.5 | 16.5 |
+   | Title to headline (the Week's dates, the wide Buoys columns too) | 18.5 | 22 |
+   | Headline to first box (the wide break columns too) | 18.5 | 20 |
+   | Box to box (tabs box or columns to Offshore, shore box to Pattern) | 17.5 | 14 |
+   | Inside a box: edge to title, title to first line, last line to edge, Today's line to its curve | 12 | 14 |
+   | A box's sides (Offshore, Pattern, Today, 24 HR) | 11 | 12 |
+   | Briefing: last words to a rule / rule to the next words | 26-26.5 / 19-20.7 | 14 / 20 |
+
+   **Since 2026-12-22 a box's title to its first line, Today's line to its
+   curve and a box's last line to its edge are 15** (14 above; the owner's
+   settings from the mock rebuilt that day), on Offshore, Pattern, Today,
+   24 HR and Phase, both tabs and every layout; a box's edge to its title
+   stays 14. Carried by the box's title row (-.05 under it), Today's curve
+   (2.5) and the feet (Offshore 8.25, Tide 10, Pattern and Phase 9.41).
+   Measured in Chromium at 320-1280 px, folds shut and open: 15.0 at every
+   place, every other gap identical to master's. The shore box's break name
+   to its side's first line, set to 14 "as a box's title" on 2026-12-20, is
+   not one of the mock's places and is left at 14. Open: whether it follows.
+
+   Unchanged: the card's edge to its first ink (16), either side of the
+   Phase rule (17.5), the headline's lines, the top line to the first card,
+   the space between cards, the card sides, the Briefing's rows and water
+   breaks, the tray. Either side of the Phase rule no longer matches box to
+   box.
+
+   - **How it is carried**: the card's bottom padding 10 (boxes keep 6.5
+     under them); the Swell title row's margin 6, the Wind and Tide
+     reading's `calc(8.63px - .24em) 0 calc(7.72px - .29em)` (still zero
+     at 21.4 px, so the gaps hold as it grows), the Week strip's top 6.5,
+     the wide Buoys columns' 1; the Swell headline's 5.5 under it (-2.5 on
+     a wide layout); the Offshore box's margin -0.5 and Pattern's 5.5; the
+     box's padding 11 / 12 / 7.5 (Pattern 8.41, Tide 9) and its title row's
+     -1.05 under it; the turn line's curve 1.5. The Briefing's rule 5.5
+     under a block (6 under the water's, whose last row sits lower in its
+     line) and 16 over the next block's rows (15.29 over the sun block's
+     marks).
+   - **The Briefing is measured to its words**, its rows' sparklines left
+     out as the swell headline's are (their peaks move with the data; at
+     390 px a row's sparkline peaked 1.1 px over its words and at 320 it did
+     not). The mock counted them, which read the rows' 20 at 390 as 21 to
+     the words. The sun block's sunrise and sunset marks are its words'
+     tops and count. An alert's clock or triangle hangs below its words
+     when its last line fits on one line (2.3 px at 720): to the words, 14.
+   - **The stack layout's Briefing (950-1279 px) took 14 / 20 two days
+     later** (owner's yes, 2026-12-22). Its two rules are borders under the
+     alerts and the sun block, not the blocks' top border; the first
+     restatement said it drew none, so it was left out on 2026-12-20. They
+     read 24.5 above and 22 below; now 7.5 px of padding under each block's
+     words, then 13.63 under the alerts' rule (20 to the sun's icon, as the
+     other layouts' 15.63) and 14 under the sun's (20 to the words of both
+     columns). With no sun block the alerts' reads 19.63. Measured in
+     Chromium at 950, 1000, 1200 and 1279 px on the bundle of 2026-12-22
+     04:18Z; every other gap identical to master's at 320-1280.
+   - **Under the sun's sentence, 14 is to its words**: on one line its icon
+     hangs 1.63 px below them (12.37 to the rule), on every layout, as an
+     alert's mark does.
+   - **The Week reads 22 with a "Thu", "Fri" or "Wed" picked and 23 with
+     the other days**: the ruler reads glyph heights in whole pixels (10 px
+     with an ascender, 9 without), as on 2026-12-18 (18.5 / 19.5). Its CSS
+     moves by the same 3.5 as every other headline.
+   - **Measured** in Chromium with the page's fonts at 320, 390, 720, 1000
+     and 1280 px, 390 at 3x and 1280 at 2x, both tabs, the Briefing,
+     Phase, Charts and Pattern open: every place within 0.25 px at 390 and
+     0.5 elsewhere, but the Week (above), the tablet's 18 px Wind reading
+     (22.5, the ruler's step, 19.0 against 18.5 before) and the alert's
+     clock at 720. Every other gap identical to master's at every width,
+     the tabs box's height too. Not checked in WebKit: the owner's
+     settings were read on the iPhone, whose "today" figures sat about
+     0.5 px off Chromium's.
+
 ## The card spacing (2026-12-18)
+
+   **Superseded in its numbers on 2026-12-20 (the section above); the
+   method, the exclusions and the wide-layout notes below still hold.**
 
    **Since 2026-12-18 every card on both tabs and every layout is spaced
    by one set of painted gaps** (owner's call: preset A, "Evened", of the

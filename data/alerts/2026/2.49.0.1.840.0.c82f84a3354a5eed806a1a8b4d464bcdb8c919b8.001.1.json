@@ -1,0 +1,96 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c82f84a3354a5eed806a1a8b4d464bcdb8c919b8.001.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c82f84a3354a5eed806a1a8b4d464bcdb8c919b8.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.c82f84a3354a5eed806a1a8b4d464bcdb8c919b8.001.1",
+        "areaDesc": "San Diego County Coastal Areas; San Diego County Inland Valleys",
+        "geocode": {
+            "SAME": [
+                "006073"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ050"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ050"
+        ],
+        "references": [
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.bda01b4a49ce3b42bfa60f7f00d0ea6be9869e4c.002.2",
+                "identifier": "urn:oid:2.49.0.1.840.0.bda01b4a49ce3b42bfa60f7f00d0ea6be9869e4c.002.2",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-12-21T21:43:00-08:00"
+            }
+        ],
+        "sent": "2026-12-22T01:07:00-08:00",
+        "effective": "2026-12-22T01:07:00-08:00",
+        "onset": "2026-12-22T01:07:00-08:00",
+        "expires": "2026-12-22T01:22:16-08:00",
+        "ends": "2026-12-22T09:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Cancel",
+        "category": "Met",
+        "severity": "Minor",
+        "certainty": "Observed",
+        "urgency": "Past",
+        "event": "Cold Weather Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "The Cold Weather Advisory has been cancelled.",
+        "description": "The Cold Weather Advisory has been cancelled and is no longer in effect.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.\n\nSecure outdoor objects.",
+        "response": "AllClear",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "NPWSGX"
+            ],
+            "WMOidentifier": [
+                "WWUS76 KSGX 220907"
+            ],
+            "NWSheadline": [
+                "COLD WEATHER ADVISORY IS CANCELLED... ...WIND ADVISORY REMAINS IN EFFECT UNTIL 4 AM PST EARLY THIS MORNING"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.CAN.KSGX.CW.Y.0001.000000T0000Z-261222T1700Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-22T09:00:00-08:00"
+            ],
+            "expiredReferences": [
+                "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.e58c748ac84d782a62f114e5a10495148b19de56.003.2,2026-12-21T14:44:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.35433f6dcba8436d930216a0eb7da87086a95751.001.1,2026-12-21T13:58:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "CWY"
+            ]
+        }
+    }
+}

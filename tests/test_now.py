@@ -743,6 +743,22 @@ class TestTheTidePhase:
         assert list(got.tide_phase["days"]) == ["2026-09-18", "2026-09-19"]
         assert got.tide_phase["analysis"] == "2017–2021"
 
+    def test_a_day_has_one_phase_whenever_it_is_built(self, tmp_path):
+        """72 h before the spring of 25 Dec 2026 01Z falls at 5 PM Pacific on
+        the 21st. Read at the build's own time, LIVE (built after it) said
+        "Spring tides" and Forecast (built before it) "Building toward
+        springs" of the same day."""
+        import shutil
+
+        (tmp_path / "tide").mkdir()
+        shutil.copy(now_mod.DEFAULT_DATA_DIR / "tide" / "9410170_harcon.json", tmp_path / "tide")
+        said = []
+        for at in (datetime(2026, 12, 21, 16, tzinfo=timezone.utc), datetime(2026, 12, 22, 2, tzinfo=timezone.utc)):
+            got = now_mod.build(data_dir=tmp_path, now=at, spectrum=spectrum(at))
+            said.append(got.tide_phase["days"]["2026-12-21"])
+        assert said[0] == said[1]
+        assert said[0]["phase"] == "building"
+
     def test_a_rebuilt_past_hour_carries_none(self, tmp_path):
         import shutil
 

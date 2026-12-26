@@ -102,6 +102,13 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    unavailable, and `wave_source` says which was used. The two agree to within
    5.6% through the aperture (BRIEFING §15), which confirms §11 by a different
    route.
+   **What it said for every hour since 2026-09-26 is on the charts**
+   (`forecast/forecasthistory.py`, 2026-12-23): read back from
+   `data/forecast_log/46232` as shown, never rebuilt and never from
+   `46232_recomputed`, at 0, 1, 3 and 5 days ahead, beside 46232's own
+   spectrum through the same chain. The two are drawn side by side; the
+   difference is never written. The bias reports measure it
+   (`docs/design/app_surface.md`, "The charts' whole archive").
 
 ## Build order 5: calibration, bias, ensemble
 

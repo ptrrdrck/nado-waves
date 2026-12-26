@@ -1,6 +1,7 @@
 """The wind and the tide, hour by hour, for the charts on the Wind and Tide cards.
 
-Run: ``python -m forecast.windtide`` — writes ``data/live/windtide.json``.
+Run: ``python -m forecast.windtide`` — writes ``data/live/windtide.json`` and
+``data/live/windtide_all.json``.
 
 Owner's request, 2026-09-30: a chart under each of those cards, like the
 Swell card's. On the Now tab it is what was MEASURED; on the Forecast tab the
@@ -39,8 +40,20 @@ it over the last 3 days (`tidesite.anomaly`), as the card's turn heights and
 the forecast's tide carry — bare, it would sit ~0.2 m under the measured line
 beside it. It is kept under its own key and the page labels it.
 
-Derived and gitignored like the rest of ``data/live/``. It reaches back
-`REACH_HOURS` (the chart's 1M button); the archives themselves go on.
+Derived and gitignored like the rest of ``data/live/``. ``windtide.json``
+reaches back `REACH_HOURS` (the chart's 1M button). ``windtide_all.json`` is
+the whole of both archives (`archive`; owner's request, 2026-12-21: "All" is
+the whole archive), columnar, each dataset from its own first hour: the tide
+from this project's first collection, the wind from 2021, KNZY's reports as
+IEM keeps them (`collector.metarhistory`) before and beside this project's own,
+the project's row kept where both hold one, as `windregime` merges them. The
+page asks for it only when a chart or a range reaches past the 31 days, and
+only the forecast's publish ships it (`publish.HISTORY`).
+
+``coverage`` in ``windtide.json`` is what the range menus are built from: per
+San Diego month, on how many different days each hour of the day holds a
+reading. Summed over months it gives a range's day count exactly, before the
+hours themselves are asked for.
 """
 
 from __future__ import annotations
@@ -50,8 +63,10 @@ import bisect
 import csv
 import json
 import sys
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from collector.common import DEFAULT_DATA_DIR, ISO
 
@@ -64,6 +79,8 @@ from .tidesite import (ANOMALY_HOURS, SITE_NAME, _read, anomaly, coast_height, c
 REACH_HOURS = 31 * 24
 #: How far ahead the Now tab's tide prediction runs (owner's call).
 PREDICT_HOURS = 24
+#: The beaches' own clock: a month and an hour of the day are San Diego's.
+LOCAL = ZoneInfo("America/Los_Angeles")
 
 
 def _utc(stamp: str) -> datetime:
@@ -84,17 +101,22 @@ def slots(until: datetime, hours: int = REACH_HOURS) -> list[datetime]:
     return [last - timedelta(hours=n) for n in range(hours - 1, -1, -1)]
 
 
-def read_wind(data_dir: Path) -> list[dict]:
-    """KNZY's reports, oldest first, one per observation time."""
+def read_wind(data_dir: Path, *, history: bool = False) -> list[dict]:
+    """KNZY's reports, oldest first, one per observation time. With `history`,
+    IEM's archive of the same reports under the project's own."""
 
-    path = Path(data_dir) / "wind" / f"{WIND_STATION}.csv"
-    if not path.exists():
-        return []
+    wind = Path(data_dir) / "wind"
+    paths = [wind / f"{WIND_STATION}.csv"]
+    if history:
+        paths.insert(0, wind / "history" / f"{WIND_STATION}.csv")
     by_time: dict[str, dict] = {}
-    with path.open(newline="", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            if row.get("observed_utc"):
-                by_time[row["observed_utc"]] = row      # a revision replaces
+    for path in paths:
+        if not path.exists():
+            continue
+        with path.open(newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                if row.get("observed_utc"):
+                    by_time[row["observed_utc"]] = row      # a revision replaces
     return [by_time[k] for k in sorted(by_time)]
 
 
@@ -117,11 +139,19 @@ def wind_slots(rows: list[dict], hours: list[datetime]) -> dict[str, list]:
         if row.get("variable") == "1" or not kt:
             direction = None
         out["from_deg"].append(None if direction is None else round(direction) % 360)
-        out["kt"].append(None if kt is None else round(kt, 1))
+        out["kt"].append(_knots(kt))
         gust = _num(row.get("gust_kt"))
-        out["gust_kt"].append(None if gust is None else round(gust, 1))
+        out["gust_kt"].append(_knots(gust))
         out["age_min"].append(round((slot - _utc(row["observed_utc"])).total_seconds() / 60))
     return out
+
+
+def _knots(value: float | None) -> float | int | None:
+    """A whole number of knots without its ".0": the archive writes 52,000."""
+
+    if value is None:
+        return None
+    return int(value) if value == int(value) else round(value, 1)
 
 
 def tide_slots(data_dir: Path, hours: list[datetime]) -> list[float | None]:
@@ -189,11 +219,77 @@ def prediction(data_dir: Path, now: datetime, hours: int = PREDICT_HOURS) -> dic
     }
 
 
+def coverage(marks: list[datetime], values: list) -> dict[str, list[int]]:
+    """Per San Diego month ("2026-12"), for each hour of the day, on how many
+    different days that hour holds a reading. Days, not readings: the hour
+    repeated on the night the clocks go back is one day's."""
+
+    days: dict[str, list[set]] = defaultdict(lambda: [set() for _ in range(24)])
+    for mark, value in zip(marks, values):
+        if value is not None:
+            local = mark.astimezone(LOCAL)
+            days[f"{local:%Y-%m}"][local.hour].add(local.day)
+    return {month: [len(held) for held in days[month]] for month in sorted(days)}
+
+
+def _from(first: str | None, last: datetime) -> list[datetime]:
+    """Every whole hour from the first at or after `first` to `last`."""
+
+    if first is None:
+        return []
+    start = _utc(first)
+    if start.minute or start.second:
+        start = start.replace(minute=0, second=0) + timedelta(hours=1)
+    return [start + timedelta(hours=k) for k in range(int((last - start) / timedelta(hours=1)) + 1)]
+
+
+def archive(data_dir: Path, got: dict, reports: list[dict] | None = None) -> dict:
+    """The whole of both archives, up to the newest hour of `got`
+    (``windtide.json``'s own build), each from its own first hour."""
+
+    if reports is None:
+        reports = read_wind(data_dir, history=True)
+    last = _utc(got["start_utc"]) + timedelta(hours=got["hours"] - 1)
+    samples = Path(data_dir) / "tide" / f"{TIDE_STATION}_observed.csv"
+    first = None
+    if samples.exists():
+        with samples.open(newline="", encoding="utf-8") as fh:
+            first = min((r["time_utc"] for r in csv.DictReader(fh) if r.get("time_utc")), default=None)
+    winds, tides = _from(reports[0]["observed_utc"] if reports else None, last), _from(first, last)
+    departure, departure_mean = departure_slots(data_dir, tides)
+    begins = lambda marks: marks[0].strftime(ISO) if marks else None    # noqa: E731
+    return {
+        "generated_utc": got["generated_utc"],
+        "wind": {"start_utc": begins(winds), "hours": len(winds), **wind_slots(reports, winds)},
+        "tide": {"start_utc": begins(tides), "hours": len(tides), "tide_m": tide_slots(data_dir, tides),
+                 "departure_m": departure, "departure_mean_m": departure_mean,
+                 "nights": daylight.nights(tides[0], last) if tides else []},
+        "standing_on": {
+            "wind": f"OBSERVED — {WIND_STATION}'s METARs: this project's collection, and under it the "
+                    "same station's reports from the Iowa Environmental Mesonet; an hour without one is a gap",
+            "tide": got["standing_on"]["tide"],
+            "departure": got["standing_on"]["departure"],
+        },
+    }
+
+
+def archive_coverage(whole: dict) -> dict[str, dict[str, list[int]]]:
+    """`coverage` of each dataset in an `archive`."""
+
+    out = {}
+    for name, column in (("wind", "kt"), ("tide", "tide_m")):
+        held = whole[name]
+        start = _utc(held["start_utc"]) if held["hours"] else None
+        out[name] = coverage([start + timedelta(hours=k) for k in range(held["hours"])], held[column])
+    return out
+
+
 def build(data_dir: Path = DEFAULT_DATA_DIR, *, now: datetime | None = None,
-          hours: int = REACH_HOURS) -> dict:
+          hours: int = REACH_HOURS, reports: list[dict] | None = None) -> dict:
     moment = now or datetime.now(timezone.utc)
     marks = slots(moment, hours)
-    reports = read_wind(data_dir)
+    if reports is None:
+        reports = read_wind(data_dir, history=True)
     # A report taken after the top of the hour stands for the next one, which
     # the clock has not reached: give it that slot now, or the chart is a
     # report behind the card until it does. Never more than one slot ahead.
@@ -251,14 +347,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
 
-    got = build(args.data_dir)
+    reports = read_wind(args.data_dir, history=True)
+    got = build(args.data_dir, reports=reports)
+    whole = archive(args.data_dir, got, reports)
+    got["coverage"] = archive_coverage(whole)
     out = args.out or Path(args.data_dir) / "live" / "windtide.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(got, separators=(",", ":")), encoding="utf-8")
+    out.with_name("windtide_all.json").write_text(json.dumps(whole, separators=(",", ":")), encoding="utf-8")
     winds = sum(v is not None for v in got["wind"]["kt"])
     tides = sum(v is not None for v in got["tide_m"])
     print(f"Wrote {out}: {got['hours']} hour(s), wind in {winds}, tide in {tides}, "
-          f"{sum(v is not None for v in got['prediction']['heights_m'])} predicted")
+          f"{sum(v is not None for v in got['prediction']['heights_m'])} predicted; "
+          f"archive: wind from {whole['wind']['start_utc']}, tide from {whole['tide']['start_utc']}")
     return 0
 
 

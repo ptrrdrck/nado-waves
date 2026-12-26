@@ -1,0 +1,99 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.bda01b4a49ce3b42bfa60f7f00d0ea6be9869e4c.002.2",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.bda01b4a49ce3b42bfa60f7f00d0ea6be9869e4c.002.2",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.bda01b4a49ce3b42bfa60f7f00d0ea6be9869e4c.002.2",
+        "areaDesc": "San Diego County Coastal Areas; San Diego County Inland Valleys",
+        "geocode": {
+            "SAME": [
+                "006073"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ050"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ050"
+        ],
+        "references": [
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.35433f6dcba8436d930216a0eb7da87086a95751.001.1",
+                "identifier": "urn:oid:2.49.0.1.840.0.35433f6dcba8436d930216a0eb7da87086a95751.001.1",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-12-21T13:58:00-08:00"
+            },
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e58c748ac84d782a62f114e5a10495148b19de56.003.2",
+                "identifier": "urn:oid:2.49.0.1.840.0.e58c748ac84d782a62f114e5a10495148b19de56.003.2",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-12-21T14:44:00-08:00"
+            }
+        ],
+        "sent": "2026-12-21T21:43:00-08:00",
+        "effective": "2026-12-21T21:43:00-08:00",
+        "onset": "2026-12-21T23:00:00-08:00",
+        "expires": "2026-12-22T05:45:00-08:00",
+        "ends": "2026-12-22T09:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Cold Weather Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Cold Weather Advisory issued December 21 at 9:43PM PST until December 22 at 9:00AM PST by NWS San Diego CA",
+        "description": "* WHAT...For the Wind Advisory, north winds 10 to 15 mph with gusts\nup to 30 mph. For the Cold Weather Advisory, very cold temperatures\nas low as 32 expected.\n\n* WHERE...San Diego County Coastal Areas and San Diego County\nValleys.\n\n* WHEN...For the Wind Advisory, until 4 AM PST Tuesday. For the Cold\nWeather Advisory, until 9 AM PST Tuesday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Tree\nlimbs could be blown down and a few power outages may result. Very\ncold temperatures can lead to hypothermia with prolonged exposure.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.\n\nSecure outdoor objects.\n\nUse caution while traveling outside. Wear appropriate clothing, a\nhat, and gloves.\n\nMake sure outdoor animals have a warm, dry shelter, food, and\nunfrozen water.\n\nMake frequent checks on older family, friends, and neighbors. Ensure\nportable heaters are used correctly. Do not use generators or grills\ninside.\n\nIf you do not have heat in your home or lack shelter, you can call\n211 or visit 211ca.org for assistance locating appropriate shelter\nfrom the cold.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "NPWSGX"
+            ],
+            "WMOidentifier": [
+                "WWUS76 KSGX 220543"
+            ],
+            "NWSheadline": [
+                "WIND ADVISORY REMAINS IN EFFECT UNTIL 4 AM PST TUESDAY... ...COLD WEATHER ADVISORY REMAINS IN EFFECT UNTIL 9 AM PST TUESDAY"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.CON.KSGX.CW.Y.0001.261222T0700Z-261222T1700Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-22T09:00:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "CWY"
+            ]
+        }
+    }
+}

@@ -23,6 +23,11 @@ The bundle:
     windtide.json   data/live/windtide.json — the measured wind and tide each
                     hour, and the next day's predicted tide, drawn under the
                     Wind and Tide cards on both tabs
+    windtide_all.json, forecast_all.json, trains_all.json, ensemble_all.json
+                    the charts' whole archive (forecast.windtide,
+                    forecast.forecasthistory), each fetched only by a chart
+                    that reaches past the files above; with a forecast build
+                    only (`HISTORY`)
     origins.json    data/live/origins.json — every readable arrival and every
                     hurricane the card would have named, for the Origins chart
     buoys.json      data/live/buoys.json — the context buoys under 46232 on
@@ -129,6 +134,13 @@ BUNDLE_SERIES_ALL_PATH = "series_all.json"
 #: under the Wind and Tide cards on both tabs. Optional in the same way.
 REPO_WINDTIDE_PATH = "../data/live/windtide.json"
 BUNDLE_WINDTIDE_PATH = "windtide.json"
+#: The charts' whole archive (`forecast.windtide`, `forecast.forecasthistory`),
+#: shipped with a FORECAST build only, about 8 a day. The page takes its newest
+#: hours from the files above, so a few hours' lag here never shows; with every
+#: observed publish, about 148 a day, the wind and tide archive alone would add
+#: some 13 MB a day to the public repository.
+HISTORY = ("windtide_all.json", "forecast_all.json", "trains_all.json", "ensemble_all.json")
+REPO_LIVE = "../data/live/"
 #: Every arrival and named hurricane over time (`forecast.originhistory`), for
 #: the Origins chart under each LIVE swell tab. Optional in the same way.
 REPO_ORIGINS_PATH = "../data/live/origins.json"
@@ -241,6 +253,8 @@ def repoint(fragment: str, *, name: str = PAGE_SOURCE.name) -> str:
                 f"publisher rewrites that path for the flat bundle; if the page "
                 f"changed how it loads data, this has to change with it."
             )
+    for name in HISTORY:
+        fragment = fragment.replace(REPO_LIVE + name, name)
     return (fragment
             .replace(REPO_DATA_PATH, BUNDLE_DATA_PATH)
             .replace(REPO_NOW_PATH, BUNDLE_NOW_PATH)
@@ -268,10 +282,16 @@ def copy_measured(data_dir: Path, out_dir: Path, written: dict[str, int]) -> Non
     lands), and the forecast job republishes the page that reads them.
     """
 
-    for name in (BUNDLE_MEASURED_PATH, BUNDLE_SERIES_PATH, BUNDLE_SERIES_ALL_PATH,
-                 BUNDLE_WINDTIDE_PATH, BUNDLE_ORIGINS_PATH, BUNDLE_BUOYS_PATH,
-                 BUNDLE_BUOYS_ALL_PATH, BUNDLE_BRIEFING_PATH, BUNDLE_ALERTS_PATH,
-                 BUNDLE_FILL_PATH):
+    copy_live((BUNDLE_MEASURED_PATH, BUNDLE_SERIES_PATH, BUNDLE_SERIES_ALL_PATH,
+               BUNDLE_WINDTIDE_PATH, BUNDLE_ORIGINS_PATH, BUNDLE_BUOYS_PATH,
+               BUNDLE_BUOYS_ALL_PATH, BUNDLE_BRIEFING_PATH, BUNDLE_ALERTS_PATH,
+               BUNDLE_FILL_PATH), data_dir, out_dir, written)
+
+
+def copy_live(names: tuple[str, ...], data_dir: Path, out_dir: Path, written: dict[str, int]) -> None:
+    """Each of `data/live/`'s files that exists, minified."""
+
+    for name in names:
         source = Path(data_dir) / "live" / name
         if not source.exists():
             continue
@@ -450,6 +470,7 @@ def build(
         written["now.json"] = payload.stat().st_size
 
     copy_measured(data_dir, out_dir, written)
+    copy_live(HISTORY, data_dir, out_dir, written)
     copy_map(data_dir, out_dir, written)
     copy_quotes(out_dir, written)
 

@@ -184,3 +184,11 @@ sample_id,sample_date,sample_time,parameter,method,qualifier,result,units,commen
 10713,2026-12-16,07:40:00,Enterococcus,ddPCR,=,957,Copies/100ml,,2026-12-17T00:35:57Z
 10732,2026-12-17,07:43:00,Enterococcus,ddPCR,=,1053,Copies/100ml,,2026-12-18T01:46:09Z
 10912,2026-12-18,08:25:00,Enterococcus,ddPCR,=,895,Copies/100ml,,2026-12-19T01:25:55Z
+10924,2026-12-19,08:03:00,Enterococcus,ddPCR,=,1828,Copies/100ml,,2026-12-20T00:55:57Z
+10931,2026-12-20,07:22:00,Enterococcus,ddPCR,=,2074,Copies/100ml,,2026-12-21T00:36:01Z
+10938,2026-12-21,07:42:00,Enterococcus,ddPCR,=,1518,Copies/100ml,,2026-12-22T01:46:23Z
+10955,2026-12-22,07:34:00,Enterococcus,ddPCR,=,3315,Copies/100ml,,2026-12-23T00:46:05Z
+10962,2026-12-23,07:52:00,Enterococcus,ddPCR,=,856,Copies/100ml,,2026-12-24T01:15:54Z
+10955,2026-12-22,07:34:00,Enterococcus,ddPCR,=,4023,Copies/100ml,,2026-12-24T06:06:32Z
+10978,2026-12-24,07:45:00,Enterococcus,ddPCR,=,1524,Copies/100ml,,2026-12-25T01:35:58Z
+10997,2026-12-25,07:53:00,Enterococcus,ddPCR,=,512,Copies/100ml,,2026-12-26T00:16:25Z

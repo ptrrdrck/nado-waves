@@ -1,0 +1,107 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1849f4c24a2543c3a52197321f216c698cd91309.004.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1849f4c24a2543c3a52197321f216c698cd91309.004.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.1849f4c24a2543c3a52197321f216c698cd91309.004.1",
+        "areaDesc": "San Diego County Coastal Areas; San Bernardino County Mountains; Riverside County Mountains; San Diego County Mountains; San Gorgonio Pass Near Banning; Orange County Coastal",
+        "geocode": {
+            "SAME": [
+                "006073",
+                "006071",
+                "006065",
+                "006059"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ055",
+                "CAZ056",
+                "CAZ058",
+                "CAZ065",
+                "CAZ552"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ055",
+            "https://api.weather.gov/zones/forecast/CAZ056",
+            "https://api.weather.gov/zones/forecast/CAZ058",
+            "https://api.weather.gov/zones/forecast/CAZ065",
+            "https://api.weather.gov/zones/forecast/CAZ552"
+        ],
+        "references": [
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.bda01b4a49ce3b42bfa60f7f00d0ea6be9869e4c.002.1",
+                "identifier": "urn:oid:2.49.0.1.840.0.bda01b4a49ce3b42bfa60f7f00d0ea6be9869e4c.002.1",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-12-21T21:43:00-08:00"
+            }
+        ],
+        "sent": "2026-12-22T04:05:00-08:00",
+        "effective": "2026-12-22T04:05:00-08:00",
+        "onset": "2026-12-22T04:05:00-08:00",
+        "expires": "2026-12-22T05:15:00-08:00",
+        "ends": "2026-12-22T04:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Wind Advisory issued December 22 at 4:05AM PST until December 22 at 4:00AM PST by NWS San Diego CA",
+        "description": "The winds have subsided.",
+        "instruction": null,
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "NPWSGX"
+            ],
+            "WMOidentifier": [
+                "WWUS76 KSGX 221205"
+            ],
+            "NWSheadline": [
+                "WIND ADVISORY HAS EXPIRED"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.EXP.KSGX.WI.Y.0031.000000T0000Z-261222T1200Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-22T04:00:00-08:00"
+            ],
+            "expiredReferences": [
+                "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5afbc31a7e4b554c43c84567b0c572d10647697a.007.1,2026-12-22T01:28:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5afbc31a7e4b554c43c84567b0c572d10647697a.006.1,2026-12-22T01:28:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5afbc31a7e4b554c43c84567b0c572d10647697a.005.1,2026-12-22T01:28:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.bda01b4a49ce3b42bfa60f7f00d0ea6be9869e4c.007.1,2026-12-21T21:43:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.bda01b4a49ce3b42bfa60f7f00d0ea6be9869e4c.006.1,2026-12-21T21:43:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.bda01b4a49ce3b42bfa60f7f00d0ea6be9869e4c.005.1,2026-12-21T21:43:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c82f84a3354a5eed806a1a8b4d464bcdb8c919b8.007.1,2026-12-22T01:07:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c82f84a3354a5eed806a1a8b4d464bcdb8c919b8.006.1,2026-12-22T01:07:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c82f84a3354a5eed806a1a8b4d464bcdb8c919b8.005.1,2026-12-22T01:07:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c82f84a3354a5eed806a1a8b4d464bcdb8c919b8.001.2,2026-12-22T01:07:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.e58c748ac84d782a62f114e5a10495148b19de56.007.1,2026-12-21T14:44:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.e58c748ac84d782a62f114e5a10495148b19de56.006.1,2026-12-21T14:44:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.e58c748ac84d782a62f114e5a10495148b19de56.005.1,2026-12-21T14:44:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.e58c748ac84d782a62f114e5a10495148b19de56.003.1,2026-12-21T14:44:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.35433f6dcba8436d930216a0eb7da87086a95751.005.1,2026-12-21T13:58:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.35433f6dcba8436d930216a0eb7da87086a95751.004.1,2026-12-21T13:58:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.35433f6dcba8436d930216a0eb7da87086a95751.003.1,2026-12-21T13:58:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.35433f6dcba8436d930216a0eb7da87086a95751.001.2,2026-12-21T13:58:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.9590b4218f4a58440026185287275b7ad33f774e.003.1,2026-12-21T13:24:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.9590b4218f4a58440026185287275b7ad33f774e.002.1,2026-12-21T13:24:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.9590b4218f4a58440026185287275b7ad33f774e.001.1,2026-12-21T13:24:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.27c370ce4ee5e1b8461a9fdb94e575b359d6fc79.003.1,2026-12-21T02:19:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.27c370ce4ee5e1b8461a9fdb94e575b359d6fc79.002.1,2026-12-21T02:19:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.27c370ce4ee5e1b8461a9fdb94e575b359d6fc79.001.1,2026-12-21T02:19:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.884e7e252d88b36d9d64797e2ee814880be079f7.003.1,2026-12-20T21:18:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.884e7e252d88b36d9d64797e2ee814880be079f7.002.1,2026-12-20T21:18:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.884e7e252d88b36d9d64797e2ee814880be079f7.001.1,2026-12-20T21:18:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.f0c5c4a49a946945d7231e5b1fb9d5b0ec342484.003.1,2026-12-20T12:44:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.f0c5c4a49a946945d7231e5b1fb9d5b0ec342484.002.1,2026-12-20T12:44:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.f0c5c4a49a946945d7231e5b1fb9d5b0ec342484.001.1,2026-12-20T12:44:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.dcec4307f3f71a66202f4d51a0dbb756e002323c.003.1,2026-12-20T05:45:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.dcec4307f3f71a66202f4d51a0dbb756e002323c.002.1,2026-12-20T05:45:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.dcec4307f3f71a66202f4d51a0dbb756e002323c.001.1,2026-12-20T05:45:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a0c4e23aa9f3f0fe3c65119df3a2c55d3ed284aa.002.1,2026-12-19T21:42:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a0c4e23aa9f3f0fe3c65119df3a2c55d3ed284aa.001.1,2026-12-19T21:42:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.82ccb53b2ccf6bee03251651849e5b3506c2205d.001.1,2026-12-19T13:01:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.e72c1fba2ac62e6dd17610033cf5f81d8a869053.002.1,2026-12-19T13:12:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.e72c1fba2ac62e6dd17610033cf5f81d8a869053.001.1,2026-12-19T13:12:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "WIY"
+            ]
+        }
+    }
+}
