@@ -13,7 +13,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    tall as the screen has room for since 2026-12-24, at most half of it until
    then ("The tray", below), scrolling inside itself, its scroll carrying on to
    the page at either end — a swipe down at its top reaches the page so
-   pull-to-refresh works from inside it, one up at its bottom scrolls on
+   pull-to-refresh works from inside it (on an iPhone by the page's own hand,
+   "The page pulled down" below), one up at its bottom scrolls on
    down the page; owner's requests, 2026-10-23 and -24; and a redraw keeps
    the reader's place in it, `BRIEF_SCROLL`, owner's request, 2026-10-24).
    Open, it reaches across the 18 px gap above the Swell card to that
@@ -107,6 +108,38 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    never show there as it sinks. The hairline does not appear in Chromium as
    the page is; the tab set one device pixel up, as WebKit's rounding can,
    shows it before the change and not after.
+
+   *The page pulled down from inside it, on an iPhone* (owner's request,
+   2026-12-25: at its top, a swipe down "should pull the whole page down (to
+   refresh/reload the page)"; `wireBriefReload`). `overscroll-behavior-y: auto`
+   had asked for it since 2026-10-23, and Chromium hands the swipe on, through
+   the pager too. The owner's iPhone (iOS Safari 27.0.1) does not, tried on a
+   test page in versions: the Briefing's own scroll stretched 164-168 px and
+   the page's 0, the same with the pager's `overscroll-behavior-x: contain`
+   off. Whether the pager is why was not settled (the version without it is in
+   neither of the owner's logs), and the fix does not turn on it. Safari
+   cannot be told to give up one way only: `overflow: hidden` at its top would
+   hand the pull on but take the swipe up with it, so the page would have to
+   imitate the scroll, glide and all, on every read; the pull is the rarer and
+   the simpler of the two to imitate.
+
+   So with the Briefing at its top and the page at its own, the page moves
+   itself: `#now-page` by a transform, giving as UIScrollView does (0.55), the
+   title and the tabs where they are, a spinner midway in the room that opens.
+   Let go 72 px down (about 145 px of finger at 695 px tall) it waits at 56
+   and reloads; sooner, it goes back in 320 ms. The first move settles whose
+   the touch is. *Its listener is on the Briefing from before any touch*: put
+   on in `touchstart`, it heard every move and could cancel none (WebKit bug
+   184250), and the first try left the owner's pull to Safari. On iOS only
+   (`-webkit-touch-callout`); Android's own pull works. With the page itself
+   scrolled down, the swipe is still the browser's.
+
+   The owner's iPhone, 2026-12-25: six of six pulls taken, every move theirs
+   to cancel, five past the mark reloaded and one short of it went back; "4
+   feels fine". Chromium with simulated touch, 393 x 720: 60 frames a second,
+   at a quarter of the speed too, at most 22 px behind its place; a redraw in
+   the middle, a system cancel, up, sideways, a scrolled Briefing and a
+   scrolled page each as they should be.
 
 ## The Briefing, continued (after the fold-slide paragraph, now in app_surface.md)
 

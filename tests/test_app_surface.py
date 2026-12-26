@@ -5228,6 +5228,49 @@ class TestTheBriefing:
         assert ('if (e.target.id === "brief-body") { BRIEF_SCROLL = e.target.scrollTop; briefEdges(false); }\n'
                 '  }, {capture: true, passive: true});') in SOURCE
 
+    def test_on_an_iphone_the_page_is_pulled_down_from_its_top(self):
+        """Owner's request, 2026-12-25, and their iPhone's log: Safari
+        stretched the Briefing 165 px and the page none, so the page pulls
+        itself down there. Android hands the pull on, and keeps its own."""
+        fn = self.BLOCK[self.BLOCK.index("function wireBriefReload"):].split("\n}\n")[0]
+        assert 'CSS.supports("-webkit-touch-callout", "none"));' in self.BLOCK
+        assert fn.split("{", 1)[1].lstrip().startswith("if (!pullIsOurs()) return;")
+        assert "  wireBriefReload();\n" in SOURCE and fn.count("location.reload();") == 1
+        # Only from both tops, and never over the tray's drag, the fold's
+        # slide or the swipe between the tabs.
+        assert ("if (body.scrollTop > 0 || pageY() > 0 || BRIEF_DRAG || briefSliding() || pagerBusy()) return;") in fn
+        # Short of the mark, or taken by the system, it only goes back.
+        assert 'if (e.type !== "touchcancel" && at >= BRIEF_PULL.go) go(); else run(0, rest);' in fn
+
+    def test_the_pull_is_heard_from_before_the_touch(self):
+        """Put on in touchstart, its listener heard every move on the owner's
+        iPhone and could cancel none (WebKit bug 184250); and the first move
+        settles whose it is, or Safari has it already."""
+        fn = self.BLOCK[self.BLOCK.index("function wireBriefReload"):].split("\n}\n")[0]
+        early = 'host.addEventListener("touchmove", move, {passive: false});'
+        assert fn.count(early) == 1
+        assert "\n  " + early in fn                      # wired once, not inside a handler
+        assert fn.index(early) < fn.index('host.addEventListener("touchstart"')
+        assert "if (!e.cancelable || down <= side || e.touches.length > 1) { drop(); return; }" in fn
+        # A redraw takes the finger's element off the page: heard there then.
+        assert "if (!host.contains(el)) heard(e);" in fn
+
+    def test_the_pull_gives_as_safaris_does(self):
+        """UIScrollView's give, never past the screen; a page caught on its way
+        back is taken up where it is; and about 150 px of finger reloads."""
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("node is not available")
+        code = self.BLOCK[self.BLOCK.index("const BRIEF_PULL = {"):self.BLOCK.index("const pullIsOurs")]
+        out = subprocess.run([node, "-e", code + """
+          console.log(JSON.stringify({give: [-5, 0, 60, 150, 460, 5000].map((d) => pullGive(d, 695)),
+            back: [0, 20, 72, 160].map((y) => pullGive(pullFinger(y, 695), 695)), at: pullFinger(BRIEF_PULL.go, 695)}));
+        """], capture_output=True, text=True, check=True).stdout
+        got = json.loads(out)
+        assert got["give"][:2] == [0, 0] and got["give"] == sorted(got["give"]) and got["give"][-1] < 695
+        assert got["back"] == pytest.approx([0, 20, 72, 160])
+        assert 140 < got["at"] < 150
+
     def test_a_redraw_keeps_the_readers_place(self):
         """Owner's request, 2026-10-24: an automatic refresh no longer puts the
         open Briefing back at its top."""

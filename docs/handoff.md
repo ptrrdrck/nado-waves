@@ -1959,27 +1959,13 @@ Swell card's tabs box and tray".
     on an iPhone, where it was seen; reproduced and measured in Chromium, and
     its landings checked in Playwright's WebKit (`/opt/pw-webkit`), only.
 
-### Group 47: the page pulled down from the open Briefing -- test page built, nothing in the app; branch claude/sweet-bell-788170
+### Group 47: the page pulled down from the open Briefing -- built, no PR yet; branch claude/sweet-bell-788170
 
 90. **A swipe down in the open Briefing, at its top, pulls the whole page
-    down to reload it** (owner's request, 2026-12-25). The page has asked the
-    browser for this since 2026-10-23 and Chromium does it, through the pager
-    too (page at 60 px, a swipe down in the Briefing scrolled it to 20); the
-    owner's iPhone does not. Two suspects, not told apart: the pager, a second
-    scroll box between the Briefing and the page since 2026-12-06, or iOS
-    itself stretching the inner box when the page is at its top. Test page
-    `mocks/brief_pull` (README: four versions, and what each result means),
-    built as `lab/pull.html`. Its version 4 is a pull of our own (`pull.js`),
-    checked in Chromium with simulated touch at 393 x 720 (60 frames a second,
-    also at a quarter of the speed, at most 18 px behind) and its handlers in
-    Playwright's WebKit. `lab/pull.html` went on the forecast repo's
-    master on the owner's yes, 2026-12-25 (commit 6576f60). Their first
-    run (iOS Safari 27.0.1): 1 and 2 stretched the Briefing's own scroll
-    164-168 px and the page 0, so the pager's `contain` is not the cause; 4
-    did the same, because its `touchmove` listener was put on during the
-    touch, which Safari lets hear but not cancel (WebKit bug 184250), and it
-    waited 3 px to decide; 3 is not in their log. Round 2 listens from before
-    the touch and decides on the first move, and its Copy says how many moves
-    could be cancelled. **Open:** their second run, then the port.
-    Ported, `pull.js` is for iOS only: Android's own pull already works.
-    Take `lab/pull.html` off once done.
+    down to reload it** (owner's request, 2026-12-25) -- built for iOS, tried
+    by the owner on their iPhone as version 4 of a test page ("feels fine").
+    briefing.md, "The page pulled down from inside it". **Open:** take
+    `lab/pull.html` off the forecast repo once merged; its source is
+    `mocks/brief_pull` at commit 6fe89f468, dropped from the branch since. A
+    swipe down in the Briefing with the page itself scrolled down is still
+    Safari's, and nobody has said what it does there.
