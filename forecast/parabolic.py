@@ -80,7 +80,7 @@ from typing import Callable
 
 import numpy as np
 from scipy.linalg.lapack import zgtsv
-from scipy.special import fresnel, hankel1
+from scipy.special import fresnel, hankel1, roots_jacobi
 
 from .raytrace import G, speeds, wavenumber
 
@@ -148,34 +148,27 @@ def sqrt_coefficients(n: int = N_PADE, rotation_deg: float = ROTATION_DEG) -> tu
     return complex(s0), A.astype(complex), B.astype(complex)
 
 
-def _binomial(beta: float, m: int) -> float:
-    out = 1.0
-    for i in range(m):
-        out *= (beta - i) / (i + 1)
-    return out
-
-
 def power_coefficients(beta: float, n: int = N_PADE,
                        rotation_deg: float = ROTATION_DEG) -> tuple[complex, np.ndarray, np.ndarray]:
-    """(1 + Y)^β ≈ t0 + Σ_m P_m/(1 + Q_m·Y): the [n/n] Padé approximant of
-    (1 + Z)^β from its binomial series, in partial fractions over the
-    denominator's roots, rotated as `sqrt_coefficients`. For the readouts
-    Λ^{±½}, which need (1 + Y)^{±¼}."""
+    """(1 + Y)^β ≈ t0 + Σ_m P_m/(1 + Q_m·Y), −1 < β < 1: the [n/n] Padé
+    approximant of (1 + Z)^β in partial fractions, rotated as
+    `sqrt_coefficients`. For the readouts Λ^{±½}, which need (1 + Y)^{±¼}.
 
-    c = np.array([_binomial(beta, m) for m in range(2 * n + 1)])
-    # Denominator q (q_0 = 1): Σ_{j=0..n} q_j·c_{k−j} = 0 for k = n+1..2n.
-    mat = np.array([[c[k - j] for j in range(1, n + 1)] for k in range(n + 1, 2 * n + 1)])
-    q = np.concatenate([[1.0], np.linalg.solve(mat, -c[n + 1:2 * n + 1])])
-    p = np.array([sum(q[j] * c[k - j] for j in range(k + 1)) for k in range(n + 1)])
-    poles = np.roots(q[::-1])
-    residues = np.poly1d(p[::-1])(poles) / np.polyder(np.poly1d(q[::-1]))(poles)
-    c_inf = p[n] / q[n]
-    P, Q = -residues / poles, -1.0 / poles
+    (1 + Z)^β = 1 + Z·(sin πβ/π)·∫₀¹ t^{−β}(1 − t)^β/(1 + tZ) dt, and the
+    n-point Gauss-Jacobi rule for that integral is the [n/n] Padé exactly.
+    Never solve for it from the binomial series: at n = 16 the system is too
+    ill-conditioned for double precision, and the answer (1e-7 to 6e-5 off)
+    then depends on the kernel the linear algebra library picks for the
+    processor it runs on."""
+
+    x, w = roots_jacobi(n, beta, -beta)
+    Q = 0.5 * (1.0 + x)
+    P = -(math.sin(math.pi * beta) / math.pi) * 0.5 * w / Q
     alpha = math.radians(rotation_deg)
     rho = np.exp(-1j * alpha)
     eps = rho - 1.0
     phase = np.exp(1j * alpha * beta)
-    return (complex(phase * c_inf), (phase * P / (1.0 + Q * eps)).astype(complex),
+    return (complex(phase * (1.0 - P.sum())), (phase * P / (1.0 + Q * eps)).astype(complex),
             (Q * rho / (1.0 + Q * eps)).astype(complex))
 
 

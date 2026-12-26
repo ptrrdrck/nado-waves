@@ -48,7 +48,13 @@ def test_the_readouts_quarter_powers():
     for beta, (t0, p, q) in ((0.25, pb.QUARTER), (-0.25, pb.MINUS_QUARTER)):
         y = np.array([-0.75, -0.5, 0.0, 3.0, 15.0])
         f = t0 + np.sum(p / (1 + q * y[:, None]), axis=1)
-        assert np.max(np.abs(f - (1 + y) ** beta) / (1 + y) ** beta) < 1e-5
+        # The approximant's own error, 7e-8 at y = 15, whatever the processor.
+        assert np.max(np.abs(f - (1 + y) ** beta) / (1 + y) ** beta) < 1e-6
+    # At β = ½ the same construction is the square root's closed form.
+    y = np.linspace(-0.9, 40.0, 60)[:, None]
+    (s0, a, b), (t0, p, q) = pb.sqrt_coefficients(), pb.power_coefficients(0.5)
+    root = s0 + np.sum(a * y / (1 + b * y), axis=1)
+    assert np.max(np.abs((t0 + np.sum(p / (1 + q * y), axis=1)) / root - 1)) < 1e-10
 
 
 def test_the_adjoint_is_the_forward_march_transposed():
