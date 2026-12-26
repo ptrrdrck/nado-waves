@@ -11,3 +11,7 @@ pytest-xdist>=3.6
 # stored bathymetry) against its textbook controls. Nothing on the forecast
 # path imports it; those tests skip where it is absent.
 numpy>=2.0
+# scipy only for forecast.parabolic, the report-only wave-resolving model that
+# checks the ray method round Point Loma (handoff 27f): LAPACK's tridiagonal
+# solve. Nothing on the forecast path imports it; its tests skip where absent.
+scipy>=1.11
