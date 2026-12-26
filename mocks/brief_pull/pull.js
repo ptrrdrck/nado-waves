@@ -3,13 +3,12 @@
 // Briefing moves the whole page, as Safari's own pull does from anywhere else
 // on it: the cards give under the finger, the title and the tabs stay, and a
 // spinner fills in the room that opens. Let go past BRIEF_PULL.go the page
-// reloads; sooner, it goes back. The first few pixels settle whose the touch
-// is, before the browser takes it: up is the Briefing's scroll and sideways
-// the swipe between the tabs, both the browser's own.
+// reloads; sooner, it goes back. The first move settles whose the touch is:
+// up is the Briefing's scroll and sideways the swipe between the tabs, both
+// the browser's own. Waited on for even 3 px, Safari may have it already.
 const BRIEF_PULL = {
   go: 72,             // px the page stands down for a reload
   hold: 56,           // px it waits at while the reload comes
-  settle: 3,          // px before the touch is ours or the browser's
   back: 320,          // ms back up
   lost: 8000,         // ms before a reload that never came lets the page go
 };
@@ -62,7 +61,7 @@ function wireBriefReload(reload = () => location.reload()) {
     if (!touch) return;
     const down = touch.clientY - P.y0, side = Math.abs(touch.clientX - P.x0);
     if (!P.ours) {
-      if (Math.max(Math.abs(down), side) < BRIEF_PULL.settle && e.cancelable) return;
+      if (!down && !side && e.cancelable) return;                // it has not moved yet
       if (!e.cancelable || down <= side || e.touches.length > 1) { drop(); return; }
       P.ours = true;
       PG.x0 = null;
@@ -88,15 +87,18 @@ function wireBriefReload(reload = () => location.reload()) {
     place(pullGive(p.y - p.y0, innerHeight));
     if (e.type !== "touchcancel" && at >= BRIEF_PULL.go) go(); else run(0, rest);
   }
-  // Heard on what the finger is on, not on the Briefing: a redraw takes that
-  // off the page, and its touch goes on being told to it alone.
   function drop() {
     cancelAnimationFrame(P.raf);
-    P.el.removeEventListener("touchmove", move);
-    P.el.removeEventListener("touchend", lift);
-    P.el.removeEventListener("touchcancel", lift);
+    for (const [type, heard] of P.gone) P.el.removeEventListener(type, heard);
     P = null;
   }
+  // Heard on the Briefing, and from before any touch: Safari gives a listener
+  // put on during the touch every move but never the say over it (WebKit bug
+  // 184250), and the Briefing stretched in place of the page (owner's iPhone,
+  // 2026-12-25).
+  host.addEventListener("touchmove", move, {passive: false});
+  host.addEventListener("touchend", lift, {passive: false});
+  host.addEventListener("touchcancel", lift);
   host.addEventListener("touchstart", (e) => {
     if (P && P.ours) return;
     if (P) drop();
@@ -105,9 +107,11 @@ function wireBriefReload(reload = () => location.reload()) {
     if (body.scrollTop > 0 || pageY() > 0 || BRIEF_DRAG || briefSliding() || pagerBusy()) return;
     const touch = e.touches[0];
     P = {id: touch.identifier, el: e.target, x0: touch.clientX, y0: touch.clientY, y: touch.clientY, ours: false, raf: 0};
-    P.el.addEventListener("touchmove", move, {passive: false});
-    P.el.addEventListener("touchend", lift, {passive: false});
-    P.el.addEventListener("touchcancel", lift);
+    // A redraw takes what the finger is on off the page, and the rest of its
+    // touch is told to that alone.
+    const el = P.el, off = (heard) => (e) => { if (!host.contains(el)) heard(e); };
+    P.gone = [["touchmove", off(move)], ["touchend", off(lift)], ["touchcancel", off(lift)]];
+    for (const [type, heard] of P.gone) el.addEventListener(type, heard, {passive: false});
   }, {passive: true});
   place(0);
 }

@@ -1973,7 +1973,13 @@ Swell card's tabs box and tray".
     checked in Chromium with simulated touch at 393 x 720 (60 frames a second,
     also at a quarter of the speed, at most 18 px behind) and its handlers in
     Playwright's WebKit. `lab/pull.html` went on the forecast repo's
-    master on the owner's yes, 2026-12-25 (commit 6576f60). **Open:** their
-    run on the iPhone, then the fix it picks.
+    master on the owner's yes, 2026-12-25 (commit 6576f60). Their first
+    run (iOS Safari 27.0.1): 1 and 2 stretched the Briefing's own scroll
+    164-168 px and the page 0, so the pager's `contain` is not the cause; 4
+    did the same, because its `touchmove` listener was put on during the
+    touch, which Safari lets hear but not cancel (WebKit bug 184250), and it
+    waited 3 px to decide; 3 is not in their log. Round 2 listens from before
+    the touch and decides on the first move, and its Copy says how many moves
+    could be cancelled. **Open:** their second run, then the port.
     Ported, `pull.js` is for iOS only: Android's own pull already works.
     Take `lab/pull.html` off once done.

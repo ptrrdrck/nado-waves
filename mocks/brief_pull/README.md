@@ -16,6 +16,8 @@ one at a time, and a fallback that needs nothing of Safari:
 
 The panel at the foot says, for each swipe begun in the Briefing, which box
 moved: the Briefing's scroll or the page's (iOS reports a stretch past the top
-as a negative scroll), and whether the page reloaded.
+as a negative scroll), how far version 4 drew the page down, and whether the
+page reloaded. Copy adds each touch's first move and how many of its moves the
+browser let the page cancel.
 
     python3 mocks/brief_pull/build_page.py <the forecast repo>/lab/pull.html
