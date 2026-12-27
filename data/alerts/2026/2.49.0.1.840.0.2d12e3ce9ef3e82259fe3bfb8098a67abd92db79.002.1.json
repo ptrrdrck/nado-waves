@@ -1,0 +1,100 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2d12e3ce9ef3e82259fe3bfb8098a67abd92db79.002.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2d12e3ce9ef3e82259fe3bfb8098a67abd92db79.002.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.2d12e3ce9ef3e82259fe3bfb8098a67abd92db79.002.1",
+        "areaDesc": "San Diego County Coastal Areas",
+        "geocode": {
+            "SAME": [
+                "006073"
+            ],
+            "UGC": [
+                "CAZ043"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043"
+        ],
+        "references": [
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2d9eb23316a3f64005f0931ce1b4987c747c40fe.001.1",
+                "identifier": "urn:oid:2.49.0.1.840.0.2d9eb23316a3f64005f0931ce1b4987c747c40fe.001.1",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-12-26T12:40:00-08:00"
+            },
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d5a3d97b13f1f1dd00515b4db460b7cad0069efb.001.1",
+                "identifier": "urn:oid:2.49.0.1.840.0.d5a3d97b13f1f1dd00515b4db460b7cad0069efb.001.1",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-12-26T21:40:00-08:00"
+            }
+        ],
+        "sent": "2026-12-27T00:53:00-08:00",
+        "effective": "2026-12-27T00:53:00-08:00",
+        "onset": "2026-12-27T00:53:00-08:00",
+        "expires": "2026-12-27T09:00:00-08:00",
+        "ends": "2026-12-27T14:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Minor",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Coastal Flood Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Coastal Flood Advisory issued December 27 at 12:53AM PST until December 27 at 2:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...For the Coastal Flood Advisory, minor coastal flooding\nexpected due to tides around 6.5 ft MLLW and elevated to high\nsurf. For the High Surf Advisory, large breaking waves of 4-8\nft, with sets up to 10 ft.\n\n* WHERE...San Diego County Coastal Areas.\n\n* WHEN...For the Coastal Flood Advisory, until 2 PM PST this\nafternoon. For the High Surf Advisory, from 4 AM early this\nmorning to 4 PM PST Thursday.\n\n* IMPACTS...Roads may be closed. Low lying property including\nhomes, businesses, and some critical infrastructure may be\ninundated. Some shoreline erosion will occur. Dangerous\nswimming and surfing conditions and localized beach erosion.\n\n* ADDITIONAL DETAILS...A brief decrease in surf is expected on\nMonday before surf increases again for Tuesday through at least\nThursday. Sets up to 10 ft possible during this time period.\nAnother large swell looks to arrive towards the end of the week.",
+        "instruction": "If travel is required, allow extra time as some roads may be\nclosed. Do not drive around barricades or through water of\nunknown depth. Take the necessary actions to protect flood-prone\nproperty.\n\nInexperienced swimmers should remain out of the water due to\ndangerous surf conditions.",
+        "response": "Monitor",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "CFWSGX"
+            ],
+            "WMOidentifier": [
+                "WHUS46 KSGX 270853"
+            ],
+            "NWSheadline": [
+                "COASTAL FLOOD ADVISORY REMAINS IN EFFECT UNTIL 2 PM PST THIS AFTERNOON... ...HIGH SURF ADVISORY REMAINS IN EFFECT FROM 4 AM EARLY THIS MORNING TO 4 PM PST THURSDAY"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.CON.KSGX.CF.Y.0013.000000T0000Z-261227T2200Z/"
+            ],
+            "eventEndingTime": [
+                "2026-12-27T14:00:00-08:00"
+            ],
+            "expiredReferences": [
+                "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a36844d38e985fe3fcfa3b53488e06a699b8c6ab.001.1,2026-12-26T01:35:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.08cd5ac232140cf4b15bc69d9bb14225c8dae23d.001.3,2026-12-25T12:18:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.76c8c57f038240d4a2a6e54b726c856be345499d.001.2,2026-12-25T01:03:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.de439dc7d7c242f07c6bc1317cc26aa6ddae6a23.001.1,2026-12-24T12:26:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "CFY"
+            ]
+        }
+    }
+}
