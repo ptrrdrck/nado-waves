@@ -193,3 +193,4 @@ sample_id,sample_date,sample_time,parameter,method,qualifier,result,units,commen
 10978,2026-12-24,07:45:00,Enterococcus,ddPCR,=,1524,Copies/100ml,,2026-12-25T01:35:58Z
 10997,2026-12-25,07:53:00,Enterococcus,ddPCR,=,512,Copies/100ml,,2026-12-26T00:16:25Z
 11005,2026-12-26,07:32:00,Enterococcus,ddPCR,=,311,Copies/100ml,,2026-12-27T01:25:51Z
+11011,2026-12-27,07:31:00,Enterococcus,ddPCR,<,195,Copies/100ml,,2026-12-27T22:16:20Z
