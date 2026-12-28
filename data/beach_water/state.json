@@ -21,8 +21,8 @@
       "status": "Open"
     }
   },
-  "last_fetch_utc": "2026-12-28T05:46:49Z",
-  "last_ok_utc": "2026-12-28T05:46:49Z",
+  "last_fetch_utc": "2026-12-28T05:56:03Z",
+  "last_ok_utc": "2026-12-28T05:56:03Z",
   "legend": {
     "1": "Warning",
     "2": "Open",
@@ -48,7 +48,7 @@
       -117.1723
     ]
   },
-  "positions_utc": "2026-12-27T05:46:52Z",
+  "positions_utc": "2026-12-28T05:56:03Z",
   "scripts": {
     "/sdbeachinfo/scripts/CoSD_Beach_Water_CW.MainFlow.BlockLegend.mvc.js": {
       "services": {
