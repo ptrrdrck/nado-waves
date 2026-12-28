@@ -1294,11 +1294,15 @@ docs.html's Water entry.
   (2-5 °F; daily means, 14 days at South, 10 at Center), where §47 had 0.4 °C through
   September and October. So the fallback is likely warm for the beach in
   early winter. The owner was told; the sentence does not say it.
-- **The mark** (`WATER_MARK`): a thermometer in water, 16 px in the sun
-  line's grid. The first one drawn hid its bulb and did not read as a
-  thermometer (owner, same day); six with a bulb were drawn, and the solid
-  bulb between waves stands until the owner picks.
+- **After a shark buoy's reading, 46232's too** (owner's request,
+  2026-12-28; `water_buoy`): "It is 71 °F at Point Loma South, 18 mi
+  offshore.", within its 6 h, with no trend of its own. Two readings, each
+  where it was taken, never blended; the tap says when each was read, for
+  the shark buoy's is normally yesterday's.
+- **The mark** (`WATER_MARK`): a drop, 16 px in the sun line's grid and
+  stroke (owner's pick, 2026-12-28), over eight others: a thermometer, and
+  seven thermometers in water, which did not read as one at 16 px.
 - **Spacing**: 20 px from the rule to the mark's ink (`.brief-block +
-  .brief-water` 16.7 px), and first in the fold it clears the clip as the
+  .brief-water` 15.77 px), and first in the fold it clears the clip as the
   sun's does. Looked at in Chromium at 320, 393, 820, 1180 and 1500 px: no
   overflow; the same boxes in WebKit at 320 and 393, not on an iPhone.

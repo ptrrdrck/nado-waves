@@ -721,6 +721,12 @@ def test_a_hubs_water_says_nothing_of_the_others(tmp_path):
     _hubs(tmp_path, HUBS, {"667382": [("2026-10-28T23:58:00Z", 22.7, 5)]})
     got = bf._conditions(tmp_path, _at("2026-10-29T19:00:00Z"))
     assert got["water"]["source"] == "sharklab" and "water_last" not in got and "water_hubs" not in got
+    assert got["water_buoy"] is None                                      # none kept, none said
+    _buoy(tmp_path, [("2026-10-29T12:26:00Z", 24.9), ("2026-10-29T18:26:00Z", 25.0)])
+    got = bf._conditions(tmp_path, _at("2026-10-29T19:00:00Z"))
+    assert got["water"]["c"] == 22.7 and got["water_buoy"]["c"] == 25.0   # both, never blended
+    got = bf._conditions(tmp_path, _at("2026-10-30T02:00:00Z"))
+    assert got["water"]["c"] == 22.7 and got["water_buoy"] is None        # past 46232's 6 h
 
 
 # ------------------------------------------------------------------ tide

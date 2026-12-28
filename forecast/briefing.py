@@ -42,7 +42,8 @@ NWS's alerts do:
   (`WATER_FRESH_H`), never a blend of the two, one sentence with its
   week's trend (`water_trend`) and, unless it is a hub's, whether the hubs
   are out of the water or when they last read, and what (`water_hubs`;
-  owner's request, 2026-12-27); KNZY's air
+  owner's request, 2026-12-27); after a hub's, 46232's own reading too
+  (`water_buoy`; owner's request, 2026-12-28); KNZY's air
   temperature, humidity and pressure, and rain — the last hour's and the
   rolling 24 hours', both shown when either is above zero, neither when
   not. Each but the water with an arrow against an earlier reading and a
@@ -1610,6 +1611,8 @@ def _conditions(data_dir: Path, at: datetime) -> dict:
     out = {"water": water, "weather": weather, "trends": trends(data_dir, at, water, weather)}
     if water is None or water["source"] != "sharklab":
         out["water_hubs"] = water_hubs(data_dir, at)
+    else:
+        out["water_buoy"] = buoy_water_now(data_dir, at)     # beside the hub's, never blended
     if water is None:
         buoy = buoy_water_now(data_dir, at, within_h=None)
         out["water_last"] = {k: buoy[k] for k in ("station", "observed_utc")} if buoy else None

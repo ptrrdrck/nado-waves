@@ -207,10 +207,11 @@ CASES = [
     ("D1", "46232 dark: the swell says so and nothing else",
      _case(swell={"dark": True, "newest_utc": "2026-10-21T22:00:00Z"})),
     ("W1", "the water from Center's shark buoy, yesterday's (the lab loads it each night), a week ago "
-           "missing so the nearest day named; 46232 only when no shark buoy has a reading",
+           "missing so the nearest day named; 46232's own reading after it",
      _case(conditions__water={"source": "sharklab", "hub": "660495", "receiver": "667382", "break": C,
                               "c": 22.7, "observed_utc": "2026-10-21T23:58:00Z"},
            conditions__water_hubs=None,
+           conditions__water_buoy=QUIET["conditions"]["water"],
            conditions__trends__water={"change_c": 1.2, "days": 9, "since_utc": "2026-10-12T23:58:00Z"})),
     ("W2", "46232 while the shark buoys are in the water with nothing newer than 48 h: the newest of "
            "their last readings, and when; warmer after a cooler week",

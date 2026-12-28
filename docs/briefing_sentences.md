@@ -136,7 +136,7 @@ CO5. Rain 0.03 in (0.8 mm) in the last hour (rain), 0.11 in (2.8 mm) in 24 h  (B
 
 CO6. Rain 0.00 in (0.0 mm) in the last hour, 0.24 in (6.1 mm) in 24 h  (C1)
 
-CO7. The water is 73 °F (22.7 °C) at Center's shark buoy, up 2 °F (1.2 °C) since Oct 12.  (W1)
+CO7. The water is 73 °F (22.7 °C) at Center's shark buoy, up 2 °F (1.2 °C) since Oct 12. It is 67 °F (19.4 °C) at Point Loma South, 18 mi (29 km) offshore.  (W1)
 
 CO8. The water is 67 °F (19.4 °C) at Point Loma South, 18 mi (29 km) offshore, up 1 °F (0.6 °C) in the past week after cooling 2 °F (1.1 °C) the week before. Center's shark buoy last read 71 °F (21.9 °C) on Oct 18 at 4:58 PM.  (W2)
 
@@ -193,7 +193,7 @@ WQ15. Glorietta’s status has not been read since 2:35 AM; its newest sample ha
 - **WS2**: a wind sea the wind has let go of: 46086's wind drove it lately, not now, traced back as the same swell (forecast.windsea, owner's call 2026-11-30); italic on the page, and "(no longer driven by the offshore wind)" for a screen reader and this record
 - **H1**: the lead train has no heading, and no status yet: their slots drop with their words
 - **D1**: 46232 dark: the swell says so and nothing else
-- **W1**: the water from Center's shark buoy, yesterday's (the lab loads it each night), a week ago missing so the nearest day named; 46232 only when no shark buoy has a reading
+- **W1**: the water from Center's shark buoy, yesterday's (the lab loads it each night), a week ago missing so the nearest day named; 46232's own reading after it
 - **W2**: 46232 while the shark buoys are in the water with nothing newer than 48 h: the newest of their last readings, and when; warmer after a cooler week
 - **W3**: one shark buoy in the water with an old reading, the other out of it; the week about the same
 - **W4**: the shark buoys out of the water as of yesterday, so not dated; two weeks the same way, the week's alone said

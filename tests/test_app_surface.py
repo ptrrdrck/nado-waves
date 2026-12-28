@@ -5457,6 +5457,16 @@ class TestTheBriefing:
         assert got["said"] == 'The water is <b class="brief-num">69\u00a0°F</b> at South\'s shark buoy.'
         assert got["when"] == "yesterday, 4:58\u00a0PM · Shark Lab hub, South"
 
+    def test_after_a_shark_buoys_water_comes_the_offshore_buoys(self):
+        """Owner's request, 2026-12-28: Point Loma South's own reading after
+        it when there is one, a second reading and never a blend."""
+        got = json.loads(self.water("""const B = {...Q, conditions: {trends: {}, water: {source: "sharklab",
+          break: "coronado_south", c: 20.6, observed_utc: "2026-10-21T23:58:00Z"}, water_buoy: Q.conditions.water}};
+        console.log(JSON.stringify(briefWaterLine(B)));"""))
+        assert got["said"] == ('The water is <b class="brief-num">69\u00a0°F</b> at South\'s shark buoy. '
+                               'It is <b class="brief-num">67\u00a0°F</b> at Point Loma South, 18\u00a0mi offshore.')
+        assert got["when"] == "yesterday, 4:58\u00a0PM · Shark Lab hub, South · NDBC 46232, 6:56\u00a0AM"
+
     def test_with_no_current_water_the_line_says_so(self):
         """And with nothing at all of it, no line."""
         got = json.loads(self.water("""const at = (c) => briefWaterLine({...Q, conditions: c});
@@ -6692,7 +6702,7 @@ class TestTheCardSpacing:
         assert (".brief-block + .brief-block{border-top:1px solid var(--line);"
                 "padding-top:16px;margin-top:5.5px}") in self.CSS
         assert ".brief-block + .brief-sunblock{padding-top:15.63px}" in self.CSS
-        assert ".brief-block + .brief-water{padding-top:16.7px}" in self.CSS
+        assert ".brief-block + .brief-water{padding-top:15.77px}" in self.CSS
         assert ".brief-water + .brief-block{margin-top:6px}" in self.CSS
         assert (':root[data-layout="stack"] .briefing .brief-block + .brief-block'
                 "{border-top:0;padding-top:0;margin-top:0}") in self.CSS
