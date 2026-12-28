@@ -796,7 +796,7 @@ None of this is a statement about waves. On these beach profiles the whole tide 
 
 Every published sunset is the moment the top of the sun meets a level sea horizon. From Coronado's sand the Point Loma peninsula stands between the breaks and that horizon for most of the year: its ridge is 4.5–8 km away and 90–130 m high, about 1° above the horizon. The sun goes behind it some 5–8 minutes before the published time. The [Briefing](#briefing)'s sun sentence gives the published, sea-horizon time at the center break. On a sunset it goes on to name each break that sees the sun go *behind Point Loma* and how many minutes before that time, by the two clocks. A break whose sun sets *in the sea* ([below](#sun-season)) sets on its own sea horizon, seconds from the center break's, and is not named.
 
-Each break has its own skyline, traced from the break over the same USGS CoNED survey the seabed comes from: it is a topographic and bathymetric survey, so Point Loma's land is in it beside the seabed. Along each bearing, the highest angle any land stands above the eye, an eye 3 m above sea level, is the skyline there. The Earth's curvature lowers a distant hill and refraction lifts it back a little. The sunset is the last moment any of the sun's disc stands above whatever is in front of it, land or sea, with each part of the disc refracted at its own height.
+Each break has its own skyline, traced from the middle of the break over the same USGS CoNED survey the seabed comes from, at its full 1 m detail: it is a topographic and bathymetric survey, so Point Loma's land is in it beside the seabed. Along each bearing, the highest angle any land stands above the eye, an eye 3 m above sea level, is the skyline there. The Earth's curvature lowers a distant hill and refraction lifts it back a little. The sunset is the last moment any of the sun's disc stands above whatever is in front of it, land or sea, with each part of the disc refracted at its own height.
 
 ```
 skyline angle = atan((land − eye) / distance) − distance × (1 − 0.13) / 2R
@@ -813,11 +813,11 @@ Through the winter the sun sets far enough south to go down in the sea, left of 
 
 | Break | The tip, from the break | Sun sets in the sea |
 |---|---|---|
-| North | 242.0° | Never. Closest around Dec 19–23, still 1 min early |
-| Center | 250.3° | About Nov 9 to Feb 1 |
-| South | 260.1° | About Oct 15 to Feb 25 |
+| North | 242.2° | Not quite, at the middle of the break: closest around Dec 18–23, under a minute early. From just past the middle toward Center it does |
+| Center | 250.4° | About Nov 9 to Feb 1 |
+| South | 260.0° | About Oct 15 to Feb 25 |
 
-Computed for each winter from 2025–26 to 2029–30, the dates move by a day at most. The tip's bearing as the survey sees it agrees with the charted tangent that carries the swell window's west edge to within 0.1°: two independent sources for one edge. On the days either side of a season the sun goes down partly in the sea, its last sliver hidden by the tip's low slope. Those days count as behind Point Loma, by a minute or less.
+Computed for each winter from 2025–26 to 2029–30, the dates move by a day at most. The tip's bearing as the survey sees it agrees with the charted tangent that carries the swell window's west edge to within 0.15°: two independent sources for one edge. On the days either side of a season the sun goes down partly in the sea, its last sliver hidden by the foot of the tip. Those days count as behind Point Loma, by a minute or less.
 
 ### [sun-limits] What it cannot see
 

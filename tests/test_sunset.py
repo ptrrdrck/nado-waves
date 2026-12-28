@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ast
 import csv
+import math
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -18,7 +19,7 @@ import pytest
 
 from forecast import sunset
 from forecast.geometry import load
-from forecast.swell import initial_bearing
+from forecast.utm import convergence, to_utm
 
 SPOTS, BLOCKERS = load()
 POS = {s.id: s.position for s in SPOTS}
@@ -58,12 +59,48 @@ def test_sea_horizon_times_match_the_published_ones(day, rise, sets):
 @pytest.mark.parametrize("break_id", sunset.BREAKS)
 def test_the_survey_finds_the_point_where_the_chart_does(break_id):
     """Two independent sources for one edge: CoNED's bare-earth lidar above
-    MSL, and NOAA's ENC coastline tangent that carries the swell window's west
-    edge (BRIEFING §26). Measured within 0.1°; 0.3° is pinned."""
+    the eye, and NOAA's ENC coastline tangent that carries the swell window's
+    west edge (BRIEFING §26), both from true north. Measured within 0.13°;
+    0.2° is pinned."""
 
     tip = next(b for b in BLOCKERS if b.name.startswith("Point Loma"))
-    charted = initial_bearing(POS[break_id], tip.a_seen_from(POS[break_id]))
-    assert abs(SKIES[break_id].first_land() - charted) < 0.3
+    here = POS[break_id]
+    (x0, y0), (x1, y1) = to_utm(*here), to_utm(*tip.a_seen_from(here))
+    charted = math.degrees(math.atan2(x1 - x0, y1 - y0)) % 360 - convergence(*here)
+    assert abs(SKIES[break_id].first_land() - charted) < 0.2
+
+
+def test_the_tip_is_as_steep_as_the_survey():
+    """The owner's doubt, 2026-12-28: from the sand the tip is steep. Off the
+    32 m grid its steepest 0.1° of bearing from North stood at 56°; off the
+    survey's own 1 m cells, 74°."""
+
+    sky = SKIES["coronado_north"]
+    tip = [max(sky.land(242 + 0.02 * i) or 0.0, 0.0) for i in range(60)]
+    assert max(math.degrees(math.atan2(b - a, 0.1)) for a, b in zip(tip, tip[5:])) > 70
+
+
+def test_a_cliff_stands_at_its_true_bearing():
+    """The lines are walked from TRUE north, as the sun's azimuth is: a cliff
+    put on the grid at a true bearing of 250° is filed at 250°, not at the
+    grid's 250.1°. Its height is the eye's angle, less the Earth's curve."""
+
+    np = pytest.importorskip("numpy")
+    from forecast import skyline
+
+    here = POS["coronado_north"]
+    x0, y0 = to_utm(*here)
+    left, top, cell = x0 - 6000.0, y0 + 1000.0, 5.0
+    x = left + cell * (np.arange(1200) + 0.5) - x0
+    y = top - cell * (np.arange(1100) + 0.5) - y0
+    X, Y = np.meshgrid(x, y)
+    far = np.hypot(X, Y)
+    true = np.degrees(np.arctan2(X, Y)) % 360 - convergence(*here)
+    land = skyline.Land(np.where((far > 5000) & (far < 5200) & (true >= 250), 103.0, -5.0), left, top, cell)
+    rows = skyline.skyline(land, here)
+    first = next(r for r in rows if r[1] is not None)
+    assert first[0] == pytest.approx(250.0, abs=0.05)
+    assert first[1] == pytest.approx(math.degrees(math.atan2(100, 5000)) - 0.0196, abs=0.005)
 
 
 def test_the_skyline_is_point_loma_and_nothing_nearer():
@@ -105,7 +142,7 @@ def test_each_break_has_its_own_winter():
     north = sunset.season(start, POS["coronado_north"], SKIES["coronado_north"])
     assert [r["kind"] for r in north["runs"]] == ["point_loma"]
     assert near(north["closest"]["day"], date(2026, 12, 21), 4)
-    assert 0.5 < north["closest"]["early_min"] < 1.5
+    assert 0.2 < north["closest"]["early_min"] < 0.8
 
     center = sunset.season(start, POS["coronado_center"], SKIES["coronado_center"])
     sea = [r for r in center["runs"] if r["kind"] == "sea"]

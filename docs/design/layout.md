@@ -185,8 +185,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         (Meeus ch. 47), pure Python                 [built]
       daylight.py       sunrise and sunset at the center break, for the
                         Tide charts' night shading; computed, not fetched [built]
-      skyline.py        PRECOMPUTE (numpy): Point Loma's skyline from each
-                        break off CoNED's land, into data/nearshore/ [built]
+      skyline.py        PRECOMPUTE (numpy, rasterio, network): Point Loma's
+                        skyline from each break off CoNED's own 1 m cells,
+                        from true north, into data/nearshore/       [built]
       sunset.py         the Sun card: sunrise, and each break's sunset
                         behind Point Loma or in the sea, and its season;
                         pure Python (Meeus ch. 25)                [built]
@@ -407,7 +408,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         <break>_profile.csv (depth below MSL every 2 m from the
                         start point to dry sand, along the normal)
                         <break>_skyline.csv (the land's angle above the eye
-                        every 0.02° of azimuth, 225–315°; forecast.skyline)
+                        every 0.02° of TRUE azimuth, 225–315°; forecast.skyline)
                         <break>_paths.json (every clearing ray's traced path
                         and minutes after 46232, 0.03–0.25 Hz, for the map's
                         fill; raytrace --paths-only)

@@ -174,6 +174,53 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    trees and buildings can only make the real sunset EARLIER. Sunrise is
    the sea-level time; nothing east of the breaks is in the grids.
 
+### The outline off the 1 m survey, from true north (2026-12-28)
+
+Owner's report, 2026-12-28: "1 min early at North" on Dec 19 is not what the
+beach showed (most of North's stretch kept the sun until the sea sunset), and
+the tip is steep from the sand, not a gentle slope. Drawn to scale on the page
+"North's Point Loma sunset"; the owner's yes to rebuilding, the same day.
+BRIEFING §42's addendum has the numbers.
+
+- **Read off CoNED's own 1 m cells** (`skyline.survey`), not the 32 m grid the
+  rays use: from North a 32 m cell is 0.4° wide, most of the sun. The tip's
+  steepest 0.1° goes from 56° to 74°, pinned by test. A second builder
+  (cells projected to bearings, not lines walked) agrees to 0.009°.
+- **Bearings from true north** (`utm.convergence`): the table had been walked
+  by the grid's north, 0.105° off, and read against the sun's true azimuth.
+  The error hid part of the grid's. First land above the eye: North 242.18°
+  (was 241.96°), Center 250.40° (250.30°), South 260.02° (260.14°); the
+  charted tangents, also taken from true north, are within 0.13°.
+- **What moves**: North's closest day is 0.4 min early (was 1.0); the printed
+  minute changes on 46 days of the year at North, 17 at Center, 20 at South,
+  by one each time. Center's and South's sea seasons keep their dates. Behind
+  the point by under half a minute, North's clause can print no minutes (6
+  days round the solstice) and drops out of the sentence.
+- **The minutes do not come from the tip's slope**: a sheer cliff in its place
+  gives the same day-by-day minutes, because the sun comes down at a slant
+  and sets further right each evening away from the solstice.
+
+**Open: what the sentence says** (owner, 2026-12-28: the truth "should be a
+description that isn't obviously false"; either a break is behind the point
+only when all of its stretch is, or the sweep from north-west to south-east).
+Measured at 91 spots along the sand, 365 days from Oct 1, 2026, at the
+waterline:
+
+| stretch | all behind the point | the edge on it | all in the sea |
+|---|---|---|---|
+| North (531 m) | 325 days | 40 (Dec 1-Jan 9) | none |
+| Center (284 m) | 273 | 14 (Nov 5-11, Jan 29-Feb 4) | 78 |
+| South (461 m) | 225 | 14 (Oct 12-18, Feb 22-28) | 126 |
+
+- The north-west end loses the sun before the south-east end on all 365 days.
+- On 140 days (Oct 12-Feb 28) the point's shade stops part-way along the sand,
+  at one clean edge every time: everything north-west of it is behind the
+  point, everything south-east sets in the sea. At its nearest it is just past the
+  middle of North, Dec 14-28.
+- All-or-nothing alone does not make a break's one number true: on 22 of
+  North's 325 days all behind the point, somewhere on its stretch is over
+  2 min from the middle's figure (6.4 at worst, Jan 10).
+
 ## One station's reading is not one beach's condition (Wind card)
 
 - **One station's reading is not one beach's condition.** Wind and tide are

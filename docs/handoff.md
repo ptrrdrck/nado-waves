@@ -2004,3 +2004,17 @@ sentence".
 91. **The hubs' position on land** (`in_water` in hubs.json) -- done.
     **Open:** check it against the tilt on the lab's first new day after the
     merge; until then the tilt alone says a buoy is out.
+
+### Group 48: the Point Loma sunset -- the outlines rebuilt, no PR yet; branch claude/relaxed-dijkstra-0wmqsv
+
+Owner's report, 2026-12-28. tide_wind_sun.md, "The outline off the 1 m
+survey, from true north".
+
+92. **The three skylines off the 1 m survey, from true north** -- done; the
+    docs page's figures follow.
+93. **What the sunset sentence says of each break** -- **open, the owner's
+    pick**: the year is measured (same section). Merge 92 with it: until then
+    the tap still says "North behind Point Loma all year".
+94. **Where the shade's edge fell on Dec 19** -- **open, the owner's**: the
+    calculation puts it just past North's middle at the waterline, with 45% of
+    the stretch in the sun to the end; the owner saw a majority.

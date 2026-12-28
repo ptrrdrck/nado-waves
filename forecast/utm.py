@@ -50,6 +50,17 @@ def to_utm(lat: float, lon: float) -> tuple[float, float]:
     return _E0 + _K0 * _AR * x, _K0 * _AR * y
 
 
+def convergence(lat: float, lon: float) -> float:
+    """Degrees from true north round to grid north's own reading of it: true
+    north drawn on the grid points this far clockwise of the grid's north, so
+    a TRUE bearing plus this is the bearing to walk on the grid, and a grid
+    bearing less this is true. +0.105 at Coronado, west of the zone's central
+    meridian; anything compared with the sky needs it."""
+
+    phi, lam = math.radians(lat), math.radians(lon) - _LON0
+    return -math.degrees(math.atan(math.tan(lam) * math.sin(phi)))
+
+
 def from_utm(easting: float, northing: float) -> tuple[float, float]:
     """(lat, lon) in degrees from zone-11 metres."""
 
