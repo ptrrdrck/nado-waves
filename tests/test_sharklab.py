@@ -61,6 +61,20 @@ def test_a_hubs_break_is_its_newest_fix_in_the_water():
     assert kept == {"660495": {"break": "coronado_center"}}
 
 
+def test_a_hub_says_whether_it_is_in_the_water_and_never_where_on_land():
+    """Owner's request, 2026-12-27: the Briefing says when a buoy is out. By
+    most of its last hour's fixes, so a stray one does not move it."""
+    land, wet = "32.6838331,-117.1845298", "32.6781062,-117.1872756"
+    ms = 1793231900000
+    rows = lambda places: "device_time_utc,serial_number,latitude,longitude\n,,degrees_north,degrees_east\n" + "".join(
+        f"{ms + k * 120000},660495,{p}\n" for k, p in enumerate(places))
+    got = sl.hub_breaks(_fetched(rows([wet, wet, wet, land])), lab.breaks(), {})["660495"]
+    assert got["in_water"] is True and got["last_fix_utc"] > got["fix_utc"]
+    before = {"660495": {"break": "coronado_center", "lat": 1.0, "lon": 2.0, "fix_utc": "2026-10-01T00:00:00Z"}}
+    got = sl.hub_breaks(_fetched(rows([land, land, land])), lab.breaks(), before)["660495"]
+    assert got == {**before["660495"], "in_water": False, "last_fix_utc": got["last_fix_utc"]}
+
+
 def test_a_swapped_receiver_warns():
     hubs = sl.registry()["hubs"]
     det = _fetched("hub_serial,serial_number\n,\n660494,667381\n660495,999999\n")

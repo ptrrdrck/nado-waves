@@ -329,7 +329,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         with first_seen_utc (a backfill's rows carry the
                         backfill's: state.json lists those runs, to leave out
                         of any arrival lag); hubs.json, each hub's receiver
-                        and the break its newest fix in the water serves;
+                        and the break its newest fix in the water serves,
+                        and whether its newest fix of all is in the water;
                         state.json, the last fetch (collector.sharklab, its
                         one writer)
     data/beach_water/   samples/<station>.csv, each sample once by the

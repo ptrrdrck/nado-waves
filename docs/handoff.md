@@ -1994,3 +1994,13 @@ Swell card's tabs box and tray".
     scroll, as it lands, where there were up to 20. **Open:** the owner's try
     on an iPhone, where it was seen; reproduced and measured in Chromium, and
     its landings checked in Playwright's WebKit (`/opt/pw-webkit`), only.
+
+### Group 47: the Briefing's water temperature as a sentence -- merged (owner, 2026-12-28); branch claude/epic-shannon-26kh1t
+
+Owner's requests, 2026-12-27 and -28. briefing.md, "The water's temperature: a
+sentence".
+
+90. **The sentence and its drop icon** -- done.
+91. **The hubs' position on land** (`in_water` in hubs.json) -- done.
+    **Open:** check it against the tilt on the lab's first new day after the
+    merge; until then the tilt alone says a buoy is out.

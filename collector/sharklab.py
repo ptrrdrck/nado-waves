@@ -20,7 +20,10 @@ What the source is, and what that costs:
   delay from reading to archive is measured, not assumed.
 - Which break a hub serves is read off its own newest position in the
   water against spots.json (a hub on land sits by the lifeguard station,
-  both hubs within 10 m of each other), and kept in `hubs.json`.
+  both hubs within 10 m of each other), and kept in `hubs.json`, with
+  whether its newest fix of all is in the water (`in_water`, `last_fix_utc`):
+  the Briefing says when a buoy is out (`forecast.briefing.water_hubs`). An
+  on-land position is never written down, only that it was on land.
 - A hub whose detections name a receiver other than the registry's warns:
   a swapped receiver would otherwise be read as the old one's water.
 
@@ -48,6 +51,10 @@ TRAILING_H = 72
 #: A fix this far seaward of its nearest break's shoreline is in the water
 #: (probe: deployed ~460-480 m out, on land ~190 m inland).
 IN_WATER_M = lab.IN_WATER_M
+
+#: Whether a hub is in the water now is what most of its fixes over its last
+#: hour say (one every 2 min), so one stray fix does not move it.
+LAST_FIXES_H = 1.0
 
 FIELDS = ("timestamp_utc", "device_time_ms", "ambient_temperature", "tilt", "first_seen_utc")
 
@@ -138,11 +145,12 @@ def readings(fetched: "lab.Fetched") -> dict[str, list[dict]]:
 
 
 def hub_breaks(fetched: "lab.Fetched", spots, before: dict) -> dict:
-    """Each hub's break, from its newest fix in the water; a hub with none in
-    the window keeps what `before` said."""
+    """Each hub's break, from its newest fix in the water, and whether it is
+    in the water at its newest fix of all; a hub with no fix in the window
+    keeps what `before` said."""
 
     out = {k: dict(v) for k, v in before.items()}
-    newest: dict[str, tuple] = {}
+    fixes: dict[str, list[tuple]] = {}
     cols = [lab.column(fetched, n) for n in ("device_time_utc", "serial_number", "latitude", "longitude")]
     for ms, hub, la, lo in zip(*cols):
         when = lab.parse_time(ms)
@@ -150,14 +158,19 @@ def hub_breaks(fetched: "lab.Fetched", spots, before: dict) -> dict:
             lat, lon = float(la), float(lo)
         except ValueError:
             continue
-        if when is None or lat != lat or lon != lon or lab.seaward_m(lat, lon, spots) <= IN_WATER_M:
+        if when is None or lat != lat or lon != lon:
             continue
-        if hub not in newest or when > newest[hub][0]:
-            newest[hub] = (when, lat, lon)
-    for hub, (when, lat, lon) in newest.items():
-        spot, km = lab.nearest_break(lat, lon, spots)
-        out[hub] = {"break": spot, "lat": round(lat, 6), "lon": round(lon, 6),
-                    "fix_utc": to_iso(when), "km_from_break": round(km, 2)}
+        fixes.setdefault(hub, []).append((when, lat, lon, lab.seaward_m(lat, lon, spots) > IN_WATER_M))
+    for hub, got in fixes.items():
+        wet = [f for f in got if f[3]]
+        if wet:
+            when, lat, lon, _ = max(wet)
+            spot, km = lab.nearest_break(lat, lon, spots)
+            out[hub] = {"break": spot, "lat": round(lat, 6), "lon": round(lon, 6),
+                        "fix_utc": to_iso(when), "km_from_break": round(km, 2)}
+        newest = max(got)[0]
+        last = [f[3] for f in got if newest - f[0] <= timedelta(hours=LAST_FIXES_H)]
+        out.setdefault(hub, {}).update(last_fix_utc=to_iso(newest), in_water=2 * sum(last) > len(last))
     return out
 
 
@@ -237,8 +250,10 @@ def collect(data_dir: Path = DEFAULT_DATA_DIR, backfill_from=None,
         hubs_file.parent.mkdir(parents=True, exist_ok=True)
         hubs_file.write_text(json.dumps(placed, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     for hub, v in sorted(placed.items()):
+        where = {True: "in the water", False: "on land"}.get(v.get("in_water"), "not known")
         lines.append(f"- hub {hub} (receiver {v.get('receiver')}): {v.get('break', 'not placed')}, "
-                     f"from its fix in the water at {v.get('fix_utc', '-')}")
+                     f"from its fix in the water at {v.get('fix_utc', '-')}; {where} at its newest fix, "
+                     f"{v.get('last_fix_utc', '-')}")
     if not fixes.ok and not fixes.empty:
         lines.append(f"- hub status failed: {fixes.error}; breaks kept as they were")
     lines.append("")

@@ -142,9 +142,12 @@ def test_rain_shows_both_when_either_is_above_zero_and_neither_otherwise(cases):
 
 
 def test_the_conditions_are_a_ledger_with_arrows_and_pressure(cases):
-    """Owner's calls, 2026-10-23: water, air, humidity, pressure, then rain,
-    each with its arrow's direction; none where nothing earlier was read."""
-    assert cases["Q1"]["conditions"] == ["Water 67 °F (19.4 °C), up", "Air 61 °F (16 °C), down",
+    """Owner's calls, 2026-10-23: air, humidity, pressure, then rain, each
+    with its arrow's direction; none where nothing earlier was read. The
+    water's sentence before them (owner's request, 2026-12-27)."""
+    assert cases["Q1"]["conditions"] == ["The water is 67 °F (19.4 °C) at Point Loma South, 18 mi (29 km) offshore, "
+                                         "down 2 °F (0.9 °C) in the past week after holding steady the week before. "
+                                         "Coronado's shark buoys are out of the water, as of Oct 15.", "Air 61 °F (16 °C), down",
                                          "Humidity 88%, steady", "Pressure 30.05 inHg (1018 hPa)"]
 
 
@@ -163,8 +166,8 @@ def test_every_number_is_imperial_first(cases):
         text = _all(got)
         for ft in re.findall(r"(−?\d+\.\d) ft \((−?\d+\.\d\d) m\)", text):
             assert abs(float(ft[0].replace("−", "-")) / 3.28084 - float(ft[1].replace("−", "-"))) < 0.06, cid
-        for f, c in re.findall(r"(\d+) °F \((\d+(?:\.\d)?) °C\)", text):
-            assert abs((float(f) - 32) * 5 / 9 - float(c)) < 0.6, cid
+        for by, f, c in re.findall(r"((?:up|down|warming|cooling) )?(\d+) °F \((\d+(?:\.\d)?) °C\)", text):
+            assert abs((float(f) - (0 if by else 32)) * 5 / 9 - float(c)) < 0.6, cid    # a change, or a reading
 
 
 def test_nothing_is_called_safe_or_dangerous(cases):

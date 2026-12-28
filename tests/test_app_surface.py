@@ -13,6 +13,7 @@ and the vocabulary rule is pinned on both pages.
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 import re
@@ -5390,34 +5391,89 @@ class TestTheBriefing:
         cond = self.BLOCK[self.BLOCK.index("function briefConditions"):]
         cond = cond[:cond.index("\n}\n")]
         order = [cond.index(f'row("{k}", "{label}"') for k, label in
-                 (("water", "Water"), ("air", "Air"), ("humidity", "Humidity"), ("pressure", "Pressure"),
-                  ("rain", "Rain"))]
-        assert order == sorted(order)
+                 (("air", "Air"), ("humidity", "Humidity"), ("pressure", "Pressure"), ("rain", "Rain"))]
+        assert order == sorted(order) and cond.index('out.push({key: "water", ...said});') < order[0]
         assert "Precipitation" not in cond
         assert "const HPA_PER_INHG = 33.8639;" in SOURCE and SOURCE.count("HPA_PER_INHG = ") == 1
 
+    def water(self, script: str, units: str = "imperial") -> str:
+        """The page's own water line, run on made-up conditions."""
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("node is not available")
+        from forecast import briefingwording as bw
+        page = bw.code(SOURCE).replace('let UNITS = "both";', f'let UNITS = "{units}";')
+        env = {**os.environ, "TZ": "America/Los_Angeles", "LANG": "en_US.UTF-8", "LC_ALL": "en_US.UTF-8"}
+        out = subprocess.run([node, "-"], input=page + f"\nconst Q = {json.dumps(bw.QUIET)};\n" + script,
+                             capture_output=True, text=True, check=True, env=env)
+        return out.stdout.strip()
+
+    def test_the_water_is_a_sentence_with_its_own_mark_like_the_sunrise_line(self):
+        """Owner's request, 2026-12-27: its icon and its reading in a sentence,
+        as the sunrise line's, with no sparkline and no arrow; tapped, when it
+        was read and by what."""
+        html = self.water("console.log(briefWaterBlock({key: 'water', ...briefWaterLine(Q)}));")
+        assert html.startswith('<button type="button" class="brief-sun" data-brief-row="water" aria-expanded="false">'
+                               '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true">')
+        assert "brief-spark" not in html and "brief-arrow" not in html and "brief-key" not in html
+        # The reading and its change in ink; how far out the buoy is, not
+        # (owner's call, same day).
+        assert re.findall(r'<b class="brief-num">(.*?)</b>', html) == ["67\u00a0°F", "2\u00a0°F"]
+        assert "at Point Loma South, 18\u00a0mi offshore, down " in html
+        assert ('<div class="brief-when brief-when-sun" hidden>6:56\u00a0AM · NDBC 46232 · trend from 24 h averages'
+                ' · Shark Lab hubs last reported Oct 15, 4:58\u00a0PM</div>') in html
+        assert "waterRows.map(briefWaterBlock)" in self.BLOCK
+
+    def test_the_water_says_how_far_out_the_buoy_is(self):
+        """46232 from Center, measured, never typed on trust."""
+        from forecast import geometry
+        from forecast.swell import great_circle_km
+        rows = csv.DictReader((APP.parent.parent / "data" / "station_metadata.csv").open(encoding="utf-8"))
+        buoy = next((float(r["latitude"]), float(r["longitude"])) for r in rows if r["id"] == "46232")
+        spots, _ = geometry.load()
+        center = next(s.position for s in spots if s.id == "coronado_center")
+        assert f"const BRIEF_BUOY_KM = {round(great_circle_km(buoy, center))};" in self.BLOCK
+        assert "18\u00a0mi offshore" in self.water("console.log(briefWaterLine(Q).said);")
+        assert "29\u00a0km offshore" in self.water("console.log(briefWaterLine(Q).said);", "metric")
+
+    def test_the_waters_trend_is_said_in_words(self):
+        says = json.loads(self.water("""const t = (x) => briefWaterTrend(x && {days: 7, since_utc: "2026-12-04T02:00:00Z", ...x})
+          .replace(/<[^>]+>/g, "").replace(/\\u00a0/g, " ");
+        console.log(JSON.stringify([t({change_c: -0.93, before_c: -0.13}), t({change_c: -0.93, before_c: -1}),
+          t({change_c: 0.5, before_c: -1.1}), t({change_c: 0.1, before_c: -1.1}), t({change_c: 0.1, before_c: 0.1}),
+          t({change_c: -1.1, days: 9}), t({change_c: 0.2, days: 4}), t(null)]));"""))
+        assert says == ["down 2 °F in the past week after holding steady the week before", "down 2 °F in the past week",
+                        "up 1 °F in the past week after cooling 2 °F the week before",
+                        "about the same as a week ago after cooling 2 °F the week before", "about the same as a week ago",
+                        "down 2 °F since Dec 3", "about the same as on Dec 3", ""]
+
     def test_the_water_is_a_coronado_hubs_with_the_buoy_only_as_fallback(self):
         """Owner's calls, 2026-10-29 (BRIEFING §47): a hub's receiver first,
-        named as the lab's hub at its break; 46232 by its feed name only as the
-        fallback; "yesterday" in the tapped text alone, never in the row."""
-        cond = self.BLOCK[self.BLOCK.index("function briefConditions"):]
-        cond = cond[:cond.index("\n}\n")]
-        assert 'const hub = water.source === "sharklab";' in cond
-        assert "hub ? `Shark Lab hub, ${SHORT[water.break] || \"Coronado\"}`" in cond
-        assert "T.water, hub ? {daysAgo: true} : {});" in cond
-        assert "yesterday" not in cond
-        assert "const briefRowWhen = (r, B, at = r.daysAgo ? briefAgo : briefAt) =>" in self.BLOCK
-        assert "? `yesterday, ${clockHeld(iso)}`" in self.BLOCK
+        named as the shark buoy at its break, with nothing of the other;
+        "yesterday" in the tapped text alone, never in the sentence."""
+        got = json.loads(self.water("""const B = {...Q, conditions: {trends: {}, water: {source: "sharklab",
+          break: "coronado_south", c: 20.6, observed_utc: "2026-10-21T23:58:00Z"}}};
+        console.log(JSON.stringify(briefWaterLine(B)));"""))
+        assert got["said"] == 'The water is <b class="brief-num">69\u00a0°F</b> at South\'s shark buoy.'
+        assert got["when"] == "yesterday, 4:58\u00a0PM · Shark Lab hub, South"
 
-    def test_with_no_current_water_the_row_says_so_and_never_a_lapsed_value(self):
-        """Owner's call, 2026-10-31: neither source current reads "No current
-        reading", tapped when each last read; water_last carries no value."""
-        cond = self.BLOCK[self.BLOCK.index("function briefConditions"):]
-        cond = cond[:cond.index("\n}\n")]
-        lapsed = cond[cond.index("} else if (c.water_last) {"):cond.index("if (w.air_c != null)")]
-        assert 'value: "No current reading"' in lapsed
-        assert "last read ${briefAgo(hub.observed_utc, B)}" in lapsed
-        assert ".c" not in lapsed.replace("c.water_last", "")
+    def test_after_a_shark_buoys_water_comes_the_offshore_buoys(self):
+        """Owner's request, 2026-12-28: Point Loma South's own reading after
+        it when there is one, a second reading and never a blend."""
+        got = json.loads(self.water("""const B = {...Q, conditions: {trends: {}, water: {source: "sharklab",
+          break: "coronado_south", c: 20.6, observed_utc: "2026-10-21T23:58:00Z"}, water_buoy: Q.conditions.water}};
+        console.log(JSON.stringify(briefWaterLine(B)));"""))
+        assert got["said"] == ('The water is <b class="brief-num">69\u00a0°F</b> at South\'s shark buoy. '
+                               'It is <b class="brief-num">67\u00a0°F</b> at Point Loma South, 18\u00a0mi offshore.')
+        assert got["when"] == "yesterday, 4:58\u00a0PM · Shark Lab hub, South · NDBC 46232, 6:56\u00a0AM"
+
+    def test_with_no_current_water_the_line_says_so(self):
+        """And with nothing at all of it, no line."""
+        got = json.loads(self.water("""const at = (c) => briefWaterLine({...Q, conditions: c});
+        console.log(JSON.stringify([at({water: null, water_hubs: [], water_last: {station: "46232",
+          observed_utc: "2026-10-22T06:26:00Z"}}), at({water: null}), at({water: null, water_hubs: [], water_last: null})]));"""))
+        assert got == [{"said": "There is no current water temperature.",
+                        "when": "NDBC 46232 last read Oct 21, 11:26\u00a0PM"}, None, None]
         from forecast import briefing as bf
         assert f"const BRIEF_WATER_LOOKBACK_D = {bf.WATER_LAST_LOOKBACK_D};" in self.BLOCK
 
@@ -6646,6 +6702,7 @@ class TestTheCardSpacing:
         assert (".brief-block + .brief-block{border-top:1px solid var(--line);"
                 "padding-top:16px;margin-top:5.5px}") in self.CSS
         assert ".brief-block + .brief-sunblock{padding-top:15.63px}" in self.CSS
+        assert ".brief-block + .brief-water{padding-top:15.77px}" in self.CSS
         assert ".brief-water + .brief-block{margin-top:6px}" in self.CSS
         assert (':root[data-layout="stack"] .briefing .brief-block + .brief-block'
                 "{border-top:0;padding-top:0;margin-top:0}") in self.CSS

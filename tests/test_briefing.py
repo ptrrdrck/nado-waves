@@ -616,40 +616,117 @@ def test_a_hub_reading_past_its_window_falls_back_to_the_buoy(tmp_path):
     assert got["source"] == "ndbc" and got["c"] == 25.0
 
 
-def test_the_waters_arrow_and_line_are_its_own_sources(tmp_path):
-    """Never a series spliced across sources, and never a reading on its side."""
-    _hubs(tmp_path, HUBS, {"667382": [("2026-10-28T20:58:00Z", 22.5, 5), ("2026-10-28T21:58:00Z", 30.0, 80),
-                                      ("2026-10-28T23:58:00Z", 22.7, 5)]})
-    (tmp_path / "observations").mkdir()
+def _buoy(tmp_path, rows):
+    (tmp_path / "observations").mkdir(exist_ok=True)
     (tmp_path / "observations" / "46232.csv").write_text(
-        "timestamp_utc,first_seen_utc,wtmp\n2026-10-28T23:56:00Z,2026-10-29T00:10:00Z,25.0\n")
+        "timestamp_utc,first_seen_utc,wtmp\n" + "".join(f"{t},{t},{c}\n" for t, c in rows))
+
+
+def _day(day, c, tilts=(3, 7), n=24):
+    """A receiver's day, one reading at each of its last `n` hours' :58."""
+    return [(f"{day}T{h:02d}:58:00Z", c, tilts[h % len(tilts)]) for h in range(24 - n, 24)]
+
+
+def test_the_waters_trend_is_its_own_sources(tmp_path):
+    """Never a series spliced across sources, and never a reading on its side."""
+    _hubs(tmp_path, HUBS, {"667382": _day("2026-10-21", 24.0) + _day("2026-10-24", 30.0, tilts=(77, 80))
+                           + _day("2026-10-28", 22.5)})
+    _buoy(tmp_path, [(f"2026-10-{d}T{h:02d}:26:00Z", 27.0 - d / 10) for d in (14, 21, 28) for h in range(24)])
     at = _at("2026-10-29T19:00:00Z")
-    water = bf.water_now(tmp_path, at)
-    got = bf.trends(tmp_path, at, water, {})["water"]
-    assert got["dir"] == "up" and got["was_utc"] == "2026-10-28T20:58:00Z"
-    assert [v for _, v in got["spark"]] == [22.5, 22.7]
+    got = bf.trends(tmp_path, at, bf.water_now(tmp_path, at), {})["water"]
+    assert got == {"change_c": -1.5, "days": 7, "since_utc": "2026-10-21T23:58:00Z"}
 
 
-def test_with_neither_source_current_the_row_says_when_each_last_read(tmp_path):
-    """Owner's call, 2026-10-31: no current reading is said, with each
-    source's last time and never its value."""
+def test_the_waters_trend_is_a_whole_day_against_the_one_a_week_before():
+    """Owner's request, 2026-12-27: a day's mean, so the sun's warming is in
+    both, and the week before it when there is one."""
+
+    end = _at("2026-12-27T23:00:00Z")
+    day = lambda back, c: [(end - timedelta(days=back, hours=h), c + (1.0 if h == 3 else 0.0)) for h in range(24)]
+    got = bf.water_trend(sorted(day(0, 20.0) + day(7, 21.0) + day(14, 20.5)))
+    assert got == {"change_c": -1.0, "days": 7, "since_utc": "2026-12-20T23:00:00Z", "before_c": 0.5}
+    # No day a week back: the nearest there is, and no week before it.
+    got = bf.water_trend(sorted(day(0, 20.0) + day(10, 21.0) + day(3, 20.5) + day(14, 25.0)))
+    assert got["days"] == 10 and got["change_c"] == -1.0 and "before_c" not in got
+    # None within the span, or a day half read, is no trend, never a filled one.
+    assert bf.water_trend(sorted(day(0, 20.0) + day(2, 21.0))) is None
+    assert bf.water_trend(sorted(day(0, 20.0)[:12] + day(7, 21.0))) is None
+    assert bf.water_trend(sorted(day(0, 20.0) + day(7, 21.0)[:12])) is None
+    assert bf.water_trend([]) is None
+
+
+def test_with_the_buoys_water_each_hub_says_where_it_is_and_what_it_last_read(tmp_path):
+    """Owner's request, 2026-12-27: out of the water by its receiver's tilt,
+    else its last reading and when (replacing 2026-10-31's never a value)."""
+    _hubs(tmp_path, HUBS, {"667382": _day("2026-12-03", 21.0, tilts=(75,)),
+                           "667381": _day("2026-12-10", 20.6)})
+    _buoy(tmp_path, [("2026-12-13T17:56:00Z", 21.7)])
+    got = bf._conditions(tmp_path, _at("2026-12-13T18:00:00Z"))
+    assert got["water"]["source"] == "ndbc" and "water_last" not in got
+    assert got["water_hubs"] == [
+        {"hub": "660495", "break": "coronado_center", "state": "out", "at_utc": "2026-12-03T23:58:00Z", "fresh": False},
+        {"hub": "660494", "break": "coronado_south", "state": "in", "at_utc": "2026-12-10T23:58:00Z", "fresh": False,
+         "c": 20.6, "observed_utc": "2026-12-10T23:58:00Z"}]
+    # Past the lookback there is no word of either.
+    assert [h["state"] for h in bf.water_hubs(tmp_path, _at("2027-01-20T18:00:00Z"))] == [None, None]
+
+
+def test_a_hub_whose_newest_fix_is_on_land_is_out_however_its_receiver_stands(tmp_path):
+    """Position as well as tilt: a receiver upright and jostled on land reads
+    the air, from the hub's last fix in the water on."""
+    hubs = {"660495": {**HUBS["660495"], "fix_utc": "2026-12-10T12:00:00Z",
+                       "last_fix_utc": "2026-12-10T23:58:00Z", "in_water": False}}
+    rows = {"667382": [(t, c + (8.0 if t > "2026-12-10T12" else 0.0), tilt) for t, c, tilt in _day("2026-12-10", 20.6)]}
+    _hubs(tmp_path, hubs, rows)
+    assert bf.water_hubs(tmp_path, _at("2026-12-13T18:00:00Z"))[0]["state"] == "out"
+    water = bf.water_now(tmp_path, _at("2026-12-11T18:00:00Z"))
+    assert water["c"] == 20.6 and water["observed_utc"] == "2026-12-10T11:58:00Z"
+    # A newer word wins: readings afloat two days after that fix.
+    _hubs(tmp_path, hubs, {"667382": _day("2026-12-12", 20.1)})
+    assert bf.water_hubs(tmp_path, _at("2026-12-20T18:00:00Z"))[0]["state"] == "in"
+
+
+def test_a_receiver_that_never_moves_is_on_land(tmp_path):
+    """3 Sept 2026: Center's stood at 21.4° for five hours and read 27-31 °C,
+    upright by the tilt alone. Nothing afloat holds still."""
+    still = [(f"2026-12-10T23:{m:02d}:00Z", 28.6, 21.4) for m in range(0, 60, 2)]
+    _hubs(tmp_path, HUBS, {"667382": still, "667381": [(t, 20.6, 3 + k % 4) for k, (t, _, _) in enumerate(still)]})
+    at = _at("2026-12-11T18:00:00Z")
+    assert bf.water_now(tmp_path, at)["receiver"] == "667381"
+    assert [h["state"] for h in bf.water_hubs(tmp_path, at)] == ["out", "in"]
+    # On the archive, that day's 55 are left out, not the four before it stood still.
+    got = bf._hub_readings(Path("data"), "667382", _at("2026-09-03T00:00:00Z"), _at("2026-09-04T00:00:00Z"))
+    assert len(got) == 4 and max(c for _, c in got) < 26
+
+
+def test_the_hubs_on_the_archive():
+    """20 Dec 2026: both on their sides; ten days before, South's in the water."""
+    at = _at("2026-12-28T03:27:00Z")
+    assert [(h["state"], h["at_utc"][:10], h["fresh"]) for h in bf.water_hubs(Path("data"), at)] == \
+        [("out", "2026-12-20", False)] * 2
+    south = bf.water_hubs(Path("data"), _at("2026-12-13T18:00:00Z"))[1]
+    assert south["state"] == "in" and south["c"] == 20.6 and south["observed_utc"] == "2026-12-10T23:58:18Z"
+
+
+def test_with_neither_source_current_the_buoys_last_time_is_kept(tmp_path):
     _hubs(tmp_path, HUBS, {"667382": [("2026-10-28T23:58:00Z", 22.7, 5)],
                            "667381": [("2026-10-28T23:58:00Z", 22.9, 6)]})
-    (tmp_path / "observations").mkdir()
-    (tmp_path / "observations" / "46232.csv").write_text(
-        "timestamp_utc,first_seen_utc,wtmp\n2026-10-31T00:26:00Z,2026-10-31T00:40:00Z,25.0\n")
-    at = _at("2026-10-31T06:30:00Z")
-    got = bf._conditions(tmp_path, at)
-    assert got["water"] is None
-    assert got["water_last"] == {
-        "hub": {"hub": "660495", "break": "coronado_center", "observed_utc": "2026-10-28T23:58:00Z"},
-        "buoy": {"station": "46232", "observed_utc": "2026-10-31T00:26:00Z"}}
+    _buoy(tmp_path, [("2026-10-31T00:26:00Z", 25.0)])
+    got = bf._conditions(tmp_path, _at("2026-10-31T06:30:00Z"))
+    assert got["water"] is None and [h["c"] for h in got["water_hubs"]] == [22.7, 22.9]
+    assert got["water_last"] == {"station": "46232", "observed_utc": "2026-10-31T00:26:00Z"}
 
 
-def test_a_current_water_reading_carries_no_last_reading(tmp_path):
+def test_a_hubs_water_says_nothing_of_the_others(tmp_path):
     _hubs(tmp_path, HUBS, {"667382": [("2026-10-28T23:58:00Z", 22.7, 5)]})
     got = bf._conditions(tmp_path, _at("2026-10-29T19:00:00Z"))
-    assert got["water"]["source"] == "sharklab" and "water_last" not in got
+    assert got["water"]["source"] == "sharklab" and "water_last" not in got and "water_hubs" not in got
+    assert got["water_buoy"] is None                                      # none kept, none said
+    _buoy(tmp_path, [("2026-10-29T12:26:00Z", 24.9), ("2026-10-29T18:26:00Z", 25.0)])
+    got = bf._conditions(tmp_path, _at("2026-10-29T19:00:00Z"))
+    assert got["water"]["c"] == 22.7 and got["water_buoy"]["c"] == 25.0   # both, never blended
+    got = bf._conditions(tmp_path, _at("2026-10-30T02:00:00Z"))
+    assert got["water"]["c"] == 22.7 and got["water_buoy"] is None        # past 46232's 6 h
 
 
 # ------------------------------------------------------------------ tide
@@ -829,13 +906,13 @@ def _series(start, values, step_min=60):
     return [(start + timedelta(minutes=step_min * k), v) for k, v in enumerate(values)]
 
 
-def test_water_and_air_are_compared_three_hours_back_the_others_with_the_report_before():
+def test_air_is_compared_three_hours_back_the_others_with_the_report_before():
     """Owner's calls, 2026-10-23, measured: the previous reading was the same
-    on 64% of 46232's half-hours and 32% of KNZY's hours; 3 h back, 22% and
-    15%. A change under half a source's step is steady."""
+    on 32% of KNZY's hours; 3 h back, 15%. A change under half a source's
+    step is steady."""
 
-    water = _series(T0, [20.0, 20.0, 20.0, 20.1, 20.1, 20.1, 20.1], step_min=30)
-    got = bf._trend("water", water, bf.TREND_BACK_H)
+    air = _series(T0, [20.0, 20.0, 20.0, 20.1, 20.1, 20.1, 20.1], step_min=30)
+    got = bf._trend("air", air, bf.TREND_BACK_H)
     assert got["dir"] == "up" and got["was_utc"] == bf._iso(T0)
     assert bf._trend("air", _series(T0, [18.0, 18.3, 18.9, 18.0]), bf.TREND_BACK_H)["dir"] == "steady"
     assert bf._trend("pressure", _series(T0, [30.01, 29.99]), None)["dir"] == "down"
@@ -872,14 +949,16 @@ def test_the_record_keeps_the_arrows_not_the_sparklines():
 
 def test_the_trends_on_the_archive():
     """On 23 October at 04:30Z: each row the block shows has its arrow and
-    sparkline, from its own source, over its own window."""
+    sparkline, from its own source, over its own window, and the water its
+    week."""
 
     at = datetime(2026, 10, 23, 4, 30, tzinfo=timezone.utc)
     water, weather = bf.water_now(Path("data"), at), bf.weather_now(Path("data"), at)
     got = bf.trends(Path("data"), at, water, weather)
     assert set(got) == {"water", "air", "humidity", "pressure", "rain"}
-    assert got["water"]["window_h"] == 14 * 24 and got["air"]["window_h"] == 24 and got["pressure"]["window_h"] == 72
-    assert all(got[k]["dir"] in ("up", "down", "steady") for k in ("water", "air", "humidity", "pressure"))
+    assert got["water"]["days"] == 7 and "spark" not in got["water"]
+    assert got["air"]["window_h"] == 24 and got["pressure"]["window_h"] == 72
+    assert all(got[k]["dir"] in ("up", "down", "steady") for k in ("air", "humidity", "pressure"))
     assert len(got["rain"]["days"]) == bf.RAIN_DAYS and got["rain"]["days"][-1][0] == "2026-10-22"
     assert weather["pressure_inhg"] == 29.99
 
