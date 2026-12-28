@@ -39,12 +39,14 @@ NWS's alerts do:
   update: the water temperature at a Coronado hub's receiver, Center's
   first, yesterday's as the lab loads it nightly (`HUB_WATER_FRESH_H`;
   owner's call, 2026-10-29, BRIEFING §47), else 46232's
-  (`WATER_FRESH_H`), never a blend of the two, and with neither, when
-  each last read (`water_last`, never a value); KNZY's air
+  (`WATER_FRESH_H`), never a blend of the two, one sentence with its
+  week's trend (`water_trend`) and, unless it is a hub's, whether the hubs
+  are out of the water or when they last read, and what (`water_hubs`;
+  owner's request, 2026-12-27); KNZY's air
   temperature, humidity and pressure, and rain — the last hour's and the
   rolling 24 hours', both shown when either is above zero, neither when
-  not. Each with an arrow against an earlier reading and a sparkline of
-  its recent readings (`trends`; owner's calls, 2026-10-23).
+  not. Each but the water with an arrow against an earlier reading and a
+  sparkline of its recent readings (`trends`; owner's calls, 2026-10-23).
 - **Tides**: the day's predicted turns, AM / PM, with the gauge's measured
   departure as the card's turns carry it, and the day's curve the page
   draws them on (`tide_story`; owner's choices, 2026-10-23).
@@ -83,6 +85,7 @@ PERIOD_AHEAD_H = 12
 
 import argparse
 import csv
+import itertools
 import json
 import math
 import re
@@ -113,9 +116,8 @@ WIND_FRESH_MIN = 90
 #: fetches it every collection (owner's call), so 6 h is an outage.
 WATER_FRESH_H = 6.0
 
-#: How far back the row looks for each source's LAST reading when neither is
-#: current, to say why it has none (owner's call, 2026-10-31). Never a value:
-#: only when each source last read.
+#: How far back the line looks for the hubs' last word when the water is not
+#: a hub's (owner's call, 2026-10-31).
 WATER_LAST_LOOKBACK_D = 30
 
 #: The Water row reads a Coronado hub's receiver first (owner's call,
@@ -133,8 +135,21 @@ HUB_BREAK_ORDER = ("coronado_center", "coronado_south")
 HUB_WATER_FRESH_H = 48.0
 
 #: A receiver tilted past this lies on its side on land, where "ambient" is
-#: the air (probe run 8: 77-94° on land, 2-19° in the water).
+#: the air (probe run 8: 77-94° on land, 2-19° in the water). Judged an hour
+#: at a time, by its middle reading: a wave tips a floating receiver past it
+#: for a reading (72 of 83,278 in 2026), and one being carried on land passes
+#: under it (20 of 20,338).
 HUB_UPRIGHT_DEG = 30.0
+
+#: This many readings in a row at one same tilt (half an hour of them) is a
+#: receiver standing on land: over the whole archive to 20 Dec 2026 none
+#: afloat gave more than 8, and Center's on 3 Sept gave 55, upright at 21.4°
+#: and 27-31 °C.
+HUB_STILL_N = 15
+
+#: The hub's position and its receiver's tilt are one moment's evidence when
+#: this close; either saying it is on land, it is. Further apart, the newer.
+HUB_SAME_H = 3.0
 
 #: The rolling precipitation total.
 PRECIP_DAY_H = 24
@@ -674,32 +689,28 @@ def weather_now(data_dir: Path, at: datetime) -> dict:
 
 def water_now(data_dir: Path, at: datetime) -> dict | None:
     """The Water row's reading: a Coronado hub's receiver, Center's first,
-    else 46232's standard met. Never a blend: the row, its arrow and its
-    sparkline are one source's."""
+    else 46232's standard met. Never a blend: the reading and its trend are
+    one source's."""
 
     return hub_water_now(data_dir, at) or buoy_water_now(data_dir, at)
 
 
-def water_last(data_dir: Path, at: datetime) -> dict:
-    """When neither source is current, when each last read (owner's call,
-    2026-10-31): the hub the row would read, within WATER_LAST_LOOKBACK_D,
-    and 46232's newest in its archive. Times and names only, never a value:
-    a lapsed reading is not the water now."""
+def _hubs(data_dir: Path) -> list[tuple[str, str, dict]]:
+    """(break, hub, what hubs.json says of it), in HUB_BREAK_ORDER."""
 
-    hub = hub_water_now(data_dir, at, within_h=WATER_LAST_LOOKBACK_D * 24.0)
-    buoy = buoy_water_now(data_dir, at, within_h=None)
-    return {"hub": {k: hub[k] for k in ("hub", "break", "observed_utc")} if hub else None,
-            "buoy": {k: buoy[k] for k in ("station", "observed_utc")} if buoy else None}
+    path = Path(data_dir) / "sharklab" / "hubs.json"
+    hubs = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    return [(brk, hub, v) for brk in HUB_BREAK_ORDER for hub, v in sorted(hubs.items())
+            if v.get("break") == brk and v.get("receiver")]
 
 
-def _hub_readings(data_dir: Path, receiver: str, start: datetime, end: datetime):
-    """A receiver's archived readings in (start, end], upright only, as
-    [(time, °C)] sorted; a reading on its side is the air, never the water."""
+def _hub_rows(data_dir: Path, receiver: str, start: datetime, end: datetime):
+    """A receiver's archived rows in (start, end], as [(time, °C, tilt)] sorted."""
 
     root = Path(data_dir) / "sharklab" / receiver
     out = []
     month = start.replace(day=1)
-    while month <= end:
+    while (month.year, month.month) <= (end.year, end.month):
         path = root / f"{month:%Y-%m}.csv"
         if path.exists():
             with path.open(newline="", encoding="utf-8") as fh:
@@ -709,29 +720,88 @@ def _hub_readings(data_dir: Path, receiver: str, start: datetime, end: datetime)
                         temp, tilt = float(row["ambient_temperature"]), float(row["tilt"])
                     except (TypeError, ValueError):
                         continue
-                    if start < t <= end and tilt < HUB_UPRIGHT_DEG and temp == temp:
-                        out.append((t, temp))
+                    if start < t <= end and temp == temp and tilt == tilt:
+                        out.append((t, temp, tilt))
         month = (month + timedelta(days=32)).replace(day=1)
     return sorted(out)
 
 
+def _upright(rows) -> bool:
+    """Whether a receiver's rows, an hour of them, are upright by their middle tilt."""
+
+    tilts = sorted(r[2] for r in rows)
+    return tilts[(len(tilts) - 1) // 2] < HUB_UPRIGHT_DEG
+
+
+def _still(rows) -> set[datetime]:
+    """The times of the sorted rows in a run of HUB_STILL_N or more at one tilt."""
+
+    runs = (list(g) for _, g in itertools.groupby(rows, key=lambda r: r[2]))
+    return {r[0] for run in runs if len(run) >= HUB_STILL_N for r in run}
+
+
+def _hub_readings(data_dir: Path, receiver: str, start: datetime, end: datetime):
+    """A receiver's archived readings of the water in (start, end], as
+    [(time, °C)] sorted; one on land is the air, never the water: on its
+    side, standing still, or taken since the hub's last fix in the water when
+    its newest is on land."""
+
+    v = next((v for _, _, v in _hubs(data_dir) if v["receiver"] == receiver), {})
+    ashore = ((_utc(v["fix_utc"]), _utc(v["last_fix_utc"]))
+              if v.get("in_water") is False and v.get("fix_utc") and v.get("last_fix_utc") else None)
+    by_hour: dict[datetime, list] = {}
+    all_rows = _hub_rows(data_dir, receiver, start, end)
+    still = _still(all_rows)
+    for row in all_rows:
+        by_hour.setdefault(row[0].replace(minute=0, second=0, microsecond=0), []).append(row)
+    return [(t, temp) for _, rows in sorted(by_hour.items()) if _upright(rows)
+            for t, temp, tilt in rows
+            if tilt < HUB_UPRIGHT_DEG and t not in still and not (ashore and ashore[0] < t <= ashore[1])]
+
+
+def water_hubs(data_dir: Path, at: datetime) -> list[dict]:
+    """Where each Coronado hub is and what it last read, for the line that has
+    to read the buoy instead (owner's request, 2026-12-27): `state` "out" when
+    its newest position or its receiver's tilt says it is on land, "in" with
+    its last reading of the water when neither does, None with no word in
+    WATER_LAST_LOOKBACK_D. `at_utc` is when that was so, and `fresh` whether
+    that is within HUB_WATER_FRESH_H: the lab loads a day late and misses
+    days, so where a hub is now is where it last was."""
+
+    out = []
+    start = at - timedelta(days=WATER_LAST_LOOKBACK_D)
+    for brk, hub, v in _hubs(data_dir):
+        said = []                                   # (when, in the water)
+        rows = _hub_rows(data_dir, v["receiver"], start, at)
+        if rows:
+            t = rows[-1][0]
+            said.append((t, t not in _still(rows)
+                         and _upright([r for r in rows if t - r[0] < timedelta(hours=1)])))
+        if v.get("last_fix_utc") and start < _utc(v["last_fix_utc"]) <= at:
+            said.append((_utc(v["last_fix_utc"]), bool(v.get("in_water"))))
+        one = {"hub": hub, "break": brk, "state": None}
+        if said:
+            newest = max(t for t, _ in said)
+            wet = all(w for t, w in said if newest - t <= timedelta(hours=HUB_SAME_H))
+            one.update(state="in" if wet else "out", at_utc=_iso(newest),
+                       fresh=at - newest <= timedelta(hours=HUB_WATER_FRESH_H))
+            got = _hub_readings(data_dir, v["receiver"], start, at) if wet else []
+            if got:
+                one.update(c=got[-1][1], observed_utc=_iso(got[-1][0]))
+        out.append(one)
+    return out
+
+
 def hub_water_now(data_dir: Path, at: datetime, within_h: float = HUB_WATER_FRESH_H) -> dict | None:
-    """The newest upright reading, within `within_h`, of the receiver on the
+    """The newest reading of the water, within `within_h`, of the receiver on the
     hub serving the first break in HUB_BREAK_ORDER that has one."""
 
-    path = Path(data_dir) / "sharklab" / "hubs.json"
-    if not path.exists():
-        return None
-    hubs = json.loads(path.read_text(encoding="utf-8"))
-    for brk in HUB_BREAK_ORDER:
-        for hub, v in sorted(hubs.items()):
-            if v.get("break") != brk or not v.get("receiver"):
-                continue
-            got = _hub_readings(data_dir, v["receiver"], at - timedelta(hours=within_h), at)
-            if got:
-                t, c = got[-1]
-                return {"source": "sharklab", "hub": hub, "receiver": v["receiver"], "break": brk,
-                        "c": c, "observed_utc": _iso(t)}
+    for brk, hub, v in _hubs(data_dir):
+        got = _hub_readings(data_dir, v["receiver"], at - timedelta(hours=within_h), at)
+        if got:
+            t, c = got[-1]
+            return {"source": "sharklab", "hub": hub, "receiver": v["receiver"], "break": brk,
+                    "c": c, "observed_utc": _iso(t)}
     return None
 
 
@@ -759,19 +829,28 @@ def buoy_water_now(data_dir: Path, at: datetime, station: str = "46232",
 
 # ------------------------------------------------------------------ trends
 
-#: The conditions' arrows and sparklines (owner's calls, 2026-10-23). Water
-#: and air are compared with the reading TREND_BACK_H earlier, not the one
-#: before: measured over the archive, the previous reading was the same on
-#: 64% of 46232's half-hours and 32% of KNZY's hours, 3 h back on 22% and
-#: 15%. Humidity and pressure with the report before. A change under half a
-#: source's own step is steady; humidity, computed, is compared in the whole
-#: percent the page shows.
+#: The conditions' arrows and sparklines (owner's calls, 2026-10-23). The air
+#: is compared with the reading TREND_BACK_H earlier, not the one before:
+#: measured over the archive, the previous reading was the same on 32% of
+#: KNZY's hours, 3 h back on 15%. Humidity and pressure with the report
+#: before. A change under half a source's own step is steady; humidity,
+#: computed, is compared in the whole percent the page shows.
 TREND_BACK_H = 3.0
 TREND_MATCH_MIN = 20
-STEADY = {"water": 0.05, "air": 0.05, "humidity": 0.5, "pressure": 0.005}
+STEADY = {"air": 0.05, "humidity": 0.5, "pressure": 0.005}
 #: Each sparkline's window, by how fast the condition moves.
-SPARK_H = {"water": 14 * 24, "air": 24, "humidity": 24, "pressure": 72, "beach": 24}
+SPARK_H = {"air": 24, "humidity": 24, "pressure": 72, "beach": 24}
 RAIN_DAYS = 7
+
+#: The water's trend is said in words, over a week (owner's request,
+#: 2026-12-27, in place of its arrow and sparkline): the mean of its last
+#: 24 h, a whole day so the sun's warming is in both, against the same 24 h
+#: WATER_TREND_D days before. The hubs' days go missing, so where that one
+#: is, the nearest to it within WATER_TREND_SPAN_D, its day named. A day
+#: counts with readings in WATER_TREND_MIN_H of its hours.
+WATER_TREND_D = 7
+WATER_TREND_SPAN_D = (3, 14)
+WATER_TREND_MIN_H = 18
 
 
 def _direction(key: str, now: float, was: float | None) -> str | None:
@@ -815,17 +894,53 @@ def _trend(key: str, series: list[tuple[datetime, float]], back_h: float | None)
             "window_h": SPARK_H[key], "spark": _hourly(spark)}
 
 
+def _day_mean(series: list[tuple[datetime, float]], end: datetime) -> float | None:
+    """The mean over the 24 h to `end`, or None with too few of its hours read."""
+
+    got = [(t, v) for t, v in series if end - timedelta(hours=24) < t <= end]
+    hours = {int((end - t).total_seconds() // 3600) for t, _ in got}
+    return sum(v for _, v in got) / len(got) if len(hours) >= WATER_TREND_MIN_H else None
+
+
+def water_trend(series: list[tuple[datetime, float]]) -> dict | None:
+    """The water's change over a week, °C: its last 24 h against the 24 h
+    `days` earlier, ending `since_utc`; and, when that is a week,
+    `before_c`, the change over the week before it. None without both days:
+    a missing one is never filled."""
+
+    if not series:
+        return None
+    end = series[-1][0]
+    now = _day_mean(series, end)
+    if now is None:
+        return None
+    lo, hi = WATER_TREND_SPAN_D
+    for days in sorted(range(lo, hi + 1), key=lambda n: (abs(n - WATER_TREND_D), n)):
+        was = _day_mean(series, end - timedelta(days=days))
+        if was is not None:
+            break
+    else:
+        return None
+    out = {"change_c": round(now - was, 3), "days": days, "since_utc": _iso(end - timedelta(days=days))}
+    if days == WATER_TREND_D:
+        before = _day_mean(series, end - timedelta(days=2 * days))
+        if before is not None:
+            out["before_c"] = round(was - before, 3)
+    return out
+
+
 def trends(data_dir: Path, at: datetime, water: dict | None, weather: dict) -> dict:
-    """The arrows and sparklines for the conditions shown: only for a
-    reading the block shows, each from its own source's archive."""
+    """The water's week, and the arrows and sparklines for the other
+    conditions shown: only for a reading the block shows, each from its own
+    source's archive."""
 
     from collector.ndbc import is_missing
 
     out = {}
+    back = timedelta(days=WATER_TREND_SPAN_D[1] + 1)
     if water and water.get("source") == "sharklab":
         newest = _utc(water["observed_utc"])
-        out["water"] = _trend("water", _hub_readings(
-            data_dir, water["receiver"], newest - timedelta(hours=SPARK_H["water"]), newest), TREND_BACK_H)
+        out["water"] = water_trend(_hub_readings(data_dir, water["receiver"], newest - back, newest))
     elif water:
         path = Path(data_dir) / "observations" / f"{water['station']}.csv"
         newest = _utc(water["observed_utc"])
@@ -834,9 +949,9 @@ def trends(data_dir: Path, at: datetime, water: dict | None, weather: dict) -> d
             for row in csv.DictReader(fh):
                 token = row.get("wtmp") or ""
                 t = _utc(row["timestamp_utc"])
-                if token and not is_missing("WTMP", token) and newest - timedelta(hours=SPARK_H["water"]) < t <= newest:
+                if token and not is_missing("WTMP", token) and newest - back < t <= newest:
                     ser[t] = float(token)
-        out["water"] = _trend("water", sorted(ser.items()), TREND_BACK_H)
+        out["water"] = water_trend(sorted(ser.items()))
     span = max(SPARK_H["air"], SPARK_H["pressure"], RAIN_DAYS * 24) + 24
     routine = [(t, m) for t, raw, m in _knzy_reports(data_dir, at - timedelta(hours=span), at)
                if raw.startswith("METAR")]
@@ -1493,8 +1608,11 @@ def build(*, data_dir: Path = DEFAULT_DATA_DIR, at: datetime | None = None,
 def _conditions(data_dir: Path, at: datetime) -> dict:
     water, weather = water_now(data_dir, at), weather_now(data_dir, at)
     out = {"water": water, "weather": weather, "trends": trends(data_dir, at, water, weather)}
+    if water is None or water["source"] != "sharklab":
+        out["water_hubs"] = water_hubs(data_dir, at)
     if water is None:
-        out["water_last"] = water_last(data_dir, at)
+        buoy = buoy_water_now(data_dir, at, within_h=None)
+        out["water_last"] = {k: buoy[k] for k in ("station", "observed_utc")} if buoy else None
     return out
 
 

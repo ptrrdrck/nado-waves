@@ -15,7 +15,7 @@ the page will read as the page's again until that happens. The formula is in
 
 ## The fold's line
 
-- Briefing updated · 7:16 AM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, K1, A1, A2, R1, Z1, S1)
+- Briefing updated · 7:16 AM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, R1, Z1, S1)
 - Briefing updated · Oct 21, 12:06 PM  (Y1)
 
 By what the update changed: as many as fit, and the rest carried on in the open fold:
@@ -76,9 +76,9 @@ AL3. High Surf Advisory from 1 PM Thu until 4 AM Sat  (A2)
 
 ## Swell
 
-SW1. 3–4 ft (0.9–1.2 m).  (Q1, C1, M1, WS1, WS2, H1, W1, W2, K1, A1, A2, R1, Z1, S1, Y1)
+SW1. 3–4 ft (0.9–1.2 m).  (Q1, C1, M1, WS1, WS2, H1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, R1, Z1, S1, Y1)
 
-SW2. SSW at 13.3 s, holding.  (Q1, W1, W2, K1, A1, A2, R1, Z1, S1, Y1)
+SW2. SSW at 13.3 s, holding.  (Q1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, R1, Z1, S1, Y1)
 
 SW3. 2–4+ ft (0.6–1.2+ m).  (B1)
 
@@ -109,13 +109,13 @@ SW15. No spectrum from NDBC 46232 since Oct 21, 3:00 PM.  (D1)
 
 ## Tides
 
-TI1. AM low 0.7 ft (0.21 m) at 3:15 AM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, A1, A2, R1, Z1, S1, Y1)
+TI1. AM low 0.7 ft (0.21 m) at 3:15 AM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
-TI2. AM high 5.3 ft (1.62 m) at 9:32 AM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, A1, A2, R1, Z1, S1, Y1)
+TI2. AM high 5.3 ft (1.62 m) at 9:32 AM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
-TI3. PM low 1.8 ft (0.55 m) at 3:48 PM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, A1, A2, R1, Z1, S1, Y1)
+TI3. PM low 1.8 ft (0.55 m) at 3:48 PM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
-TI4. PM high 6.3 ft (1.92 m) at 10:05 PM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, A1, A2, R1, Z1, S1, Y1)
+TI4. PM high 6.3 ft (1.92 m) at 10:05 PM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
 TI5. AM low −0.7 ft (−0.21 m) at 6:40 AM  (K1)
 
@@ -124,32 +124,42 @@ TI6. PM high 5.6 ft (1.71 m) at 1:05 PM  (K1)
 
 ## Conditions
 
-CO1. Water 67 °F (19.4 °C), up  (Q1, B1, C1, M1, WS1, WS2, H1, D1, A1, A2, R1, Z1, S1, Y1)
+CO1. The water is 67 °F (19.4 °C) at Point Loma South, 18 mi (29 km) offshore, down 2 °F (0.9 °C) in the past week after holding steady the week before. Coronado's shark buoys are out of the water, as of Oct 15.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, A1, A2, R1, Z1, S1, Y1)
 
-CO2. Air 61 °F (16 °C), down  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, A1, A2, R1, Z1, S1, Y1)
+CO2. Air 61 °F (16 °C), down  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
-CO3. Humidity 88%, steady  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, A1, A2, R1, Z1, S1, Y1)
+CO3. Humidity 88%, steady  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
-CO4. Pressure 30.05 inHg (1018 hPa)  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, A1, A2, R1, Z1, S1, Y1)
+CO4. Pressure 30.05 inHg (1018 hPa)  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
 CO5. Rain 0.03 in (0.8 mm) in the last hour (rain), 0.11 in (2.8 mm) in 24 h  (B1)
 
 CO6. Rain 0.00 in (0.0 mm) in the last hour, 0.24 in (6.1 mm) in 24 h  (C1)
 
-CO7. Water 73 °F (22.7 °C), steady  (W1)
+CO7. The water is 73 °F (22.7 °C) at Center's shark buoy, up 2 °F (1.2 °C) since Oct 12.  (W1)
 
-CO8. Water No current reading  (W2)
+CO8. The water is 67 °F (19.4 °C) at Point Loma South, 18 mi (29 km) offshore, up 1 °F (0.6 °C) in the past week after cooling 2 °F (1.1 °C) the week before. Center's shark buoy last read 71 °F (21.9 °C) on Oct 18 at 4:58 PM.  (W2)
+
+CO9. The water is 67 °F (19.4 °C) at Point Loma South, 18 mi (29 km) offshore, about the same as a week ago after warming 1 °F (0.7 °C) the week before. South's shark buoy last read 71 °F (21.7 °C) on Oct 18 at 4:58 PM; Center's is out of the water.  (W3)
+
+CO10. The water is 67 °F (19.4 °C) at Point Loma South, 18 mi (29 km) offshore, up 3 °F (1.6 °C) in the past week. Coronado's shark buoys are out of the water.  (W4)
+
+CO11. The water is 67 °F (19.4 °C) at Point Loma South, 18 mi (29 km) offshore. Center's shark buoy is out of the water, as of Oct 18; no reading from South's in 30 days.  (W5)
+
+CO12. The water is 67 °F (19.4 °C) at Point Loma South, 18 mi (29 km) offshore, down 2 °F (0.9 °C) in the past week after holding steady the week before. No reading from Coronado's shark buoys in 30 days.  (W6)
+
+CO13. There is no current water temperature. Center's shark buoy last read 72 °F (22.4 °C) on Oct 19 at 4:58 PM.  (W7)
 
 
 ## Water quality
 
-WQ1. North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, K1, A1, A2, Y1)
+WQ1. North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, Y1)
 
-WQ2. Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, K1, A1, A2, Y1)
+WQ2. Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, Y1)
 
-WQ3. South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, K1, A1, A2, Y1)
+WQ3. South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, Y1)
 
-WQ4. Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, K1, A1, A2, Z1, Y1)
+WQ4. Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, Z1, Y1)
 
 WQ5. North is under an Advisory until 11 AM Sat, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 21, 11:00 AM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.  (R1)
 
@@ -183,8 +193,13 @@ WQ15. Glorietta’s status has not been read since 2:35 AM; its newest sample ha
 - **WS2**: a wind sea the wind has let go of: 46086's wind drove it lately, not now, traced back as the same swell (forecast.windsea, owner's call 2026-11-30); italic on the page, and "(no longer driven by the offshore wind)" for a screen reader and this record
 - **H1**: the lead train has no heading, and no status yet: their slots drop with their words
 - **D1**: 46232 dark: the swell says so and nothing else
-- **W1**: the water from Center's hub, yesterday's (the lab loads it each night); 46232 only when no hub has a reading
-- **W2**: neither source current: the row says so, and tapped, when each last read, never a value
+- **W1**: the water from Center's shark buoy, yesterday's (the lab loads it each night), a week ago missing so the nearest day named; 46232 only when no shark buoy has a reading
+- **W2**: 46232 while the shark buoys are in the water with nothing newer than 48 h: the newest of their last readings, and when; warmer after a cooler week
+- **W3**: one shark buoy in the water with an old reading, the other out of it; the week about the same
+- **W4**: the shark buoys out of the water as of yesterday, so not dated; two weeks the same way, the week's alone said
+- **W5**: one out of the water, and no word from the other in 30 days; no trend, a day of it missing
+- **W6**: no word from either shark buoy in 30 days
+- **W7**: neither source current: said so, with the shark buoys' last reading; tapped, when 46232 last read
 - **K1**: no water temperature, no KNZY report, a minus tide
 - **A1**: two NWS alerts in force, one with no end, and one that ended after the build, which drops
 - **A2**: an NWS alert issued that starts after the build: said from when, after those in force (owner's call, 2026-11-25; LIVE only)

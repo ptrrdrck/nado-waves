@@ -498,7 +498,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    `briefCondRow`): a row each, its name in small caps, an ink arrowhead —
    up, down, or a dash for no change, none with no earlier reading — the
    value, and a sparkline of its recent readings, broken at a missing hour,
-   with its window (`briefing.trends`). WATER a Coronado shark-monitoring
+   with its window (`briefing.trends`). **WATER is a sentence of its own since
+   2026-12-27** ("The water's temperature: a sentence", at the end; what
+   follows is its row until then, and still where the reading comes from):
+   a Coronado shark-monitoring
    buoy's receiver (owner's call, 2026-10-29; BRIEFING §47;
    `briefing.hub_water_now`, `collector/sharklab.py`): its
    `ambient_temperature` at ~1–2 m, measured to be the water's (+0.6 °C
@@ -1241,3 +1244,61 @@ risen, and sunrise after the sun has set."
 - **docs.html** (owner's yes, same day): `#briefing`'s "The sun", the
   overview's line, `#sun-point-loma` and `#sun-season` describe the
   sentence.
+
+## The water's temperature: a sentence (2026-12-27)
+
+Owner's request, 2026-12-27: its own icon like the alert's and the
+sunrise's, the reading in a sentence like the sunrise line's, the sparkline
+gone and the recent trend said in words; when the reading is Point Loma
+South's, say so, since it is miles offshore, and say the shark buoys are out
+of the water, or, in it with a stale reading, the last one and when.
+Restated and approved the same day, with the collector's change and
+docs.html's Water entry.
+
+- **The words** (`briefWaterLine`, `briefWaterTrend`, `briefSharkBuoys`):
+  "The water is 69 °F at Point Loma South, 18 mi offshore, down 2 °F in the
+  past week after holding steady the week before. Coronado's shark buoys are
+  out of the water, as of Dec 20." Every branch is in
+  docs/briefing_wording.md (Q1, W1-W7). The degrees are in ink, "18 mi" is
+  not (owner's call). 29 km is Center to 46232 over the ground, pinned to
+  NDBC's position by test. It is one of the record's conditions, so its
+  changes are still no update.
+- **The trend** (`briefing.water_trend`), replacing the arrow against 3 h back: the
+  mean of the last 24 h against the same 24 h a week earlier, so the sun's
+  warming is in both; the same source's, never spliced. On 46232 from 18 July
+  to 27 Dec a week changed the day's mean by a median 1.0 °F (middle half
+  0.6-1.5), so whole degrees say something most weeks, and "about the same"
+  on 30 of 133 days. The hubs' days go missing, so the nearest day 3-14 back
+  stands in and is named; a day needs readings in 18 of its hours.
+- **Out of the water** (`briefing.water_hubs`) takes either sign: the hub's
+  newest position on land (`in_water` and `last_fix_utc` in hubs.json, by
+  most of its last hour's fixes; only that it was on land is written down,
+  never where), or its receiver on its side by its last hour's middle tilt.
+  The position is there from the lab's first new day after this ships; until
+  then the tilt alone says it, and both were on their sides on 20 Dec.
+- **Upright is not enough.** On 3 Sept 2026 Center's receiver stood at 21.4°
+  for five hours and read 27-31 °C, which the row's tilt test read as water.
+  A run of one same tilt is the sign: over the whole archive none afloat
+  gave more than 8 readings in a row, that day 55; 15 is land
+  (`HUB_STILL_N`). Readings between a hub's last fix in the water and a
+  newest one on land are left out too.
+- **"as of Dec 20"**: the lab loads a day late and misses days (13 of the
+  57 from 1 Nov to 27 Dec came), so where a buoy is now is where it
+  last was; past 48 h the word is dated, past 30 days there is none.
+- **A lapsed value is shown again**, the hub's, dated, "just for reference"
+  (owner's words), which ends 2026-10-31's "never a lapsed value". 46232's
+  still is not: with neither current the line says there is no current water
+  temperature, and 46232's last time is in the tap.
+- **Measured on the way, and not on screen:** 46232 has read warmer than the
+  Coronado receivers on every day they share since 28 Oct, by 1.0-2.6 °C
+  (2-5 °F; daily means, 14 days at South, 10 at Center), where §47 had 0.4 °C through
+  September and October. So the fallback is likely warm for the beach in
+  early winter. The owner was told; the sentence does not say it.
+- **The mark** (`WATER_MARK`): a thermometer in water, 16 px in the sun
+  line's grid. The first one drawn hid its bulb and did not read as a
+  thermometer (owner, same day); six with a bulb were drawn, and the solid
+  bulb between waves stands until the owner picks.
+- **Spacing**: 20 px from the rule to the mark's ink (`.brief-block +
+  .brief-water` 16.7 px), and first in the fold it clears the clip as the
+  sun's does. Looked at in Chromium at 320, 393, 820, 1180 and 1500 px: no
+  overflow; the same boxes in WebKit at 320 and 393, not on an iPhone.

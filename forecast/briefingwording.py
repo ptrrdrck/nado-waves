@@ -57,12 +57,16 @@ QUIET = {
               "spark": [[1792058160, 1.12], [1792061760, 1.18]], "window_h": 24, "coming": []},
     "conditions": {"water": {"source": "ndbc", "station": "46232", "c": 19.4,
                              "observed_utc": "2026-10-22T13:56:00Z"},
+                   "water_hubs": [{"hub": "660495", "break": C, "state": "out",
+                                   "at_utc": "2026-10-15T23:58:00Z", "fresh": False},
+                                  {"hub": "660494", "break": S, "state": "out",
+                                   "at_utc": "2026-10-15T23:58:00Z", "fresh": False}],
                    "weather": {"station": "KNZY", "air_c": 16.1, "humidity_pct": 87.6,
                                "observed_utc": "2026-10-22T13:52:00Z", "precip_hour_in": 0.0,
                                "precip_day_in": 0.0, "precip_kinds": [], "pressure_inhg": 30.05,
                                "pressure_utc": "2026-10-22T13:52:00Z"},
-                   "trends": {"water": {"dir": "up", "was_utc": "2026-10-22T10:56:00Z", "window_h": 336,
-                                        "spark": [[1792058160, 19.1], [1792061760, 19.3], [1792065360, 19.4]]},
+                   "trends": {"water": {"change_c": -0.93, "days": 7, "since_utc": "2026-10-15T13:56:00Z",
+                                        "before_c": -0.13},
                               "air": {"dir": "down", "was_utc": "2026-10-22T10:52:00Z", "window_h": 24,
                                       "spark": [[1792058160, 16.7], [1792061760, 16.1]]},
                               "humidity": {"dir": "steady", "was_utc": "2026-10-22T12:52:00Z", "window_h": 24,
@@ -152,6 +156,17 @@ def _water(**per_break):
     return w
 
 
+def _hub(brk, state, at=None, c=None, fresh=False):
+    """One of `briefing.water_hubs`."""
+
+    one = {"hub": {C: "660495", S: "660494"}[brk], "break": brk, "state": state}
+    if at:
+        one.update(at_utc=at, fresh=fresh)
+    if c is not None:
+        one.update(c=c, observed_utc=at)
+    return one
+
+
 #: (id, what it is, the briefing.json). One per branch the page can take.
 CASES = [
     ("Q1", "a quiet morning: one range, nothing coming, no rain", QUIET),
@@ -191,16 +206,36 @@ CASES = [
            swell__trains=[{"period_s": 13.3, "from_deg": None, "hs_m": 1.02, "trend": None}])),
     ("D1", "46232 dark: the swell says so and nothing else",
      _case(swell={"dark": True, "newest_utc": "2026-10-21T22:00:00Z"})),
-    ("W1", "the water from Center's hub, yesterday's (the lab loads it each night); "
-           "46232 only when no hub has a reading",
+    ("W1", "the water from Center's shark buoy, yesterday's (the lab loads it each night), a week ago "
+           "missing so the nearest day named; 46232 only when no shark buoy has a reading",
      _case(conditions__water={"source": "sharklab", "hub": "660495", "receiver": "667382", "break": C,
                               "c": 22.7, "observed_utc": "2026-10-21T23:58:00Z"},
-           conditions__trends__water={"dir": "steady", "was_utc": "2026-10-21T20:58:00Z", "window_h": 336,
-                                      "spark": [[1792018680, 22.6], [1792022280, 22.7], [1792029480, 22.7]]})),
-    ("W2", "neither source current: the row says so, and tapped, when each last read, never a value",
-     _case(conditions__water=None,
-           conditions__water_last={"hub": {"hub": "660495", "break": C, "observed_utc": "2026-10-19T23:58:00Z"},
-                                   "buoy": {"station": "46232", "observed_utc": "2026-10-22T06:26:00Z"}})),
+           conditions__water_hubs=None,
+           conditions__trends__water={"change_c": 1.2, "days": 9, "since_utc": "2026-10-12T23:58:00Z"})),
+    ("W2", "46232 while the shark buoys are in the water with nothing newer than 48 h: the newest of "
+           "their last readings, and when; warmer after a cooler week",
+     _case(conditions__water_hubs=[_hub(C, "in", "2026-10-18T23:58:00Z", 21.9), _hub(S, "in", "2026-10-18T23:58:00Z", 21.7)],
+           conditions__trends__water={"change_c": 0.6, "days": 7, "since_utc": "2026-10-15T13:56:00Z",
+                                      "before_c": -1.1})),
+    ("W3", "one shark buoy in the water with an old reading, the other out of it; the week about the same",
+     _case(conditions__water_hubs=[_hub(C, "out", "2026-10-18T23:58:00Z"), _hub(S, "in", "2026-10-18T23:58:00Z", 21.7)],
+           conditions__trends__water={"change_c": 0.1, "days": 7, "since_utc": "2026-10-15T13:56:00Z",
+                                      "before_c": 0.7})),
+    ("W4", "the shark buoys out of the water as of yesterday, so not dated; two weeks the same way, "
+           "the week's alone said",
+     _case(conditions__water_hubs=[_hub(C, "out", "2026-10-21T23:58:00Z", fresh=True),
+                                   _hub(S, "out", "2026-10-21T23:58:00Z", fresh=True)],
+           conditions__trends__water={"change_c": 1.6, "days": 7, "since_utc": "2026-10-15T13:56:00Z",
+                                      "before_c": 0.7})),
+    ("W5", "one out of the water, and no word from the other in 30 days; no trend, a day of it missing",
+     _case(conditions__water_hubs=[_hub(C, "out", "2026-10-18T23:58:00Z"), _hub(S, None)],
+           conditions__trends__water=None)),
+    ("W6", "no word from either shark buoy in 30 days",
+     _case(conditions__water_hubs=[_hub(C, None), _hub(S, None)])),
+    ("W7", "neither source current: said so, with the shark buoys' last reading; tapped, when 46232 last read",
+     _case(conditions__water=None, conditions__trends__water=None,
+           conditions__water_hubs=[_hub(C, "in", "2026-10-19T23:58:00Z", 22.4), _hub(S, "in", "2026-10-19T23:58:00Z", 22.3)],
+           conditions__water_last={"station": "46232", "observed_utc": "2026-10-22T06:26:00Z"})),
     ("K1", "no water temperature, no KNZY report, a minus tide",
      _case(conditions={"water": None, "weather": {"station": "KNZY", "air_c": None, "humidity_pct": None,
                                                   "observed_utc": None, "precip_hour_in": None,

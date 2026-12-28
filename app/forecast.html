@@ -405,11 +405,12 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .quiet-signal path{opacity:.35}
 /* The spacing (owner's settings, 2026-10-31, from a mock of options): rows
    6 px apart at a line height of 1.4. Each section's rule painted 14 px
-   under the last words and 20 over the next words, the sun block's marks, or a row's
-   (its sparkline left out), the card spacing's settings of 2026-12-20 (it
+   under the last words and 20 over the next words, the sun's or the water's mark, or a
+   row's (its sparkline left out), the card spacing's settings of 2026-12-20 (it
    was 18 and 16 px of box). The stack layout draws its own rules. */
 .brief-block + .brief-block{border-top:1px solid var(--line);padding-top:16px;margin-top:5.5px}
 .brief-block + .brief-sunblock{padding-top:15.63px}
+.brief-block + .brief-water{padding-top:16.7px}
 .brief-water + .brief-block{margin-top:6px}
 .brief-num{color:var(--ink);font-weight:600}
 /* The conditions as a ledger (owner's calls, 2026-10-23): name in the
@@ -516,6 +517,7 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
            text-align:left;cursor:pointer}
 .brief-sun svg.sun{display:block;width:16px;height:16px;margin-top:3px}
 .briefing .fold-body > .brief-sunblock:first-child{padding-top:.5px}
+.briefing .fold-body > .brief-water:first-child{padding-top:1.5px}
 .brief-when.brief-when-sun{padding-left:24px;margin-top:2px}
 .brief-tide .now-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
 /* The now ring (owner's choices, 2026-10-25): from the dot's own size to
@@ -3786,9 +3788,10 @@ function briefSwellRow(r) {
 
 // The conditions as a ledger (owner's calls, 2026-10-23): a row each --
 // its name in small caps, an ink arrowhead against an earlier reading (up,
-// down, or a dash for no change; water and air 3 h back, humidity and
+// down, or a dash for no change; air 3 h back, humidity and
 // pressure the report before; none when there is no earlier reading), the
-// value, and a sparkline of its recent readings with its window. Rain only
+// value, and a sparkline of its recent readings with its window; the water's
+// is a sentence of its own (`briefWaterLine`). Rain only
 // when the last hour's or the last 24 hours' is above zero, and then both,
 // with the last week's daily totals. A tapped row says when it was read,
 // by what, and against when.
@@ -3840,36 +3843,101 @@ function briefBars(days) {
         + ` width="${(bw - 2).toFixed(1)}" height="${h.toFixed(1)}"/>` : "");
   }).join("") + "</svg>";
 }
-// briefing.WATER_LAST_LOOKBACK_D: how far back water_last looks for a hub.
+// The water's temperature, one sentence as the sunrise line's (owner's
+// request, 2026-12-27, in place of its row, arrow and sparkline): the
+// reading and where it was taken, then its week's trend. A Coronado shark
+// buoy's receiver first, 46232 only as the fallback (owner's call,
+// 2026-10-29; BRIEFING §47), said with how far out it is, and after it why
+// the shark buoys are not read: out of the water, or in it and when they
+// last read and what (`briefing.water_hubs`). Tapped, when it was read and
+// by what.
+// briefing.WATER_LAST_LOOKBACK_D: how far back the hubs' last word is looked for.
 const BRIEF_WATER_LOOKBACK_D = 30;
+// 46232 from Center, over the ground.
+const BRIEF_BUOY_KM = 29;
+const WATER_MARK = '<path d="M14.6 13V4a2.6 2.6 0 0 0-5.2 0v9M12 15V7.5"/>'
+  + '<circle cx="12" cy="17.2" r="4.6" fill="var(--ink)" stroke="none"/>'
+  + '<path d="M.8 14q1.45-1.9 2.9 0t2.9 0M17.4 14q1.45-1.9 2.9 0t2.9 0M.8 19.8q1.45-1.9 2.9 0t2.4 .2M17.9 19.8q1.45-1.9 2.9 0t2.4 0"/>';
+// "down 2 °F in the past week after holding steady the week before": the
+// last 24 h against the 24 h a week earlier, or against the nearest day the
+// source has, named ("since Dec 3"). Under half a degree is no change. The
+// week before is said only when it went another way.
+function briefWaterTrend(tr) {
+  if (!tr) return "";
+  const flat = (c) => Math.round(Math.abs(c) * 9 / 5) === 0;
+  const by = (c) => dual(`${Math.round(Math.abs(c) * 9 / 5)} °F`, `${Math.abs(c).toFixed(1)} °C`, briefNum);
+  const week = tr.days === 7, day = onDay(tr.since_utc).replace(" ", "\u00a0");
+  const now = flat(tr.change_c) ? `about the same as ${week ? "a week ago" : `on ${day}`}`
+    : `${tr.change_c > 0 ? "up" : "down"} ${by(tr.change_c)} ${week ? "in the past week" : `since ${day}`}`;
+  const b = tr.before_c;
+  if (b == null || (flat(b) ? flat(tr.change_c) : !flat(tr.change_c) && b > 0 === tr.change_c > 0)) return now;
+  return `${now} after ${flat(b) ? "holding steady" : `${b > 0 ? "warming" : "cooling"} ${by(b)}`} the week before`;
+}
+// Why the shark buoys are not read, Center's and South's. Where one is now is
+// where it last was, so a word past 48 h is dated ("as of Dec 20"). Of two in
+// the water, the newer reading; on one day, Center's.
+function briefSharkBuoys(hubs) {
+  const day = (iso) => onDay(iso).replace(" ", "\u00a0");
+  const whose = (h) => `${SHORT[h.break]}'s`;
+  const asOf = (h) => (h.fresh ? "" : `, as of ${day(h.at_utc)}`);
+  const out = hubs.filter((h) => h.state === "out");
+  const read = hubs.filter((h) => h.state === "in" && h.c != null)
+    .sort((p, q) => coastDay(Date.parse(q.observed_utc)).localeCompare(coastDay(Date.parse(p.observed_utc))))[0];
+  const silent = hubs.filter((h) => !out.includes(h) && !(h.state === "in" && h.c != null));
+  const quiet = `in ${BRIEF_WATER_LOOKBACK_D} days`;
+  if (read) {
+    const same = (h) => coastDay(Date.parse(h.at_utc)) === coastDay(Date.parse(read.observed_utc));
+    return `${whose(read)} shark buoy last read ${briefTemp(read.c, true)} on ${day(read.observed_utc)}`
+      + ` at ${clockHeld(read.observed_utc)}`
+      + out.map((h) => `; ${whose(h)} is out of the water${same(h) ? "" : asOf(h)}`).join("") + ".";
+  }
+  if (out.length && out.length === hubs.length) {
+    const oldest = [...out].sort((p, q) => Date.parse(p.at_utc) - Date.parse(q.at_utc))[0];
+    return (out.length > 1 ? "Coronado's shark buoys are" : `${whose(out[0])} shark buoy is`)
+      + ` out of the water${asOf(oldest)}.`;
+  }
+  if (out.length) {
+    return `${whose(out[0])} shark buoy is out of the water${asOf(out[0])}; no reading from ${whose(silent[0])} ${quiet}.`;
+  }
+  return silent.length ? `No reading from Coronado's shark buoys ${quiet}.` : "";
+}
+// The sentence and its tapped line, or null with nothing to say.
+function briefWaterLine(B) {
+  const c = B.conditions || {}, water = c.water, hubs = c.water_hubs || [];
+  const known = water && water.c != null;
+  if (!known && !c.water_last && !hubs.length) return null;
+  const hub = known && water.source === "sharklab";
+  const trend = known ? briefWaterTrend((c.trends || {}).water) : "";
+  const where = hub ? `${SHORT[water.break] || "Coronado"}'s shark buoy`
+    : known ? `${briefBuoy(B, water.station)}, ${dual(`${Math.round(BRIEF_BUOY_KM * MI_PER_KM)} mi`, `${BRIEF_BUOY_KM} km`)} offshore` : "";
+  const heard = hubs.map((h) => h.at_utc).filter(Boolean).sort().pop();
+  const said = [known ? `The water is ${briefTemp(water.c, true)} at ${where}${trend && `, ${trend}`}.`
+    : "There is no current water temperature.", hub ? "" : briefSharkBuoys(hubs)].filter(Boolean).join(" ");
+  const when = [
+    hub ? `${briefAgo(water.observed_utc, B)} · Shark Lab hub, ${SHORT[water.break] || "Coronado"}`
+      : known ? `${briefAt(water.observed_utc, B)} · ${feedName(water.station)}`
+        : c.water_last ? `${feedName(c.water_last.station)} last read ${briefAt(c.water_last.observed_utc, B)}` : "",
+    trend && "trend from 24 h averages",
+    heard ? `Shark Lab hubs last reported ${briefAt(heard, B)}` : ""].filter(Boolean).join(" · ");
+  return {said, when};
+}
+function briefWaterBlock(r) {
+  const open = BRIEF_ROWS.has(r.key);
+  return `<button type="button" class="brief-sun" data-brief-row="${r.key}" aria-expanded="${open}">`
+    + `<svg class="sun" viewBox="0 0 24 24" aria-hidden="true">${WATER_MARK}</svg><span>${r.said}</span></button>`
+    + `<div class="brief-when brief-when-sun"${open ? "" : " hidden"}>${r.when}</div>`;
+}
 function briefConditions(B) {
   const c = B.conditions || {};
-  const water = c.water, w = c.weather || {}, T = c.trends || {};
+  const w = c.weather || {}, T = c.trends || {};
   const knzy = "METAR KNZY";
   const out = [];
   const row = (key, label, value, at, src, tr, extra = {}) => out.push({key, label, value, at, src,
     dir: tr ? tr.dir : null, was: tr ? tr.was_utc : null,
     trend: tr && tr.spark ? briefSpark(tr.spark, tr.window_h) : "",
     window: tr && tr.window_h ? briefWindow(tr.window_h) : "", ...extra});
-  // A Coronado hub's receiver first, 46232 only as the fallback (owner's
-  // call, 2026-10-29; BRIEFING §47), one source for the value, arrow and line.
-  if (water && water.c != null) {
-    const hub = water.source === "sharklab";
-    row("water", "Water", briefTemp(water.c, true), water.observed_utc,
-        hub ? `Shark Lab hub, ${SHORT[water.break] || "Coronado"}`
-          : feedName(water.station),
-        T.water, hub ? {daysAgo: true} : {});
-  } else if (c.water_last) {
-    // Neither current: the row says so, and tapped, when each source last
-    // read (owner's call, 2026-10-31) -- never a lapsed value.
-    const {hub, buoy} = c.water_last;
-    out.push({key: "water", label: "Water", value: "No current reading", dir: null, was: null,
-      trend: "", window: "", when: [
-        hub ? `Shark Lab hub, ${SHORT[hub.break] || "Coronado"}, last read ${briefAgo(hub.observed_utc, B)}`
-          : `No Shark Lab hub reading in ${BRIEF_WATER_LOOKBACK_D} days`,
-        buoy ? `${feedName(buoy.station)} last read `
-          + briefAt(buoy.observed_utc, B) : null].filter(Boolean).join(" · ")});
-  }
+  const said = briefWaterLine(B);
+  if (said) out.push({key: "water", ...said});
   if (w.air_c != null) row("air", "Air", briefTemp(w.air_c), w.observed_utc, knzy, T.air);
   if (w.humidity_pct != null) {
     row("humidity", "Humidity", briefNum(`${Math.round(w.humidity_pct)}%`), w.observed_utc, knzy, T.humidity);
@@ -3886,16 +3954,17 @@ function briefConditions(B) {
   }
   return out;
 }
-// A row's words, for docs/briefing_wording.md: its name, value and arrow.
-const briefCondText = (r) => `${r.label} ${r.value}${r.dir ? `, ${r.dir}` : ""}`;
+// A row's words, for docs/briefing_wording.md: its name, value and arrow; the
+// water's, its sentence.
+const briefCondText = (r) => r.said || `${r.label} ${r.value}${r.dir ? `, ${r.dir}` : ""}`;
 // A reading from the day before says so: the hubs' water arrives a day
 // late, as the lab loads it each night (owner's call, 2026-10-29: in the
 // tapped text only, never in the row).
 const briefAgo = (iso, B) => (coastDay(Date.parse(iso)) === coastDay(Date.parse(B.built_utc) - 864e5)
   ? `yesterday, ${clockHeld(iso)}` : briefAt(iso, B));
 // What a tapped row says: when, by what, and against when.
-const briefRowWhen = (r, B, at = r.daysAgo ? briefAgo : briefAt) => r.when || [r.at ? at(r.at, B) : null, r.src,
-  r.dir && r.was ? `${BRIEF_AGAINST[r.dir]} ${at(r.was, B)}` : null].filter(Boolean).join(" · ");
+const briefRowWhen = (r, B) => [r.at ? briefAt(r.at, B) : null, r.src,
+  r.dir && r.was ? `${BRIEF_AGAINST[r.dir]} ${briefAt(r.was, B)}` : null].filter(Boolean).join(" · ");
 // Which rows are open, across a redraw (not a reload).
 const BRIEF_ROWS = new Set();
 function briefCondRow(r, B) {
@@ -5480,7 +5549,7 @@ function briefingFold(B) {
     // from the alerts to the day's sunrise and sunset, which stayed: the
     // next of the two since 2026-12-20.
     sun && `<div class="brief-block brief-sunblock">${sun}</div>`,
-    waterRows.length && `<div class="brief-block brief-cond brief-water">${waterRows.map((r) => briefCondRow(r, B)).join("")}</div>`,
+    waterRows.length && `<div class="brief-block brief-cond brief-water">${waterRows.map(briefWaterBlock).join("")}</div>`,
     parts.water_quality.length && wqBlock(B, parts.water_quality),
     otherRows.length && `<div class="brief-block brief-cond">${otherRows.map((r) => briefCondRow(r, B)).join("")}</div>`,
   ].filter(Boolean);
