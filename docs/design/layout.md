@@ -145,6 +145,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         against the aperture                        [built]
       bending.py        which way each offshore heading arrives in 5 m,
                         per break, into docs.html's swell-bend table [built]
+      swellfan.py       PRECOMPUTE (numpy, scipy): the fan LIVE's swell lines are
+                        drawn on, fitted to first-arrival crests over the
+                        seabed grids, into forecast.html's SWELL_FAN; a
+                        drawing's shape, read by nothing in the chain [built]
       surfzone.py       5 m to the break on each profile at the tide,
                         Battjes–Janssen, pure Python                [built]
       tidesite.py       the bay gauge's level carried to the open coast

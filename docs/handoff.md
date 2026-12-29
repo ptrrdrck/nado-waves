@@ -2009,56 +2009,14 @@ sentence".
 
 Owner's request, 2026-12-29. app_surface.md, "The swell lines".
 
-92. **Lines that move with the lead swell's direction and period and refract
-    to the card's foot** -- built; the boxes opaque (owner's call, same day).
-    **Settled (owner, 2026-12-29):** real-time pace; every swell the headline
-    says instead of the picked break's lead; the second and later swells fainter than the first, in proportion to the
-    energy they carry beside it (heights squared, as a train's share is).
-    **In a mock, not in the app yet** (the private artifact "Nado Waves mock:
-    swell lines"; its block, from `SWELL_BENDS` to `swellLines`, takes the
-    place of the app's): those, five real readings of one to four swells, and
-    what is still the owner's to pick:
-    - *Speed by period* (asked for): as built every swell moved at 6 px/s,
-      its spacing going by the period. Now spacing goes by its square and
-      speed by the period, as in deep water, a 14 s swell as before.
-    - *One facing* (after the owner found south swells too slanted): every
-      swell against Center's normal. It replaces their pick of an hour
-      before, each at the break where it is tallest: S to SW swells are
-      tallest at North (11 of 12 over 60 readings), which faces 20-27
-      degrees south of the others, so they came in a median 19 degrees off
-      square against 7.5 at Center, and SSW and W 70 degrees apart were
-      drawn 43 apart.
-    - *Bend:* as built, or two that end flatter but bend late, over the shut
-      card's own height, so the lines do not bunch far up the card (the
-      owner's correction to a first pair that did). For 14.3 s at 56 degrees
-      the spacing halves 91 px down as built, 154 and 189 px in these, and
-      the foot is 9, 6 and 4 degrees. Lines closer than as built ever puts
-      them are thinned.
-    - *High bend* (the owner's idea): those two turning where as built does
-      but never done turning (`SWELL_ARCS`), so each line is open on its
-      upper left and closes only as it runs flat to its lower right. No
-      closer than as built until about the last 55 px of a 287 px card.
-    - *Fan* (asked for): one drawing turned about a point below the card's
-      foot, off its right side, instead of slid along it, so the lines are
-      flat at the right and still slanted at the left. Its table
-      (`SWELL_FAN`, 2 KB: heading by period) is fitted to first-arrival
-      crests over `data/bathymetry` (linear waves, 80 m cells, Center in the
-      middle of the foot, 11 km of sea on the card, where the turn begins);
-      the scripts are the artifact's `fan-fit.txt` and would have to come
-      into the repo, with a test, if it is picked.
-    **Which is most like Coronado** (asked): the fan. A 14.3 s swell from 277
-    turns evenly from about 11 km out: 60 degrees off Center's normal there,
-    48 at 7 km, 34 at 4, 17 at 1.5, 10 at 0.4; and it swings round Point Loma,
-    so near the beach it lies near flat in the point's lee and at 30-40
-    degrees at the card's left. Miss against those crests, lean and spacing:
-    fan 7 degrees and 13%, Flatter low 9 and 37%, Flattest low 11 and 37%,
-    Flatter high 14 and 46%, Flattest high 15 and 63%, as built 17 and 51%.
-    Computed, not observed, and one clean swell: the shelf scrambles real
-    rays (BRIEFING section 45).
-    - *Color:* as built (`--surf`, the selected top tab's blue, at 24%), that
-      blue whole, or at half.
-    Four drawings in Chromium: scroll 60 fps at full speed, as with none; at
-    a quarter CPU 47-52 against 55-59, slid or turned alike.
-    **Then:** the owner's look on an iPhone (smoothness, and that the card's
-    words sit still over the moving layers). docs.html does not mention the
-    lines (offered, not answered).
+92. **Lines that move with the headline's swells and refract to the card's
+    foot** -- built, tried as options in the private artifact "Nado Waves
+    mock: swell lines", and built again as the owner picked (2026-12-29): the
+    fan, as-built color, speed by period, one facing, every swell the headline
+    says, fading below the shut card's foot; 160 and 170 degrees added to its
+    table (`forecast.swellfan`). The options turned down and the numbers are
+    in the design doc. **Open:**
+    - the owner's try on an iPhone: whether scrolling holds up with four
+      swells (LIVE's own readings, or the artifact's fourth).
+    - `docs.html` says nothing of the lines; a sentence was offered and not
+      answered.

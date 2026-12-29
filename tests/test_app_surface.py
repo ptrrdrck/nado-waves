@@ -8481,86 +8481,104 @@ class TestThePatternBox:
 
 class TestTheSwellLines:
     """The lines moving behind LIVE's Swell card (owner's request, 2026-12-29;
-    app_surface.md, "The swell lines")."""
+    app_surface.md, "The swell lines"): a fan, turned. Its table is
+    `forecast.swellfan`'s, held to the seabed in test_swellfan.py."""
 
-    CODE = SOURCE[SOURCE.index("const SWELL_SEA = "):SOURCE.index("// One drawing at a time, kept and put into")]
-    DRAWN = SOURCE[SOURCE.index("const SWELL_DRAWN = "):SOURCE.index("function swellCard({")]
+    CODE = SOURCE[SOURCE.index("const SWELL_FAN = "):SOURCE.index("// A drawing a swell, each kept and put into")]
+    DRAWN = SOURCE[SOURCE.index("const SWELL_ROOM = "):SOURCE.index("function swellCard({")]
 
     def _js(self, script):
-        heading = SOURCE[SOURCE.index("const fcHeading = "):]
-        prelude = ("const ORDER = ['coronado_north', 'coronado_center', 'coronado_south'];\n"
-                   + heading[:heading.index("\n") + 1] + _lift("rankByEnergy") + self.CODE + """
-// A crest's degrees off the foot where it crosses `y`.
-function slope(b, y) {
-  for (const line of swellCrests(b, 0, 400, 900, 1)) {
-    for (let i = 1; i < line.length; i++) {
-      const [[x0, y0], [x1, y1]] = [line[i - 1], line[i]];
-      if ((y0 - y) * (y1 - y) <= 0) return Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
-    }
-  }
-}
-""")
-        return json.loads(_node_run(prelude + f"console.log(JSON.stringify({script}));"))
+        return json.loads(_node_run(self.CODE + """
+const drawn = (from, period, w = 358, tall = 287) => {
+  const fan = swellFan({from, period}, w, tall), {box, out} = swellCrests(fan, w, tall + 60);
+  return {fan, box, lines: out.map((l) => l.map(([x, y]) => [x + box[0], y + box[1]]))};
+};
+// Every crest crossing the upright at `x`, from the top: [y, degrees off the foot].
+const across = ({lines}, x) => lines.flatMap((l) => l.slice(1).flatMap(([x1, y1], i) => {
+  const [x0, y0] = l[i];
+  return (x0 - x) * (x1 - x) <= 0 && x0 !== x1
+    ? [[y0 + (y1 - y0) * (x - x0) / (x1 - x0), Math.atan((y1 - y0) / (x1 - x0)) * 180 / Math.PI]] : [];
+})).sort((a, b) => a[0] - b[0]);
+const near = (list, y) => list.reduce((a, b) => (Math.abs(b[0] - y) < Math.abs(a[0] - y) ? b : a));
+""" + f"console.log(JSON.stringify({script}));"))
 
-    def test_they_enter_at_the_swells_direction_and_turn_to_the_foot(self):
-        """At the card's top a crest stands square to where the swell comes
-        from offshore; by the foot it lies within 16 degrees of it, as the
-        break tables say swell arrives (BRIEFING §45). West's comes from the
-        right, falling to the right; south of the normal, the other way."""
-        for period, off in ((14.3, 56), (11.8, 76), (17.4, -16), (10, 40)):
-            top, foot = self._js(f"(() => {{const b = swellBend({{period: {period}, off: {off}}});"
-                                 " return [slope(b, 1), slope(b, 289)];})()")
-            assert top == pytest.approx(off, abs=2.5), (period, off)
-            assert 0 < abs(foot) <= 16 and foot * off > 0, (period, off, foot)
+    def test_a_west_swell_swings_round_behind_point_loma(self):
+        """It comes in from the card's right, falling to the right, steep at
+        the top; by the foot it lies near flat at the right and is still
+        slanted at the left (what the owner pictured, 2026-12-29)."""
+        top, left, right = self._js("(() => { const d = drawn(277, 14.3); return "
+                                    "[near(across(d, 180), 10)[1], near(across(d, 40), 270)[1], near(across(d, 270), 270)[1]]; })()")
+        assert 50 < top < 70
+        assert 20 < left < 40
+        assert 0 < right < 15
 
-    def test_a_long_swell_turns_sooner_than_a_short_one(self):
-        long, short = self._js("[17, 7].map((period) => slope(swellBend({period, off: 50}), 90))")
-        assert long < short - 10
+    def test_a_south_swell_comes_nearly_straight_in(self):
+        """The beach faces south-west: a long one from the south lies within
+        15 degrees of the foot, a short one from the south-east rises to the
+        right, from the card's left."""
+        long, short = self._js("[drawn(172, 16.7), drawn(163, 8.5)].map((d) => near(across(d, 180), 140)[1])")
+        assert abs(long) < 15
+        assert short < -25
 
-    def test_one_run_along_the_picture_is_the_picture_again(self):
-        """What lets one drawing slide forever: moved a `run`, it is itself,
-        turned lines and all. Leftward for a swell from the right."""
-        runs = self._js("""[56, -16].map((off) => {
-          const b = swellBend({period: 14.3, off}), w = Math.abs(b.run);
-          const at = (x) => swellCrests(b, x, x + 1, 900, 1).map((l) => l[0][1]).filter((y) => y > 0 && y < 900);
-          return [b.run, at(20), at(20 + w)];
-        })""")
-        assert runs[0][0] > 0 > runs[1][0]
-        for _, here, along in runs:
-            assert len(here) > 5
-            assert here == pytest.approx(along, abs=1e-6)
+    def test_a_step_on_it_is_the_picture_again(self):
+        """What lets one drawing turn forever: turned a step about its point,
+        every crest over the card stands where the next one stood; and all
+        that turns onto the card in that time is drawn."""
+        for args in ("277, 14.3", "215, 16.7", "163, 5", "290, 22", "270, 12, 760, 287", "270, 12, 1038, 733"):
+            got = self._js(f"""(() => {{
+              const d = drawn({args}), {{x, y, step}} = d.fan, w = [{args}][2] || 358, tall = [{args}][3] || 287;
+              const turned = {{lines: d.lines.map((l) => l.map(([a, b]) => [
+                x + (a - x) * Math.cos(step) + (b - y) * Math.sin(step), y - (a - x) * Math.sin(step) + (b - y) * Math.cos(step)]))}};
+              return [.03, .5, .97].map((u) => [d, turned].map((p) => across(p, u * w).map((c) => c[0]).filter((v) => v > 2 && v < tall - 2)));
+            }})()""")
+            for here, along in got:
+                assert len(here) >= 2, args
+                assert here == pytest.approx(along, abs=.4), args
+
+    def test_spacing_goes_by_the_square_of_the_period(self):
+        """Twice the period, four times as far apart in deep water and so
+        twice as fast across the card; never closer than `least`, or a 4 s
+        sea is a hatch."""
+        gaps = self._js("""[3, 5, 8, 16, 20].map((T) => { const f = swellFan({from: 230, period: T}, 358, 287);
+          const at = SWELL_FAN.rows.find((r) => r[0] === 230)[2], P = SWELL_FAN.periods, j = Math.max(0, Math.min(4, P.findIndex((p) => p >= T) - 1));
+          const u = Math.max(0, (T - P[j]) / (P[j + 1] - P[j])); return f.step / ((at[j][0] + (at[j + 1][0] - at[j][0]) * u) * 1e-5); })""")
+        assert gaps == pytest.approx([14, 14, 6 * 64 / 14, 6 * 256 / 14, 6 * 400 / 14], rel=1e-3)
 
     def test_the_period_is_real_time_and_no_script_runs_a_frame(self):
-        """A `run` every period, counted from the page's own clock, so the
+        """A step every period, counted from the page's own clock, so the
         minute's redraw moves nothing (as the tide ring, `ringNow`)."""
-        assert "{duration: b.period * 1000, iterations: Infinity}).startTime = 0;" in self.DRAWN
-        assert "translateX(${-b.run}px)" in self.DRAWN
+        assert "{duration: swell.period * 1000, iterations: Infinity}).startTime = 0;" in self.DRAWN
+        assert "rotate(${-fan.step}rad)" in self.DRAWN
         for gone in ("requestAnimationFrame", "setInterval", "setTimeout", "<canvas"):
             assert gone not in self.DRAWN, gone
         assert "stillMotion()" in self.DRAWN
 
-    def test_the_swell_they_draw(self):
-        """The picked break's lead swell against its own shore normal, never
-        local chop; the biggest break's with none picked; none once the
-        reading is stale, or with no swell in it."""
+    def test_the_swells_they_draw(self):
+        """Every one the headline says and no other (owner's picks,
+        2026-12-29): each by its own heading and period, the rest fainter by
+        their energy beside the first; none where the headline has none, or
+        once the reading is stale."""
         got = self._js("""(() => {
-          const t = (from_deg, period_s, more = {}) => ({from_deg, period_s, ...more});
-          const cards = [
-            {id: 'coronado_north', hsWindow: .8, normal: 194, trains: [t(270, 11.8), t(219, 13.3)]},
-            {id: 'coronado_center', hsWindow: 1.3, normal: 214, trains: [t(260, 1.7, {local: true}), t(272, 13.3)]},
-            {id: 'coronado_south', hsWindow: 1.5, normal: 221, trains: [t(277, 14.3)]},
-          ];
-          const one = (from, normal) => swellLead([{id: 'x', hsWindow: 1, normal, trains: [t(from, 12)]}], 'x').off;
-          return [swellLead(cards, 'coronado_north'), swellLead(cards, 'coronado_center'), swellLead(cards, null),
-                  swellLead(cards, 'coronado_south', true), swellLead([], null),
-                  swellLead([{id: 'x', normal: 200, trains: [t(260, 2, {local: true})]}], 'x'),
-                  [one(350, 10), one(214, 214), one(212, 214), one(300, 194)]];
+          const breaks = [{id: 'coronado_south', hs_m: 1.5}];
+          const trains = [{period_s: 14.3, from_deg: 277, hs_m: 1}, {period_s: 16.7, from_deg: 205, hs_m: .5},
+                          {period_s: null, from_deg: 270, hs_m: .4}, {period_s: 4.2, from_deg: null, hs_m: .4},
+                          {period_s: 9, from_deg: 268, hs_m: 1.1}, {period_s: 11, from_deg: 250}];
+          return [swellsSaid({breaks, trains}), swellsSaid({breaks, trains, dark: true}), swellsSaid({breaks: [], trains}),
+                  swellsSaid({breaks}), swellsSaid(null)];
         })()""")
-        assert got[0] == {"period": 11.8, "off": 76}
-        assert got[1] == {"period": 13.3, "off": 58}
-        assert got[2] == {"period": 14.3, "off": 56}
-        assert got[3:6] == [None, None, None]
-        assert got[6] == [-20, 5, -5, 80]
+        assert got[0] == [{"period": 14.3, "from": 277, "energy": 1}, {"period": 16.7, "from": 205, "energy": .25},
+                          {"period": 9, "from": 268, "energy": 1}, {"period": 11, "from": 250, "energy": 1}]
+        assert got[1:] == [[], [], [], []]
+        assert "nowIsStale() ? [] : swellsSaid(BRIEFING && BRIEFING.swell)" in self.DRAWN
+
+    def test_they_fade_below_the_shut_cards_foot(self):
+        """Over an open tray (owner's liking, 2026-12-29)."""
+        css = SOURCE[:SOURCE.index("</style>")]
+        rule = css[css.index(".swell-lines::after{"):]
+        rule = rule[:rule.index("}")]
+        assert "top:var(--foot,100%)" in rule and "linear-gradient(transparent,var(--card) 60px)" in rule
+        assert 'room.style.setProperty("--foot", `${tall}px`)' in self.DRAWN
+        assert self._js("SWELL_SEA.past") == 60
 
     def test_live_only_and_never_through_its_boxes(self):
         """The request was LIVE's card; the boxes stay opaque (owner's call,
