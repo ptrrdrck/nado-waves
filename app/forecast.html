@@ -12364,8 +12364,8 @@ function swellCard({label, buoy, station, stationName = null, others = [], cards
                     due = "", measured = null, chart = false, origin = null, buoyRose = "", buoyAged = "",
                     lead = "", buoyPills = false, headline = "", tray = false, below = "", lines = false}) {
   if (WIDE()) {
-    return swellWide({label, buoy, station, stationName, others, cards, source, due, measured, chart,
-                      origin, buoyRose, buoyAged, lead, headline, below, lines});
+    return swellWide({label, buoy, station, stationName, others, cards, source, due, measured, chart, lines,
+                      origin, buoyRose, buoyAged, lead, headline, below});
   }
   const tabs = rankByEnergy(cards || []).map((c) => ({
     id: c.id, title: SHORT[c.id] || c.name, body: breakPanel(c), chart: !!c.chart,
@@ -12422,7 +12422,7 @@ function swellCard({label, buoy, station, stationName = null, others = [], cards
   // Buoys tab only while the tray is open (owner's call, 2026-11-27): with
   // it shut they would vanish into it. The picked tab drops its height then.
   return `<div class="cond swell" data-card="swell" data-tab="${chosen}"${buoyPills ? " data-buoy-pills" : ""}`
-    + `${tray && TRAY_OPEN ? " data-tray-open" : ""}${lines ? " data-lines" : ""}>
+    + `${lines ? " data-lines" : ""}${tray && TRAY_OPEN ? " data-tray-open" : ""}>
     ${lines ? SWELL_ROOM : ""}
     ${headRow(`<span class="lbl">${label}</span>`, due)}
     ${headline}
@@ -13429,9 +13429,9 @@ function renderConditions(step, cards) {
 
   writeCards(pg(CHAIN, "conditions"), rows.join(""));
   replate();
-  if (CHAIN === "now") swellLines(cards);
   fitBriefTide();
   restorePicks();
+  if (CHAIN === "now") swellLines(cards);
   // Fill the countdowns now rather than leaving them blank until the first
   // second's tick lands.
   tickDue();
