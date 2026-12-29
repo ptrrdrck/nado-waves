@@ -2034,6 +2034,10 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
       the spacing halves 91 px down as built, 154 and 189 px in these, and
       the foot is 9, 6 and 4 degrees. Lines closer than as built ever puts
       them are thinned.
+    - *High bend* (the owner's idea): those two turning where as built does
+      but never done turning (`SWELL_ARCS`), so each line is open on its
+      upper left and closes only as it runs flat to its lower right. No
+      closer than as built until about the last 55 px of a 287 px card.
     - *Color:* as built (`--surf`, the selected top tab's blue, at 24%), that
       blue whole, or at half.
     Four drawings at a quarter CPU in Chromium: scroll 54-59 fps against
