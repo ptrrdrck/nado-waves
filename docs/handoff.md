@@ -2011,8 +2011,22 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
 
 92. **Lines that move with the lead swell's direction and period and refract
     to the card's foot** -- built; the boxes opaque (owner's call, same day).
-    **Open:** the owner's look on an iPhone (smoothness, and that the card's
-    words sit still over the moving layer); the lines' strength
-    (`--swell-line`), spacing (`SWELL_SEA.px`) and real-time pace are a
-    session's picks, not the owner's. docs.html does not mention the lines
-    (not asked for).
+    **Settled (owner, 2026-12-29):** real-time pace, and the lines' strength
+    as built.
+    **Tweaks in a mock, not in the app** (the private artifact "Nado Waves
+    mock: swell lines"; its block, from `SWELL_BENDS` to `swellLines`, takes
+    the place of the app's): every swell the headline says, instead of the
+    picked break's lead, each at the facing of the break that has it (by
+    `same_swell`), of the tallest-breaking one where several do; two flatter
+    bends, their lines thinned where they sit closer than as built, so the
+    foot is no darker; five real readings, one to four swells. Four drawings
+    cost no more than one at a quarter CPU in Chromium (idle 22% busy
+    against 23-24%, and 18-19% with none).
+    **Open:** which bend; whether "tallest" is the break's breaking height
+    (as mocked, the owner's words) or that swell's own height there. Over 60
+    published readings, 24 Nov to 29 Dec, the two pick another break for 18
+    of 95 swells and turn the lines 15 degrees or more for 7: a south swell
+    makes North tallest while the west swell barely reaches it. Then the
+    owner's look on an iPhone (smoothness, and that the card's words sit
+    still over the moving layers). docs.html does not mention the lines
+    (offered, not answered).
