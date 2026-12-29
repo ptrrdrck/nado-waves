@@ -1181,6 +1181,102 @@ longer historical forecast vs measured experience". Worked out in a mock
      open slide's uneven steps in headless Chromium follow its frame times
      while a rose's map draws; the caret moves exactly with the fold.)
 
+## The swell lines (LIVE, 2026-12-29)
+
+Owner's request: the background of LIVE's Swell card as an animation of the
+current swell's direction and period, "with lines that move across the card
+and refract toward the bottom edge of the card". `SwellLines`, `SWELL_SEA`,
+`SWELL_FAN`. LIVE only, every layout; the Forecast tab's card is as it was.
+Built once as one swell bent over straight contours, then the owner tried
+tweaks in a private mock and picked what follows, all on 2026-12-29.
+
+- **What a line is.** A crest, seen from above with the card's foot the beach
+  and the sea beyond its top, as the card's own map has it (the beach's facing
+  up, Point Loma on the right): a west swell comes in from the right.
+- **Every swell the headline says, and no other** (`swellsSaid`), from where
+  it says it comes offshore; it was the picked break's lead swell. The second
+  and later ones are fainter in proportion to the energy they carry beside the
+  first (heights squared, as a train's share of its break is). None past the
+  stale limit or with the headline dark: a moving line says now.
+- **One picture of one stretch of sea**, Center in the middle of its foot, not
+  one a break. Between the two the owner had picked each swell against the
+  break where it is tallest: S to SW swells are tallest at North (11 of 12
+  over 60 readings), which faces 20-27 degrees south of the others, so they
+  came in a median 19 degrees off square against 7.5 at Center, and SSW and W
+  70 degrees apart were drawn 43 apart. The owner found south swells too
+  slanted.
+- **The period is real time**, as asked for: a line passes any place on the
+  card every 14.3 s when the card says 14.3 s. **It sets the spacing by its
+  square and so the speed**, as in deep water; a 14 s swell's lines are 84 px
+  apart and move 6 px a second. Never closer than 14 px (a 5.7 s sea), or a
+  4 s sea would be a hatch: 2% of the headline's swells were shorter,
+  October to December.
+- **The fan** (owner's pick over the version built and two flatter ones, each
+  bending low or high on the card, for being most like Coronado). The crests
+  there do not only turn toward the beach, they swing round Point Loma: near
+  the beach they lie near flat in its lee, at the card's right, and at 30-40
+  degrees at its left. No picture that slides along the card can do that; one
+  that turns about a point below its foot, off its right side, can.
+  `forecast.swellfan` finds the point and the crests' shape for each offshore
+  heading and period, and writes `SWELL_FAN` into the page. It works the
+  crests out over `data/bathymetry` as first arrivals (the eikonal equation at
+  a linear wave's speed, 80 m cells, depths smoothed over 300 m), with 11 km
+  of sea on the card, about where the turning starts: a 14.3 s swell from 277
+  is 60 degrees off Center's normal there, 48 at 7 km, 34 at 4, 17 at 1.5 and
+  10 at 0.4. Against those crests, over the card's sea west of the point, how
+  far each version missed:
+
+  | version | lean | spacing |
+  |---|---|---|
+  | the fan | 7 degrees | 13% |
+  | flatter, bending low | 9 | 37% |
+  | flattest, bending low | 11 | 37% |
+  | flatter, bending high | 14 | 46% |
+  | flattest, bending high | 15 | 63% |
+  | as first built | 17 | 51% |
+
+  The best any sliding picture could do is 8.9. **It is a drawing, not a ray
+  trace and not observed**: one clean swell, no diffraction, and the real
+  shelf scrambles the rays (BRIEFING §45). Nothing in the chain reads it.
+- **Its headings run from 160 to 290, every 10** (the owner asked about 150 to
+  180). Land shuts the sea off below 168 (the Baja tangent), a swell's spread
+  letting a little through from further round. Over three years 46232's mean
+  direction, with the peak at 10 s or more, was 170-179 in 4.5% of readings,
+  160-169 in 0.6% and under 160 in 3 of 22,564; so 160 and 170 are in and 150
+  is not, and a swell past an end is drawn as that end. They fit a little less
+  well (6-13 degrees). A long south swell has bent along the Baja shelf before
+  the card begins and comes nearly straight in, whichever of the three it is;
+  the rows differ for the short ones, which come from the card's left.
+- **Never through the boxes** (owner's call, on the first cut, whose tabs and
+  Offshore boxes let the lines through at half strength): they are opaque.
+- **They are for the card with its tray shut**, and with it open they fade out
+  over the 60 px below where its foot was: the fan has no sea past the beach.
+  The owner likes how and where. Opening the tray changes no line.
+- **On a wider card** the fan is drawn as much bigger as covers it, its foot
+  the card's foot, its lines as far apart as ever.
+- **Color:** `--surf`, the selected top tab's blue, at 24% (25% in dark), the
+  first version's; the owner turned down the same blue whole and at half.
+- **How it moves.** Each swell is drawn once, as an SVG path, and turned one
+  step a period by the browser's compositor, on the page's timeline from 0 (as
+  the tide's ring), so the minute's redraw, which puts the same drawings into
+  the new card, moves nothing. A swell that comes or goes fades over 700 ms.
+  With reduced motion they are drawn and stand still.
+- **Two ways it was first, both dropped on measurement** (Chromium, 393 x 720
+  at 3x, a quarter of the speed): a canvas painted 30 times a second took the
+  idle page from 13% busy to 43% and the tray's drag from 51 frames a second
+  to 35; a canvas painted once and slid still cost 53% against 23, handed over
+  again on each frame the tide's ring makes. The SVG: 24% against 19.
+- **What it costs now**, four swells against none, the same Chromium, which
+  draws in software: scrolling 60 frames a second against 60 at full speed and
+  38-41 against 48-52 at a quarter; the tray opening and shutting 57-58
+  against 57-59 at full speed. Working out four swells' lines takes 2.6 ms.
+- Checked in Chromium and Playwright's WebKit: each swell's period and place
+  on the clock, no jump where the turn repeats, one drawing kept through a
+  redraw, the tabs and the tray; in Chromium at 390, 430, 820, 1100 and
+  1440 px. The owner tried it on their iPhone, in the mock running this code:
+  smooth (2026-12-29). The card is a stacking context of its
+  own (`isolation`), its words over a moving layer.
+
 ## Wind sea, driven and let go (LIVE)
 
 - **A wind sea the wind has let go of is the same words in italic**

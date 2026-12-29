@@ -2004,3 +2004,16 @@ sentence".
 91. **The hubs' position on land** (`in_water` in hubs.json) -- done.
     **Open:** check it against the tilt on the lab's first new day after the
     merge; until then the tilt alone says a buoy is out.
+
+### Group 48: the swell lines behind LIVE's Swell card -- merged (owner, 2026-12-29); branch claude/peaceful-cray-8b8ggv
+
+Owner's request, 2026-12-29. app_surface.md, "The swell lines".
+
+92. **Lines that move with the headline's swells and refract to the card's
+    foot** -- built, tried as options in the private artifact "Nado Waves
+    mock: swell lines", and built again as the owner picked (2026-12-29): the
+    fan, as-built color, speed by period, one facing, every swell the headline
+    says, fading below the shut card's foot; 160 and 170 degrees added to its
+    table (`forecast.swellfan`). The options turned down and the numbers are
+    in the design doc. Smooth on the owner's iPhone. **Open:** `docs.html`
+    says nothing of the lines; a sentence was offered and not answered.
