@@ -2038,10 +2038,27 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
       but never done turning (`SWELL_ARCS`), so each line is open on its
       upper left and closes only as it runs flat to its lower right. No
       closer than as built until about the last 55 px of a 287 px card.
+    - *Fan* (asked for): one drawing turned about a point below the card's
+      foot, off its right side, instead of slid along it, so the lines are
+      flat at the right and still slanted at the left. Its table
+      (`SWELL_FAN`, 2 KB: heading by period) is fitted to first-arrival
+      crests over `data/bathymetry` (linear waves, 80 m cells, Center in the
+      middle of the foot, 11 km of sea on the card, where the turn begins);
+      the scripts are the artifact's `fan-fit.txt` and would have to come
+      into the repo, with a test, if it is picked.
+    **Which is most like Coronado** (asked): the fan. A 14.3 s swell from 277
+    turns evenly from about 11 km out: 60 degrees off Center's normal there,
+    48 at 7 km, 34 at 4, 17 at 1.5, 10 at 0.4; and it swings round Point Loma,
+    so near the beach it lies near flat in the point's lee and at 30-40
+    degrees at the card's left. Miss against those crests, lean and spacing:
+    fan 7 degrees and 13%, Flatter low 9 and 37%, Flattest low 11 and 37%,
+    Flatter high 14 and 46%, Flattest high 15 and 63%, as built 17 and 51%.
+    Computed, not observed, and one clean swell: the shelf scrambles real
+    rays (BRIEFING section 45).
     - *Color:* as built (`--surf`, the selected top tab's blue, at 24%), that
       blue whole, or at half.
-    Four drawings at a quarter CPU in Chromium: scroll 54-59 fps against
-    58-59 with none, idle 26-30% busy against 19-24%.
+    Four drawings in Chromium: scroll 60 fps at full speed, as with none; at
+    a quarter CPU 47-52 against 55-59, slid or turned alike.
     **Then:** the owner's look on an iPhone (smoothness, and that the card's
     words sit still over the moving layers). docs.html does not mention the
     lines (offered, not answered).
