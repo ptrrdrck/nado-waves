@@ -1,0 +1,90 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.018196da8575b8afef7c95bf7fb0fe1524ea94e9.001.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.018196da8575b8afef7c95bf7fb0fe1524ea94e9.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.018196da8575b8afef7c95bf7fb0fe1524ea94e9.001.1",
+        "areaDesc": "San Diego County Coastal Areas; Orange County Coastal",
+        "geocode": {
+            "SAME": [
+                "006073",
+                "006059"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ552"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ552"
+        ],
+        "references": [],
+        "sent": "2026-12-29T14:43:00-08:00",
+        "effective": "2026-12-29T14:43:00-08:00",
+        "onset": "2026-12-29T14:43:00-08:00",
+        "expires": "2026-12-30T00:00:00-08:00",
+        "ends": "2027-01-01T16:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Minor",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "High Surf Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "High Surf Advisory issued December 29 at 2:43PM PST until January 1 at 4:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...Large breaking waves of 4-8 ft, with sets up to 10 ft.\n\n* WHERE...San Diego County Coastal Areas.\n\n* WHEN...Until 4 PM PST Friday.\n\n* IMPACTS...Dangerous swimming and surfing conditions and\nlocalized beach erosion.\n\n* ADDITIONAL DETAILS...A 4-8 ft west swell from 270 degrees, with\na period of 13-16 seconds will bring periods of high surf. A\neven larger swell looks to arrive late Friday, with the\npotential to produce surf near 15 ft and very strong rip\ncurrents.",
+        "instruction": "Inexperienced swimmers should remain out of the water due to\ndangerous surf conditions.",
+        "response": "Avoid",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "CFWSGX"
+            ],
+            "WMOidentifier": [
+                "WHUS46 KSGX 292243"
+            ],
+            "NWSheadline": [
+                "HIGH SURF ADVISORY REMAINS IN EFFECT UNTIL 4 PM PST FRIDAY"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.CON.KSGX.SU.Y.0011.000000T0000Z-270102T0000Z/"
+            ],
+            "eventEndingTime": [
+                "2027-01-01T16:00:00-08:00"
+            ],
+            "expiredReferences": [
+                "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5562b23fa0abf3ab12edfbb0823ace30abec5caf.002.1,2026-12-29T00:40:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.5562b23fa0abf3ab12edfbb0823ace30abec5caf.001.1,2026-12-29T00:40:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.24534dc93b5b4f95cf1415564f0affc78427ade9.002.1,2026-12-28T12:21:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.24534dc93b5b4f95cf1415564f0affc78427ade9.001.1,2026-12-28T12:21:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.8b3ac2368b3afce66b5d776d8f2056d6ad6ce7e5.002.1,2026-12-28T00:52:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.8b3ac2368b3afce66b5d776d8f2056d6ad6ce7e5.001.1,2026-12-28T00:52:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.f47ee70ba49d3a501505e018cdefc2d5d1e762ae.002.2,2026-12-27T13:56:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.f47ee70ba49d3a501505e018cdefc2d5d1e762ae.001.2,2026-12-27T13:56:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.2d12e3ce9ef3e82259fe3bfb8098a67abd92db79.002.2,2026-12-27T00:53:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.2d12e3ce9ef3e82259fe3bfb8098a67abd92db79.001.1,2026-12-27T00:53:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.d5a3d97b13f1f1dd00515b4db460b7cad0069efb.001.2,2026-12-26T21:40:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.2d9eb23316a3f64005f0931ce1b4987c747c40fe.001.2,2026-12-26T12:40:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a36844d38e985fe3fcfa3b53488e06a699b8c6ab.001.2,2026-12-26T01:35:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.08cd5ac232140cf4b15bc69d9bb14225c8dae23d.001.1,2026-12-25T12:18:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "SUY"
+            ]
+        }
+    }
+}
