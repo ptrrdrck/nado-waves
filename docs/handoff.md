@@ -2012,14 +2012,22 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
 92. **Lines that move with the lead swell's direction and period and refract
     to the card's foot** -- built; the boxes opaque (owner's call, same day).
     **Settled (owner, 2026-12-29):** real-time pace; every swell the headline
-    says instead of the picked break's lead, each at the facing of the break
-    where that swell itself is tallest (the row the headline took it from);
-    the second and later swells fainter than the first, in proportion to the
+    says instead of the picked break's lead; the second and later swells fainter than the first, in proportion to the
     energy they carry beside it (heights squared, as a train's share is).
     **In a mock, not in the app yet** (the private artifact "Nado Waves mock:
     swell lines"; its block, from `SWELL_BENDS` to `swellLines`, takes the
     place of the app's): those, five real readings of one to four swells, and
-    two choices still the owner's:
+    what is still the owner's to pick:
+    - *Speed by period* (asked for): as built every swell moved at 6 px/s,
+      its spacing going by the period. Now spacing goes by its square and
+      speed by the period, as in deep water, a 14 s swell as before.
+    - *One facing* (after the owner found south swells too slanted): every
+      swell against Center's normal. It replaces their pick of an hour
+      before, each at the break where it is tallest: S to SW swells are
+      tallest at North (11 of 12 over 60 readings), which faces 20-27
+      degrees south of the others, so they came in a median 19 degrees off
+      square against 7.5 at Center, and SSW and W 70 degrees apart were
+      drawn 43 apart.
     - *Bend:* as built, or two that end flatter but bend late, over the shut
       card's own height, so the lines do not bunch far up the card (the
       owner's correction to a first pair that did). For 14.3 s at 56 degrees
@@ -2028,8 +2036,8 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
       them are thinned.
     - *Color:* as built (`--surf`, the selected top tab's blue, at 24%), that
       blue whole, or at half.
-    Four drawings at a quarter CPU in Chromium: scroll 54-55 fps against 58
-    with none, idle 29-30% busy against 22-24%.
+    Four drawings at a quarter CPU in Chromium: scroll 54-59 fps against
+    58-59 with none, idle 26-30% busy against 19-24%.
     **Then:** the owner's look on an iPhone (smoothness, and that the card's
     words sit still over the moving layers). docs.html does not mention the
     lines (offered, not answered).
