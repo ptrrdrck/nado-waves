@@ -2005,7 +2005,7 @@ sentence".
     **Open:** check it against the tilt on the lab's first new day after the
     merge; until then the tilt alone says a buoy is out.
 
-### Group 48: the swell lines behind LIVE's Swell card -- built, no PR yet; branch claude/peaceful-cray-8b8ggv
+### Group 48: the swell lines behind LIVE's Swell card -- merged (owner, 2026-12-29); branch claude/peaceful-cray-8b8ggv
 
 Owner's request, 2026-12-29. app_surface.md, "The swell lines".
 
@@ -2015,8 +2015,5 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
     fan, as-built color, speed by period, one facing, every swell the headline
     says, fading below the shut card's foot; 160 and 170 degrees added to its
     table (`forecast.swellfan`). The options turned down and the numbers are
-    in the design doc. **Open:**
-    - the owner's try on an iPhone: whether scrolling holds up with four
-      swells (LIVE's own readings, or the artifact's fourth).
-    - `docs.html` says nothing of the lines; a sentence was offered and not
-      answered.
+    in the design doc. Smooth on the owner's iPhone. **Open:** `docs.html`
+    says nothing of the lines; a sentence was offered and not answered.

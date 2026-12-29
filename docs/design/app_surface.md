@@ -1273,7 +1273,8 @@ tweaks in a private mock and picked what follows, all on 2026-12-29.
 - Checked in Chromium and Playwright's WebKit: each swell's period and place
   on the clock, no jump where the turn repeats, one drawing kept through a
   redraw, the tabs and the tray; in Chromium at 390, 430, 820, 1100 and
-  1440 px. **Not tried on an iPhone.** The card is a stacking context of its
+  1440 px. The owner tried it on their iPhone, in the mock running this code:
+  smooth (2026-12-29). The card is a stacking context of its
   own (`isolation`), its words over a moving layer.
 
 ## Wind sea, driven and let go (LIVE)
