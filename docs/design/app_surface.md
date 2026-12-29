@@ -1181,6 +1181,56 @@ longer historical forecast vs measured experience". Worked out in a mock
      open slide's uneven steps in headless Chromium follow its frame times
      while a rose's map draws; the caret moves exactly with the fold.)
 
+## The swell lines (LIVE, 2026-12-29)
+
+Owner's request: the background of LIVE's Swell card as an animation of the
+current swell's direction and period, "with lines that move across the card
+and refract toward the bottom edge of the card". `SwellLines`, `SWELL_SEA`.
+LIVE only, every layout; the Forecast tab's card is as it was.
+
+- **What a line is.** A crest, seen from above with the card's foot the beach
+  and the sea beyond its top, as the card's own map has it (the break's facing
+  up, Point Loma on the right): a west swell comes in from the right.
+- **Which swell** (`swellLead`): the picked break's lead one, from where it
+  comes offshore, against that break's own shore normal (never one number for
+  "Coronado"), so North's lines stand steeper than South's on the same buoy.
+  On the Buoys tab, the last break's; on the wide layouts, where every break
+  is on screen, the biggest break's, which is the headline's. Never local chop.
+  None past the stale limit or with no swell: a moving line says now.
+- **The period is real time.** A line passes any place on the card, and one
+  reaches the foot, every 14.3 s when the card says 14.3 s.
+- **The bend is Snell's law** (`swellBend`): linear waves over a bottom that
+  shoals straight up the card. They enter at the reported angle and lie within
+  16 degrees of the foot by the bottom, as BRIEFING §45 says swell arrives; a
+  long swell turns sooner than a short one. It is a drawing, not a ray trace:
+  the real shelf scrambles the rays (§45), and a line's spacing goes by the
+  period (6 px a second), not its square, or a 5 s sea would be a hatch.
+  A swell within 5 degrees of straight in is drawn 5 off, one past 80 at 80.
+- **Never through the boxes** (owner's call, same day, on the first cut, whose
+  tabs and Offshore boxes let the lines through at half strength): they are
+  opaque. So the bottom shoals fast at first and most of the turn is under the
+  headline, over the card's first 290 px, its height with the tray shut. The
+  lines run on as they are below that: opening the tray changes none of them.
+- **How it moves.** The part of a wave along the beach never changes as it
+  refracts, so the picture moved along by one alongshore wavelength (`run`) is
+  the picture again, bend and all. It is drawn once, as an SVG path, and slid a
+  `run` a period by the browser's compositor, on the page's timeline from 0
+  (as the tide's ring), so the minute's redraw, which puts the same drawing
+  into the new card, moves nothing. A swell or a break that changes fades over
+  in 700 ms. With reduced motion it is drawn and stands still.
+- **Two ways it was first, both dropped on measurement** (Chromium, 393 x 720
+  at 3x, a quarter of the speed): a canvas painted 30 times a second took the
+  idle page from 13% busy to 43% and the tray's drag from 51 frames a second
+  to 35; a canvas painted once and slid still cost 53% against 23, handed over
+  again on each frame the tide's ring makes. The SVG: 24% against 19 idle, the
+  tray's drag 51 frames a second against 46, a scroll 57 against 59 (four
+  runs each).
+- Checked in Chromium and Playwright's WebKit: the speed and the place at a
+  given moment as worked out, one drawing kept through a redraw, the tray and
+  the tabs; in Chromium at 320, 390, 820, 1100 and 1440 px, no element on LIVE
+  moved or changed colour. **Not tried on an iPhone.** The card is now a
+  stacking context of its own (`isolation`), its words over a moving layer.
+
 ## Wind sea, driven and let go (LIVE)
 
 - **A wind sea the wind has let go of is the same words in italic**

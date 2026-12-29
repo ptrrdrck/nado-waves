@@ -41,6 +41,8 @@ try {
      colour at every depth), contour and shoreline. */
   --wq-land:#e3e8e6; --wq-water:#f6f8f7;
   --wq-line:rgba(22,35,43,.35); --wq-coast:#16232b; --wq-coast-w:1.3;
+  /* The swell lines behind LIVE's Swell card. */
+  --swell-line:rgba(21,101,192,.24);
   --shadow:0 1px 2px rgba(22,35,43,.08), 0 4px 14px rgba(22,35,43,.06);
   --r:10px;
 }
@@ -54,6 +56,7 @@ try {
     --ok:#5FBF86; --wk-heat-ink:#0E1A20;
     --wq-land:#1d2c34; --wq-water:#132029;
     --wq-line:rgba(201,215,221,.45); --wq-coast:#e4ece9; --wq-coast-w:1.4;
+    --swell-line:rgba(111,179,247,.25);
     --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
     color-scheme:dark;
   }
@@ -71,6 +74,7 @@ try {
   --ok:#5FBF86; --wk-heat-ink:#0E1A20;
   --wq-land:#1d2c34; --wq-water:#132029;
   --wq-line:rgba(201,215,221,.45); --wq-coast:#e4ece9; --wq-coast-w:1.4;
+  --swell-line:rgba(111,179,247,.25);
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
 }
 /* No double-tap zoom anywhere (owner's request, 2026-10-25): a page this
@@ -619,6 +623,15 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 .subtabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 .subtabs button:focus-visible{outline:2px solid var(--surf);outline-offset:1px}
 .pane{display:flex;flex-direction:column;gap:11px;padding-top:4px}
+/* THE SWELL LINES behind LIVE's Swell card (`SwellLines`; app_surface.md,
+   "The swell lines"): under everything on it, inside its border, and never
+   through its boxes, which stay opaque (owner's call, 2026-12-29). */
+.cond.swell[data-lines]{position:relative;isolation:isolate}
+.swell-lines{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:calc(var(--r) - 1px);
+             pointer-events:none}
+.swell-lines > span{position:absolute;top:0}
+.swell-lines svg{display:block}
+.swell-lines path{fill:none;stroke:var(--swell-line);stroke-width:1.5}
 /* THE SWELL CARD'S TABS BOX AND ITS TRAY (owner's design, 2026-11-27; LIVE
    tab, phone layout). The Briefing's swell block is the card's headline,
    under its title row; each tab carries its own height under its name (a
@@ -12203,12 +12216,156 @@ function fitSwellSpark(root = document) {
   });
 }
 
+// THE SWELL LINES (owner's request, 2026-12-29; app_surface.md, "The swell
+// lines"): the background of LIVE's Swell card, the swell seen from above with
+// the card's foot the beach and the sea beyond its top, as the card's map has
+// it: a west swell comes in from the right. A line is a crest. It is a drawing,
+// not a reading, made of two that are on the card: the lead swell's direction
+// offshore and its period.
+//
+// The period is real time: a line passes any place on the card, and one
+// reaches the foot, every `period` seconds. The bend is Snell's law over a bottom
+// that shoals straight up the card (linear waves, straight parallel contours),
+// so a long swell turns sooner than a short one. The shelf is not that simple
+// (BRIEFING §45) and the card is not to scale: a line's spacing is
+// SWELL_SEA.px a second of period, where a real one's goes by the square.
+//
+// The boxes on the card are opaque, so the bottom shoals fast at first and most
+// of the turn is under the headline, where it is seen. It is over `tall` px,
+// the card's height with its tray shut, and the lines run on as they are below:
+// the tray opening changes none of them.
+const SWELL_SEA = {deep: 200, shore: 2, shape: 5,     // m at the card's top and foot, and how it shoals
+                   tall: 290, px: 6, rows: 200,
+                   least: 5, most: 80};               // degrees off the shore normal
+// The swell they draw: the picked break's lead one, against its own shore
+// normal; on the Buoys tab the last break's, and wider than a phone, where
+// every break is on screen, the biggest break's, the headline's own. Never
+// local chop, and none past the stale limit: a moving line says now.
+function swellLead(cards, picked, stale = false) {
+  if (stale) return null;
+  const c = (cards || []).find((b) => b.id === picked) || rankByEnergy(cards || [])[0];
+  const t = c && (c.trains || []).find((r) => !r.local && r.period_s > 0 && fcHeading(r) != null);
+  if (!t || c.normal == null) return null;
+  const off = ((fcHeading(t) - c.normal + 540) % 360) - 180, S = SWELL_SEA;
+  return {period: t.period_s, off: (off < 0 ? -1 : 1) * Math.max(S.least, Math.min(S.most, Math.abs(off)))};
+}
+// How far down the bend each step of a crest's phase is, both from 0 to 1, and
+// how many crests the whole of it holds. Snell keeps a wave's part along the
+// beach, so as the water shoals and it shortens, it turns.
+function swellBend({period, off}) {
+  const S = SWELL_SEA, along = Math.sin(off * Math.PI / 180), k0 = (2 * Math.PI / period) ** 2 / 9.81;
+  const down = (f) => {
+    const x = k0 * (S.shore + (S.deep - S.shore) * (1 - f) ** S.shape);
+    let kh = x < 1 ? Math.sqrt(x) : x;                 // kh tanh kh = x, by Newton
+    for (let i = 0; i < 8; i++) {
+      const th = Math.tanh(kh);
+      kh -= (kh * th - x) / (th + kh * (1 - th * th));
+    }
+    return Math.sqrt((kh / x) ** 2 - along * along);
+  };
+  const n = S.rows, sum = [0];
+  for (let i = 1; i <= n; i++) sum.push(sum[i - 1] + down((i - .5) / n) / n);
+  const total = sum[n], at = [];
+  for (let j = 0, i = 0; j <= n; j++) {
+    const want = total * j / n;
+    while (i < n - 1 && sum[i + 1] < want) i++;
+    at.push((i + (want - sum[i]) / (sum[i + 1] - sum[i])) / n);
+  }
+  // `run`: px along the card from one crest to the next, below 0 where the
+  // swell comes from the left.
+  return {period, whole: total * S.tall / (S.px * period), at, run: S.px * period / along};
+}
+// The crests from x0 to x1 and down to `high`, each a list of [x, y]. The
+// picture one `run` along is the picture again, bend and all, because the part
+// along the beach never changes: so it is drawn once and slid a `run` a period,
+// and no script runs while it moves. A swell straight in would have no run, so
+// none is drawn within SWELL_SEA.least of it (`swellLead`); nor past `most`,
+// where it would be leaving the beach.
+function swellCrests({at, whole, run}, x0, x1, high, step = 6) {
+  const n = at.length - 1, tall = SWELL_SEA.tall, out = [], ends = [x0 / run, x1 / run];
+  const y = (q) => {                                   // q: phase from the card's top, in crests
+    const j = q / whole * n, i = Math.max(0, Math.min(n - 1, Math.floor(j)));
+    return tall * (at[i] + (j - i) * (at[i + 1] - at[i]));
+  };
+  const last = whole * (1 + Math.max(0, high / tall - 1) / (n * (at[n] - at[n - 1])));
+  for (let c = Math.ceil(-Math.max(...ends)); c <= last - Math.min(...ends); c++) {
+    const line = [];
+    for (let x = x0; x < x1 + step; x += step) {
+      const v = y(c + x / run);
+      if (v > -tall && v < high + tall) line.push([x, v]);
+    }
+    if (line.length > 1) out.push(line);
+  }
+  return out;
+}
+// One drawing at a time, kept and put into each new card (LIVE is redrawn every
+// minute), sliding on the page's own clock from its start, so a redraw moves
+// nothing. Another swell, or another break's, fades in over the old. It is
+// drawn `spare` px past the card's foot, for the tray to open over. An SVG, not
+// a canvas, which a browser hands over again on every frame of a page where
+// anything else moves (measured: six times the idle work this adds).
+const SWELL_ROOM = '<span class="swell-lines" aria-hidden="true"></span>';
+const SWELL_DRAWN = {fade: 700, spare: 600};           // ms, px
+const SwellLines = (() => {
+  if (typeof document === "undefined") return null;
+  let room = null, lead = null, shown = null;
+  function made(w, high, still) {
+    const b = swellBend(lead), x0 = Math.min(0, b.run), wide = Math.ceil(w + Math.abs(b.run));
+    const el = document.createElement("span");
+    el.style.cssText = `left:${x0.toFixed(2)}px;width:${wide}px;height:${high}px`;
+    const d = swellCrests(b, x0, x0 + wide, high).map((line) =>
+      `M${line.map(([x, y]) => `${(x - x0).toFixed(1)} ${y.toFixed(1)}`).join("L")}`).join("");
+    el.innerHTML = `<svg width="${wide}" height="${high}" viewBox="0 0 ${wide} ${high}"><path d="${d}"/></svg>`;
+    if (!still && el.animate) {
+      el.animate([{transform: "translateX(0)"}, {transform: `translateX(${-b.run}px)`}],
+        {duration: b.period * 1000, iterations: Infinity}).startTime = 0;
+    }
+    return el;
+  }
+  function draw() {
+    const w = room ? room.clientWidth : 0, h = room ? room.clientHeight : 0;
+    if (!w || !h) return;                              // out of sight: its size says when it is back
+    const still = stillMotion(), swell = lead ? `${lead.period} ${lead.off}` : "", old = shown;
+    if (swell === (old ? old.swell : "") && (!old || (old.w === w && old.still === still && h <= old.high))) return;
+    const high = Math.max(h, SWELL_SEA.tall) + SWELL_DRAWN.spare;
+    shown = lead ? {swell, w, high, still, el: made(w, high, still)} : null;
+    if (shown) room.append(shown.el);
+    if (!old) return;
+    if (still || !old.el.animate || swell === old.swell) { old.el.remove(); return; }
+    const fade = {duration: SWELL_DRAWN.fade};
+    const from = getComputedStyle(old.el).opacity;
+    if (shown) shown.el.animate([{opacity: 0}, {opacity: 1}], fade);
+    old.el.animate([{opacity: from}, {opacity: 0}], {...fade, fill: "both"}).onfinish = () => old.el.remove();
+  }
+  const size = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(draw);
+  // The swell to draw (null for none), in the card on the page.
+  function set(next, card) {
+    lead = next;
+    const at = card && card.querySelector(".swell-lines");
+    if (at !== room) {
+      if (room && size) size.unobserve(room);
+      room = at;
+      if (room && shown) room.append(shown.el);
+      if (room && size) size.observe(room);
+    }
+    draw();
+  }
+  return {set};
+})();
+// LIVE's lines on the swell as it is now, after its cards are written or a
+// tab is picked.
+function swellLines(cards = NOW ? cardsForNow() : []) {
+  if (!SwellLines) return;
+  SwellLines.set(swellLead(cards, WIDE() ? null : ORDER.includes(SWELL_TAB) ? SWELL_TAB : LAST_BREAK, nowIsStale()),
+    document.querySelector("#now-conditions .cond.swell[data-lines]"));
+}
+
 function swellCard({label, buoy, station, stationName = null, others = [], cards, source,
                     due = "", measured = null, chart = false, origin = null, buoyRose = "", buoyAged = "",
-                    lead = "", buoyPills = false, headline = "", tray = false, below = ""}) {
+                    lead = "", buoyPills = false, headline = "", tray = false, below = "", lines = false}) {
   if (WIDE()) {
     return swellWide({label, buoy, station, stationName, others, cards, source, due, measured, chart,
-                      origin, buoyRose, buoyAged, lead, headline, below});
+                      origin, buoyRose, buoyAged, lead, headline, below, lines});
   }
   const tabs = rankByEnergy(cards || []).map((c) => ({
     id: c.id, title: SHORT[c.id] || c.name, body: breakPanel(c), chart: !!c.chart,
@@ -12265,7 +12422,8 @@ function swellCard({label, buoy, station, stationName = null, others = [], cards
   // Buoys tab only while the tray is open (owner's call, 2026-11-27): with
   // it shut they would vanish into it. The picked tab drops its height then.
   return `<div class="cond swell" data-card="swell" data-tab="${chosen}"${buoyPills ? " data-buoy-pills" : ""}`
-    + `${tray && TRAY_OPEN ? " data-tray-open" : ""}>
+    + `${tray && TRAY_OPEN ? " data-tray-open" : ""}${lines ? " data-lines" : ""}>
+    ${lines ? SWELL_ROOM : ""}
     ${headRow(`<span class="lbl">${label}</span>`, due)}
     ${headline}
     ${box}
@@ -12288,11 +12446,12 @@ function swellCard({label, buoy, station, stationName = null, others = [], cards
 // column wide, as on a phone (owner's picks from a mock, 2026-11-28; until
 // then the headline was the always-open Briefing's): no tabs, tray or caret.
 function swellWide({label, buoy, station, stationName, others, cards, source, due, measured, chart,
-                    origin, buoyRose, buoyAged, lead = "", headline = "", below = ""}) {
+                    origin, buoyRose, buoyAged, lead = "", headline = "", below = "", lines = false}) {
   const breaks = ORDER.map((id) => (cards || []).find((c) => c.id === id)).filter(Boolean);
   const cols = breaks.map((c) => `<div class="pane" data-break-col="${c.id}">
       <span class="col-lbl">${SHORT[c.id] || c.name}</span>${breakPanel(c)}</div>`).join("");
-  const swell = `<div class="cond swell" data-card="swell">
+  const swell = `<div class="cond swell" data-card="swell"${lines ? " data-lines" : ""}>
+    ${lines ? SWELL_ROOM : ""}
     ${headRow(`<span class="lbl">${label}</span>`, due)}
     ${headline}
     <div class="break-cols" data-align>${cols}</div>
@@ -12996,6 +13155,7 @@ function selectSwellTab(id, {focus = false} = {}) {
     if (pane) pane.hidden = !on;
     if (on && focus) btn.focus();
   });
+  swellLines();
 }
 
 // Delegated once, on the strip, because the card is rebuilt on every render.
@@ -13128,6 +13288,7 @@ function renderConditions(step, cards) {
       headline: swellBrief(BRIEFING),
       tray: true,
       below: offshoreBox(BRIEFING),
+      lines: true,
     }));
 
     // Wind and Tide grey on their own readings' ages (`agedAttr`); the
@@ -13268,6 +13429,7 @@ function renderConditions(step, cards) {
 
   writeCards(pg(CHAIN, "conditions"), rows.join(""));
   replate();
+  if (CHAIN === "now") swellLines(cards);
   fitBriefTide();
   restorePicks();
   // Fill the countdowns now rather than leaving them blank until the first

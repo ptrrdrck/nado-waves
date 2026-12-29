@@ -8477,3 +8477,100 @@ class TestThePatternBox:
         now = now[:now.index("  } else {")]
         assert now.index("windShore(cards, windAged)") < now.index("patternBox(NOW && NOW.wind_regime, NOW && NOW.breaks)")
         assert SOURCE.count("patternBox(") == 2           # LIVE only, and its definition
+
+
+class TestTheSwellLines:
+    """The lines moving behind LIVE's Swell card (owner's request, 2026-12-29;
+    app_surface.md, "The swell lines")."""
+
+    CODE = SOURCE[SOURCE.index("const SWELL_SEA = "):SOURCE.index("// One drawing at a time, kept and put into")]
+    DRAWN = SOURCE[SOURCE.index("const SWELL_DRAWN = "):SOURCE.index("function swellCard({")]
+
+    def _js(self, script):
+        heading = SOURCE[SOURCE.index("const fcHeading = "):]
+        prelude = ("const ORDER = ['coronado_north', 'coronado_center', 'coronado_south'];\n"
+                   + heading[:heading.index("\n") + 1] + _lift("rankByEnergy") + self.CODE + """
+// A crest's degrees off the foot where it crosses `y`.
+function slope(b, y) {
+  for (const line of swellCrests(b, 0, 400, 900, 1)) {
+    for (let i = 1; i < line.length; i++) {
+      const [[x0, y0], [x1, y1]] = [line[i - 1], line[i]];
+      if ((y0 - y) * (y1 - y) <= 0) return Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+    }
+  }
+}
+""")
+        return json.loads(_node_run(prelude + f"console.log(JSON.stringify({script}));"))
+
+    def test_they_enter_at_the_swells_direction_and_turn_to_the_foot(self):
+        """At the card's top a crest stands square to where the swell comes
+        from offshore; by the foot it lies within 16 degrees of it, as the
+        break tables say swell arrives (BRIEFING §45). West's comes from the
+        right, falling to the right; south of the normal, the other way."""
+        for period, off in ((14.3, 56), (11.8, 76), (17.4, -16), (10, 40)):
+            top, foot = self._js(f"(() => {{const b = swellBend({{period: {period}, off: {off}}});"
+                                 " return [slope(b, 1), slope(b, 289)];})()")
+            assert top == pytest.approx(off, abs=2.5), (period, off)
+            assert 0 < abs(foot) <= 16 and foot * off > 0, (period, off, foot)
+
+    def test_a_long_swell_turns_sooner_than_a_short_one(self):
+        long, short = self._js("[17, 7].map((period) => slope(swellBend({period, off: 50}), 90))")
+        assert long < short - 10
+
+    def test_one_run_along_the_picture_is_the_picture_again(self):
+        """What lets one drawing slide forever: moved a `run`, it is itself,
+        turned lines and all. Leftward for a swell from the right."""
+        runs = self._js("""[56, -16].map((off) => {
+          const b = swellBend({period: 14.3, off}), w = Math.abs(b.run);
+          const at = (x) => swellCrests(b, x, x + 1, 900, 1).map((l) => l[0][1]).filter((y) => y > 0 && y < 900);
+          return [b.run, at(20), at(20 + w)];
+        })""")
+        assert runs[0][0] > 0 > runs[1][0]
+        for _, here, along in runs:
+            assert len(here) > 5
+            assert here == pytest.approx(along, abs=1e-6)
+
+    def test_the_period_is_real_time_and_no_script_runs_a_frame(self):
+        """A `run` every period, counted from the page's own clock, so the
+        minute's redraw moves nothing (as the tide ring, `ringNow`)."""
+        assert "{duration: b.period * 1000, iterations: Infinity}).startTime = 0;" in self.DRAWN
+        assert "translateX(${-b.run}px)" in self.DRAWN
+        for gone in ("requestAnimationFrame", "setInterval", "setTimeout", "<canvas"):
+            assert gone not in self.DRAWN, gone
+        assert "stillMotion()" in self.DRAWN
+
+    def test_the_swell_they_draw(self):
+        """The picked break's lead swell against its own shore normal, never
+        local chop; the biggest break's with none picked; none once the
+        reading is stale, or with no swell in it."""
+        got = self._js("""(() => {
+          const t = (from_deg, period_s, more = {}) => ({from_deg, period_s, ...more});
+          const cards = [
+            {id: 'coronado_north', hsWindow: .8, normal: 194, trains: [t(270, 11.8), t(219, 13.3)]},
+            {id: 'coronado_center', hsWindow: 1.3, normal: 214, trains: [t(260, 1.7, {local: true}), t(272, 13.3)]},
+            {id: 'coronado_south', hsWindow: 1.5, normal: 221, trains: [t(277, 14.3)]},
+          ];
+          const one = (from, normal) => swellLead([{id: 'x', hsWindow: 1, normal, trains: [t(from, 12)]}], 'x').off;
+          return [swellLead(cards, 'coronado_north'), swellLead(cards, 'coronado_center'), swellLead(cards, null),
+                  swellLead(cards, 'coronado_south', true), swellLead([], null),
+                  swellLead([{id: 'x', normal: 200, trains: [t(260, 2, {local: true})]}], 'x'),
+                  [one(350, 10), one(214, 214), one(212, 214), one(300, 194)]];
+        })()""")
+        assert got[0] == {"period": 11.8, "off": 76}
+        assert got[1] == {"period": 13.3, "off": 58}
+        assert got[2] == {"period": 14.3, "off": 56}
+        assert got[3:6] == [None, None, None]
+        assert got[6] == [-20, 5, -5, 80]
+
+    def test_live_only_and_never_through_its_boxes(self):
+        """The request was LIVE's card; the boxes stay opaque (owner's call,
+        2026-12-29)."""
+        now = SOURCE[SOURCE.index('if (CHAIN === "now") {'):]
+        assert "lines: true" in now[:now.index("  } else {")]
+        assert SOURCE.count("lines: true") == 1
+        css = SOURCE[:SOURCE.index("</style>")]
+        for box in (".tabbox-in{", ".offbox{"):
+            rule = css[css.index(f"\n{box}"):]
+            assert "background:var(--paper)" in rule[:rule.index("}")], box
+        assert "z-index:-1" in css[css.index("\n.swell-lines{"):][:120]
+        assert not re.search(r"data-lines\][^{]*(tabbox|offbox)", css)

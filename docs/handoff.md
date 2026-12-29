@@ -2004,3 +2004,15 @@ sentence".
 91. **The hubs' position on land** (`in_water` in hubs.json) -- done.
     **Open:** check it against the tilt on the lab's first new day after the
     merge; until then the tilt alone says a buoy is out.
+
+### Group 48: the swell lines behind LIVE's Swell card -- built, no PR yet; branch claude/peaceful-cray-8b8ggv
+
+Owner's request, 2026-12-29. app_surface.md, "The swell lines".
+
+92. **Lines that move with the lead swell's direction and period and refract
+    to the card's foot** -- built; the boxes opaque (owner's call, same day).
+    **Open:** the owner's look on an iPhone (smoothness, and that the card's
+    words sit still over the moving layer); the lines' strength
+    (`--swell-line`), spacing (`SWELL_SEA.px`) and real-time pace are a
+    session's picks, not the owner's. docs.html does not mention the lines
+    (not asked for).
