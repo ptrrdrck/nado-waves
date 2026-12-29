@@ -2011,22 +2011,25 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
 
 92. **Lines that move with the lead swell's direction and period and refract
     to the card's foot** -- built; the boxes opaque (owner's call, same day).
-    **Settled (owner, 2026-12-29):** real-time pace, and the lines' strength
-    as built.
-    **Tweaks in a mock, not in the app** (the private artifact "Nado Waves
-    mock: swell lines"; its block, from `SWELL_BENDS` to `swellLines`, takes
-    the place of the app's): every swell the headline says, instead of the
-    picked break's lead, each at the facing of the break that has it (by
-    `same_swell`), of the tallest-breaking one where several do; two flatter
-    bends, their lines thinned where they sit closer than as built, so the
-    foot is no darker; five real readings, one to four swells. Four drawings
-    cost no more than one at a quarter CPU in Chromium (idle 22% busy
-    against 23-24%, and 18-19% with none).
-    **Open:** which bend; whether "tallest" is the break's breaking height
-    (as mocked, the owner's words) or that swell's own height there. Over 60
-    published readings, 24 Nov to 29 Dec, the two pick another break for 18
-    of 95 swells and turn the lines 15 degrees or more for 7: a south swell
-    makes North tallest while the west swell barely reaches it. Then the
-    owner's look on an iPhone (smoothness, and that the card's words sit
-    still over the moving layers). docs.html does not mention the lines
-    (offered, not answered).
+    **Settled (owner, 2026-12-29):** real-time pace; every swell the headline
+    says instead of the picked break's lead, each at the facing of the break
+    where that swell itself is tallest (the row the headline took it from);
+    the second and later swells fainter than the first, in proportion to the
+    energy they carry beside it (heights squared, as a train's share is).
+    **In a mock, not in the app yet** (the private artifact "Nado Waves mock:
+    swell lines"; its block, from `SWELL_BENDS` to `swellLines`, takes the
+    place of the app's): those, five real readings of one to four swells, and
+    two choices still the owner's:
+    - *Bend:* as built, or two that end flatter but bend late, over the shut
+      card's own height, so the lines do not bunch far up the card (the
+      owner's correction to a first pair that did). For 14.3 s at 56 degrees
+      the spacing halves 91 px down as built, 154 and 189 px in these, and
+      the foot is 9, 6 and 4 degrees. Lines closer than as built ever puts
+      them are thinned.
+    - *Color:* as built (`--surf`, the selected top tab's blue, at 24%), that
+      blue whole, or at half.
+    Four drawings at a quarter CPU in Chromium: scroll 54-55 fps against 58
+    with none, idle 29-30% busy against 22-24%.
+    **Then:** the owner's look on an iPhone (smoothness, and that the card's
+    words sit still over the moving layers). docs.html does not mention the
+    lines (offered, not answered).
