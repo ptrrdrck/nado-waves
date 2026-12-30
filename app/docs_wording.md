@@ -487,6 +487,10 @@ Each buoy's headline folds out, as a break's does: tap it, or the caret at its e
 
 The breaking height, in feet with metres in parentheses: “3.6 ft (1.09 m) breaking height”, or in one of the two by [the Units setting](#settings). The depth it breaks in is the last row of [the calculation](#calc-table), under Wave break: “at 8 ft (2.4 m) depth”. When there is no tide to break it at, the headline is the height in 5 m of water and says so. The caret at its end opens the calculation.
 
+### [swell-lines] The moving lines
+
+The lines moving behind the card on “LIVE” are the swells its headline names, seen from above: each line is a crest, the card's foot is the beach, and Point Loma is off to the right. They come from each swell's direction offshore and pass at its real period, one every 14.3 s for a 14.3 s swell. A longer period's are further apart and faster, and a swell carrying less energy than the first is fainter. How they bend is worked out from the depth of the seabed off Coronado. They are a drawing, not a measurement: nothing here watches a crest, and no number on the page comes from them.
+
 ### [swell-drawing] The window drawing
 
 Until 16 November 2026 each break's card opened on this drawing, with the map a button away. It is how this project first worked the beach out (window, shadow, then the energy and its direction), and it is kept here, working, as that record. It has not left the card: hidden there, it is what the map reads its windows, shadows, arrows and captions from, and a browser that cannot draw the map (one without WebGL) shows it in the map's place.
