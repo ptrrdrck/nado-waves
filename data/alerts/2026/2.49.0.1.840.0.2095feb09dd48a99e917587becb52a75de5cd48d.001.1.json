@@ -1,0 +1,87 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2095feb09dd48a99e917587becb52a75de5cd48d.001.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2095feb09dd48a99e917587becb52a75de5cd48d.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.2095feb09dd48a99e917587becb52a75de5cd48d.001.1",
+        "areaDesc": "San Diego County Coastal Areas; Orange County Coastal",
+        "geocode": {
+            "SAME": [
+                "006073",
+                "006059"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ552"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ552"
+        ],
+        "references": [],
+        "sent": "2026-12-30T13:11:00-08:00",
+        "effective": "2026-12-30T13:11:00-08:00",
+        "onset": "2026-12-30T22:00:00-08:00",
+        "expires": "2026-12-30T21:15:00-08:00",
+        "ends": "2027-01-02T10:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Minor",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Coastal Flood Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Coastal Flood Advisory issued December 30 at 1:11PM PST until January 2 at 10:00AM PST by NWS San Diego CA",
+        "description": "* WHAT...Large breaking waves of 5-8 ft, with sets of 10 to 14 ft.\nHighest surf on Friday in Orange County and Saturday in San\nDiego County. For the Coastal Flood Advisory, minor coastal\nflooding expected at morning high tides.\n\n* WHERE...San Diego County Coastal Areas and Orange County\nCoastal Areas.\n\n* WHEN...For the High Surf Advisory, until 4 PM PST Saturday.\nFor the Coastal Flood Advisory, from 10 PM this evening to 10\nAM PST Saturday.\n\n* IMPACTS...Flooding of lots, parks, and roads with only\nisolated road closures expected. Dangerous swimming and\nsurfing conditions and localized beach erosion.\n\n* ADDITIONAL DETAILS...A 4-8 ft west swell from 270 degrees, with\na period of 13-15 seconds will bring periods of high surf.\nLarger swells of 10 to 16 feet from the southwest and northwest\nwill arrive Friday into Saturday, with the potential to produce\nsurf 10 to 14 ft and very strong rip currents. The combination\nof surf and astronomical high tides could produce coastal\nflooding Friday and Saturday mornings.",
+        "instruction": "If travel is required, allow extra time as some roads may be\nclosed. Do not drive around barricades or through water of\nunknown depth. Take the necessary actions to protect flood-prone\nproperty.\n\nInexperienced swimmers should remain out of the water due to\ndangerous surf conditions.",
+        "response": "Monitor",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "CFWSGX"
+            ],
+            "WMOidentifier": [
+                "WHUS46 KSGX 302111"
+            ],
+            "NWSheadline": [
+                "HIGH SURF ADVISORY NOW IN EFFECT UNTIL 4 PM PST SATURDAY... ...COASTAL FLOOD ADVISORY IN EFFECT FROM 10 PM THIS EVENING TO 10 AM PST SATURDAY"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.NEW.KSGX.CF.Y.0014.261231T0600Z-270102T1800Z/"
+            ],
+            "eventEndingTime": [
+                "2027-01-02T10:00:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "CFY"
+            ]
+        }
+    }
+}
