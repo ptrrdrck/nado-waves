@@ -8592,3 +8592,45 @@ const near = (list, y) => list.reduce((a, b) => (Math.abs(b[0] - y) < Math.abs(a
             assert "background:var(--paper)" in rule[:rule.index("}")], box
         assert "z-index:-1" in css[css.index("\n.swell-lines{"):][:120]
         assert not re.search(r"data-lines\][^{]*(tabbox|offbox)", css)
+
+    def test_the_foam_turns_with_its_crests(self):
+        """The white behind a crest (owner's pick, 2026-12-30) is a picture of
+        the phase between two, so turned a step it is itself again, as the
+        crests are; whitest on a crest and gone at the next."""
+        for args in ("277, 14.3", "205, 16.7", "270, 9, 1038, 600"):
+            off, on, before, middle = self._js(f"""(() => {{
+              const [from, period, w = 358, tall = 287] = [{args}], fan = swellFan({{from, period}}, w, tall);
+              const crests = swellCrests(fan, w, tall + 60), {{box}} = crests, foam = swellFoam(fan, crests, 1, 1);
+              const at = (px, py) => foam.rgba[(Math.floor(py - box[1]) * foam.w + Math.floor(px - box[0])) * 4 + 3];
+              const turned = (px, py, a) => [fan.x + (px - fan.x) * Math.cos(a) - (py - fan.y) * Math.sin(a),
+                                             fan.y + (px - fan.x) * Math.sin(a) + (py - fan.y) * Math.cos(a)];
+              const gaps = [], on = [], before = [], middle = [], mid = (l) => l.sort((a, b) => a - b)[l.length >> 1];
+              for (let i = 0; i < 400; i++) {{
+                const px = (i * 97.3) % w, py = (i * 61.7) % tall;
+                gaps.push(Math.abs(at(px, py) - at(...turned(px, py, fan.step))));
+              }}
+              for (const l of crests.out) for (const [a, b] of l) {{
+                const [px, py] = [a + box[0], b + box[1]];
+                if (px < 9 || py < 9 || px > w - 9 || py > tall - 9) continue;
+                on.push(at(...turned(px, py, .06 * fan.step))); before.push(at(...turned(px, py, -.06 * fan.step)));
+                middle.push(at(...turned(px, py, .5 * fan.step)));
+              }}
+              return [mid(gaps), mid(on), mid(before), mid(middle)];
+            }})()""")
+            assert off <= 6, args
+            assert on > 170 and before < 12 and 12 < middle < 60, (args, on, before, middle)
+
+    def test_the_water_and_the_halo(self):
+        """Tinted water only while a swell is said; the card's words over it
+        haloed in the card's own colour (owner's pick, 2026-12-30), and none
+        in a box or on a map; a colour of each in both themes."""
+        css = SOURCE[:SOURCE.index("</style>")]
+        assert 'room.toggleAttribute("data-sea", want.length > 0)' in self.DRAWN
+        assert "\n.swell-lines[data-sea]{background:linear-gradient(" in css
+        halo = css[css.index("\n.cond.swell[data-lines]{"):]
+        assert halo[:halo.index("}")].count("var(--card)") == 3
+        assert "\n.cond.swell[data-lines] button{text-shadow:inherit}" in css
+        assert "\n.tabbox,.offbox,.sm-face{text-shadow:none}" in css
+        for name in ("deep", "shoal", "line", "foam"):
+            light, *dark = re.findall(rf"--swell-{name}:([^;]+);", css)
+            assert len(dark) == 2 and dark[0] == dark[1] != light, name

@@ -2016,24 +2016,8 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
     says, fading below the shut card's foot; 160 and 170 degrees added to its
     table (`forecast.swellfan`). The options turned down and the numbers are
     in the design doc. Smooth on the owner's iPhone, and
-    said on `docs.html` ("The moving lines", 2026-12-30; on the branch, not
-    merged).
-93. **Looks that are not just lines** (owner's request, 2026-12-30: gradients
-    mostly, in the background, the text no harder to read) -- **in the mock,
-    the owner's to pick** (the same artifact): Trails (each crest with a tint
-    fading behind it), Soft (wide blue bands), Shoaling (bands that tighten
-    toward the beach), Dusk (blue with a warm edge), Sea (light crests on
-    tinted water), Glints (broken light on soft bands), beside the lines as
-    they are. All are the same fan: each is a picture of the phase between one
-    crest and the next, painted once and turned a step a period (`LOOKS`,
-    `paintLook` in the mock's page). Two more were dropped: a blue and teal
-    wash, which only dulled the card, and a dot screen, which fought the words.
-    With it, a halo of the card's color behind the words (text-shadow, a
-    toggle): with it the headline's words keep about the contrast they have
-    over the lines, or better, at their worst moment; the faint grey ("46 min
-    ago") dips a little lower than over the lines in dark Sea and Glints.
-    Scrolling with four swells: 60 fps at full speed for all, and at a quarter
-    CPU no different from the lines beyond the runs' own spread. Not tried on
-    an iPhone. **If one is picked:** the docs' "The moving lines" speaks of
-    lines, and the painting takes 15-60 ms a swell (at a new reading, not a
-    frame), so it wants doing off the first paint.
+    said on `docs.html` ("The moving crests", 2026-12-30).
+93. **Looks that are not just lines** (owner's request, 2026-12-30) -- the
+    owner picked **Sea with the halo** from six in the mock, built the same
+    day; what was turned down and the numbers are in the design doc ("The
+    swell lines"). Not tried on an iPhone as built.
