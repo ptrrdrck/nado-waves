@@ -37,8 +37,8 @@
       "status": "Advisory"
     }
   },
-  "last_fetch_utc": "2026-12-30T06:06:55Z",
-  "last_ok_utc": "2026-12-30T06:06:55Z",
+  "last_fetch_utc": "2026-12-30T06:17:00Z",
+  "last_ok_utc": "2026-12-30T06:17:00Z",
   "legend": {
     "1": "Warning",
     "2": "Open",
