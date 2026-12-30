@@ -41,6 +41,15 @@ class TestTheVocabulary:
         assert "not a face height" in TEXT and "has not been fitted" in TEXT
         assert "2016 survey" in TEXT and "nothing has checked it" in TEXT
 
+    def test_it_says_the_moving_crests_are_a_drawing(self):
+        """Owner's request, 2026-12-30: what they show, and that nothing
+        measured them."""
+        said = TEXT[TEXT.index('<section id="swell-lines">'):]
+        said = said[:said.index("</section>")]
+        assert "each line is a crest" in said and "real period" in said
+        assert "They are a drawing, not a measurement" in said
+        assert "no number on the page comes from them" in said
+
     def test_the_tab_and_the_breaks_are_named_as_on_the_page(self):
         assert "NOW(ISH)" not in DOCS
         for lower in ("North less south", "less south's", "north less south"):

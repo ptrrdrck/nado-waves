@@ -2015,5 +2015,9 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
     fan, as-built color, speed by period, one facing, every swell the headline
     says, fading below the shut card's foot; 160 and 170 degrees added to its
     table (`forecast.swellfan`). The options turned down and the numbers are
-    in the design doc. Smooth on the owner's iPhone. **Open:** `docs.html`
-    says nothing of the lines; a sentence was offered and not answered.
+    in the design doc. Smooth on the owner's iPhone, and
+    said on `docs.html` ("The moving crests", 2026-12-30).
+93. **Looks that are not just lines** (owner's request, 2026-12-30) -- the
+    owner picked **Sea with the halo** from six in the mock, built the same
+    day; what was turned down and the numbers are in the design doc ("The
+    swell lines"). Not tried on an iPhone as built.

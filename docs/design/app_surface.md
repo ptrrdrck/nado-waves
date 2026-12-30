@@ -1254,9 +1254,31 @@ tweaks in a private mock and picked what follows, all on 2026-12-29.
   The owner likes how and where. Opening the tray changes no line.
 - **On a wider card** the fan is drawn as much bigger as covers it, its foot
   the card's foot, its lines as far apart as ever.
-- **Color:** `--surf`, the selected top tab's blue, at 24% (25% in dark), the
-  first version's; the owner turned down the same blue whole and at half.
-- **How it moves.** Each swell is drawn once, as an SVG path, and turned one
+- **Color: Sea** (owner's pick, 2026-12-30, from six looks "that aren't just
+  lines"). Pale crests on tinted water: blue at the card's top, thinning to a
+  little green at its foot, and behind each crest a white that has gone by the
+  next (`swellFoam`). The tint is there only while a swell is drawn, and says
+  nothing about the sea. Until then the crests were `--surf` at 24%. The looks
+  turned down: a tint fading behind each blue line, wide blue bands, bands
+  tightening toward the beach, blue bands with a warm edge, and broken glints;
+  dropped before the owner saw them, a blue and teal wash that only dulled the
+  card and a dot screen that fought the words.
+- **A halo of the card's color stands behind the words** on the water, none
+  behind those in a box or on a map. A button's text needs it said again: the
+  reading's age and pills are buttons, and a browser gives those none. The
+  words' contrast at the worst place they meet in a period, 3rd percentile of
+  the pixels behind them, one swell and four:
+
+  | text | plain card | blue lines, no halo | Sea and the halo |
+  |---|---|---|---|
+  | headline, light | 15.0 | 10.7, 9.7 | 11.8, 12.1 |
+  | soft, light | 5.7 | 4.4, 4.0 | 4.6, 4.6 |
+  | faint, light | 3.3 | 2.3, 2.3 | 2.5, 2.6 |
+  | headline, dark | 12.9 | 8.0, 6.8 | 7.9, 7.6 |
+  | soft, dark | 7.0 | 4.7, 4.2 | 4.9, 4.6 |
+  | faint, dark | 4.5 | 2.8, 2.7 | 2.5, 2.6 |
+- **How it moves.** Each swell is drawn once, its crests an SVG path and its
+  foam a PNG at half resolution under them, and turned one
   step a period by the browser's compositor, on the page's timeline from 0 (as
   the tide's ring), so the minute's redraw, which puts the same drawings into
   the new card, moves nothing. A swell that comes or goes fades over 700 ms.
@@ -1270,11 +1292,15 @@ tweaks in a private mock and picked what follows, all on 2026-12-29.
   draws in software: scrolling 60 frames a second against 60 at full speed and
   38-41 against 48-52 at a quarter; the tray opening and shutting 57-58
   against 57-59 at full speed. Working out four swells' lines takes 2.6 ms.
+  As Sea (2026-12-30), the same scroll: 60 against 60 at full speed, 52-56
+  against 56-60 at a quarter. Drawing four swells takes 17 ms on a phone's
+  card and 80-110 on a 1440 px one, once a reading. A change of theme draws
+  nothing: the foam is one white, its strength the theme's (`--swell-foam`).
 - Checked in Chromium and Playwright's WebKit: each swell's period and place
   on the clock, no jump where the turn repeats, one drawing kept through a
   redraw, the tabs and the tray; in Chromium at 390, 430, 820, 1100 and
   1440 px. The owner tried it on their iPhone, in the mock running this code:
-  smooth (2026-12-29). The card is a stacking context of its
+  smooth (2026-12-29, as blue lines; Sea has not been tried on one). The card is a stacking context of its
   own (`isolation`), its words over a moving layer.
 
 ## Wind sea, driven and let go (LIVE)
