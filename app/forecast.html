@@ -635,6 +635,8 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 .cond.swell[data-lines]{position:relative;isolation:isolate;
                         text-shadow:0 0 2px var(--card),0 0 4px var(--card),0 0 7px var(--card)}
 .cond.swell[data-lines] button{text-shadow:inherit}            /* a browser gives a button none */
+/* the pill's clip, let out by the halo's reach, or it cuts the halo to a box */
+.cond.swell[data-lines] > .chead .pill-swap{overflow:visible;clip-path:inset(-8px)}
 .tabbox,.offbox,.sm-face{text-shadow:none}
 .swell-lines{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:calc(var(--r) - 1px);
              pointer-events:none}
@@ -12338,17 +12340,23 @@ function swellCrests({x, y, lean, step, near, reach}, w, high, stride = 4) {
 // The white a crest leaves behind it, thinning to nothing at the next: `q` of a
 // pixel to a px, as RGBA. It is a picture of the phase between two crests (0 on
 // one, rising to 1 at the one behind), so a turn of a step carries it onto
-// itself as it does the crests.
-function swellFoam({x, y, step}, {box, crest}, strength, q = .5) {
+// itself as it does the crests. Its edge along a crest is smoothed by how much
+// of the pixel lies behind it, or the edge is a staircase.
+function swellFoam({x, y, step}, {box, crest}, strength, q = 1) {
   const w = Math.ceil((box[2] - box[0]) * q), h = Math.ceil((box[3] - box[1]) * q), rgba = new Uint8ClampedArray(w * h * 4).fill(255);
   const [from] = crest[0], stride = crest[1][0] - from, last = crest.length - 2;
   const fall = Array.from({length: 257}, (_, i) => 255 * strength * (Math.exp(-i / 64) - Math.exp(-4)) * Math.sqrt(1 - i / 256));
+  // At each distance from the point: how fast the crest swings there, and the
+  // gap to the next crest, square across, in these pixels.
+  const swing = crest.map(([, sum], n) => (n > last ? 0 : crest[n + 1][1] - sum));
+  const gap = crest.map(([r], n) => step * r * q / Math.hypot(1, r * swing[n] / stride));
   for (let j = 0, at = 3; j < h; j++) {
     for (let i = 0; i < w; i++, at += 4) {
       const dx = x - box[0] - (i + .5) / q, dy = y - box[1] - (j + .5) / q;
       const k = Math.max(0, (Math.sqrt(dx * dx + dy * dy) - from) / stride), n = Math.min(last, Math.floor(k));
-      const phase = (Math.atan2(dy, dx) - crest[n][1] - (crest[n + 1][1] - crest[n][1]) * (k - n)) / step;
-      rgba[at] = fall[Math.floor((phase - Math.floor(phase)) * 256)];
+      const turns = (Math.atan2(dy, dx) - crest[n][1] - swing[n] * (k - n)) / step, phase = turns - Math.floor(turns);
+      const behind = phase * gap[n], ahead = gap[n] - behind;
+      rgba[at] = ahead < .5 ? fall[0] * (.5 - ahead) : fall[Math.floor(phase * 256)] * Math.min(1, .5 + behind);
     }
   }
   return {w, h, rgba};
@@ -12364,9 +12372,10 @@ const SWELL_ROOM = '<span class="swell-lines" aria-hidden="true"></span>';
 const SwellLines = (() => {
   if (typeof document === "undefined") return null;
   let room = null, want = [], shown = new Map(), tall = 0;
-  // The foam as an image an <img> can show; none where a canvas is refused.
+  // The foam as an image an <img> can show; none where a canvas is refused. At
+  // half size on a card bigger than a phone's or a tablet's, for the time it takes.
   function foam(fan, crests, strength) {
-    const {w, h, rgba} = swellFoam(fan, crests, strength), canvas = document.createElement("canvas");
+    const [l, t, r, b] = crests.box, {w, h, rgba} = swellFoam(fan, crests, strength, (r - l) * (b - t) > 4e5 ? .5 : 1), canvas = document.createElement("canvas");
     canvas.width = w; canvas.height = h;
     const pen = canvas.getContext("2d");
     if (!pen) return "";

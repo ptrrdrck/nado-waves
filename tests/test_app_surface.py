@@ -8618,6 +8618,20 @@ const near = (list, y) => list.reduce((a, b) => (Math.abs(b[0] - y) < Math.abs(a
               return [mid(gaps), mid(on), mid(before), mid(middle)];
             }})()""")
             assert off <= 6, args
+            # Its edge is smoothed, never a staircase: along a crest the white
+            # seldom goes from nothing to all between one pixel and the next.
+            edge, hard = self._js(f"""(() => {{
+              const [from, period, w = 358, tall = 287] = [{args}], fan = swellFan({{from, period}}, w, tall);
+              const foam = swellFoam(fan, swellCrests(fan, w, tall + 60), 1, 1), at = (i, j) => foam.rgba[(j * foam.w + i) * 4 + 3];
+              let edge = 0, hard = 0;
+              for (let j = 1; j < foam.h; j++) for (let i = 1; i < foam.w; i++) {{
+                const jump = Math.max(Math.abs(at(i, j) - at(i - 1, j)), Math.abs(at(i, j) - at(i, j - 1)));
+                if (jump > 120) edge++;
+                if (jump > 225) hard++;
+              }}
+              return [edge, hard];
+            }})()""")
+            assert edge > 1000 and hard < .2 * edge, (args, edge, hard)
             assert on > 170 and before < 12 and 12 < middle < 60, (args, on, before, middle)
 
     def test_the_water_and_the_halo(self):
@@ -8631,6 +8645,7 @@ const near = (list, y) => list.reduce((a, b) => (Math.abs(b[0] - y) < Math.abs(a
         assert halo[:halo.index("}")].count("var(--card)") == 3
         assert "\n.cond.swell[data-lines] button{text-shadow:inherit}" in css
         assert "\n.tabbox,.offbox,.sm-face{text-shadow:none}" in css
+        assert "\n.cond.swell[data-lines] > .chead .pill-swap{overflow:visible;clip-path:inset(-8px)}" in css
         for name in ("deep", "shoal", "line", "foam"):
             light, *dark = re.findall(rf"--swell-{name}:([^;]+);", css)
             assert len(dark) == 2 and dark[0] == dark[1] != light, name
