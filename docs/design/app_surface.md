@@ -1265,7 +1265,8 @@ tweaks in a private mock and picked what follows, all on 2026-12-29.
   card and a dot screen that fought the words.
 - **A halo of the card's color stands behind the words** on the water, none
   behind those in a box or on a map. A button's text needs it said again: the
-  reading's age and pills are buttons, and a browser gives those none. The
+  reading's age and pills are buttons, and a browser gives those none; and
+  the age's own clip is let out 8 px, or it cuts the halo to a box. The
   words' contrast at the worst place they meet in a period, 3rd percentile of
   the pixels behind them, one swell and four:
 
@@ -1278,7 +1279,7 @@ tweaks in a private mock and picked what follows, all on 2026-12-29.
   | soft, dark | 7.0 | 4.7, 4.2 | 4.9, 4.6 |
   | faint, dark | 4.5 | 2.8, 2.7 | 2.5, 2.6 |
 - **How it moves.** Each swell is drawn once, its crests an SVG path and its
-  foam a PNG at half resolution under them, and turned one
+  foam a PNG under them, and turned one
   step a period by the browser's compositor, on the page's timeline from 0 (as
   the tide's ring), so the minute's redraw, which puts the same drawings into
   the new card, moves nothing. A swell that comes or goes fades over 700 ms.
@@ -1293,8 +1294,11 @@ tweaks in a private mock and picked what follows, all on 2026-12-29.
   38-41 against 48-52 at a quarter; the tray opening and shutting 57-58
   against 57-59 at full speed. Working out four swells' lines takes 2.6 ms.
   As Sea (2026-12-30), the same scroll: 60 against 60 at full speed, 52-56
-  against 56-60 at a quarter. Drawing four swells takes 17 ms on a phone's
-  card and 80-110 on a 1440 px one, once a reading. A change of theme draws
+  against 56-60 at a quarter. Drawing four swells takes 50-70 ms on a
+  phone's card and 65-130 on a 1440 px one, once a reading; the big card's
+  foam is at half resolution, or it would be 250. First built at half on
+  every card and with no smoothing at the crest's edge, it stood in steps
+  there; the edge is now shared out by how much of each pixel is behind it. A change of theme draws
   nothing: the foam is one white, its strength the theme's (`--swell-foam`).
 - Checked in Chromium and Playwright's WebKit: each swell's period and place
   on the clock, no jump where the turn repeats, one drawing kept through a

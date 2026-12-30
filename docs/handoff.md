@@ -2021,3 +2021,25 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
     owner picked **Sea with the halo** from six in the mock, built the same
     day; what was turned down and the numbers are in the design doc ("The
     swell lines"). Not tried on an iPhone as built.
+94. **Moving backgrounds for LIVE's Wind and Tide cards** (owner's request,
+    2026-12-30) -- **in the mock, the owner's to pick** (the same artifact,
+    now "Nado Waves mock: wind and tide backgrounds"). Wind, blowing the way
+    and as fast as KNZY says with the card's foot the beach (Center's facing),
+    a sheet at the gust's own speed that comes and goes, still when calm:
+    Streaks, Cat's paws (ruffled patches), Ripples, Veils (soft bands). Tide,
+    from the height, the direction and the rate the card shows, still at
+    slack: Waterline (seen from the side, its level the height, lines leaving
+    it up or down), Lapping (sand above, laps reaching further on a rising
+    tide, drying marks left by a falling one), Shallows (a net of light),
+    Rise (bands going up or down). Each a tile painted once and slid by the
+    browser; with the same halo the words read about as on the Swell card,
+    the faint grey a little worse in Waterline and Lapping at a very high tide
+    in dark. Scrolling 60 fps at full speed, 47-57 against 50-59 at a quarter
+    CPU. Not tried on an iPhone. **If one is picked:** none past the stale
+    limit (the mock does not check), paint after the first paint (Shallows and
+    Lapping take ~140 ms), `prefers-reduced-motion`, a line on `docs.html`.
+95. **`test_the_constants_reproduce_coops_own_prediction` is red on master**
+    since 2026-12-30's data: the Jan 7 low water CO-OPS added is 3.16 cm from
+    the constants' own, the test's limit 3 (RMS 1.29 cm, mean 0.99, turns 2 min
+    on average: all inside theirs). The three worst are Jan 5-7. The owner's to
+    decide: a wider limit, or a look at why January drifts.
