@@ -1,0 +1,127 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.7a59bbc8a70b771a0c0d0a33f958fe02cc7a6c0e.001.1",
+    "type": "Feature",
+    "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+            [
+                [
+                    -117.43,
+                    33.25
+                ],
+                [
+                    -117.31,
+                    33.41
+                ],
+                [
+                    -117.28,
+                    33.37
+                ],
+                [
+                    -117.35,
+                    33.26
+                ],
+                [
+                    -117.4,
+                    33.21
+                ],
+                [
+                    -117.43,
+                    33.25
+                ]
+            ]
+        ]
+    },
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.7a59bbc8a70b771a0c0d0a33f958fe02cc7a6c0e.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.7a59bbc8a70b771a0c0d0a33f958fe02cc7a6c0e.001.1",
+        "areaDesc": "San Diego County Coastal Areas",
+        "geocode": {
+            "SAME": [
+                "006073"
+            ],
+            "UGC": [
+                "CAZ043"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043"
+        ],
+        "references": [
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.4d22f6b5176befc526f3ee041003cd2a8e25ece1.001.1",
+                "identifier": "urn:oid:2.49.0.1.840.0.4d22f6b5176befc526f3ee041003cd2a8e25ece1.001.1",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-12-30T16:07:00-08:00"
+            }
+        ],
+        "sent": "2026-12-30T21:42:00-08:00",
+        "effective": "2026-12-30T21:42:00-08:00",
+        "onset": "2027-01-01T19:11:00-08:00",
+        "expires": "2026-12-31T05:45:00-08:00",
+        "ends": "2027-01-02T13:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Severe",
+        "certainty": "Possible",
+        "urgency": "Future",
+        "event": "Flood Watch",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Flood Watch issued December 30 at 9:42PM PST until January 2 at 1:00PM PST by NWS San Diego CA",
+        "description": "...The Flood Watch is extended for the following rivers in\nCalifornia...\n\nSanta Margarita River At Santa Margarita river at Ysidora affecting\nSan Diego County Coastal Areas zone.\n\nFor the Santa Margarita River...including Santa Margarita river at\nYsidora...flooding is possible.\n\n* WHAT...Flooding is possible. River is forecasted to peak at 12.95\nfeet at 9 PM Friday evening. Action Stage of 10.85 is forecast to\nbe exceeded at 1 PM on Friday. Minor Stage of 12.5 feet is forecast\nto be exceeded at 7 PM on Friday.\n\n* WHERE...Santa Margarita River at Santa Margarita river at Ysidora.\n\n* WHEN...From Friday evening to Saturday afternoon.\n\n* IMPACTS...At 12.5 feet, Minor flood stage, 8,000 cfs. Vandegrift\nRoad has begun to flood downstream of the gage. Stuart Mesa Road\nclosures can be expected.\n\n* ADDITIONAL DETAILS...\n- At 9:15 PM PST Wednesday the stage was 6.3 feet.\n- Forecast...Flood stage may be reached Friday evening.\n- Flood stage is 12.5 feet.\n- https://www.weather.gov/safety/flood",
+        "instruction": "Residents and those with interests near the river should monitor\nrising water levels and be prepared for possible Flood Warnings.\n\nPlease report observed flooding to local emergency services or law\nenforcement and request they pass this information to the National\nWeather Service when you can do so safely.\n\nAdditional information is available at www.weather.gov.\n\nThe next statement will be issued late tonight at 545 AM PST.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "FFASGX"
+            ],
+            "WMOidentifier": [
+                "WGUS66 KSGX 310542"
+            ],
+            "NWSheadline": [
+                "FLOOD WATCH NOW IN EFFECT FROM FRIDAY EVENING TO SATURDAY AFTERNOON"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "EAS-ORG": [
+                "WXR"
+            ],
+            "VTEC": [
+                "/O.EXT.KSGX.FL.A.0002.270102T0311Z-270102T2100Z/"
+            ],
+            "eventEndingTime": [
+                "2027-01-02T13:00:00-08:00"
+            ],
+            "expiredReferences": [
+                "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.af8e31085f28d0605434ae6eeacba3648098d5a6.001.1,2026-12-30T09:40:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "FLA"
+            ],
+            "NationalWeatherService": [
+                "FLA"
+            ]
+        }
+    }
+}
