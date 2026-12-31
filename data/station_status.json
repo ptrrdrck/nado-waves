@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-31T09:06:06Z",
+  "generated_utc": "2026-12-31T17:27:25Z",
   "max_age_hours": 48.0,
   "stations": [
     {
@@ -12,9 +12,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:26:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:26:00Z",
-      "observation_rows": 7179
+      "newest_observation_utc": "2026-12-31T16:26:00Z",
+      "newest_water_temp_utc": "2026-12-31T16:26:00Z",
+      "observation_rows": 7195
     },
     {
       "id": "46086",
@@ -26,9 +26,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:20:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:20:00Z",
-      "observation_rows": 22139
+      "newest_observation_utc": "2026-12-31T16:40:00Z",
+      "newest_water_temp_utc": "2026-12-31T16:40:00Z",
+      "observation_rows": 22189
     },
     {
       "id": "46047",
@@ -40,9 +40,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:10:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:10:00Z",
-      "observation_rows": 22026
+      "newest_observation_utc": "2026-12-31T16:40:00Z",
+      "newest_water_temp_utc": "2026-12-31T16:40:00Z",
+      "observation_rows": 22077
     },
     {
       "id": "46258",
@@ -54,9 +54,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:26:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:26:00Z",
-      "observation_rows": 7425
+      "newest_observation_utc": "2026-12-31T16:56:00Z",
+      "newest_water_temp_utc": "2026-12-31T16:56:00Z",
+      "observation_rows": 7442
     },
     {
       "id": "46235",
@@ -82,9 +82,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:26:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:26:00Z",
-      "observation_rows": 7331
+      "newest_observation_utc": "2026-12-31T16:56:00Z",
+      "newest_water_temp_utc": "2026-12-31T16:56:00Z",
+      "observation_rows": 7348
     },
     {
       "id": "46225",
@@ -96,9 +96,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:26:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:26:00Z",
-      "observation_rows": 7424
+      "newest_observation_utc": "2026-12-31T16:56:00Z",
+      "newest_water_temp_utc": "2026-12-31T16:56:00Z",
+      "observation_rows": 7441
     },
     {
       "id": "46224",
@@ -110,9 +110,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:26:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:26:00Z",
-      "observation_rows": 7430
+      "newest_observation_utc": "2026-12-31T16:56:00Z",
+      "newest_water_temp_utc": "2026-12-31T16:56:00Z",
+      "observation_rows": 7447
     },
     {
       "id": "46253",
@@ -124,9 +124,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:26:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:26:00Z",
-      "observation_rows": 7424
+      "newest_observation_utc": "2026-12-31T16:56:00Z",
+      "newest_water_temp_utc": "2026-12-31T16:56:00Z",
+      "observation_rows": 7441
     },
     {
       "id": "46222",
@@ -138,9 +138,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:26:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:26:00Z",
-      "observation_rows": 7430
+      "newest_observation_utc": "2026-12-31T16:56:00Z",
+      "newest_water_temp_utc": "2026-12-31T16:56:00Z",
+      "observation_rows": 7447
     },
     {
       "id": "46221",
@@ -152,9 +152,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:26:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:26:00Z",
-      "observation_rows": 7428
+      "newest_observation_utc": "2026-12-31T16:56:00Z",
+      "newest_water_temp_utc": "2026-12-31T16:56:00Z",
+      "observation_rows": 7445
     },
     {
       "id": "46001",
@@ -194,9 +194,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:40:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:40:00Z",
-      "observation_rows": 21900
+      "newest_observation_utc": "2026-12-31T16:50:00Z",
+      "newest_water_temp_utc": "2026-12-31T16:50:00Z",
+      "observation_rows": 21949
     },
     {
       "id": "46059",
@@ -208,9 +208,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:40:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:40:00Z",
-      "observation_rows": 21867
+      "newest_observation_utc": "2026-12-31T16:40:00Z",
+      "newest_water_temp_utc": "2026-12-31T16:40:00Z",
+      "observation_rows": 21915
     },
     {
       "id": "51101",
@@ -222,9 +222,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:30:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:30:00Z",
-      "observation_rows": 20854
+      "newest_observation_utc": "2026-12-31T17:00:00Z",
+      "newest_water_temp_utc": "2026-12-31T17:00:00Z",
+      "observation_rows": 20905
     },
     {
       "id": "51002",
@@ -236,9 +236,9 @@
       "first_checked_utc": "2026-09-18T12:20:37Z",
       "rounds_paused": false,
       "paused_reason": null,
-      "newest_observation_utc": "2026-12-31T08:20:00Z",
-      "newest_water_temp_utc": "2026-12-31T08:20:00Z",
-      "observation_rows": 21817
+      "newest_observation_utc": "2026-12-31T17:00:00Z",
+      "newest_water_temp_utc": "2026-12-31T17:00:00Z",
+      "observation_rows": 21869
     }
   ]
 }
