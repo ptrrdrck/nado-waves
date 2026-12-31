@@ -2041,10 +2041,18 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
 95. **`test_the_constants_reproduce_coops_own_prediction` is red on master**
     since 2026-12-30's data: the Jan 7 low water CO-OPS added is 3.16 cm from
     the constants' own, the test's limit 3 (RMS 1.29 cm, mean 0.99, turns 2 min
-    on average: all inside theirs). The three worst are Jan 5-7. The owner's to
-    decide: a wider limit, or a look at why January drifts.
+    on average: all inside theirs). The three worst are Jan 5-7.
+    **Cause measured, 2026-12-31, nothing changed yet:** CO-OPS holds the
+    18.6-year nodal factors at each calendar year's middle, and
+    `tidephase._nodal` moves them daily, so the error grows with the months
+    from July (hourly 0.75 cm in September, 1.46 in December). Held at
+    mid-year: 1.07-1.09 every month of the fall, and the worst turn 2.38 cm.
+    Most of what is left is M1 (1.3 cm), which `_vfu` does not model: a fit at
+    its speed takes the hourly error from 1.12 cm to 0.44. **Open:** both
+    fixes, then the thresholds re-measured and the card's phase compared
+    before and after. The limit stays.
 
-### Group 49: the title's swell, Rising -- built, no PR yet; branch claude/exciting-einstein-zs14j1
+### Group 49: the title's swell, Rising -- merged without a PR (owner's word, 2026-12-31); branch claude/exciting-einstein-zs14j1
 
 Owner's request, 2026-12-30: "a few variations on the swell animation that look
 a little more creative (less basic)"; their pick of six: "Rising, plain,
