@@ -171,7 +171,8 @@ def test_m1_and_l2_turn_on_perigee(c, coops, monkeypatch):
     def mid_year_perigee(y):
         middle = tp._args(datetime(y, 1, 1, tzinfo=UTC) + (datetime(y + 1, 1, 1, tzinfo=UTC)
                                                          - datetime(y, 1, 1, tzinfo=UTC)) / 2)
-        return {**real(y), "M1": tp._perigee_factors(middle["N"], middle["p"])["M1"]}
+        f, u = tp._perigee_factors(middle["N"], middle["p"])["M1"]
+        return {**real(y), "M1": (f, u - middle["p"])}
 
     def m2_on_l2(y):
         return {**real(y), "L2": real(y)["M2"]}

@@ -58,8 +58,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    turned `test_the_constants_reproduce_coops_own_prediction` red. The same
    correction added **M1** (its own f and u, on perigee as well as node; its
    perigee counted from 1 January) and **M3**, and gave **L2** its own
-   factors in place of M2's. The rule is inferred from CO-OPS's numbers,
-   20 years of them, not read in a CO-OPS document. M1 is once-daily, so it
+   factors in place of M2's. The rule is Schureman's (Special Publication
+   98, p. 157) and CO-OPS's manual's (NOS CO-OPS 3, pp. 41, 93–94), and
+   20 years of CO-OPS's own hourly predictions agree with it. M1 is once-daily, so it
    counts in the `DIU` group.
 
    **The step at 1 January is not a turn.** The envelope jumps with the

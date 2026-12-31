@@ -189,10 +189,11 @@ def _perigee_factors(n_deg: float, p_deg: float) -> dict:
     """f and u of the two constituents that turn on the Moon's perigee as
     well as its node, M1 and L2.
 
-    Schureman (1958), as pyTMD's `astro.schureman_arguments` cites him: I, ξ
-    and ν p. 156; M1's Q and Q_a eqs 197 and 202-206, its argument Table 2
-    p. 165; L2's R and R_a eqs 213-215. Q lies in P's own quadrant (atan2):
-    a plain arctangent turns M1 over for half of the perigee's 8.85 years."""
+    Schureman (Special Publication 98, 1958): I, ξ and ν p. 156; M1's f eqs
+    197 and 207, its u eq. 201 (½u(M2) + Q, as his Table 13 has it, for an
+    argument with no perigee in it) with Q from eq. 202; L2's eqs 213-215.
+    Q lies in P's own quadrant (atan2): a plain arctangent turns M1 over for
+    half of the perigee's 8.85 years."""
 
     n = math.radians((n_deg + 180.0) % 360.0 - 180.0)
     i = math.acos(0.913694997 - 0.035692561 * math.cos(n))
@@ -203,8 +204,7 @@ def _perigee_factors(n_deg: float, p_deg: float) -> dict:
     nodal = _nodal(n_deg)
 
     q = math.atan2((5 * math.cos(i) - 1) / (7 * math.cos(i) + 1) * math.sin(p), math.cos(p))
-    qu = (p - q + math.pi) % (2 * math.pi) - math.pi
-    m1 = (nodal["O1"][0] * math.sqrt(2.310 + 1.435 * c2p), math.degrees(-nu - qu))
+    m1 = (nodal["O1"][0] * math.sqrt(2.310 + 1.435 * c2p), math.degrees(xi - nu + q))
 
     t2 = math.tan(i / 2) ** 2
     r = math.atan2(math.sin(2 * p), 1 / (6 * t2) - c2p)
@@ -217,20 +217,23 @@ def _perigee_factors(n_deg: float, p_deg: float) -> dict:
 def _factors(year: int) -> dict:
     """f and u for one UTC year, read at its middle and held through it.
 
-    Inferred from CO-OPS's own hourly predictions, 2017-2036 (BRIEFING §41):
-    read at the middle of the year the constants come within 0.13 cm of them
-    in every year; read a quarter of a year either side, 0.51. M1's perigee
-    is the one exception: its Q is the mid-year's, but the perigee in its
-    argument is counted from 1 January, which sets its phase 20.3° ahead of
-    a mid-year count (with that, 0.13 cm; without, 0.50)."""
+    CO-OPS's convention, from Schureman's Table 15 (p. 157: V on 1 January at
+    0 h Greenwich, u at "the middle of the same calendar year", constant "for
+    the entire year") and CO-OPS's own manual (Parker 2007, NOS CO-OPS 3,
+    pp. 41 and 93-94). Its published hourly predictions for 2017-2036 agree
+    (BRIEFING §41): 0.13 cm so, 0.51 with the factors read a quarter of a
+    year either side.
+
+    M1's perigee follows the same tables. It is in Q, so in u, at mid-year;
+    the argument on 1 January holds none, and then advances at M1's full
+    speed, perigee included. So `_vfu`'s perigee is counted from 1 January."""
 
     first = datetime(year, 1, 1, tzinfo=timezone.utc)
-    start = _args(first)
     middle = _args(first + (datetime(year + 1, 1, 1, tzinfo=timezone.utc) - first) / 2)
     out = _nodal(middle["N"])
     out.update(_perigee_factors(middle["N"], middle["p"]))
     f, u = out["M1"]
-    out["M1"] = (f, u + middle["p"] - start["p"])
+    out["M1"] = (f, u - _args(first)["p"])
     return out
 
 
