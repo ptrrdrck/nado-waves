@@ -1217,11 +1217,11 @@ reload.
     `docs/upstream_lag.md` §3c, BRIEFING §43's 2026-12-31 update. West
     HOLDS, north-west is UNRESOLVED (its calm-hours interval reaches
     0.0 h), both by one half-hour step, and either can flip on the
-    resampling. Nothing on the page changed. Open, the owner's: whether NW
-    8–10 s keeps "from around" (its lags read at or under the prediction,
-    3.0–6.0 h against 6.2, not over it as 12–14 s's do); docs.html still
-    says 8–10 s was not in the check, and "two months"; briefing.md's
-    "whose lag §43 did not check". Re-run at winter's end.
+    resampling. NW 8–10 s now says "around" (owner's call, same day: its
+    lags read at or under the prediction, 3.0–6.0 h against 6.2, not over
+    it as 12–14 s's do); docs.html's section on Tanner Bank says so. Open:
+    the re-run at winter's end, and with it whether NW 10–12 and 14–17 s
+    keep "from around" (their intervals hold the prediction).
     (Numbered 22 / items 43–45 on its branch; renumbered at the merge,
     where master had taken them.)
 

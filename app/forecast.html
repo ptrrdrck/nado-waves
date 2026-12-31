@@ -3783,8 +3783,10 @@ function briefSwell(B) {
     // North-west's deep-water time is its EARLIEST (owner's call,
     // 2026-12-10): the straight path is the shortest, NW swell reaches
     // 46232 only round the islands, and the archive puts its 12-14 s band
-    // later (docs/upstream_lag.md §3b, BRIEFING §43). West's stands.
-    const when = c.sector === "north-west" ? "from around" : "around";
+    // later (docs/upstream_lag.md §3b, BRIEFING §43). West's stands, and so
+    // does north-west's at 8-10 s, which the archive does not put late
+    // (owner's call, 2026-12-31; §3c).
+    const when = c.sector === "north-west" && c.band_s[0] >= 10 ? "from around" : "around";
     out.push({kind: "off", from, body: `${head}, ${off}; `
       + `due at ${briefBuoy(B, B.station || "46232")} ${when} ${briefAt(c.due_buoy_utc, B)}`
       + (legs.length ? `, and at the breaks ${dashed(lo, hi)} min later` : "") + ".",
