@@ -741,16 +741,21 @@ svg text{font-family:Archivo,system-ui,sans-serif}
       <p>The National Weather Service's own alerts for the coast and the ocean here, a line each
         while one is in force: &ldquo;Coastal Flood Warning until 2&nbsp;PM Sun&rdquo;, or &ldquo;in
         effect&rdquo; when it gives no end. The name links to the Weather Service's page for it, the
-        grey <i>NWS</i> tag says whose it is, and a tap shows its own headline. Every alert for the
+        grey <i>NWS</i> tag says whose it is, and a tap shows when it was issued and, if its end has
+        moved, when: &ldquo;Extended by NWS Dec&nbsp;30, 1:11&nbsp;PM. First issued Dec&nbsp;25,
+        12:18&nbsp;PM.&rdquo; Every alert for the
         coastal waters off Coronado (zone PZZ750) is shown, and from the land zone (San Diego County
         Coastal Areas, CAZ043) its coastal flood, high surf, rip current, beach hazards, tsunami and
-        storm surge alerts &mdash; never heat, fire weather or wind on land. They are the Weather
-        Service's words, not this page's, and nothing here checks them. One issued but not yet in
+        storm surge alerts &mdash; never heat, fire weather or wind on land. The names and times are
+        the Weather Service's, not this page's, and nothing here checks them. One issued but not yet in
         force shows only in the open Briefing, under a clock, saying when it starts.</p>
       <p>The times are the alert's: from the hazard's start, never before the alert was issued,
         until its end. A newer alert that replaces it takes over from when that one was issued, and
         one that cancels it ends it then. An alert that starts, moves its end or ends is a Briefing
-        update; the same alert sent again in the same words is not.</p>
+        update; the same alert sent again in the same words is not. Nor does sending it again make it
+        read as new: the Weather Service's own headline says &ldquo;issued&rdquo; every time it is
+        sent, so this page reads the code each alert carries for new, continued or extended
+        instead.</p>
       <p>On the Forecast tab the same alerts sit above the Swell card, over the hours they cover:
         each one in force at some moment from the hour shown to the next one the picker offers,
         saying &ldquo;from&rdquo; when it starts after the hour shown. A past hour shows the alert
@@ -767,10 +772,12 @@ svg text{font-family:Archivo,system-ui,sans-serif}
         14&ndash;17&nbsp;s) in the last three days. A swell's long periods arrive first, so its bands are
         the newest rise and each longer band that rose before it, within a day. The line names the
         band due next, &ldquo;10&ndash;12&nbsp;s&rdquo;, and says when it is due at NDBC 46232: the distance
-        along its direction of travel at deep-water speed, <i>gT</i>/4&pi;, about 3.5 to 6 hours.
-        For north-west swell that is the earliest it can come, so the line says &ldquo;from
-        around&rdquo; for NDBC 46232: it reaches the buoy only round the Channel Islands, a longer way
-        than the straight one, and the buoys' record puts its 12&ndash;14&nbsp;s swell later still.
+        along its direction of travel at deep-water speed, <i>gT</i>/4&pi;, about 3.5 to 8 hours.
+        For north-west swell of 10&nbsp;s and longer that is taken as the earliest it can come, so the
+        line says &ldquo;from around&rdquo; for NDBC 46232: it reaches the buoy only round the Channel
+        Islands, a longer way than the straight one, and the buoys' record puts its
+        12&ndash;14&nbsp;s swell later still. At 8&ndash;10&nbsp;s the record does not put it late, so
+        the line says &ldquo;around&rdquo;, as it does for west swell.
         Then when it is due at the breaks, computed along the refracted rays from NDBC 46232 to each
         break: 25 to 60 minutes after the buoy, given as one span of clock times from the soonest
         break's to the latest's. Once that band's time at the breaks has passed, the line moves on
@@ -782,13 +789,16 @@ svg text{font-family:Archivo,system-ui,sans-serif}
       <p>Each ends on how the swell is doing at Tanner Bank now, not at the beach: <i>building</i>
         while its energy is up a quarter or more on three hours before, <i>fading</i> once it is
         under half of its peak, and <i>peaking</i> otherwise.</p>
-      <p>Checked against two months of both buoys' spectra, three ways. On average the archive
-        agrees: north-west swell reaches NDBC 46232 3.5 to 6 hours after Tanner Bank, and south
+      <p>Checked against both buoys' spectra from mid-August to the end of December 2026, three ways.
+        On average the archive agrees: north-west swell reaches NDBC 46232 4 to 6 hours after Tanner
+        Bank, and south
         swell much sooner, as the geometry says it should. One swell cannot be timed, though: at
         the shadowed buoy a single swell's arrival is too mixed with what is already there. So
         the due time is computed, never a measured arrival, and it never says how big, since how
-        much gets past the Channel Islands is for NDBC 46232 to show. The 8&ndash;10&nbsp;s
-        band was added after that check, which covered 10 to 17&nbsp;s.</p>
+        much gets past the Channel Islands is for NDBC 46232 to show. The
+        8&ndash;10&nbsp;s band is the least certain: a local wind can raise waves that short at both
+        buoys at once. Read with and without its windy hours, the computed time held for west swell,
+        narrowly, and was not settled for north-west.</p>
     </section>
 
     <section id="briefing-gate">

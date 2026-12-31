@@ -5780,7 +5780,7 @@ class TestTheBriefing:
 class TestTheFoldsSlide:
     """Owner's settings, 2026-11-01, from a mock built on the real page: the
     calculation, the swell's and the Wind and Tide cards' Charts, Origin, the
-    tide's Phase, each buoy's headline and an alert's NWS headline open and
+    tide's Phase, each buoy's headline and an alert's history open and
     shut as the Briefing does -- 240 ms, its quick start and soft stop -- with
     NO RISE, and without the Briefing's fade at its foot or its reach below."""
 
@@ -6957,8 +6957,9 @@ class TestTheSwellCardsTabsBoxAndTray:
         swell = self.fn("briefSwell")
         assert "due at ${briefBuoy(B, B.station || \"46232\")} ${when} ${briefAt(c.due_buoy_utc, B)}" in swell
         # North-west's deep-water time is its earliest; west's stands
-        # (owner's call, 2026-12-10; docs/upstream_lag.md §3b).
-        assert 'const when = c.sector === "north-west" ? "from around" : "around";' in swell
+        # (owner's call, 2026-12-10; docs/upstream_lag.md §3b), and so does
+        # north-west's at 8-10 s (2026-12-31; §3c).
+        assert 'const when = c.sector === "north-west" && c.band_s[0] >= 10 ? "from around" : "around";' in swell
         assert "point: BRIEF_SECTOR[c.sector] || c.sector" in swell
         # No swell on its way and no Tanner Banks status (a build before
         # 2026-11-29's), no box.

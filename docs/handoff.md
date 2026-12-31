@@ -1212,10 +1212,16 @@ reload.
     to the owner: leave it; or say NW's time as the earliest ("from"),
     which changes the box's words and docs.html. Not a measured lag on
     screen: its interval is too wide to earn one.
-49. **8–10 s has no measured lag** -- open. The box names it most (199 of
-    711 line-hours); §43 never checked it. Measuring it means adding the
-    band to `upstreamlag.BANDS_S`, and `tests/test_briefing.py` pins the
-    briefing's bands as 8–10 s plus that tuple.
+49. **8–10 s's lag** -- measured 2026-12-31 (owner's go-ahead; the rule
+    committed before the run; branch claude/practical-gauss-cod1yy).
+    `docs/upstream_lag.md` §3c, BRIEFING §43's 2026-12-31 update. West
+    HOLDS, north-west is UNRESOLVED (its calm-hours interval reaches
+    0.0 h), both by one half-hour step, and either can flip on the
+    resampling. NW 8–10 s now says "around" (owner's call, same day: its
+    lags read at or under the prediction, 3.0–6.0 h against 6.2, not over
+    it as 12–14 s's do); docs.html's section on Tanner Bank says so. Open:
+    the re-run at winter's end, and with it whether NW 10–12 and 14–17 s
+    keep "from around" (their intervals hold the prediction).
     (Numbered 22 / items 43–45 on its branch; renumbered at the merge,
     where master had taken them.)
 
@@ -2076,3 +2082,15 @@ slower".
     done (app_surface.md, "A swell rises through the title"; the four turned
     down are named there). Still every minute and on a tap. Not tried on an
     iPhone as built.
+
+### Group 50: when an NWS alert was issued -- merged (owner, 2026-12-30); branch claude/intelligent-hawking-6k4jnh
+
+Owner's report, 2026-12-30: the tapped line said the High Surf Advisory was
+"issued December 30" when NWS had only extended it.
+
+97. **The tapped line says what NWS did and when**, both tabs -- done
+    (briefing.md, "Tapped, a line says when NWS issued the alert"): "Extended
+    by NWS Dec 30, 1:11 PM. First issued Dec 25, 12:18 PM.", from the VTEC
+    actions (`alerts.histories`, `alertHistory`), never the alert's name or
+    its end. Not yet seen from NWS: an end moved earlier ("Shortened"). Checked
+    in Chromium and WebKit; not tried on an iPhone as built.

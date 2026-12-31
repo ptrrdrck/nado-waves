@@ -548,8 +548,9 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 .brief-tide .tick{stroke:var(--ink);stroke-width:1.2}
 .brief-tide .tick.gone{stroke:var(--faint)}
 /* NWS's coast and ocean alerts (owner's calls, 2026-10-24): a line each,
-   the triangle in ink, the event a link, an NWS tag; tapped, NWS's own
-   headline in grey under it. The Briefing's top block, and on the Forecast
+   the triangle in ink, the event a link, an NWS tag; tapped, when NWS
+   issued it and last moved its end, in grey under it, each sentence whole
+   on its line. The Briefing's top block, and on the Forecast
    tab a line above the Swell card on the backdrop. */
 .alerts{display:flex;flex-direction:column;gap:6px;padding:0 13px}
 .alert{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:start;
@@ -581,6 +582,7 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 .alert .tag{font:inherit;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;
             margin-left:3px;padding:0;border:0;background:none;cursor:pointer;white-space:nowrap}
 .alert-head{font-size:13px;color:var(--soft);padding-left:24px;overflow-wrap:anywhere}
+.alert-head span{display:inline-block}
 .brief-block.brief-alerts{gap:6px}
 /* Every alert line wraps 6 px short of its box, on both tabs alike
    (owner's reports, 2026-11-02). On an iPhone at 393 px, "Beach Hazards
@@ -3675,8 +3677,8 @@ const briefBuoy = (B, id) => (B.station_names && B.station_names[id]
 
 // NWS's coast and ocean alerts (owner's request and calls, 2026-10-24;
 // forecast.alerts): a line each, a warning triangle, the event linking to
-// NWS's page, when it ends by NWS's own time, and an NWS tag; tapped, NWS's
-// own headline under it. The Briefing's are those in force at its build,
+// NWS's page, when it ends by NWS's own time, and an NWS tag; tapped, its
+// history under it (`alertHistory`). The Briefing's are those in force at its build,
 // the top line above the swell; the Forecast tab's, those over the hour
 // shown, above the Swell card. Their words are NWS's, so escaped.
 const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g,
@@ -3701,17 +3703,35 @@ const alertWhen = (a, fromIso) => [
   Date.parse(a.start_utc) > Date.parse(fromIso) ? `from ${alertClock(a.start_utc)}` : "",
   a.ends_utc ? `until ${alertClock(a.ends_utc)}` : "in effect"].filter(Boolean).join(" ");
 const alertText = (a, fromIso) => `${a.event} ${alertWhen(a, fromIso)}`;
-// Which alerts' headlines are open, by NWS id, on both tabs.
+// When NWS issued an alert and last moved its end, a sentence each: "Extended
+// by NWS Dec 30, 1:11 PM." "First issued Dec 25, 12:18 PM." (owner's report
+// and wording, 2026-12-30). NWS's own headline said "issued" on every version
+// it sent, so an advisory extended, or only sent again, read as a new one. A
+// routine re-send changes nothing here, and neither the alert's name nor its
+// end is said again: both are in the line above. What the archive missed is
+// left out, never guessed (`alerts.histories`): with no first issue on record
+// the line says only when this version was sent, "Updated by NWS …". The day
+// always, today's too: `infoWhen` would drop it.
+const ALERT_CHANGED = {extended: "Extended", shortened: "Shortened"};
+function alertHistory(a) {
+  const at = (iso) => `${dayOfUtc(iso)}, ${clockShort(iso)}`;
+  const moved = ALERT_CHANGED[a.change];
+  return (moved ? [`${moved} by NWS${a.change_utc ? ` ${at(a.change_utc)}` : ""}.`,
+                   a.issued_utc ? `First issued ${at(a.issued_utc)}.` : ""]
+    : [a.issued_utc ? `Issued by NWS ${at(a.issued_utc)}.` : a.sent_utc ? `Updated by NWS ${at(a.sent_utc)}.` : ""])
+    .filter(Boolean);
+}
+// Which alerts' histories are open, by NWS id, on both tabs.
 const ALERT_OPEN = new Set();
 // `tri` is what stands in the triangle's place: the plain mark, or on the
 // Forecast tab's folded layout the button that shuts the fold (`fcAlertTri`).
 const alertRow = (a, fromIso, tri = ALERT_TRI) => {
-  const open = ALERT_OPEN.has(a.id);
+  const open = ALERT_OPEN.has(a.id), said = alertHistory(a);
   return `<div class="alert" data-alert="${esc(a.id)}">${tri}<span class="alert-line">`
     + `<a href="${esc(a.url)}" rel="noopener">${esc(a.event)}</a> <span class="alert-when">${alertWhen(a, fromIso)}`
     + ` <button type="button" class="tag" data-alert-toggle aria-expanded="${open}"`
-    + ` aria-label="NWS headline">NWS</button></span></span></div>`
-    + (a.headline ? `<div class="alert-head"${open ? "" : " hidden"}>${esc(a.headline)}</div>` : "");
+    + ` aria-label="When NWS issued it">NWS</button></span></span></div>`
+    + (said.length ? `<div class="alert-head"${open ? "" : " hidden"}>${said.map((s) => `<span>${s}</span>`).join(" ")}</div>` : "");
 };
 // The Briefing's: in force at its build, and not ended by the reader's clock.
 const briefAlerts = (B, nowMs) => (B.alerts || [])
@@ -3783,8 +3803,10 @@ function briefSwell(B) {
     // North-west's deep-water time is its EARLIEST (owner's call,
     // 2026-12-10): the straight path is the shortest, NW swell reaches
     // 46232 only round the islands, and the archive puts its 12-14 s band
-    // later (docs/upstream_lag.md §3b, BRIEFING §43). West's stands.
-    const when = c.sector === "north-west" ? "from around" : "around";
+    // later (docs/upstream_lag.md §3b, BRIEFING §43). West's stands, and so
+    // does north-west's at 8-10 s, which the archive does not put late
+    // (owner's call, 2026-12-31; §3c).
+    const when = c.sector === "north-west" && c.band_s[0] >= 10 ? "from around" : "around";
     out.push({kind: "off", from, body: `${head}, ${off}; `
       + `due at ${briefBuoy(B, B.station || "46232")} ${when} ${briefAt(c.due_buoy_utc, B)}`
       + (legs.length ? `, and at the breaks ${dashed(lo, hi)} min later` : "") + ".",
@@ -5448,7 +5470,7 @@ function wireBriefPull() {
 }
 // EVERY OTHER FOLD SLIDES THE SAME WAY (owner's settings, 2026-11-01, from
 // a mock of the real page): the calculation, the Charts lines, Origin, the
-// tide's Phase, each buoy's headline and an alert's NWS headline. 240 ms,
+// tide's Phase, each buoy's headline and an alert's history. 240 ms,
 // the Briefing's quick start and soft stop, and NO RISE: the contents fade
 // in place while the fold grows from its bottom edge, so nothing passes the
 // fold's line and no clip at its first line's ink is needed (one is, if a
@@ -14133,11 +14155,11 @@ function wireFcPull() {
     tab.addEventListener(type, (e) => { if (e.cancelable) e.preventDefault(); }, {passive: false});
   }
 }
-// A tapped alert shows NWS's headline under it, or hides it; its link goes
-// to NWS's page.
+// A tapped alert shows its history under it, or hides it; its link goes to
+// NWS's page.
 function toggleAlert(e) {
   // The line's triangle, in the folded layout, shuts the fold and leaves the
-  // headline as it is.
+  // history as it is.
   if (e.target.closest(".alert-fold-tri")) { toggleFcAlerts(); return; }
   endFcPull();
   const row = e.target.closest("[data-alert]");

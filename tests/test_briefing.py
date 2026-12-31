@@ -771,11 +771,12 @@ def test_a_stale_tanner_banks_says_nothing_upstream():
                              T0 + timedelta(hours=12)) == []
 
 
-def test_the_briefings_bands_are_s43s_and_8_to_10_s():
-    """Owner's request, 2026-10-23: 8–10 s too; the other three are §43's."""
+def test_the_briefings_bands_are_the_ones_the_lag_report_measures():
+    """8–10 s was the Briefing's alone (owner's request, 2026-10-23) until
+    the report took it in, 2026-12-31: no band is named that it leaves out."""
 
     from forecast import upstreamlag as ul
-    assert bf.UPSTREAM_BANDS_S == ((8.0, 10.0),) + tuple(ul.BANDS_S)
+    assert bf.UPSTREAM_BANDS_S == tuple(ul.BANDS_S)
 
 
 def _rise(hours):
