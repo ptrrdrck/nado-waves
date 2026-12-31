@@ -465,8 +465,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    break; how often each word fires is NOT measured yet (the beach-wide
    trend it replaced was: holding 67%, peaking 16%, building 11%, fading 4%).
    Metric in brackets by the units rule. Offshore, each 46047 west / north-west swell: FOUND by a
-   ×3 rise (§43's three bands plus 8–10 s, owner's request, whose lag §43
-   did not check) in the last 72 h, its bands the newest rise and each
+   ×3 rise (§43's three bands plus 8–10 s, owner's request, whose lag was
+   not checked until 2026-12-31, below) in the last 72 h, its bands the newest rise and each
    LONGER band's newest rise before it within 24 h (`disperse`: long periods
    lead), and SAID only while a band of it is still to reach the breaks
    (owner's calls, 2026-10-24, replacing "arriving since", which read as
@@ -511,7 +511,14 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    only round the islands; docs/upstream_lag.md §3b's joint fit puts NW
    12–14 s at +7.0 h (90% +4.5 to +10.5) against deep water's +4.3. West's
    "around" stands (inside on all three bands). Not a measured lag on
-   screen: the interval is too wide to earn one. A dark 46232 says so and nothing
+   screen: the interval is too wide to earn one. **8–10 s measured
+   2026-12-31** (140 days, twice: every hour, and without the hours the
+   wind could have been driving it; rule committed before the run;
+   docs/upstream_lag.md §3c, BRIEFING §43): west holds, north-west is
+   unresolved, both by one half-hour step, and north-west reads at or under
+   the prediction (+3.0 to +6.0 h against +6.2), never late. So **NW at
+   8–10 s says "around"** (owner's call, same day); 10 s and longer keep
+   "from around" until the re-run at winter's end. A dark 46232 says so and nothing
    else.
    **Conditions**, a LEDGER (owner's calls, 2026-10-23; `briefConditions`,
    `briefCondRow`): a row each, its name in small caps, an ink arrowhead —

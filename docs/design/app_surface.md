@@ -1360,7 +1360,8 @@ tweaks in a private mock and picked what follows, all on 2026-12-29.
      W 12–14 s swell): "At Point Loma South around 8:49 PM and at the
      beach around 9:17 PM–9:34 PM." The beach's times are clock times,
      the buoy's plus the rays' fastest and slowest legs, with an en dash;
-     "around" there for NW too, its "from around" the buoy's alone; with
+     "around" there for NW too, its "from around" the buoy's alone (and
+     only at 10 s and longer since 2026-12-31, briefing.md); with
      no legs, "At Point Loma South around 8:49 PM."
      - **Another day** (owner's pick): "around 6:15 AM tomorrow", over
        midnight "around 11:48 PM–12:05 AM tomorrow", the day said once

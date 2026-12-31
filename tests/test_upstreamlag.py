@@ -144,3 +144,42 @@ def test_the_joint_fit_recovers_two_correlated_sectors_lags():
     assert (lag_w, lag_nw) == (6.0, 4.0)
     assert r2 > 0.8
     assert not np.isnan(r2)
+
+
+# ------------------------------------------------------------------ 8–10 s
+
+def _winds(rows, start=datetime(2026, 12, 1, tzinfo=timezone.utc)):
+    return [(start + timedelta(hours=h), ms, deg) for h, ms, deg in rows]
+
+
+def test_a_windy_hour_is_dropped_and_so_are_the_three_after_it():
+    """8.3 m/s along it drives an 8 s wave (12.5 m/s) at beta 1.5."""
+
+    ser = _series([1.0] * 12, start=datetime(2026, 12, 1, tzinfo=timezone.utc), step_min=60)
+    winds = _winds([(h, 12.0 if h == 4 else 3.0, 300.0) for h in range(12)])
+    kept = [t.hour for t, _ in ul.calm_series(ser, winds, 8.0, (280.0, 330.0))]
+    assert kept == [0, 1, 2, 3, 8, 9, 10, 11]
+
+
+def test_a_strong_wind_from_elsewhere_leaves_the_hour_in():
+    ser = _series([1.0], start=datetime(2026, 12, 1, tzinfo=timezone.utc))
+    assert ul.calm_series(ser, _winds([(0, 12.0, 150.0)]), 8.0, (280.0, 330.0)) == ser
+    # 30° outside the sector's edge still has cos 30° of it along the edge.
+    assert ul.calm_series(ser, _winds([(0, 12.0, 250.0)]), 8.0, (280.0, 330.0)) == []
+
+
+def test_an_hour_with_no_wind_reading_is_never_called_calm():
+    ser = _series([1.0], start=datetime(2026, 12, 1, 6, tzinfo=timezone.utc))
+    assert ul.calm_series(ser, _winds([(4, 2.0, 300.0)]), 8.0, (280.0, 330.0)) == []
+
+
+@pytest.mark.parametrize("ci_every, ci_calm, south, said", [
+    ((4.0, 8.0), (5.0, 7.0), (1.0, 5.0), "holds"),
+    ((4.0, 8.0), (5.0, 7.0), (-1.0, 5.0), "unresolved"),     # no later than the south's
+    ((4.0, 8.0), (-1.0, 7.0), (1.0, 5.0), "unresolved"),     # too wide to rule out 0 h
+    ((1.0, 5.0), (2.0, 5.5), (1.0, 5.0), "early"),
+    ((1.0, 5.0), (5.0, 7.0), (1.0, 5.0), "unresolved"),      # early only with the wind in
+    ((6.5, 9.0), (7.0, 9.0), (1.0, 5.0), "late"),
+])
+def test_the_verdict_needs_both_runs(ci_every, ci_calm, south, said):
+    assert ul.verdict(6.2, [(ci_every, south), (ci_calm, south)]) == said

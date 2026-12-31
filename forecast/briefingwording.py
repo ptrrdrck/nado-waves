@@ -178,6 +178,8 @@ CASES = [
      _case(swell__trains=[{"period_s": 13.3, "from_deg": 205, "hs_m": 1.18, "trend": "peaking"}],
            swell__coming=[NORTH_WEST, WEST],
            conditions__weather=dict(QUIET["conditions"]["weather"], precip_day_in=0.24))),
+    ("C2", "north-west swell offshore at 8–10 s: \"around\", where its longer bands say \"from around\"",
+     _case(swell__coming=[{**NORTH_WEST, "band_s": [8.0, 10.0], "trend": "peaking"}])),
     ("M1", "a mix: every swell train at the breaks at half the biggest's height or more, a line each, "
            "one a train at the buoy",
      _case(swell__breaks=[{"id": N, "hs_m": 1.02}],

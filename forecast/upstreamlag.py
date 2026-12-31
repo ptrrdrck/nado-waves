@@ -30,6 +30,11 @@ Two legs, measured apart:
      one westerly half and at 46047 they rise together, so its series is
      fitted as west at one lag plus north-west at another (`joint_lags`).
 
+   8–10 s, short enough for a local wind to raise it at both buoys at once,
+   is read twice: over every hour, and without the hours the wind could have
+   been driving it (`calm_series`). `verdict` says what the two together
+   show; its rule was committed before the band was first run.
+
 2. **46232 → each break**, computed along the refracted rays
    (`forecast.raytrace.leg_table` → `data/nearshore/<break>_leg.csv`):
    ∫ ds/cg from the ray's exit to the 5 m start, plus the plane-wave offset
@@ -75,7 +80,17 @@ ANCHOR_SECTORS = {"west": (240.0, 330.0), "north-west": (240.0, 330.0), "south":
 
 #: Period bands, seconds. Past 17 s the archive's swell bands hold too little
 #: energy to time (their correlations peak below 0.55 and at negative lags).
-BANDS_S = ((10.0, 12.0), (12.0, 14.0), (14.0, 17.0))
+BANDS_S = ((8.0, 10.0), (10.0, 12.0), (12.0, 14.0), (14.0, 17.0))
+
+#: The band read a second time without its windy hours, and whose wind is
+#: read for each buoy: 46047's own, and for 46232, which has no anemometer,
+#: 46086's (as `windsea` does). An hour is windy when a reading from
+#: WINDY_BEFORE_H before it to half an hour after was driving the band's
+#: shortest wave from anywhere in the sector (`windsea.driven`'s wave age);
+#: an hour with no wind reading is left out too, never called calm.
+WINDY_BAND_S = (8.0, 10.0)
+WIND_FOR = {UPSTREAM: "46047", ANCHOR: "46086"}
+WINDY_BEFORE_H = 3.0
 
 #: A rise is energy up by this factor (×3, height ×1.7) within RISE_WITHIN_H,
 #: from its lowest point, and above RISE_FLOOR_M2 (a band Hs of ~0.18 m).
@@ -221,6 +236,47 @@ def series(spectra, band_s, sector) -> list[tuple[datetime, float]]:
         if e is not None:
             out.append((s.time, e))
     return out
+
+
+def _to_sector(deg: float, sector: tuple[float, float]) -> float:
+    """The heading in the sector (clockwise from its first edge) nearest `deg`."""
+
+    lo, hi = sector
+    if (deg - lo) % 360.0 <= (hi - lo) % 360.0:
+        return deg % 360.0
+    return min(sector, key=lambda e: abs((deg - e + 180.0) % 360.0 - 180.0))
+
+
+def calm_series(ser, winds, period_s: float, sector: tuple[float, float]):
+    """`ser` without its windy hours (WINDY_BAND_S): `winds` is (time, m/s at
+    10 m, degrees FROM), oldest first. Dropped before any smoothing, so a
+    windy hour reaches no median or mean; nothing is put in its place."""
+
+    from .windsea import LIVE_BETA, STDMET_WINDOW, Wind, driven
+
+    times = [w[0] for w in winds]
+    out = []
+    for t, v in ser:
+        near = winds[bisect.bisect_left(times, t - timedelta(hours=WINDY_BEFORE_H)):
+                     bisect.bisect_right(times, t + STDMET_WINDOW)]
+        if not any(abs(w[0] - t) <= STDMET_WINDOW for w in near):
+            continue
+        if any(driven(period_s, _to_sector(d, sector), Wind(u, d, ""), LIVE_BETA) for _, u, d in near):
+            continue
+        out.append((t, v))
+    return out
+
+
+def _winds(station: str) -> tuple:
+    from .windsea import _stdmet
+
+    path = ROOT / "data" / "observations" / f"{WIND_FOR[station]}.csv"
+    return _stdmet(str(path), path.stat().st_mtime)
+
+
+def _read(spectra, station: str, band_s, sector, calm: bool):
+    ser = series(spectra, band_s, sector)
+    return calm_series(ser, _winds(station), band_s[0], sector) if calm else ser
 
 
 def smooth_log(ser: list[tuple[datetime, float]], half_h: float) -> list[tuple[datetime, float]]:
@@ -483,16 +539,16 @@ class SeriesLag:
     minus_south_ci_h: tuple[float, float] | None
 
 
-def series_lags(s47, s232, seed: int = 1) -> list[SeriesLag]:
+def series_lags(s47, s232, seed: int = 1, bands=BANDS_S, calm: bool = False) -> list[SeriesLag]:
     import numpy as np
 
     rng = np.random.default_rng(seed)
     out = []
-    for band in BANDS_S:
+    for band in bands:
         arrays = {}
         for name in SECTORS:
-            a = highpass(smooth_log(series(s232, band, ANCHOR_SECTORS[name]), SMOOTH_SERIES_H))
-            b = highpass(smooth_log(series(s47, band, SECTORS[name]), SMOOTH_SERIES_H))
+            a = highpass(smooth_log(_read(s232, ANCHOR, band, ANCHOR_SECTORS[name], calm), SMOOTH_SERIES_H))
+            b = highpass(smooth_log(_read(s47, UPSTREAM, band, SECTORS[name], calm), SMOOTH_SERIES_H))
             arrays[name] = _xcorr_arrays(a, b)
         n_blocks = int(max(arr[:, 0].max() for arrs in arrays.values() for arr in arrs.values() if len(arr))) + 1
         boots = {name: [] for name in SECTORS}
@@ -530,11 +586,12 @@ def series_section(lags: list[SeriesLag]) -> list[str]:
     inside = sum(1 for s in timed if s.ci_h[0] <= s.predicted_h <= s.ci_h[1])
     apart = sum(1 for s in timed if s.minus_south_ci_h and s.minus_south_ci_h[0] > 0)
     later = sum(1 for s in timed if s.ci_h[0] > s.predicted_h)
+    sooner = sum(1 for s in timed if s.ci_h[1] < s.predicted_h)
     lines += ["", f"The deep-water prediction sits inside the measured 90% interval on {inside} of "
               f"{len(timed)} west and north-west bands, and the lag exceeds the south control's on "
               f"{apart} of {len(timed)} (interval above zero): the direction dependence the geometry "
               f"predicts is in the archive. On {later} of {len(timed)} the whole interval lies above "
-              "the prediction; §3b asks whether that is one sector's swell counted in the other's. "
+              f"the prediction and on {sooner} wholly below it; §3b asks whether that is one sector's swell counted in the other's. "
               "The fall with period it also predicts (1/T) is not resolved, and the south swell's "
               "lag runs shorter than predicted.", ""]
     return lines
@@ -617,7 +674,7 @@ class JointLag:
     r2: float
 
 
-def joint_lags(s47, s232, seed: int = 1) -> list[JointLag]:
+def joint_lags(s47, s232, seed: int = 1, bands=BANDS_S, calm: bool = False) -> list[JointLag]:
     """§3 with west and north-west fitted together: 46232 reads both through
     one westerly half (ANCHOR_SECTORS) and at 46047 they rise together, so
     one sector's lag measured alone can be the other's swell. 46232's series
@@ -627,9 +684,9 @@ def joint_lags(s47, s232, seed: int = 1) -> list[JointLag]:
 
     rng = np.random.default_rng(seed)
     out = []
-    for band in BANDS_S:
-        anchor = highpass(smooth_log(series(s232, band, ANCHOR_SECTORS["west"]), SMOOTH_SERIES_H))
-        w, nw = (highpass(smooth_log(series(s47, band, SECTORS[name]), SMOOTH_SERIES_H))
+    for band in bands:
+        anchor = highpass(smooth_log(_read(s232, ANCHOR, band, ANCHOR_SECTORS["west"], calm), SMOOTH_SERIES_H))
+        w, nw = (highpass(smooth_log(_read(s47, UPSTREAM, band, SECTORS[name], calm), SMOOTH_SERIES_H))
                  for name in ("west", "north-west"))
         sums = joint_sums(anchor, w, nw)
         n_blocks = sums.shape[1]
@@ -663,10 +720,63 @@ def joint_section(lags: list[JointLag]) -> list[str]:
         lines.append(f"| {s.band_s[0]:g}–{s.band_s[1]:g} s | " + " | ".join(cells) + f" | {s.r2:.2f} |")
     n = 2 * len(lags)
     lines += ["", f"Fitted together, the deep-water prediction sits inside the 90% interval on "
-              f"{inside} of {n} and the whole interval lies above it on {above}. The two sectors' "
+              f"{inside} of {n} and the whole interval lies above it on {above}, below it on "
+              f"{n - inside - above}. The two sectors' "
               "series move together at 46047, so the fit cannot pull their lags far apart and its "
               "intervals are wider than §3's.", ""]
     return lines
+
+
+#: What 8–10 s's two runs show, set and committed before the first run
+#: (2026-12-31). Each run is (§3b's 90% interval for the sector, §3's 90%
+#: interval of its lag less the south control's).
+VERDICTS = {
+    "holds": "both intervals hold the prediction and stand clear of 0 h, and both lags exceed the south control's",
+    "early": "both intervals lie wholly below the prediction",
+    "late": "both intervals lie wholly above the prediction",
+    "unresolved": "anything else, a run too wide to rule out 0 h (the same moment at both buoys) included",
+}
+
+
+def verdict(predicted_h: float, runs) -> str:
+    """One of VERDICTS, from every run in `runs`; a finding that only one of
+    them shows is not one."""
+
+    if all(ci[1] < predicted_h for ci, _ in runs):
+        return "early"
+    if all(ci[0] > predicted_h for ci, _ in runs):
+        return "late"
+    if all(ci[0] <= predicted_h <= ci[1] and ci[0] > 0 and south[0] > 0 for ci, south in runs):
+        return "holds"
+    return "unresolved"
+
+
+def windy_section(every, calm) -> list[str]:
+    """`every` and `calm`: (series_lags, joint_lags), each holding WINDY_BAND_S."""
+
+    lo, hi = WINDY_BAND_S
+    lines = [f"## 3c. {lo:g}–{hi:g} s without its windy hours", "",
+             f"Short enough for a local wind to raise at both buoys at once, which would read as a short "
+             f"lag with nothing travelling. So it is read again without every hour the wind could have "
+             f"been driving waves of {lo:g} s from the sector, then or in the {WINDY_BEFORE_H:g} h before: "
+             f"46047's own wind there, 46086's for 46232, which has no anemometer. The rule was set before "
+             f"the band was first run (2026-12-31):", ""]
+    lines += [f"- **{k}**: {v}." for k, v in VERDICTS.items()]
+    lines += ["", "| sector | predicted | hours | measured (§3b) | 90% | alone (§3) | 90% | lag − south's, 90% | verdict |",
+              "|---|---|---|---|---|---|---|---|---|"]
+    for i, name in enumerate(("west", "north-west")):
+        rows, runs = [], []
+        for label, (alone, joint) in (("every", every), ("calm", calm)):
+            j = next(x for x in joint if x.band_s == WINDY_BAND_S)
+            s = next(x for x in alone if x.band_s == WINDY_BAND_S and x.sector == name)
+            runs.append((j.ci_h[i], s.minus_south_ci_h))
+            rows.append(f"{label} | {j.lag_h[i]:+.1f} h | {j.ci_h[i][0]:+.1f} to {j.ci_h[i][1]:+.1f} | "
+                        f"{s.lag_h:+.1f} h | {s.ci_h[0]:+.1f} to {s.ci_h[1]:+.1f} | "
+                        f"{s.minus_south_ci_h[0]:+.1f} to {s.minus_south_ci_h[1]:+.1f}")
+        said = verdict(j.predicted_h[i], runs)
+        lines += [f"| {name} | {j.predicted_h[i]:+.1f} h | {row} | {said} |" for row in rows]
+    return lines + [""]
+
 
 def leg_section() -> list[str]:
     from .nearshore import BREAKS  # the same three; raytrace loads numpy, nearshore does not
@@ -701,8 +811,11 @@ def report() -> str:
              f"{math.hypot(east, north):.0f} km from 46047, {east:.0f} km east and {north:.0f} km north.", ""]
     lines += ridge_section(s47, s232)
     lines += onset_section(s47, s232)
-    lines += series_section(series_lags(s47, s232))
-    lines += joint_section(joint_lags(s47, s232))
+    every = series_lags(s47, s232), joint_lags(s47, s232)
+    lines += series_section(every[0])
+    lines += joint_section(every[1])
+    lines += windy_section(every, tuple(f(s47, s232, bands=(WINDY_BAND_S,), calm=True)
+                                        for f in (series_lags, joint_lags)))
     lines += leg_section()
     lines += ["## What the briefing may say", "",
               "- **A time, from physics, labelled as such**: when 46047's west or north-west sector "
