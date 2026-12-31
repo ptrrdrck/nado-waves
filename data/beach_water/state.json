@@ -3,7 +3,7 @@
     "EH-050": {
       "event": {
         "issued_utc": "2026-12-29T16:30:00Z",
-        "lifted_utc": null,
+        "lifted_utc": "2026-12-31T16:30:00Z",
         "type": "Advisory"
       },
       "priority": "2",
@@ -12,7 +12,7 @@
     "EH-060": {
       "event": {
         "issued_utc": "2026-12-29T16:30:00Z",
-        "lifted_utc": null,
+        "lifted_utc": "2026-12-31T16:30:00Z",
         "type": "Advisory"
       },
       "priority": "2",
@@ -21,7 +21,7 @@
     "EH-080": {
       "event": {
         "issued_utc": "2026-12-29T16:30:00Z",
-        "lifted_utc": null,
+        "lifted_utc": "2026-12-31T16:30:00Z",
         "type": "Advisory"
       },
       "priority": "2",
@@ -30,15 +30,15 @@
     "IB-079": {
       "event": {
         "issued_utc": "2026-12-29T16:30:00Z",
-        "lifted_utc": null,
+        "lifted_utc": "2026-12-31T16:30:00Z",
         "type": "Advisory"
       },
       "priority": "2",
       "status": "Advisory"
     }
   },
-  "last_fetch_utc": "2026-12-31T15:16:04Z",
-  "last_ok_utc": "2026-12-31T15:16:04Z",
+  "last_fetch_utc": "2026-12-31T15:26:33Z",
+  "last_ok_utc": "2026-12-31T15:26:33Z",
   "legend": {
     "1": "Warning",
     "2": "Open",
