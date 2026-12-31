@@ -164,9 +164,9 @@ UPSTREAM_LOOKBACK_H = 72.0
 UPSTREAM_GONE_SHARE = 1.0 / 3.0
 UPSTREAM_FADING_SHARE = 0.5
 
-#: The bands a rise is looked for in: §43's three (`upstreamlag.BANDS_S`),
-#: and 8–10 s (owner's request, 2026-10-23), whose lag the archive check
-#: there did not cover. A test pins the three to upstreamlag's.
+#: The bands a rise is looked for in: §43's three and 8–10 s (owner's
+#: request, 2026-10-23; measured since 2026-12-31, docs/upstream_lag.md
+#: §3c). A test pins them to `upstreamlag.BANDS_S`.
 UPSTREAM_BANDS_S = ((8.0, 10.0), (10.0, 12.0), (12.0, 14.0), (14.0, 17.0))
 
 #: Rises in a sector's longer bands within this before its newest are one
