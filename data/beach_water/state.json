@@ -2,8 +2,8 @@
   "current": {
     "EH-050": {
       "event": {
-        "issued_utc": "2026-12-29T16:30:00Z",
-        "lifted_utc": "2026-12-31T16:30:00Z",
+        "issued_utc": "2026-12-31T16:30:00Z",
+        "lifted_utc": null,
         "type": "Advisory"
       },
       "priority": "2",
@@ -11,8 +11,8 @@
     },
     "EH-060": {
       "event": {
-        "issued_utc": "2026-12-29T16:30:00Z",
-        "lifted_utc": "2026-12-31T16:30:00Z",
+        "issued_utc": "2026-12-31T16:30:00Z",
+        "lifted_utc": null,
         "type": "Advisory"
       },
       "priority": "2",
@@ -20,8 +20,8 @@
     },
     "EH-080": {
       "event": {
-        "issued_utc": "2026-12-29T16:30:00Z",
-        "lifted_utc": "2026-12-31T16:30:00Z",
+        "issued_utc": "2026-12-31T16:30:00Z",
+        "lifted_utc": null,
         "type": "Advisory"
       },
       "priority": "2",
@@ -29,16 +29,16 @@
     },
     "IB-079": {
       "event": {
-        "issued_utc": "2026-12-29T16:30:00Z",
-        "lifted_utc": "2026-12-31T16:30:00Z",
+        "issued_utc": "2026-12-31T16:30:00Z",
+        "lifted_utc": null,
         "type": "Advisory"
       },
       "priority": "2",
       "status": "Advisory"
     }
   },
-  "last_fetch_utc": "2026-12-31T16:26:36Z",
-  "last_ok_utc": "2026-12-31T16:26:36Z",
+  "last_fetch_utc": "2026-12-31T16:36:54Z",
+  "last_ok_utc": "2026-12-31T16:36:54Z",
   "legend": {
     "1": "Warning",
     "2": "Open",
