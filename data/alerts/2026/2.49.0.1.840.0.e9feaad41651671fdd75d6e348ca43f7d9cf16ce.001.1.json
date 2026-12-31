@@ -1,0 +1,129 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e9feaad41651671fdd75d6e348ca43f7d9cf16ce.001.1",
+    "type": "Feature",
+    "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+            [
+                [
+                    -117.26,
+                    32.79
+                ],
+                [
+                    -116.9,
+                    32.91
+                ],
+                [
+                    -116.86,
+                    32.85
+                ],
+                [
+                    -117.16,
+                    32.73
+                ],
+                [
+                    -117.27,
+                    32.73
+                ],
+                [
+                    -117.26,
+                    32.79
+                ]
+            ]
+        ]
+    },
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e9feaad41651671fdd75d6e348ca43f7d9cf16ce.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.e9feaad41651671fdd75d6e348ca43f7d9cf16ce.001.1",
+        "areaDesc": "San Diego County Coastal Areas; San Diego County Inland Valleys",
+        "geocode": {
+            "SAME": [
+                "006073"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ050"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ050"
+        ],
+        "references": [
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ce8178082c0b0cbe62362fd7aedf6acd5cc6d8a3.001.1",
+                "identifier": "urn:oid:2.49.0.1.840.0.ce8178082c0b0cbe62362fd7aedf6acd5cc6d8a3.001.1",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2026-12-31T03:35:00-08:00"
+            }
+        ],
+        "sent": "2026-12-31T11:24:00-08:00",
+        "effective": "2026-12-31T11:24:00-08:00",
+        "onset": "2027-01-01T15:41:00-08:00",
+        "expires": "2027-01-01T04:30:00-08:00",
+        "ends": "2027-01-03T06:15:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Severe",
+        "certainty": "Possible",
+        "urgency": "Future",
+        "event": "Flood Watch",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Flood Watch issued December 31 at 11:24AM PST until January 3 at 6:15AM PST by NWS San Diego CA",
+        "description": "...The Flood Watch is extended for the following rivers in\nCalifornia...\n\nSan Diego River At Fashion Valley affecting San Diego County\nValleys and San Diego County Coastal Areas zones.\n\nFor the San Diego River...including Fashion Valley...flooding is\npossible.\n\n* WHAT...Flooding is possible. River is forecasted to peak at 12.8\nfeet early Saturday morning. Action Stage of 7.5 feet is forecast\nto be exceeded by mid day Friday, and Minor Stage of 10 feet is\nforecast to be exceeded by Friday afternoon. There is about a 50\npercent chance that the river will exceed moderate flood stage.\n\n* WHERE...San Diego River at Fashion Valley.\n\n* WHEN...From Friday afternoon to Sunday morning.\n\n* IMPACTS...At 7.5 feet, Action stage. The first real impacts are\nseen on the San Diego River at this level. Low lying roads in and\naround Fashion Valley Mall begin to take on water. Avenida Del Rio\nis the first road to begin flooding. At 9.0 feet, More extensive\nlow lying road flooding begins in and around Fashion Valley\nincluding Fashion Valley Road. Parking structures in and around\nFashion Valley Mall can begin to take on water at the lowest\nlevels. At 10.0 feet, More extensive flooding begins at this level,\nmore than just low lying areas. Fashion Valley Mall parking garage\nis taking on water at the lower levels, with 1 to 2 feet of water\nin the garage. Water on the Town and Country hotel parking lot\nadjacent to the river and USGS gage. At 11.0 feet, The parking\ngarages in Fashion Valley Mall can have up to 3 feet of water on\nthe lowest levels. Water may begin to surround area hotels such as\nthe River Leaf Inn. The Mission Trolley Station on Ward Road may\nbegin to flood. Flooding begins on Camino De La Reina (under\nHighway 163). At 12.0 feet, Even more extensive road flooding\noccurs in and around Mission Valley. Qualcomm Way, Camino Del Este,\nWard Road, and Mission Gorge Rd flooded. Mission Trolley Station\nflooded and may close due to flowing water. I-5 on and off ramps\nflooded at the San Diego River and Pacific Highway. Mission Center\nRoad may begin flooding with debris on railings. Fashion Valley\nTrolley Station surrounded by water. 2 feet of water flowing over\nFashion Valley Road across gates. Old golf course has been flooded\nat this level.\n\n* ADDITIONAL DETAILS...\n- At 10:31 AM PST Thursday the stage was 3.2 feet.\n- Forecast...Flood stage may be reached tomorrow afternoon.\n- Flood stage is 10.0 feet.\n- https://www.weather.gov/safety/flood",
+        "instruction": "Residents and those with interests near the river should monitor\nrising water levels and be prepared for possible Flood Warnings.\n\nPlease report observed flooding to local emergency services or law\nenforcement and request they pass this information to the National\nWeather Service when you can do so safely.\n\nAdditional information is available at www.weather.gov.\n\nThe next statement will be issued late tonight at 430 AM PST.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "FFASGX"
+            ],
+            "WMOidentifier": [
+                "WGUS66 KSGX 311924"
+            ],
+            "NWSheadline": [
+                "FLOOD WATCH NOW IN EFFECT FROM FRIDAY AFTERNOON TO SUNDAY MORNING"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "EAS-ORG": [
+                "WXR"
+            ],
+            "VTEC": [
+                "/O.EXT.KSGX.FL.A.0003.270101T2341Z-270103T1415Z/"
+            ],
+            "eventEndingTime": [
+                "2027-01-03T06:15:00-08:00"
+            ],
+            "expiredReferences": [
+                "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c2e0ea4e9fd8b804ba0a7fa638c52f6074b3bae9.001.1,2026-12-30T16:40:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.77f7cbf070622c43b283a0e25bd8c9be9174edc2.001.1,2026-12-30T09:43:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "FLA"
+            ],
+            "NationalWeatherService": [
+                "FLA"
+            ]
+        }
+    }
+}
