@@ -7927,11 +7927,10 @@ class TestTheTitle:
 
 
 class TestTheTitlesSwell:
-    """A crest passes under "Coronado Beach" every minute and on a tap
-    (owner's picks, 2026-12-24: "A" of three, the smaller rise, a little
-    faster than the mock's slow). app_surface.md, "A swell passes under the
-    title". The wave it took the place of is kept, playing, in
-    docs/design/parked/title_wave.html."""
+    """A crest draws the letters of "Coronado Beach" up from their feet every
+    minute and on a tap (owner's pick of six, 2026-12-30: "Rising, plain,
+    slower"). app_surface.md, "A swell rises through the title". The wave
+    first there is kept, playing, in docs/design/parked/title_wave.html."""
 
     def _run(self, script, still="false"):
         start = SOURCE.index("const TITLE_SWELL = {")
@@ -7964,18 +7963,26 @@ class TestTheTitlesSwell:
     def test_its_letters_stand_where_the_words_did(self):
         # A box a letter loses the font's kerning: this word's three pairs have
         # theirs written out. The room either side is iOS's (quotes.md).
-        assert ".ttl-l{display:inline-block;white-space:pre;padding:0 .3em;margin:0 -.3em}" in SOURCE
+        assert ".ttl-l{display:inline-block;white-space:pre;padding:0 .3em;margin:0 -.3em;" in SOURCE
         for cls, letter, em in (("be", "e", "- .003"), ("ea", "a", "+ .016"), ("ac", "c", "- .019")):
             assert f".ttl-l.{cls}{{margin-left:calc(-.3em {em}em)}}" in SOURCE
             assert f'<span class="ttl-l {cls}">{letter}</span>' in SOURCE
 
-    def test_the_crest_lifts_and_sets_down_and_never_fades(self):
+    def test_the_crest_draws_the_tops_up_and_the_feet_stay_put(self):
         got = self._run("TitleSwell.play(); console.log(JSON.stringify(moves));")
-        assert [o for _, o in got] == [{"duration": 1920, "delay": d} for d in (0, 720, 1440)]
-        frames = got[0][0]
-        assert frames[0]["transform"] == frames[-1]["transform"] == "translateY(0px)"
-        assert frames[1]["transform"] == "translateY(-4px)"
-        assert not any("opacity" in f for f in frames)
+        assert [o for _, o in got] == [{"duration": 5870}] * 3
+        # Only ever a stretch from the baseline: nothing moves a foot, fades
+        # or changes color.
+        assert ";transform-origin:50% 13px}" in SOURCE[SOURCE.index(".ttl-l{"):][:120]
+        assert all(list(f) == ["transform"] for frames, _ in got for f in frames)
+        tall = [[float(re.fullmatch(r"scaleY\(([\d.]+)\)", f["transform"])[1]) for f in frames] for frames, _ in got]
+        for letter in tall:
+            assert letter[0] == letter[-1] == 1                     # out of rest, and back to it
+            assert 1.47 < max(letter) <= 1.5 and .9 < min(letter) < .93
+            assert max(abs(a - b) for a, b in zip(letter, letter[1:])) < .06  # no step to be seen
+        # From the first letter to the last.
+        tops = [letter.index(max(letter)) for letter in tall]
+        assert tops == sorted(tops) and tops[0] < tops[1] < tops[2]
 
     def test_it_plays_each_minute_from_the_end_of_the_last(self):
         got = self._run("TitleSwell.next(); const out = []; to(59999); out.push(plays()); to(60001); out.push(plays()); to(63000); await land();\n"

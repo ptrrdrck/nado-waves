@@ -1969,9 +1969,10 @@ Owner's requests and picks, 2026-12-24, from a test page and a mock.
     (iOS 27.0.1, Safari) as `lab/title.html` on the forecast repo and saw
     nothing jump. The test page was taken down after the merge.
 86. **The quote's swell on the title, the wave taken off and kept** -- done
-    (app_surface.md, "A swell passes under the title"). The final
+    (app_surface.md, "A swell rises through the title"). The final
     speed, a third of the quote's, was set from the owner's words and put on
-    the test page before the owner had it merged. Changed again by item 86b.
+    the test page before the owner had it merged. The motion changed
+    since (item 96).
 
 ### Group 45: the Week card's tab -- merged (owner, 2026-12-24); branch claude/keen-galileo-2k63m8
 
@@ -2042,3 +2043,14 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
     the constants' own, the test's limit 3 (RMS 1.29 cm, mean 0.99, turns 2 min
     on average: all inside theirs). The three worst are Jan 5-7. The owner's to
     decide: a wider limit, or a look at why January drifts.
+
+### Group 49: the title's swell, Rising -- built, no PR yet; branch claude/exciting-einstein-zs14j1
+
+Owner's request, 2026-12-30: "a few variations on the swell animation that look
+a little more creative (less basic)"; their pick of six: "Rising, plain,
+slower".
+
+96. **The letters' tops drawn up into the swell, their feet staying put** --
+    done (app_surface.md, "A swell rises through the title"; the four turned
+    down are named there). Still every minute and on a tap. Not tried on an
+    iPhone as built.

@@ -1745,20 +1745,27 @@ CSS; nothing jumped on their iPhone.**
   the same steps as before. At rest and scrolled, every element where it was
   at 320, 820, 1100 and 1400 px.
 
-### A swell passes under the title (2026-12-24)
+### A swell rises through the title (2026-12-24; Rising since 2026-12-30)
 
 Owner's request: the footer quote's Swell on the title in place of the wave
-(below), on its own interval and when tapped. Three ways were mocked on the
-real page (the claude.ai artifact "Nado Waves mock: title over the tabs"): A,
-each letter lifted and set down, never fading; B, a trough and then the crest;
-C, as the quote does it, each fading out ahead of the crest and rising in. Each
-with a smaller and a full rise, every 15, 30 or 60 s or when the title comes
-back. **Owner's picks: A, the smaller rise, every 60 s, "a little faster than
-slow".** `TitleSwell`, `TITLE_SWELL`.
+(below), on its own interval and when tapped; and then, on 2026-12-30, for
+"a few variations on the swell animation that look a little more creative
+(less basic)". `TitleSwell`, `TITLE_SWELL`.
 
-- **The motion.** 4 px up, 0.7 under, and home, left to right. A letter takes
-  1920 ms and the crest 1440 ms across: the quote's 640 and 480 at a third of
-  the speed (the mock's slow was a quarter). 3.4 s in all.
+- **The first** (merged in #330, commit df12dd095, off the page since): each
+  letter lifted 4 px and set down in turn, 3.4 s, picked from three.
+- **Five more** were tried on the real page beside it, each with plain letters
+  or the crest in blue, at three speeds (the claude.ai artifact "Nado Waves
+  mock: title over the tabs"): D, a set of three with the second biggest; E,
+  two swells crossing and peaking in the middle; F, one that slows, steepens
+  and leans as it shoals, then washes back; G, letters afloat, going round in
+  circles; H, letters planted with their tops drawn up. **Owner's pick:
+  "Rising, plain, slower"**, H at three quarters of its speed.
+- **The motion.** A crest crosses from the first letter to the last with a
+  shallow trough before and behind it. A letter on the crest is half as tall
+  again, 9% shorter in the trough, and only stretches, from its baseline: no
+  foot moves, nothing fades or changes color. 5.9 s in all. The heights are
+  written out as 88 frames a letter when it starts, and the browser plays them.
 - **The letters are the title.** Each is a box of its own for good, and moves
   itself. The quote lays copies over its text, and on the iPhone those sat up
   to a pixel off it (quotes.md); here there is nothing to hand over to. A
@@ -1774,8 +1781,13 @@ slow".** `TitleSwell`, `TITLE_SWELL`.
   motion nothing plays.
 - **The title is still the button**, 44 px tall from the page's top to the bar,
   and reads as one name to a screen reader.
-- Measured in Chromium: 60 frames a second at full and quarter speed, the
-  slowest frame 32 ms. The mock's was judged on the owner's iPhone.
+- Measured as built, in Chromium: every letter within 0.02 of the mock's height
+  all the way through, 60 frames a second at full and quarter speed, the
+  slowest frame 28 ms; at rest the same pixels as the page before it; played by
+  itself a minute after the load. The baseline is 13 px down a letter's box in
+  Chromium and in Playwright's WebKit, and a flat foot does not move in either
+  (the mock stretched from 11.6 px, and its feet sank up to 0.7 px). The
+  owner picked from the mock; as built it has not been tried on an iPhone.
 
 ### A tap breaks the title as a wave (2026-12-24; off the page the same day)
 
