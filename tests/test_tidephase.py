@@ -9,6 +9,7 @@ import csv
 import json
 import statistics
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -69,12 +70,133 @@ def test_local_phases_are_not_greenwich_phases(c):
 
 def test_the_constants_reproduce_coops_own_prediction(c):
     """The hourly predictions CO-OPS publishes, and its high and low water,
-    from the same constants here: 1.1 cm RMS, turns within minutes."""
+    from the same constants here: 0.12 cm RMS, turns within a minute or so.
+
+    The height limit on a single turn stays 3 cm: over 3,179 turns
+    (2025-11 to 2028-03) the worst was 2.0, on a nearly flat one."""
 
     got = report.check_against_coops(c, tp.DEFAULT_DATA_DIR)
-    assert got["rms_cm"] < 2.0
+    assert got["rms_cm"] < 0.2
     assert got["turns"] == got["of"]
-    assert got["turn_min_mean"] < 5 and got["turn_cm_max"] < 3
+    assert got["turn_min_mean"] < 2 and got["turn_cm_max"] < 3
+
+
+#: Every 97th hour of CO-OPS's own hourly prediction for 9410170, 2017-2036,
+#: metres on MSL, fetched 2026-12-31 from its data API (`product=predictions`).
+SAMPLE = Path(__file__).parent / "fixtures" / "coops_9410170_predicted_2017_2036.csv"
+
+
+@pytest.fixture(scope="module")
+def coops():
+    by = {}
+    for r in csv.DictReader(SAMPLE.open()):
+        when = tp._parse(r["time_utc"])
+        by.setdefault(when.year, []).append((when, float(r["height_m_msl"])))
+    assert sorted(by) == list(range(2017, 2037)) and min(map(len, by.values())) >= 90
+    return by
+
+
+def _rms_cm(c, rows):
+    return 100 * statistics.pstdev(h - tp.height(c, when) for when, h in rows)
+
+
+def test_every_year_of_the_nodal_cycle_reproduces(c, coops):
+    """0.11-0.14 cm in each of 20 years: the factors are right at every
+    node and perigee, not only this winter's."""
+
+    worst = {y: _rms_cm(c, rows) for y, rows in coops.items()}
+    assert max(worst.values()) < 0.2, worst
+
+
+def test_the_factors_are_held_at_the_middle_of_the_utc_year(c, coops, monkeypatch):
+    """CO-OPS's yearly rule. One value all year, a step at 1 January; read a
+    quarter of a year early or late, the same constants miss by four times
+    as much."""
+
+    last, first = datetime(2026, 12, 31, 23, tzinfo=UTC), datetime(2027, 1, 1, tzinfo=UTC)
+    middle = tp._args(datetime(2026, 7, 2, 12, tzinfo=UTC))
+    assert tp._factors(2026)["M2"] == pytest.approx(tp._nodal(middle["N"])["M2"])
+    assert tp._factors(last.year)["M2"] != tp._factors(first.year)["M2"]
+
+    every = [r for rows in coops.values() for r in rows]
+    held = _rms_cm(c, every)
+    args = tp._args
+    for shift in (-91, 91):
+        with monkeypatch.context() as m:
+            tp._factors.cache_clear()
+            m.setattr(tp, "_args", lambda when: args(when + timedelta(days=shift)))
+            moved = {y: tp._factors(y) for y in range(2017, 2037)}
+        tp._factors.cache_clear()
+        with monkeypatch.context() as m:
+            m.setattr(tp, "_factors", moved.__getitem__)
+            assert _rms_cm(c, every) > 3 * held
+
+
+def test_new_years_day_takes_the_new_years_factors(c, monkeypatch):
+    """CO-OPS's stored hours either side of 1 January 2027, 00Z, each fit
+    their own year's factors (0.13 and 0.11 cm) and not the other's (2.46
+    and 1.00)."""
+
+    hours = []
+    for r in csv.DictReader((tp.DEFAULT_DATA_DIR / "tide" / "9410170_predicted.csv").open()):
+        when = tp._parse(r["time_utc"])
+        if datetime(2026, 12, 25, tzinfo=UTC) <= when < datetime(2027, 1, 8, tzinfo=UTC):
+            hours.append((when, float(r["height_m"])))
+    msl = statistics.fmean(h - tp.height(c, when) for when, h in hours)
+    real = tp._factors
+
+    def rms(year, factors):
+        with monkeypatch.context() as m:
+            m.setattr(tp, "_factors", lambda _: real(factors))
+            return 100 * statistics.fmean((h - msl - tp.height(c, w)) ** 2
+                                          for w, h in hours if w.year == year) ** 0.5
+
+    assert rms(2026, 2026) < 0.3 and rms(2027, 2027) < 0.3
+    assert rms(2026, 2027) > 0.8 and rms(2027, 2026) > 0.8
+
+
+def test_m1_and_l2_turn_on_perigee(c, coops, monkeypatch):
+    """Each piece is needed: without M1, or with M1's perigee counted from
+    mid-year instead of 1 January, or with M2's factors on L2, the constants
+    miss CO-OPS by several times more. And M1 is a once-daily constituent,
+    so it counts in that group."""
+
+    every = [r for rows in coops.values() for r in rows]
+    held, real = _rms_cm(c, every), tp._factors
+    assert "M1" in tp.DIU
+
+    def without_m1(y):
+        return {**real(y), "M1": (0.0, 0.0)}
+
+    def mid_year_perigee(y):
+        middle = tp._args(datetime(y, 1, 1, tzinfo=UTC) + (datetime(y + 1, 1, 1, tzinfo=UTC)
+                                                         - datetime(y, 1, 1, tzinfo=UTC)) / 2)
+        f, u = tp._perigee_factors(middle["N"], middle["p"])["M1"]
+        return {**real(y), "M1": (f, u - middle["p"])}
+
+    def m2_on_l2(y):
+        return {**real(y), "L2": real(y)["M2"]}
+
+    for wrong, times in ((without_m1, 8), (mid_year_perigee, 3), (m2_on_l2, 1.5)):
+        with monkeypatch.context() as m:
+            m.setattr(tp, "_factors", wrong)
+            assert _rms_cm(c, every) > times * held, wrong.__name__
+
+
+def test_every_constituent_that_is_not_zero_is_modelled(c):
+    table = tp._vfu(tp._args(datetime(2026, 7, 1, tzinfo=UTC)), tp._factors(2026))
+    assert {n for n, k in c.constituents.items() if k.amplitude_m and n not in table} == set()
+
+
+def test_new_year_is_never_a_false_spring_or_neap(c):
+    """The yearly step in the envelope is not a turn: read straight across
+    it, 8 of these 20 New Years had a false spring and neap at midnight."""
+
+    for y in range(2017, 2037):
+        found = tp.extremes(c, datetime(y - 1, 12, 14, tzinfo=UTC), datetime(y, 1, 18, tzinfo=UTC))
+        for a, b in zip(found, found[1:]):
+            assert a[0] != b[0], (a, b)
+            assert timedelta(days=5) < b[1] - a[1] < timedelta(days=10), (a, b)
 
 
 # ------------------------------------------------------------------ the thresholds
@@ -89,9 +211,9 @@ def test_the_moon_slot_is_always_filled(measured):
 
 @pytest.mark.parametrize("key,used,looser", [
     ("equator_by_deg", "DEC_EQUATOR_DEG", 5),
-    ("far_by_deg", "DEC_FAR_DEG", 24),
+    ("far_by_deg", "DEC_FAR_DEG", 26),
     ("distance_by_h", "DISTANCE_WINDOW_H", 96),
-    ("small_by_m", "SMALL_SWING_M", 0.25),
+    ("small_by_m", "SMALL_SWING_M", 0.30),
 ])
 def test_each_threshold_is_the_loosest_that_is_right_often_enough(measured, key, used, looser):
     """Right on at least RIGHT_SHARE where it fires, and the next step

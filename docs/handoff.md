@@ -2038,13 +2038,16 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
     CPU. Not tried on an iPhone. **If one is picked:** none past the stale
     limit (the mock does not check), paint after the first paint (Shallows and
     Lapping take ~140 ms), `prefers-reduced-motion`, a line on `docs.html`.
-95. **`test_the_constants_reproduce_coops_own_prediction` is red on master**
-    since 2026-12-30's data: the Jan 7 low water CO-OPS added is 3.16 cm from
-    the constants' own, the test's limit 3 (RMS 1.29 cm, mean 0.99, turns 2 min
-    on average: all inside theirs). The three worst are Jan 5-7. The owner's to
-    decide: a wider limit, or a look at why January drifts.
+95. **The tide's constants reproduce CO-OPS again** -- done, merged (owner,
+    2026-12-31); branch claude/admiring-mccarthy-qyb7gf; tide_wind_sun.md,
+    "The constants' yearly factors"; BRIEFING §41, "Corrected, 2026-12-31".
+    f and u are a UTC year's, read at its middle; M1 and M3 are modelled and
+    L2 has its own factors: 0.13 cm against CO-OPS's hourly predictions for
+    2017-2036, from 1.50. "Far north/south" went from 26° to 27° and a small
+    swing from 0.20 to 0.25 m. The card's words change on 235 of the 730 days
+    of 2026-2027.
 
-### Group 49: the title's swell, Rising -- built, no PR yet; branch claude/exciting-einstein-zs14j1
+### Group 49: the title's swell, Rising -- merged without a PR (owner's word, 2026-12-31); branch claude/exciting-einstein-zs14j1
 
 Owner's request, 2026-12-30: "a few variations on the swell animation that look
 a little more creative (less basic)"; their pick of six: "Rising, plain,
