@@ -45,6 +45,8 @@ try {
      foot, a crest, and how strong the white behind one is. */
   --swell-deep:rgba(21,101,192,.18); --swell-shoal:rgba(0,137,140,.07);
   --swell-line:rgba(255,255,255,.95); --swell-foam:1;
+  /* The water behind its Tide card: at the surface, below it, and a crest. */
+  --tide-deep:rgba(21,101,192,.15); --tide-shoal:rgba(0,137,140,.1); --tide-line:rgba(255,255,255,.95);
   --shadow:0 1px 2px rgba(22,35,43,.08), 0 4px 14px rgba(22,35,43,.06);
   --r:10px;
 }
@@ -60,6 +62,7 @@ try {
     --wq-line:rgba(201,215,221,.45); --wq-coast:#e4ece9; --wq-coast-w:1.4;
     --swell-deep:rgba(70,140,220,.15); --swell-shoal:rgba(70,205,190,.04);
     --swell-line:rgba(190,226,255,.13); --swell-foam:.08;
+    --tide-deep:rgba(111,179,247,.12); --tide-shoal:rgba(70,205,190,.08); --tide-line:rgba(170,214,255,.2);
     --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
     color-scheme:dark;
   }
@@ -79,6 +82,7 @@ try {
   --wq-line:rgba(201,215,221,.45); --wq-coast:#e4ece9; --wq-coast-w:1.4;
   --swell-deep:rgba(70,140,220,.15); --swell-shoal:rgba(70,205,190,.04);
   --swell-line:rgba(190,226,255,.13); --swell-foam:.08;
+  --tide-deep:rgba(111,179,247,.12); --tide-shoal:rgba(70,205,190,.08); --tide-line:rgba(170,214,255,.2);
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
 }
 /* No double-tap zoom anywhere (owner's request, 2026-10-25): a page this
@@ -635,12 +639,14 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
    under everything on it, inside its border, and never through its boxes,
    which stay opaque (owner's call, 2026-12-29). The words on the water carry a
    halo of the card's colour; those in a box or on a map do not. */
-.cond.swell[data-lines]{position:relative;isolation:isolate;
-                        text-shadow:0 0 2px var(--card),0 0 4px var(--card),0 0 7px var(--card)}
-.cond.swell[data-lines] button{text-shadow:inherit}            /* a browser gives a button none */
+.cond.swell[data-lines],
+.cond[data-back]{position:relative;isolation:isolate;
+                 text-shadow:0 0 2px var(--card),0 0 4px var(--card),0 0 7px var(--card)}
+.cond:is([data-lines],[data-back]) button{text-shadow:inherit}  /* a browser gives a button none */
 /* the pill's clip, let out by the halo's reach, or it cuts the halo to a box */
-.cond.swell[data-lines] > .chead .pill-swap{overflow:visible;clip-path:inset(-8px)}
-.tabbox,.offbox,.sm-face{text-shadow:none}
+.cond:is([data-lines],[data-back]) > .chead .pill-swap{overflow:visible;clip-path:inset(-8px)}
+.tabbox,.offbox,.shorebox,.sm-face{text-shadow:none}
+.card-back,
 .swell-lines{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:calc(var(--r) - 1px);
              pointer-events:none}
 .swell-lines[data-sea]{background:linear-gradient(var(--swell-deep),var(--swell-shoal) calc(var(--foot,100%) + 60px),transparent 0)}
@@ -651,6 +657,18 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 /* below the shut card's foot there is no sea: with the tray open they fade out */
 .swell-lines::after{content:"";position:absolute;z-index:1;top:var(--foot,100%);left:0;right:0;bottom:0;
                     background:linear-gradient(transparent,var(--card) 60px)}
+/* THE VEILS behind its Wind card and THE WATERLINE behind its Tide card
+   (`CardBacks`; app_surface.md, "The veils and the waterline"): the same place
+   under the words, the same halo. */
+.cond[data-card="wind"] > .card-back[data-on]{background:linear-gradient(var(--swell-deep),var(--swell-shoal))}
+.card-back span{position:absolute;display:block}
+.card-back .veil{transform-origin:0 0}
+.card-back .water{inset:0}
+.card-back svg{display:block;overflow:visible}
+.card-back stop{stop-color:var(--tide-deep)}
+.card-back .crest{fill:none;stroke:var(--tide-line);stroke-width:1.6}
+/* the water under the waves, down to the card's foot however far that is */
+.card-back .under{top:0;left:0;right:0;bottom:-90px;background:linear-gradient(transparent,var(--tide-shoal) 200px)}
 /* THE SWELL CARD'S TABS BOX AND ITS TRAY (owner's design, 2026-11-27; LIVE
    tab, phone layout). The Briefing's swell block is the card's headline,
    under its title row; each tab carries its own height under its name (a
@@ -5717,6 +5735,7 @@ function paintSettings() {
   chip.querySelectorAll("[data-units]").forEach((w) => w.classList.toggle("on", w.dataset.units === UNITS));
   chip.setAttribute("aria-label", `Units: ${UNIT_WORD[UNITS]}. Tap for ${UNIT_WORD[next]}.`);
   $("theme").setAttribute("aria-label", `Switch to ${shownTheme() === "dark" ? "light" : "dark"} theme`);
+  if (CardBacks) CardBacks.draw();                     // the veils are painted in the theme's colours
 }
 function wireSettings() {
   const saved = stored(UNITS_KEY);
@@ -12471,6 +12490,240 @@ function swellLines() {
     document.querySelector("#now-conditions .cond.swell[data-lines]"));
 }
 
+// THE VEILS AND THE WATERLINE (owner's picks, 2026-12-31; app_surface.md, "The
+// veils and the waterline"): the backgrounds of LIVE's Wind and Tide cards.
+// Drawings of the readings beside them, like the swell lines, and no reading of
+// their own; each kept through the minute's redraw and moved by the browser.
+//
+// The Wind card is the same sea seen from above, its foot the beach (Center's
+// facing): soft bands blown the way KNZY's wind blows, `run` px a second a knot,
+// a blue one under them slower and a little across, and when it is gusting one
+// more at the gust's own speed that comes and goes. A calm or a variable wind
+// blows nothing. `patch` is the size a band's tile is painted at, `big` how much
+// it is drawn up; `seed` picks the tile.
+const VEILS = {patch: [300, 160], big: 3, mid: 180, step: 60, gust: 9000,
+               sheets: [{seed: 4, run: 3.9}, {seed: 8, run: 2.5, blue: true, off: .07}, {seed: 33, run: 3.9, gust: true}],
+               ink: {light: {white: [255, 255, 255, 1], blue: [21, 101, 192, .15]},
+                     dark: {white: [170, 214, 255, .124], blue: [111, 179, 247, .12]}}};
+// How thick a tile's bands are at each of its pixels, 0 to 1: waves of whole
+// numbers along and across it, so that it meets itself at every edge.
+function veilPatch(seed) {
+  const [w, h] = VEILS.patch, sum = new Float32Array(w * h), turn = 2 * Math.PI;
+  const roll = () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let v = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    v = (v + Math.imul(v ^ (v >>> 7), 61 | v)) ^ v;
+    return ((v ^ (v >>> 14)) >>> 0) / 4294967296;
+  };
+  for (const [n, along, across] of [[9, 3, 5], [8, 4, 10]]) {
+    for (let m = 0; m < n; m++) {
+      const a = Math.round(1 + roll() * (along - 1)), b = Math.round((2 * roll() - 1) * across), at = roll() * turn;
+      const wave = Array.from({length: w}, (_, i) => turn * a * i / w + at), cos = wave.map(Math.cos), sin = wave.map(Math.sin);
+      for (let j = 0, o = 0; j < h; j++) {
+        const c = Math.cos(turn * b * j / h) / Math.sqrt(n), s = Math.sin(turn * b * j / h) / Math.sqrt(n);
+        for (let i = 0; i < w; i++) sum[o++] += cos[i] * c - sin[i] * s;
+      }
+    }
+  }
+  return sum.map((v) => { const u = Math.max(0, Math.min(1, (v + .1) / 2.3)); return u * u * (3 - 2 * u); });
+}
+// Downwind on a card whose foot is a beach facing `normal`: radians, clockwise
+// from the card's right, so a wind straight onshore blows down it.
+const downwind = (from, normal) => {
+  const off = (from - normal) * Math.PI / 180;
+  return Math.atan2(Math.cos(off), -Math.sin(off));
+};
+// A moving drawing says now: none of a reading past the stale limit, or undated.
+const drawnFrom = (iso) => { const age = ageHours(iso); return age != null && age <= staleLimitH(); };
+// The wind the veils are blown by.
+function windBlown(wind, breaks) {
+  if (!windHeard(wind) || !drawnFrom(wind.observed_utc)) return null;
+  const facing = ((breaks || []).find((b) => b.id === "coronado_center") || {}).shore_normal_deg;
+  const kt = wind.from_deg == null || facing == null ? 0 : wind.speed_kt || 0;
+  return {kt, gust: kt && wind.gust_kt > kt ? wind.gust_kt : 0, turn: kt ? downwind(wind.from_deg, facing) : null};
+}
+
+// The Tide card is the water seen from the side: two waves crossing at the
+// height the card says, behind the headline, on one scale that never changes,
+// `low` to `high` ft on the open coast, from `over` px above its first box to
+// `top` px below its top. That holds every level measured there, -2.9 to 8.2
+// ft, and the highest tide in the tables with the furthest the sea has stood
+// over them, 9.4. It is the gauge's reading, so a surge is in it. The waves
+// drift at the tide's rate: `slack` of their pace while the card says slack, all
+// of it from `full` ft/h, which one reading in ten passes.
+const WATERLINE = {low: -3, high: 9.5, over: 4, top: 12, from: .33, full: 1.13, slack: .15,
+                   waves: [{long: 238, tall: 4, run: 12.5, dim: .6}, {long: 176, tall: 3.2, run: -14.7, dim: 1}]};
+function waterY(ft, box) {
+  const W = WATERLINE, foot = box - W.over;
+  return foot - (Math.max(W.low, Math.min(W.high, ft)) - W.low) * (foot - W.top) / (W.high - W.low);
+}
+const waterPace = (rate) => {
+  const W = WATERLINE;
+  return W.slack + (1 - W.slack) * Math.max(0, Math.min(1, (Math.abs(rate) - W.from) / (W.full - W.from)));
+};
+// The surface over `wide` px and a wave more, as an SVG path about y = 0.
+function waterWave({long, tall}, wide) {
+  let d = "";
+  for (let x = 0; x < wide + long + 6; x += 6) {
+    const u = 2 * Math.PI * x / long;
+    d += `${d ? "L" : "M"}${x} ${(tall * (Math.sin(u) + .35 * Math.sin(2 * u + 1))).toFixed(2)}`;
+  }
+  return d;
+}
+// The level and the rate the water is drawn from.
+function waterStands(tide) {
+  if (!tide || tide.height_m == null || !drawnFrom(tide.observed_utc)) return null;
+  return {ft: tide.height_m * FT_PER_M, rate: tide.motion === "slack" || tide.rate_m_h == null ? 0 : tide.rate_m_h * FT_PER_M};
+}
+
+const CARD_BACK = '<span class="card-back" aria-hidden="true"></span>';
+const CardBacks = (() => {
+  if (typeof document === "undefined") return null;
+  const EASE = {duration: 1200, easing: "ease-in-out"}, painted = new Map();
+  const part = (cls, into) => { const el = document.createElement("span"); el.className = cls; into.append(el); return el; };
+  // A style moved to its new value, or put there. The element is a new card's by
+  // now, for which a CSS transition would not run.
+  function put(el, prop, value, jump) {
+    const was = el.style[prop];
+    if (was === value) return;
+    el.style[prop] = value;
+    if (!jump && was && el.animate && !stillMotion()) el.animate([{[prop]: was}, {[prop]: el.style[prop]}], EASE);
+  }
+  // A sheet slid from `a` to `b`, `span` px, and begun again: `to` sets its speed,
+  // px a second, from wherever it has got to (`at`, 0 to 1). The slide's length is
+  // what changes, not the clock's rate, so that any browser can hand it over.
+  function slid(el, a, b, span) {
+    el.style.transform = a;
+    if (stillMotion() || !el.animate) return {to() {}, at: () => 0};
+    const run = el.animate([{transform: a}, {transform: b}], {duration: 1e6, iterations: Infinity});
+    let now = 0;
+    run.pause();
+    const at = () => run.effect.getComputedTiming().progress || 0;
+    const to = (speed, from = at()) => {
+      if (speed === now) return;
+      now = speed;
+      run.effect.updateTiming({duration: span / speed * 1000});
+      run.currentTime = from * span / speed * 1000;
+      run.play();
+    };
+    return {to, at};
+  }
+  function tile(seed, blue) {
+    const theme = shownTheme() === "dark" ? "dark" : "light", key = `${seed} ${theme}`;
+    if (!painted.has(key)) {
+      const [w, h] = VEILS.patch, [r, g, b, a] = VEILS.ink[theme][blue ? "blue" : "white"], canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const pen = canvas.getContext("2d");
+      if (!pen) return "";
+      const rgba = new Uint8ClampedArray(w * h * 4);
+      veilPatch(seed).forEach((v, i) => rgba.set([r, g, b, 255 * a * v], i * 4));
+      pen.putImageData(new ImageData(rgba, w, h), 0, 0);
+      painted.set(key, canvas.toDataURL());
+    }
+    return painted.get(key);
+  }
+  // Each kind: what it is built for (built again when that changes, from where
+  // its sheets had got to, `were`), and how it is built, giving back its sheets
+  // and how it is set to a reading.
+  const KINDS = {
+    wind: {
+      size(room, had) {
+        // Out from the middle to the card's furthest corner. A fold that opens
+        // on it may need more; one that shuts leaves it.
+        const far = Math.hypot(room.clientWidth / 2, Math.max(VEILS.mid, room.clientHeight - VEILS.mid)), reach = Math.ceil(far / VEILS.step) * VEILS.step;
+        return {w: room.clientWidth, theme: shownTheme(), reach: had && had.reach > reach ? had.reach : reach};
+      },
+      build(el, {w, reach}) {
+        const {patch, big, mid} = VEILS, long = patch[0] * big;
+        const sheets = VEILS.sheets.map(({seed, run, blue, off = 0, gust}) => {
+          const turned = part("", el), comes = gust ? part("", turned) : turned, sheet = part("veil", comes);
+          turned.style.cssText = `left:${w / 2}px;top:${mid}px;opacity:0`;
+          sheet.style.cssText = `left:${-reach - long}px;top:${-reach}px;width:${(2 * reach + long) / big}px;height:${2 * reach / big}px`;
+          if (gust && comes.animate && !stillMotion()) {
+            comes.animate([{opacity: 0}, {opacity: 0, offset: .35}, {opacity: 1, offset: .5}, {opacity: .9, offset: .65}, {opacity: 0, offset: .85}, {opacity: 0}],
+              {duration: VEILS.gust, iterations: Infinity}).startTime = 0;
+          }
+          return {turned, run, off, gust, sheet, paint: () => tile(seed, blue), ...slid(sheet, `translateX(0px) scale(${big})`, `translateX(${long}px) scale(${big})`, long)};
+        });
+        let last = null;
+        return {sheets, set({kt, gust, turn}, jump, were) {
+          if (turn != null && last != null) turn = last + Math.atan2(Math.sin(turn - last), Math.cos(turn - last));   // the short way round
+          sheets.forEach((s, i) => {
+            const blows = s.gust ? gust : kt;
+            put(s.turned, "opacity", String(!blows ? 0 : s.gust ? 1 : +(.5 + .5 * Math.min(1, blows / 15.6)).toFixed(2)), jump);
+            if (!blows) return;
+            if (!s.sheet.style.backgroundImage) s.sheet.style.backgroundImage = `url(${s.paint()})`;   // a tile takes ~10 ms: only once it blows
+            put(s.turned, "transform", `rotate(${+(turn + s.off).toFixed(4)}rad)`, jump || last == null);
+            s.to(blows * s.run, were[i]);
+          });
+          if (turn != null) last = turn;
+        }};
+      },
+    },
+    tide: {
+      size: (room) => ({w: room.clientWidth}),
+      build(el, {w}) {
+        const water = part("water", el), waves = WATERLINE.waves;
+        part("under", water);
+        const sheets = waves.map((wave) => {
+          const {long, run, dim} = wave, sheet = part("", water), d = waterWave(wave, w), id = `water${long}`;
+          sheet.style.cssText = "left:0;top:0";
+          sheet.innerHTML = `<svg width="${w + long}" height="200"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200">`
+            + '<stop offset="0"/><stop offset="1" stop-opacity="0"/></linearGradient></defs>'
+            + `<path d="${d}V200H0Z" fill="url(#${id})" fill-opacity="${dim}"/><path class="crest" d="${d}" stroke-opacity="${dim}"/></svg>`;
+          const ends = ["translateX(0px)", `translateX(${-long}px)`];
+          return {run, ...slid(sheet, ...(run > 0 ? ends.reverse() : ends), long)};
+        });
+        return {sheets, set({ft, rate}, jump, were, card) {
+          const box = card.querySelector(".offbox");
+          put(water, "transform", `translateY(${+waterY(ft, box ? box.offsetTop : 85).toFixed(2)}px)`, jump);
+          sheets.forEach((s, i) => s.to(Math.abs(s.run) * waterPace(rate), were[i]));
+        }};
+      },
+    },
+  };
+  const shown = {wind: {}, tide: {}};
+  function draw() {
+    for (const [kind, s] of Object.entries(shown)) {
+      const {room, want} = s;
+      if (!room) continue;
+      room.toggleAttribute("data-on", !!want);
+      if (!want) { if (s.el) s.el.remove(); s.el = s.made = null; continue; }
+      if (!room.clientWidth) continue;                 // out of sight: its size says when it is back
+      const size = {...KINDS[kind].size(room, s.el && s.size), still: stillMotion()}, fresh = !s.el || JSON.stringify(size) !== JSON.stringify(s.size);
+      const were = fresh && s.made ? s.made.sheets.map((sheet) => sheet.at()) : [];
+      if (fresh) {
+        if (s.el) s.el.remove();
+        s.el = document.createElement("span");
+        s.el.style.inset = 0;
+        s.size = size;
+        s.made = KINDS[kind].build(s.el, size);
+      }
+      if (s.el.parentNode !== room) room.append(s.el);
+      s.made.set(want, fresh, were, room.parentNode);
+    }
+  }
+  const size = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(draw);
+  // What each card says now, in the cards on the page.
+  function set(wants, page) {
+    for (const [kind, s] of Object.entries(shown)) {
+      const at = page && page.querySelector(`.cond[data-card="${kind}"] > .card-back`);
+      s.want = wants[kind];
+      if (at === s.room) continue;
+      if (s.room && size) size.unobserve(s.room);
+      s.room = at;
+      if (at && size) size.observe(at);
+    }
+    draw();
+  }
+  return {set, draw};
+})();
+// After LIVE's cards are written, as `swellLines`.
+function cardBacks() {
+  if (!CardBacks) return;
+  CardBacks.set({wind: NOW ? windBlown(NOW.wind, NOW.breaks) : null, tide: NOW ? waterStands(NOW.tide) : null}, $("now-conditions"));
+}
+
 function swellCard({label, buoy, station, stationName = null, others = [], cards, source,
                     due = "", measured = null, chart = false, origin = null, buoyRose = "", buoyAged = "",
                     lead = "", buoyPills = false, headline = "", tray = false, below = "", lines = false}) {
@@ -13404,7 +13657,7 @@ function renderConditions(step, cards) {
     // Wind and Tide grey on their own readings' ages (`agedAttr`); the
     // tide's predicted turn never does.
     const windAged = windHeard(wind) ? agedAttr(wind.observed_utc) : "";
-    rows.push(`<div class="cond" data-card="wind">
+    rows.push(`<div class="cond" data-card="wind" data-back>${CARD_BACK}
       <div class="chead"><span class="lbl">Wind</span>${windHeard(wind)
         // Across from the title (owner's design, 2026-11-08), as the swell card's.
         ? feedPills(`METAR ${wind.station}`, wind.observed_utc, due.wind, late.wind) : ""}</div>
@@ -13419,7 +13672,7 @@ function renderConditions(step, cards) {
     </div>`);
     // The turn is asked for against the READER's clock, not the build's, so
     // it keeps being the next turn as turns pass beneath an open page.
-    rows.push(`<div class="cond" data-card="tide">
+    rows.push(`<div class="cond" data-card="tide" data-back>${CARD_BACK}
       <div class="chead"><span class="lbl">Tide</span>${tide.height_m != null
         // The gauge the numbers are carried from, across from the title.
         ? feedPills(`NOAA ${NOW.tide_station}`, tide.observed_utc, due.tide, late.tide) : ""}</div>
@@ -13541,7 +13794,7 @@ function renderConditions(step, cards) {
   replate();
   fitBriefTide();
   restorePicks();
-  if (CHAIN === "now") swellLines();
+  if (CHAIN === "now") { swellLines(); cardBacks(); }
   // Fill the countdowns now rather than leaving them blank until the first
   // second's tick lands.
   tickDue();

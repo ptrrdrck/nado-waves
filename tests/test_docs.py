@@ -50,6 +50,22 @@ class TestTheVocabulary:
         assert "They are a drawing, not a measurement" in said
         assert "no number on the page comes from them" in said
 
+    def test_it_says_what_the_veils_and_the_waterline_are(self):
+        """As for the crests (owner's request, 2026-12-31): the veils a
+        drawing of KNZY's wind, the water's level the gauge's reading on one
+        scale, the same as the page draws it on."""
+        def said(name):
+            part = TEXT[TEXT.index(f'<section id="{name}">'):]
+            return part[:part.index("</section>")]
+        veils, water = said("wind-veils"), said("tide-waterline")
+        assert "They are a drawing, not a measurement" in veils
+        assert "no number on the page comes from them" in veils
+        assert "The level is measured, so a storm's surge is already in it" in water
+        assert "Their shape is a drawing: nothing measured them" in water
+        page = (ROOT / "app" / "forecast.html").read_text(encoding="utf-8")
+        assert "const WATERLINE = {low: -3, high: 9.5," in page
+        assert "&minus;3&nbsp;ft" in water and "9.5&nbsp;ft" in water
+
     def test_the_tab_and_the_breaks_are_named_as_on_the_page(self):
         assert "NOW(ISH)" not in DOCS
         for lower in ("North less south", "less south's", "north less south"):

@@ -1307,6 +1307,73 @@ tweaks in a private mock and picked what follows, all on 2026-12-29.
   smooth (2026-12-29, as blue lines; Sea has not been tried on one). The card is a stacking context of its
   own (`isolation`), its words over a moving layer.
 
+## The veils and the waterline (LIVE, 2026-12-31)
+
+What moves behind LIVE's Wind and Tide cards, after the Swell card's lines
+(owner's request, 2026-12-30: "mock a few ideas for background animations for
+the live wind and tide cards"). `CardBacks`, `VEILS`, `WATERLINE`. LIVE only,
+every layout; the Forecast tab's cards are as they were. Picked from a private
+mock: for the wind Veils, over Streaks (fine lines), Cat's paws (ruffled
+patches) and Ripples; for the tide Waterline, over Lapping (sand and laps),
+Shallows (a net of light) and Rise (bands going up or down).
+
+- **The veils are KNZY's wind over the Swell card's sea**, seen from above
+  with the card's foot the beach, Center's facing, and the same tint: an
+  onshore wind blows down the card. White bands at 3.9 px a second a knot (47
+  at 12 kt), a blue sheet under them at 2.5 and 4 degrees across, both fainter
+  in a light wind, and while KNZY reports a gust one more sheet at the gust's
+  own speed, coming and going every 9 s. The 9 s is a drawing's: KNZY says how
+  hard the gusts are and not how often. Calm or variable: the tint alone.
+- **The waterline is the gauge's reading**, seen from the side: two waves
+  crossing at the height the headline says. It first had lines that left it
+  going up or down with the tide and faded; the owner had them off ("just
+  have the waterline lines and have them move up and down as the tide comes
+  in and goes out").
+- **One scale, never the day's** (owner's question: the day's high and low, or
+  the all-time ones?): -3 to 9.5 ft, open coast, above MLLW, from 4 px over
+  the card's first box to 12 px under its top. On the day's own range every
+  high would look the same. It holds the lowest and highest measured, -2.9 ft
+  (December 1937) and 8.2 (2026-11-25, this project's 6-minute archive, not
+  yet NOAA's: its published record is 8.24 at the gauge, 7.8 on the coast,
+  2015-11-25), and 9.4: the highest tide in the tables, 7.2, with the furthest
+  the coast has stood over them, 2.2 (2026-12-01; 1.9 in January 2010; about
+  1.2 under them in June 2002; CO-OPS's hourly heights less its predictions,
+  1980-2026). A phone's card has 5.5 px a foot, a usual day (1.2 to 6.8 ft) 31
+  px, a quick tide (1.5 ft/h) 8 px an hour: nobody sees it move, and it eases
+  to a new reading over 1.2 s.
+- **A surge is in it**, being a measured level: it needs no case of its own.
+  Wave run-up is not.
+- **The waves drift at the tide's rate** (owner's question, whether they slow
+  at slack): 2 px a second while the card says slack, by its word and not only
+  its number, to 13 and 15 from 1.1 ft/h, which one 30-minute rate in ten
+  passes.
+- **No departure drawn.** A second version drew the tables' level as a dashed
+  line and tinted the gap; turned down. It would have put a predicted level
+  outside a box that says Predicted (CLAUDE.md, tide), and its gap, this
+  moment's, need not match the box's "Harmonic +0.8 ft", a 72 h mean.
+- **None past the stale limit**, each card by its own reading (`drawnFrom`), as
+  its numbers grey.
+- **How they move.** A veil's tile is painted once a theme (300 x 160, drawn up
+  3 times, about 10 ms), the first time it blows; the waves are SVG. The
+  browser slides each by one length of itself, over and over. A new reading
+  turns or raises what is there, and a new speed is a new length of slide from
+  where it has got to: nothing is built again or hops, except on a new width,
+  a theme, or a fold that opens past what the veils cover, and those carry on
+  from the same place. `playbackRate` would do it too, but a browser may stop
+  handing such an animation to its compositor. Reduced motion: drawn, still.
+- **Contrast** at the worst place a word meets, 3rd percentile, a 20 kt wind
+  gusting 30 and a 2.8 ft tide, light then dark: the wind's headline 10.1, 6.8,
+  its soft words 4.1, 4.1, the reading's age 2.2, 2.8; the tide's headline 11.1,
+  7.8, the age 3.3, 4.5. At a very high tide the surface crosses the tide's
+  title row and the age falls to about 2.3 (the mock).
+- **What they cost**, both against neither, Chromium in software, 393 x 720 at
+  3x: scrolling 60 frames a second against 60, and 54-56 against 59-60 at a
+  quarter of the speed. A redraw that changes nothing takes 1 ms.
+- Checked in Chromium and Playwright's WebKit: speeds and headings against the
+  readings, the same drawings kept through a redraw, a new reading, a wind
+  through north, the Pattern fold, both themes, every corner covered at 24
+  headings, reduced motion, 320 to 1440 px. Not tried on an iPhone.
+
 ## Wind sea, driven and let go (LIVE)
 
 - **A wind sea the wind has let go of is the same words in italic**
