@@ -2053,6 +2053,9 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
     "Harmonic" pill is a 72 h mean, so the two can differ (1.3 against 0.8 ft
     on Dec 28). Largest departures on the coast: +2.2 ft (2026-12-01), +1.9
     (Jan 2010), about -1.2 (Jun 2002), from CO-OPS's hourly history since 1980.
+    The waves' sideways drift follows the rate (owner asked, 2026-12-31): 2
+    px/s while the card says slack, up to 13-15 px/s from 1.1 ft/h (one
+    30-minute rate in ten is faster), by `updatePlaybackRate`, so no jump.
     When built, set the level again after a resize (at 320 px it sat 1 px off).
 95. **The tide's constants reproduce CO-OPS again** -- done, merged (owner,
     2026-12-31); branch claude/admiring-mccarthy-qyb7gf; tide_wind_sun.md,
