@@ -63,6 +63,11 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    20 years of CO-OPS's own hourly predictions agree with it. M1 is once-daily, so it
    counts in the `DIU` group.
 
+   **Two thresholds moved with it** (owner's call, 2026-12-31), re-measured
+   on the corrected tide under the same 85% rule: the Moon "far north/south"
+   from 26° to 27° (82.9% and 87.1%), a small swing from 0.20 to 0.25 m
+   (86.6%; 0.30 m gives 81.4%). The rest hold.
+
    **The step at 1 January is not a turn.** The envelope jumps with the
    factors, and read straight across it gave a false spring and neap at that
    midnight in 8 of 20 years. `tidephase.turning_points` searches each year

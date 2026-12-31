@@ -211,9 +211,9 @@ def test_the_moon_slot_is_always_filled(measured):
 
 @pytest.mark.parametrize("key,used,looser", [
     ("equator_by_deg", "DEC_EQUATOR_DEG", 5),
-    ("far_by_deg", "DEC_FAR_DEG", 24),
+    ("far_by_deg", "DEC_FAR_DEG", 26),
     ("distance_by_h", "DISTANCE_WINDOW_H", 96),
-    ("small_by_m", "SMALL_SWING_M", 0.25),
+    ("small_by_m", "SMALL_SWING_M", 0.30),
 ])
 def test_each_threshold_is_the_loosest_that_is_right_often_enough(measured, key, used, looser):
     """Right on at least RIGHT_SHARE where it fires, and the next step

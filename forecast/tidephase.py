@@ -72,14 +72,15 @@ PHASE_WINDOW_H = 72
 #: The Moon "near the equator" and "far north / far south", in degrees of
 #: declination as the tide feels it (`diurnal_age_h` earlier). Near: 88.4%
 #: of those days have the day's two tides in the bottom quartile of their
-#: difference (5° gives 84.7%). Far: 82.9% in the top quartile, BELOW
-#: RIGHT_SHARE since M1 was added (86.1% without it; 27° gives 87.1%); only near a major lunar standstill, as in 2024-2027.
+#: difference (5° gives 84.7%). Far: 87.1% in the top quartile (26° gives
+#: 82.9%; it was 26° until 2026-12-31, measured on a tide without M1); only
+#: near a major lunar standstill, as in 2022-2027.
 DEC_EQUATOR_DEG = 4.0
-DEC_FAR_DEG = 26.0
+DEC_FAR_DEG = 27.0
 
 #: The new or full moon (quarter moon) a spring (neap) is named with is
 #: looked for this far from it: the farthest apart they fell in 19 years was
-#: 64 h (38 h for a quarter), so the slot is always filled.
+#: 64 h (37 h for a quarter), so the slot is always filled.
 MOON_WINDOW_H = 66
 
 #: A perigee or apogee is "near" a spring or neap within this many hours:
@@ -88,9 +89,9 @@ MOON_WINDOW_H = 66
 DISTANCE_WINDOW_H = 72
 
 #: Two consecutive turns this close are "a high and low only … apart":
-#: 91.6% of them fall within EVIDENCE_DAYS of a neap (0.25 m: 86.6%, so the
-#: rule now reaches further than this).
-SMALL_SWING_M = 0.20
+#: 86.6% of them fall within EVIDENCE_DAYS of a neap (0.30 m: 81.4%). It was
+#: 0.20 m until 2026-12-31.
+SMALL_SWING_M = 0.25
 
 #: "Larger" or "smaller extremes than this week" only past this share of the
 #: combined envelope, which is then right on 86.4% (with no margin, 81.1%);

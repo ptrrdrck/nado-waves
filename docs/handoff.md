@@ -2038,20 +2038,14 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
     CPU. Not tried on an iPhone. **If one is picked:** none past the stale
     limit (the mock does not check), paint after the first paint (Shallows and
     Lapping take ~140 ms), `prefers-reduced-motion`, a line on `docs.html`.
-95. **The tide's constants reproduce CO-OPS again; two phase thresholds wait
-    on the owner** (built 2026-12-31, branch
-    claude/admiring-mccarthy-qyb7gf, no PR yet; tide_wind_sun.md, "The
-    constants' yearly factors"; BRIEFING §41, "Corrected, 2026-12-31").
-    `test_the_constants_reproduce_coops_own_prediction` had gone red on
-    2026-12-30. f and u are now a UTC year's, read at its middle; M1 and M3
-    are modelled and L2 has its own factors. Against CO-OPS's hourly
-    predictions for 2017-2036: 1.50 cm before, 0.13 after.
-    **Open, the owner's:** `DEC_FAR_DEG` 26° is right on 82.9% (was 86.1;
-    27° gives 87.1), under the 85% rule, and `SMALL_SWING_M` could go from
-    0.20 to 0.25 m (86.6%). Until then
-    `test_each_threshold_is_the_loosest_that_is_right_often_enough` is red
-    for both. docs.html names 26°. The card's text changes on 37 of the 730
-    days of 2026-2027 as built; 27° changes 147 days of what is built.
+95. **The tide's constants reproduce CO-OPS again** -- done, merged (owner,
+    2026-12-31); branch claude/admiring-mccarthy-qyb7gf; tide_wind_sun.md,
+    "The constants' yearly factors"; BRIEFING §41, "Corrected, 2026-12-31".
+    f and u are a UTC year's, read at its middle; M1 and M3 are modelled and
+    L2 has its own factors: 0.13 cm against CO-OPS's hourly predictions for
+    2017-2036, from 1.50. "Far north/south" went from 26° to 27° and a small
+    swing from 0.20 to 0.25 m. The card's words change on 235 of the 730 days
+    of 2026-2027.
 
 ### Group 49: the title's swell, Rising -- merged without a PR (owner's word, 2026-12-31); branch claude/exciting-einstein-zs14j1
 

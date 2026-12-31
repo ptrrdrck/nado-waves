@@ -787,7 +787,7 @@ declination  (K1 − O1 Greenwich phase) / (K1 − O1 speed) = +14.4 h
 ```
 
 > **Model choice · every threshold measured**
-> Each threshold was measured over 19 years of the station's own tide (2017–2035, a whole 18.6-year cycle of the Moon's orbit), rebuilt from the same constants. A part of the summary is shown only where it was right at least 85% of the times it would have been said. The Moon counts as near the equator within 4°, and as far north or south past 26°, which happens only in years like these, near a major lunar standstill. The phase line itself always says something, so it uses the window that agrees best with which days have the fortnight's biggest and smallest swings: 72 hours either side of a spring or neap.
+> Each threshold was measured over 19 years of the station's own tide (2017–2035, a whole 18.6-year cycle of the Moon's orbit), rebuilt from the same constants. A part of the summary is shown only where it was right at least 85% of the times it would have been said. The Moon counts as near the equator within 4°, and as far north or south past 27°, which happens only in years like these, near a major lunar standstill. The phase line itself always says something, so it uses the window that agrees best with which days have the fortnight's biggest and smallest swings: 72 hours either side of a spring or neap.
 
 > **Model choice · the two tides, not the two highs**
 > Here the Moon's declination shows more in the day's two lows than in its two highs, so the summary speaks of the day's two tides and quotes whichever pair differs more.

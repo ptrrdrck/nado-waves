@@ -84,7 +84,7 @@ are looked for within 2 days of paragraph 2's date:
 
 | Kind | Item | When |
 |---|---|---|
-| neap | `{d Mon} has a high and low only {h} apart` | two consecutive turns under 0.20 m (0.7 ft) apart |
+| neap | `{d Mon} has a high and low only {h} apart` | two consecutive turns under 0.25 m (0.8 ft) apart |
 | neap | `{d Mon} has a single high and low` / `{d}–{d Mon} have a single high and low each day` | exactly two turns on a day the turns cover whole (never the first or last day they reach) |
 | spring | `{d Mon} has {a \| an} {h} swing from {high to low \| low to high}, the largest the turns hold` | the biggest consecutive swing |
 
@@ -111,11 +111,11 @@ occasions it fires.** The test re-runs every sweep.
 | phase | within 72 h of the twice-daily envelope's peak or trough | agrees with the top and bottom third of each 15 days on 69.0% of days. This is the best window: no window reaches 85% on both labels, so this one always says something |
 | moon | the phase within 66 h | the farthest apart in 19 years was 64 h, so the slot is always filled |
 | where: near the equator | felt \|δ\| ≤ 4° | 88.4% of those days have the day's two tides in the bottom quartile of their difference (5°: 84.7%) |
-| where: far | felt \|δ\| ≥ 26° | 82.9% in the top quartile, under the 85% since 2026-12-31, when the tide it is measured on gained M1 (27°: 87.1%; the owner's to decide). This happens only near a major lunar standstill, as now |
-| where: heading | the sign of \|δ\|'s change | tomorrow's difference moves that way on 92.8% of days |
+| where: far | felt \|δ\| ≥ 27° | 87.1% in the top quartile (26°: 82.9%). This happens only near a major lunar standstill, as now |
+| where: heading | the sign of \|δ\|'s change | tomorrow's difference moves that way on 92.7% of days |
 | lag | `diurnal_age_h`, from K1–O1 | 14.4 h |
 | distance | within 72 h | springs near perigee are bigger than the median spring on 85.7% of occasions, and the other pairings 94–100% (96 h: 84.2%) |
-| small swing | under 0.20 m | 91.6% fall within 2 days of a neap (0.25 m: 86.6%, so the rule now allows it; the owner's to decide) |
+| small swing | under 0.25 m | 86.6% fall within 2 days of a neap (0.30 m: 81.4%) |
 | larger or smaller | past ±10% of the combined envelope | right on 86.4% (with no margin, 81.1%) |
 
 Two findings changed the words:
@@ -124,7 +124,7 @@ Two findings changed the words:
   in the day's lows (r = 0.82) more than in its highs (r = 0.66). The pair
   shown is whichever differs more.
 - **A spring with the Moon over the equator is the smallest spring**, a
-  median of 1.94 m against 2.26–2.46 m. So it reads "big swings, the day's
+  median of 1.95 m against 2.27–2.46 m. So it reads "big swings, the day's
   two tides alike", never the biggest. A neap there is no smaller than other
   neaps, so it reads "small swings", never "every tide small".
 

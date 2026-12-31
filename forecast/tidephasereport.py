@@ -215,7 +215,7 @@ def measure(c, start: datetime = START, end: datetime = END) -> tuple[list[str],
         fig.setdefault("equator_by_deg", {})[deg] = hit / max(len(sel), 1)
         say(f"    |dec| <= {deg:2d}: {100 * hit / max(len(sel), 1):5.1f}% of {len(sel)}")
     say("  far threshold: share of days past it whose larger inequality is in the top quartile")
-    for deg in sorted({16, 18, 20, 22, 24, 26, tp.DEC_FAR_DEG}):
+    for deg in sorted({16, 18, 20, 22, 24, 26, 27, 28, tp.DEC_FAR_DEG}):
         sel = [d for d in both if abs(felt[d]) >= deg]
         hit = sum(ineq[d] >= q75 for d in sel)
         fig.setdefault("far_by_deg", {})[deg] = hit / max(len(sel), 1)
