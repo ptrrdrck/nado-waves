@@ -520,8 +520,8 @@ longer historical forecast vs measured experience". Worked out in a mock
    **Every other fold slides the same way** (owner's settings, 2026-11-01,
    from a mock built on the real page's rendered DOM; `slideFolds`,
    `FOLD_SLIDE`): the calculation, the Charts card (until 2026-11-30 the
-   swell's and the Wind and Tide cards' Charts), Origin, the tide's Phase, each buoy's headline and an alert's NWS
-   headline (the Briefing's and the Forecast tab's) — 240 ms, the same
+   swell's and the Wind and Tide cards' Charts), Origin, the tide's Phase, each buoy's headline and an alert's
+   history (the Briefing's and the Forecast tab's) — 240 ms, the same
    easing, NO RISE, and none of the Briefing's fade at its foot or reach
    below (owner's call). One helper, each fold's open state and storage
    untouched: it grows from its bottom edge, its top padding kept, and shut
@@ -534,7 +534,7 @@ longer historical forecast vs measured experience". Worked out in a mock
    With no rise nothing passes a fold's line, so it has no ink clip; if a
    rise comes back, so must one — measured at rest at 390 px, the first ink
    sits 8.5 px into the calculation, 5.5 into Origin, 4 into the Phase, 7.5
-   into a buoy's fold, 3.5 into the NWS headline and 0 into the Charts, and
+   into a buoy's fold, 3.5 into an alert's history (NWS's headline until 2026-12-30) and 0 into the Charts, and
    a clip edge between device pixels antialiases a row nearer (snap it to
    the device grid). What a fold draws on opening (`refitCharts` on a
    tablet, `roseShown`) is drawn before it is measured; a tap mid-slide
@@ -1659,7 +1659,9 @@ tide's AM or PM).
   388 and 412 px for the long weekday, 5 px to spare.
 - **Ages, countdowns, greying and "next"** run against the reader's real now
   (BRIEFING §18): an instant, the same in every zone.
-- **NWS's own headlines** are printed as NWS wrote them.
+- **An alert's history** ("Extended by NWS Dec 30, 1:11 PM PST.") is the page's own
+  since 2026-12-30, so on San Diego's clock like the rest; until then it was
+  NWS's headline, printed as NWS wrote it.
 - **The Charts card is in it** since its port (item 73, same day):
   `chartClock`, `chartTime` and `chartDay` write its axis, readouts, strip and
   standouts, and days begin at San Diego's midnight. Shore direction's hours

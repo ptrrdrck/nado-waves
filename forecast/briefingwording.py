@@ -129,19 +129,17 @@ NORTH_WEST = {**WEST, "sector": "north-west", "sector_deg": [280.0, 330.0], "ban
               "since_utc": "2026-10-22T09:10:00Z", "due_buoy_utc": "2026-10-22T16:50:00Z", "trend": "fading"}
 
 COASTAL_FLOOD = {"id": "urn:oid:2.49.0.1.840.0.example.001.1", "event": "Coastal Flood Warning",
-                 "headline": "Coastal Flood Warning issued October 22 at 3:12AM PDT until October 25 at 2:00PM PDT "
-                             "by NWS San Diego CA",
+                 "issued_utc": "2026-10-22T10:12:00Z", "change": None, "change_utc": None,
+                 "sent_utc": "2026-10-22T10:12:00Z",
                  "url": "https://forecast.weather.gov/showsigwx.php?warnzone=CAZ043&product1=Coastal+Flood+Warning",
                  "start_utc": "2026-10-22T10:12:00Z", "ends_utc": "2026-10-25T21:00:00Z"}
 SMALL_CRAFT = {**COASTAL_FLOOD, "id": "urn:oid:2.49.0.1.840.0.example.002.1", "event": "Small Craft Advisory",
-               "headline": "Small Craft Advisory issued October 22 at 2:05AM PDT by NWS San Diego CA",
-               "ends_utc": None}
+               "issued_utc": "2026-10-22T09:05:00Z", "sent_utc": "2026-10-22T09:05:00Z", "ends_utc": None}
 ENDED = {**COASTAL_FLOOD, "id": "urn:oid:2.49.0.1.840.0.example.003.1", "event": "High Surf Advisory",
          "ends_utc": "2026-10-22T14:20:00Z"}
 
 PENDING = {**COASTAL_FLOOD, "id": "urn:oid:2.49.0.1.840.0.example.004.1", "event": "High Surf Advisory",
-           "headline": "High Surf Advisory issued October 22 at 6:51AM PDT until October 24 at 4:00AM PDT "
-                       "by NWS San Diego CA",
+           "issued_utc": "2026-10-22T13:51:00Z", "sent_utc": "2026-10-22T13:51:00Z",
            "start_utc": "2026-10-22T20:00:00Z", "ends_utc": "2026-10-24T11:00:00Z"}
 
 RAIN = {"type": "Advisory", "issued_utc": "2026-10-21T18:00:00Z", "lifted_utc": "2026-10-24T18:00:00Z"}

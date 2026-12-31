@@ -49,6 +49,7 @@ CODE = (
     "const briefLevel = (m) => `${m} m`; \n"
     + "".join(lift(n) for n in (
         "when", "whenLine", "whenTime", "whenTimeLine", "onDay", "pillWhen", "infoWhen", "alertClock", "alertWhen",
+        "ALERT_CHANGED", "alertHistory",
         "briefAt", "briefAgo", "briefHalf", "briefTides", "briefTideText", "tideZone", "roseLastWhen",
         "offDay", "offClock", "offAt", "offSpan", "briefSunSaid",
         "NWS_NAME", "NWS_SAYS", "NWS_NOT_NAMED", "nwsSentence", "patSince", "patHour", "patUntil"))
@@ -89,6 +90,8 @@ PLACES = {
     "the rose's last": (f"roseLastWhen({{time_utc: '{LATE}'}})", "Dec 22, 10:30 PM{z}"),
     "an alert": ("alertWhen({start_utc: '2026-12-23T14:00:00Z', ends_utc: '2026-12-24T06:30:00Z'},"
                  f" '{LATE}')", "from 6 AM{z} Wed until 10:30 PM{z} Wed"),
+    "an alert's history": (f"alertHistory({{change: 'extended', change_utc: '2026-12-23T22:00:00Z', issued_utc: '{LATE}'}})",
+                           ["Extended by NWS Dec 23, 2 PM{z}.", "First issued Dec 22, 10:30 PM{z}."]),
     "a Briefing row, another day": (f"briefAt('{LATE}', {{built_utc: '2026-12-23T20:00:00Z'}})",
                                     "Dec 22, 10:30 PM{z}"),
     "a Briefing row, that day": (f"briefAt('{LATE}', {{built_utc: '2026-12-23T07:30:00Z'}})", "10:30 PM{z}"),
