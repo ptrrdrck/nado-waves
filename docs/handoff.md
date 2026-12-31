@@ -2028,22 +2028,11 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
     day; what was turned down and the numbers are in the design doc ("The
     swell lines"). Not tried on an iPhone as built.
 94. **Moving backgrounds for LIVE's Wind and Tide cards** (owner's request,
-    2026-12-30) -- **in the mock, the owner's to pick** (the same artifact,
-    now "Nado Waves mock: wind and tide backgrounds"). Wind, blowing the way
-    and as fast as KNZY says with the card's foot the beach (Center's facing),
-    a sheet at the gust's own speed that comes and goes, still when calm:
-    Streaks, Cat's paws (ruffled patches), Ripples, Veils (soft bands). Tide,
-    from the height, the direction and the rate the card shows, still at
-    slack: Waterline (seen from the side, its level the height, lines leaving
-    it up or down), Lapping (sand above, laps reaching further on a rising
-    tide, drying marks left by a falling one), Shallows (a net of light),
-    Rise (bands going up or down). Each a tile painted once and slid by the
-    browser; with the same halo the words read about as on the Swell card,
-    the faint grey a little worse in Waterline and Lapping at a very high tide
-    in dark. Scrolling 60 fps at full speed, 47-57 against 50-59 at a quarter
-    CPU. Not tried on an iPhone. **If one is picked:** none past the stale
-    limit (the mock does not check), paint after the first paint (Shallows and
-    Lapping take ~140 ms), `prefers-reduced-motion`, a line on `docs.html`.
+    2026-12-30) -- done: the owner picked **Veils** for the wind and
+    **Waterline**, without the departure, for the tide, built 2026-12-31;
+    what was turned down, the water's scale and the numbers are in
+    app_surface.md, "The veils and the waterline". Said on `docs.html` ("The
+    moving veils", "The waterline"). Not tried on an iPhone as built.
 95. **The tide's constants reproduce CO-OPS again** -- done, merged (owner,
     2026-12-31); branch claude/admiring-mccarthy-qyb7gf; tide_wind_sun.md,
     "The constants' yearly factors"; BRIEFING §41, "Corrected, 2026-12-31".

@@ -2398,7 +2398,7 @@ class TestTheNextTurnCountedDown:
         assert SOURCE.count("turnCountdownLine()") == 2           # the call and its definition
         fc = SOURCE[SOURCE.index("function fcTideDay(step, tide) {"):]
         assert "turnCountdown" not in fc[:fc.index("\n}\n")]
-        live = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide">'):]
+        live = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide" data-back>'):]
         live = live[:live.index("${tideDay(BRIEFING)}")]
         assert "turnCountdown" not in live and "tide_turns" not in live
         line = SOURCE[SOURCE.index("function turnCountdownLine() {"):]
@@ -5582,7 +5582,7 @@ class TestTheBriefing:
         Since 2026-12-03 (owner's design, B of two mocked) the curve is in a
         box of the Offshore box's design, "Today", "Predicted | Harmonic
         +1.6 ft", in place of its tapped line and the turn line above it."""
-        live = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide">'):]
+        live = SOURCE[SOURCE.index('rows.push(`<div class="cond" data-card="tide" data-back>'):]
         live = live[:live.index("</div>`);")]
         assert live.index("${tideDay(BRIEFING)}") < live.index("srcLines(") and "chart" not in live.lower()
         assert SOURCE.count("${tideDay(BRIEFING)}") == 1          # LIVE's card only
@@ -8649,11 +8649,125 @@ const near = (list, y) => list.reduce((a, b) => (Math.abs(b[0] - y) < Math.abs(a
         css = SOURCE[:SOURCE.index("</style>")]
         assert 'room.toggleAttribute("data-sea", want.length > 0)' in self.DRAWN
         assert "\n.swell-lines[data-sea]{background:linear-gradient(" in css
-        halo = css[css.index("\n.cond.swell[data-lines]{"):]
+        halo = css[css.index("\n.cond.swell[data-lines],\n.cond[data-back]{"):]
         assert halo[:halo.index("}")].count("var(--card)") == 3
-        assert "\n.cond.swell[data-lines] button{text-shadow:inherit}" in css
-        assert "\n.tabbox,.offbox,.sm-face{text-shadow:none}" in css
-        assert "\n.cond.swell[data-lines] > .chead .pill-swap{overflow:visible;clip-path:inset(-8px)}" in css
+        assert "\n.cond:is([data-lines],[data-back]) button{text-shadow:inherit}" in css
+        assert "\n.tabbox,.offbox,.shorebox,.sm-face{text-shadow:none}" in css
+        assert "\n.cond:is([data-lines],[data-back]) > .chead .pill-swap{overflow:visible;clip-path:inset(-8px)}" in css
         for name in ("deep", "shoal", "line", "foam"):
             light, *dark = re.findall(rf"--swell-{name}:([^;]+);", css)
             assert len(dark) == 2 and dark[0] == dark[1] != light, name
+
+
+class TestTheVeilsAndTheWaterline:
+    """What moves behind LIVE's Wind and Tide cards (owner's picks,
+    2026-12-31; app_surface.md, "The veils and the waterline")."""
+
+    CODE = SOURCE[SOURCE.index("const VEILS = {"):SOURCE.index("const CARD_BACK = ")]
+    DRAWN = SOURCE[SOURCE.index("const CARD_BACK = "):SOURCE.index("function swellCard({")]
+    CSS = SOURCE[:SOURCE.index("</style>")]
+
+    def _js(self, script):
+        return json.loads(_node_run(
+            "const FT_PER_M = 3.28084; let NOW = {stale_hours: 3};\n"
+            + "".join(_lift(n) for n in ("ageHours", "staleLimitH", "windHeard")) + self.CODE + """
+const ago = (hours) => new Date(Date.now() - hours * 3600000).toISOString();
+const BREAKS = [{id: "coronado_north", shore_normal_deg: 194.1}, {id: "coronado_center", shore_normal_deg: 213.9}];
+""" + f"console.log(JSON.stringify({script}));"))
+
+    def test_the_veils_blow_the_way_the_wind_does(self):
+        """The card's foot is Center's beach, so a wind straight onshore blows
+        down it, one straight off up it, and one from the north-west along the
+        beach from the right, where Point Loma is."""
+        got = self._js("[213.9, 33.9, 303.9, 123.9].map((d) => { const a = downwind(d, 213.9); return [Math.cos(a), Math.sin(a)]; })")
+        for (x, down), want in zip(got, ([0, 1], [0, -1], [-1, 0], [1, 0])):
+            assert [x, down] == pytest.approx(want, abs=1e-9)
+
+    def test_what_blows_them(self):
+        """KNZY's speed, and its gust when it is one; nothing in a calm or a
+        variable wind; and nothing drawn of a reading past the stale limit,
+        with no time on it, or none at all."""
+        got = self._js("""[
+          {from_deg: 300, speed_kt: 12, gust_kt: 20, observed_utc: ago(1)}, {from_deg: 300, speed_kt: 12, gust_kt: null, observed_utc: ago(2.9)},
+          {from_deg: 0, speed_kt: 0, gust_kt: null, observed_utc: ago(1)}, {from_deg: null, speed_kt: 4, gust_kt: 15, observed_utc: ago(1)},
+          {from_deg: 300, speed_kt: 12, observed_utc: ago(3.1)}, {from_deg: 300, speed_kt: 12}, {note: "not collected"}, null,
+        ].map((w) => windBlown(w, BREAKS))""")
+        assert [(g["kt"], g["gust"]) for g in got[:4]] == [(12, 20), (12, 0), (0, 0), (0, 0)]
+        assert got[2]["turn"] is None and got[3]["turn"] is None
+        assert got[4:] == [None] * 4
+
+    def test_a_veils_tile_meets_itself(self):
+        """What lets one tile slide forever: across each edge it steps no
+        further than it does between two pixels inside it."""
+        for along, across, seam_x, seam_y, low, high in self._js("""VEILS.sheets.map(({seed}) => {
+          const [w, h] = VEILS.patch, p = veilPatch(seed), at = (i, j) => p[j * w + i];
+          let a = 0, b = 0, x = 0, y = 0;
+          for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+            if (i) a = Math.max(a, Math.abs(at(i, j) - at(i - 1, j))); else x = Math.max(x, Math.abs(at(0, j) - at(w - 1, j)));
+            if (j) b = Math.max(b, Math.abs(at(i, j) - at(i, j - 1))); else y = Math.max(y, Math.abs(at(i, 0) - at(i, h - 1)));
+          }
+          return [a, b, x, y, Math.min(...p), Math.max(...p)]; })"""):
+            assert seam_x <= along * 1.05 and seam_y <= across * 1.05
+            assert low == 0 and .8 < high <= 1
+
+    def test_the_water_stands_where_the_reading_puts_it(self):
+        """One scale, never the day's (owner's question, 2026-12-31): a foot is
+        as many pixels at any level, over the Today box at the bottom and
+        under the card's top at the top, with every level the gauge has
+        measured and its waves inside that."""
+        low, high, top, over = self._js("[WATERLINE.low, WATERLINE.high, WATERLINE.top, WATERLINE.over]")
+        for box in (82, 85, 87, 110):
+            at = self._js(f"[-3, 0, 1, 5, 6, 9.5, -2.9, 8.2, -9, 14].map((ft) => waterY(ft, {box}))")
+            assert at[0] == box - over and at[5] == pytest.approx(top)
+            assert at[1] - at[2] == pytest.approx(at[3] - at[4]) == pytest.approx((box - over - top) / (high - low))
+            assert at[5] < at[7] < at[6] < at[0]
+            assert at[8] == at[0] and at[9] == at[5]
+        assert 8.24 * .944 < 8.2 < high and low < -3.09 * .944          # NOAA's records at 9410170, on the coast
+        assert self._js("Math.max(...WATERLINE.waves.map((w) => 1.35 * w.tall))") < top
+
+    def test_the_waves_all_but_stop_at_slack(self):
+        """Owner's request, 2026-12-31: by the rate beside them, and by the
+        word where the card says it though the rate has not fallen."""
+        assert self._js("[0, .3, .73, 1.13, 2.4, -.73].map(waterPace)") == pytest.approx([.15, .15, .575, 1, 1, .575])
+        got = self._js("""[{height_m: 1, rate_m_h: .3, motion: "up"}, {height_m: 1, rate_m_h: .3, motion: "slack"},
+          {height_m: 1, rate_m_h: null, motion: null}].map((t) => waterStands({...t, observed_utc: ago(.2)}))""")
+        assert [g["rate"] for g in got] == pytest.approx([.984, 0, 0], abs=1e-3)
+        assert got[0]["ft"] == pytest.approx(3.281, abs=1e-3)
+        assert self._js("[waterStands({height_m: 1, observed_utc: ago(3.1)}), waterStands({observed_utc: ago(1)}), waterStands(null)]") == [None] * 3
+
+    def test_a_wave_meets_itself(self):
+        for long, tall, first, again in self._js("""WATERLINE.waves.map((v) => {
+          const y = (x) => { const u = 2 * Math.PI * x / v.long; return v.tall * (Math.sin(u) + .35 * Math.sin(2 * u + 1)); };
+          const d = waterWave(v, 358).slice(1).split("L").map((q) => q.split(" ").map(Number));
+          return [v.long, v.tall, Math.max(...d.map(([x, h]) => Math.abs(h - y(x)))), d[d.length - 1][0]]; })"""):
+            assert first < .006 and again >= 358 + long
+
+    def test_no_script_runs_a_frame_and_a_clocks_rate_is_never_changed(self):
+        """Each is moved by the browser, and a new speed is a new length of
+        slide from where it has got to, so nothing hops."""
+        for gone in ("requestAnimationFrame", "setInterval", "setTimeout", "playbackRate", "updatePlaybackRate"):
+            assert gone not in self.DRAWN, gone
+        assert "run.effect.updateTiming({duration: span / speed * 1000});" in self.DRAWN
+        assert "run.currentTime = from * span / speed * 1000;" in self.DRAWN
+        assert self.DRAWN.count("stillMotion()") >= 4
+
+    def test_live_only_and_under_the_words(self):
+        """On LIVE's two cards and no other, behind everything, their boxes
+        opaque; and the words' halo is off in a box."""
+        now = SOURCE[SOURCE.index('if (CHAIN === "now") {'):]
+        now = now[:now.index("  } else {")]
+        for kind in ("wind", "tide"):
+            assert f'<div class="cond" data-card="{kind}" data-back>${{CARD_BACK}}' in now
+        assert SOURCE.count("${CARD_BACK}") == 2
+        assert ".card-back,\n.swell-lines{position:absolute;inset:0;z-index:-1;overflow:hidden" in self.CSS
+        for name in ("deep", "shoal", "line"):
+            light, *dark = re.findall(rf"--tide-{name}:([^;]+);", self.CSS)
+            assert len(dark) == 2 and dark[0] == dark[1] != light, name
+        shore = self.CSS[self.CSS.index("\n.shorebox{"):]
+        assert "background:var(--paper)" in shore[:shore.index("}")]
+
+    def test_no_predicted_level_is_drawn_in_the_water(self):
+        """The owner's pick was the waterline without the departure: what is
+        predicted stays in the boxes that say so."""
+        for word in ("departure", "predicted", "harmonic", "BRIEFING"):
+            assert word not in self.CODE + self.DRAWN, word

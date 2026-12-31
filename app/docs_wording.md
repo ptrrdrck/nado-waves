@@ -659,6 +659,10 @@ South   normal 220.9°   −cos(49.1°) = −0.66   onshore
 
 A wind of 3 kt or less, the Beaufort scale's light air, is “light”: the card still names its side, “light offshore” and so on, but the Shore direction charts count it as light or variable, because a direction that faint barely matters and a forecast gives it one anyway. A wind of 0 kt is “Calm”: the airfield reports a calm as 0° at 0 kt, which is no wind, not a north wind. A calm or a variable wind has no side at any break, so each break reads “calm” or “no direction”. The rule lives in one place on the page, so the card and both Shore direction charts change together.
 
+### [wind-veils] The moving veils
+
+The soft bands moving behind the card on “LIVE” are the wind the card names, seen from above over the sea: the card's foot is the beach at Center and Point Loma is off to the right, as behind the Swell card, so an onshore wind blows down the card and an offshore one up it. They go the way KNZY's wind goes, faster the harder it blows. While it is gusting, one more comes and goes at the gust's own speed. When the wind is calm or variable, or KNZY's last reading is over three hours old, nothing blows. They are a drawing, not a measurement: each band stands for no gust that anyone saw, and no number on the page comes from them.
+
 ### [wind-pattern] The Pattern box
 
 On “LIVE”, under the shore box, the hour's wind is named by the pattern driving it, in one of nine words: Santa Ana, Offshore flow, Pre-frontal southerly, Behind a front, Tropical, Sea breeze, Onshore flow, Land breeze or Calm; an hour no rule fits reads “No pattern called”. It is **classified**, not measured: rules run on KNZY's own report and on the sea-level pressures at San Diego (KSAN), Tonopah, Nevada (KTPH) and Daggett, in the Mojave (KDAG). Nothing here forecasts, and nothing here has observed the pattern itself.
@@ -744,6 +748,10 @@ It is the last 30 minutes, not this instant. A line through readings up to half 
 
 > **Model choice · where slack starts**
 > Over 30 minutes the gauge's change and the harmonic prediction's differ by about 2 cm typically. Below 5 cm in the half hour (0.10 m/h) the gauge cannot reliably say which way the water is going, so the card says slack: about 29% of readings, against 30% for the prediction. And a straight line fitted across a high or a low measures no direction at all, so for 30 minutes after a predicted turn it is slack too. That is where nearly every reading that ran against the turn named below it lay: 31 of 35 in the first 47 days, all within 24 minutes of a predicted turn. The 4 left were the bay's own short oscillations, hours from any turn, and are shown as measured.
+
+### [tide-waterline] The waterline
+
+The water behind the card on “LIVE” is seen from the side, and its surface stands at the height the card says. It rises and falls with each new reading, on one scale that never changes: −3 ft (−0.9 m) just above the *Today* box, 9.5 ft (2.9 m) near the top of the card. So a king tide stands higher than a neap's, and there is room for every level the gauge has measured, about −2.9 to 8.2 ft (−0.9 to 2.5 m) once carried to the open coast. The level is measured, so a storm's surge is already in it; the surf's run up the sand is not. The two waves on it drift faster the faster the tide is moving, and all but stop when the card says slack. Their shape is a drawing: nothing measured them. Three hours after the gauge's last reading the water goes.
 
 ### [tide-turn] The next high or low
 
