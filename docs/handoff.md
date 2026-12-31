@@ -2028,8 +2028,7 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
     a sheet at the gust's own speed that comes and goes, still when calm:
     Streaks, Cat's paws (ruffled patches), Ripples, Veils (soft bands). Tide,
     from the height, the direction and the rate the card shows, still at
-    slack: Waterline (seen from the side, its level the height, lines leaving
-    it up or down), Lapping (sand above, laps reaching further on a rising
+    slack: Waterline (below), Lapping (sand above, laps reaching further on a rising
     tide, drying marks left by a falling one), Shallows (a net of light),
     Rise (bands going up or down). Each a tile painted once and slid by the
     browser; with the same halo the words read about as on the Swell card,
@@ -2038,6 +2037,23 @@ Owner's request, 2026-12-29. app_surface.md, "The swell lines".
     CPU. Not tried on an iPhone. **If one is picked:** none past the stale
     limit (the mock does not check), paint after the first paint (Shallows and
     Lapping take ~140 ms), `prefers-reduced-motion`, a line on `docs.html`.
+    **Waterline, reworked** (owner, 2026-12-31: no fading lines, the waterline
+    itself goes up and down): two waves at the measured height, on one scale
+    that never changes, -3 to 9.5 ft on the open coast (MLLW), from 4 px over
+    the Today box to 12 px under the card's top: 5.5 px a foot on a phone. It
+    holds the lowest measured (-2.9 ft, Dec 1937), the highest (8.2 ft, our
+    6-minute archive, 2026-11-25; NOAA's published record is 7.8, Nov 2015)
+    and the tables' highest tide with the largest departure (9.4). A usual day
+    is 1.2 to 6.8 ft, 31 px. A surge is in it already: the level is the
+    gauge's reading. **Waterline + departure**, a second option: a dashed line
+    where the tables put the water, the gap tinted (teal above them, sand
+    below). It puts a predicted level in the card's open water, outside a
+    `Predicted` box, which CLAUDE.md's tide rule forbids: the owner's call
+    before it is built. The mock's gap is the difference now; the card's
+    "Harmonic" pill is a 72 h mean, so the two can differ (1.3 against 0.8 ft
+    on Dec 28). Largest departures on the coast: +2.2 ft (2026-12-01), +1.9
+    (Jan 2010), about -1.2 (Jun 2002), from CO-OPS's hourly history since 1980.
+    When built, set the level again after a resize (at 320 px it sat 1 px off).
 95. **The tide's constants reproduce CO-OPS again** -- done, merged (owner,
     2026-12-31); branch claude/admiring-mccarthy-qyb7gf; tide_wind_sun.md,
     "The constants' yearly factors"; BRIEFING §41, "Corrected, 2026-12-31".
