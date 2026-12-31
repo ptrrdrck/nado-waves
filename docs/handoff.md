@@ -1212,10 +1212,16 @@ reload.
     to the owner: leave it; or say NW's time as the earliest ("from"),
     which changes the box's words and docs.html. Not a measured lag on
     screen: its interval is too wide to earn one.
-49. **8–10 s has no measured lag** -- open. The box names it most (199 of
-    711 line-hours); §43 never checked it. Measuring it means adding the
-    band to `upstreamlag.BANDS_S`, and `tests/test_briefing.py` pins the
-    briefing's bands as 8–10 s plus that tuple.
+49. **8–10 s's lag** -- measured 2026-12-31 (owner's go-ahead; the rule
+    committed before the run; branch claude/practical-gauss-cod1yy).
+    `docs/upstream_lag.md` §3c, BRIEFING §43's 2026-12-31 update. West
+    HOLDS, north-west is UNRESOLVED (its calm-hours interval reaches
+    0.0 h), both by one half-hour step, and either can flip on the
+    resampling. Nothing on the page changed. Open, the owner's: whether NW
+    8–10 s keeps "from around" (its lags read at or under the prediction,
+    3.0–6.0 h against 6.2, not over it as 12–14 s's do); docs.html still
+    says 8–10 s was not in the check, and "two months"; briefing.md's
+    "whose lag §43 did not check". Re-run at winter's end.
     (Numbered 22 / items 43–45 on its branch; renumbered at the merge,
     where master had taken them.)
 

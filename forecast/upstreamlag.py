@@ -586,11 +586,12 @@ def series_section(lags: list[SeriesLag]) -> list[str]:
     inside = sum(1 for s in timed if s.ci_h[0] <= s.predicted_h <= s.ci_h[1])
     apart = sum(1 for s in timed if s.minus_south_ci_h and s.minus_south_ci_h[0] > 0)
     later = sum(1 for s in timed if s.ci_h[0] > s.predicted_h)
+    sooner = sum(1 for s in timed if s.ci_h[1] < s.predicted_h)
     lines += ["", f"The deep-water prediction sits inside the measured 90% interval on {inside} of "
               f"{len(timed)} west and north-west bands, and the lag exceeds the south control's on "
               f"{apart} of {len(timed)} (interval above zero): the direction dependence the geometry "
               f"predicts is in the archive. On {later} of {len(timed)} the whole interval lies above "
-              "the prediction; §3b asks whether that is one sector's swell counted in the other's. "
+              f"the prediction and on {sooner} wholly below it; §3b asks whether that is one sector's swell counted in the other's. "
               "The fall with period it also predicts (1/T) is not resolved, and the south swell's "
               "lag runs shorter than predicted.", ""]
     return lines
@@ -719,7 +720,8 @@ def joint_section(lags: list[JointLag]) -> list[str]:
         lines.append(f"| {s.band_s[0]:g}–{s.band_s[1]:g} s | " + " | ".join(cells) + f" | {s.r2:.2f} |")
     n = 2 * len(lags)
     lines += ["", f"Fitted together, the deep-water prediction sits inside the 90% interval on "
-              f"{inside} of {n} and the whole interval lies above it on {above}. The two sectors' "
+              f"{inside} of {n} and the whole interval lies above it on {above}, below it on "
+              f"{n - inside - above}. The two sectors' "
               "series move together at 46047, so the fit cannot pull their lags far apart and its "
               "intervals are wider than §3's.", ""]
     return lines
@@ -756,7 +758,7 @@ def windy_section(every, calm) -> list[str]:
     lines = [f"## 3c. {lo:g}–{hi:g} s without its windy hours", "",
              f"Short enough for a local wind to raise at both buoys at once, which would read as a short "
              f"lag with nothing travelling. So it is read again without every hour the wind could have "
-             f"been driving a {lo:g} s wave from the sector, then or in the {WINDY_BEFORE_H:g} h before: "
+             f"been driving waves of {lo:g} s from the sector, then or in the {WINDY_BEFORE_H:g} h before: "
              f"46047's own wind there, 46086's for 46232, which has no anemometer. The rule was set before "
              f"the band was first run (2026-12-31):", ""]
     lines += [f"- **{k}**: {v}." for k, v in VERDICTS.items()]
