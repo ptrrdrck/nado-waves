@@ -341,7 +341,8 @@ class TestWhatIsShown:
                                        onset="2026-10-24T09:00:00-07:00"))
         got = alerts.briefing(tmp_path, _t("2026-10-24T12:00:00Z"))
         assert [a["event"] for a in got] == ["Coastal Flood Warning"]
-        assert set(got[0]) == {"id", "event", "headline", "url", "start_utc", "ends_utc"}
+        assert set(got[0]) == {"id", "event", "issued_utc", "change", "change_utc", "sent_utc", "url",
+                               "start_utc", "ends_utc"}
 
     def test_the_briefing_also_says_one_issued_that_starts_later(self, tmp_path):
         """Owner's call, 2026-11-25: a High Surf Advisory issued at 1:51 AM
@@ -379,6 +380,113 @@ class TestWhatIsShown:
         assert [a["id"] for a in got["alerts"]] == [props(2)["id"]]
         # Not yet sent at the build: not in its file.
         assert alerts.build(tmp_path, _t("2026-10-24T10:00:00Z"))["alerts"] == []
+
+
+def surf(n: int, action: str, sent: str, ends: str | None, **kw) -> dict:
+    return props(n, "High Surf Advisory", vtec=action, sent=sent, onset=sent, ends=ends, expires=sent, **kw)
+
+
+class TestItsHistory:
+    """Owner's report, 2026-12-30: the High Surf Advisory NWS extended on 30
+    Dec read "issued December 30", as a new one, because NWS's own headline
+    says "issued" on every version it sends."""
+
+    FIRST, LATER, LAST = "2026-12-31T16:00:00-08:00", "2027-01-01T16:00:00-08:00", "2027-01-02T16:00:00-08:00"
+    NEW = "2026-12-25T12:18:00-08:00"
+
+    def history(self, *ps):
+        """Each version's (issued, change, changed), in the order sent."""
+        got = alerts.histories(sorted(ps, key=lambda p: _t(p["sent"])))
+        return [tuple(h[k] for k in ("issued_utc", "change", "change_utc")) for h in got.values()]
+
+    def test_a_resend_changes_nothing_and_an_extension_is_never_an_issue(self):
+        new = "2026-12-25T20:18:00Z"
+        assert self.history(
+            surf(1, "NEW", self.NEW, self.FIRST),
+            surf(2, "CON", "2026-12-26T01:35:00-08:00", self.FIRST),
+            surf(3, "EXT", "2026-12-28T00:52:00-08:00", self.LATER),
+            surf(4, "CON", "2026-12-29T23:57:00-08:00", self.LATER),
+            surf(5, "EXT", "2026-12-30T13:11:00-08:00", self.LAST),
+        ) == [(new, None, None), (new, None, None),
+              (new, "extended", "2026-12-28T08:52:00Z"), (new, "extended", "2026-12-28T08:52:00Z"),
+              (new, "extended", "2026-12-30T21:11:00Z")]
+
+    def test_an_end_moved_earlier_is_shortened_and_no_end_is_the_latest(self):
+        new = "2026-12-25T20:18:00Z"
+        at = "2026-12-28T08:52:00Z"
+        first = surf(1, "NEW", self.NEW, self.LATER)
+        assert self.history(first, surf(2, "EXT", at, self.FIRST))[-1] == (new, "shortened", at)
+        assert self.history(first, surf(2, "EXT", at, None))[-1] == (new, "extended", at)
+        assert self.history(surf(1, "NEW", self.NEW, None), surf(2, "EXT", at, self.LATER))[-1] == (new, "shortened", at)
+        # the same moment said another way is no change
+        assert self.history(first, surf(2, "CON", at, "2027-01-02T00:00:00Z"))[-1] == (new, None, None)
+
+    def test_what_the_archive_missed_is_left_out_never_guessed(self):
+        # its first version not kept: no first issue
+        assert self.history(surf(2, "CON", "2026-12-26T01:35:00-08:00", self.FIRST)) == [(None, None, None)]
+        # the extension not kept: extended, and not said when
+        assert self.history(surf(1, "NEW", self.NEW, self.FIRST),
+                            surf(4, "CON", "2026-12-29T23:57:00-08:00", self.LATER))[-1] == (
+            "2026-12-25T20:18:00Z", "extended", None)
+
+    def test_an_event_ended_is_never_carried_on(self):
+        """The office's event numbers start again each January: next year's
+        advisory of the same number is not this one, extended."""
+        old = surf(1, "NEW", "2026-01-03T12:00:00-08:00", "2026-01-05T12:00:00-08:00")
+        assert self.history(old, surf(2, "NEW", self.NEW, self.FIRST))[-1] == ("2026-12-25T20:18:00Z", None, None)
+        assert self.history(old, surf(2, "CON", self.NEW, self.FIRST))[-1] == (None, None, None)
+        cancel = surf(3, "CAN", "2026-12-26T01:35:00-08:00", self.FIRST)
+        got = self.history(surf(1, "NEW", self.NEW, self.FIRST), cancel,
+                           surf(4, "CON", "2026-12-26T09:00:00-08:00", self.FIRST))
+        assert got == [("2026-12-25T20:18:00Z", None, None), (None, None, None)]
+
+    def test_an_event_that_reaches_the_coast_later_begins_there(self):
+        joined = "2026-12-26T09:35:00Z"
+        assert self.history(surf(2, "EXA", joined, self.FIRST)) == [(joined, None, None)]
+        # already here, EXB is a moved end and no new issue
+        assert self.history(surf(1, "NEW", self.NEW, self.FIRST), surf(2, "EXB", joined, self.LATER))[-1] == (
+            "2026-12-25T20:18:00Z", "extended", joined)
+
+    def test_without_vtec_only_an_alert_naming_none_before_it_is_an_issue(self):
+        at, first = "2026-12-26T09:35:00Z", surf(1, None, self.NEW, self.FIRST)
+        assert self.history(first) == [("2026-12-25T20:18:00Z", None, None)]
+        assert self.history(first, surf(2, None, at, self.LATER, message="Update", refs=(first["id"],)))[-1] == (
+            None, None, None)
+
+    def test_both_tabs_files_carry_it_as_it_stood_at_each_version(self, tmp_path):
+        keep(tmp_path, surf(1, "NEW", self.NEW, self.FIRST), surf(2, "EXT", "2026-12-30T13:11:00-08:00", self.LAST))
+        got = alerts.briefing(tmp_path, _t("2026-12-31T03:08:00Z"))
+        assert [(a["issued_utc"], a["change"], a["change_utc"]) for a in got] == [
+            ("2026-12-25T20:18:00Z", "extended", "2026-12-30T21:11:00Z")]
+        # a past Forecast hour reads the version in force then, not yet extended
+        past, now = alerts.build(tmp_path, _t("2026-12-31T03:08:00Z"))["alerts"]
+        assert (past["change"], now["change"]) == (None, "extended")
+        assert "headline" not in past and "headline" not in got[0]
+
+    @pytest.mark.parametrize("a, want", [
+        ({"issued_utc": "2026-12-25T20:18:00Z", "change": "extended", "change_utc": "2026-12-30T21:11:00Z"},
+         "Extended by NWS Dec 30, 1:11 PM. First issued Dec 25, 12:18 PM."),
+        ({"issued_utc": "2026-12-25T20:18:00Z", "change": "shortened", "change_utc": "2026-12-30T21:11:00Z"},
+         "Shortened by NWS Dec 30, 1:11 PM. First issued Dec 25, 12:18 PM."),
+        ({"issued_utc": "2026-12-30T21:11:00Z", "change": None}, "Issued by NWS Dec 30, 1:11 PM."),
+        ({"issued_utc": "2026-12-25T20:18:00Z", "change": "extended", "change_utc": None},
+         "Extended by NWS. First issued Dec 25, 12:18 PM."),
+        ({"issued_utc": None, "change": "extended", "change_utc": "2026-12-30T21:11:00Z"},
+         "Extended by NWS Dec 30, 1:11 PM."),
+        ({"issued_utc": None, "change": None, "sent_utc": "2026-12-30T21:11:00Z"}, "Updated by NWS Dec 30, 1:11 PM."),
+        ({}, None),
+    ])
+    def test_the_line_never_repeats_the_alerts_name_or_its_end(self, a, want):
+        """Owner's wording, 2026-12-30. The day is said on the day itself too
+        (the clock here is that evening)."""
+        from tests.test_coast_time import CODE, HOME, between, run
+
+        a = {"id": "x", "event": "High Surf Advisory", "url": "u", "start_utc": "2026-12-30T21:11:00Z",
+             "ends_utc": "2027-01-03T00:00:00Z", **a}
+        code = CODE + "const ALERT_TRI = ''; const ALERT_OPEN = new Set();\n" + between(
+            "const alertRow = ", "// The Briefing's: in force at its build")
+        row = run(f"alertRow({json.dumps(a)}, '2026-12-31T03:08:00Z')", HOME, now="2026-12-31T03:08:00Z", code=code)
+        assert row == f"High Surf Advisory until 4 PM Sat NWS{want or ''}"
 
 
 class TestThePage:
@@ -437,7 +545,7 @@ class TestThePage:
         assert 'classList.toggle("alerting", folded && !open)' in PAGE
         assert 'hidden = !folded || open' in PAGE
 
-    PULL = PAGE[PAGE.index("// THE SAME FOLD BY A FINGER"):PAGE.index("// A tapped alert shows NWS's headline")]
+    PULL = PAGE[PAGE.index("// THE SAME FOLD BY A FINGER"):PAGE.index("// A tapped alert shows its history")]
 
     def pull(self, name):
         return self.PULL[self.PULL.index(f"function {name}("):].split("\n}\n")[0]
@@ -575,7 +683,7 @@ class TestThePage:
     def test_a_lines_triangle_is_the_fold_s_close_button_in_the_folded_layout_only(self):
         """The line's triangle is a real button (aria-controls, aria-expanded,
         a label) while the alerts fold; a tap on it shuts the fold and leaves
-        NWS's headline as it is. The Briefing, the tablet and the console
+        the line's history as it is. The Briefing, the tablet and the console
         keep the plain mark: `alertRow` takes the mark as an argument."""
         assert "const alertRow = (a, fromIso, tri = ALERT_TRI) =>" in PAGE
         button = PAGE[PAGE.index("const fcAlertTri = () =>"):]
@@ -588,7 +696,7 @@ class TestThePage:
         # triangle, or the clock for one issued for later
         assert PAGE.count("alertRow(a, step.valid_utc, tri)") == 1
         assert "alertRow(a, step.valid_utc)" not in PAGE
-        # a tap on it is its own click, never the headline's
+        # a tap on it is its own click, never the history's
         handler = PAGE[PAGE.index("function toggleAlert(e)"):]
         handler = handler[:handler.index("\n}\n")]
         assert handler.index('.closest(".alert-fold-tri")') < handler.index('closest("[data-alert]")')
@@ -692,7 +800,9 @@ class TestThePage:
     def test_nws_words_are_escaped(self):
         row = PAGE[PAGE.index("const alertRow = "):]
         row = row[:row.index("\n};\n")]
-        assert "esc(a.event)" in row and "esc(a.headline)" in row and "esc(a.url)" in row
+        assert "esc(a.event)" in row and "esc(a.url)" in row and "esc(a.id)" in row
+        # nothing else of NWS's is printed: the history is the page's words
+        assert "a.headline" not in PAGE
 
     def test_an_alert_is_never_wider_than_its_box_on_either_tab(self):
         """Owner's reports, 2026-11-02: Safari drew the line a few px wider

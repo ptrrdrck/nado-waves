@@ -28,6 +28,12 @@ then. An alert missed between collections is a gap: nothing here fills it.
 ended before then -- "High Surf Advisory from 1 PM Wed until 4 AM Fri", as
 NWS's own page lists it. LIVE only: a Forecast hour shows the alerts in
 force over that hour, never one that starts later.
+
+**A version says when NWS issued its event and last moved its end** (owner's
+report and wording, 2026-12-30): NWS's own headline says "issued" and the
+send time on every version, a routine re-send and an extension alike, so it
+is not shown. `histories` reads the VTEC actions instead, and the page
+words them (`alertHistory`).
 """
 
 from __future__ import annotations
@@ -50,6 +56,10 @@ COASTAL_EVENTS = frozenset({
 })
 #: VTEC actions that end an event rather than carry it.
 ENDING = frozenset({"CAN", "EXP", "UPG"})
+#: VTEC actions that carry an event to zones it was not in, which begins it
+#: there, and those that move its times (EXB does both).
+JOINING = frozenset({"EXA", "EXB"})
+MOVING = frozenset({"EXT", "EXB"})
 #: How far back alerts.json reaches: the Forecast tab's 48 h of past hours.
 PAST_H = 48
 
@@ -101,15 +111,17 @@ def relevant(props: dict) -> bool:
     return marine(props) or (LAND_ZONE in zones(props) and props.get("event") in COASTAL_EVENTS)
 
 
+def _vtec(props: dict) -> list[list[str]]:
+    """Each VTEC line's parts: "/O.CON.KSGX.CF.W.0003.../" ->
+    ["O", "CON", "KSGX", "CF", "W", "0003", ...]."""
+
+    return [line.strip("/").split(".") for line in (props.get("parameters") or {}).get("VTEC") or []]
+
+
 def actions(props: dict) -> list[str]:
     """Each VTEC line's action: "/O.CON.KSGX.CF.W.0003.../" -> "CON"."""
 
-    out = []
-    for line in (props.get("parameters") or {}).get("VTEC") or []:
-        parts = line.strip("/").split(".")
-        if len(parts) > 1:
-            out.append(parts[1])
-    return out
+    return [parts[1] for parts in _vtec(props) if len(parts) > 1]
 
 
 #: The zones an alert is read for.
@@ -120,12 +132,7 @@ def events(props: dict) -> set[tuple]:
     """Each operational VTEC line's event, NWS's identity for it across
     versions: "/O.CON.KSGX.CF.W.0003.../" -> ("KSGX", "CF", "W", "0003")."""
 
-    out = set()
-    for line in (props.get("parameters") or {}).get("VTEC") or []:
-        parts = line.strip("/").split(".")
-        if len(parts) > 5 and parts[0] == "O":
-            out.add(tuple(parts[2:6]))
-    return out
+    return {tuple(parts[2:6]) for parts in _vtec(props) if len(parts) > 5 and parts[0] == "O"}
 
 
 def ending(props: dict) -> bool:
@@ -145,14 +152,55 @@ def url(props: dict) -> str:
     return f"{PAGE}?{urllib.parse.urlencode(query)}"
 
 
-def headline(props: dict) -> str | None:
-    """NWS's own headline: the alert's, else its NWSheadline."""
+def histories(alerts: list[dict]) -> dict[str, dict]:
+    """Each version's history as of that version, by id: when NWS issued its
+    event (`issued_utc`) and last moved its end (`change`, "extended",
+    "shortened" or None, and `change_utc`). `alerts` is oldest sent first.
 
-    got = props.get("headline")
-    if got:
-        return got
-    nws = (props.get("parameters") or {}).get("NWSheadline") or []
-    return nws[0] if nws else None
+    Read off each event's own VTEC actions for our zones. What the archive
+    missed is None, never a guess: no first issue without the version that
+    began the event, and no time for a moved end whose own version is not
+    there. An office's event numbers start again each January, so an event
+    once ended is never carried on. Without VTEC an ``Alert`` naming no
+    earlier one is its own issue, and any other is of one we cannot name.
+    """
+
+    runs: dict[tuple, dict | None] = {}      # (event, zone) -> its run so far
+    out: dict[str, dict] = {}
+    for props in alerts:
+        if props.get("status") != "Actual":
+            continue
+        sent, ends = _utc(props["sent"]), _utc(props.get("ends"))
+        acts = {tuple(line[2:6]): line[1] for line in _vtec(props) if len(line) > 5 and line[0] == "O"}
+        live = []
+        for event, act in acts.items():
+            for zone in set(zones(props)) & OURS:
+                if act in ENDING or props.get("messageType") == "Cancel":
+                    runs[event, zone] = None
+                    continue
+                run = runs.get((event, zone))
+                if run and run["ends"] and run["ends"] <= sent:
+                    run = None
+                if act == "NEW" or (run is None and act in JOINING):
+                    run = {"issued": sent, "change": None, "changed": None}
+                elif run is None:
+                    run = {"issued": None, "change": None, "changed": None}
+                elif ends != run["ends"]:
+                    # No end is later than any, as the Briefing's own "alert
+                    # extended" has it.
+                    later = ends is None or (run["ends"] is not None and ends > run["ends"])
+                    run = {"issued": run["issued"], "change": "extended" if later else "shortened",
+                           "changed": sent if act in MOVING else None}
+                runs[event, zone] = {**run, "ends": ends}
+                live.append(runs[event, zone])
+        if not acts:
+            first = props.get("messageType") == "Alert" and not props.get("references")
+            live = [{"issued": sent if first else None, "change": None, "changed": None}]
+        if live:
+            run = min(live, key=lambda r: (r["issued"] is None, r["issued"] or sent))
+            out[props["id"]] = {"issued_utc": _iso(run["issued"]), "change": run["change"],
+                                "change_utc": _iso(run["changed"])}
+    return out
 
 
 def segments(alerts: list[dict]) -> list[dict]:
@@ -180,6 +228,7 @@ def segments(alerts: list[dict]) -> list[dict]:
         nxt = [t for q, t, k, z in keyed if t > sent and keys & k and ours & z]
         if nxt and (props["id"] not in replaced or min(nxt) < replaced[props["id"]]):
             replaced[props["id"]] = min(nxt)
+    said = histories(alerts)
     out = []
     for props in alerts:
         if not relevant(props) or ending(props):
@@ -192,7 +241,7 @@ def segments(alerts: list[dict]) -> list[dict]:
         stop = min(cut) if cut else None
         if stop is not None and stop <= start:
             continue
-        out.append({"id": props["id"], "event": props.get("event"), "headline": headline(props),
+        out.append({"id": props["id"], "event": props.get("event"), **said[props["id"]],
                     "url": url(props), "severity": props.get("severity"), "marine": marine(props),
                     "sent_utc": _iso(sent), "start_utc": _iso(start), "stop_utc": _iso(stop),
                     "ends_utc": _iso(ends)})
@@ -255,15 +304,16 @@ def upcoming(segs: list[dict], at: datetime) -> list[dict]:
 def briefing(data_dir: Path, at: datetime) -> list[dict]:
     """The Briefing's alerts: those in force at the build, then those sent
     by it that start later (an event already in force keeps its one line),
-    as the page words them -- the event, its NWS start and end, its
-    headline and its page."""
+    as the page words them -- the event, its NWS start and end, when it was
+    sent, issued and last changed, and its page."""
 
     seen = [p for p in load(data_dir) if _utc(p["sent"]) <= at]
     segs = segments(seen)
     now = in_force(segs, at)
     held = {s["event"] for s in now}
     later = [s for s in upcoming(segs, at) if s["event"] not in held]
-    return [{k: s[k] for k in ("id", "event", "headline", "url", "start_utc", "ends_utc")}
+    return [{k: s[k] for k in ("id", "event", "issued_utc", "change", "change_utc", "sent_utc", "url",
+                               "start_utc", "ends_utc")}
             for s in now + later]
 
 

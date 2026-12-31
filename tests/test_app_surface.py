@@ -5780,7 +5780,7 @@ class TestTheBriefing:
 class TestTheFoldsSlide:
     """Owner's settings, 2026-11-01, from a mock built on the real page: the
     calculation, the swell's and the Wind and Tide cards' Charts, Origin, the
-    tide's Phase, each buoy's headline and an alert's NWS headline open and
+    tide's Phase, each buoy's headline and an alert's history open and
     shut as the Briefing does -- 240 ms, its quick start and soft stop -- with
     NO RISE, and without the Briefing's fade at its foot or its reach below."""
 

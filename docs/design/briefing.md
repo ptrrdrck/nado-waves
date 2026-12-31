@@ -249,7 +249,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    Warning until 2 PM Sun" (always the
    weekday, so midnight is no update; "in effect" with no NWS end), an ink
    triangle, the event linking to NWS's showsigwx page as the owner's link
-   has it, a grey NWS tag, and tapped NWS's own `headline` — NWS's words,
+   has it, a grey NWS tag, and tapped, when NWS issued it and last moved its
+   end (below; NWS's own `headline` until 2026-12-30) — the event's name
    escaped, and exempt from the page's vocabulary test because "Rip Current
    Statement" is NWS's name; the fold's first line -- an alert, else the
    swell headline -- as far under the Briefing's line as the Forecast tab's
@@ -281,6 +282,24 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    hour by hour over the archive, those are the only two changes. Never
    `expires` as an end: 22 of 97 next versions were sent after the one
    before had expired, up to 5.7 h later, while the event ran on. One line an event.
+   **Tapped, a line says when NWS issued the alert and last moved its end**
+   (owner's report and wording, 2026-12-30: the High Surf Advisory extended
+   on 30 Dec read "issued December 30", as a new one): "Extended by NWS Dec
+   30, 1:11 PM. First issued Dec 25, 12:18 PM.", or "Issued by NWS Dec 30,
+   1:11 PM." Never the alert's name or its end, both in the line above
+   (owner's call). It was NWS's CAP `headline`, which says "issued" and the
+   send time on every version: 215 of 215 kept to then, of which 23 were
+   new, 187 routine re-sends and 5 extensions. `alerts.histories` reads each
+   VTEC event's own actions instead (all 23 events begin at a NEW; the end
+   moved at the 5 EXT and nowhere else), a version's history as of that
+   version, so a past Forecast hour says what stood then, and a re-send
+   changes nothing. "Shortened" is read off the end coming earlier; none is
+   on record. What the archive missed is left out: no first issue without
+   the version that began it ("Updated by NWS …", the send time), no time
+   for a moved end whose EXT is not there. Event numbers start again each
+   January, so a run ends when the event does. Turned down: NWS's
+   `NWSheadline` ("… NOW IN EFFECT UNTIL 4 PM PST SATURDAY…"), all capitals,
+   often several alerts in one, and no word of when.
    An alert that starts, moves its end or ends is an update (its words enter
    `update_words` first). **The Forecast tab shows them too**, above the
    Swell card on the backdrop (`#fc-alerts`, `fcAlerts`), every version in
@@ -304,7 +323,7 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    button ("Hide NWS alerts", `aria-controls`, `aria-expanded`); a tap on
    any line's triangle shuts the fold and plays it back, the hour's
    triangle returning and the weekday easing right; a tap on the rest of
-   the line, or the NWS tag, still shows or hides NWS's headline. `.alerting`
+   the line, or the NWS tag, still shows or hides its history. `.alerting`
    (the short weekday at 372 px) is dropped when the collapse ends and
    added before the expansion starts, so the label switch is at a moment
    the triangle takes no width: the weekday's x never jumps, and the

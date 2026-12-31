@@ -2063,3 +2063,15 @@ slower".
     done (app_surface.md, "A swell rises through the title"; the four turned
     down are named there). Still every minute and on a tap. Not tried on an
     iPhone as built.
+
+### Group 50: when an NWS alert was issued -- merged (owner, 2026-12-30); branch claude/intelligent-hawking-6k4jnh
+
+Owner's report, 2026-12-30: the tapped line said the High Surf Advisory was
+"issued December 30" when NWS had only extended it.
+
+97. **The tapped line says what NWS did and when**, both tabs -- done
+    (briefing.md, "Tapped, a line says when NWS issued the alert"): "Extended
+    by NWS Dec 30, 1:11 PM. First issued Dec 25, 12:18 PM.", from the VTEC
+    actions (`alerts.histories`, `alertHistory`), never the alert's name or
+    its end. Not yet seen from NWS: an end moved earlier ("Shortened"). Checked
+    in Chromium and WebKit; not tried on an iPhone as built.

@@ -12,8 +12,8 @@ NWS's alerts do:
   alerts in force at the build, a line each above the swell --
   "Coastal Flood Warning until 2 PM Sun" -- then those issued that start
   later, "High Surf Advisory from 1 PM Wed until 4 AM Fri" (owner's call,
-  2026-11-25), its name linking to NWS's page, tapped its NWS headline
-  (`forecast.alerts`, from `data/alerts/`). One that is issued, changes its
+  2026-11-25), its name linking to NWS's page, tapped when NWS issued it
+  and last moved its end (`forecast.alerts`, from `data/alerts/`). One that is issued, changes its
   words or ends is an update; one that starts is kept, not announced.
 - **Swell** (owner's wording and calls, 2026-10-23), a summary of two
   sources that are never matched to each other. The beach, from 46232's
