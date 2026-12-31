@@ -2064,3 +2064,15 @@ Owner's report, 2026-12-30: the tapped line said the High Surf Advisory was
     actions (`alerts.histories`, `alertHistory`), never the alert's name or
     its end. Not yet seen from NWS: an end moved earlier ("Shortened"). Checked
     in Chromium and WebKit; not tried on an iPhone as built.
+
+### Group 51: ink on LIVE's water -- built, not merged; branch claude/modest-johnson-sij7ko
+
+Owner's request, 2026-12-31, tried in the private artifact "Nado Waves mock: ink
+on the water".
+
+98. **Ink in place of the greys on LIVE's water, and no halo** -- built
+    (app_surface.md, "Ink on the water"). Not tried on an iPhone as built.
+99. **The wide layouts' break columns on the Swell card's water** -- open, the
+    owner's call: they keep their greys, now with no halo behind them.
+100. **The water's color by time of day, maybe season, or in the week strip's
+    shades** -- asked for in the mock, nothing built.

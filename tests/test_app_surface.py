@@ -8642,18 +8642,19 @@ const near = (list, y) => list.reduce((a, b) => (Math.abs(b[0] - y) < Math.abs(a
             assert edge > 1000 and hard < .2 * edge, (args, edge, hard)
             assert on > 170 and before < 12 and 12 < middle < 60, (args, on, before, middle)
 
-    def test_the_water_and_the_halo(self):
-        """Tinted water only while a swell is said; the card's words over it
-        haloed in the card's own colour (owner's pick, 2026-12-30), and none
-        in a box or on a map; a colour of each in both themes."""
+    def test_the_water_and_the_ink_on_it(self):
+        """Tinted water only while a swell is said; what stands on LIVE's water
+        in ink, with no halo (owner's pick, 2026-12-31), and only while there is
+        water, so a stale card stays grey; a colour of each in both themes."""
         css = SOURCE[:SOURCE.index("</style>")]
         assert 'room.toggleAttribute("data-sea", want.length > 0)' in self.DRAWN
         assert "\n.swell-lines[data-sea]{background:linear-gradient(" in css
-        halo = css[css.index("\n.cond.swell[data-lines],\n.cond[data-back]{"):]
-        assert halo[:halo.index("}")].count("var(--card)") == 3
-        assert "\n.cond:is([data-lines],[data-back]) button{text-shadow:inherit}" in css
-        assert "\n.tabbox,.offbox,.shorebox,.sm-face{text-shadow:none}" in css
-        assert "\n.cond:is([data-lines],[data-back]) > .chead .pill-swap{overflow:visible;clip-path:inset(-8px)}" in css
+        card = css[css.index("\n.cond.swell[data-lines],\n.cond[data-back]{"):]
+        assert "text-shadow" not in card[:card.index("}")]
+        # The card's own rows alone (`>`): a box's words keep their greys.
+        assert ("\n.cond:is(:has(> .swell-lines[data-sea]),:has(> .card-back[data-on])) > :is(.chead,.swell-brief,.val:not(.aged)){\n"
+                "  --faint:var(--ink);--soft:var(--ink);--line-strong:var(--ink);color:var(--ink)}") in css
+        assert "clip-path:inset(-8px)" not in css
         for name in ("deep", "shoal", "line", "foam"):
             light, *dark = re.findall(rf"--swell-{name}:([^;]+);", css)
             assert len(dark) == 2 and dark[0] == dark[1] != light, name
@@ -8753,7 +8754,7 @@ const BREAKS = [{id: "coronado_north", shore_normal_deg: 194.1}, {id: "coronado_
 
     def test_live_only_and_under_the_words(self):
         """On LIVE's two cards and no other, behind everything, their boxes
-        opaque; and the words' halo is off in a box."""
+        opaque."""
         now = SOURCE[SOURCE.index('if (CHAIN === "now") {'):]
         now = now[:now.index("  } else {")]
         for kind in ("wind", "tide"):
