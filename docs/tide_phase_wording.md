@@ -108,15 +108,15 @@ occasions it fires.** The test re-runs every sweep.
 
 | Slot | Threshold | Measured |
 |---|---|---|
-| phase | within 72 h of the twice-daily envelope's peak or trough | agrees with the top and bottom third of each 15 days on 69.5% of days. This is the best window: no window reaches 85% on both labels, so this one always says something |
+| phase | within 72 h of the twice-daily envelope's peak or trough | agrees with the top and bottom third of each 15 days on 69.0% of days. This is the best window: no window reaches 85% on both labels, so this one always says something |
 | moon | the phase within 66 h | the farthest apart in 19 years was 64 h, so the slot is always filled |
-| where: near the equator | felt \|δ\| ≤ 4° | 88.1% of those days have the day's two tides in the bottom quartile of their difference (5°: 84.8%) |
-| where: far | felt \|δ\| ≥ 26° | 86.1% in the top quartile (24°: 80.9%). This happens only near a major lunar standstill, as now |
-| where: heading | the sign of \|δ\|'s change | tomorrow's difference moves that way on 93.0% of days |
+| where: near the equator | felt \|δ\| ≤ 4° | 88.4% of those days have the day's two tides in the bottom quartile of their difference (5°: 84.7%) |
+| where: far | felt \|δ\| ≥ 26° | 82.9% in the top quartile, under the 85% since 2026-12-31, when the tide it is measured on gained M1 (27°: 87.1%; the owner's to decide). This happens only near a major lunar standstill, as now |
+| where: heading | the sign of \|δ\|'s change | tomorrow's difference moves that way on 92.8% of days |
 | lag | `diurnal_age_h`, from K1–O1 | 14.4 h |
 | distance | within 72 h | springs near perigee are bigger than the median spring on 85.7% of occasions, and the other pairings 94–100% (96 h: 84.2%) |
-| small swing | under 0.20 m | 89.9% fall within 2 days of a neap (0.25 m: 84.7%) |
-| larger or smaller | past ±10% of the combined envelope | right on 86.1% (with no margin, 80.6%) |
+| small swing | under 0.20 m | 91.6% fall within 2 days of a neap (0.25 m: 86.6%, so the rule now allows it; the owner's to decide) |
+| larger or smaller | past ±10% of the combined envelope | right on 86.4% (with no margin, 81.1%) |
 
 Two findings changed the words:
 

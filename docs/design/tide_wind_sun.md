@@ -42,12 +42,31 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    by a test): a slot is said only where it is right ≥ 85% of the times it
    fires. **"The day's two tides", never "the two highs"**: the declination
    shows in the lows here (r 0.82 against 0.66). The constants reproduce
-   CO-OPS's hourly prediction to 1.1 cm, and are read for the CYCLES only —
+   CO-OPS's hourly prediction to 0.13 cm over 2017–2036 (1.5 until
+   2026-12-31, below), and are read for the CYCLES only —
    the card's turns stay CO-OPS's hilo, with no fallback to a computed one.
    Wording generated from the page's code into `docs/tide_phase_wording.md`
    (`forecast/tidephasewording.py`). LIVE: today at Coronado, by
    the reader's real now; Forecast: the picked hour's day, none under a
    past hour.
+
+## The constants' yearly factors (2026-12-31)
+
+   **f and u are held for a UTC year, read at its middle**, as CO-OPS holds
+   them (`tidephase._factors`; BRIEFING §41, "Corrected, 2026-12-31").
+   Reading the node at each instant drifted from CO-OPS by the month and
+   turned `test_the_constants_reproduce_coops_own_prediction` red. The same
+   correction added **M1** (its own f and u, on perigee as well as node; its
+   perigee counted from 1 January) and **M3**, and gave **L2** its own
+   factors in place of M2's. The rule is inferred from CO-OPS's numbers,
+   20 years of them, not read in a CO-OPS document. M1 is once-daily, so it
+   counts in the `DIU` group.
+
+   **The step at 1 January is not a turn.** The envelope jumps with the
+   factors, and read straight across it gave a false spring and neap at that
+   midnight in 8 of 20 years. `tidephase.turning_points` searches each year
+   on its own factors; anything new that looks for peaks in the envelope goes
+   through it.
 
 ## The Phase box
 

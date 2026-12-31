@@ -22,7 +22,8 @@ are CO-OPS's own (`interval=hilo`, BRIEFING §19) and there is no fallback
 between the two. The constants are read here for the CYCLES -- which day is a
 spring, how big one will be against this week -- and the reconstruction
 below exists to measure the thresholds (`--measure`) and to check the
-constants against CO-OPS's hourly predictions (1.2 cm RMS, a test pins it).
+constants against CO-OPS's hourly predictions (0.13 cm RMS over 2017-2036, a
+test pins it).
 
 Nothing here says anything about waves: on the 2016 profile the whole tide
 range moves the break point 34-53 m and the breaking height under 2%
@@ -40,6 +41,7 @@ import statistics
 import sys
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -63,15 +65,15 @@ RIGHT_SHARE = 0.85
 #: A day is "spring tides" or "neap tides" within this many hours of the
 #: twice-daily envelope's peak or trough; between, building or easing.
 #: Against the top and bottom third of the 15 days around each day by its
-#: biggest swing, 72 h agrees on 69.5% of days, the best of 24-108 h (60 h
-#: 69.3%, 84 h 67.5%). No window reaches RIGHT_SHARE on both labels.
+#: biggest swing, 72 h agrees on 69.0% of days, the best of 24-108 h (60 h
+#: 68.9%, 84 h 67.1%). No window reaches RIGHT_SHARE on both labels.
 PHASE_WINDOW_H = 72
 
 #: The Moon "near the equator" and "far north / far south", in degrees of
-#: declination as the tide feels it (`diurnal_age_h` earlier). Near: 88.1%
+#: declination as the tide feels it (`diurnal_age_h` earlier). Near: 88.4%
 #: of those days have the day's two tides in the bottom quartile of their
-#: difference (5° gives 84.8%). Far: 86.1% in the top quartile (24° gives
-#: 80.9%); only near a major lunar standstill, as in 2024-2027.
+#: difference (5° gives 84.7%). Far: 82.9% in the top quartile, BELOW
+#: RIGHT_SHARE since M1 was added (86.1% without it; 27° gives 87.1%); only near a major lunar standstill, as in 2024-2027.
 DEC_EQUATOR_DEG = 4.0
 DEC_FAR_DEG = 26.0
 
@@ -86,11 +88,12 @@ MOON_WINDOW_H = 66
 DISTANCE_WINDOW_H = 72
 
 #: Two consecutive turns this close are "a high and low only … apart":
-#: 89.9% of them fall within EVIDENCE_DAYS of a neap (0.25 m: 84.7%).
+#: 91.6% of them fall within EVIDENCE_DAYS of a neap (0.25 m: 86.6%, so the
+#: rule now reaches further than this).
 SMALL_SWING_M = 0.20
 
 #: "Larger" or "smaller extremes than this week" only past this share of the
-#: combined envelope, which is then right on 86.1% (with no margin, 80.6%);
+#: combined envelope, which is then right on 86.4% (with no margin, 81.1%);
 #: inside it, "similar".
 SIMILAR_SHARE = 0.10
 
@@ -100,7 +103,7 @@ EVIDENCE_DAYS = 2
 # ------------------------------------------------------------------ constants
 
 SEMI = ("M2", "S2", "N2", "K2", "NU2", "MU2", "2N2", "L2", "T2", "LAM2", "R2")
-DIU = ("K1", "O1", "P1", "Q1", "J1", "OO1", "RHO", "2Q1", "S1")
+DIU = ("K1", "O1", "P1", "Q1", "J1", "M1", "OO1", "RHO", "2Q1", "S1")
 
 
 @dataclass(frozen=True)
@@ -151,7 +154,9 @@ def load(data_dir: Path = DEFAULT_DATA_DIR, station: str = STATION) -> Constants
 
 
 # ------------------------------------------------------------------ astronomy
-# Schureman's equilibrium arguments and nodal factors, as CO-OPS predicts.
+# Schureman's equilibrium arguments and nodal factors, held as CO-OPS holds
+# them: V moves by the instant, f and u are read once a UTC year, at its
+# middle (`_factors`), so the prediction steps slightly each 1 January.
 
 def _args(when: datetime) -> dict:
     t = (when - moon.J2000) / timedelta(days=36525)
@@ -180,8 +185,58 @@ def _nodal(n_deg: float) -> dict:
     }
 
 
+def _perigee_factors(n_deg: float, p_deg: float) -> dict:
+    """f and u of the two constituents that turn on the Moon's perigee as
+    well as its node, M1 and L2.
+
+    Schureman (1958), as pyTMD's `astro.schureman_arguments` cites him: I, ξ
+    and ν p. 156; M1's Q and Q_a eqs 197 and 202-206, its argument Table 2
+    p. 165; L2's R and R_a eqs 213-215. Q lies in P's own quadrant (atan2):
+    a plain arctangent turns M1 over for half of the perigee's 8.85 years."""
+
+    n = math.radians((n_deg + 180.0) % 360.0 - 180.0)
+    i = math.acos(0.913694997 - 0.035692561 * math.cos(n))
+    a, b = math.atan(1.01883 * math.tan(n / 2)), math.atan(0.64412 * math.tan(n / 2))
+    xi, nu = n - a - b, a - b
+    p = math.radians(p_deg) - xi
+    c2p = math.cos(2 * p)
+    nodal = _nodal(n_deg)
+
+    q = math.atan2((5 * math.cos(i) - 1) / (7 * math.cos(i) + 1) * math.sin(p), math.cos(p))
+    qu = (p - q + math.pi) % (2 * math.pi) - math.pi
+    m1 = (nodal["O1"][0] * math.sqrt(2.310 + 1.435 * c2p), math.degrees(-nu - qu))
+
+    t2 = math.tan(i / 2) ** 2
+    r = math.atan2(math.sin(2 * p), 1 / (6 * t2) - c2p)
+    l2 = (nodal["M2"][0] * math.sqrt(1 - 12 * t2 * c2p + 36 * t2 * t2),
+          nodal["M2"][1] - math.degrees(r))
+    return {"M1": m1, "L2": l2}
+
+
+@lru_cache(maxsize=None)
+def _factors(year: int) -> dict:
+    """f and u for one UTC year, read at its middle and held through it.
+
+    Inferred from CO-OPS's own hourly predictions, 2017-2036 (BRIEFING §41):
+    read at the middle of the year the constants come within 0.13 cm of them
+    in every year; read a quarter of a year either side, 0.51. M1's perigee
+    is the one exception: its Q is the mid-year's, but the perigee in its
+    argument is counted from 1 January, which sets its phase 20.3° ahead of
+    a mid-year count (with that, 0.13 cm; without, 0.50)."""
+
+    first = datetime(year, 1, 1, tzinfo=timezone.utc)
+    start = _args(first)
+    middle = _args(first + (datetime(year + 1, 1, 1, tzinfo=timezone.utc) - first) / 2)
+    out = _nodal(middle["N"])
+    out.update(_perigee_factors(middle["N"], middle["p"]))
+    f, u = out["M1"]
+    out["M1"] = (f, u + middle["p"] - start["p"])
+    return out
+
+
 def _vfu(a: dict, nodal: dict) -> dict:
-    """V (degrees), f and u for every constituent this module models."""
+    """V (degrees), f and u for every constituent this module models: all
+    of the station's that are not zero."""
 
     T, s, h, p, p1 = a["T"], a["s"], a["h"], a["p"], a["p1"]
     one = (1.0, 0.0)
@@ -195,10 +250,11 @@ def _vfu(a: dict, nodal: dict) -> dict:
         "P1": (T - h + 90, one), "Q1": (T - 3 * s + h + p + 90, nodal["O1"]),
         "NU2": (2 * T - 3 * s + 4 * h - p, nodal["M2"]), "MU2": (2 * T - 4 * s + 4 * h, nodal["M2"]),
         "2N2": (2 * T - 4 * s + 2 * h + 2 * p, nodal["M2"]),
-        "LAM2": (2 * T - s + p + 180, nodal["M2"]), "L2": (2 * T - s + 2 * h - p + 180, nodal["M2"]),
+        "LAM2": (2 * T - s + p + 180, nodal["M2"]), "L2": (2 * T - s + 2 * h - p + 180, nodal["L2"]),
         "T2": (2 * T - h + p1, one), "R2": (2 * T + h - p1 + 180, one),
         "J1": (T + s + h - p - 90, nodal["J1"]), "OO1": (T + 2 * s + h - 90, nodal["OO1"]),
         "2Q1": (T - 4 * s + h + 2 * p + 90, nodal["O1"]), "RHO": (T - 3 * s + 3 * h - p + 90, nodal["O1"]),
+        "M1": (T - s + h + p - 90, nodal["M1"]), "M3": (1.5 * m2, (fm ** 1.5, 1.5 * um)),
         "S1": (T, one), "SA": (h, one), "SSA": (2 * h, one),
         "M4": (2 * m2, (fm * fm, 2 * um)), "MS4": (m2 + 2 * T, nodal["M2"]),
         "MN4": (2 * m2 - s + p, (fm * fm, 2 * um)), "M6": (3 * m2, (fm ** 3, 3 * um)),
@@ -209,9 +265,8 @@ def _vfu(a: dict, nodal: dict) -> dict:
     return {k: (v, f, u) for k, (v, (f, u)) in rows.items()}
 
 
-def _terms(c: Constants, when: datetime, names) -> list[complex]:
-    a = _args(when)
-    table = _vfu(a, _nodal(a["N"]))
+def _terms(c: Constants, when: datetime, names, year: int | None = None) -> list[complex]:
+    table = _vfu(_args(when), _factors(when.year if year is None else year))
     out = []
     for n in names:
         k = c.constituents.get(n)
@@ -229,20 +284,20 @@ def height(c: Constants, when: datetime) -> float:
     return sum(t.real for t in _terms(c, when, c.constituents))
 
 
-def envelope(c: Constants, when: datetime, names=SEMI) -> float:
+def envelope(c: Constants, when: datetime, names=SEMI, year: int | None = None) -> float:
     """Amplitude of a species' combined tide (the twice-daily or once-daily
     group): the slowly varying size the spring-neap and declination cycles
-    are made of."""
+    are made of. `year` reads another year's factors at `when`, for a search
+    across 1 January (`turning_points`)."""
 
-    return abs(sum(_terms(c, when, names)))
+    return abs(sum(_terms(c, when, names, year)))
 
 
 def species(c: Constants, when: datetime) -> tuple[float, float, float]:
     """The height, the twice-daily envelope and the once-daily envelope,
     from one evaluation of the arguments."""
 
-    a = _args(when)
-    table = _vfu(a, _nodal(a["N"]))
+    table = _vfu(_args(when), _factors(when.year))
     total = 0.0
     semi = diu = 0j
     for n, k in c.constituents.items():
@@ -286,6 +341,42 @@ def parallax_age_h(c: Constants) -> float:
 
 # ------------------------------------------------------------------ cycles
 
+#: How far past 1 January each year's envelope is searched, hours. The yearly
+#: step moves a spring or neap by about an hour, so this is ample.
+JOIN_H = 12
+
+
+def turning_points(c: Constants, times, semi) -> list[tuple[str, int]]:
+    """Springs and neaps as (kind, index) into an hourly series of the
+    twice-daily envelope.
+
+    The envelope steps at each 1 January with the factors (`_factors`), and a
+    step is not a turn: read straight across, it gave a false spring and neap
+    at that midnight in 8 of 20 years. So each year is searched on its own
+    factors, `JOIN_H` past both its ends, and a turn both years find is one."""
+
+    out: list[tuple[str, int]] = []
+    n, lo = len(times), 0
+    while lo < n:
+        year, hi = times[lo].year, lo
+        while hi < n and times[hi].year == year:
+            hi += 1
+        a, b = max(0, lo - JOIN_H), min(n, hi + JOIN_H)
+        v = ([envelope(c, t, SEMI, year) for t in times[a:lo]] + list(semi[lo:hi])
+             + [envelope(c, t, SEMI, year) for t in times[hi:b]])
+        for k in range(1, len(v) - 1):
+            if v[k] > v[k - 1] and v[k] >= v[k + 1]:
+                kind = "spring"
+            elif v[k] < v[k - 1] and v[k] <= v[k + 1]:
+                kind = "neap"
+            else:
+                continue
+            if not (out and out[-1][0] == kind and a + k - out[-1][1] <= 2 * JOIN_H):
+                out.append((kind, a + k))
+        lo = hi
+    return out
+
+
 def extremes(c: Constants, start: datetime, end: datetime) -> list[tuple[str, datetime, float]]:
     """Spring and neap: the twice-daily envelope's peaks and troughs, to the
     hour, with the combined (twice-daily plus once-daily) envelope there --
@@ -300,14 +391,7 @@ def extremes(c: Constants, start: datetime, end: datetime) -> list[tuple[str, da
         values.append(semi)
         once.append(diu)
         t += step
-    out = []
-    for i in range(1, len(values) - 1):
-        a, b, d = values[i - 1], values[i], values[i + 1]
-        if b > a and b >= d:
-            out.append(("spring", times[i], b + once[i]))
-        elif b < a and b <= d:
-            out.append(("neap", times[i], b + once[i]))
-    return out
+    return [(kind, times[i], values[i] + once[i]) for kind, i in turning_points(c, times, values)]
 
 
 def felt_declination(c: Constants, when: datetime) -> float:

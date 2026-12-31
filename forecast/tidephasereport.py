@@ -142,12 +142,9 @@ def measure(c, start: datetime = START, end: datetime = END) -> tuple[list[str],
     say(f"\n{years:.0f} years from {start:%Y-%m-%d}: {len(turns)} turns, {len(keys)} days")
 
     # Spring and neap extremes of the twice-daily envelope.
-    springs, neaps = [], []
-    for i in range(1, len(semi) - 1):
-        if semi[i] > semi[i - 1] and semi[i] >= semi[i + 1]:
-            springs.append(times[i])
-        elif semi[i] < semi[i - 1] and semi[i] <= semi[i + 1]:
-            neaps.append(times[i])
+    found = tp.turning_points(c, times, semi)
+    springs = [times[i] for kind, i in found if kind == "spring"]
+    neaps = [times[i] for kind, i in found if kind == "neap"]
     say(f"{len(springs)} springs, {len(neaps)} neaps")
 
     # ---- PHASE_WINDOW_H: does the label pick the fortnight's biggest swings?
