@@ -1,0 +1,89 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ec2c67ab7f5ba93406be957e999c999ebfee022e.002.1",
+    "type": "Feature",
+    "geometry": null,
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.ec2c67ab7f5ba93406be957e999c999ebfee022e.002.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.ec2c67ab7f5ba93406be957e999c999ebfee022e.002.1",
+        "areaDesc": "San Diego County Coastal Areas; Orange County Coastal; Orange County Inland",
+        "geocode": {
+            "SAME": [
+                "006073",
+                "006059"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ552",
+                "CAZ554"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ552",
+            "https://api.weather.gov/zones/forecast/CAZ554"
+        ],
+        "references": [],
+        "sent": "2026-12-31T01:39:00-08:00",
+        "effective": "2026-12-31T01:39:00-08:00",
+        "onset": "2027-01-01T04:00:00-08:00",
+        "expires": "2026-12-31T13:00:00-08:00",
+        "ends": "2027-01-01T20:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Wind Advisory issued December 31 at 1:39AM PST until January 1 at 8:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...South winds 25 to 35 mph with gusts to 50 mph expected.\nIsolated gusts to 60 mph from late morning into the afternoon.\n\n* WHERE...Orange County Coastal Areas, Orange County Inland Areas,\nand San Diego County Coastal Areas.\n\n* WHEN...From 4 AM to 8 PM PST Friday.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Tree\nlimbs could be blown down and a few power outages may result.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.\n\nSecure outdoor objects.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "NPWSGX"
+            ],
+            "WMOidentifier": [
+                "WWUS76 KSGX 310939"
+            ],
+            "NWSheadline": [
+                "WIND ADVISORY IN EFFECT FROM 4 AM TO 8 PM PST FRIDAY"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "VTEC": [
+                "/O.NEW.KSGX.WI.Y.0033.270101T1200Z-270102T0400Z/"
+            ],
+            "eventEndingTime": [
+                "2027-01-01T20:00:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "NWS"
+            ],
+            "NationalWeatherService": [
+                "WIY"
+            ]
+        }
+    }
+}
