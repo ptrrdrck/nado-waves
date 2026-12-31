@@ -1184,6 +1184,11 @@ three rounds:
   the record test (`test_every_kept_update_names_its_changes...`, red on
   master from that update); it now reads `alert.order`, and so will the
   first build after the merge, which moves the High Surf Advisory back.
+- **`alert.moved`** (2026-12-31): an alert whose start NWS changed and that is
+  still ahead at the build, kept and never said. At 06:50Z NWS put the Coastal
+  Flood Advisory, in force since 06:00Z, back to 4 PM Thu; the 06:58Z update
+  read `alert.other` and broke the same record test. One already waiting and
+  moved again reads so too. If its end moved as well, that is still said.
 
 ## The sun: one sentence, the next of the two (2026-12-20)
 

@@ -298,6 +298,30 @@ def test_an_alert_issued_to_start_later_is_new_and_its_start_is_quiet():
     assert "alert.started" not in bf.SHOWN and not bf.announced(bf.changes(pending, started))
 
 
+def test_an_alert_whose_start_is_moved_ahead_is_kept_and_never_said():
+    """2026-12-31, 06:58Z: NWS reissued a Coastal Flood Advisory in force
+    since 06:00Z to start at 00:00Z the next day, "until 10 AM Sat" now "from 4
+    PM Thu until 10 AM Sat". A reissue of one in force moves its start too, to
+    when it was sent, and is no change; a moved end is still said."""
+    flood = {"event": "Coastal Flood Advisory", "ends_utc": "2027-01-02T18:00:00Z"}
+
+    def b(at, start, words, **more):
+        return {**_built(at), "built_utc": at, "alerts": [{**flood, "start_utc": start, **more}],
+                "text": {**_built(at)["text"], "alerts": [words]}}
+    on = b("2026-12-31T06:18:00Z", "2026-12-31T06:00:00Z", "until 10 AM Sat")
+    ahead = b("2026-12-31T06:58:00Z", "2027-01-01T00:00:00Z", "from 4 PM Thu until 10 AM Sat")
+    assert bf.changes(on, ahead) == [{"kind": "alert.moved", "event": "Coastal Flood Advisory"}]
+    assert "alert.moved" not in bf.SHOWN and not bf.announced(bf.changes(on, ahead))
+    later = b("2026-12-31T08:00:00Z", "2027-01-01T02:00:00Z", "from 6 PM Thu until 10 AM Sat")
+    assert _kinds(ahead, later) == ["alert.moved"]       # still to start, and put back again
+    started = b("2027-01-01T02:05:00Z", "2027-01-01T02:00:00Z", "until 10 AM Sat")
+    assert _kinds(later, started) == ["alert.started"]
+    reissued = b("2026-12-31T06:58:00Z", "2026-12-31T06:50:00Z", "until 4 PM Sat", ends_utc="2027-01-03T00:00:00Z")
+    assert _kinds(on, reissued) == ["alert.extended"]
+    both = b("2026-12-31T06:58:00Z", "2027-01-01T00:00:00Z", "from 4 PM Thu until 4 PM Sat", ends_utc="2027-01-03T00:00:00Z")
+    assert _kinds(on, both) == ["alert.extended", "alert.moved"]
+
+
 def test_the_countys_lift_time_under_a_status_that_held_is_named_and_quiet():
     """2026-11-20: "Advisory until 5 PM Thu" at 00:38Z, plain "Advisory" at
     01:07Z as a new Advisory took over -- no status changed, no sample."""

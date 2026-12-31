@@ -637,15 +637,15 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 /* THE SWELL LINES behind LIVE's Swell card (`SwellLines`; app_surface.md,
    "The swell lines"): pale crests on tinted water (owner's pick, 2026-12-30),
    under everything on it, inside its border, and never through its boxes,
-   which stay opaque (owner's call, 2026-12-29). The words on the water carry a
-   halo of the card's colour; those in a box or on a map do not. */
+   which stay opaque (owner's call, 2026-12-29). */
 .cond.swell[data-lines],
-.cond[data-back]{position:relative;isolation:isolate;
-                 text-shadow:0 0 2px var(--card),0 0 4px var(--card),0 0 7px var(--card)}
-.cond:is([data-lines],[data-back]) button{text-shadow:inherit}  /* a browser gives a button none */
-/* the pill's clip, let out by the halo's reach, or it cuts the halo to a box */
-.cond:is([data-lines],[data-back]) > .chead .pill-swap{overflow:visible;clip-path:inset(-8px)}
-.tabbox,.offbox,.shorebox,.sm-face{text-shadow:none}
+.cond[data-back]{position:relative;isolation:isolate}
+/* What stands on the water is in ink where a plain card has it grey: the title
+   row, the swell's headline and the wind's (owner's pick, 2026-12-31, in place of
+   a halo; app_surface.md, "Ink on the water"). Not in a box, and not once the
+   water is gone, past the stale limit, when grey says stale. */
+.cond:is(:has(> .swell-lines[data-sea]),:has(> .card-back[data-on])) > :is(.chead,.swell-brief,.val:not(.aged)){
+  --faint:var(--ink);--soft:var(--ink);--line-strong:var(--ink);color:var(--ink)}
 .card-back,
 .swell-lines{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:calc(var(--r) - 1px);
              pointer-events:none}
@@ -659,7 +659,7 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
                     background:linear-gradient(transparent,var(--card) 60px)}
 /* THE VEILS behind its Wind card and THE WATERLINE behind its Tide card
    (`CardBacks`; app_surface.md, "The veils and the waterline"): the same place
-   under the words, the same halo. */
+   under the words. */
 .cond[data-card="wind"] > .card-back[data-on]{background:linear-gradient(var(--swell-deep),var(--swell-shoal))}
 .card-back span{position:absolute;display:block}
 .card-back .veil{transform-origin:0 0}

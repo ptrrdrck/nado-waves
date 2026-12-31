@@ -1263,7 +1263,8 @@ tweaks in a private mock and picked what follows, all on 2026-12-29.
   tightening toward the beach, blue bands with a warm edge, and broken glints;
   dropped before the owner saw them, a blue and teal wash that only dulled the
   card and a dot screen that fought the words.
-- **A halo of the card's color stands behind the words** on the water, none
+- **A halo of the card's color stood behind the words** until 2026-12-31, when
+  the owner had it off for ink ("Ink on the water", below): on the water, none
   behind those in a box or on a map. A button's text needs it said again: the
   reading's age and pills are buttons, and a browser gives those none; and
   the age's own clip is let out 8 px, or it cuts the halo to a box. The
@@ -1373,6 +1374,41 @@ Shallows (a net of light) and Rise (bands going up or down).
   readings, the same drawings kept through a redraw, a new reading, a wind
   through north, the Pattern fold, both themes, every corner covered at 24
   headings, reduced motion, 320 to 1440 px. Not tried on an iPhone.
+
+## Ink on the water (LIVE, 2026-12-31)
+
+What stands on the water of LIVE's Swell, Wind and Tide cards is in ink, with no
+halo (owner's request and pick, 2026-12-31, "Ink and halo off", from a private
+mock that switched each). In ink where a plain card has it grey: the title row's
+age, its "Update in" and its hairline; the swell headline's sparkline, "24 h",
+dot and soft words; the wind headline's "at" and "gusting". One rule, setting
+`--faint`, `--soft` and `--line-strong` to ink on those three rows alone.
+
+- **A box keeps its greys**, its title row's too, so a box's age is grey under
+  the card's in ink (the owner was told, and said yes).
+- **Grey still says stale.** The rule needs the water drawn, and past the stale
+  limit none is, so a stale card's rows go back to grey with its numbers.
+  "Overdue" and the status dots keep their colors.
+- **Contrast** behind the letters' own pixels, 3rd percentile, the worst of six
+  moments on four real days: 2026-12-01 (34 kt gusting 47), 12-21 (22 gusting
+  30), 12-24 (a 7.8 ft tide, its surface in the title row) and 12-31:
+
+  | text | ink, halo | ink alone (built) | grey, halo (before) | grey alone |
+  |---|---|---|---|---|
+  | ages, light | 12.6 | 10.1 | 2.7 | 2.2 |
+  | ages, dark | 9.8 | 6.0 | 3.4 | 2.1 |
+  | soft words, light | 12.5 | 10.8 | 4.7 | 4.1 |
+  | soft words, dark | 11.2 | 6.9 | 6.0 | 3.7 |
+  | sparkline, light | 11.8 | 11.8 | 2.6 | 2.6 |
+  | sparkline, dark | 6.8 | 6.6 | 2.4 | 2.3 |
+
+  The sparkline never had a halo. The two sections above measured the words
+  with the halo, on other days and another way: not the same figures.
+- **Open: the wide layouts' break columns** stand on the Swell card's water in
+  no box, and keep their greys, now with no halo. Grey there also says which
+  trains are not the leading one, so ink is not only a color change.
+- Checked in Chromium and WebKit at 393 px, Chromium at 1100, and a stale card.
+  Not tried on an iPhone as built.
 
 ## Wind sea, driven and let go (LIVE)
 

@@ -288,7 +288,8 @@ def announced(got: list[dict]) -> bool:
 #: status that held (`water.lift`), an offshore line's due time (`offshore.changed.due`),
 #: the day's turn times (`tide.turns`), the same trains in a new order
 #: (`swell.order`), an alert still to start that has started
-#: (`alert.started`), the same alerts in a new order (`alert.order`: NWS's
+#: (`alert.started`), one whose start was moved and is still ahead
+#: (`alert.moved`), the same alerts in a new order (`alert.order`: NWS's
 #: reissue at 12:23Z on 19 Dec moved one, and the order kept since 2026-12-19,
 #: in force longest first through every reissue, `alerts.in_force`, moved it
 #: back), a wind sea the wind let go of or took up again
@@ -370,7 +371,10 @@ def _alert_changes(old: list, new: list, old_at: str | None = None, new_at: str 
     """An alert issued is new whether in force or still to start; one that
     was still to start at the kept update and is in force at this build has
     started (`alert.started`, kept and not announced: its start was on the
-    line since it was issued, 2026-11-25)."""
+    line since it was issued, 2026-11-25). One whose start changed and is
+    still ahead of this build was moved (`alert.moved`, kept and not announced):
+    in force at the kept update, as the Coastal Flood Advisory put back to 4 PM
+    on 2026-12-31 was, or still to start then too."""
 
     was, now = {a.get("event"): a for a in old}, {a.get("event"): a for a in new}
     out = [{"kind": "alert.new", "event": e} for e in now if e not in was]
@@ -381,6 +385,9 @@ def _alert_changes(old: list, new: list, old_at: str | None = None, new_at: str 
         if (e in was and old_at and new_at and (was[e].get("start_utc") or "") > old_at
                 and (now[e].get("start_utc") or "~") <= new_at):
             out.append({"kind": "alert.started", "event": e})
+        if (e in was and new_at and now[e].get("start_utc") != was[e].get("start_utc")
+                and (now[e].get("start_utc") or "") > new_at):
+            out.append({"kind": "alert.moved", "event": e})
     return out + [{"kind": "alert.ended", "event": e} for e in was if e not in now]
 
 
