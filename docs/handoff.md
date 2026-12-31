@@ -2058,7 +2058,7 @@ slower".
     down are named there). Still every minute and on a tap. Not tried on an
     iPhone as built.
 
-### Group 50: when an NWS alert was issued -- built, no PR yet; branch claude/intelligent-hawking-6k4jnh
+### Group 50: when an NWS alert was issued -- merged (owner, 2026-12-30); branch claude/intelligent-hawking-6k4jnh
 
 Owner's report, 2026-12-30: the tapped line said the High Surf Advisory was
 "issued December 30" when NWS had only extended it.
