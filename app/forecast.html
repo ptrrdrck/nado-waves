@@ -128,8 +128,9 @@ body{
    itself: a copy laid over the text sat up to a pixel off it on the iPhone
    (quotes.md). The room either side is for iOS, which cut a moving letter at
    its box. Boxes lose the font's kerning, given back where this word has any:
-   BE, EA, AC. */
-.ttl-l{display:inline-block;white-space:pre;padding:0 .3em;margin:0 -.3em}
+   BE, EA, AC. The swell draws each up from its feet, so it stretches from
+   the baseline, 13 px down the box. */
+.ttl-l{display:inline-block;white-space:pre;padding:0 .3em;margin:0 -.3em;transform-origin:50% 13px}
 .ttl-l.be{margin-left:calc(-.3em - .003em)}
 .ttl-l.ea{margin-left:calc(-.3em + .016em)}
 .ttl-l.ac{margin-left:calc(-.3em - .019em)}
@@ -14363,35 +14364,41 @@ function fcHeadSync() {
   fcHeadCover();
 }
 
-// THE TITLE'S SWELL (owner's request and picks, 2026-12-24; app_surface.md, "A
-// swell passes under the title"). The crest of the foot's quote (`quoteSwell`)
-// runs along "Coronado Beach": it lifts each letter and sets it down, and none
-// fades. It plays on its own every minute, and on a tap. Its own play waits
+// THE TITLE'S SWELL (owner's request, 2026-12-24, and their pick of six,
+// 2026-12-30: "Rising, plain, slower"; app_surface.md, "A swell rises through
+// the title"). A crest runs along "Coronado Beach" with a shallow trough
+// before and behind it: the letters' feet stay put and their tops are drawn up
+// into it. It plays on its own every minute, and on a tap. Its own play waits
 // for a quiet second: never under a finger, in a scroll or a swipe, with the
 // title off the screen or the page out of sight. With reduced motion nothing
 // plays, not even on a tap.
 const TITLE_SWELL = {
-  ms: 1920,           // a letter's rise and fall: the quote's 640, a third as fast
-  across: 1440,       // first letter to last: its 480, likewise
-  rise: 4,            // px
+  ms: 5870,           // the whole pass
+  from: -.55, to: 1.56,  // the crest's way: 0 the first letter, 1 the last
+  width: .27,         // the crest's, in the same measure
+  tall: .5,           // a letter on the crest: half as tall again
+  low: .09,           // and in the trough: this much shorter
+  ease: .045,         // of the pass, at each end: out of rest and back to it
+  steps: 88,          // the frames written out; the browser draws those between
   every: 60000,       // from the end of one to its own next
   quiet: 1000,        // since the last touch or scroll
 };
 const TitleSwell = (() => {
   const h1 = $("ttl"), letters = [...h1.querySelectorAll(".ttl-l")], w = TITLE_SWELL;
-  const y = (px) => ({transform: `translateY(${px}px)`});
-  const LIFT = [
-    {...y(0), easing: "cubic-bezier(.35,0,.35,1)"},
-    {...y(-w.rise), offset: .42, easing: "cubic-bezier(.45,0,.45,1)"},
-    {...y(w.rise * .18), offset: .8, easing: "cubic-bezier(.4,0,.4,1)"},
-    y(0),
-  ];
+  const hump = (x) => Math.exp(-x * x);
+  // How tall a letter `s` along the title stands, `u` of the way through.
+  function tall(s, u) {
+    const x = (s - w.from - (w.to - w.from) * u) / w.width;
+    const lift = w.tall * hump(x) - w.low * (hump((x - 1.9) / .75) + hump((x + 1.9) / .75));
+    return 1 + lift * Math.min(1, u / w.ease, (1 - u) / w.ease);
+  }
+  const frames = (s) => Array.from({length: w.steps + 1}, (_, i) => ({transform: `scaleY(${tall(s, i / w.steps).toFixed(3)})`}));
   let run = null, due = 0, stirred = -w.quiet, pressed = false, timer = 0;
   function play() {
     if (run || stillMotion() || !letters.length || !letters[0].animate) return false;
     const at = letters.map((n) => { const r = n.getBoundingClientRect(); return r.left + r.width / 2; });
     const wide = Math.max(1, at[at.length - 1] - at[0]);
-    run = letters.map((n, i) => n.animate(LIFT, {duration: w.ms, delay: (at[i] - at[0]) / wide * w.across}));
+    run = letters.map((n, i) => n.animate(frames((at[i] - at[0]) / wide), {duration: w.ms}));
     Promise.allSettled(run.map((a) => a.finished)).then(() => { run = null; next(); });
     return true;
   }
