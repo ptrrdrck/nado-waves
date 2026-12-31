@@ -111,6 +111,13 @@ def test_each_swell_offshore_is_its_own_line_with_its_due_time(cases):
     assert not any("arriving" in line or " first" in line for case in cases.values() for line in case["swell"])
 
 
+def test_north_west_says_from_around_only_where_the_archive_puts_it_late(cases):
+    """Owner's call, 2026-12-31: at 8–10 s the archive does not put NW swell
+    late (docs/upstream_lag.md §3c), so its line says "around", as west's."""
+    assert cases["C2"]["swell"][2].startswith("NW 8–10 s, peaking offshore; due at Point Loma South around ")
+    assert "from around" in cases["C1"]["swell"][2]
+
+
 def test_a_mix_is_a_line_a_train_each_with_its_own_status(cases):
     """Owner's calls, 2026-10-23: every swell train at half the lead's height
     or more, from any point, a line each."""

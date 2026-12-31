@@ -15,7 +15,7 @@ the page will read as the page's again until that happens. The formula is in
 
 ## The fold's line
 
-- Briefing updated · 7:16 AM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, R1, Z1, S1)
+- Briefing updated · 7:16 AM  (Q1, B1, C1, C2, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, R1, Z1, S1)
 - Briefing updated · Oct 21, 12:06 PM  (Y1)
 
 By what the update changed: as many as fit, and the rest carried on in the open fold:
@@ -76,9 +76,9 @@ AL3. High Surf Advisory from 1 PM Thu until 4 AM Sat  (A2)
 
 ## Swell
 
-SW1. 3–4 ft (0.9–1.2 m).  (Q1, C1, M1, WS1, WS2, H1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, R1, Z1, S1, Y1)
+SW1. 3–4 ft (0.9–1.2 m).  (Q1, C1, C2, M1, WS1, WS2, H1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, R1, Z1, S1, Y1)
 
-SW2. SSW at 13.3 s, holding.  (Q1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, R1, Z1, S1, Y1)
+SW2. SSW at 13.3 s, holding.  (Q1, C2, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, R1, Z1, S1, Y1)
 
 SW3. 2–4+ ft (0.6–1.2+ m).  (B1)
 
@@ -90,32 +90,34 @@ SW6. SSW at 13.3 s, peaking.  (C1)
 
 SW7. NW 14–17 s, fading offshore; due at Point Loma South from around 9:50 AM, and at the breaks 39–53 min later.  (C1)
 
-SW8. SSW at 15.4 s, fading.  (M1)
+SW8. NW 8–10 s, peaking offshore; due at Point Loma South around 9:50 AM, and at the breaks 39–53 min later.  (C2)
 
-SW9. SSW at 14.3 s, holding.  (M1, WS1, WS2)
+SW9. SSW at 15.4 s, fading.  (M1)
 
-SW10. W at 10.0 s, building.  (M1)
+SW10. SSW at 14.3 s, holding.  (M1, WS1, WS2)
 
-SW11. NW wind sea at 4.5 s, building.  (WS1)
+SW11. W at 10.0 s, building.  (M1)
 
-SW12. W at 6.7 s, holding.  (WS1)
+SW12. NW wind sea at 4.5 s, building.  (WS1)
 
-SW13. WSW wind sea (no longer driven by the offshore wind) at 4.3 s, peaking.  (WS2)
+SW13. W at 6.7 s, holding.  (WS1)
 
-SW14. At 13.3 s.  (H1)
+SW14. WSW wind sea (no longer driven by the offshore wind) at 4.3 s, peaking.  (WS2)
 
-SW15. No spectrum from NDBC 46232 since Oct 21, 3:00 PM.  (D1)
+SW15. At 13.3 s.  (H1)
+
+SW16. No spectrum from NDBC 46232 since Oct 21, 3:00 PM.  (D1)
 
 
 ## Tides
 
-TI1. AM low 0.7 ft (0.21 m) at 3:15 AM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
+TI1. AM low 0.7 ft (0.21 m) at 3:15 AM  (Q1, B1, C1, C2, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
-TI2. AM high 5.3 ft (1.62 m) at 9:32 AM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
+TI2. AM high 5.3 ft (1.62 m) at 9:32 AM  (Q1, B1, C1, C2, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
-TI3. PM low 1.8 ft (0.55 m) at 3:48 PM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
+TI3. PM low 1.8 ft (0.55 m) at 3:48 PM  (Q1, B1, C1, C2, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
-TI4. PM high 6.3 ft (1.92 m) at 10:05 PM  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
+TI4. PM high 6.3 ft (1.92 m) at 10:05 PM  (Q1, B1, C1, C2, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
 TI5. AM low −0.7 ft (−0.21 m) at 6:40 AM  (K1)
 
@@ -124,13 +126,13 @@ TI6. PM high 5.6 ft (1.71 m) at 1:05 PM  (K1)
 
 ## Conditions
 
-CO1. The water is 67 °F (19.4 °C) at Point Loma South, 18 mi (29 km) offshore, down 2 °F (0.9 °C) in the past week after holding steady the week before. Coronado's shark buoys are out of the water, as of Oct 15.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, A1, A2, R1, Z1, S1, Y1)
+CO1. The water is 67 °F (19.4 °C) at Point Loma South, 18 mi (29 km) offshore, down 2 °F (0.9 °C) in the past week after holding steady the week before. Coronado's shark buoys are out of the water, as of Oct 15.  (Q1, B1, C1, C2, M1, WS1, WS2, H1, D1, A1, A2, R1, Z1, S1, Y1)
 
-CO2. Air 61 °F (16 °C), down  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
+CO2. Air 61 °F (16 °C), down  (Q1, B1, C1, C2, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
-CO3. Humidity 88%, steady  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
+CO3. Humidity 88%, steady  (Q1, B1, C1, C2, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
-CO4. Pressure 30.05 inHg (1018 hPa)  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
+CO4. Pressure 30.05 inHg (1018 hPa)  (Q1, B1, C1, C2, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, A1, A2, R1, Z1, S1, Y1)
 
 CO5. Rain 0.03 in (0.8 mm) in the last hour (rain), 0.11 in (2.8 mm) in 24 h  (B1)
 
@@ -153,13 +155,13 @@ CO13. There is no current water temperature. Center's shark buoy last read 72 °
 
 ## Water quality
 
-WQ1. North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, Y1)
+WQ1. North is Open, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 20, 4:37 PM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, C2, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, Y1)
 
-WQ2. Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, Y1)
+WQ2. Center is Open, with 793 copies/100 mL on Oct 21, up from 410 on Oct 20. Status since Oct 20, 4:49 PM, sampled at 6:49 AM. Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, C2, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, Y1)
 
-WQ3. South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, Y1)
+WQ3. South is Open, with <195 copies/100 mL on Oct 22, down from 631 on Oct 21. Status since Oct 20, 4:49 PM, sampled at 7:06 AM. Avenida Lunar (IB-079), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, C2, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, Y1)
 
-WQ4. Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, Z1, Y1)
+WQ4. Glorietta is Open, with 310 copies/100 mL on Oct 19, about the same as 285 on Oct 12. Sampled at 8:20 AM. Glorietta Bay (EH-080), Enterococcus (ddPCR), County of San Diego DEHQ.  (Q1, B1, C1, C2, M1, WS1, WS2, H1, D1, W1, W2, W3, W4, W5, W6, W7, K1, A1, A2, Z1, Y1)
 
 WQ5. North is under an Advisory until 11 AM Sat, with 1,379 copies/100 mL on Oct 21, about the same as 1,187 on Oct 20. Status since Oct 21, 11:00 AM, sampled at 6:28 AM. Coronado North Beach (EH-060), Enterococcus (ddPCR), County of San Diego DEHQ.  (R1)
 
@@ -188,6 +190,7 @@ WQ15. Glorietta’s status has not been read since 2:35 AM; its newest sample ha
 - **Q1**: a quiet morning: one range, nothing coming, no rain
 - **B1**: west swell rising at Tanner Bank, waves spread over two feet and the biggest just over the top one (a "+"), rain in the last hour
 - **C1**: two sectors offshore, each still to reach the breaks; rain earlier in the day only
+- **C2**: north-west swell offshore at 8–10 s: "around", where its longer bands say "from around"
 - **M1**: a mix: every swell train at the breaks at half the biggest's height or more, a line each, one a train at the buoy
 - **WS1**: a wind sea at half the biggest's height or more: the wind still driving it, said after its point (forecast.windsea, owner's call 2026-11-08); a short train the wind is not driving is a train like any other
 - **WS2**: a wind sea the wind has let go of: 46086's wind drove it lately, not now, traced back as the same swell (forecast.windsea, owner's call 2026-11-30); italic on the page, and "(no longer driven by the offshore wind)" for a screen reader and this record
