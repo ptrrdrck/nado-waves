@@ -2095,7 +2095,7 @@ quality map".
      missing from `data/wind/history/KNZY.csv` too, another source's, so most
      were likely never sent; the other 18 were, and not collected.
 
-### Group 53: the water quality map says when an advisory is for rain -- collected; the display open; branch claude/vigilant-cannon-tq238o
+### Group 53: the water quality map says when an advisory is for rain -- collecting merged without a PR (owner's word, 2027-01-01), the display next; branch claude/vigilant-cannon-tq238o
 
 Owner's request, 2027-01-01.
 
