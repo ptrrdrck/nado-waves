@@ -521,8 +521,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    8–10 s says "around"** (owner's call, same day); 10 s and longer keep
    "from around" until the re-run at winter's end. A dark 46232 says so and nothing
    else.
-   **Conditions**, a LEDGER (owner's calls, 2026-10-23; `briefConditions`,
-   `briefCondRow`): a row each, its name in small caps, an ink arrowhead —
+   **Conditions**, a LEDGER until 2027-01-01, when its rows became one line
+   ("The weather: one line under a symbol", at the end; the rows' rules stay
+   here as history) (owner's calls, 2026-10-23): a row each, its name in small caps, an ink arrowhead —
    up, down, or a dash for no change, none with no earlier reading — the
    value, and a sparkline of its recent readings, broken at a missing hour,
    with its window (`briefing.trends`). **WATER is a sentence of its own since
@@ -667,10 +668,9 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    "Center is Open, with 949 copies/100 mL on Dec 23, down from 4,436 on
    Dec 22." / "Status since 10:41 AM, sampled at 8:25 AM." / and, small and
    faint, "Coronado Main Lifeguard Tower (EH-050), Enterococcus (ddPCR),
-   County of San Diego DEHQ." The station open at first is the most recently
-   updated (`wqNewest`: its status changing, or a result's `first_seen_utc`;
-   a tie goes to the one sampled last), until the reader taps one, which
-   holds for the visit. The sample's arrowhead is gone: the line says it.
+   County of San Diego DEHQ." Since 2027-01-01 no line is open until a station
+   is tapped, and "Status since" runs on after the reading (owner's calls);
+   until then the most recently updated station's was open at first. The sample's arrowhead is gone: the line says it.
    **The record's words did not change** (`briefWaterText`), so the map was
    no update.
    *Where a station is* is the county's: `beachwater.positions` reads its
@@ -809,7 +809,7 @@ picks.
   them with the alerts' rule, then two columns, water and the other
   conditions (owner's pick, "Sun across", over three columns sun | water |
   conditions and two with the sun over the water). The console's rail and
-  the phone keep the fold's order.
+  the phone keep the fold's order. One column on every layout since 2027-01-01.
 - **The record, its words and the update line are unchanged**: the
   briefing still keeps the day's turns (`tide_story`, `briefTides`,
   `briefTideText`), "today's tides" and "tide height" still announce an
@@ -1338,3 +1338,52 @@ docs.html's Water entry.
   .brief-water` 15.77 px), and first in the fold it clears the clip as the
   sun's does. Looked at in Chromium at 320, 393, 820, 1180 and 1500 px: no
   overflow; the same boxes in WebKit at 320 and 393, not on an iPhone.
+
+## The weather: one line under a symbol (2027-01-01)
+
+Owner's request: the air, humidity, pressure and rain to "tell a snapshot
+story, like we did with the water temperature", designed in the private
+artifact "Nado Waves mock: water quality map". In place of a row each with an
+arrowhead and a sparkline: "The air is 64 °F with 84% humidity, 2 °F warmer
+than yesterday, and the pressure is falling. No rain since Dec 21."
+(`briefing.weather_now`, `briefWeatherLine`), the shorter of two wordings.
+
+- **The fold's order** (owner's): the alerts, the water quality's map, a rule,
+  then the sun, the water and the weather with no rule between, 10 px apart on
+  screen (`.brief-said`). One column at Stack too.
+- **Against the same time yesterday**, not 3 h back. Over KNZY's 51,000 hourly
+  reports from 2021, 3 h back is mostly the time of day; 24 h back the air
+  moved a median 2 °F and rounded to nothing on 18% of hours. The pressure
+  moved under 0.05 inHg on 51%, which is "steady". The report nearest 24 h back
+  within 20 min, or the comparison drops: no hour stands in for a missing one.
+- **The rain reads the station's own totals** (`rain_story`). 142 of 2,524
+  hourly reports are missing from the archive, 18 Sept 2026 to 1 Jan 2027, and
+  summing the rest misses rain on 7 of 21 wet days: on 23 Nov all of it,
+  0.14 in, which would have read "No rain since". METAR's 6RRRR (3 or 6 h) and 7RRRR (24 h at
+  12Z) hold it. They equal the hourly groups' sum on every one with no hour
+  missing, and the line's day equals the 24 h total on all 97 in the archive
+  (pinned by test). What a total holds beyond its hours' reports is put at the
+  last hour missing from it; an hour neither covers is counted in the tapped
+  line, never filled.
+- **A trace is rain.** "No rain since" over drizzle the station reported would
+  be untrue; 5% of the archive's reports had a trace, and no more, in their
+  past day.
+- **The symbol** (`weather_symbol`; the owner's set, cactus and sun-with-a-drop
+  their picks over a palm, and all of it over a thermometer and a lone cloud).
+  The first that holds, and its share of hours since 2021: thunder 0.03%,
+  rain 1.9%, fog 0.9%, hot and dry 0.4%, hot and humid 0.45%, cloudy 45%,
+  partly cloudy 11% by day and 5% by night, clear 17% and 18%. 80 °F is
+  reached on 1.3% of hours. Hot and humid is by day, for its sun; the cactus is
+  day or night (85 °F at 2 AM on 17 Oct 2026). Mist, haze and thunder in the
+  vicinity name no symbol. No snowflake for cold, which would read as snow;
+  no wind, which has its card. 0.05% of reports give no sky, and get none.
+  Each is centred on the 24 grid, in the sun line's stroke, 16 px.
+- **CLR is the ceilometer's**: nothing under 12,000 ft, so high cloud can read
+  clear. docs.html says so.
+- **The record** keeps the new fields in `conditions.weather`, and
+  `conditions.trends` is the water's alone. Lines before this hold the rows'
+  (`precip_hour_in`, `trends.air` and the rest). The conditions' words decide no
+  update, so none was announced.
+- **Checked** in Chromium at 320, 390, 430, 1000 and 1400 px and WebKit at 320
+  and 393, on eleven real hours that show all ten symbols, in the three unit
+  settings: no overflow, no number split from its unit. Not on an iPhone.

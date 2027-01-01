@@ -2079,3 +2079,18 @@ on the water".
 101. **An alert whose start is put back** -- done (briefing.md, `alert.moved`):
     kept, never said. The record test was red on every branch from the 06:58Z
     update of 2026-12-31.
+
+### Group 52: the Briefing's weather as one line -- pushed, no PR yet; branch claude/blissful-ramanujan-jxemii
+
+Owner's design, 2027-01-01, in the private artifact "Nado Waves mock: water
+quality map".
+
+102. **The air, humidity, pressure and rain in a line under one of ten symbols;
+     the water quality's map up under the alerts, its line shut until a tap;
+     one column at Stack** -- done (briefing.md, "The weather: one line under a
+     symbol"). Not tried on an iPhone.
+103. **Why about one KNZY hourly report in 17 never reaches the archive** --
+     open. The line reads the station's totals instead, but the Wind card and
+     the wind archive lose those hours too. Of the 116 missing to 9 Dec, 98 are
+     missing from `data/wind/history/KNZY.csv` too, another source's, so most
+     were likely never sent; the other 18 were, and not collected.

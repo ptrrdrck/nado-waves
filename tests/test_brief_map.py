@@ -1,6 +1,6 @@
 """The Briefing's water quality map (owner's design, 2026-12-24): the seabed
 cut for it (`forecast.briefmap`), and the page's own code for where it sits,
-which station is picked first and what a pill says, run in Node."""
+what a tap picks and what a pill says, run in Node."""
 
 import json
 import re
@@ -26,7 +26,7 @@ def lift(start: str, stop: str) -> str:
     return PAGE[a:PAGE.index(stop, a)]
 
 
-CODE = (lift("function wqNewest(B) {", "// THE MAP. ")
+CODE = (lift("const wqTone = ", "// THE MAP. ")
         + lift("const WQ_TOP = ", "// The seabed as one SVG")
         + lift("const WQ_REACH = ", "// The picked station's line opens")
         + lift("  const MAP_LOOKS = {", "  // The layer list")
@@ -111,26 +111,20 @@ def test_the_cut_needs_nothing_installed():
 
 # ------------------------------------------------------------------- the picking
 
-def newest(*rows, built="2026-12-24T05:10:00Z"):
-    breaks = [{"id": i, "status": status, "open_since_utc": since if status == "Open" else None,
-               "event": {"issued_utc": since} if status not in ("Open", None) else None,
-               "sample": seen and {"date": "2026-12-23", "time": taken, "results": [{"first_seen_utc": seen}]}}
-              for i, status, since, seen, taken in rows]
-    return run(f"wqNewest({json.dumps({'built_utc': built, 'water_quality': {'breaks': breaks}})})")
+def test_no_station_is_picked_until_one_is_tapped():
+    """Owner's call, 2027-01-01, in place of the most recently updated one."""
+    assert "let WQ_PICK = null," in PAGE and PAGE.count("WQ_PICK = ") == 2 and "wqNewest" not in PAGE
+    pick = lift("function wqPick(id) {", "\n}\n")
+    assert "WQ_PICK = id === was ? null : id;" in pick
 
 
-def test_the_station_picked_first_is_the_one_most_recently_updated():
-    """Owner's call, 2026-12-24: its status changing or its result coming in,
-    whichever was last; results that came together, the one sampled last."""
-    a = ("north", "Advisory", "2026-12-23T18:41:00Z", "2026-12-23T23:00:00Z", "08:25:00")
-    b = ("center", "Open", "2026-12-24T00:37:00Z", "2026-12-23T23:00:00Z", "08:11:00")
-    c = ("south", "Open", "2026-12-20T00:37:00Z", "2026-12-24T01:00:00Z", "07:52:00")
-    assert newest(a, b, c) == "south" and newest(a, b) == "center"
-    assert newest(a, ("bay", "Open", None, "2026-12-23T23:00:00Z", "07:39:00")) == "north"
-    # A result this Briefing was built before is not news in it, and a status
-    # not read has no time of its own.
-    assert newest(a, b, c, built="2026-12-24T00:50:00Z") == "center"
-    assert newest(("x", None, None, None, None), a) == "north"
+def test_the_lines_times_run_on_after_its_reading():
+    """Owner's call, 2027-01-01: "Status since" no longer starts a line; the
+    station, the test and the county stay on their own."""
+    says = ["Center is Open.", "Status since 10:41 AM, sampled at 8:25 AM.", "Coronado Main Lifeguard Tower."]
+    code = lift("const wqLine = (b, says)", "function wqBlock(")
+    got = run(f"(() => {{ {code} return wqLine({{status: 'Open'}}, {json.dumps(says)}); }})()")
+    assert got.endswith(f'<span class="says">{says[0]} {says[1]}</span><span class="src">{says[2]}</span></span>')
 
 
 def test_a_tap_takes_the_nearest_station_within_a_fingers_reach():

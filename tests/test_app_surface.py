@@ -14,6 +14,7 @@ and the vocabulary rule is pinned on both pages.
 from __future__ import annotations
 
 import csv
+import inspect
 import json
 import os
 import re
@@ -4936,8 +4937,8 @@ class TestTheSunSeason:
             assert html.count("data-brief-row=") == 1 and 'aria-expanded="false"' in html
             icon = json.loads(self.run(f"console.log(JSON.stringify(BRIEF_SUN.{kind}));", {})[0])
             assert icon in html
-            when = html[html.index('<div class="brief-when brief-when-sun" hidden>'):]
-            assert when.startswith('<div class="brief-when brief-when-sun" hidden><div>Computed · the sea horizon'
+            when = html[html.index('<div class="brief-when" hidden>'):]
+            assert when.startswith('<div class="brief-when" hidden><div>Computed · the sea horizon'
                                    " at Center</div>")
         assert "behind Point Loma all year." in sets and "in the sea until" in sets
         assert "Point Loma" not in rise
@@ -4949,7 +4950,7 @@ class TestTheSunSeason:
         assert ".brief-sun svg.sun{display:block;width:16px;height:16px;margin-top:3px}" in SOURCE
         assert ".brief-signal{display:block;width:16px;height:16px;margin-top:3px;" in SOURCE
         # The tapped lines under the words, not the icon.
-        assert ".brief-when.brief-when-sun{padding-left:24px;margin-top:2px}" in SOURCE
+        assert ".brief-when{font-size:12px;color:var(--faint);padding-left:24px;margin-top:2px}" in SOURCE
         # The strip, its line and their pieces are gone; the rows a break too.
         for gone in ("brief-sunstrip", "briefSunStrip", "fitBriefSun", "drawBriefSun", "BRIEF_SUNSTRIP_H",
                      "brief-sundiff", 'data-brief-row="sunset"', "BRIEF_SUN_ICON", "briefSunTimes",
@@ -5207,17 +5208,20 @@ class TestTheBriefing:
         assert "padding-top:var(--brief-top);" in rule
         assert "clip-path:inset(calc(var(--brief-top) + var(--brief-ink)) 0 0 0);" in rule
 
-    def test_the_water_is_one_section_and_the_other_conditions_another(self):
-        """Owner's request, 2026-10-31: the county's water quality under the
-        water temperature, and air, humidity, pressure and rain below them;
-        the day's sunrise and sunset above them where the tide was (owner's
-        request, 2026-11-29)."""
+    def test_its_order_is_alerts_water_quality_then_a_line_each(self):
+        """Owner's design, 2027-01-01: NWS's alerts, the water quality's map,
+        a rule, then the sun, the water and the weather, a line each with no
+        rule between."""
         fold = self.BLOCK[self.BLOCK.index("function briefingFold"):]
         fold = fold[:fold.index("\n}\n")]
-        water, other = fold.index("brief-cond brief-water"), fold.index('<div class="brief-block brief-cond">')
-        assert fold.index("brief-alerts") < fold.index("brief-sunblock") < water < other
-        assert "brief-tides" not in fold
-        assert 'parts.conditions.filter((r) => r.key === "water")' in fold
+        order = [fold.index(s) for s in ("brief-alerts", "wqBlock(B, parts.water_quality)", "brief-sunblock",
+                                         "parts.conditions.map(")]
+        assert order == sorted(order)
+        assert "brief-tides" not in fold and fold.count('"brief-block brief-said ') == 2
+        rows = self.BLOCK[self.BLOCK.index("function briefConditions(B) {"):]
+        rows = rows[:rows.index("\n}\n")]
+        assert rows.index('{key: "water"') < rows.index('{key: "weather"')
+        assert (".brief-block.brief-said + .brief-block.brief-said{border-top:0;padding-top:0;margin-top:8px}") in SOURCE
 
     def test_at_either_end_its_scroll_carries_on_to_the_page(self):
         """Owner's requests, 2026-10-23 and -24: pull-to-refresh from its top,
@@ -5375,26 +5379,16 @@ class TestTheBriefing:
             assert made in self.BLOCK, made
         assert '`${lead(imp)} <span class="unit">(${met})</span>`' in UNITS_JS
 
-    def test_the_conditions_are_a_ledger_of_buttons(self):
-        """Owner's calls, 2026-10-23: name, arrow, value, sparkline and its
-        window a row; a tapped row shows when, by what, against when."""
-        row = self.BLOCK[self.BLOCK.index("function briefCondRow"):]
-        row = row[:row.index("\n}\n")]
-        for part in ('class="brief-row" data-brief-row=', 'class="brief-key"', 'class="brief-dir"',
-                     'class="brief-val"', 'class="brief-trend"', 'class="brief-window"', 'class="brief-when"'):
-            assert part in row, part
-        assert ".brief-row{display:grid;grid-template-columns:62px 9px minmax(0,1fr) auto;" in SOURCE
+    def test_a_tapped_line_shows_when_and_by_what(self):
+        line = self.BLOCK[self.BLOCK.index("function briefCondLine"):]
+        line = line[:line.index("\n}\n")]
+        assert 'class="brief-sun" data-brief-row=' in line and 'class="brief-when"' in line
         assert 'const row = e.target.closest("[data-brief-row]");' in SOURCE
         assert "row.nextElementSibling.hidden = !open;" in SOURCE
-
-    def test_its_rows_are_water_air_humidity_pressure_then_rain(self):
-        cond = self.BLOCK[self.BLOCK.index("function briefConditions"):]
-        cond = cond[:cond.index("\n}\n")]
-        order = [cond.index(f'row("{k}", "{label}"') for k, label in
-                 (("air", "Air"), ("humidity", "Humidity"), ("pressure", "Pressure"), ("rain", "Rain"))]
-        assert order == sorted(order) and cond.index('out.push({key: "water", ...said});') < order[0]
-        assert "Precipitation" not in cond
         assert "const HPA_PER_INHG = 33.8639;" in SOURCE and SOURCE.count("HPA_PER_INHG = ") == 1
+        for gone in ("briefCondRow", "briefRowWhen", "briefBars", "briefArrow", "BRIEF_AGAINST", "brief-row{",
+                     "brief-key", "brief-val", "brief-dir", "brief-bars", "brief-when-sun"):
+            assert gone not in SOURCE, gone
 
     def water(self, script: str, units: str = "imperial") -> str:
         """The page's own water line, run on made-up conditions."""
@@ -5412,17 +5406,48 @@ class TestTheBriefing:
         """Owner's request, 2026-12-27: its icon and its reading in a sentence,
         as the sunrise line's, with no sparkline and no arrow; tapped, when it
         was read and by what."""
-        html = self.water("console.log(briefWaterBlock({key: 'water', ...briefWaterLine(Q)}));")
+        html = self.water("console.log(briefCondLine(briefConditions(Q)[0]));")
         assert html.startswith('<button type="button" class="brief-sun" data-brief-row="water" aria-expanded="false">'
                                '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true">')
-        assert "brief-spark" not in html and "brief-arrow" not in html and "brief-key" not in html
+        assert "brief-spark" not in html
         # The reading and its change in ink; how far out the buoy is, not
         # (owner's call, same day).
         assert re.findall(r'<b class="brief-num">(.*?)</b>', html) == ["67\u00a0°F", "2\u00a0°F"]
         assert "at Point Loma South, 18\u00a0mi offshore, down " in html
-        assert ('<div class="brief-when brief-when-sun" hidden>6:56\u00a0AM · NDBC 46232 · trend from 24 h averages'
+        assert ('<div class="brief-when" hidden>6:56\u00a0AM · NDBC 46232 · trend from 24 h averages'
                 ' · Shark Lab hubs last reported Oct 15, 4:58\u00a0PM</div>') in html
-        assert "waterRows.map(briefWaterBlock)" in self.BLOCK
+
+    def test_the_weather_is_a_line_under_the_symbol_it_calls_for(self):
+        """Owner's design, 2027-01-01, in place of a row each for the air,
+        humidity, pressure and rain. Its numbers and their units in ink; the
+        rest, the pressure's own number with it, in the tapped line."""
+        html = self.water("console.log(briefCondLine(briefConditions(Q)[1]));")
+        assert html.startswith('<button type="button" class="brief-sun" data-brief-row="weather" aria-expanded="false">'
+                               '<svg class="sun" viewBox="0 0 24 24" role="img" aria-label="Cloudy"><g ')
+        assert re.findall(r'<b class="brief-num">(.*?)</b>', html) == [
+            "61\u00a0°F", "88%", "2\u00a0°F", "30.05\u00a0inHg", "30.02"]
+        assert ('<div class="brief-when" hidden>6:52\u00a0AM · overcast · METAR KNZY, North Island · '
+                '<b class="brief-num">30.05\u00a0inHg</b>, <b class="brief-num">30.02</b> a day ago · '
+                "yesterday's at 6:52\u00a0AM · rain from its own totals</div>") in html
+
+    def test_the_weathers_symbols_are_the_ones_the_build_picks(self):
+        """`briefing.weather_symbol`'s ten, each with its drawing and its
+        name; none of them where the report gives no sky."""
+        from forecast import briefing as bf
+        picks = set(re.findall(r'return "(\w+)"', inspect.getsource(bf.weather_symbol)))
+        picks |= {f"{sky}_{sun}" for sky in ("partly", "clear") for sun in ("day", "night")}
+        got = json.loads(self.water("""const W = Q.conditions.weather;
+        console.log(JSON.stringify({marks: Object.keys(WX_MARKS), names: Object.keys(WX_NAMES), skies: Object.keys(WX_SKY),
+          none: briefWeatherLine({...Q, conditions: {weather: {...W, symbol: null, sky: null}}}),
+          old: briefWeatherLine({...Q, conditions: {weather: {station: "KNZY", air_c: 16.1, observed_utc: W.observed_utc}}}),
+          storm: briefWeatherLine({...Q, conditions: {weather: {...W, thunder: true, fog: true,
+            rain: {...W.rain, unread_h: 2}}}}).when}));"""))
+        assert set(got["marks"]) == set(got["names"]) == picks and len(picks) == 10
+        assert got["skies"] == list(bf.SKY_COVER)
+        assert got["none"]["mark"] == "" and got["none"]["name"] == "" and "AM · METAR" in got["none"]["when"]
+        assert got["old"] is None                     # a build of before the line: none, never half of one
+        assert " · thunder, fog, overcast · " in got["storm"]
+        assert got["storm"].endswith("rain from its own totals, 2 h not reported")
 
     def test_the_water_says_how_far_out_the_buoy_is(self):
         """46232 from Center, measured, never typed on trust."""
@@ -5478,10 +5503,10 @@ class TestTheBriefing:
         assert f"const BRIEF_WATER_LOOKBACK_D = {bf.WATER_LAST_LOOKBACK_D};" in self.BLOCK
 
     def test_the_arrow_is_an_ink_arrowhead_or_a_dash(self):
-        assert ".brief-arrow{display:block;width:9px;height:9px;fill:var(--ink)}" in SOURCE
-        arrows = self.BLOCK[self.BLOCK.index("const BRIEF_ARROW = "):self.BLOCK.index("const BRIEF_AGAINST")]
+        """The Tide card's rate, since the conditions' rows went."""
+        arrows = self.BLOCK[self.BLOCK.index("const BRIEF_ARROW = "):]
+        arrows = arrows[:arrows.index("};")]
         assert "up:" in arrows and "down:" in arrows and "steady: '<rect" in arrows
-        assert 'const briefArrow = (dir) => (dir ? ' in self.BLOCK          # no earlier reading, no arrow
 
     def test_a_sparkline_never_draws_across_a_missing_hour(self):
         spark = self.BLOCK[self.BLOCK.index("function briefSpark"):]
@@ -5489,8 +5514,6 @@ class TestTheBriefing:
         assert ("{gapH = 1.5, w = 64, h = 18, cls = \"\",\n"
                 "                                      start = null, dot = null} = {}") in spark      # an hour, unless a row says
         assert "if (i && p[0] - points[i - 1][0] > gapH * 3600) runs.push([]);" in spark
-        bars = self.BLOCK[self.BLOCK.index("function briefBars"):]
-        assert 'if (d[1] == null) return "";' in bars[:bars.index("\n}\n")]
 
     def test_the_water_quality_is_a_map_with_the_picked_stations_line(self):
         """Owner's design, 2026-12-24, in place of a row a station: the words
@@ -5502,7 +5525,9 @@ class TestTheBriefing:
         block = block[:block.index("\n}\n")]
         # No picture, or a station with no position: every line, listed.
         assert "if (WQ_SEABED === false || !sites.every((b) => b.at)) {" in block
-        assert 'class="brief-sun wq-line listed"' in block and "if (!WQ_TAPPED) WQ_PICK = wqNewest(B);" in block
+        assert 'class="brief-sun wq-line listed"' in block
+        # Its line is shut until a station is tapped (owner's call, 2027-01-01).
+        assert 'id="wq-line"${i < 0 ? " hidden" : ""}>' in block
         # Laid out as the fold opens, before its height is measured, and on
         # every redraw before the reader's place in the fold is put back.
         assert "if (open) { body.hidden = false; wqMount(); }" in SOURCE
@@ -5576,9 +5601,7 @@ class TestTheBriefing:
         the Briefing to the LIVE Tide card, under its reading and above the
         place line and the Charts fold; the sunrise and sunset stay in the
         Briefing where the tide was, as a strip (of one row, two rows and a
-        strip mocked), and at Stack they run across the band under the alerts
-        (of three shapes), the water and the conditions side by side; the
-        curve's nights stay shaded. The record and its words are unchanged.
+        strip mocked); the curve's nights stay shaded. The record and its words are unchanged.
         Since 2026-12-03 (owner's design, B of two mocked) the curve is in a
         box of the Offshore box's design, "Today", "Predicted | Harmonic
         +1.6 ft", in place of its tapped line and the turn line above it."""
@@ -5612,18 +5635,16 @@ class TestTheBriefing:
         sun = self.BLOCK[self.BLOCK.index("function briefSunBlock(B, "):]
         sun = sun[:sun.index("\n}\n")]
         assert 'class="brief-sun" data-brief-row="sun" data-brief-sun=' in sun
-        assert '<div class="brief-when brief-when-sun"' in sun and "${BRIEF_SUN_WHEN}" in sun
+        assert '<div class="brief-when"' in sun and "${BRIEF_SUN_WHEN}" in sun
         assert 'const BRIEF_SUN_WHEN = "Computed · the sea horizon at Center";' in self.BLOCK
         assert 'class="brief-row"' not in sun and "sun-at" not in sun  # the forms not picked
         assert "  const sun = briefSunBlock(B, nowMs);\n" in self.BLOCK
-        assert '    sun && `<div class="brief-block brief-sunblock">${sun}</div>`,' in self.BLOCK
+        assert '    sun && `<div class="brief-block brief-said brief-sunblock">${sun}</div>`,' in self.BLOCK
         # LIVE's and the reader's clock's, so not one of the briefing's parts,
         # which the record's wording runs without LIVE (`briefingwording`).
         assert "water_quality: briefWater(B)};" in self.BLOCK and "sun: brief" not in self.BLOCK
         # The band at Stack: alerts, then the sun, across; water | conditions.
-        assert (':root[data-layout="stack"] .briefing .fold-body{display:grid;'
-                'grid-template-columns:repeat(2,minmax(0,1fr));') in SOURCE
-        assert ':root[data-layout="stack"] .briefing .brief-sunblock{grid-column:1/-1;' in SOURCE
+        # At Stack one column since 2027-01-01 (TestTheCardSpacing).
         # No switch of the mock's is left.
         for gone in ("MOCK_STATE", "data-mock-", "mockRead", "MOCK."):
             assert gone not in SOURCE, gone
@@ -6697,19 +6718,16 @@ class TestTheCardSpacing:
         # 14 from a block's last words to its rule, 20 from the rule to the
         # next block's words (its sparklines left out) or the sun block's
         # marks (its icon since that day; the strip's before), on the phone,
-        # the tablet and the console (2026-12-20); the stack layout's, borders
-        # under the alerts and the sun block, land the same (2026-12-22).
+        # the tablet and the console (2026-12-20). One column everywhere since
+        # 2027-01-01, so the stack layout has no rules of its own.
         assert (".brief-block + .brief-block{border-top:1px solid var(--line);"
                 "padding-top:16px;margin-top:5.5px}") in self.CSS
         assert ".brief-block + .brief-sunblock{padding-top:15.63px}" in self.CSS
-        assert ".brief-block + .brief-water{padding-top:15.77px}" in self.CSS
-        assert ".brief-water + .brief-block{margin-top:6px}" in self.CSS
-        assert (':root[data-layout="stack"] .briefing .brief-block + .brief-block'
-                "{border-top:0;padding-top:0;margin-top:0}") in self.CSS
-        for block, under in (("alerts", "13.63px"), ("sunblock", "14px")):
-            assert (f':root[data-layout="stack"] .briefing .brief-{block}'
-                    "{grid-column:1/-1;border-bottom:1px solid var(--line);\n"
-                    f"  padding-bottom:7.5px;margin-bottom:{under}}}") in self.CSS
+        assert ".brief-block + :is(.brief-water,.brief-weather){padding-top:15.77px}" in self.CSS
+        assert ".brief-block.brief-wqmap + .brief-block{margin-top:14px}" in self.CSS
+        for layout, top in (("stack", 14), ("console", 10)):
+            assert f':root[data-layout="{layout}"] .briefing .fold-body{{padding-top:{top}px}}' in self.CSS
+        assert ':root[data-layout="stack"] .briefing .brief-' not in self.CSS
 
 
 class TestTheBalancedTitleRow:

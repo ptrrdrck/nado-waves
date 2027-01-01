@@ -139,23 +139,35 @@ def test_a_dark_buoy_says_so_and_nothing_else(cases):
     assert cases["D1"]["swell"] == ["No spectrum from NDBC 46232 since Oct 21, 3:00 PM."]
 
 
-def test_rain_shows_both_when_either_is_above_zero_and_neither_otherwise(cases):
-    """"Rain", not "Precipitation" (owner's call, 2026-10-23)."""
-    assert not any(line.startswith("Rain") for line in cases["Q1"]["conditions"])
-    assert cases["B1"]["conditions"][-1] == \
-        "Rain 0.03 in (0.8 mm) in the last hour (rain), 0.11 in (2.8 mm) in 24 h"
-    assert cases["C1"]["conditions"][-1] == \
-        "Rain 0.00 in (0.0 mm) in the last hour, 0.24 in (6.1 mm) in 24 h"
+def test_the_weathers_rain_is_what_falls_or_what_last_fell(cases):
+    """Owner's wording, 2027-01-01 (the short of two mocked)."""
+    says = {c: cases[c]["conditions"][-1].split(". ", 1)[1] for c in ("Q1", "B1", "C1", *(f"V{k}" for k in range(1, 9)))}
+    assert says == {
+        "Q1": "No rain since Oct 13.",
+        "B1": "It is raining lightly, 0.11 in (2.8 mm) over the past day, 0.03 (0.8) of it in the past hour.",
+        "C1": "0.24 in (6.1 mm) of rain fell in the past day, the last before 4 AM.",
+        "V1": "It is raining hard, 0.43 in (10.9 mm) over the past hour.",
+        "V2": "It is drizzling, too little to measure so far.",
+        "V3": "It is raining, after 0.06 in (1.5 mm) over the past day.",
+        "V4": "0.02 in (0.5 mm) of rain fell in the past day, the last in the past hour.",
+        "V5": "A trace of rain fell in the past day, the last before 9 PM yesterday.",
+        "V6": "No rain in the past 30 days.", "V7": "No rain since Oct 13.", "V8": "No rain since Oct 13."}
 
 
-def test_the_conditions_are_a_ledger_with_arrows_and_pressure(cases):
-    """Owner's calls, 2026-10-23: air, humidity, pressure, then rain, each
-    with its arrow's direction; none where nothing earlier was read. The
-    water's sentence before them (owner's request, 2026-12-27)."""
+def test_the_conditions_are_a_sentence_for_the_water_and_a_line_for_the_weather(cases):
+    """The water's sentence (owner's request, 2026-12-27), then the weather's
+    (2027-01-01): a part with no reading drops, and its joining words."""
     assert cases["Q1"]["conditions"] == ["The water is 67 °F (19.4 °C) at Point Loma South, 18 mi (29 km) offshore, "
                                          "down 2 °F (0.9 °C) in the past week after holding steady the week before. "
-                                         "Coronado's shark buoys are out of the water, as of Oct 15.", "Air 61 °F (16 °C), down",
-                                         "Humidity 88%, steady", "Pressure 30.05 inHg (1018 hPa)"]
+                                         "Coronado's shark buoys are out of the water, as of Oct 15.",
+                                         "The air is 61 °F (16 °C) with 88% humidity, 2 °F (1.1 °C) cooler than yesterday, "
+                                         "and the pressure is steady. No rain since Oct 13."]
+    first = {c: cases[c]["conditions"][-1].split(". ", 1)[0] for c in ("B1", "C1", "V1", "V4", "V6", "V7", "V8")}
+    assert first["B1"].endswith("and the pressure is falling") and first["C1"].endswith("and the pressure is rising")
+    assert ", 2 °F (1.1 °C) cooler and more humid than yesterday," in first["V1"]
+    assert "humidity, about the same as yesterday, and" in first["V4"]
+    assert ", 22 °F (12.2 °C) warmer and drier than yesterday," in first["V6"]
+    assert first["V7"] == "The air is 61 °F (16 °C) with 88% humidity" and first["V8"] == "The pressure is steady"
 
 
 def test_the_tides_are_the_days_turns_am_and_pm(cases):
@@ -173,8 +185,8 @@ def test_every_number_is_imperial_first(cases):
         text = _all(got)
         for ft in re.findall(r"(−?\d+\.\d) ft \((−?\d+\.\d\d) m\)", text):
             assert abs(float(ft[0].replace("−", "-")) / 3.28084 - float(ft[1].replace("−", "-"))) < 0.06, cid
-        for by, f, c in re.findall(r"((?:up|down|warming|cooling) )?(\d+) °F \((\d+(?:\.\d)?) °C\)", text):
-            assert abs((float(f) - (0 if by else 32)) * 5 / 9 - float(c)) < 0.6, cid    # a change, or a reading
+        for by, f, c, than in re.findall(r"((?:up|down|warming|cooling) )?(\d+) °F \((\d+(?:\.\d)?) °C\)( (?:warmer|cooler))?", text):
+            assert abs((float(f) - (0 if by or than else 32)) * 5 / 9 - float(c)) < 0.6, cid    # a change, or a reading
 
 
 def test_nothing_is_called_safe_or_dangerous(cases):
