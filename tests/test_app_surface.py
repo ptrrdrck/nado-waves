@@ -8642,6 +8642,51 @@ const near = (list, y) => list.reduce((a, b) => (Math.abs(b[0] - y) < Math.abs(a
             assert edge > 1000 and hard < .2 * edge, (args, edge, hard)
             assert on > 170 and before < 12 and 12 < middle < 60, (args, on, before, middle)
 
+    def test_it_runs_on_up_into_the_briefings_tab(self):
+        """Owner's report, 2027-01-01: the tab on the open Briefing's card was
+        still the plain card's, a pale plug on the water. Its patch of the sea
+        has the card's own crests: at the card's top, where the two meet, each
+        crest of the one is a crest of the other, at every turn."""
+        for args in ("277, 14.3", "205, 16.7", "163, 5", "290, 9, 288, 300", "250, 11, 760, 287"):
+            card, tab, whole = self._js(f"""(() => {{
+              const [from, period, w = 358, tall = 287] = [{args}], fan = swellFan({{from, period}}, w, tall), [wide, over, under] = SWELL_SEA.tab;
+              const card = swellCrests(fan, w, tall + 60);
+              const tab = swellCrests(fan, w, 0, 4, [(w - wide) / 2, -over, (w + wide) / 2, under], card.crest);
+              const top = ({{box, out}}, a) => out.flatMap((l) => {{
+                const at = l.map(([px, py]) => [px + box[0] - fan.x, py + box[1] - fan.y]).map(([px, py]) =>
+                  [fan.x + px * Math.cos(a) + py * Math.sin(a), fan.y - px * Math.sin(a) + py * Math.cos(a)]);
+                return at.slice(1).flatMap(([x1, y1], i) => {{
+                  const [x0, y0] = at[i], x = x0 + (x1 - x0) * (1 - y0) / (y1 - y0);
+                  return (y0 - 1) * (y1 - 1) <= 0 && y0 !== y1 && Math.abs(x - w / 2) < wide / 2 - 1 ? [x] : [];
+                }});
+              }}).sort((a, b) => a - b);
+              const turns = Array.from({{length: 41}}, (_, i) => i / 40 * fan.step);
+              return [turns.map((a) => top(card, a)), turns.map((a) => top(tab, a)), [...card.box.slice(0, 2), ...tab.box.slice(0, 2)].every(Number.isInteger)];
+            }})()""")
+            assert sum(map(len, card)) >= 5, args
+            for here, there in zip(card, tab, strict=True):
+                assert there == pytest.approx(here, abs=.05), args
+            # On whole pixels both, or the browser rounds the two apart.
+            assert whole, args
+
+    def test_the_tabs_water_is_its_fill_and_stays_the_cards(self):
+        """The fill's own shape, in its place only while there is water; and
+        moved against the tab's rise, so it never slides over the card's."""
+        css = SOURCE[:SOURCE.index("</style>")]
+        sea = css[css.index("\n.brief-tray-sea{"):]
+        sea = sea[:sea.index("}")]
+        fill = re.search(r'<path class="fill"\s+d="([^"]+)"', SOURCE[SOURCE.index('id="brief-tray"'):]).group(1)
+        assert f'clip-path:path("{fill}")' in sea and "display:none" in sea and "opacity:.999" in sea
+        assert "linear-gradient(var(--swell-deep),var(--swell-deep)) var(--card)" in sea
+        wide, over, _ = self._js("SWELL_SEA.tab")
+        assert f"width:{wide}px" in sea
+        assert f"const TRAY_RISE_PX = {over - 1};" in SOURCE          # and the card's 1 px line
+        assert "\n.brief-tray-sea[data-sea]{display:block}\n.brief-tray-sea[data-sea] ~ svg .fill{fill:none}\n" in css
+        assert 'if (tab) tab.toggleAttribute("data-sea", want.length > 0);' in self.DRAWN
+        assert 'document.querySelector("#brief-tray .brief-tray-rise")' in self.DRAWN      # not the Forecast tab's
+        assert "rise: {transform: `translateY(${sunk}px)`},\n    water: {transform: `translateY(${-sunk}px)`}," in SOURCE
+        assert "water.animate(open ? [held, up] : [up, held], timing)" in SOURCE
+
     def test_the_water_and_the_ink_on_it(self):
         """Tinted water only while a swell is said; what stands on LIVE's water
         in ink, with no halo (owner's pick, 2026-12-31), and only while there is
