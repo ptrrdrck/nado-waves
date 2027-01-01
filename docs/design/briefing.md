@@ -106,7 +106,8 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    runs 2 px into the card between the tab's sides, tapered so its corners
    never show there as it sinks. The hairline does not appear in Chromium as
    the page is; the tab set one device pixel up, as WebKit's rounding can,
-   shows it before the change and not after.
+   shows it before the change and not after. On the Swell card's water the fill
+   is water too (2027-01-01; app_surface.md, "The swell lines").
 
 ## The Briefing, continued (after the fold-slide paragraph, now in app_surface.md)
 

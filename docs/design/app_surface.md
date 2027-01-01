@@ -1279,6 +1279,29 @@ tweaks in a private mock and picked what follows, all on 2026-12-29.
   | headline, dark | 12.9 | 8.0, 6.8 | 7.9, 7.6 |
   | soft, dark | 7.0 | 4.7, 4.2 | 4.9, 4.6 |
   | faint, dark | 4.5 | 2.8, 2.7 | 2.5, 2.6 |
+- **It runs on up into the Briefing's tab** (owner's report, 2027-01-01: the
+  tab on the card's top edge "looks funny with how it connects to the card").
+  The tab kept the plain card's fill, which runs 2 px into the card (briefing.md,
+  "Its join to the card"): unseen on a plain card, a pale ragged plug on the
+  water, with the crests cut off at its foot. Now, while there is water, its fill
+  is the tint at the card's top and a patch of each swell's own drawing
+  (`.brief-tray-sea`, `SWELL_SEA.tab`), walked from the card's crests
+  (`swellCrests`' `part`), turning on the same clock. It moves against the tab's
+  rise (`trayWater`), so it is one picture with the card's while the tab grows,
+  sinks or is dragged. No water, the plain fill.
+  - *Two things made the join show*, both found by setting the strip where the
+    tab lies over the card against the card's own pixels: the drawings stood on
+    different fractions of a pixel, and a browser puts a moving layer on whole
+    ones, so crests were 2 device px apart in Chromium and 1 in WebKit (both
+    drawings start on whole px now); and each moving layer was cut by itself at
+    the tab's foot, a line 10 levels of 255 off where a crest crossed it (an
+    opacity of .999 has them put together first). Left: 3 levels at most,
+    Chromium and WebKit, both themes, 393 to 430 px; no shift at 320 to 430.
+  - The drag at 393 x 720 as before it: 60 frames a second under the finger at
+    full speed and at a quarter; let go, 60, and 40-60 at a quarter. Not tried
+    on an iPhone.
+  - The two lines on it keep their grey. The Forecast tab's twin stands on a
+    plain card and is as it was.
 - **How it moves.** Each swell is drawn once, its crests an SVG path and its
   foam a PNG under them, and turned one
   step a period by the browser's compositor, on the page's timeline from 0 (as
