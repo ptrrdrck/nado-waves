@@ -172,14 +172,17 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
   `SampleBlock.GetSiteById` has the same fields and answers 0.0, 0.0.
   Probe allow-list only: run 3's deny-list let a server action named
   MigrateSample through (refused for want of a role). Denied from a
-  session; not in the staleness alert. **Read EVERY collection** (owner's
+  session until the environment allowed the host (by 2027-01-01); the
+  archive's one writer is still Actions. Not in the staleness alert. What the
+  county says of an event is in `BlockMarkup.GetEventsList` only while the
+  event is in force, so a missed text is not recoverable (§48c). **Read EVERY collection** (owner's
   request, 2026-10-31, after colleagues saw South's advisory before the
   page did): at the old 30 min floor reads landed 30–40 min apart, and the
   site itself showed the 30 Oct advisory 23–53 min after its own issue
   time (absent at the 23:05Z read, there at 23:35Z; BRIEFING §48b). The
   block scripts are fetched again only when their manifest version changes
-  (`Client.start`'s cache, `scripts` in state.json): a read is ~12
-  requests and ~3 s.
+  (`Client.start`'s cache, `scripts` in state.json): a read is ~16
+  requests (~12 and ~3 s before the four notices).
 - **A 404 that used to mean one thing can start meaning another.** NCEP dropped
   the per-station GFS-Wave bulletin files between 2026-09-15 and 2026-09-16;
   the data moved to `gfswave.tHHz.bull_tar` in the same directory. The archive

@@ -29,6 +29,27 @@ def _event(station, kind, issued, lifted="1900-01-01T00:00:00", group="All Count
             "IssueDateTime": issued, "LiftedDateTime": lifted, "CompletedWithin3Hours": True, "District": 3}
 
 
+#: The county's words for the General Rain Advisory in force on 1 Jan 2027
+#: (BlockMarkup.GetEventsList), the middle left out.
+RAIN = ("<p><strong>GENERAL RAIN ADVISORY IN EFFECT</strong></p>\n\n<p>The Department of Environmental Health and "
+        "Quality has issued a GENERAL RAIN ADVISORY for the coastal waters of San Diego County due to contamination by "
+        "urban runoff following rain. The most recent rain event occurred <strong>January 1, 2027</strong>.</p>\n\n"
+        "<p>The anticipated lift date, subject to change: <strong>January 4, 2027 ~ 8:30 AM.**</strong></p>\n")
+
+
+def _notice(station, issued, text, type_id=1):
+    """One row of BlockMarkup.GetEventsList: an event in force at a site."""
+    return {"EventType": {"Id": type_id, "Label": ""}, "Site": {"Id": "0", "StationID": station},
+            "Event": {"Id": "0", "DescriptionIssue": text, "IssueDateTime": issued, "CategoryId": 0,
+                      "LiftedDateTime": "1900-01-01T00:00:00"}}
+
+
+def _wide(issued, *ends, n=76, distance="70 miles"):
+    """An advisory posted at `n` stations, a copy for each of `ends`."""
+    return [bw.event_row(_event(f"S-{i:03d}", "Advisory", issued, end, distance=distance))
+            for i in range(n) for end in ends or ("1900-01-01T00:00:00",)]
+
+
 def test_the_registry_holds_ids_never_a_coordinate():
     reg = bw.registry()
     assert reg["base"] == "https://cosdapps.sandiegocounty.gov/sdbeachinfo"
@@ -259,6 +280,8 @@ def test_a_collection_files_only_a_stations_own_samples_and_pages_the_report(tmp
         "SamplePostingReportBlock.GetSites": report,
         "BlockLegend.GetLegends": [{"Legend": {"Id": 2, "Label": "Open"}}, {"Legend": {"Id": 4, "Label": "Closed"}}],
         "BlockMarkup.GetEvents": lambda v: [{"PriorityMax": 2}] if v["SiteId"] == "121" else [],
+        "BlockMarkup.GetEventsList": lambda v: [_notice("IB-079", "2026-10-30T22:42:00Z", "")]
+        if v["SiteId"] == "121" else [],
         "HomeBlockNew.GetSiteById": SITES,
     })
     monkeypatch.setattr(bw, "Client", lambda base: fake)
@@ -279,6 +302,11 @@ def test_a_collection_files_only_a_stations_own_samples_and_pages_the_report(tmp
                                     "type": "Advisory", "issued_utc": "2026-10-30T22:42:00Z", "lifted_utc": None}}}
     assert state["last_ok_utc"] == state["last_fetch_utc"] == state["positions_utc"]
     assert state["positions"] == POSITIONS
+    # Read, and the county says nothing of it: not for rain.
+    assert state["rain"] is None and state["notices_utc"] == state["last_ok_utc"]
+    assert state["notices"] == {"EH-060": [], "EH-050": [], "EH-080": [], "IB-079": [
+        {"event_type": "Advisory", "issued_utc": "2026-10-30T22:42:00Z", "kind": "", "rain_date": "",
+         "lift_expected": ""}]}
 
 
 def test_a_refusal_keeps_the_archive_and_says_so(tmp_path, monkeypatch):
@@ -343,3 +371,129 @@ def test_an_advisory_listed_lifted_and_open_stands_on_its_open_copy():
     assert bw.standing(bw.in_force(rain, "EH-060", at), "Advisory")["lifted_utc"] == "2026-12-27T18:00:00Z"
     assert bw.standing([], "Open") is None
     assert bw.standing(held, "Closed") is None            # only the map says so: no posting to name
+
+
+def test_the_county_says_an_advisory_is_for_rain_when_it_rained_and_when_it_expects_to_lift_it():
+    text = bw.notice_text(RAIN)
+    assert text.startswith("GENERAL RAIN ADVISORY IN EFFECT The Department") and "<" not in text
+    assert bw.read_notice(text) == {"kind": "rain", "rain_date": "2027-01-01", "lift_expected": "2027-01-04T08:30"}
+    dated = bw.read_notice("GENERAL RAIN ADVISORY. The anticipated lift date: January 4, 2027.")
+    assert dated == {"kind": "rain", "rain_date": "", "lift_expected": "2027-01-04"}
+    # Words not known here are left unread, never worked out.
+    odd = bw.read_notice("GENERAL RAIN ADVISORY. The anticipated lift date: Smarch 40, 2027 ~ 8:30 AM")
+    assert odd == {"kind": "rain", "rain_date": "", "lift_expected": ""}
+    # A bacterial advisory or a closure has no text, and one naming rain in passing is not a rain advisory.
+    for other in ("", "Bacteria levels exceed health standards. Avoid the water after rain."):
+        assert bw.read_notice(other) == {"kind": "", "rain_date": "", "lift_expected": ""}
+
+
+def test_a_notice_is_kept_once_and_a_reworded_one_is_a_new_row(tmp_path):
+    fake = _Fake({"BlockMarkup.GetEventsList": [_notice("EH-050", "2027-01-01T15:37:49.75Z", RAIN),
+                                                _notice("IB-050", "2027-01-01T15:37:49.75Z", RAIN),
+                                                _notice("EH-050", "2026-12-31T18:00:00Z", "", type_id=2)]})
+    got = bw.notices(fake, "7", "EH-050")
+    assert [(n["station"], n["event_type"], n["issued_utc"], n["kind"]) for n in got] == [
+        ("EH-050", "Advisory", "2027-01-01T15:37:49Z", "rain"), ("EH-050", "Closure", "2026-12-31T18:00:00Z", "")]
+    assert len(bw.store_notices(tmp_path, got, "2027-01-01T17:00:00Z")) == 2
+    assert bw.store_notices(tmp_path, got, "2027-01-01T17:10:00Z") == []
+    later = dict(got[0], text=got[0]["text"].replace("January 4", "January 5"))
+    assert [r["text"] for r in bw.store_notices(tmp_path, [later], "2027-01-01T18:00:00Z")] == [later["text"]]
+    # Listed twice with different words: unchanged while either is the one kept.
+    for both in ([got[0], later], [later, got[0]]):
+        assert bw.store_notices(tmp_path, both, "2027-01-01T18:10:00Z") == []
+    with (tmp_path / "beach_water" / "notices.csv").open() as fh:
+        kept = list(csv.DictReader(fh))
+    assert [r["first_seen_utc"][11:16] for r in kept] == ["17:00", "17:00", "18:00"]
+
+
+def test_a_rain_advisory_runs_unbroken_through_its_postings():
+    """December's, posted four times over six days, then New Year's, still
+    on: each hand-over overlaps or leaves seconds between."""
+    ev = (_wide("2026-12-01T15:00:00Z", "2026-12-01T18:53:44Z", "2026-12-02T16:46:52Z")
+          + _wide("2026-12-02T16:46:13Z", "2026-12-02T16:51:57Z")
+          + _wide("2026-12-02T16:51:41Z", "2026-12-04T15:08:59Z")
+          + _wide("2026-12-04T15:08:21Z", "2026-12-07T15:00:00Z", distance="70")
+          + _wide("2026-12-29T16:30:00Z", "2026-12-31T18:07:32Z", n=83) + _wide("2026-12-31T18:07:39Z", n=83))
+    want = [{"since_utc": "2026-12-01T15:00:00Z", "posted_utc": "2026-12-04T15:08:21Z",
+             "lifted_utc": "2026-12-07T15:00:00Z", "stations": "76"},
+            {"since_utc": "2026-12-29T16:30:00Z", "posted_utc": "2026-12-31T18:07:39Z", "lifted_utc": "",
+             "stations": "83"}]
+    assert bw.rain_spells(ev) == bw.rain_spells(ev[::-1]) == want
+    at = lambda d, h: datetime(2026, 12, d, h, tzinfo=timezone.utc)
+    assert bw.rain_now(want, at(5, 0)) == want[0] and bw.rain_now(want, at(31, 20)) == want[1]
+    assert bw.rain_now(want, at(10, 0)) is None and bw.rain_now([], at(10, 0)) is None
+
+
+def test_only_a_county_wide_advisory_that_stood_is_one_for_rain():
+    few = _wide("2026-10-15T22:46:00Z", "2026-10-20T22:46:00Z", n=5, distance="300 ft")
+    trial = _wide("2026-09-01T22:09:52Z", "2026-09-01T22:10:49Z", distance="77 miles")       # a dry day
+    shut = [dict(r, event_type="Closure") for r in _wide("2026-11-01T16:00:00Z", "2026-11-04T16:00:00Z")]
+    assert bw.rain_spells(few + trial + shut) == []
+    # One station's row left open does not hold the county's advisory on.
+    rain = _wide("2026-10-23T18:00:00Z", "2026-10-26T18:00:00Z")
+    rain[0] = dict(rain[0], lifted_utc="")
+    assert [s["lifted_utc"] for s in bw.rain_spells(rain)] == ["2026-10-26T18:00:00Z"]
+
+
+def test_a_rain_advisory_is_kept_once_and_a_new_posting_or_its_lift_is_a_new_row(tmp_path):
+    first = _wide("2026-12-29T16:30:00Z")
+    again = _wide("2026-12-29T16:30:00Z", "2026-12-31T18:07:32Z") + _wide("2026-12-31T18:07:39Z")
+    over = _wide("2026-12-29T16:30:00Z", "2026-12-31T18:07:32Z") + _wide("2026-12-31T18:07:39Z", "2027-01-04T16:30:00Z")
+    for ev, added in ((first, 1), (first, 0), (again, 1), (over, 1), (over, 0)):
+        assert bw.store_rain(tmp_path, bw.rain_spells(ev), "2027-01-01T17:00:00Z") == added
+    with (tmp_path / "beach_water" / "rain.csv").open() as fh:
+        kept = list(csv.DictReader(fh))
+    assert {r["since_utc"] for r in kept} == {"2026-12-29T16:30:00Z"}
+    assert [(r["posted_utc"][:10], r["lifted_utc"][:10]) for r in kept] == [
+        ("2026-12-29", ""), ("2026-12-31", ""), ("2026-12-31", "2027-01-04")]
+
+
+def _raining(monkeypatch, notice):
+    """A collection under a county-wide advisory, each station's notice as
+    `notice` gives it."""
+    sites = {v["site"]: v["station"] for v in bw.stations(bw.registry()).values()}
+    everywhere = [*sites.values(), *(f"S-{i:03d}" for i in range(70))]
+    fake = _Fake({"SampleBlock.GetSamples": [], "BlockLegend.GetLegends": [],
+                  "SamplePostingReportBlock.GetSites": [_event(st, "Advisory", "2026-12-29T16:30:00Z",
+                                                               distance="70 miles") for st in everywhere],
+                  "BlockMarkup.GetEvents": [{"PriorityMax": 2}], "HomeBlockNew.GetSiteById": SITES,
+                  "BlockMarkup.GetEventsList": lambda v: notice(sites[v["SiteId"]])})
+    monkeypatch.setattr(bw, "Client", lambda base: fake)
+    return fake
+
+
+def test_a_collection_keeps_what_the_county_says_and_the_two_signs_of_rain_are_checked(tmp_path, monkeypatch, capsys):
+    _raining(monkeypatch, lambda st: [_notice(st, "2026-12-29T16:30:00Z", RAIN)])
+    lines, code = bw.collect(tmp_path)
+    state = json.loads((tmp_path / "beach_water" / "state.json").read_text())
+    assert code == 0 and state["rain"] == {"since_utc": "2026-12-29T16:30:00Z", "posted_utc": "2026-12-29T16:30:00Z",
+                                           "lifted_utc": "", "stations": "74"}
+    assert state["notices"]["IB-079"] == [{"event_type": "Advisory", "issued_utc": "2026-12-29T16:30:00Z",
+                                           "kind": "rain", "rain_date": "2027-01-01",
+                                           "lift_expected": "2027-01-04T08:30"}]
+    assert "rain" not in capsys.readouterr().err
+    # The page's payload reads `current`, which is as it was.
+    assert set(state["current"]["IB-079"]) == {"priority", "status", "event"}
+    _raining(monkeypatch, lambda st: [_notice(st, "2026-12-29T16:30:00Z", "" if st == "IB-079" else RAIN)])
+    lines, code = bw.collect(tmp_path)
+    assert code == 0 and [x for x in lines if "cross-check" in x] == [
+        "  - **rain cross-check**: IB-079: its notice does not say rain, and the posting report has an advisory "
+        "county-wide"]
+
+
+def test_notices_not_read_cost_the_collection_nothing_and_the_last_ones_stand(tmp_path, monkeypatch):
+    _raining(monkeypatch, lambda st: [_notice(st, "2026-12-29T16:30:00Z", RAIN)])
+    assert bw.collect(tmp_path)[1] == 0
+    path = tmp_path / "beach_water" / "state.json"
+    before = {**json.loads(path.read_text()), "notices_utc": "2027-01-01T00:00:00Z"}
+    bw.write_state(tmp_path, before)
+
+    def refused(station):
+        raise bw.Refused("BlockMarkup.GetEventsList: not in the site's scripts (renamed or removed?)")
+
+    _raining(monkeypatch, refused)
+    lines, code = bw.collect(tmp_path)
+    state = json.loads(path.read_text())
+    assert code == 0 and any("notices not read" in line for line in lines)
+    assert state["notices"] == before["notices"] and state["notices_utc"] == "2027-01-01T00:00:00Z"
+    assert "last_error" not in state and state["rain"] == before["rain"]

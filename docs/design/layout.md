@@ -76,12 +76,14 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         site's OutSystems screen services: samples, the
                         posting report's advisories / closures / warnings,
                         and each station's status from the events in force
-                        (the map's PriorityMax a cross-check), each kept once, every
+                        (the map's PriorityMax a cross-check), what the
+                        county says of each event in force, and its General
+                        Rain Advisories, each kept once, every
                         collection -> data/beach_water/; where each station
                         stands, from the county's own map, once a day; the
                         registry holds the
                         county's station codes and site ids, never a
-                        coordinate; Actions only — BRIEFING §48),
+                        coordinate; its one writer is Actions — BRIEFING §48),
                         probe_beachwater.py (how that site serves its data,
                         and Coronado's records through the collector's
                         client; a push to a claude/ branch that changes it
@@ -342,9 +344,17 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         it corrects a new row, the newest read;
                         events.csv, the four stations' advisories, closures
                         and warnings, a moved lift time a new row;
+                        notices.csv, the county's words for each event in
+                        force, a reworded one a new row: `kind` "rain" where
+                        it calls it a General Rain Advisory, with the last
+                        rain and the expected lift (Pacific, as given);
+                        rain.csv, each General Rain Advisory county-wide from
+                        its first posting to its lift, a new posting or the
+                        lift a new row under the same `since_utc`;
                         status.csv, each status change as first seen;
                         state.json, the last read, each station's status
-                        and the event behind it, and its position
+                        and the event behind it, its notices and its
+                        position, and the rain advisory in force
                         (collector.beachwater, its one writer)
     data/briefings/     YYYY-MM.jsonl: every Briefing update, as built and as
                         worded (18–22 Oct: the Morning / Midday issues).
