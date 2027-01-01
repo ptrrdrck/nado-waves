@@ -23,29 +23,37 @@ runs 1-6):
   "No role validation found"), the block's variables and the paging as
   `inputParameters`; OutSystems reports a refusal inside an HTTP 200.
 
-Two things are archived, each kept once:
+Four things are archived, each kept once:
 
 - **samples**: every result the county posts for each station, by its own
   record id, with `first_seen_utc`; a result the county corrects is a new
   row under the same id, both kept, the newest read (`newest_samples`;
   owner's request, 2026-12-24);
 - **events**: each advisory, closure or warning the county lists for the
-  stations, by station, type and issue time; its lift time is the county's
-  and may be set at issue (a General Rain Advisory's 72 h) or later, so a
-  changed lift time is a new row, both kept, the newest read.
+  stations, by station, type and issue time; its lift time is the county's,
+  set when it lifts one or hands it to the next, so a changed lift time is a
+  new row, both kept, the newest read;
+- **notices**: what the county says of each event in force, in its own words
+  (`notices`), which is where it says an advisory is for rain, the last rain
+  and when it expects to lift it. Served only while the event is in force;
+- **rain**: each General Rain Advisory from its first posting to its lift
+  (`rain_spells`), told by its being posted county-wide, which also marks
+  those from before the notices were read (owner's request, 2027-01-01;
+  BRIEFING section 48c).
 
 And each station's position, as the county's own map has it, is kept in
 state.json for the Briefing's map (owner's request, 2026-12-24; `positions`):
 read from the county, never typed.
 
 A day with no sample is a gap, never filled (a rain advisory stops sampling;
-a sample can fail). Denied at CONNECT from a Claude session: Actions only.
+a sample can fail). Its one writer is the Actions collection.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import html
 import http.cookiejar
 import json
 import re
@@ -53,6 +61,7 @@ import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from .common import DEFAULT_DATA_DIR, parse_iso, to_iso, utcnow, write_step_summary
@@ -290,8 +299,8 @@ PRIORITY_SEEN = {2: "Advisory", 4: "Closed"}
 
 def in_force(events: list[dict], station: str, now) -> list[dict]:
     """A station's events in force at `now`, from the posting report as just
-    read: issued by then, and not lifted, or lifted later (a General Rain
-    Advisory is posted with its end)."""
+    read: issued by then, and not lifted, or lifted later (the county may
+    post the end of one it is handing to the next up to an hour ahead)."""
 
     out = []
     for e in events:
@@ -341,6 +350,114 @@ def standing(events: list[dict], status: str) -> dict | None:
     return {"type": e["event_type"], "issued_utc": e["issued_utc"], "lifted_utc": e["lifted_utc"] or None}
 
 
+# ------------------------------------------------------------------ for rain
+
+#: The county's event types by the id its events in force carry
+#: (SamplePostingReportBlock.GetEventTypes, 1 Jan 2027).
+EVENT_TYPE = {1: "Advisory", 2: "Closure", 3: "Warning"}
+
+_DATE = r"([A-Z][a-z]+ \d{1,2}, \d{4})"
+RAIN_TEXT = re.compile(r"general rain advisory", re.IGNORECASE)
+RAIN_LAST = re.compile(rf"most recent rain event occurred\s+{_DATE}", re.IGNORECASE)
+RAIN_LIFT = re.compile(rf"anticipated lift date[^:]*:\s*{_DATE}(?:[\s~,]*(\d{{1,2}}:\d{{2}}\s*[AP]M))?", re.IGNORECASE)
+
+
+def notice_text(markup: str | None) -> str:
+    """The county's description of an event, its HTML taken off."""
+
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", markup or ""))).strip()
+
+
+def read_notice(text: str) -> dict:
+    """What a notice says: `kind` "rain" where the county calls it a General
+    Rain Advisory, else empty; the day it says it last rained; and when it
+    expects to lift it, which it calls an estimate. Pacific, as given; empty
+    where it is not said in words known here, never worked out."""
+
+    def when(text: str, form: str, out: str) -> str:
+        try:
+            return datetime.strptime(text, form).strftime(out)
+        except ValueError:
+            return ""
+
+    if not RAIN_TEXT.search(text):
+        return {"kind": "", "rain_date": "", "lift_expected": ""}
+    rained, lift = RAIN_LAST.search(text), RAIN_LIFT.search(text)
+    ends = ""
+    if lift and lift.group(2):
+        clock = re.sub(r"\s+", "", lift.group(2)).upper()
+        ends = when(f"{lift.group(1)} {clock}", "%B %d, %Y %I:%M%p", "%Y-%m-%dT%H:%M")
+    elif lift:
+        ends = when(lift.group(1), "%B %d, %Y", "%Y-%m-%d")
+    return {"kind": "rain", "rain_date": when(rained.group(1), "%B %d, %Y", "%Y-%m-%d") if rained else "",
+            "lift_expected": ends}
+
+
+def notices(client: Client, site: str, station: str) -> list[dict]:
+    """A station's events in force as the county's map describes them
+    (`BlockMarkup.GetEventsList`). On 1 Jan 2027 all 83 General Rain
+    Advisories in force said they were one, and none of the 12 other events
+    had any text: a notice with none is kept as one read and empty."""
+
+    out = []
+    for r in rows(client.aggregate("BlockMarkup.GetEventsList", {"SiteId": site}, max_records=50)):
+        event, kind = r.get("Event") or {}, (r.get("EventType") or {}).get("Id")
+        if (r.get("Site") or {}).get("StationID") == station:
+            text = notice_text(event.get("DescriptionIssue"))
+            out.append({"station": station, "event_type": EVENT_TYPE.get(kind, str(kind or "")),
+                        "issued_utc": utc_text(event.get("IssueDateTime")), **read_notice(text), "text": text})
+    return out
+
+
+#: An advisory posted at this many stations in the same second is the
+#: county's for all its coastal waters, which only a General Rain Advisory
+#: is. To 1 Jan 2027 a county-wide one was at 69 to 83 stations and no other
+#: at more than 5.
+COUNTY_WIDE = 30
+
+#: The county extends one by lifting it and posting another, seconds apart or
+#: overlapping: within this it is the same advisory.
+RAIN_GAP = timedelta(hours=1)
+
+#: One that stood for less was a trial: on 1 Sep 2026, a dry day, it posted
+#: two county-wide and lifted each within a minute.
+RAIN_STOOD = timedelta(hours=1)
+
+
+def rain_spells(events: list[dict]) -> list[dict]:
+    """Each General Rain Advisory in the posting report, oldest first: from
+    its first posting (`since_utc`) through the one now standing for it
+    (`posted_utc`) to its lift, empty while it stands. It lasts while
+    COUNTY_WIDE stations are under it, so one station's row left open does
+    not hold it. The `events` are every station's, not only ours."""
+
+    issues: dict[str, dict[str, str]] = {}
+    for e in events:
+        if e["event_type"] == "Advisory" and e["issued_utc"]:
+            ends = issues.setdefault(e["issued_utc"], {})
+            ends[e["station"]] = max(ends.get(e["station"], ""), e["lifted_utc"] or "~")
+    out: list[dict] = []
+    for issued, ends in sorted(issues.items()):
+        if len(ends) < COUNTY_WIDE:
+            continue
+        end = sorted(ends.values(), reverse=True)[COUNTY_WIDE - 1]
+        last = out[-1] if out else None
+        if last and (last["end"] == "~" or parse_iso(issued) <= parse_iso(last["end"]) + RAIN_GAP):
+            last.update(posted_utc=issued, end=max(last["end"], end), stations=max(last["stations"], len(ends)))
+        else:
+            out.append({"since_utc": issued, "posted_utc": issued, "end": end, "stations": len(ends)})
+    return [{"since_utc": s["since_utc"], "posted_utc": s["posted_utc"],
+             "lifted_utc": "" if s["end"] == "~" else s["end"], "stations": str(s["stations"])}
+            for s in out if s["end"] == "~" or parse_iso(s["end"]) - parse_iso(s["since_utc"]) >= RAIN_STOOD]
+
+
+def rain_now(spells: list[dict], now) -> dict | None:
+    """The General Rain Advisory in force at `now`."""
+
+    return next((s for s in reversed(spells) if parse_iso(s["since_utc"]) <= now
+                 and (not s["lifted_utc"] or parse_iso(s["lifted_utc"]) > now)), None)
+
+
 # ------------------------------------------------------------------ the archive
 
 ARCHIVE = "beach_water"
@@ -350,6 +467,9 @@ EVENT_FIELDS = ("station", "event_type", "issued_utc", "lifted_utc", "distance",
                 "public_notification", "first_seen_utc")
 EVENT_KEY = ("station", "event_type", "issued_utc", "lifted_utc")
 STATUS_FIELDS = ("first_seen_utc", "station", "priority", "status")
+NOTICE_FIELDS = ("station", "event_type", "issued_utc", "kind", "rain_date", "lift_expected", "text",
+                 "first_seen_utc")
+RAIN_FIELDS = ("since_utc", "posted_utc", "lifted_utc", "stations", "first_seen_utc")
 
 #: A collection fetches only when the last fetch is at least this old: 0,
 #: every collection (owner's request, 2026-10-31, after colleagues saw a
@@ -467,6 +587,38 @@ def store_events(data_dir: Path, got: list[dict], stations, seen: str) -> int:
     return len(new)
 
 
+def store_notices(data_dir: Path, got: list[dict], seen: str) -> list[dict]:
+    """Append each notice not yet archived, by station, type and issue, and
+    each one the county has reworded since (it dates the last rain and the
+    lift in the text): a new row, both kept. One listed twice in one read is
+    unchanged while either is the one archived, so it cannot add a row every
+    collection. Returns the rows added."""
+
+    path = Path(data_dir) / ARCHIVE / "notices.csv"
+    key = lambda r: (r["station"], r["event_type"], r["issued_utc"])
+    have = {key(r): r["text"] for r in _read(path)}
+    listed: dict[tuple, list[dict]] = {}
+    for r in got:
+        listed.setdefault(key(r), []).append(r)
+    new = [{**v[0], "first_seen_utc": seen} for k, v in sorted(listed.items())
+           if have.get(k) not in [r["text"] for r in v]]
+    _append(path, NOTICE_FIELDS, new)
+    return new
+
+
+def store_rain(data_dir: Path, spells: list[dict], seen: str) -> int:
+    """Append each General Rain Advisory not yet archived, and each one
+    posted again or lifted since: a new row under the same `since_utc`, the
+    newest read."""
+
+    path = Path(data_dir) / ARCHIVE / "rain.csv"
+    state = lambda r: (r["posted_utc"], r["lifted_utc"])
+    have = {r["since_utc"]: state(r) for r in _read(path)}
+    new = [{**s, "first_seen_utc": seen} for s in spells if have.get(s["since_utc"]) != state(s)]
+    _append(path, RAIN_FIELDS, new)
+    return len(new)
+
+
 def store_status(data_dir: Path, current: dict[str, tuple], seen: str) -> list[str]:
     """Log each station's status when it differs from its last logged one.
     Returns the stations that changed."""
@@ -499,7 +651,8 @@ def due(state: dict, now, min_interval_min: float) -> bool:
 
 def collect(data_dir: Path = DEFAULT_DATA_DIR, min_interval_min: float = 0) -> tuple[list[str], int]:
     """One collection: each station's samples and status, the stations'
-    events from the posting report, and the legend. Skipped while the last
+    events from the posting report, what the county says of those in force,
+    its General Rain Advisories, and the legend. Skipped while the last
     fetch is under `min_interval_min` old."""
 
     reg = registry()
@@ -562,6 +715,37 @@ def collect(data_dir: Path = DEFAULT_DATA_DIR, min_interval_min: float = 0) -> t
             state["positions"] = {**was, **got}
             if not missing:
                 state["positions_utc"] = seen
+        spells = rain_spells(ev)
+        raining = rain_now(spells, now)
+        store_rain(data_dir, spells, seen)
+        state["rain"] = raining
+        if raining:
+            lines.append(f"- General Rain Advisory since {raining['since_utc']}, last posted {raining['posted_utc']}, "
+                         f"at {raining['stations']} stations")
+        # A notice not read costs the collection nothing: the last ones read
+        # stand under their own time.
+        try:
+            said = {v["station"]: notices(client, v["site"], v["station"]) for v in ours.values()}
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, TypeError, AttributeError,
+                Refused) as exc:
+            lines.append(f"- notices not read: {type(exc).__name__}: {exc}")
+            print(f"::warning title=Beach water notices::not read: {type(exc).__name__}: {exc}", file=sys.stderr)
+        else:
+            new = store_notices(data_dir, [n for got in said.values() for n in got], seen)
+            lines.append(f"- notices: {sum(map(len, said.values()))} in force, {len(new)} new or reworded")
+            state["notices"] = {st: [{k: n[k] for k in NOTICE_FIELDS[1:-2]} for n in got] for st, got in said.items()}
+            state["notices_utc"] = seen
+            doubts = []
+            for n in new:
+                if n["kind"] == "rain" and not (n["rain_date"] and n["lift_expected"]):
+                    doubts.append(f"{n['station']}: its last rain or its expected lift was not read from the notice")
+            for st, got in said.items():
+                if any(n["kind"] == "rain" for n in got) != bool(raining):
+                    doubts.append(f"{st}: its notice {'does not say' if raining else 'says'} rain, and the posting "
+                                  f"report has {'an' if raining else 'no'} advisory county-wide")
+            for doubt in doubts:
+                lines.append(f"  - **rain cross-check**: {doubt}")
+                print(f"::warning title=Beach water rain advisory::{doubt}", file=sys.stderr)
         added = store_events(data_dir, ev, {v["station"] for v in ours.values()}, seen)
         changed = store_status(data_dir, current, seen)
         lines.append(f"- posting report: {len(ev)} rows, {added} new event rows at the {len(ours)} stations")

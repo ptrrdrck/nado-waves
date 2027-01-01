@@ -2094,3 +2094,20 @@ quality map".
      the wind archive lose those hours too. Of the 116 missing to 9 Dec, 98 are
      missing from `data/wind/history/KNZY.csv` too, another source's, so most
      were likely never sent; the other 18 were, and not collected.
+
+### Group 53: the water quality map says when an advisory is for rain -- collecting merged without a PR (owner's word, 2027-01-01), the display next; branch claude/vigilant-cannon-tq238o
+
+Owner's request, 2027-01-01.
+
+104. **Which advisory is a General Rain Advisory** -- collected (briefing.md,
+     "Which advisory is for rain"; BRIEFING §48c): the county's own words into
+     `data/beach_water/notices.csv`, each rain advisory into `rain.csv`, the
+     six since October marked. Both files were first written from the session,
+     so that New Year's text was kept whenever this merged; Actions is their
+     one writer after.
+105. **How the page shows it** -- open, the owner's call. To settle: the words
+     on the pill and the line, "since" from the first posting, the expected
+     lift, and a bacterial advisory or closure standing under a rain one.
+106. **`app/docs.html`, the water quality paragraph**, still says a General Rain
+     Advisory "is issued with its end, 72 hours after the rain", which is
+     wrong -- open, the owner's wording.

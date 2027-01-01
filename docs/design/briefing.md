@@ -615,8 +615,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    is a cross-check, `PRIORITY_SEEN` {2: Advisory, 4: Closed}, a worse seen
    value winning and any disagreement a workflow warning and a `note` in
    state.json. "until 11 AM Sat" while
-   the county's own lift time lies ahead (a General Rain Advisory is issued
-   with its end; never a computed one); then "1,379 copies/100 mL on
+   the county's own lift time lies ahead, never a computed one (a General
+   Rain Advisory is NOT issued with its end, as was thought until 2027-01-01:
+   an end is ahead only while the county hands one posting to the next, by
+   about an hour; BRIEFING §48c); then "1,379 copies/100 mL on
    Oct 28", the newest sample's Enterococcus (ddPCR's where the day has both
    methods, `briefing.wq_lead`; named only when not Enterococcus) in ink,
    "<" kept, "=" dropped, its arrowhead in the conditions' arrow column
@@ -642,6 +644,22 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
    yet: how soon
    a sample or an advisory reaches the site (each result's `first_seen_utc`
    is in the payload for that).
+   **Which advisory is for rain: collected, not yet shown** (owner's
+   request, 2027-01-01; BRIEFING §48c). The county says so in the text of its
+   events in force, with the day it last rained and when it expects to lift
+   it (`beachwater.notices` -> `data/beach_water/notices.csv`, served only
+   while the event stands); each rain advisory from its first posting to its
+   lift is in `rain.csv` (`rain_spells`, told by its posting at 75-83 stations
+   at once), the six since October marked. Both are in state.json (`notices`,
+   `rain`), not in the payload: how the page shows it is the owner's call,
+   open. Three things for that design. "Status since" reads the newest
+   posting, and more rain brings a new one: on 1 Jan it said 7:37 AM of an
+   advisory unbroken since 29 Dec, 8:30 AM; `rain.since_utc` is the first. A
+   bacterial advisory or a closure can stand under a rain one, as one did in
+   five of the six. The expected lift is the county's estimate, its
+   own word, and no sample is needed for it.
+   **Never told from the sample and the rain**: the newest result under 1,413
+   with rain in 72 h caught 13 of 24.
    **A result the county corrects is shown corrected, both kept** (owner's
    request, 2026-12-24; `beachwater.newest_samples`): a new row under the
    same id, as a moved lift time is, where until then the first value stood
