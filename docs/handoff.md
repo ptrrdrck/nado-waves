@@ -2080,7 +2080,7 @@ on the water".
     kept, never said. The record test was red on every branch from the 06:58Z
     update of 2026-12-31.
 
-### Group 52: the Briefing's weather as one line -- pushed, no PR yet; branch claude/blissful-ramanujan-jxemii
+### Group 52: the Briefing's weather as one line -- merged (owner's word, 2027-01-01); branch claude/blissful-ramanujan-jxemii
 
 Owner's design, 2027-01-01, in the private artifact "Nado Waves mock: water
 quality map".
