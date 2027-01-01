@@ -1,0 +1,129 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.96f41fe221ea57c58b465e76059998999260776f.001.1",
+    "type": "Feature",
+    "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+            [
+                [
+                    -116.9,
+                    32.91
+                ],
+                [
+                    -116.86,
+                    32.85
+                ],
+                [
+                    -117.16,
+                    32.73
+                ],
+                [
+                    -117.27,
+                    32.73
+                ],
+                [
+                    -117.26,
+                    32.79
+                ],
+                [
+                    -116.9,
+                    32.91
+                ]
+            ]
+        ]
+    },
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.96f41fe221ea57c58b465e76059998999260776f.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.96f41fe221ea57c58b465e76059998999260776f.001.1",
+        "areaDesc": "San Diego County Coastal Areas; San Diego County Inland Valleys",
+        "geocode": {
+            "SAME": [
+                "006073"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ050"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ050"
+        ],
+        "references": [
+            {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.14ee165e21bcf75c785b166b2dfecde6fe8da194.001.1",
+                "identifier": "urn:oid:2.49.0.1.840.0.14ee165e21bcf75c785b166b2dfecde6fe8da194.001.1",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "sent": "2027-01-01T01:05:00-08:00"
+            }
+        ],
+        "sent": "2027-01-01T09:33:00-08:00",
+        "effective": "2027-01-01T09:33:00-08:00",
+        "onset": "2027-01-01T15:32:00-08:00",
+        "expires": "2027-01-01T09:48:29-08:00",
+        "ends": "2027-01-01T09:33:00-08:00",
+        "status": "Actual",
+        "messageType": "Cancel",
+        "category": "Met",
+        "severity": "Minor",
+        "certainty": "Observed",
+        "urgency": "Past",
+        "event": "Flood Watch",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "The Flood Watch has been cancelled.",
+        "description": "The Flood Watch has been cancelled and is no longer in effect.",
+        "instruction": null,
+        "response": "AllClear",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "FFASGX"
+            ],
+            "WMOidentifier": [
+                "WGUS66 KSGX 011733"
+            ],
+            "NWSheadline": [
+                "FLOOD WATCH HAS BEEN REPLACED WITH A RIVER FLOOD WARNING"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "EAS-ORG": [
+                "WXR"
+            ],
+            "VTEC": [
+                "/O.CAN.KSGX.FL.A.0003.270101T2332Z-270101T1733Z/"
+            ],
+            "eventEndingTime": [
+                "2027-01-01T09:33:00-08:00"
+            ],
+            "expiredReferences": [
+                "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.e9feaad41651671fdd75d6e348ca43f7d9cf16ce.001.1,2026-12-31T11:24:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.29888bdaec0958d595945a26b7ef2bd79e5054b3.001.1,2026-12-31T16:38:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ce8178082c0b0cbe62362fd7aedf6acd5cc6d8a3.001.1,2026-12-31T03:35:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c2e0ea4e9fd8b804ba0a7fa638c52f6074b3bae9.001.1,2026-12-30T16:40:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.77f7cbf070622c43b283a0e25bd8c9be9174edc2.001.1,2026-12-30T09:43:00-08:00"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "FLA"
+            ],
+            "NationalWeatherService": [
+                "FLA"
+            ]
+        }
+    }
+}
