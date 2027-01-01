@@ -563,24 +563,143 @@ def test_on_the_archive_only_swells_still_to_arrive_are_said():
 
 # ------------------------------------------------------------------ conditions
 
-def test_the_conditions_are_the_newest_report_and_the_rain_two_ways(tmp_path):
+def _metar(stamp, body="27008KT 10SM OVC010 16/15 A2990", rmk="", kind="METAR"):
+    """One KNZY report as the archive keeps it: (when, its text)."""
+    return stamp, f"{kind} KNZY {stamp[8:10]}{stamp[11:13]}{stamp[14:16]}Z {body} RMK AO2 {rmk}".rstrip()
+
+
+def _hours(first, n, rmk=None, skip=(), body="27008KT 10SM OVC010 16/15 A2990"):
+    """`n` routine reports, one an hour from `first`, with `rmk` by its index."""
+    t = _at(first)
+    return [_metar(bf._iso(t + timedelta(hours=k)), body, (rmk or {}).get(k, "")) for k in range(n) if k not in skip]
+
+
+def test_the_weather_is_the_newest_report_beside_yesterdays(tmp_path):
+    """Owner's design, 2027-01-01: the air against the same time yesterday,
+    the pressure against a day before, the rain over the hour and the day."""
     _knzy(tmp_path, [
-        ("2026-10-21T16:52:00Z", "METAR KNZY 211652Z 27008KT 5SM -RA BR 17/16 A2990 RMK AO2 P0004 T01720161"),
-        ("2026-10-22T12:52:00Z", "METAR KNZY 221252Z 00000KT 10SM -RA OVC010 16/15 A2990 RMK AO2 P0002 T01610150"),
-        ("2026-10-22T13:10:00Z", "SPECI KNZY 221310Z 00000KT 10SM -RA OVC010 16/15 A2990 RMK AO2 P0001 T01610150"),
-        ("2026-10-22T13:52:00Z", "METAR KNZY 221352Z 00000KT 10SM OVC010 16/15 A2990 RMK AO2 T01670150")])
+        _metar("2026-10-21T13:52:00Z", "27008KT 10SM FEW010 18/12 A2981", "T01780122"),
+        _metar("2026-10-21T16:52:00Z", "27008KT 5SM -RA BR OVC010 17/16 A2990", "P0004 T01720161"),
+        _metar("2026-10-22T12:52:00Z", "00000KT 10SM -RA OVC010 16/15 A2990", "P0002 T01610150"),
+        _metar("2026-10-22T13:10:00Z", "00000KT 10SM -RA OVC010 16/15 A2990", "P0001 T01610150", "SPECI"),
+        _metar("2026-10-22T13:52:00Z", "00000KT 10SM OVC010 16/15 A2990", "P0001 T01670150")])
     got = bf.weather_now(tmp_path, _at("2026-10-22T14:05:00Z"))
     assert got["air_c"] == 16.7 and got["observed_utc"] == "2026-10-22T13:52:00Z"
     assert got["humidity_pct"] == pytest.approx(bf.humidity(16.7, 15.0), abs=0.05)
-    assert got["precip_hour_in"] == 0.0          # the newest routine report had none
-    assert got["precip_day_in"] == 0.06          # 0.04 + 0.02; the SPECI repeats its hour
-    assert got["precip_kinds"] == ["rain"]       # the SPECI at 13:10 is within the hour
+    assert got["day"]["air_c"] == 17.8 and got["day"]["observed_utc"] == "2026-10-21T13:52:00Z"
+    assert got["pressure_inhg"] == 29.90 and got["pressure_day"]["inhg"] == 29.81
+    assert got["sky"] == "OVC" and got["symbol"] == "cloudy"
+    rain = got["rain"]
+    assert rain["falling"] is None and rain["hour_in"] == 0.01
+    assert rain["day_in"] == 0.07                # 0.04 + 0.02 + 0.01; the SPECI repeats its hour
+    assert rain["last_utc"] == "2026-10-22T14:00:00Z"
+
+
+def test_yesterday_is_the_same_time_yesterday_or_nothing(tmp_path):
+    """A missing hour is not stood in for by the one before it."""
+    _knzy(tmp_path, [_metar("2026-10-21T12:52:00Z"), _metar("2026-10-22T13:52:00Z")])
+    got = bf.weather_now(tmp_path, _at("2026-10-22T14:05:00Z"))
+    assert got["air_c"] == 16 and got["day"] is None and got["pressure_day"] is None
 
 
 def test_a_stale_report_is_not_current(tmp_path):
-    _knzy(tmp_path, [("2026-10-22T10:52:00Z", "METAR KNZY 221052Z 00000KT 10SM CLR 16/15 A2990 RMK AO2 T01610150")])
+    _knzy(tmp_path, [_metar("2026-10-22T10:52:00Z", rmk="P0004")])
     got = bf.weather_now(tmp_path, _at("2026-10-22T14:16:00Z"))
-    assert got["air_c"] is None and got["humidity_pct"] is None and got["precip_hour_in"] is None
+    assert got.pop("station") == "KNZY" and not any(got.values())
+
+
+def _rain(tmp_path, rows, at):
+    _knzy(tmp_path, rows)
+    return bf.weather_now(tmp_path, _at(at))["rain"]
+
+
+def test_rain_in_a_missing_hour_is_read_from_the_stations_own_total(tmp_path):
+    """23 Nov 2026: 0.14 in fell, all of it in hours missing from the archive,
+    and a 6 h total held it. Nothing is filled: the gauge's own number, to
+    the last hour missing from it."""
+    rows = _hours("2026-11-22T12:52:00Z", 24, {23: "60014 70014"}, skip=(19, 20))
+    got = _rain(tmp_path, rows, "2026-11-23T12:05:00Z")
+    assert got["day_in"] == 0.14 and got["last_utc"] == "2026-11-23T09:00:00Z" and got["unread_h"] == 0
+    # The hours' own reports are never counted twice, and a total that
+    # says nothing of them says none fell.
+    rows = _hours("2026-11-22T12:52:00Z", 24, {18: "P0005", 23: "P0001 60006 70006"}, skip=(19,))
+    got = _rain(tmp_path, rows, "2026-11-23T12:05:00Z")
+    assert got["day_in"] == 0.06 and got["hour_in"] == 0.01 and got["last_utc"] == "2026-11-23T12:00:00Z"
+    got = _rain(tmp_path, _hours("2026-11-22T12:52:00Z", 24, skip=(19,)), "2026-11-23T12:05:00Z")
+    assert got["day_in"] == 0 and got["last_utc"] is None and got["unread_h"] == 0
+
+
+def test_a_routine_report_without_its_type_word_is_still_routine(tmp_path):
+    """30 Dec 2026, 18:52Z came as "KNZY 301852Z ...", no METAR in front."""
+    day = _hours("2026-11-22T12:52:00Z", 3, {2: "P0004"})
+    rows = [*day[:2], (day[2][0], day[2][1].removeprefix("METAR "))]
+    _knzy(tmp_path, day)
+    want = bf.weather_now(tmp_path, _at("2026-11-22T15:05:00Z"))
+    _knzy(tmp_path, rows)
+    assert bf.weather_now(tmp_path, _at("2026-11-22T15:05:00Z")) == want and want["rain"]["hour_in"] == 0.04
+
+
+def test_an_hour_no_report_or_total_covers_is_counted_as_unread(tmp_path):
+    rows = _hours("2026-11-22T12:52:00Z", 23, skip=(21,))         # to 11Z: the next total is 12Z's
+    assert _rain(tmp_path, rows, "2026-11-23T11:05:00Z")["unread_h"] == 1
+    # A gauge not working (PNO) read nothing, and its total covers nothing.
+    rows = _hours("2026-11-22T12:52:00Z", 24, {23: "PNO"}, skip=(21,))
+    assert _rain(tmp_path, rows, "2026-11-23T12:05:00Z")["unread_h"] == 2
+
+
+def test_a_trace_is_rain_and_so_is_drizzle_too_light_to_measure(tmp_path):
+    """"No rain since" is never said over rain the station reported: 5% of
+    the hours from 18 Sept 2026 had a trace, and no more, in their day."""
+    rows = _hours("2026-11-22T12:52:00Z", 24, {10: "P0000"})
+    got = _rain(tmp_path, rows, "2026-11-23T12:05:00Z")
+    assert got["day_in"] == 0 and got["last_utc"] == "2026-11-22T23:00:00Z"
+    rows += [_metar("2026-11-23T12:10:00Z", "27008KT 5SM -DZ OVC010 16/15 A2990", kind="SPECI")]
+    got = _rain(tmp_path, rows, "2026-11-23T12:20:00Z")
+    assert got["falling"] == {"kind": "drizzle", "how": "light"} and got["last_utc"] == "2026-11-23T13:00:00Z"
+
+
+def test_the_days_rain_is_the_stations_own_on_the_archive():
+    """At 12Z the station reports its 24 h total. The line's day is the same
+    on every one in the archive, hours missing or not."""
+    start, end = _at("2026-09-19T00:00:00Z"), _at("2027-01-01T13:00:00Z")
+    reports = bf._knzy_reports(Path("data"), start, end)
+    n = wet = 0
+    for i, (t, raw, m) in enumerate(reports):
+        if raw.startswith("METAR") and (t.hour, t.minute) == (11, 52) and t - start > timedelta(hours=24):
+            back = t - timedelta(days=3)
+            got = bf.rain_story([r for r in reports[max(0, i - 120):i + 1] if r[0] > back], max(back, start))
+            assert got["day_in"] == (m["day_in"] or 0), t
+            n, wet = n + 1, wet + bool(m["day_in"])
+    assert n > 90 and wet > 10
+
+
+@pytest.mark.parametrize("body, air, pct, up, want", [
+    ("18006KT 2SM +TSRA OVC010CB", 15, 90, True, "thunder"),
+    ("18006KT 9SM VCTS SCT020", 15, 90, True, "partly_day"),             # not at the station
+    ("18006KT 3SM -DZ OVC010", 15, 90, True, "rain"),
+    ("00000KT 1/4SM FG VV002", 15, 99, False, "fog"),
+    ("00000KT 3SM BR OVC004", 15, 97, False, "cloudy"),                  # mist is not fog
+    ("09006KT 10SM CLR", 29.4, 21, False, "hot_dry"),                    # 2 AM on 17 Oct 2026
+    ("09006KT 10SM CLR", 26.7, 29.4, True, "hot_dry"),                   # 80 °F and 29% as the page rounds
+    ("09006KT 10SM CLR", 26.3, 20, True, "clear_day"),                   # 79 °F
+    ("27006KT 10SM FEW020", 27.2, 65, True, "hot_humid"),
+    ("27006KT 10SM FEW020", 27.2, 65, False, "clear_night"),             # its sun is not up
+    ("27006KT 10SM BKN020", 28.0, 45, True, "cloudy"),                   # hot, neither dry nor humid
+    ("27006KT 10SM FEW010 SCT020 BKN250", 15, 60, True, "cloudy"),       # the most of its layers
+    ("27006KT 10SM FEW010 SCT020", 15, 60, False, "partly_night"),
+    ("27006KT 10SM", 15, 60, True, None),                                # no sky: no symbol, never a guess
+    ("27006KT 10SM CLR", None, None, True, "clear_day"),
+])
+def test_the_symbol_is_the_first_that_holds(body, air, pct, up, want):
+    """Owner's set, 2027-01-01."""
+    got = bf.parse_metar(f"METAR KNZY 161352Z {body} 16/15 A2990 RMK AO2")
+    assert bf.weather_symbol(got, air, pct, up) == want
+
+
+def test_day_and_night_are_the_suns():
+    """Sunrise 6:50 AM and sunset 4:53 PM at Coronado on 31 Dec 2026."""
+    assert [bf._sun_up(_at(f"2026-12-31T{h}:00Z")) for h in ("14:40", "15:00")] == [False, True]
+    assert [bf._sun_up(_at(f"2027-01-01T{h}:00Z")) for h in ("00:45", "01:00")] == [True, False]
 
 
 def test_the_buoy_water_is_46232s_newest_within_its_window():
@@ -657,7 +776,7 @@ def test_the_waters_trend_is_its_own_sources(tmp_path):
                            + _day("2026-10-28", 22.5)})
     _buoy(tmp_path, [(f"2026-10-{d}T{h:02d}:26:00Z", 27.0 - d / 10) for d in (14, 21, 28) for h in range(24)])
     at = _at("2026-10-29T19:00:00Z")
-    got = bf.trends(tmp_path, at, bf.water_now(tmp_path, at), {})["water"]
+    got = bf.trends(tmp_path, bf.water_now(tmp_path, at))["water"]
     assert got == {"change_c": -1.5, "days": 7, "since_utc": "2026-10-21T23:58:00Z"}
 
 
@@ -916,7 +1035,17 @@ def test_the_metar_t_group_and_hourly_precipitation_are_read():
     raw = ("METAR KNZY 161352Z 00000KT 10SM -RA BR OVC008 16/15 A2995 RMK AO2 SLP141 "
            "P0003 T01610150")
     got = bf.parse_metar(raw)
-    assert got == {"air_c": 16.1, "dew_c": 15.0, "precip_in": 0.03, "kinds": ["rain"], "altimeter_inhg": 29.95}
+    assert got == {"air_c": 16.1, "dew_c": 15.0, "precip_in": 0.03, "kinds": ["rain"], "altimeter_inhg": 29.95,
+                   "so_far_in": None, "period_in": None, "day_in": None, "gauge": True,
+                   "falling": {"kind": "rain", "how": "light"}, "fog": False, "sky": "OVC"}
+
+
+def test_the_stations_totals_are_their_own_groups_and_no_others():
+    """12Z on 31 Dec 2026: 6RRRR and 7RRRR beside the 1 and 2 of the
+    temperatures' extremes and the 5 of the pressure's tendency."""
+    got = bf.parse_metar("METAR KNZY 311152Z 11007KT 8SM SCT023 BKN028 BKN039 15/12 A2998 RMK AO2 RAB07E46 SLP152 "
+                         "P0003 60003 70018 T01500117 10167 20144 56005 $")
+    assert (got["precip_in"], got["period_in"], got["day_in"]) == (0.03, 0.03, 0.18)
 
 
 def test_the_altimeter_is_the_bodys_a_group_never_the_remarks():
@@ -931,61 +1060,34 @@ def _series(start, values, step_min=60):
     return [(start + timedelta(minutes=step_min * k), v) for k, v in enumerate(values)]
 
 
-def test_air_is_compared_three_hours_back_the_others_with_the_report_before():
-    """Owner's calls, 2026-10-23, measured: the previous reading was the same
-    on 32% of KNZY's hours; 3 h back, 15%. A change under half a source's
-    step is steady."""
-
-    air = _series(T0, [20.0, 20.0, 20.0, 20.1, 20.1, 20.1, 20.1], step_min=30)
-    got = bf._trend("air", air, bf.TREND_BACK_H)
-    assert got["dir"] == "up" and got["was_utc"] == bf._iso(T0)
-    assert bf._trend("air", _series(T0, [18.0, 18.3, 18.9, 18.0]), bf.TREND_BACK_H)["dir"] == "steady"
-    assert bf._trend("pressure", _series(T0, [30.01, 29.99]), None)["dir"] == "down"
-    assert bf._trend("pressure", _series(T0, [29.99]), None)["dir"] is None        # nothing to compare: no arrow
-    assert bf._trend("air", _series(T0, [18.0, 19.0]), bf.TREND_BACK_H)["dir"] is None  # no reading 3 h back
-
-
-def test_humidity_is_compared_as_the_page_shows_it():
-    """Computed from temperature and dewpoint, not measured: 65.3 to 65.6%
-    reads 65% then 66% on the page, so the arrow says up."""
-
-    assert bf._trend("humidity", _series(T0, [65.3, 65.6]), None)["dir"] == "up"
-    assert bf._trend("humidity", _series(T0, [65.1, 65.4]), None)["dir"] == "steady"
-
-
 def test_a_sparkline_is_an_hour_a_point_and_never_fills_a_gap():
     ser = _series(T0, [1.0, 1.1, 1.2], step_min=30) + _series(T0 + timedelta(hours=5), [2.0])
-    spark = bf._trend("air", ser, None)["spark"]
+    spark = bf._hourly(ser)
     assert [p[1] for p in spark] == [1.1, 1.2, 2.0]           # the hour's newest; hours 2–4 stay empty
     assert spark[-1][0] - spark[-2][0] == 4 * 3600
 
 
-def test_the_record_keeps_the_arrows_not_the_sparklines():
-    line = {"built_utc": "x", "conditions": {"trends": {"air": {"dir": "up", "spark": [[1, 2.0]]},
-                                                         "rain": {"days": [["2026-10-22", 0.0]]}}},
+def test_the_record_keeps_the_readings_not_the_sparkline_or_the_curve():
+    line = {"built_utc": "x", "conditions": {"trends": {"water": {"change_c": -0.9, "days": 7}}},
             "swell": {"trend": "building", "spark": [[1, 1.2]], "window_h": 24},
             "tide": {"day": "2026-10-23", "curve": [[1, 0.6]], "nights": [["a", "b"]], "turns": []}}
     kept = bf.unsparked(line)
-    assert kept["conditions"]["trends"] == {"air": {"dir": "up"}, "rain": {}}
+    assert kept["conditions"] == line["conditions"]
     assert kept["swell"] == {"trend": "building", "window_h": 24}
     assert kept["tide"] == {"day": "2026-10-23", "turns": []}
-    assert line["conditions"]["trends"]["air"]["spark"]                  # the page's copy is untouched
+    assert line["swell"]["spark"]                                        # the page's copy is untouched
 
 
-def test_the_trends_on_the_archive():
-    """On 23 October at 04:30Z: each row the block shows has its arrow and
-    sparkline, from its own source, over its own window, and the water its
-    week."""
+def test_the_conditions_on_the_archive():
+    """On 23 October at 04:30Z: the water its week, and the weather with its
+    yesterday, rain and symbol."""
 
     at = datetime(2026, 10, 23, 4, 30, tzinfo=timezone.utc)
-    water, weather = bf.water_now(Path("data"), at), bf.weather_now(Path("data"), at)
-    got = bf.trends(Path("data"), at, water, weather)
-    assert set(got) == {"water", "air", "humidity", "pressure", "rain"}
-    assert got["water"]["days"] == 7 and "spark" not in got["water"]
-    assert got["air"]["window_h"] == 24 and got["pressure"]["window_h"] == 72
-    assert all(got[k]["dir"] in ("up", "down", "steady") for k in ("air", "humidity", "pressure"))
-    assert len(got["rain"]["days"]) == bf.RAIN_DAYS and got["rain"]["days"][-1][0] == "2026-10-22"
-    assert weather["pressure_inhg"] == 29.99
+    got = bf._conditions(Path("data"), at)
+    assert got["trends"]["water"]["days"] == 7 and set(got["trends"]) == {"water"}
+    weather = got["weather"]
+    assert weather["pressure_inhg"] == 29.99 and weather["day"]["observed_utc"][:10] == "2026-10-22"
+    assert weather["symbol"] in ("clear_night", "partly_night", "cloudy", "rain", "fog") and weather["rain"]["lookback_d"] == 30
 
 
 def test_a_metar_without_the_t_group_falls_back_to_whole_degrees():
@@ -994,9 +1096,9 @@ def test_a_metar_without_the_t_group_falls_back_to_whole_degrees():
 
 
 def test_a_special_reports_weather_but_its_precipitation_is_not_summed():
-    """A SPECI's P group repeats the routine hour's running total."""
+    """A SPECI's P group is the routine hour's running total (`so_far_in`)."""
     got = bf.parse_metar("SPECI KNZY 161310Z 18006KT 3SM SHRA OVC010 17/16 A2990 RMK AO2 P0002 T01720161")
-    assert got["precip_in"] is None and got["kinds"] == ["showers", "rain"]
+    assert got["precip_in"] is None and got["so_far_in"] == 0.02 and got["kinds"] == ["showers", "rain"]
 
 
 def test_vicinity_showers_are_not_precipitation_here():

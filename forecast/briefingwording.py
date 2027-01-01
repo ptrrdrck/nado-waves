@@ -5,7 +5,7 @@
 
 `docs/briefing_wording.md` states the formula: the fold's line, NWS's
 alerts a line each when there are any, then three blocks — the swell (a range, a line a train, a line an offshore swell), the
-day's tides a line each, the conditions a line each — each a fixed run of slots, a slot with no value dropped
+day's tides a line each, the conditions a line each (the water, then the weather) — each a fixed run of slots, a slot with no value dropped
 with its joining words. Its last section shows every permutation, and this
 writes it: the Briefing functions are lifted out of `app/forecast.html` and
 run in Node on one made-up briefing per branch, so the examples are what the
@@ -61,21 +61,17 @@ QUIET = {
                                    "at_utc": "2026-10-15T23:58:00Z", "fresh": False},
                                   {"hub": "660494", "break": S, "state": "out",
                                    "at_utc": "2026-10-15T23:58:00Z", "fresh": False}],
-                   "weather": {"station": "KNZY", "air_c": 16.1, "humidity_pct": 87.6,
-                               "observed_utc": "2026-10-22T13:52:00Z", "precip_hour_in": 0.0,
-                               "precip_day_in": 0.0, "precip_kinds": [], "pressure_inhg": 30.05,
-                               "pressure_utc": "2026-10-22T13:52:00Z"},
+                   "weather": {"station": "KNZY", "air_c": 16.1, "dew_c": 14.0, "humidity_pct": 87.6,
+                               "observed_utc": "2026-10-22T13:52:00Z",
+                               "day": {"air_c": 17.2, "dew_c": 14.4, "humidity_pct": 83.8,
+                                       "observed_utc": "2026-10-21T13:52:00Z"},
+                               "pressure_inhg": 30.05, "pressure_utc": "2026-10-22T13:52:00Z",
+                               "pressure_day": {"inhg": 30.02, "observed_utc": "2026-10-21T13:52:00Z"},
+                               "rain": {"falling": None, "hour_in": 0.0, "day_in": 0.0,
+                                        "last_utc": "2026-10-13T12:00:00Z", "lookback_d": 30, "unread_h": 0},
+                               "sky": "OVC", "fog": False, "thunder": False, "symbol": "cloudy"},
                    "trends": {"water": {"change_c": -0.93, "days": 7, "since_utc": "2026-10-15T13:56:00Z",
-                                        "before_c": -0.13},
-                              "air": {"dir": "down", "was_utc": "2026-10-22T10:52:00Z", "window_h": 24,
-                                      "spark": [[1792058160, 16.7], [1792061760, 16.1]]},
-                              "humidity": {"dir": "steady", "was_utc": "2026-10-22T12:52:00Z", "window_h": 24,
-                                           "spark": [[1792058160, 87.0], [1792061760, 87.6]]},
-                              "pressure": {"dir": None, "was_utc": None, "window_h": 72,
-                                           "spark": [[1792061760, 30.05]]},
-                              "rain": {"days": [["2026-10-16", 0.0], ["2026-10-17", None], ["2026-10-18", 0.0],
-                                                ["2026-10-19", 0.0], ["2026-10-20", 0.0], ["2026-10-21", 0.15],
-                                                ["2026-10-22", 0.0]]}}},
+                                        "before_c": -0.13}}},
     "water_quality": {"checked_utc": "2026-10-22T14:05:00Z", "fresh": True, "breaks": [
         {"id": N, "station": "EH-060", "name": "Coronado North Beach", "status": "Open", "event": None,
          "open_since_utc": "2026-10-20T23:37:00Z",
@@ -165,6 +161,13 @@ def _hub(brk, state, at=None, c=None, fresh=False):
     return one
 
 
+def _weather(rain: dict | None = None, **changes) -> dict:
+    """North Island's report, QUIET's with these changes, and its rain's."""
+
+    was = QUIET["conditions"]["weather"]
+    return {**was, **changes, "rain": {**was["rain"], **(rain or {})}}
+
+
 #: (id, what it is, the briefing.json). One per branch the page can take.
 CASES = [
     ("Q1", "a quiet morning: one range, nothing coming, no rain", QUIET),
@@ -172,12 +175,14 @@ CASES = [
      _case(swell__breaks=[{"id": N, "hs_m": 0.74}, {"id": C, "hs_m": 1.00}, {"id": S, "hs_m": 1.31}],
            swell__trains=[{"period_s": 18.2, "from_deg": 188, "hs_m": 1.31, "trend": "building"}],
            swell__coming=[WEST],
-           conditions__weather=dict(QUIET["conditions"]["weather"], precip_hour_in=0.03, precip_day_in=0.11,
-                                    precip_kinds=["rain"]))),
+           conditions__weather=_weather({"falling": {"kind": "rain", "how": "light"}, "hour_in": 0.03, "day_in": 0.11,
+                                         "last_utc": "2026-10-22T14:00:00Z"},
+                                        pressure_inhg=29.81, symbol="rain"))),
     ("C1", "two sectors offshore, each still to reach the breaks; rain earlier in the day only",
      _case(swell__trains=[{"period_s": 13.3, "from_deg": 205, "hs_m": 1.18, "trend": "peaking"}],
            swell__coming=[NORTH_WEST, WEST],
-           conditions__weather=dict(QUIET["conditions"]["weather"], precip_day_in=0.24))),
+           conditions__weather=_weather({"day_in": 0.24, "last_utc": "2026-10-22T11:00:00Z", "unread_h": 2},
+                                        pressure_inhg=30.14))),
     ("C2", "north-west swell offshore at 8–10 s: \"around\", where its longer bands say \"from around\"",
      _case(swell__coming=[{**NORTH_WEST, "band_s": [8.0, 10.0], "trend": "peaking"}])),
     ("M1", "a mix: every swell train at the breaks at half the biggest's height or more, a line each, "
@@ -237,10 +242,32 @@ CASES = [
      _case(conditions__water=None, conditions__trends__water=None,
            conditions__water_hubs=[_hub(C, "in", "2026-10-19T23:58:00Z", 22.4), _hub(S, "in", "2026-10-19T23:58:00Z", 22.3)],
            conditions__water_last={"station": "46232", "observed_utc": "2026-10-22T06:26:00Z"})),
+    ("V1", "a thunderstorm: all the day's rain in the last hour, the air more humid than yesterday's",
+     _case(conditions__weather=_weather(
+         {"falling": {"kind": "rain", "how": "heavy"}, "hour_in": 0.43, "day_in": 0.43,
+          "last_utc": "2026-10-22T14:00:00Z"},
+         day={"air_c": 17.2, "dew_c": 10.0, "humidity_pct": 62.6, "observed_utc": "2026-10-21T13:52:00Z"},
+         thunder=True, symbol="thunder"))),
+    ("V2", "drizzle the gauge has not measured any of",
+     _case(conditions__weather=_weather({"falling": {"kind": "drizzle", "how": "light"}, "last_utc": "2026-10-22T14:00:00Z"},
+                                        symbol="rain"))),
+    ("V3", "rain falling again after a dry hour",
+     _case(conditions__weather=_weather({"falling": {"kind": "rain", "how": None}, "day_in": 0.06,
+                                         "last_utc": "2026-10-22T14:00:00Z"}, symbol="rain"))),
+    ("V4", "rain that stopped within the hour; the same air as yesterday's",
+     _case(conditions__weather=_weather({"hour_in": 0.02, "day_in": 0.02, "last_utc": "2026-10-22T14:00:00Z"},
+                                        day={**QUIET["conditions"]["weather"]["day"], "air_c": 16.2}))),
+    ("V5", "a trace the evening before, and fog now",
+     _case(conditions__weather=_weather({"last_utc": "2026-10-22T04:00:00Z"}, fog=True, sky="VV", symbol="fog"))),
+    ("V6", "a hot dry day under a clear sky, no rain in 30 days",
+     _case(conditions__weather=_weather({"last_utc": None}, air_c=29.4, dew_c=5.0, humidity_pct=21.0, sky="CLR",
+                                        symbol="hot_dry"))),
+    ("V7", "no report this time yesterday: nothing is compared",
+     _case(conditions__weather=_weather(day=None, pressure_day=None, sky="SCT", symbol="partly_day"))),
+    ("V8", "a report with no temperature and no sky: no symbol",
+     _case(conditions__weather=_weather(air_c=None, dew_c=None, humidity_pct=None, day=None, sky=None, symbol=None))),
     ("K1", "no water temperature, no KNZY report, a minus tide",
-     _case(conditions={"water": None, "weather": {"station": "KNZY", "air_c": None, "humidity_pct": None,
-                                                  "observed_utc": None, "precip_hour_in": None,
-                                                  "precip_day_in": None, "precip_kinds": []}},
+     _case(conditions={"water": None, "weather": {**dict.fromkeys(QUIET["conditions"]["weather"]), "station": "KNZY"}},
            tide__turns=[{"valid_utc": "2026-10-22T13:40:00Z", "height_m": -0.21, "event": "low"},
                         {"valid_utc": "2026-10-22T20:05:00Z", "height_m": 1.71, "event": "high"}])),
     ("A1", "two NWS alerts in force, one with no end, and one that ended after the build, which drops",

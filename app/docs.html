@@ -605,9 +605,9 @@ svg text{font-family:Archivo,system-ui,sans-serif}
     <section id="briefing-stories">
       <h3>What it says</h3>
       <p>When the National Weather Service has a coast or ocean alert in force, it comes first, a
-        line each (<a href="#briefing-alerts">below</a>). Then three blocks, always in the same
-        order: the sun, water and conditions. Its read of the swell is drawn at the head of the Swell
-        card instead, above the breaks, and the day's tide on the <a href="#tide-day">Tide card</a>.</p>
+        line each (<a href="#briefing-alerts">below</a>). Then, always in the same order, the water
+        quality on a map, and a line each for the sun, the water and the weather. Its read of the
+        swell is drawn at the head of the Swell card instead, above the breaks, and the day's tide on the <a href="#tide-day">Tide card</a>.</p>
       <p id="briefing-swell"><b>The swell</b>, at the head of the Swell card: two sources, never matched to each other. First the beach, from NDBC
           46232: the breaking height at the three breaks as one range in whole feet, from each
           card's height as the card shows it, to the tenth of a foot: the lowest rounded down, and
@@ -647,6 +647,32 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           those, so it never means no swell. If NDBC 46232 is dark it says so and nothing
           else.</p>
       <ul>
+        <li><b>Water quality</b>, on a map, the same seabed the breaks' maps draw. The County of
+          San Diego's Beach &amp; Bay Water Quality Monitoring Program (the Department of Environmental
+          Health and Quality) samples each break: Coronado North Beach (EH-060) for North, Coronado
+          Main Lifeguard Tower (EH-050) for Center and Avenida Lunar (IB-079) for South; and Glorietta
+          Bay (EH-080), on the bay side, about once a week. Each stands where the county's own map has
+          it, marked with the status the county has posted there: the advisory, warning or closure in
+          force (the most serious, if more than one), else <i>Open</i>. <i>Open</i> is green,
+          <i>Advisory</i> yellow, <i>Warning</i> blue and orange like the county's sign, and
+          <i>Closed</i> red. Beside it are its name, its newest result and the day that was taken.
+          <p>Tap a station for its line under the map; tap it again to hide it. The line says the
+          status, with the county's end when it has set one (&ldquo;until 11&nbsp;AM Mon&rdquo;: a
+          General Rain Advisory is issued with its end, 72 hours after the rain), and the newest
+          sample: its Enterococcus count (the DNA count, ddPCR, where that day has both it and a
+          culture count), and whether that is up, down or about the same against the station's sample
+          before it. Then since when the status has held, when the sample was taken, the station, and
+          the test. Counts swing a lot from one day to the next (by a
+          factor of about two on a typical day, at the breaks' three stations since May 2026), so
+          <i>about the same</i> means within half again either way: a factor of 1.5 up or down. That
+          calls about a third of day-to-day changes the same, a third up and a third down. A count
+          below the lowest the test reports (&ldquo;&lt;195&rdquo;) is a change only when that limit
+          is itself beyond that factor. The county does not sample every day, and stops during a
+          rain advisory, so the newest sample can be a few days old; a missing day is never filled
+          in. The status is read from the county's site every 10 minutes, with each collection; if it has not been
+          read for 3 hours, the map says <i>Not read</i>, and the line when it last was. If the map
+          cannot be drawn, every station's line is listed instead.
+          The county's site, not this page, is where a closure is announced; this repeats it.</p></li>
         <li><b>The sun</b>: one sentence for whichever of sunrise and sunset comes next, a small
           sun on the horizon at its start with an arrow up or down. After sunset: &ldquo;Sunrise is
           at 6:46 AM, in 8 h 23 min.&rdquo; After sunrise: &ldquo;Sunset is at 4:46 PM, in 3 h
@@ -661,7 +687,7 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           sun goes down and until when: &ldquo;North behind Point Loma all year. Center in the sea
           until Feb 1. South in the sea until Feb 25.&rdquo; (<a href="#sun-season">In the sea,
           left of the point</a>).</li>
-        <li><b>Water</b>: first its temperature, in a sentence: &ldquo;The water is 69&nbsp;°F at
+        <li><b>The water</b>: its temperature, in a sentence: &ldquo;The water is 69&nbsp;°F at
           Point Loma South, 18&nbsp;mi offshore, down 2&nbsp;°F in the past week after holding steady
           the week before. Coronado's shark buoys are out of the water, as of Dec&nbsp;20.&rdquo; It
           is read off Coronado when it can be, from the receiver on one of the
@@ -685,42 +711,27 @@ svg text{font-family:Archivo,system-ui,sans-serif}
           from the same buoy, with the week before that when it went another way. A change that
           rounds to 0 °F is &ldquo;about the same&rdquo;. Where that day is missing it is the nearest
           one, 3 to 14 days back, named: &ldquo;down 2&nbsp;°F since Dec&nbsp;3&rdquo;; with none, no
-          trend is given. Tap the sentence to see when the water was read, and by what.</p>
-          <p>Under it, the water quality on a map, the same seabed the breaks' maps draw. The County of
-          San Diego's Beach &amp; Bay Water Quality Monitoring Program (the Department of Environmental
-          Health and Quality) samples each break: Coronado North Beach (EH-060) for North, Coronado
-          Main Lifeguard Tower (EH-050) for Center and Avenida Lunar (IB-079) for South; and Glorietta
-          Bay (EH-080), on the bay side, about once a week. Each stands where the county's own map has
-          it, marked with the status the county has posted there: the advisory, warning or closure in
-          force (the most serious, if more than one), else <i>Open</i>. <i>Open</i> is green,
-          <i>Advisory</i> yellow, <i>Warning</i> blue and orange like the county's sign, and
-          <i>Closed</i> red. Beside it are its name, its newest result and the day that was taken.</p>
-          <p>Tap a station for its line under the map; tap it again to hide it. The one with the newest
-          news, a status that changed or a result that came in, is already open. The line says the
-          status, with the county's end when it has set one (&ldquo;until 11&nbsp;AM Mon&rdquo;: a
-          General Rain Advisory is issued with its end, 72 hours after the rain), and the newest
-          sample: its Enterococcus count (the DNA count, ddPCR, where that day has both it and a
-          culture count), and whether that is up, down or about the same against the station's sample
-          before it. Then since when the status has held, when the sample was taken, the station, and
-          the test. Counts swing a lot from one day to the next (by a
-          factor of about two on a typical day, at the breaks' three stations since May 2026), so
-          <i>about the same</i> means within half again either way: a factor of 1.5 up or down. That
-          calls about a third of day-to-day changes the same, a third up and a third down. A count
-          below the lowest the test reports (&ldquo;&lt;195&rdquo;) is a change only when that limit
-          is itself beyond that factor. The county does not sample every day, and stops during a
-          rain advisory, so the newest sample can be a few days old; a missing day is never filled
-          in. The status is read from the county's site every 10 minutes, with each collection; if it has not been
-          read for 3 hours, the map says <i>Not read</i>, and the line when it last was. If the map
-          cannot be drawn, every station's line is listed instead.
-          The county's site, not this page, is where a closure is announced; this repeats it.</p></li>
-        <li><b>Conditions</b>: the air temperature, humidity and pressure in North Island's newest
-          weather report (KNZY). Rain only when some fell: the last hour's and the last 24 hours',
-          both shown when either is above zero. Each row's arrowhead says whether it is up, down or
-          the same (a dash) against an earlier reading: the air three hours back, humidity and
-          pressure the report before. Beside it, a line of its recent readings, broken where one is
-          missing: air and humidity over 24 hours, pressure over 3 days, and rain a bar a day for a
-          week. Tap a row to see when it was read, by which station, and the reading it is compared
-          with.</li>
+          trend is given. Tap the sentence to see when the water was read, and by what.</p></li>
+        <li><b>The weather</b>: North Island's newest airfield report (KNZY), in a line: &ldquo;The air
+          is 64&nbsp;°F with 84% humidity, 2&nbsp;°F warmer than yesterday, and the pressure is
+          falling. No rain since Dec&nbsp;21.&rdquo; The air is set against the same time yesterday,
+          so the time of day is not in it; &ldquo;drier&rdquo; or &ldquo;more humid&rdquo; is added
+          when the humidity and the dewpoint both moved that way, by 10 points and 2&nbsp;°C. The
+          pressure is rising or falling when it has moved 0.05&nbsp;inHg (1.7&nbsp;hPa) in a day,
+          and steady under that, as about half of hours are. Then the rain: what is falling now, or
+          how much fell in the past day and when the last of it did, or the day it last rained,
+          looking back 30 days. A trace, rain too light to measure, counts as rain. Some of the
+          station's hourly reports never reach the archive; its own 3, 6 and 24-hour totals say what
+          fell in those hours, and an hour neither covers is counted in the tapped line.
+          <p>The symbol in front is that report's own sky, the first of these that holds: a cloud
+          with a bolt for thunder; with rain for rain or drizzle falling; over lines for fog; a
+          cactus when it is hot and dry (80&nbsp;°F or more, humidity under 30%); a sun with a drop
+          when it is hot and humid by day (80&nbsp;°F or more, humidity 55% or more); a cloud when
+          most or all of the sky is covered; a sun or a moon behind a cloud when up to half is; and
+          a sun or a moon when it is clear or has a few clouds. The station's instrument sees no
+          cloud above 12,000&nbsp;ft, so a high thin sky can read clear. A report with no sky in it
+          gets no symbol. Tap the line to see when it was read, the sky, the pressure now and a day
+          ago, and how many hours are missing.</p></li>
       </ul>
     </section>
 

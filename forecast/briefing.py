@@ -152,8 +152,19 @@ HUB_STILL_N = 15
 #: this close; either saying it is on land, it is. Further apart, the newer.
 HUB_SAME_H = 3.0
 
-#: The rolling precipitation total.
-PRECIP_DAY_H = 24
+#: THE WEATHER LINE: KNZY's air, humidity, pressure and rain in a sentence or
+#: two, under a symbol (owner's design, 2027-01-01, in place of a row each).
+#: The rolling precipitation total, and how far back "No rain since" looks.
+RAIN_DAY_H = 24
+RAIN_LOOKBACK_D = 30
+#: KNZY closes each hour at :52. A METAR off it (three since Sept 2026) is not
+#: an hour's own, and its precipitation is in the one that is.
+ROUTINE_FROM_MIN = 45
+#: "Than yesterday" and "a day ago": the report nearest 24 h back, this near.
+DAY_MATCH_MIN = 20
+#: The symbol's hot: reached on 1.3% of KNZY's hours since 2021, dry on 0.4%
+#: and humid by day on 0.4%. In the whole numbers the page shows.
+HOT_F, DRY_PCT, HUMID_PCT = 80, 30, 55
 
 #: 46047's rises FIND a swell; its presence keeps it (owner's call,
 #: 2026-10-23). A rise is looked for this far back, and the swell is said
@@ -608,14 +619,24 @@ PRECIP_KINDS = (("TS", "thunder"), ("SH", "showers"), ("DZ", "drizzle"), ("RA", 
                 ("SN", "snow"), ("GR", "hail"), ("GS", "hail"), ("UP", "precipitation"))
 
 
+#: Sky cover, least first: a report's is the most of its layers.
+SKY_COVER = ("CLR", "FEW", "SCT", "BKN", "OVC", "VV")
+
+
 def parse_metar(raw: str) -> dict:
     """What the briefing reads from one KNZY report: temperature and
     dewpoint (°C, the RMK T group's tenths where it is there), the hour's
-    precipitation (RMK P group, hundredths of an inch, routine reports only)
-    and the kinds of precipitation in present weather; and the altimeter
-    setting (the body's A group, inHg as METAR publishes it)."""
+    precipitation (RMK P group, hundredths of an inch, routine reports only;
+    a special's is the hour's so far, `so_far_in`), the station's own totals
+    over the 3 or 6 hours and the 24 to a report (`period_in`, `day_in`) and
+    whether its gauge was working; the kinds of precipitation in present
+    weather, what of it is `falling` and how hard; fog; the sky's greatest
+    cover; and the altimeter setting (the body's A group, inHg as METAR
+    publishes it)."""
 
-    out = {"air_c": None, "dew_c": None, "precip_in": None, "kinds": [], "altimeter_inhg": None}
+    out = {"air_c": None, "dew_c": None, "precip_in": None, "kinds": [], "altimeter_inhg": None,
+           "so_far_in": None, "period_in": None, "day_in": None, "gauge": True,
+           "falling": None, "fog": False, "sky": None}
     body, _, rmk = raw.partition(" RMK ")
     alt = re.search(r"\sA(\d{4})\b", body)
     if alt:
@@ -632,15 +653,29 @@ def parse_metar(raw: str) -> dict:
             out["air_c"] = num(main.group(1))
             out["dew_c"] = num(main.group(2)) if main.group(2) else None
     hourly = re.search(r"\bP(\d{4})\b", rmk)
-    if hourly and raw.startswith("METAR"):
-        out["precip_in"] = int(hourly.group(1)) / 100
+    if hourly:
+        out["so_far_in" if raw.startswith("SPECI") else "precip_in"] = int(hourly.group(1)) / 100
+    for key, group in (("period_in", 6), ("day_in", 7)):
+        total = re.search(rf"(?:^|\s){group}(\d{{4}})\b", rmk)
+        if total:
+            out[key] = int(total.group(1)) / 100
+    out["gauge"] = not re.search(r"\bPNO\b", rmk)
+    out["sky"] = max((("CLR" if c == "SKC" else c) for c in
+                      re.findall(r"\s(SKC|CLR|FEW|SCT|BKN|OVC|VV)(?=\d{3}|\s|$)", body)),
+                     key=SKY_COVER.index, default=None)
     for token in body.split()[2:]:
         bare = token.lstrip("+-")
+        if re.fullmatch(r"(MI|BC|PR|FZ)?FG", bare):
+            out["fog"] = True
         if bare.startswith("VC") or not re.fullmatch(r"(TS|SH)?(RA|DZ|SN|GR|GS|UP)+|TS", bare):
             continue
         for code, kind in PRECIP_KINDS:
             if code in bare and kind not in out["kinds"]:
                 out["kinds"].append(kind)
+        if out["falling"] is None and bare != "TS":
+            out["falling"] = {"kind": next(k for k in ("hail", "snow", "rain", "drizzle", "precipitation")
+                                           if k in out["kinds"]),
+                              "how": {"-": "light", "+": "heavy"}.get(token[0])}
     return out
 
 
@@ -650,8 +685,6 @@ def humidity(air_c: float, dew_c: float) -> float:
 
     f = lambda t: math.exp(17.625 * t / (243.04 + t))
     return 100.0 * f(dew_c) / f(air_c)
-
-
 
 
 def _knzy_reports(data_dir: Path, start: datetime, end: datetime) -> list[tuple[datetime, str, dict]]:
@@ -667,32 +700,126 @@ def _knzy_reports(data_dir: Path, start: datetime, end: datetime) -> list[tuple[
     return rows
 
 
-def weather_now(data_dir: Path, at: datetime) -> dict:
-    """KNZY's newest report: air temperature and humidity; the newest
-    routine report's altimeter setting; and the
-    precipitation of the last hour (the newest routine report's P group) and
-    of the last `PRECIP_DAY_H` (every routine report's), with the kinds
-    reported in the last hour."""
+def _air(t: datetime, m: dict) -> dict:
+    return {"air_c": m["air_c"], "dew_c": m["dew_c"],
+            "humidity_pct": round(humidity(m["air_c"], m["dew_c"]), 1) if m["dew_c"] is not None else None,
+            "observed_utc": _iso(t)}
 
-    rows = _knzy_reports(data_dir, at - timedelta(hours=PRECIP_DAY_H), at)
-    fresh = [r for r in rows if at - r[0] <= timedelta(minutes=WIND_FRESH_MIN)]
-    air = next(((t, m) for t, _, m in reversed(fresh) if m["air_c"] is not None), None)
-    routine = [(t, m) for t, raw, m in rows if raw.startswith("METAR")]
-    last = next(((t, m) for t, m in reversed(routine) if at - t <= timedelta(minutes=WIND_FRESH_MIN)), None)
-    hour_kinds = []
-    for t, _, m in fresh:
-        if at - t <= timedelta(minutes=60):
-            hour_kinds += [k for k in m["kinds"] if k not in hour_kinds]
-    return {"station": "KNZY",
-            "air_c": air[1]["air_c"] if air else None,
-            "humidity_pct": (round(humidity(air[1]["air_c"], air[1]["dew_c"]), 1)
-                             if air and air[1]["dew_c"] is not None else None),
-            "observed_utc": _iso(air[0]) if air else None,
-            "precip_hour_in": (last[1]["precip_in"] or 0.0) if last else None,
-            "precip_day_in": round(sum(m["precip_in"] or 0.0 for _, m in routine), 2) if routine else None,
-            "precip_kinds": hour_kinds,
-            "pressure_inhg": last[1]["altimeter_inhg"] if last else None,
-            "pressure_utc": _iso(last[0]) if last and last[1]["altimeter_inhg"] is not None else None}
+
+def weather_now(data_dir: Path, at: datetime) -> dict:
+    """The weather line's: KNZY's newest report's air, and the same time
+    yesterday's (`day`); the newest routine report's altimeter setting, and
+    that of a day before (`pressure_day`); the rain (`rain_story`); the sky;
+    and the symbol. None of it from a report past WIND_FRESH_MIN, and a
+    reading that is missing is None."""
+
+    out = {"station": "KNZY", "air_c": None, "dew_c": None, "humidity_pct": None, "observed_utc": None,
+           "day": None, "pressure_inhg": None, "pressure_utc": None, "pressure_day": None,
+           "rain": None, "sky": None, "fog": False, "thunder": False, "symbol": None}
+    start = at - timedelta(days=RAIN_LOOKBACK_D + 1)
+    reports = _knzy_reports(data_dir, start, at)
+    if not reports or at - reports[-1][0] > timedelta(minutes=WIND_FRESH_MIN):
+        return out
+    fresh = lambda t: at - t <= timedelta(minutes=WIND_FRESH_MIN)
+    newest, _, sky = reports[-1]
+    out.update(observed_utc=_iso(newest), rain=rain_story(reports, start), sky=sky["sky"], fog=sky["fog"],
+               thunder="thunder" in sky["kinds"])
+    airs = [(t, m) for t, _, m in reports if m["air_c"] is not None]
+    if airs and fresh(airs[-1][0]):
+        out.update(_air(*airs[-1]))
+        was = _near(airs, airs[-1][0] - timedelta(hours=24), DAY_MATCH_MIN)
+        out["day"] = _air(*was) if was else None
+    alts = [(t, m["altimeter_inhg"]) for t, raw, m in reports
+            if not raw.startswith("SPECI") and m["altimeter_inhg"] is not None]
+    if alts and fresh(alts[-1][0]):
+        out.update(pressure_inhg=alts[-1][1], pressure_utc=_iso(alts[-1][0]))
+        was = _near(alts, alts[-1][0] - timedelta(hours=24), DAY_MATCH_MIN)
+        out["pressure_day"] = {"inhg": was[1], "observed_utc": _iso(was[0])} if was else None
+    out["symbol"] = weather_symbol(sky, out["air_c"], out["humidity_pct"], _sun_up(newest))
+    return out
+
+
+def rain_story(reports: list[tuple[datetime, str, dict]], start: datetime) -> dict:
+    """The rain in these reports, which reach back to `start`: what is
+    `falling` in the newest; the newest hour's (`hour_in`) and the last
+    `RAIN_DAY_H` hours' inches; and the end of the last hour that had any
+    (`last_utc`), a trace (reported, too little to measure) being some.
+
+    About one hour in seventeen is missing from the archive (142 of 2,524, 18
+    Sept 2026 to 1 Jan 2027). The station's own totals, every 3, 6 and 24 h,
+    say what fell in most of them: they matched the hourly reports on all of
+    those with no hour missing, and held rain no hourly report did on 7 of 21
+    wet days, 0.14 in on 23 Nov. What a total holds beyond its hours' reports goes to
+    the last hour missing from it. `unread_h` is the hours neither covers,
+    over the day, or since the last rain when that is longer ago."""
+
+    hour = timedelta(hours=1)
+    ends = lambda t: (t + hour).replace(minute=0, second=0, microsecond=0)
+    fell, routine = {}, {}
+    for t, raw, m in reports:
+        if not raw.startswith("SPECI") and t.minute >= ROUTINE_FROM_MIN:
+            routine[ends(t)] = m
+        if m["so_far_in"] is not None or m["falling"]:
+            fell[ends(t)] = max(fell.get(ends(t), 0.0), m["so_far_in"] or 0.0)
+    for h, m in routine.items():
+        if m["precip_in"] is not None:
+            fell[h] = m["precip_in"]
+    read = {h for h, m in routine.items() if m["gauge"]}
+    known = set(read)
+    for span_h, key in ((6, "period_in"), (24, "day_in")):
+        for h in sorted(read):
+            hours = [h - k * hour for k in range(3 if h.hour % 6 == 3 else span_h)]
+            if h.hour % (3 if span_h == 6 else 24) != (0 if span_h == 6 else 12) or hours[-1] - hour < start:
+                continue
+            missing, total = [x for x in hours if x not in known], routine[h][key]
+            known.update(hours)                       # no total in the report: none fell
+            if missing and total is not None:
+                rest = round(total - sum(fell.get(x, 0.0) for x in hours), 2)
+                if rest > 0 or not any(x in fell for x in hours):
+                    fell[missing[0]] = round(fell.get(missing[0], 0.0) + max(rest, 0.0), 2)
+    newest = max(routine, default=None)
+    end = max([*routine, *fell], default=ends(reports[-1][0]))
+    day_ago, first = end - RAIN_DAY_H * hour, ends(max(start, reports[0][0]))
+    last = max(fell, default=None)
+    since = max(first, min(last or first, day_ago))
+    after = [since + k * hour for k in range(1, int((end - since) / hour) + 1)]
+    return {"falling": reports[-1][2]["falling"],
+            "hour_in": fell.get(newest, 0.0) if newest in read and newest >= end - hour else None,
+            "day_in": round(sum((v for h, v in fell.items() if h > day_ago), 0.0), 2),
+            "last_utc": _iso(last) if last else None,
+            "lookback_d": min(RAIN_LOOKBACK_D, round((end - first) / (24 * hour))),
+            "unread_h": sum(h not in known and (h in routine or h <= reports[-1][0]) for h in after)}
+
+
+def _sun_up(t: datetime) -> bool:
+    from .daylight import sunrise, sunset
+
+    day = t.astimezone(LOCAL_TZ).date()
+    return sunrise(day) <= t < sunset(day)
+
+
+def weather_symbol(report: dict, air_c: float | None, humidity_pct: float | None, sun_up: bool) -> str | None:
+    """The weather line's symbol (owner's pick of ten, 2027-01-01): the first
+    that holds of the newest report. None where it gives no sky: never a
+    guess. CLR is the ceilometer's, no cloud under 12,000 ft."""
+
+    whole = lambda v: math.floor(v + 0.5)             # as the page rounds
+    hot = air_c is not None and humidity_pct is not None and whole(air_c * 9 / 5 + 32) >= HOT_F
+    if "thunder" in report["kinds"]:
+        return "thunder"
+    if report["falling"]:
+        return "rain"
+    if report["fog"]:
+        return "fog"
+    if hot and whole(humidity_pct) < DRY_PCT:
+        return "hot_dry"
+    if hot and sun_up and whole(humidity_pct) >= HUMID_PCT:
+        return "hot_humid"
+    if report["sky"] is None:
+        return None
+    if report["sky"] in ("BKN", "OVC", "VV"):
+        return "cloudy"
+    return ("partly_" if report["sky"] == "SCT" else "clear_") + ("day" if sun_up else "night")
 
 
 def water_now(data_dir: Path, at: datetime) -> dict | None:
@@ -837,18 +964,8 @@ def buoy_water_now(data_dir: Path, at: datetime, station: str = "46232",
 
 # ------------------------------------------------------------------ trends
 
-#: The conditions' arrows and sparklines (owner's calls, 2026-10-23). The air
-#: is compared with the reading TREND_BACK_H earlier, not the one before:
-#: measured over the archive, the previous reading was the same on 32% of
-#: KNZY's hours, 3 h back on 15%. Humidity and pressure with the report
-#: before. A change under half a source's own step is steady; humidity,
-#: computed, is compared in the whole percent the page shows.
-TREND_BACK_H = 3.0
-TREND_MATCH_MIN = 20
-STEADY = {"air": 0.05, "humidity": 0.5, "pressure": 0.005}
-#: Each sparkline's window, by how fast the condition moves.
-SPARK_H = {"air": 24, "humidity": 24, "pressure": 72, "beach": 24}
-RAIN_DAYS = 7
+#: The swell's sparkline.
+SPARK_H = {"beach": 24}
 
 #: The water's trend is said in words, over a week (owner's request,
 #: 2026-12-27, in place of its arrow and sparkline): the mean of its last
@@ -859,15 +976,6 @@ RAIN_DAYS = 7
 WATER_TREND_D = 7
 WATER_TREND_SPAN_D = (3, 14)
 WATER_TREND_MIN_H = 18
-
-
-def _direction(key: str, now: float, was: float | None) -> str | None:
-    if was is None:
-        return None
-    if key == "humidity":            # computed, not measured: compared as the page shows it
-        now, was = round(now), round(was)
-    d = now - was
-    return "steady" if abs(d) < STEADY[key] else "up" if d > 0 else "down"
 
 
 def _near(series: list[tuple[datetime, float]], t: datetime, within_min: float):
@@ -883,23 +991,6 @@ def _hourly(series: list[tuple[datetime, float]]) -> list[list]:
     for t, v in series:
         by_hour[t.replace(minute=0, second=0, microsecond=0)] = (t, v)
     return [[int(t.timestamp()), round(v, 3)] for t, v in sorted(by_hour.values())]
-
-
-def _trend(key: str, series: list[tuple[datetime, float]], back_h: float | None) -> dict | None:
-    """The newest reading's arrow against the one `back_h` earlier (the
-    report before when None), and the sparkline over SPARK_H[key]."""
-
-    if not series:
-        return None
-    t, v = series[-1]
-    if back_h is None:
-        before = series[-2] if len(series) > 1 and t - series[-2][0] <= timedelta(minutes=WIND_FRESH_MIN) else None
-    else:
-        before = _near(series[:-1], t - timedelta(hours=back_h), TREND_MATCH_MIN)
-    spark = [p for p in series if p[0] > t - timedelta(hours=SPARK_H[key])]
-    return {"dir": _direction(key, v, before[1] if before else None),
-            "was": round(before[1], 3) if before else None, "was_utc": _iso(before[0]) if before else None,
-            "window_h": SPARK_H[key], "spark": _hourly(spark)}
 
 
 def _day_mean(series: list[tuple[datetime, float]], end: datetime) -> float | None:
@@ -937,10 +1028,9 @@ def water_trend(series: list[tuple[datetime, float]]) -> dict | None:
     return out
 
 
-def trends(data_dir: Path, at: datetime, water: dict | None, weather: dict) -> dict:
-    """The water's week, and the arrows and sparklines for the other
-    conditions shown: only for a reading the block shows, each from its own
-    source's archive."""
+def trends(data_dir: Path, water: dict | None) -> dict:
+    """The water's weeks (`water_trend`), from the archive of the source its
+    reading is from."""
 
     from collector.ndbc import is_missing
 
@@ -960,37 +1050,14 @@ def trends(data_dir: Path, at: datetime, water: dict | None, weather: dict) -> d
                 if token and not is_missing("WTMP", token) and newest - back < t <= newest:
                     ser[t] = float(token)
         out["water"] = water_trend(sorted(ser.items()))
-    span = max(SPARK_H["air"], SPARK_H["pressure"], RAIN_DAYS * 24) + 24
-    routine = [(t, m) for t, raw, m in _knzy_reports(data_dir, at - timedelta(hours=span), at)
-               if raw.startswith("METAR")]
-    if weather.get("air_c") is not None:
-        out["air"] = _trend("air", [(t, m["air_c"]) for t, m in routine if m["air_c"] is not None], TREND_BACK_H)
-    if weather.get("humidity_pct") is not None:
-        out["humidity"] = _trend("humidity", [(t, humidity(m["air_c"], m["dew_c"])) for t, m in routine
-                                              if m["air_c"] is not None and m["dew_c"] is not None], None)
-    if weather.get("pressure_inhg") is not None:
-        out["pressure"] = _trend("pressure", [(t, m["altimeter_inhg"]) for t, m in routine
-                                              if m["altimeter_inhg"] is not None], None)
-    if weather.get("precip_hour_in") is not None:
-        today = at.astimezone(LOCAL_TZ).date()
-        days = {today - timedelta(days=k): None for k in range(RAIN_DAYS - 1, -1, -1)}
-        for t, m in routine:
-            d = t.astimezone(LOCAL_TZ).date()
-            if d in days:
-                days[d] = round((days[d] or 0.0) + (m["precip_in"] or 0.0), 2)
-        out["rain"] = {"days": [[str(d), v] for d, v in days.items()]}
     return out
 
 
 def unsparked(line: dict) -> dict:
-    """A build as the record keeps it: the arrows, not the sparklines or the
+    """A build as the record keeps it: not the swell's sparkline or the
     tide's curve, which are the archives' own readings over again."""
 
     line = json.loads(json.dumps(line))
-    for t in ((line.get("conditions") or {}).get("trends") or {}).values():
-        if isinstance(t, dict):
-            t.pop("spark", None)
-            t.pop("days", None)
     (line.get("swell") or {}).pop("spark", None)
     for key in ("curve", "nights"):
         (line.get("tide") or {}).pop(key, None)
@@ -1615,7 +1682,7 @@ def build(*, data_dir: Path = DEFAULT_DATA_DIR, at: datetime | None = None,
 
 def _conditions(data_dir: Path, at: datetime) -> dict:
     water, weather = water_now(data_dir, at), weather_now(data_dir, at)
-    out = {"water": water, "weather": weather, "trends": trends(data_dir, at, water, weather)}
+    out = {"water": water, "weather": weather, "trends": trends(data_dir, water)}
     if water is None or water["source"] != "sharklab":
         out["water_hubs"] = water_hubs(data_dir, at)
     else:

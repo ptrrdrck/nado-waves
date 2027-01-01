@@ -429,51 +429,32 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-signal circle{fill:var(--faint)}
 .brief-signal path{fill:none;stroke:var(--faint);stroke-width:1.3;stroke-linecap:round}
 .quiet-signal path{opacity:.35}
-/* The spacing (owner's settings, 2026-10-31, from a mock of options): rows
-   6 px apart at a line height of 1.4. Each section's rule painted 14 px
-   under the last words and 20 over the next words, the sun's or the water's mark, or a
-   row's (its sparkline left out), the card spacing's settings of 2026-12-20 (it
-   was 18 and 16 px of box). The stack layout draws its own rules. */
+/* The spacing (owner's settings, 2026-10-31, from a mock of options): each
+   section's rule painted 14 px under the last words and 20 over the next
+   words, or the sun's, the water's or the weather's mark (the card spacing's
+   settings of 2026-12-20; it was 18 and 16 px of box). The sun, the water and
+   the weather are one section, a line each 8 px apart with no rule between
+   (owner's design, 2027-01-01). */
 .brief-block + .brief-block{border-top:1px solid var(--line);padding-top:16px;margin-top:5.5px}
 .brief-block + .brief-sunblock{padding-top:15.63px}
-.brief-block + .brief-water{padding-top:15.77px}
-.brief-water + .brief-block{margin-top:6px}
+.brief-block + :is(.brief-water,.brief-weather){padding-top:15.77px}
+.brief-block.brief-said + .brief-block.brief-said{border-top:0;padding-top:0;margin-top:8px}
 .brief-num{color:var(--ink);font-weight:600}
-/* The conditions as a ledger (owner's calls, 2026-10-23): name in the
-   page's small caps, an ink arrowhead, the value, a sparkline and its
-   window, each row a button that shows when it was read. */
-.brief-block.brief-cond,.brief-block.brief-sunblock{gap:6px}
-.brief-row{display:grid;grid-template-columns:62px 9px minmax(0,1fr) auto;column-gap:6px;align-items:start;
-           width:100%;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;
-           text-align:left;cursor:pointer}
-.brief-key{font-family:"Barlow Condensed",Archivo,sans-serif;font-weight:600;font-size:12.5px;
-           letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
-.brief-arrow{display:block;width:9px;height:9px;fill:var(--ink)}
-.brief-val{min-width:0;line-height:1.4}
-/* A row's name, arrowhead and sparkline sit beside the value's FIRST line
-   when the value wraps (owner's request, 2026-10-30): each as tall as one
-   line of the value (15 px at 1.4) and centred in it, as a one-line row
-   always drew them. */
-.brief-row > :not(.brief-val){display:flex;align-items:center;height:21px}
-.brief-val .unit{white-space:nowrap}
+.brief-block.brief-said{gap:6px}
+.brief-weather :is(.brief-num,.unit){white-space:nowrap}
 .brief-trend{display:flex;align-items:center;justify-content:flex-end;gap:5px}
 .brief-spark{display:block;width:64px;height:18px;overflow:visible;fill:none;stroke:var(--faint);
              stroke-width:1.2;stroke-linejoin:round}
 .brief-spark circle{fill:var(--ink);stroke:none}
 @media (max-width:360px){.brief-spark{width:44px}}
-.brief-bars rect{fill:var(--faint);stroke:none}
-.brief-bars rect.base{fill:var(--line)}
-.brief-bars rect.now{fill:var(--ink)}
 .brief-window{font-size:10.5px;color:var(--faint);letter-spacing:.04em;min-width:22px}
-.brief-window:empty{display:none}
-.brief-when{font-size:12px;color:var(--faint);padding-left:83px;margin-top:-3px}
+.brief-when{font-size:12px;color:var(--faint);padding-left:24px;margin-top:2px}
 /* The county's water quality on the break folds' seabed (owner's design,
-   2026-12-24, from a mock; docs/design/briefing.md), under the water's row
-   with no rule between. The map runs to the cards' edges, past the
+   2026-12-24, from a mock; docs/design/briefing.md), under the alerts with a
+   rule after it since 2027-01-01. The map runs to the cards' edges, past the
    Briefing's 13 px, which the fold would clip: so the fold is that much
    wider, and its own padding puts everything else back. */
 .briefing .fold-body{margin-left:-13px;margin-right:-13px;padding-left:13px;padding-right:13px}
-.brief-water + .brief-block.brief-wqmap{border-top:0;padding-top:0;margin-top:9px}
 .brief-block.brief-wqmap{gap:0}
 .brief-block.brief-wqmap + .brief-block{margin-top:14px}
 .wqm{position:relative;margin:0 -13px;overflow:hidden;border-radius:var(--r);background:var(--wq-water);
@@ -513,7 +494,6 @@ header{display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--
 .brief-sun.wq-line{padding-top:12px}
 .wq-line.listed{cursor:auto} .wq-line.listed:first-child{padding-top:0}
 .wq-line .says,.wq-line .src{display:block}
-.wq-line .says + .says{margin-top:2px}
 .wq-line .src{font-size:12px;color:var(--faint);margin-top:2px}
 .wq-mark{display:block;width:10px;height:10px;border-radius:5px;margin:6px 0 0 3px}
 .wq-mark.wq-is-unread{background:var(--faint)}
@@ -543,8 +523,8 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
            text-align:left;cursor:pointer}
 .brief-sun svg.sun{display:block;width:16px;height:16px;margin-top:3px}
 .briefing .fold-body > .brief-sunblock:first-child{padding-top:.5px}
-.briefing .fold-body > .brief-water:first-child{padding-top:.64px}
-.brief-when.brief-when-sun{padding-left:24px;margin-top:2px}
+.briefing .fold-body > :is(.brief-water,.brief-weather):first-child{padding-top:.64px}
+.briefing .fold-body > .brief-wqmap:first-child{padding-top:var(--brief-ink)}
 .brief-tide .now-dot{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
 /* The now ring (owner's choices, 2026-10-25): from the dot's own size to
    3x while it fades, easing out like a ripple, then a rest (`ringNow`);
@@ -2139,22 +2119,12 @@ body.chart-maxed::before{content:"";position:fixed;inset:0;z-index:29;
 :root[data-layout="stack"] .conditions{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
 :root[data-layout="stack"] .conditions > *{flex:1 1 300px;min-width:0}
 :root[data-layout="stack"] .conditions > .main-col{flex-basis:100%}
-/* The Briefing open in a band: alerts across it, the day's sunrise and
-   sunset across under them (owner's pick, 2026-11-29, when the tide went to
-   its card), then the water and the other conditions side by side. Its two
-   rules stand as the other layouts' do: 14 under the last words, 20 over
-   the next (over the sun's icon). */
-:root[data-layout="stack"] .briefing .fold-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  column-gap:28px;padding-top:14px}
-:root[data-layout="stack"] .briefing .brief-alerts{grid-column:1/-1;border-bottom:1px solid var(--line);
-  padding-bottom:7.5px;margin-bottom:13.63px}
-/* As far under the line as the Forecast tab's under its date: 22.5 px here. */
+/* The Briefing open in a band is one column, as on a phone (owner's call,
+   2027-01-01); its two side by side went with the conditions' rows. In the
+   console, as far under the line as the Forecast tab's under its date:
+   22.5 px here. */
+:root[data-layout="stack"] .briefing .fold-body{padding-top:14px}
 :root[data-layout="console"] .briefing .fold-body{padding-top:10px}
-:root[data-layout="stack"] .briefing .brief-block + .brief-block{border-top:0;padding-top:0;margin-top:0}
-:root[data-layout="stack"] .briefing .brief-sunblock{grid-column:1/-1;border-bottom:1px solid var(--line);
-  padding-bottom:7.5px;margin-bottom:14px}
-/* The water quality map across both, under them. */
-:root[data-layout="stack"] .briefing .brief-block.brief-wqmap{grid-column:1/-1;order:1;margin-top:14px}
 /* Open on a wide screen: never cut to half of it. */
 :root[data-layout="stack"] .briefing .fold-body,
 :root[data-layout="console"] .briefing .fold-body{max-height:none;overflow:visible;
@@ -3869,19 +3839,9 @@ function briefSwellRow(r) {
   return `<span class="brief-line">${r.html}</span>`;
 }
 
-// The conditions as a ledger (owner's calls, 2026-10-23): a row each --
-// its name in small caps, an ink arrowhead against an earlier reading (up,
-// down, or a dash for no change; air 3 h back, humidity and
-// pressure the report before; none when there is no earlier reading), the
-// value, and a sparkline of its recent readings with its window; the water's
-// is a sentence of its own (`briefWaterLine`). Rain only
-// when the last hour's or the last 24 hours' is above zero, and then both,
-// with the last week's daily totals. A tapped row says when it was read,
-// by what, and against when.
+// The Tide card's rate wears these: an ink arrowhead up or down, or a dash.
 const BRIEF_ARROW = {up: '<path d="M4.5 1.5 8.5 7.5 0.5 7.5Z"/>', down: '<path d="M4.5 7.5 8.5 1.5 0.5 1.5Z"/>',
                      steady: '<rect x="1.5" y="3.8" width="6" height="1.4"/>'};
-const BRIEF_AGAINST = {up: "up from", down: "down from", steady: "same as"};
-const briefArrow = (dir) => (dir ? `<svg class="brief-arrow" viewBox="0 0 9 9" aria-hidden="true">${BRIEF_ARROW[dir]}</svg>` : "");
 // "14 d", "3 d", "24 h": a sparkline's window.
 const briefWindow = (h) => (h >= 48 ? `${Math.round(h / 24)} d` : `${h} h`);
 // A sparkline: the window ending at its newest reading, a faint line broken
@@ -3912,19 +3872,6 @@ function briefSpark(points, windowH, {gapH = 1.5, w = 64, h = 18, cls = "",
   return `<svg class="brief-spark${cls ? ` ${cls}` : ""}" viewBox="0 0 ${W} ${H}" aria-hidden="true">`
     + runs.map((r) => (r.length > 1 ? `<polyline points="${r.map((q) => q.join(",")).join(" ")}"/>` : "")).join("")
     + (last ? `<circle cx="${X(last[0]).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="2.2"/>` : "") + "</svg>";
-}
-// Rain's week: a bar a Pacific day, today's in ink; a day with no reports
-// has no bar and no baseline.
-function briefBars(days) {
-  if (!days || !days.length) return "";
-  const W = 64, H = 18, bw = W / days.length, top = Math.max(...days.map((d) => d[1] || 0), 0.01);
-  return `<svg class="brief-spark brief-bars" viewBox="0 0 ${W} ${H}" aria-hidden="true">` + days.map((d, i) => {
-    if (d[1] == null) return "";
-    const h = d[1] > 0 ? Math.max(1.5, (H - 1) * d[1] / top) : 0;
-    return `<rect class="base" x="${(i * bw + 1).toFixed(1)}" y="${H - 0.75}" width="${(bw - 2).toFixed(1)}" height="0.75"/>`
-      + (h ? `<rect${i === days.length - 1 ? ' class="now"' : ""} x="${(i * bw + 1).toFixed(1)}" y="${(H - h).toFixed(1)}"`
-        + ` width="${(bw - 2).toFixed(1)}" height="${h.toFixed(1)}"/>` : "");
-  }).join("") + "</svg>";
 }
 // The water's temperature, one sentence as the sunrise line's (owner's
 // request, 2026-12-27, in place of its row, arrow and sparkline): the
@@ -4008,60 +3955,101 @@ function briefWaterLine(B) {
     heard ? `Shark Lab hubs last reported ${briefAt(heard, B)}` : ""].filter(Boolean).join(" · ");
   return {said, when};
 }
-function briefWaterBlock(r) {
+// THE WEATHER LINE (owner's design, 2027-01-01, in place of a row each for the
+// air, humidity, pressure and rain; docs/design/briefing.md): North Island's
+// newest report in a sentence or two, under the symbol it calls for. The air
+// against this time yesterday, where the pressure went in a day, and the rain
+// falling, or the last that fell. Only KNZY's own reports: a part with no
+// reading drops.
+const WX_STEADY_INHG = 0.05;                 // under this in a day the pressure is steady
+const WX_FEEL_PCT = 10, WX_FEEL_DEW_C = 2;   // "drier", "more humid": both, the same way
+// The symbols (`briefing.weather_symbol` picks), drawn as the sun's and the
+// water's marks are, each centred on the grid.
+const WX_CLOUD = (x, y) => `<path transform="translate(${x} ${y})" d="M6.9 13.6a4.3 4.3 0 0 1-.4-8.58 5.8 5.8 0 0 1 11.1 1.2 3.75 3.75 0 0 1-.6 7.38Z"/>`;
+const WX_MARKS = {
+  clear_day: '<circle cx="12" cy="12" r="4.3"/><path d="M12 2.2v2M12 19.8v2M2.2 12h2M19.8 12h2M5.1 5.1l1.4 1.4M17.5 17.5l1.4 1.4M18.9 5.1l-1.4 1.4M6.5 17.5l-1.4 1.4"/>',
+  clear_night: '<path d="M20.2 14.3A8.6 8.6 0 1 1 9.7 3.8a6.9 6.9 0 0 0 10.5 10.5Z"/>',
+  partly_day: '<g transform="translate(0 0.6)"><path d="M4.9 11.6a4.6 4.6 0 0 1 8.3-3.9M8.9 1.9v1.5M2.6 4.3l1.1 1.1M1 10.4h1.4M15.1 4.3 14 5.4"/>' + WX_CLOUD(2.6, 7.3) + '</g>',
+  partly_night: '<g transform="translate(-1.1 0.4)"><path d="M4.3 11.2A5.6 5.6 0 0 1 9.6 2.4a4.9 4.9 0 0 0 4.9 4.9"/>' + WX_CLOUD(2.6, 7.3) + '</g>',
+  cloudy: '<g transform="translate(-0.35 0.2)"><path d="M7.2 18.8a4.9 4.9 0 0 1-.5-9.77 6.5 6.5 0 0 1 12.5 1.42 4.25 4.25 0 0 1-.7 8.35Z"/></g>',
+  fog: '<g transform="translate(0 -1.35)"><path d="M4.5 10.4a5.9 5.9 0 0 1 11.4-1.9 4 4 0 0 1 4.2 2.4M3 14.6h18M5.5 18.3h13M9 22h6"/></g>',
+  rain: '<g transform="translate(0.45 0)">' + WX_CLOUD(0, 1) + '<path d="M7.6 18.2 6.5 21.6M12.4 18.2l-1.1 3.4M17.2 18.2l-1.1 3.4"/></g>',
+  thunder: '<g transform="translate(0.45 -0.9)">' + WX_CLOUD(0, 1) + '<path d="M12.9 16.6 10 20h4l-2.6 3.4"/></g>',
+  hot_dry: '<path d="M9.3 21.6V4.9a2.7 2.7 0 0 1 5.4 0v16.7M9.3 15.6H7.6a3 3 0 0 1-3-3V9.6M14.7 13.2h1.7a3 3 0 0 0 3-3V7.4M5.6 21.6h12.8"/>',
+  hot_humid: '<g transform="translate(1 0.55)"><circle cx="9.4" cy="9.4" r="3.7"/><path d="M9.4 1.4v1.5M1.4 9.4h1.5M3.7 3.7l1.1 1.1M15.1 3.7 14 4.8M4.8 14l-1.1 1.1"/><path d="M17.4 12.6c1.9 2.2 3.2 3.9 3.2 5.7a3.2 3.2 0 0 1-6.4 0c0-1.8 1.3-3.5 3.2-5.7Z"/></g>'};
+const WX_NAMES = {clear_day: "Clear", clear_night: "Clear night", partly_day: "Partly cloudy",
+  partly_night: "Partly cloudy night", cloudy: "Cloudy", fog: "Fog", rain: "Rain", thunder: "Thunder",
+  hot_dry: "Hot and dry", hot_humid: "Hot and humid"};
+const WX_SKY = {CLR: "clear", FEW: "a few clouds", SCT: "scattered clouds", BKN: "mostly cloudy", OVC: "overcast",
+  VV: "sky hidden"};
+const WX_FALLS = {rain: "It is raining", drizzle: "It is drizzling", hail: "Hail is falling", snow: "It is snowing",
+  precipitation: "Precipitation is falling"};
+function wxAir(w) {
+  const y = w.day, d = y ? w.air_c - y.air_c : null, n = d == null ? 0 : Math.round(Math.abs(d) * 9 / 5);
+  const both = y && y.humidity_pct != null && w.humidity_pct != null;
+  const pct = both ? w.humidity_pct - y.humidity_pct : 0, dew = both ? w.dew_c - y.dew_c : 0;
+  const feel = Math.abs(pct) >= WX_FEEL_PCT && Math.abs(dew) >= WX_FEEL_DEW_C && pct * dew > 0
+    ? (pct > 0 ? "more humid" : "drier") : "";
+  return `The air is ${briefTemp(w.air_c)}`
+    + (w.humidity_pct != null ? ` with ${briefNum(`${Math.round(w.humidity_pct)}%`)} humidity` : "")
+    + (d == null ? "" : n ? `, ${dual(`${n}\u00a0°F`, `${Math.abs(d).toFixed(1)}\u00a0°C`, briefNum)} ${d > 0 ? "warmer" : "cooler"}`
+      + `${feel && ` and ${feel}`} than yesterday` : `, about the same as yesterday${feel && ` but ${feel}`}`);
+}
+function wxRain(w, B) {
+  const R = w.rain, hour = R.hour_in || 0, over = (v, span) => `${briefRain(v)} over the past ${span}`;
+  const last = Date.parse(R.last_utc || ""), now = Date.parse(B.built_utc);      // the end of the last hour with any
+  if (R.falling) {
+    const how = R.falling.kind === "rain" ? {heavy: " hard", light: " lightly"}[R.falling.how] || "" : "";
+    const some = dual(hour.toFixed(2), (hour * MM_PER_IN).toFixed(1), briefNum);
+    return `${WX_FALLS[R.falling.kind]}${how}, ` + (!R.day_in ? "too little to measure so far"
+      : !hour ? `after ${over(R.day_in, "day")}` : R.day_in > hour ? `${over(R.day_in, "day")}, ${some} of it in the past hour`
+        : over(hour, "hour"));
+  }
+  if (!R.last_utc) return `No rain in the past ${R.lookback_d > 1 ? `${R.lookback_d} days` : "day"}`;
+  if (now - last >= 864e5) return `No rain since ${onDay(new Date(last - 6e4).toISOString()).replace(" ", "\u00a0")}`;
+  const at = clockShort(R.last_utc).replace(" ", "\u00a0");
+  const by = `before ${/^12\sAM/.test(at) ? "midnight" : at}${coastDay(last) === coastDay(now) ? "" : " yesterday"}`;
+  return `${R.day_in ? briefRain(R.day_in) : "A trace"} of rain fell in the past day, the last ${
+    last >= Date.parse(w.observed_utc) ? "in the past hour" : by}`;
+}
+function briefWeatherLine(B) {
+  const w = (B.conditions || {}).weather;
+  if (!w || !w.observed_utc || !w.rain) return null;
+  const p = w.pressure_inhg, q = (w.pressure_day || {}).inhg, moved = p == null || q == null ? null : p - q;
+  const went = moved == null ? "" : `the pressure is ${
+    Math.abs(moved) < WX_STEADY_INHG - 1e-9 ? "steady" : moved > 0 ? "rising" : "falling"}`;
+  const air = w.air_c == null ? "" : wxAir(w);
+  const said = [air ? air + (went && `, and ${went}`) : went.replace("the", "The"), wxRain(w, B)].filter(Boolean).join(". ") + ".";
+  const inhg = (v, unit) => dual(`${v.toFixed(2)}${unit ? "\u00a0inHg" : ""}`, `${Math.round(v * HPA_PER_INHG)}${unit ? "\u00a0hPa" : ""}`,
+    briefNum);
+  const when = [briefAt(w.observed_utc, B),
+    [w.thunder && "thunder", w.fog && "fog", WX_SKY[w.sky]].filter(Boolean).join(", "), "METAR KNZY, North Island",
+    p == null ? "" : `${inhg(p, true)}${q == null ? "" : `, ${inhg(q)} a day ago`}`,
+    air && w.day ? `yesterday's at ${clockHeld(w.day.observed_utc)}` : "",
+    `rain from its own totals${w.rain.unread_h ? `, ${w.rain.unread_h} h not reported` : ""}`].filter(Boolean).join(" · ");
+  return {said, when, mark: WX_MARKS[w.symbol] || "", name: WX_NAMES[w.symbol] || ""};
+}
+// The Briefing's sentences under their marks, a line each: the water's, then
+// the weather's. Tapped, when each was read and by what.
+function briefConditions(B) {
+  const water = briefWaterLine(B), weather = briefWeatherLine(B);
+  return [water && {key: "water", mark: WATER_MARK, ...water}, weather && {key: "weather", ...weather}].filter(Boolean);
+}
+function briefCondLine(r) {
   const open = BRIEF_ROWS.has(r.key);
   return `<button type="button" class="brief-sun" data-brief-row="${r.key}" aria-expanded="${open}">`
-    + `<svg class="sun" viewBox="0 0 24 24" aria-hidden="true">${WATER_MARK}</svg><span>${r.said}</span></button>`
-    + `<div class="brief-when brief-when-sun"${open ? "" : " hidden"}>${r.when}</div>`;
+    + `<svg class="sun" viewBox="0 0 24 24" ${r.name ? `role="img" aria-label="${r.name}"` : 'aria-hidden="true"'}>${r.mark}</svg>`
+    + `<span>${r.said}</span></button><div class="brief-when"${open ? "" : " hidden"}>${r.when}</div>`;
 }
-function briefConditions(B) {
-  const c = B.conditions || {};
-  const w = c.weather || {}, T = c.trends || {};
-  const knzy = "METAR KNZY";
-  const out = [];
-  const row = (key, label, value, at, src, tr, extra = {}) => out.push({key, label, value, at, src,
-    dir: tr ? tr.dir : null, was: tr ? tr.was_utc : null,
-    trend: tr && tr.spark ? briefSpark(tr.spark, tr.window_h) : "",
-    window: tr && tr.window_h ? briefWindow(tr.window_h) : "", ...extra});
-  const said = briefWaterLine(B);
-  if (said) out.push({key: "water", ...said});
-  if (w.air_c != null) row("air", "Air", briefTemp(w.air_c), w.observed_utc, knzy, T.air);
-  if (w.humidity_pct != null) {
-    row("humidity", "Humidity", briefNum(`${Math.round(w.humidity_pct)}%`), w.observed_utc, knzy, T.humidity);
-  }
-  if (w.pressure_inhg != null) {
-    row("pressure", "Pressure", dual(`${w.pressure_inhg.toFixed(2)} inHg`,
-      `${Math.round(w.pressure_inhg * HPA_PER_INHG)} hPa`, briefNum), w.pressure_utc, knzy, T.pressure);
-  }
-  if ((w.precip_hour_in || 0) > 0 || (w.precip_day_in || 0) > 0) {
-    const kinds = (w.precip_kinds || []).length ? ` (${andList(w.precip_kinds)})` : "";
-    row("rain", "Rain", `${briefRain(w.precip_hour_in || 0)} in the last hour${kinds}, `
-      + `${briefRain(w.precip_day_in || 0)} in 24 h`, w.pressure_utc || w.observed_utc, knzy, null,
-        {trend: briefBars((T.rain || {}).days), window: (T.rain || {}).days ? "7 d" : ""});
-  }
-  return out;
-}
-// A row's words, for docs/briefing_wording.md: its name, value and arrow; the
-// water's, its sentence.
-const briefCondText = (r) => r.said || `${r.label} ${r.value}${r.dir ? `, ${r.dir}` : ""}`;
+// Its words, for docs/briefing_wording.md.
+const briefCondText = (r) => r.said;
 // A reading from the day before says so: the hubs' water arrives a day
 // late, as the lab loads it each night (owner's call, 2026-10-29: in the
 // tapped text only, never in the row).
 const briefAgo = (iso, B) => (coastDay(Date.parse(iso)) === coastDay(Date.parse(B.built_utc) - 864e5)
   ? `yesterday, ${clockHeld(iso)}` : briefAt(iso, B));
-// What a tapped row says: when, by what, and against when.
-const briefRowWhen = (r, B) => [r.at ? briefAt(r.at, B) : null, r.src,
-  r.dir && r.was ? `${BRIEF_AGAINST[r.dir]} ${briefAt(r.was, B)}` : null].filter(Boolean).join(" · ");
 // Which rows are open, across a redraw (not a reload).
 const BRIEF_ROWS = new Set();
-function briefCondRow(r, B) {
-  const open = BRIEF_ROWS.has(r.key);
-  return `<button type="button" class="brief-row" data-brief-row="${r.key}" aria-expanded="${open}">`
-    + `<span class="brief-key">${r.label}</span><span class="brief-dir">${briefArrow(r.dir)}</span>`
-    + `<span class="brief-val">${r.value}</span>`
-    + `<span class="brief-trend">${r.trend}<span class="brief-window">${r.window}</span></span></button>`
-    + `<div class="brief-when"${open ? "" : " hidden"}>${briefRowWhen(r, B)}</div>`;
-}
 
 // The county's beach water quality (owner's request, 2026-10-30;
 // `briefing.water_quality_story`), on the break folds' own seabed since
@@ -4138,40 +4126,26 @@ function wqSays(b, B) {
       "County of San Diego DEHQ"].filter(Boolean).join(", ") + ".",
   ].filter((x) => x !== ".");
 }
-// The station whose news is newest, picked until the reader picks (owner's
-// call, 2026-12-24): its status changing, or a result reaching us; results
-// that came together, the one sampled last.
-function wqNewest(B) {
-  const built = Date.parse(B.built_utc);
-  const at = (iso) => { const ms = Date.parse(iso || ""); return ms <= built ? ms : 0; };
-  const news = ((B.water_quality || {}).breaks || []).map((b) => {
-    const since = b.status === "Open" ? b.open_since_utc : b.status && b.event ? b.event.issued_utc : null, s = b.sample;
-    return {id: b.id, ms: Math.max(at(since), ...((s && s.results) || []).map((r) => at(r.first_seen_utc))),
-            taken: s ? `${s.date} ${s.time}` : ""};
-  });
-  news.sort((p, q) => q.ms - p.ms || (q.taken > p.taken ? 1 : q.taken < p.taken ? -1 : 0));
-  return news.length ? news[0].id : null;
-}
 const wqTone = (status) => ({Open: "wq-is-open", Advisory: "wq-is-advisory", Warning: "wq-is-warning",
   Closed: "wq-is-closed"}[status] || "wq-is-unread");
 
-// THE MAP. `WQ_PICK` is the picked station and `WQ_TAPPED` whether the reader
-// picked it, both kept across a redraw, not a reload. `WQ_SEABED` is the
-// seabed cut for it (`forecast.briefmap`), fetched with the page's other
+// THE MAP. `WQ_PICK` is the picked station, none until the reader taps one
+// (owner's call, 2027-01-01), kept across a redraw, not a reload. `WQ_SEABED`
+// is the seabed cut for it (`forecast.briefmap`), fetched with the page's other
 // payloads: null until it answers, false when it did not. The pills stand on
 // their stations without it, so only the picture waits. With no seabed, or
 // a station the county's position has not been read for, there is no map to
 // draw, and every station's line is listed instead.
-let WQ_PICK = null, WQ_TAPPED = false, WQ_SEABED = null, WQ_H = 208, WQ_SITES = [];
+let WQ_PICK = null, WQ_SEABED = null, WQ_H = 208, WQ_SITES = [];
 const wqLine = (b, says) => `<span class="wq-mark ${wqTone(b.status)}" aria-hidden="true"></span><span>${
-  says.map((x, i) => `<span class="${i === says.length - 1 ? "src" : "says"}">${x}</span>`).join("")}</span>`;
+  [["says", says.slice(0, -1).join(" ")], ["src", says[says.length - 1]]].map(([kind, words]) =>
+    `<span class="${kind}">${words}</span>`).join("")}</span>`;
 function wqBlock(B, rows) {
   const sites = B.water_quality.breaks;
   if (WQ_SEABED === false || !sites.every((b) => b.at)) {
     return `<div class="brief-block brief-wqmap">${sites.map((b, i) =>
       `<div class="brief-sun wq-line listed">${wqLine(b, rows[i].says)}</div>`).join("")}</div>`;
   }
-  if (!WQ_TAPPED) WQ_PICK = wqNewest(B);
   const i = sites.findIndex((b) => b.id === WQ_PICK);
   return `<div class="brief-block brief-wqmap"><div class="wqm" role="group" aria-label="Water quality by station"`
     + ` style="height:${WQ_H}px"></div><button type="button" class="brief-sun wq-line" id="wq-line"${i < 0 ? " hidden" : ""}>`
@@ -4294,7 +4268,6 @@ function wqPick(id) {
   const line = $("wq-line"), i = BRIEFING.water_quality.breaks.findIndex((b) => b.id === id);
   if (!line || i < 0) return;
   const was = WQ_PICK;
-  WQ_TAPPED = true;
   WQ_PICK = id === was ? null : id;
   if (WQ_PICK) line.innerHTML = wqLine(BRIEFING.water_quality.breaks[i], briefWater(BRIEFING)[i].says);
   wqMount();
@@ -4652,7 +4625,7 @@ function briefSunBlock(B, nowMs = Date.now(), sun = NOW && NOW.sun) {
   return `<button type="button" class="brief-sun" data-brief-row="sun" data-brief-sun="${briefSunId(u)}"`
     + ` aria-expanded="${open}"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true">`
     + `${BRIEF_SUN[u.rise ? "rise" : "set"]}</svg><span data-brief-sun-said>${briefSunSaid(u, nowMs)}</span></button>`
-    + `<div class="brief-when brief-when-sun"${open ? "" : " hidden"}><div>${BRIEF_SUN_WHEN}</div>`
+    + `<div class="brief-when"${open ? "" : " hidden"}><div>${BRIEF_SUN_WHEN}</div>`
     + `${seasons && `<div>${seasons}</div>`}</div>`;
 }
 const briefSunId = (u) => `${u.rise ? "rise" : "set"} ${u.at}`;
@@ -5630,13 +5603,9 @@ function briefingFold(B) {
   const nowMs = Date.now();
   const parts = briefingParts(B, nowMs);
   if (!parts) return "";
-  // NWS's alerts the top line (owner's call, 2026-10-24); the tide above
-  // the conditions (owner's call, 2026-10-23); then the water, its
-  // temperature over the county's water quality (its map since 2026-12-24),
-  // and the other conditions under it, a block of their own (owner's
-  // request, 2026-10-31, replacing water quality last).
-  const waterRows = parts.conditions.filter((r) => r.key === "water");
-  const otherRows = parts.conditions.filter((r) => r.key !== "water");
+  // NWS's alerts the top line (owner's call, 2026-10-24), then the county's
+  // water quality on its map, then the sun, the water and the weather, a
+  // sentence each with no rule between (owner's design, 2027-01-01).
   const sun = briefSunBlock(B, nowMs);
   const blocks = [
     parts.alerts.length
@@ -5645,12 +5614,11 @@ function briefingFold(B) {
     // The swell block is the Swell card's headline on every layout (owner's
     // design, 2026-11-27 on a phone, 2026-11-28 wider), and the day's tide
     // the Tide card's (owner's request, 2026-11-29), so the Briefing goes
-    // from the alerts to the day's sunrise and sunset, which stayed: the
-    // next of the two since 2026-12-20.
-    sun && `<div class="brief-block brief-sunblock">${sun}</div>`,
-    waterRows.length && `<div class="brief-block brief-cond brief-water">${waterRows.map(briefWaterBlock).join("")}</div>`,
+    // from the alerts to the water quality; the day's sunrise or sunset
+    // stayed.
     parts.water_quality.length && wqBlock(B, parts.water_quality),
-    otherRows.length && `<div class="brief-block brief-cond">${otherRows.map((r) => briefCondRow(r, B)).join("")}</div>`,
+    sun && `<div class="brief-block brief-said brief-sunblock">${sun}</div>`,
+    ...parts.conditions.map((r) => `<div class="brief-block brief-said brief-cond brief-${r.key}">${briefCondLine(r)}</div>`),
   ].filter(Boolean);
   if (!blocks.length) return "";
   // On a wide screen it stays open, with no caret (owner's call,
