@@ -37,8 +37,8 @@
       "status": "Advisory"
     }
   },
-  "last_fetch_utc": "2027-01-01T17:16:01Z",
-  "last_ok_utc": "2027-01-01T17:16:01Z",
+  "last_fetch_utc": "2027-01-01T17:27:00Z",
+  "last_ok_utc": "2027-01-01T17:27:00Z",
   "legend": {
     "1": "Warning",
     "2": "Open",
@@ -46,6 +46,45 @@
     "4": "Closed"
   },
   "module_version": "5t9EIKEuMHTjeTfWxDiBLQ",
+  "notices": {
+    "EH-050": [
+      {
+        "event_type": "Advisory",
+        "issued_utc": "2027-01-01T15:37:49Z",
+        "kind": "rain",
+        "lift_expected": "2027-01-04T08:30",
+        "rain_date": "2027-01-01"
+      }
+    ],
+    "EH-060": [
+      {
+        "event_type": "Advisory",
+        "issued_utc": "2027-01-01T15:37:49Z",
+        "kind": "rain",
+        "lift_expected": "2027-01-04T08:30",
+        "rain_date": "2027-01-01"
+      }
+    ],
+    "EH-080": [
+      {
+        "event_type": "Advisory",
+        "issued_utc": "2027-01-01T15:37:49Z",
+        "kind": "rain",
+        "lift_expected": "2027-01-04T08:30",
+        "rain_date": "2027-01-01"
+      }
+    ],
+    "IB-079": [
+      {
+        "event_type": "Advisory",
+        "issued_utc": "2027-01-01T15:37:49Z",
+        "kind": "rain",
+        "lift_expected": "2027-01-04T08:30",
+        "rain_date": "2027-01-01"
+      }
+    ]
+  },
+  "notices_utc": "2027-01-01T17:27:00Z",
   "positions": {
     "EH-050": [
       32.68184,
@@ -65,6 +104,12 @@
     ]
   },
   "positions_utc": "2027-01-01T06:08:23Z",
+  "rain": {
+    "lifted_utc": "",
+    "posted_utc": "2027-01-01T15:37:49Z",
+    "since_utc": "2026-12-29T16:30:00Z",
+    "stations": "83"
+  },
   "scripts": {
     "/sdbeachinfo/scripts/CoSD_Beach_Water_CW.MainFlow.BlockLegend.mvc.js": {
       "services": {
