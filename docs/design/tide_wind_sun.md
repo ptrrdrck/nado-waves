@@ -1913,3 +1913,30 @@ real "Offshore flow"; the pre-frontal case set by hand), 320, 390 and 1280
 px, all three settings: nothing overflows, three lines at most but for the
 desert line on "both" at 320, four. Not checked in WebKit. Test:
 `TestThePatternBox.test_pressures_follow_the_units_setting`.
+
+## The departure's average, and a surge figure: measured, nothing built (2027-01-01)
+
+Owner's questions, 2027-01-01, after the two tabs' pills read +1.3 and
++1.2 ft. Measured on CO-OPS's hourly record, 2000-2026 (BRIEFING §67).
+
+- **The tabs differ because their builds do**: one function, two build times.
+  8.3% of the time since 26 Sep, never by more than 0.1 ft. `docs.html`'s "The
+  measured departure" now says so (owner's yes). It holds for the 72 h
+  average; a shorter one needs the sentence changed (24 h: 12.8%, up to 0.3 ft).
+- **A plain 24 h average**: 14% closer over the next day, level with 72 h from
+  two days out, and in a surge worse from about a day out, because it carries
+  the surge on after it has gone.
+- **A departure that fades** (the 30-day level plus the last day's excess,
+  dying away) is closer than 72 h over the week in every year tested, 2016-2025.
+  Each forecast hour would then carry its own departure.
+- **The surf does not feel any of it**: 0.5 ft of water moves the breaking
+  height by 0.03 ft at most.
+- **A surge is the gauge over its own last 30 days, not over the tables**,
+  which it stands over all year for the sea's rise and the season. 1 Jan, 18Z:
+  1.9 ft over the tables, 1.0 of it the 30-day level and 0.9 the surge. Shown
+  from 0.5 ft, about 3 times in a usual year. "Surge", never "storm surge": Tonga's
+  tsunami passed the line in January 2022.
+- **It stays in the curve's level and is not drawn on it**: taken out, the
+  curve runs 0.4 ft low through a surge.
+- **Open, the owner's call**: the figure on the LIVE card, and where (on the
+  reading's line, or a line of its own under it); and the fading departure.

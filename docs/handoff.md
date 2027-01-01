@@ -2111,3 +2111,14 @@ Owner's request, 2027-01-01.
 106. **`app/docs.html`, the water quality paragraph**, still says a General Rain
      Advisory "is issued with its end, 72 hours after the rain", which is
      wrong -- open, the owner's wording.
+
+### Group 54: the tide's departure and a surge figure -- the docs sentence built, the rest measured; branch claude/sleepy-goodall-wctgak
+
+Owner's questions, 2027-01-01. tide_wind_sun.md, "The departure's average, and
+a surge figure"; BRIEFING §67.
+
+107. **`docs.html` says the two tabs' departure can differ by 0.1 ft** -- done.
+108. **A surge figure on LIVE's Tide card** -- measured and mocked, open, the
+     owner's call: whether, and on the reading's line or under it.
+109. **The departure fading over the forecast, in place of the 72 h mean** --
+     measured, open, the owner's call. A plain 24 h mean is not advised.
