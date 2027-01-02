@@ -1944,6 +1944,16 @@ Owner's questions, 2027-01-01, after the two tabs' pills read +1.3 and
   The rest has no one cause: KNZY's wind explains almost none of it, so it is
   not to be called wind.
 - **NOAA's prediction carries the average season** (Sa, 7.6 cm). `docs.html`
-  and `tidesite.py` say it does not: open, the owner's wording.
+  said it did not; corrected 2027-01-02 (owner's yes). `tidesite.py`'s
+  docstring still does.
+- **The barometer out of the forecast's departure** (owner's question,
+  2027-01-02): taken out alone it is no better for the first day and worse in a
+  surge; with GFS's forecast pressure put back, a 24 h mean is about a third
+  closer for three days and a quarter at five to seven (49 runs, autumn 2026).
+  It needs a new collection, GFS's sea-level pressure at one point.
+- **LIVE's Today curve on the live departure** (owner's question, same day):
+  closer for the hours ahead, closest when it eases to the 24 h mean over about
+  12 h. The hours gone by are drawn as the gauge measured them: on the live
+  figure, 1 January's 6.7 ft high would have been redrawn as 7.1.
 - **Open, the owner's call**: the figure on the LIVE card, and where (on the
   reading's line, or a line of its own under it); and the fading departure.

@@ -2123,7 +2123,12 @@ a surge figure"; BRIEFING §67.
 109. **The departure fading over the forecast, in place of the 72 h mean** --
      measured, open, the owner's call. A plain 24 h mean is not advised.
 110. **The departure broken down by cause** (the sea's rise, El Niño, low
-     pressure, the rest), in place of 108's single figure -- measured, open, the
-     owner's call.
-111. **`docs.html` and `tidesite.py` say the prediction knows nothing of the
-     season**; it carries the average one -- open, the owner's wording.
+     pressure, the rest), in place of 108's single figure -- measured, and mocked
+     two ways in the private artifact "Nado Waves mock: the tide's departure by
+     cause"; open, the owner's pick.
+111. **`docs.html` no longer says the prediction knows nothing of the season**
+     -- done. `tidesite.py`'s docstring still says it.
+112. **LIVE's Today curve on the live departure**, easing to the 24 h mean, the
+     hours gone by as measured -- measured and in the mock, open.
+113. **The Forecast tide less the barometer, GFS's pressure put back** --
+     measured, open; needs a collector for GFS's pressure. Replaces 109.

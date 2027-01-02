@@ -769,7 +769,7 @@ On Forecast the Tide card draws the same curve around the hour you pick, in a bo
 
 ### [tide-departure] The measured departure
 
-The harmonic prediction is tied to sea level as it was in 1983–2001, and knows nothing of the rise since or of the season. So the gauge's measured level less its prediction, averaged over the last 3 days, is added to the predicted turn's height and to every forecast hour's tide. The measured level itself never gets it, because the departure *is* measured minus predicted. The figure the Tide cards show beside *Harmonic* is that departure carried to the open coast, as the curve carries it: 0.944 of the bay's. The two tabs can differ by 0.1 ft (0.03 m), because “LIVE” re-measures the departure at every collection and Forecast keeps the one its run was computed with.
+The harmonic prediction is tied to sea level as it was in 1983–2001, and knows nothing of the rise since. So the gauge's measured level less its prediction, averaged over the last 3 days, is added to the predicted turn's height and to every forecast hour's tide. The measured level itself never gets it, because the departure *is* measured minus predicted. The figure the Tide cards show beside *Harmonic* is that departure carried to the open coast, as the curve carries it: 0.944 of the bay's. The two tabs can differ by 0.1 ft (0.03 m), because “LIVE” re-measures the departure at every collection and Forecast keeps the one its run was computed with.
 
 ```
 departure = mean(measured − predicted) over the last 72 hours
