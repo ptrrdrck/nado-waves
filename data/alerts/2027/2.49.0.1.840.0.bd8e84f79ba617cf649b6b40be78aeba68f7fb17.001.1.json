@@ -1,0 +1,138 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.bd8e84f79ba617cf649b6b40be78aeba68f7fb17.001.1",
+    "type": "Feature",
+    "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+            [
+                [
+                    -117.3,
+                    33.01
+                ],
+                [
+                    -116.96,
+                    33.15
+                ],
+                [
+                    -116.85,
+                    32.89
+                ],
+                [
+                    -116.72,
+                    32.6
+                ],
+                [
+                    -116.91,
+                    32.55
+                ],
+                [
+                    -117.13,
+                    32.54
+                ],
+                [
+                    -117.12,
+                    32.53
+                ],
+                [
+                    -117.13,
+                    32.53
+                ],
+                [
+                    -117.2,
+                    32.77
+                ],
+                [
+                    -117.3,
+                    33.01
+                ]
+            ]
+        ]
+    },
+    "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.bd8e84f79ba617cf649b6b40be78aeba68f7fb17.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.bd8e84f79ba617cf649b6b40be78aeba68f7fb17.001.1",
+        "areaDesc": "San Diego County Coastal Areas; San Diego County Inland Valleys",
+        "geocode": {
+            "SAME": [
+                "006073"
+            ],
+            "UGC": [
+                "CAZ043",
+                "CAZ050"
+            ]
+        },
+        "affectedZones": [
+            "https://api.weather.gov/zones/forecast/CAZ043",
+            "https://api.weather.gov/zones/forecast/CAZ050"
+        ],
+        "references": [],
+        "sent": "2027-01-01T19:09:00-08:00",
+        "effective": "2027-01-01T19:09:00-08:00",
+        "onset": "2027-01-01T19:09:00-08:00",
+        "expires": "2027-01-01T19:45:00-08:00",
+        "ends": null,
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Observed",
+        "urgency": "Expected",
+        "event": "Special Weather Statement",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Special Weather Statement issued January 1 at 7:09PM PST by NWS San Diego CA",
+        "description": "At 709 PM PST, Doppler radar was tracking a line of showers extending\nfrom over Rancho Santa Fe to over San Ysidro, moving east at 40 mph.\n\nHAZARD...Wind gusts up to 40 mph. Additionally, a brief, weak tornado\ncannot be ruled out.\n\nSOURCE...Radar indicated.\n\nIMPACT...Gusty winds could knock down tree limbs and blow around\nunsecured objects.\n\nLocations impacted include...\nChula Vista, El Cajon, Encinitas, National City, La Mesa, Poway,\nImperial Beach, Ramona, Coronado and Del Mar.",
+        "instruction": "Monitor the weather situation closely and be alert for threatening\nweather conditions.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+            "AWIPSidentifier": [
+                "SPSSGX"
+            ],
+            "WMOidentifier": [
+                "WWUS86 KSGX 020309"
+            ],
+            "NWSheadline": [
+                "A LINE OF SHOWERS WILL IMPACT SOUTHWESTERN SAN DIEGO COUNTY UNTIL 745 PM PST"
+            ],
+            "eventMotionDescription": [
+                "2027-01-02T03:08:00-00:00...storm...250DEG...34KT...33.04,-117.21 32.82,-117.12 32.56,-117.01"
+            ],
+            "maxWindGust": [
+                "40 MPH"
+            ],
+            "maxHailSize": [
+                "0.00"
+            ],
+            "BLOCKCHANNEL": [
+                "EAS",
+                "NWEM",
+                "CMAS"
+            ],
+            "EAS-ORG": [
+                "WXR"
+            ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+            "SAME": [
+                "SPS"
+            ],
+            "NationalWeatherService": [
+                "SPS"
+            ]
+        }
+    }
+}
