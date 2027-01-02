@@ -2,7 +2,9 @@
   "660494": {
     "break": "coronado_south",
     "fix_utc": "2026-12-10T23:58:14Z",
+    "in_water": false,
     "km_from_break": 0.67,
+    "last_fix_utc": "2027-01-01T23:58:15Z",
     "lat": 32.674888,
     "lon": -117.181399,
     "receiver": "667381"
@@ -10,7 +12,9 @@
   "660495": {
     "break": "coronado_center",
     "fix_utc": "2026-11-30T23:58:33Z",
+    "in_water": false,
     "km_from_break": 0.49,
+    "last_fix_utc": "2027-01-01T23:58:26Z",
     "lat": 32.678177,
     "lon": -117.187467,
     "receiver": "667382"

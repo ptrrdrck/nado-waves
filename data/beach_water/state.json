@@ -37,8 +37,8 @@
       "status": "Advisory"
     }
   },
-  "last_fetch_utc": "2027-01-02T05:36:34Z",
-  "last_ok_utc": "2027-01-02T05:36:34Z",
+  "last_fetch_utc": "2027-01-02T05:46:48Z",
+  "last_ok_utc": "2027-01-02T05:46:48Z",
   "legend": {
     "1": "Warning",
     "2": "Open",
@@ -84,7 +84,7 @@
       }
     ]
   },
-  "notices_utc": "2027-01-02T05:36:34Z",
+  "notices_utc": "2027-01-02T05:46:48Z",
   "positions": {
     "EH-050": [
       32.68184,
