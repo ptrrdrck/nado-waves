@@ -1932,11 +1932,18 @@ Owner's questions, 2027-01-01, after the two tabs' pills read +1.3 and
 - **The surf does not feel any of it**: 0.5 ft of water moves the breaking
   height by 0.03 ft at most.
 - **A surge is the gauge over its own last 30 days, not over the tables**,
-  which it stands over all year for the sea's rise and the season. 1 Jan, 18Z:
+  which it stands over for the sea's rise and, this winter, El Niño. 1 Jan, 18Z:
   1.9 ft over the tables, 1.0 of it the 30-day level and 0.9 the surge. Shown
   from 0.5 ft, about 3 times in a usual year. "Surge", never "storm surge": Tonga's
   tsunami passed the line in January 2022.
 - **It stays in the curve's level and is not drawn on it**: taken out, the
   curve runs 0.4 ft low through a surge.
+- **What the departure is made of** (owner's question, 2027-01-02). 1 Jan, 18Z,
+  feet at the coast: the sea's rise since 1992 0.25, El Niño 0.79 (the rest of
+  the 30-day level), low pressure 0.43 (1 cm a hPa, worked out), the rest 0.46.
+  The rest has no one cause: KNZY's wind explains almost none of it, so it is
+  not to be called wind.
+- **NOAA's prediction carries the average season** (Sa, 7.6 cm). `docs.html`
+  and `tidesite.py` say it does not: open, the owner's wording.
 - **Open, the owner's call**: the figure on the LIVE card, and where (on the
   reading's line, or a line of its own under it); and the fading departure.

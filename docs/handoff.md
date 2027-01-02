@@ -2122,3 +2122,8 @@ a surge figure"; BRIEFING §67.
      owner's call: whether, and on the reading's line or under it.
 109. **The departure fading over the forecast, in place of the 72 h mean** --
      measured, open, the owner's call. A plain 24 h mean is not advised.
+110. **The departure broken down by cause** (the sea's rise, El Niño, low
+     pressure, the rest), in place of 108's single figure -- measured, open, the
+     owner's call.
+111. **`docs.html` and `tidesite.py` say the prediction knows nothing of the
+     season**; it carries the average one -- open, the owner's wording.
