@@ -247,6 +247,16 @@ jobs:
           set -euo pipefail
           python -m collector.tide
 
+      # Whether NOAA has an El Niño in force, which is what lets the Tide
+      # cards call a row of the departure by that name (forecast.departure;
+      # owner's question, 2027-01-02). CPC says so once a month, so its page is
+      # read once a day; a failed read leaves the stored file, which lapses
+      # after ten days. Denied from a session.
+      - name: El Niño status (NOAA CPC)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python -m collector.enso --max-age-hours 24
+
       # 46232's standard met, for the Briefing's water when no hub reading is
       # current (owner's call, 2026-10-31: on collect.yml's throttled
       # schedule it went past 6 h twice on 30-31 Oct, with the hubs' water

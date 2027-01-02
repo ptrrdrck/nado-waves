@@ -1913,3 +1913,122 @@ real "Offshore flow"; the pre-frontal case set by hand), 320, 390 and 1280
 px, all three settings: nothing overflows, three lines at most but for the
 desert line on "both" at 320, four. Not checked in WebKit. Test:
 `TestThePatternBox.test_pressures_follow_the_units_setting`.
+
+## The departure's average, and a surge figure: measured (2027-01-01)
+
+Owner's questions, 2027-01-01, after the two tabs' pills read +1.3 and
++1.2 ft. Measured on CO-OPS's hourly record, 2000-2026 (BRIEFING §67).
+
+- **The tabs differ because their builds do**: one function, two build times.
+  8.3% of the time since 26 Sep, never by more than 0.1 ft. `docs.html`'s "The
+  measured departure" now says so (owner's yes), with no figure since
+  2027-01-02: 0.1 ft held only for the 72 h average on both tabs.
+- **A plain 24 h average**: 14% closer over the next day, level with 72 h from
+  two days out, and in a surge worse from about a day out, because it carries
+  the surge on after it has gone.
+- **A departure that fades** (the 30-day level plus the last day's excess,
+  dying away) is closer than 72 h over the week in every year tested, 2016-2025.
+  Each forecast hour would then carry its own departure.
+- **The surf does not feel any of it**: 0.5 ft of water moves the breaking
+  height by 0.03 ft at most.
+- **A surge is the gauge over its own last 30 days, not over the tables**,
+  which it stands over for the sea's rise and, this winter, El Niño. 1 Jan, 18Z:
+  1.9 ft over the tables, 1.0 of it the 30-day level and 0.9 the surge. Shown
+  from 0.5 ft, about 3 times in a usual year. "Surge", never "storm surge": Tonga's
+  tsunami passed the line in January 2022.
+- **It stays in the curve's level and is not drawn on it**: taken out, the
+  curve runs 0.4 ft low through a surge.
+- **What the departure is made of** (owner's question, 2027-01-02). 1 Jan, 18Z,
+  feet at the coast: the sea's rise since 1992 0.25, El Niño 0.79 (the rest of
+  the 30-day level), low pressure 0.43 (1 cm a hPa, worked out), the rest 0.46.
+  The rest has no one cause: KNZY's wind explains almost none of it, so it is
+  not to be called wind.
+- **NOAA's prediction carries the average season** (Sa, 7.6 cm). `docs.html`
+  and `tidesite.py`'s docstring said it did not; corrected 2027-01-02.
+- **The barometer out of the forecast's departure** (owner's question,
+  2027-01-02): taken out alone it is no better for the first day and worse in a
+  surge; with GFS's forecast pressure put back, a 24 h mean is about a third
+  closer for three days and a quarter at five to seven (49 runs, autumn 2026).
+  It needs a new collection, GFS's sea-level pressure at one point.
+- **LIVE's Today curve on the live departure** (owner's question, same day):
+  closer for the hours ahead, closest when it eases to the 24 h mean over about
+  12 h. The hours gone by are drawn as the gauge measured them: on the live
+  figure, 1 January's 6.7 ft high would have been redrawn as 7.1.
+- **Easing, exactly**: departure h hours ahead = the last 24 h's mean + (now's
+  less that mean) x e^(-h/12), so the gap halves about every 8 h. Any e-folding
+  from 8 to 36 h scores within 2% over a day (2016-2025); surges prefer 6-8, ordinary
+  days 16-24, and 12 sits between.
+- **One row for El Niño, never split from its Kelvin waves** (owner's question,
+  2027-01-02): a Kelvin wave raises the water by thickening the warm layer, so
+  the two are one height, not two to add. Named "El Niño" only while NOAA has one
+  in force and the row is 0.3 ft or more, which the 30-day level passed in three
+  winters of 2000-2027 (2014-15, 2015-16, this one); otherwise "Ocean running
+  high" or "low".
+- **The last row is "Wind and prediction error"** (proposed). 70% of its variance
+  is real water that stays over a day, which La Jolla shares (r 0.92); wind
+  here and offshore explains 11-22% of that, south wind raising it.
+- **The same line on the Forecast card** (owner's question): mocked. Its
+  pressure is the forecast's for the hour, the other three carried from the gauge.
+  Rows are rounded so that they add up to the line.
+- **Built 2027-01-02**, all of it but the surge figure: the next section. Mock:
+  the private artifact "Nado Waves mock: the tide's departure by cause".
+
+## Over the tide tables: the line, LIVE's curve and Forecast's tide (2027-01-02)
+
+Owner: "Yes build all of it". `forecast/departure.py`; measured in the section
+above and BRIEFING §67. One departure is no longer carried by both tabs: each
+works out its own, for its own job.
+
+- **The line**, under the height on both Tide cards: "1.9 ft over the tide
+  tables" ("under" when it is), folding open to four rows. One open state for
+  both tabs, shut by default, kept through the visit. On LIVE it lies on the
+  water, in the card's ink, and greys with the reading. The pill keeps the whole
+  "Harmonic +1.9 ft" (owner: "Don't shorten the harmonic label").
+- **The rows**: sea-level rise since 1992 (2.34 mm a year), the rest of the
+  30-day median ("El Niño" only while NOAA has an Advisory in force and the row
+  is 0.3 ft or more, else "Ocean running high" or "low"), "Low pressure" or
+  "High pressure" (1 cm a hPa against KNZY's own 30-day median), and "Wind and
+  prediction error", what they leave. Each unit is rounded for itself and the
+  last row is what is left of the rounded whole, so they always add up to the
+  line. Without 60% of the month's hours, or a pressure within 2 h, the line
+  stands alone with no caret.
+- **LIVE's figure is the gauge's last hour, averaged.** On one reading its 0.1
+  ft changes at 25% of readings (44% on 1 January); over an hour, 5% (7%), and
+  the curve ahead is no worse from 3 h on (rms .095 against .095 ft at 3 h, .065
+  against .057 at 1 h). It is the harbour's own slop that goes.
+- **The Today curve** is the gauge's for the hours gone by, each point averaged
+  over the half hour either side (drawn from single readings it was four times
+  as rough as the prediction; so, as smooth), a gap left a gap. Ahead it is the
+  prediction plus the day's mean plus e^(-h/12) of what now stands over it. The
+  turns carry the same, each at its own hour; a turn with no gauge round it is
+  the prediction with now's departure. The Phase fold's quoted turns are these.
+- **Forecast's tide**: the last 24 h's mean with the barometer out of it, plus
+  GFS's pressure for each hour; rows, turns, curve and breaking depth alike. So
+  each hour has its own `departure_m` and `pressure_m`. Without the pressure, or
+  without the month of KNZY it is read against, it is the 72 h mean as before,
+  the line alone, and the run's warnings say so.
+- **GFS's pressure** (`collector/gfspressure.py`): the run's own cycle, every 3 h
+  to 168 h at one point, by byte range from NOAA's bucket, about 80 KB an hour
+  and 3.5 s in all. Actions runs on bare Python, so the GRIB2 is decoded here:
+  template 5.3 alone, matched to ecCodes on four real messages to 1.5e-11;
+  anything else is refused. All of a run or none of it. Less KNZY over 49 runs:
+  -0.31 to +0.27 hPa on the mean out to 120 h, -0.95 at 168 h, so none is taken
+  off.
+- **NOAA's El Niño status** (`collector/enso.py` -> `data/tide/enso.json`): the
+  Climate Prediction Center's monthly page, read once a day from Actions (denied
+  from a session). A page it cannot read leaves the stored file, which stops
+  counting after 10 days.
+- **The Briefing's "tide height" needs 0.1 ft.** Every build re-measures the
+  departure, and every turn's rounded height was news: on December's builds 13.6
+  updates a day as it was, 92 with the live figure. A coming turn now has to
+  move 0.1 ft from what was last said: 6.4 a day (0.2 ft: 1.4; 0.3 ft: 0.3). A
+  turn gone by is never news (`briefing.tide_steady`).
+- **The Departure chart keeps its 3-day mean**, no longer labelled as what the
+  forecast adds.
+- **Checked** in Chromium at 320, 390, 820 and 1440 px and WebKit at 390 and
+  1440, both themes: no overflow, no errors, the sums right. Tapped open at 393 px
+  and 3x: 60 frames a second, 8-14 steps, one late frame of about 0.15 s at a
+  quarter of the speed; the water does not move; a sideways swipe begun on the
+  line still turns the page. Not tried on an iPhone.
+- **Not measured yet**: how the Forecast tide does live. One autumn of GFS runs
+  stands behind it (BRIEFING §67).

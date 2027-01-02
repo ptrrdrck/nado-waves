@@ -1158,20 +1158,65 @@ def test_the_tide_curves_departure_is_what_the_curve_carries_at_the_coast():
     """2026-12-03: the LIVE Tide box's pill read the bay's departure (+1.6
     ft) beside a curve that carries it through the coast's transfer, and
     beside Forecast's +1.5 ft, which already did. The curve and its label
-    now say the same amount: the departure times `tidesite.RATIO`."""
+    now say the same amount: the departure times `tidesite.RATIO`. Since
+    2027-01-02 that is the gauge's last hour's, easing toward the day's mean
+    ahead and as measured behind (`forecast.departure`)."""
 
-    from forecast.tidesite import RATIO, anomaly, coast_predicted, predicted_series
+    from datetime import timedelta
+
+    from forecast import departure
+    from forecast.tidesite import RATIO, coast_height
 
     at = datetime(2026, 10, 23, 21, 50, tzinfo=timezone.utc)
     got = bf.tide_story({"tide_station": "9410170"}, Path("data"), at)
-    departure, _ = anomaly(Path("data"), at)
-    assert departure is not None
-    assert got["departure_m"] == round(RATIO * departure, 3)
-    # And it is what the curve added: with and without it, one stamp apart.
-    t = _at(got["start_utc"])
-    predicted = predicted_series(Path("data"))
-    added = coast_predicted(predicted, t, departure) - coast_predicted(predicted, t)
-    assert abs(added - got["departure_m"]) < 0.001
+    held = departure.live(Path("data"), at)
+    assert got["departure_m"] == round(RATIO * held.now_m, 3)
+    assert got["read_utc"] == held.at.strftime("%Y-%m-%dT%H:%M:%SZ") <= "2026-10-23T21:50:00Z"
+    curve, added = dict((t, v) for t, v in got["curve"]), []
+    for stamp, height in curve.items():
+        t = datetime.fromtimestamp(stamp, timezone.utc)
+        lead = timedelta(0) if t <= held.at else timedelta(minutes=3)
+        added.append((t, height - coast_height(departure.between(held.hours, t + lead))))
+    near = min(added, key=lambda a: abs(a[0] - held.at))
+    assert abs(near[1] - got["departure_m"]) < 0.01
+    # The day's whole curve is drawn, its turns on it.
+    assert len(curve) == 49
+    for turn in got["turns"]:
+        t = _at(turn["valid_utc"]).timestamp()
+        a, b = max(s for s in curve if s <= t), min(s for s in curve if s >= t)
+        assert min(curve[a], curve[b]) - 0.05 < turn["height_m"] < max(curve[a], curve[b]) + 0.05
+
+
+def _tide_build(heights, read="2027-01-01T18:06:00Z", day="2027-01-01", swell="SW 14 s"):
+    turns = [{"valid_utc": f"2027-01-0{d}T{h}:00Z", "height_m": m, "event": e}
+             for (d, h, e), m in zip([(1, "12:17", "high"), (1, "19:45", "low"), (2, "01:47", "high")], heights)]
+    text = {"alerts": [], "swell": [swell], "water_quality": [],
+            "tides": [f"{t['event']} {t['height_m'] * 3.28084:.1f} ft ({t['height_m']:.2f} m)" for t in turns]}
+    return {"built_utc": read, "tide": {"day": day, "turns": turns, "read_utc": read}, "text": text,
+            "update_words": text["swell"] + text["tides"]}
+
+
+def test_a_tide_height_is_news_once_it_has_moved_a_tenth_of_a_foot():
+    """2027-01-02: the departure is re-measured at every reading. Word for
+    word the Briefing would have been updated 92 times a day in December."""
+
+    first, kept = bf.settle(None, _tide_build([2.0, 0.8, 1.4]))
+    assert kept and first["tide"]["said_m"] == [2.0, 0.8, 1.4]
+    # 2 cm: this build's own turns on the page, and no update.
+    small, kept = bf.settle(first, _tide_build([2.0, 0.82, 1.42]))
+    assert not kept and small["key"] == first["key"] and small["tide"]["turns"][1]["height_m"] == 0.82
+    # A turn gone by is the gauge's own, however far it moved.
+    gone, kept = bf.settle(first, _tide_build([2.1, 0.8, 1.4]))
+    assert not kept
+    # Small steps add up against what was last said, kept for another reason or not.
+    other, kept = bf.settle(first, _tide_build([2.0, 0.82, 1.42], swell="SW 15 s"))
+    assert kept and other["tide"]["said_m"] == [2.0, 0.8, 1.4]
+    moved, kept = bf.settle(other, _tide_build([2.0, 0.835, 1.43], swell="SW 15 s"))
+    assert kept and moved["announced"] and [c["kind"] for c in moved["changes"]] == ["tide.heights"]
+    assert moved["tide"]["said_m"] == [2.0, 0.835, 1.43]
+    # A new day is always news.
+    day, kept = bf.settle(first, _tide_build([2.0, 0.8, 1.4], day="2027-01-02"))
+    assert day["tide"]["said_m"] == [2.0, 0.8, 1.4]
 
 def test_a_bin_mem_cannot_read_is_read_as_the_chain_reads_it():
     """2026-10-27: 25 Oct 00Z holds a bin at 0.11 Hz whose moments MEM

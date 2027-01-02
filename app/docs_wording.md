@@ -476,7 +476,7 @@ Every card's provenance sits in its title row, across from the title: the statio
 
 The dot sits inside a thin ring that empties clockwise from the moment the reading was taken to when the next is due, so the ring is the countdown, drawn. While the reading is on time the dot is green. Once the next one is due the ring has emptied and the dot fades in and out. Once it is overdue the dot is red, with no ring; the word beside it still shows the age, and a tap shows the red “Overdue” count for five seconds. The dot and the countdown change together, from the same two instants. With reduced motion on, a due dot holds at half strength instead of fading.
 
-On Forecast, every card's provenance sits in its title row the same way, with no dot, because a model run is not a feed arriving on a clock. The swell: “NDBC 46232”, the buoy the model is read at, with “GFS-Wave” in grey beside it; a tap shows the run and how far ahead of the hour it was made, as in “Oct 15 at 5:00 AM, 9 h ahead”. The local wind: “NWS”, with the forecast grid cell beside it; a tap shows when the National Weather Service last updated that grid, which under a past hour is the update the build that showed it read. The tide: “NOAA 9410170”, with “Harmonic” and the gauge's measured departure from the prediction over the last 3 days that the hour carries beside it, as in “Harmonic +1.5 ft”, or “Harmonic” alone when it carries none; a tap shows when the build last measured that departure and worked the hours out, which under a past hour is the build that showed it. As on LIVE, the tap's text shows for 5 seconds, then the grey text again. The hour itself is the one in the bar above the cards.
+On Forecast, every card's provenance sits in its title row the same way, with no dot, because a model run is not a feed arriving on a clock. The swell: “NDBC 46232”, the buoy the model is read at, with “GFS-Wave” in grey beside it; a tap shows the run and how far ahead of the hour it was made, as in “Oct 15 at 5:00 AM, 9 h ahead”. The local wind: “NWS”, with the forecast grid cell beside it; a tap shows when the National Weather Service last updated that grid, which under a past hour is the update the build that showed it read. The tide: “NOAA 9410170”, with “Harmonic” and the [measured departure](#tide-departure) from the prediction that the hour carries beside it, as in “Harmonic +1.5 ft”, or “Harmonic” alone when it carries none; a tap shows when the build last measured that departure and worked the hours out, which under a past hour is the build that showed it. As on LIVE, the tap's text shows for 5 seconds, then the grey text again. The hour itself is the one in the bar above the cards.
 
 On “LIVE” the Buoys tab also shows NDBC 46086 at San Clemente Basin, 81 km west-south-west. It is read the same way as 46232: the combined height of its directional spectrum, and its [swell trains](#swell-trains), with a train fed from two directions naming both. It is not open ocean: it sits inside the south break's window, the only buoy besides NDBC 46232 that does, and outside North's and Center's. It is still not carried to any break, because a buoy 81 km out is not the sea at the beach and NDBC 46232 has no stand-in, and no number on any other tab comes from it. Its spectra are stamped every half hour, at :20 and :50, so it has its own observed time and its own [countdown](#swell-countdown), measured on its own readings.
 
@@ -752,7 +752,7 @@ It is the last 30 minutes, not this instant. A line through readings up to half 
 
 ### [tide-waterline] The waterline
 
-The water behind the card on “LIVE” is seen from the side, and its surface stands at the height the card says. It rises and falls with each new reading, on one scale that never changes: −3 ft (−0.9 m) just above the *Today* box, 9.5 ft (2.9 m) near the top of the card. So a king tide stands higher than a neap's, and there is room for every level the gauge has measured, about −2.9 to 8.2 ft (−0.9 to 2.5 m) once carried to the open coast. The level is measured, so a storm's surge is already in it; the surf's run up the sand is not. The two waves on it drift faster the faster the tide is moving, and all but stop when the card says slack. Their shape is a drawing: nothing measured them. Three hours after the gauge's last reading the water goes.
+The water behind the card on “LIVE” is seen from the side, and its surface stands at the height the card says. It rises and falls with each new reading, on one scale that never changes: −3 ft (−0.9 m) just above the *Today* box, 9.5 ft (2.9 m) near the top of the card. Opening the line under the height moves the box and not the water. So a king tide stands higher than a neap's, and there is room for every level the gauge has measured, about −2.9 to 8.2 ft (−0.9 to 2.5 m) once carried to the open coast. The level is measured, so a storm's surge is already in it; the surf's run up the sand is not. The two waves on it drift faster the faster the tide is moving, and all but stop when the card says slack. Their shape is a drawing: nothing measured them. Three hours after the gauge's last reading the water goes.
 
 ### [tide-turn] The next high or low
 
@@ -763,21 +763,46 @@ The highs and lows are NOAA's own prediction of high and low water, computed fro
 
 ### [tide-day] The day's tide
 
-On “LIVE”, under the reading, a box titled *Today* holds today's tide as a curve, from midnight to midnight at Coronado, never past it: the harmonic prediction at the open coast with the gauge's [departure](#tide-departure), as the card carries it. The box's title row says *Predicted*, and *Harmonic* with the departure the curve carries, as in “Harmonic +1.6 ft”, or *Harmonic* alone when there is none. Under the title a line counts down to the next high or low by your own clock, as in “Low turn in ~47 min”, and says *now* from five minutes before it to five after; the “~” is because the water turns a few minutes either side of NOAA's time, typically about 3 and on the flattest turns up to about 40. The curve runs to the box's sides, its labels kept just inside them. Each high and low has its height by its dot and its time under the curve, and a line from under the dot runs along the curve's foot to the middle of its time, so two turns close together keep their times apart and each time still points at its own turn. The hours already gone, and their turns, are grey; an open dot marks where the tide is now, a ring rippling out of it every few seconds; the day is the lighter band, and nights take the box's colour. The next high or low is the first one drawn dark; late in the evening, once the day's last has passed, the next is tomorrow's and is not on the curve, though the line above it still names it.
+On “LIVE”, under the reading, a box titled *Today* holds today's tide as a curve, from midnight to midnight at Coronado, never past it. The hours gone by are as the gauge measured them, averaged over the hour around each point; the hours to come are the harmonic prediction at the open coast with the gauge's [departure](#tide-departure) added. The box's title row says *Predicted*, and *Harmonic* with the departure as it is now, as in “Harmonic +1.6 ft”, or *Harmonic* alone when there is none. Under the title a line counts down to the next high or low by your own clock, as in “Low turn in ~47 min”, and says *now* from five minutes before it to five after; the “~” is because the water turns a few minutes either side of NOAA's time, typically about 3 and on the flattest turns up to about 40. The curve runs to the box's sides, its labels kept just inside them. Each high and low has its height by its dot and its time under the curve, and a line from under the dot runs along the curve's foot to the middle of its time, so two turns close together keep their times apart and each time still points at its own turn. The hours already gone, and their turns, are grey; an open dot marks where the tide is now, a ring rippling out of it every few seconds; the day is the lighter band, and nights take the box's colour. The next high or low is the first one drawn dark; late in the evening, once the day's last has passed, the next is tomorrow's and is not on the curve, though the line above it still names it.
 
 On Forecast the Tide card draws the same curve around the hour you pick, in a box titled *24 hr*: 24 hours of the run's own tide, 6 before that hour and 18 after it, so the hour sits a quarter of the way in, where the charts keep the present. The open dot marks the picked hour, without the ring; the curve is grey before it and dark after. Hours the run does not reach are left empty, never filled in. Under an hour from an earlier run there is no curve, because that card's tide is the earlier build's and the curve would be this run's.
 
 ### [tide-departure] The measured departure
 
-The harmonic prediction is tied to sea level as it was in 1983–2001, and knows nothing of the rise since or of the season. So the gauge's measured level less its prediction, averaged over the last 3 days, is added to the predicted turn's height and to every forecast hour's tide. The measured level itself never gets it, because the departure *is* measured minus predicted. The figure the Tide cards show beside *Harmonic* is that departure carried to the open coast, as the curve carries it: 0.944 of the bay's.
+The harmonic prediction is tied to sea level as it was in 1983–2001. It knows nothing of the rise since, of an El Niño, or of the weather. So the gauge's measured level less its prediction, the departure, is carried to the open coast (0.944 of the bay's) and added to the tide still to come. Both Tide cards say it in a line under the height, as in “1.9 ft over the tide tables”, and beside *Harmonic*. The measured level itself never gets it, because the departure *is* measured minus predicted.
+
+The two tabs can show different departures, because each works it out for its own job:
+
+- **“LIVE”** takes the gauge's last hour, averaged, because a single reading carries the harbour's own slop. The rest of today's curve starts there and eases toward the last 24 hours' average, the gap between the two halving about every 8 hours.
+- **Forecast** allows for the weather to come. The sea stands about 1 cm higher for each hPa (0.03 inHg) the air presses less. So the last 24 hours' average is taken with the pressure's part removed, and the pressure NOAA's GFS model forecasts for each hour puts it back. If that forecast cannot be had, every hour carries the last 3 days' average as it stands.
 
 ```
-departure = mean(measured − predicted) over the last 72 hours
+LIVE      departure(h) = day + (now − day) · e^(−h/12)
+Forecast  departure(h) = calm day − 1 cm · (P(h) − P usual)
 
-worked hour: +0.255 m over 73 hourly pairs
+worked hour: 10:06 AM, January 1, 2027, the gauge's last hour +0.60 m and its last day
++0.45 m, so +0.52 m by 6:24 PM. Forecast that morning: a calm day's +0.36 m, and
+995.5 hPa forecast for 4 PM against a usual 1017.2, so +0.57 m
 ```
 
 Breaking needs it. Without a departure the forecast computes no breaking height at all, rather than breaking the waves in water about 0.2 m too shallow.
+
+### [tide-causes] What the departure is made of
+
+Tap the line under the height and it opens into four causes, rounded so that they add up to it. At 10 AM on January 1, 2027:
+
+| Row | Feet | How it is worked out |
+|---|---|---|
+| Sea-level rise since 1992 | +0.3 | 2.3 mm a year, this gauge's own rate, from the middle of the years the tables stand on |
+| El Niño | +0.8 | The rest of the last 30 days' middle departure |
+| Low pressure | +0.4 | 1 cm for each hPa KNZY's pressure is under its own 30-day middle; on Forecast, GFS's pressure for the hour. Over it, the row reads *High pressure* and takes away |
+| Wind and prediction error | +0.5 | What is left |
+
+The second row says *El Niño* only while NOAA has an El Niño Advisory in force and the row is 0.3 ft (0.09 m) or more, which has happened in three winters since 2000. Otherwise it reads *Ocean running high* or *Ocean running low*. A Kelvin wave has no row of its own: it is how an El Niño's warm water arrives, one height and not two.
+
+The last row is a remainder, not a measurement of wind. Most of it is real water, because the open-coast gauge at La Jolla shows it too, and much of that is probably water that wind has pushed up against the coast, often far to the south. The wind measured here and offshore explains at most about a fifth of it. The rest of the row is what the prediction gets wrong. On Forecast only the pressure changes from hour to hour; the other three are carried from the gauge.
+
+When there is too little of the last month's readings to work the causes out, the line stands alone and does not open.
 
 ### [tide-phase] The tide's phase
 
@@ -909,7 +934,7 @@ On the same hours and the same window as the Swell charts. Both are read straigh
 - **Tide**
   The gauge's sample at each hour exactly, carried to the open coast as the card's is, to the newest sample: it ends at the present like the charts beside it. The card's predicted day, in its box, is this tab's one modelled thing.
 - **Departure**
-  The gauge's measured level less its prediction at each hour, on the open coast, with the 3-day mean of it that the forecast's tide carries.
+  The gauge's measured level less its prediction at each hour, on the open coast, with its 3-day mean.
 
 Night, from sunset to sunrise at the center break, is shaded behind the tide on both tabs, so a low tide in the dark reads apart from one at dawn. Sunrise and sunset are worked out from the sun's position with NOAA's solar equations, not measured.
 
@@ -954,9 +979,11 @@ The Shore direction “how often” bars and the Departure view are the “LIVE�
 | NDBC 46232, Point Loma South | Hourly directional spectrum, 64 bands; position from NDBC's metadata | “LIVE” swell and its Origin, every chart's buoy line, the blue line |
 | NDBC 46047 and NDBC 46086, Tanner Bank and San Clemente Basin | Hourly directional spectra | Origin's direction (NDBC 46047), the hurricane match (both) |
 | NDBC 46086, San Clemente Basin | 10-minute wind (standard met) | “LIVE” wind sea |
-| KNZY, NAS North Island | Hourly airfield report (METAR) | “LIVE” wind, local chop, Shore direction |
+| KNZY, NAS North Island | Hourly airfield report (METAR) | “LIVE” wind, local chop, Shore direction, the pressure in the tide's departure |
 | NOAA tide gauge 9410170, San Diego | 6-minute measured level, hourly prediction, predicted highs and lows, harmonic constants | Tide card and its phase, breaking depth, departure |
 | GFS-Wave (WAVEWATCH III), NOAA | The model's own directional spectrum and 10 m wind at the buoy, four runs a day | Forecast swell and its wind sea |
+| GFS, NOAA | Forecast sea-level pressure at Coronado, every 3 hours, from the same run | Forecast tide and breaking depth |
+| NOAA Climate Prediction Center | Whether an El Niño is in force, issued monthly, read daily | The name of a row in the tide's departure |
 | GEFS-Wave, NOAA | 31-member ensemble at the buoy, height only | Ensemble chart |
 | National Weather Service grid | Hourly forecast wind at the center break, 7 days | Forecast wind, offshore line |
 | USGS CoNED, GMRT | Surveyed seabed, beach profiles and Point Loma's land (2016) | Refraction, friction, shoaling, breaking, the sunset's skyline |

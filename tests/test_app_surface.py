@@ -8789,6 +8789,20 @@ const BREAKS = [{id: "coronado_north", shore_normal_deg: 194.1}, {id: "coronado_
         assert 8.24 * .944 < 8.2 < high and low < -3.09 * .944          # NOAA's records at 9410170, on the coast
         assert self._js("Math.max(...WATERLINE.waves.map((w) => 1.35 * w.tall))") < top
 
+    def test_the_line_over_the_tide_tables_gives_the_water_its_room(self):
+        """Owner's request, 2027-01-02: more up and down range, now that the
+        box stands lower. And the line opening moves the box, not the water:
+        its foot is the shut line's."""
+        assert 'put(water, "transform", `translateY(${+waterY(ft, waterFoot(card)).toFixed(2)}px)`, jump);' in SOURCE
+        got = json.loads(_node_run(
+            _lift("waterFoot") + """
+const card = (line, box) => ({querySelector: (q) => q === ".offbox" ? box && {offsetTop: box}
+  : line && {offsetTop: 79, firstElementChild: {offsetHeight: 24}}});
+console.log(JSON.stringify([waterFoot(card(true, 113)), waterFoot(card(true, 240)), waterFoot(card(false, 85)), waterFoot(card(false, 0))]));"""))
+        assert got == [113, 113, 85, 85]
+        foot = lambda box: self._js(f"waterY(0, {box}) - waterY(1, {box})")       # noqa: E731
+        assert foot(113) / foot(85) == pytest.approx(1.41, abs=0.02)
+
     def test_the_waves_all_but_stop_at_slack(self):
         """Owner's request, 2026-12-31: by the rate beside them, and by the
         word where the card says it though the rate has not fallen."""
@@ -8835,3 +8849,78 @@ const BREAKS = [{id: "coronado_north", shore_normal_deg: 194.1}, {id: "coronado_
         predicted stays in the boxes that say so."""
         for word in ("departure", "predicted", "harmonic", "BRIEFING"):
             assert word not in self.CODE + self.DRAWN, word
+
+
+class TestOverTheTideTables:
+    """Owner's request and picks, 2027-01-02: how far the sea stands over the
+    tide tables, a line under the height on both Tide cards, folding open to
+    what it is made of (`forecast.departure`)."""
+
+    CASE = {"over_m": .599, "rise_m": .077, "ocean_m": .24, "pressure_m": .129, "el_nino": True}
+
+    @staticmethod
+    def _js(calls, units="imperial", opened=False):
+        return json.loads(_node_run(
+            _lift("FT_PER_M")
+            + SOURCE[SOURCE.index("let UNITS = "):SOURCE.index("\n// Display-only shortenings")] + "\n"
+            + f"UNITS = {json.dumps(units)}; const pid = (id) => `now-${{id}}`;\n"
+            + SOURCE[SOURCE.index("const OVER_NEAR"):SOURCE.index("function setOverOpen(")]
+            + "".join(_lift(n) for n in ("overRows", "overLine", "fcOver"))
+            + f"OVER_OPEN = {json.dumps(opened)};\nconsole.log(JSON.stringify({calls}));"))
+
+    def _rows(self, units="imperial", **change):
+        return [(r["name"], re.sub(r"<[^>]*>", "", r["value"]))
+                for r in self._js(f"overRows({json.dumps({**self.CASE, **change})})", units)]
+
+    def test_the_four_rows_the_owner_picked(self):
+        assert self._rows() == [("Sea-level rise since 1992", "+0.3 ft"), ("El Ni\u00f1o", "+0.8 ft"),
+                                ("Low pressure", "+0.4 ft"), ("Wind and prediction error", "+0.5 ft")]
+        assert [v for _, v in self._rows("metric")] == ["+0.08 m", "+0.24 m", "+0.13 m", "+0.15 m"]
+        assert self._rows("both")[0][1] == "+0.3 ft (+0.08 m)"
+
+    def test_each_is_named_by_its_sign_and_el_nino_only_by_noaas_word(self):
+        assert self._rows(el_nino=False)[1][0] == "Ocean running high"
+        assert self._rows(el_nino=False, ocean_m=-.1)[1] == ("Ocean running low", "\u22120.3 ft")
+        assert self._rows(el_nino=False, ocean_m=-.01)[1] == ("Ocean level", "0.0 ft")
+        assert self._rows(pressure_m=-.05)[2] == ("High pressure", "\u22120.2 ft")
+        assert self._rows(pressure_m=.01)[2] == ("Air pressure", "0.0 ft")
+
+    def test_the_rows_always_add_up_to_the_line(self):
+        for units, unit, per in (("imperial", "ft", 3.28084), ("metric", "m", 1)):
+            digits = 1 if unit == "ft" else 2
+            for k in range(120):
+                over, rise, ocean, air = (-.3 + .0083 * k, .077, -.2 + .0047 * k, .22 - .0039 * k)
+                rows = self._rows(units, over_m=over, rise_m=rise, ocean_m=ocean, pressure_m=air) if k % 12 == 0 else []
+                if rows:
+                    total = sum(float(v.replace("\u2212", "-").split()[0]) for _, v in rows)
+                    assert abs(total - over * per) <= .5 * 10 ** -digits + 1e-9
+
+    def test_the_line_opens_only_when_its_causes_are_known(self):
+        whole = self._js(f"overLine({json.dumps(self.CASE)})")
+        assert re.sub(r"<[^>]*>", "", whole).startswith("2.0 ft over the tide tables")
+        assert "data-tover-head" in whole and 'aria-expanded="false"' in whole and " hidden>" in whole
+        opened = self._js(f"overLine({json.dumps(self.CASE)}, {{note: 'Why.'}})", opened=True)
+        assert 'aria-expanded="true"' in opened and " hidden" not in opened
+        assert '<div class="tover-note">Why.</div>' in opened
+        alone = self._js("overLine({over_m: -.1})")
+        assert re.sub(r"<[^>]*>", "", alone) == "0.3 ft under the tide tables"
+        assert "button" not in alone and "data-tover" not in alone
+        assert self._js("[overLine(null), overLine({over_m: null})]") == ["", ""]
+
+    def test_forecasts_line_is_the_picked_hours(self):
+        """The hour's own pressure and whole, the other three the run's."""
+        got = self._js("""(() => { globalThis.DATA = {tide_over: {rise_m: .077, ocean_m: .24, el_nino: true}};
+          return [fcOver({height_m: 1, departure_m: .57, pressure_m: .2}), fcOver({height_m: 1}), fcOver({departure_m: .5})]; })()""")
+        assert got == [{"rise_m": .077, "ocean_m": .24, "el_nino": True, "over_m": .57, "pressure_m": .2}, None, None]
+        assert ('${past ? "" : overLine(fcOver(tide),\n        {note: "Pressure is NOAA\\u2019s forecast for this hour. '
+                'The rest is carried from the gauge."})}') in SOURCE
+
+    def test_lives_line_is_the_gauges_and_greys_with_it(self):
+        assert "overLine(NOW.tide_over, {aged: agedAttr(tide.observed_utc)})" in SOURCE
+        assert SOURCE.count("overLine(") == 3                   # the function and the two tabs' calls
+
+    def test_the_harmonic_label_is_whole_on_both_tabs(self):
+        """Owner, 2027-01-02: "Don't shorten the harmonic label"."""
+        assert SOURCE.count("harmonicPill(") == 3
+        line = SOURCE[SOURCE.index("function harmonicPill"):]
+        assert "Harmonic" in line[:line.index("\n}")] or "Harmonic" in line[:400]

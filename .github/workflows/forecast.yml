@@ -37,6 +37,7 @@ on:
       - "forecast/**"
       - "app/**"
       - "collector/gfswave.py"
+      - "collector/gfspressure.py"
       - "collector/wavespec.py"
       - "data/nearshore/**"
       - "data/tide/stations.json"

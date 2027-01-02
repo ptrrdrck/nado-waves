@@ -2111,3 +2111,20 @@ Owner's request, 2027-01-01.
 106. **`app/docs.html`, the water quality paragraph**, still says a General Rain
      Advisory "is issued with its end, 72 hours after the rain", which is
      wrong -- open, the owner's wording.
+
+### Group 54: the tide's departure by cause -- done (branch claude/sleepy-goodall-wctgak)
+
+Owner's questions, 2027-01-01, and go-ahead, 2027-01-02. tide_wind_sun.md,
+"Over the tide tables"; BRIEFING §67. Not tried on an iPhone.
+
+107. **`docs.html` says why the two tabs' departures can differ, and no longer
+     that the prediction knows nothing of the season** -- done, `tidesite.py`'s
+     docstring with it.
+108. **The departure broken down by cause, a line under the height on both Tide
+     cards** -- done, with NOAA's El Niño status collected daily.
+109. **LIVE's Today curve on the live departure**, easing to the 24 h mean, the
+     hours gone by as measured -- done.
+110. **The Forecast tide less the barometer, GFS's pressure put back**, on a 24 h
+     mean -- done. Worth a check once a winter of builds is logged: the errors
+     behind it are one autumn's (49 runs).
+111. **The waterline's range** -- done, 5.5 to 7.7 px a foot on a phone.

@@ -1362,9 +1362,12 @@ Shallows (a net of light) and Rise (bands going up or down).
   2015-11-25), and 9.4: the highest tide in the tables, 7.2, with the furthest
   the coast has stood over them, 2.2 (2026-12-01; 1.9 in January 2010; about
   1.2 under them in June 2002; CO-OPS's hourly heights less its predictions,
-  1980-2026). A phone's card has 5.5 px a foot, a usual day (1.2 to 6.8 ft) 31
+  1980-2026). A phone's card had 5.5 px a foot, a usual day (1.2 to 6.8 ft) 31
   px, a quick tide (1.5 ft/h) 8 px an hour: nobody sees it move, and it eases
-  to a new reading over 1.2 s.
+  to a new reading over 1.2 s. **Since 2027-01-02 it has 7.7 px a foot, a usual
+  day 43 px** (owner's request: "more up and down range", now that the line over
+  the tide tables stands above the box). Its foot is the shut line's
+  (`waterFoot`), so opening the line moves the box and not the water.
 - **A surge is in it**, being a measured level: it needs no case of its own.
   Wave run-up is not.
 - **The waves drift at the tide's rate** (owner's question, whether they slow

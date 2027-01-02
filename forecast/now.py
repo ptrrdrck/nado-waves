@@ -64,14 +64,14 @@ from .live import (
 )
 from .tideturns import read_turns, turns_between
 from . import filememo, origin
-from . import sunset, tidephase, tiderate, windregime
+from . import departure, sunset, tidephase, tiderate, windregime
 from .windsea import TRACE_H, hour_of, label_live, offshore_wind
 from .nearshore import (buoy_offset, buoy_split, carry, density_grids, load_tables, local_sea,
                         summarise, train_dicts)
 from .siting import load_coordinates
 from .stormtrack import GATE_STATIONS
 from .surfzone import load_profiles
-from .tidesite import (LEAD_MIN, RATIO, SITE_NAME, SITE_PLACE, anomaly, coast_height, coast_level, coast_turn,
+from .tidesite import (LEAD_MIN, RATIO, SITE_NAME, SITE_PLACE, coast_height, coast_level,
                        msl_above_mllw)
 from .trainmatch import buoy_train
 from .transform import Spectrum, at_buoy, load_spectra, lobes_payload, through
@@ -470,10 +470,14 @@ class Now:
     tide_site: str = SITE_NAME
     #: The same place as a station is named, for the LIVE card's pill.
     tide_place: str = SITE_PLACE
-    #: The gauge's measured departure from its own prediction over the last
-    #: three days (`tidesite.anomaly`), which the predicted turns carry. None
-    #: when none could be measured, and then the turns are the bare prediction.
+    #: The gauge's measured departure from its own prediction over its last
+    #: hour, in the bay, which the predicted turns carry, easing toward the
+    #: last day's mean (`departure.Live`). None when none could be measured,
+    #: and then the turns are the bare prediction.
     tide_departure_m: float | None = None
+    #: The same on the open coast, and what it is made of: the line under the
+    #: Tide card's level (`departure.live_causes`). Not worked for a past hour.
+    tide_over: dict | None = None
     breaks: list[NowBreak] = field(default_factory=list)
     #: Where the swell now arriving was born, read backwards off 46232's own
     #: spectrum (`forecast.origin`): every readable arrival of the last three
@@ -738,8 +742,9 @@ def build(
     # and counts down to it (the Tide card's "Low turn in ~47 min.").
     #
     # Their HEIGHTS carry the gauge's measured departure from its own
-    # prediction over the last three days, as the Forecast tab's do (owner's
-    # decision, 2026-09-28): the harmonic prediction is on the 1983-2001 epoch
+    # prediction (owner's decision, 2026-09-28; its last hour's,
+    # easing toward the last day's mean, since 2027-01-02: forecast.departure):
+    # the harmonic prediction is on the 1983-2001 epoch
     # and ran ~0.23 m under the water all September (BRIEFING §32). Measured
     # 2026-09-28 over 245 hourly readings since the tide archive began: the
     # bare turn contradicted the measured level beside it on 15.9% of them --
@@ -747,10 +752,13 @@ def build(
     # departure, those at slack water. Times are untouched: an offset moves no
     # turn. Never applied to the measured level itself: the departure IS
     # measured minus predicted, so that would count it twice.
-    departure, _ = anomaly(data_dir, moment)
-    reading.tide_departure_m = round(departure, 3) if departure is not None else None
+    held = departure.live(data_dir, moment)
+    reading.tide_departure_m = round(held.now_m, 3) if held else None
+    if not as_of:
+        reading.tide_over = departure.live_causes(data_dir, held)
+    every = departure.coast_turns(read_turns(data_dir, TIDE_STATION), held)
     turns = turns_between(
-        [coast_turn(t, departure) for t in read_turns(data_dir, TIDE_STATION)],
+        every,
         moment - timedelta(minutes=TURN_PAST_MIN), moment + timedelta(hours=TURN_WINDOW_HOURS),
     )
     reading.tide_turns = [t.as_dict() for t in turns]
@@ -758,7 +766,6 @@ def build(
     # predicted turn inside that window makes it slack: a line fitted across
     # a high or a low measures no direction (forecast.tiderate, BRIEFING §50).
     if reading.tide.height_m is not None:
-        every = [coast_turn(t, departure) for t in read_turns(data_dir, TIDE_STATION)]
         for key, value in tiderate.from_archive(data_dir, reading.tide.observed_utc, every).items():
             setattr(reading.tide, key, value)
     # The phase fold reads the same turns over its own span: today from its
@@ -769,7 +776,7 @@ def build(
             local_today = moment.astimezone(tidephase.LOCAL_TZ).date()
             reading.tide_phase = tidephase.block(
                 data_dir, [local_today, local_today + timedelta(days=1)],
-                [coast_turn(t, departure).as_dict() for t in read_turns(data_dir, TIDE_STATION)])
+                [t.as_dict() for t in every])
         except Exception as exc:  # noqa: BLE001 -- see above
             reading.warnings.append(f"no tide phase: {type(exc).__name__}: {exc}")
         try:
@@ -805,8 +812,8 @@ def build(
         f"{tiderate.WINDOW_MIN} minutes, measured the same way"
         + ("; the next turn is a harmonic PREDICTION carried the same way "
            f"({LEAD_TEXT} earlier)"
-           + (", plus the gauge's measured departure from it over the last 3 days"
-              if departure is not None else "")
+           + (", plus the gauge's measured departure from it, easing from its last "
+              "hour's toward the last day's mean" if held else "")
            + ", not a measurement"
            if turns else ", and no predicted turn is collected")
     )

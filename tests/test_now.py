@@ -123,7 +123,8 @@ class TestTheTideCardIsTheOpenCoast:
 
         from forecast.tidesite import RATIO
 
-        hours = [MOMENT - timedelta(hours=h) for h in range(1, 30)]
+        # On the hour, as CO-OPS's hourly prediction is.
+        hours = [MOMENT.replace(minute=0, second=0) - timedelta(hours=h) for h in range(1, 30)]
         write_tide(tmp_path, [(t.strftime(now_mod.ISO), "1.2") for t in hours], kind="observed")
         write_tide(tmp_path, [(t.strftime(now_mod.ISO), "1.0") for t in hours], kind="predicted")
         path = tmp_path / "tide" / f"{now_mod.TIDE_STATION}_turns.csv"
@@ -135,6 +136,8 @@ class TestTheTideCardIsTheOpenCoast:
         assert got.tide_turns[0]["height_m"] == pytest.approx(RATIO * 1.7, abs=1e-3)
         assert got.tide.height_m == pytest.approx(RATIO * 1.2, abs=1e-3)   # not moved
         assert "measured departure" in got.standing_on["tide"]
+        # The card's own line, on the open coast: too short a record for its causes.
+        assert got.tide_over["over_m"] == pytest.approx(RATIO * 0.2, abs=1e-3) and "ocean_m" not in got.tide_over
 
     def test_without_a_departure_the_turn_is_the_bare_prediction(self, tmp_path):
         from forecast.tidesite import RATIO

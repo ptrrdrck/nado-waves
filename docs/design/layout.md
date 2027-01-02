@@ -14,7 +14,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
                         grid's hourly wind at Coronado, fetched by the
                         forecast build, not archived), gefswave.py (GEFS-Wave's
                         31-member bulletin at 46232: mean and spread, no
-                        direction — BRIEFING §35),
+                        direction — BRIEFING §35), gfspressure.py (GFS's
+                        sea-level pressure at Coronado, the forecast tide's;
+                        fetched by the forecast build, not archived),
+                        enso.py (whether NOAA has an El Niño in force),
                         probe_spectra.py (are directional spectra reachable?),
                         spectra.py (archive them: 46232, 46047 and 46086
                         hourly (`--hourly`; HOURLY_STATIONS, held by a
@@ -156,6 +159,10 @@ restructure); CLAUDE.md keeps the one-line rule and points here.
       tidesite.py       the bay gauge's level carried to the open coast
                         (x0.944, measured against La Jolla), and the
                         measured departure from the epoch prediction [built]
+      departure.py      how far the sea stands over the tide tables: LIVE's
+                        last hour easing to the day's mean, Forecast's
+                        day's mean less the barometer plus GFS's pressure,
+                        and both by cause                          [built]
       filememo.py       a file parsed once per content (digest-keyed),
                         so a rebuilt day of past hours reads the tide
                         archive once, not four times an hour       [built]
