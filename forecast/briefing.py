@@ -258,6 +258,35 @@ def newest(data_dir: Path) -> dict | None:
     return best
 
 
+#: A turn's height is news once it has moved this far, 0.1 ft, the last digit
+#: the page shows: the departure is re-measured at every reading, and the words
+#: as printed would have changed 92 times a day in December 2026. This is 6;
+#: the three-day mean before it was 14.
+TIDE_NEWS_M = 0.03048
+
+
+def tide_steady(kept: dict | None, built: dict) -> dict:
+    """`built` with the kept line's tide words where no turn still ahead has
+    moved `TIDE_NEWS_M` from the height last said for it (`said_m`): the
+    turns and the curve are this build's own either way."""
+
+    was, now = (kept or {}).get("tide") or {}, built.get("tide") or {}
+    turns, before = now.get("turns") or [], was.get("turns") or []
+    if not turns or built.get("update_words") is None:
+        return built
+    heights = [t["height_m"] for t in turns]
+    said = was.get("said_m") or [t["height_m"] for t in before]
+    words = ((kept or {}).get("text") or {}).get("tides")
+    same = [(t["valid_utc"], t["event"]) for t in turns] == [(t["valid_utc"], t["event"]) for t in before]
+    if not (same and words and len(said) == len(heights) and was.get("day") == now.get("day")) or any(
+            t["valid_utc"] > (now.get("read_utc") or "") and abs(t["height_m"] - s) >= TIDE_NEWS_M
+            for t, s in zip(turns, said)):
+        return {**built, "tide": {**now, "said_m": heights}}
+    text = {**built["text"], "tides": words}
+    return {**built, "tide": {**now, "said_m": said}, "text": text,
+            "update_words": text["alerts"] + text["swell"] + text["tides"] + text["water_quality"]}
+
+
 def settle(kept: dict | None, built: dict) -> tuple[dict, bool]:
     """`built` as the page shows it, and whether the record keeps it: kept
     when its alert, swell, tide or water quality words differ from the newest
@@ -269,6 +298,7 @@ def settle(kept: dict | None, built: dict) -> tuple[dict, bool]:
     and words (`said`), while the page shows the build's own words as it
     shows its conditions."""
 
+    built = tide_steady(kept, built)
     words = built.get("update_words")
     last = {"key": kept.get("key"), "updated_utc": kept.get("updated_utc"),
             "said": kept.get("said", kept.get("changes"))} if kept else {}
@@ -1485,36 +1515,42 @@ def swell_story(now: dict, buoys: dict | None, at: datetime, data_dir: Path,
 TIDE_CURVE_MIN = 30
 
 def tide_story(now: dict, data_dir: Path, at: datetime) -> dict:
-    """The Pacific day's predicted turns at the open coast, each carrying
-    the gauge's measured departure as the card's do."""
+    """The Pacific day's tide at the open coast: the hours gone by as the
+    gauge read them, the rest predicted and carrying its departure, easing
+    from its last hour's toward the last day's mean (`departure.Live`;
+    owner's go-ahead, 2027-01-02)."""
 
+    from . import departure
     from .daylight import nights
-    from .tidesite import RATIO, anomaly, coast_predicted, coast_turn, predicted_series
+    from .tidesite import RATIO, coast_predicted, predicted_series
     from .tideturns import read_turns
 
-    departure, _ = anomaly(data_dir, at)
+    held = departure.live(data_dir, at)
     day = at.astimezone(LOCAL_TZ).date()
     start = datetime.combine(day, time(0), tzinfo=LOCAL_TZ).astimezone(timezone.utc)
     end = datetime.combine(day + timedelta(days=1), time(0), tzinfo=LOCAL_TZ).astimezone(timezone.utc)
-    turns = [coast_turn(t, departure).as_dict()
-             for t in read_turns(data_dir, now.get("tide_station") or "9410170")]
-    # The day's curve (owner's choice, 2026-10-23): the same prediction the
-    # turns are, at the open coast with the departure, every TIDE_CURVE_MIN
-    # from Coronado's midnight to the next; a stamp the prediction does not
-    # reach is left out, never filled.
+    turns = [t.as_dict() for t in
+             departure.coast_turns(read_turns(data_dir, now.get("tide_station") or "9410170"), held)]
+    # The day's curve (owner's choice, 2026-10-23), every TIDE_CURVE_MIN from
+    # Coronado's midnight to the next: what the gauge read, then the same
+    # prediction the turns are. A stamp neither reaches is left out, never
+    # filled.
     predicted = predicted_series(data_dir)
     curve, t = [], start
     while t <= end:
-        h = coast_predicted(predicted, t, departure)
+        h = held.coast(t) if held else coast_predicted(predicted, t)
         if h is not None:
             curve.append([int(t.timestamp()), round(h, 3)])
         t += timedelta(minutes=TIDE_CURVE_MIN)
     return {"day": day.isoformat(), "station": now.get("tide_station") or "9410170",
-            # What the curve carries at the open coast: the bay's departure
+            # Over the gauge's last hour, at the open coast: the bay's departure
             # through the transfer, as the Forecast's hours report theirs
-            # (`live.py`). The bay's own figure ran ~6% over what the curve
-            # added (2026-12-03: +1.6 ft beside Forecast's +1.5 ft).
-            "departure_m": round(RATIO * departure, 3) if departure is not None else None,
+            # (`live.py`) and the card's own line does (`now.tide_over`). The
+            # bay's own figure ran ~6% over what the curve added (2026-12-03:
+            # +1.6 ft beside Forecast's +1.5 ft).
+            "departure_m": round(RATIO * held.now_m, 3) if held else None,
+            # Turns before this are the gauge's, and no news (`tide_steady`).
+            "read_utc": _iso(held.at) if held else None,
             "turns": [{k: t[k] for k in ("valid_utc", "height_m", "event")} for t in turns
                       if start <= _utc(t["valid_utc"]) < end],
             "start_utc": _iso(start), "end_utc": _iso(end), "curve": curve,

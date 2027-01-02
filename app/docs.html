@@ -1338,7 +1338,7 @@ Hs = 1.000 m                         → 3.3 ft (1.00 m), breaking at 7 ft (2.1 
         &ldquo;NWS&rdquo;, with the forecast grid cell beside it; a tap shows when the National
         Weather Service last updated that grid, which under a past hour is the update the build
         that showed it read. The tide: &ldquo;NOAA 9410170&rdquo;, with &ldquo;Harmonic&rdquo;
-        and the gauge's measured departure from the prediction over the last 3 days that the hour
+        and the <a href="#tide-departure">measured departure</a> from the prediction that the hour
         carries beside it, as in &ldquo;Harmonic +1.5 ft&rdquo;, or &ldquo;Harmonic&rdquo; alone
         when it carries none; a tap shows when the build last measured that departure and worked
         the hours out, which under a past hour is the build that showed it. As on LIVE, the tap's
@@ -2121,7 +2121,7 @@ slack = |rate| under 0.10 m/h (0.33 ft/h), or a predicted high or low inside tho
       <p>The water behind the card on &ldquo;LIVE&rdquo; is seen from the side, and its surface stands at the
         height the card says. It rises and falls with each new reading, on one scale that never
         changes: &minus;3&nbsp;ft (&minus;0.9&nbsp;m) just above the <em>Today</em> box, 9.5&nbsp;ft (2.9&nbsp;m)
-        near the top of the card. So a king tide stands higher than a neap's, and there is room for
+        near the top of the card. Opening the line under the height moves the box and not the water. So a king tide stands higher than a neap's, and there is room for
         every level the gauge has measured, about &minus;2.9 to 8.2&nbsp;ft (&minus;0.9 to 2.5&nbsp;m)
         once carried to the open coast. The level is measured, so a storm's surge is already in it; the surf's run up
         the sand is not. The two waves on it drift faster the faster the tide is moving, and all
@@ -2150,10 +2150,11 @@ slack = |rate| under 0.10 m/h (0.33 ft/h), or a predicted high or low inside tho
     <section id="tide-day">
       <h3>The day's tide</h3>
       <p>On &ldquo;LIVE&rdquo;, under the reading, a box titled <em>Today</em> holds today's tide
-        as a curve, from midnight to midnight at Coronado, never past it: the harmonic prediction at
-        the open coast with the gauge's <a href="#tide-departure">departure</a>, as the card carries
-        it. The box's title row says <em>Predicted</em>, and <em>Harmonic</em> with the departure
-        the curve carries, as in &ldquo;Harmonic +1.6 ft&rdquo;, or <em>Harmonic</em> alone when
+        as a curve, from midnight to midnight at Coronado, never past it. The hours gone by are as the
+        gauge measured them, averaged over the hour around each point; the hours to come are the
+        harmonic prediction at the open coast with the gauge's
+        <a href="#tide-departure">departure</a> added. The box's title row says <em>Predicted</em>, and <em>Harmonic</em> with the departure
+        as it is now, as in &ldquo;Harmonic +1.6 ft&rdquo;, or <em>Harmonic</em> alone when
         there is none. Under the title a line counts down to the next high or low by your own
         clock, as in &ldquo;Low turn in ~47 min&rdquo;, and says <em>now</em> from five minutes
         before it to five after; the &ldquo;~&rdquo; is because the water turns a few minutes
@@ -2177,19 +2178,58 @@ slack = |rate| under 0.10 m/h (0.33 ft/h), or a predicted high or low inside tho
 
     <section id="tide-departure">
       <h3>The measured departure</h3>
-      <p>The harmonic prediction is tied to sea level as it was in 1983–2001, and knows nothing of
-        the rise since. So the gauge's measured level less its prediction, averaged
-        over the last 3 days, is added to the predicted turn's height and to every forecast hour's
-        tide. The measured level itself never gets it, because the departure <em>is</em> measured
-        minus predicted. The figure the Tide cards show beside <em>Harmonic</em> is that departure
-        carried to the open coast, as the curve carries it: 0.944 of the bay's. The two tabs can
-        show different departures, because &ldquo;LIVE&rdquo; re-measures it at every collection and
-        Forecast keeps the one its run was computed with.</p>
-<pre class="math">departure = mean(measured − predicted) over the last 72 hours
+      <p>The harmonic prediction is tied to sea level as it was in 1983–2001. It knows nothing of
+        the rise since, of an El Niño, or of the weather. So the gauge's measured level less its
+        prediction, the departure, is carried to the open coast (0.944 of the bay's) and added to
+        the tide still to come. Both Tide cards say it in a line under the height, as in
+        &ldquo;1.9 ft over the tide tables&rdquo;, and beside <em>Harmonic</em>. The measured level
+        itself never gets it, because the departure <em>is</em> measured minus predicted.</p>
+      <p>The two tabs can show different departures, because each works it out for its own job:</p>
+      <ul>
+        <li><strong>&ldquo;LIVE&rdquo;</strong> takes the gauge's last hour, averaged, because a
+          single reading carries the harbour's own slop. The rest of today's curve starts there and
+          eases toward the last 24 hours' average, the gap between the two halving about every
+          8 hours.</li>
+        <li><strong>Forecast</strong> allows for the weather to come. The sea stands about
+          1&nbsp;cm higher for each hPa (0.03&nbsp;inHg) the air presses less. So the last 24 hours'
+          average is taken with the pressure's part removed, and the pressure NOAA's GFS model
+          forecasts for each hour puts it back. If that forecast cannot be had, every hour
+          carries the last 3 days' average as it stands.</li>
+      </ul>
+<pre class="math">LIVE      departure(h) = day + (now − day) · e^(−h/12)
+Forecast  departure(h) = calm day − 1 cm · (P(h) − P usual)
 
-<span class="c">worked hour: +0.255 m over 73 hourly pairs</span></pre>
+<span class="c">worked hour: 10:06 AM, January 1, 2027, the gauge's last hour +0.60 m and its last day
++0.45 m, so +0.52 m by 6:24 PM. Forecast that morning: a calm day's +0.36 m, and
+995.5 hPa forecast for 4 PM against a usual 1017.2, so +0.57 m</span></pre>
       <p>Breaking needs it. Without a departure the forecast computes no breaking height at all,
         rather than breaking the waves in water about 0.2 m too shallow.</p>
+    </section>
+
+    <section id="tide-causes">
+      <h3>What the departure is made of</h3>
+      <p>Tap the line under the height and it opens into four causes, rounded so that they add up
+        to it. At 10 AM on January 1, 2027:</p>
+      <div class="tablebox"><table>
+        <thead><tr><th>Row</th><th>Feet</th><th>How it is worked out</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Sea-level rise since 1992</th><td>+0.3</td><td>2.3 mm a year, this gauge's own rate, from the middle of the years the tables stand on</td></tr>
+          <tr><th scope="row">El Niño</th><td>+0.8</td><td>The rest of the last 30 days' middle departure</td></tr>
+          <tr><th scope="row">Low pressure</th><td>+0.4</td><td>1 cm for each hPa KNZY's pressure is under its own 30-day middle; on Forecast, GFS's pressure for the hour. Over it, the row reads <em>High pressure</em> and takes away</td></tr>
+          <tr><th scope="row">Wind and prediction error</th><td>+0.5</td><td>What is left</td></tr>
+        </tbody></table></div>
+      <p>The second row says <em>El Niño</em> only while NOAA has an El Niño Advisory in force and the
+        row is 0.3 ft (0.09&nbsp;m) or more, which has happened in three winters since 2000. Otherwise it reads
+        <em>Ocean running high</em> or <em>Ocean running low</em>. A Kelvin wave has no row of its
+        own: it is how an El Niño's warm water arrives, one height and not two.</p>
+      <p>The last row is a remainder, not a measurement of wind. Most of it is real water, because
+        the open-coast gauge at La Jolla shows it too, and much of that is probably water that wind
+        has pushed up against the coast, often far to the south. The wind measured here and offshore
+        explains at most about a fifth of it. The rest of the row is what the prediction gets wrong.
+        On Forecast only the pressure changes from hour to hour; the other three are carried from
+        the gauge.</p>
+      <p>When there is too little of the last month's readings to work the causes out, the line
+        stands alone and does not open.</p>
     </section>
 
     <section id="tide-phase">
@@ -2518,7 +2558,7 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
           card's is, to the newest sample: it ends at the present like the charts beside it. The
           card's predicted day, in its box, is this tab's one modelled thing.</dd>
         <dt>Departure</dt><dd>The gauge's measured level less its prediction at each hour, on the
-          open coast, with the 3-day mean of it that the forecast's tide carries.</dd>
+          open coast, with its 3-day mean.</dd>
       </dl>
       <p>Night, from sunset to sunrise at the center break, is shaded behind the tide on both tabs,
         so a low tide in the dark reads apart from one at dawn. Sunrise and sunset are worked out
@@ -2606,9 +2646,11 @@ sunset        = last moment any of the disc is above max(skyline, sea horizon)
           <tr><th scope="row">NDBC 46232, Point Loma South</th><td>Hourly directional spectrum, 64 bands; position from NDBC's metadata</td><td>&ldquo;LIVE&rdquo; swell and its Origin, every chart's buoy line, the blue line</td></tr>
           <tr><th scope="row">NDBC 46047 and NDBC 46086, Tanner Bank and San Clemente Basin</th><td>Hourly directional spectra</td><td>Origin's direction (NDBC 46047), the hurricane match (both)</td></tr>
           <tr><th scope="row">NDBC 46086, San Clemente Basin</th><td>10-minute wind (standard met)</td><td>&ldquo;LIVE&rdquo; wind sea</td></tr>
-          <tr><th scope="row">KNZY, NAS North Island</th><td>Hourly airfield report (METAR)</td><td>&ldquo;LIVE&rdquo; wind, local chop, Shore direction</td></tr>
+          <tr><th scope="row">KNZY, NAS North Island</th><td>Hourly airfield report (METAR)</td><td>&ldquo;LIVE&rdquo; wind, local chop, Shore direction, the pressure in the tide's departure</td></tr>
           <tr><th scope="row">NOAA tide gauge 9410170, San Diego</th><td>6-minute measured level, hourly prediction, predicted highs and lows, harmonic constants</td><td>Tide card and its phase, breaking depth, departure</td></tr>
           <tr><th scope="row">GFS-Wave (WAVEWATCH III), NOAA</th><td>The model's own directional spectrum and 10 m wind at the buoy, four runs a day</td><td>Forecast swell and its wind sea</td></tr>
+          <tr><th scope="row">GFS, NOAA</th><td>Forecast sea-level pressure at Coronado, every 3 hours, from the same run</td><td>Forecast tide and breaking depth</td></tr>
+          <tr><th scope="row">NOAA Climate Prediction Center</th><td>Whether an El Niño is in force, issued monthly, read daily</td><td>The name of a row in the tide's departure</td></tr>
           <tr><th scope="row">GEFS-Wave, NOAA</th><td>31-member ensemble at the buoy, height only</td><td>Ensemble chart</td></tr>
           <tr><th scope="row">National Weather Service grid</th><td>Hourly forecast wind at the center break, 7 days</td><td>Forecast wind, offshore line</td></tr>
           <tr><th scope="row">USGS CoNED, GMRT</th><td>Surveyed seabed, beach profiles and Point Loma's land (2016)</td><td>Refraction, friction, shoaling, breaking, the sunset's skyline</td></tr>

@@ -226,6 +226,64 @@ class TestTheForecastTideCarriesTheMeasuredDeparture:
         assert covered and all(t.departure_m is None for t in covered)
         assert all(t.height_m == pytest.approx(RATIO * 1.0, abs=1e-3) for t in covered)
 
+    @staticmethod
+    def month(tmp_path):
+        """A month of the gauge 0.2 m over its tables, KNZY at 1017 hPa."""
+        tide, wind = tmp_path / "tide", tmp_path / "wind"
+        tide.mkdir(), wind.mkdir()
+        stamp = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
+        past = [CYCLE - timedelta(hours=h) for h in range(740, -1, -1)]
+        ahead = [CYCLE + timedelta(hours=h) for h in range(1, 200)]
+        (tide / "9410170_observed.csv").write_text("time_utc,height_m\n" + "".join(f"{stamp(t)},1.2\n" for t in past))
+        (tide / "9410170_predicted.csv").write_text(
+            "time_utc,height_m\n" + "".join(f"{stamp(t)},1.0\n" for t in past + ahead))
+        (wind / "KNZY.csv").write_text("observed_utc,raw\n" + "".join(
+            f"{stamp(t)},METAR KNZY 00000KT 10SM CLR 15/10 A3003 RMK AO2 SLP170 T01500100\n" for t in past))
+
+    def test_each_hours_tide_carries_the_pressure_forecast_for_it(self, tmp_path, monkeypatch):
+        """2027-01-02: a low due in six hours raises the tide then, not now's,
+        and the turn in it and the breaking depth with it."""
+        from forecast.tidesite import RATIO
+
+        self.month(tmp_path)
+        (tmp_path / "tide" / "9410170_turns.csv").write_text(
+            "time_utc,first_seen_utc,height_m,kind,datum,event\n"
+            + "".join(f"{(CYCLE + timedelta(hours=h)).strftime('%Y-%m-%dT%H:%M:%SZ')},2026-01-01T00:00:00Z,1.5,"
+                      "predicted,MLLW,high\n" for h in (2, 6)))
+        asked = []
+
+        def fetch(cycle, lat, lon, hours):
+            asked.append((cycle, round(lat, 1), round(lon, 1)))
+            return {CYCLE + timedelta(hours=h): 1002.0 if h >= 6 else 1017.0 for h in range(0, hours + 1, 3)}
+
+        monkeypatch.setattr(live.gfspressure, "fetch", fetch)
+        got = live.build(bulletin=bulletin(SOUTH, hours=8), now=CYCLE, data_dir=tmp_path, use_pressure=True)
+        assert asked == [(CYCLE, 32.7, -117.2)]
+        assert set(got.tide_over) == {"rise_m", "ocean_m", "el_nino"}
+        by_hour = {t.valid_utc: t for t in got.tide if t.height_m is not None}
+        for t in by_hour.values():
+            assert t.height_m == pytest.approx(RATIO * 1.0 + t.departure_m, abs=2e-3)
+            assert t.departure_m == pytest.approx(RATIO * 0.2 + t.pressure_m, abs=2e-3)
+        assert {round(t.pressure_m, 2) for t in by_hour.values()} == {0.0, 0.05, 0.1, 0.15}
+        turns = [t["height_m"] for t in got.tide_turns]
+        assert turns == [pytest.approx(RATIO * 1.7, abs=2e-3), pytest.approx(RATIO * 1.7 + 0.15, abs=4e-3)]
+        assert not [w for w in got.warnings if "last 3 days" in w]
+
+    def test_without_the_pressure_it_is_the_three_day_mean_and_says_so(self, tmp_path, monkeypatch):
+        from forecast.tidesite import RATIO
+
+        self.month(tmp_path)
+
+        def refused(*_, **__):
+            raise live.gfspressure.PressureError("f006: HTTP 404")
+
+        monkeypatch.setattr(live.gfspressure, "fetch", refused)
+        got = live.build(bulletin=bulletin(SOUTH), now=CYCLE, data_dir=tmp_path, use_pressure=True)
+        covered = [t for t in got.tide if t.height_m is not None]
+        assert covered and got.tide_over is None
+        assert all(t.departure_m == pytest.approx(RATIO * 0.2, abs=1e-3) and t.pressure_m is None for t in covered)
+        assert [w for w in got.warnings if "last 3 days" in w]
+
     def test_no_cycle_produces_no_breaks_and_says_why(self, monkeypatch, tmp_path):
         monkeypatch.setattr(live, "fetch_latest", lambda **kw: (None, ["cycle unavailable"]))
         got = live.build(now=CYCLE, data_dir=tmp_path)

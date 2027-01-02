@@ -1914,7 +1914,7 @@ px, all three settings: nothing overflows, three lines at most but for the
 desert line on "both" at 320, four. Not checked in WebKit. Test:
 `TestThePatternBox.test_pressures_follow_the_units_setting`.
 
-## The departure's average, and a surge figure: measured, nothing built (2027-01-01)
+## The departure's average, and a surge figure: measured (2027-01-01)
 
 Owner's questions, 2027-01-01, after the two tabs' pills read +1.3 and
 +1.2 ft. Measured on CO-OPS's hourly record, 2000-2026 (BRIEFING §67).
@@ -1970,6 +1970,65 @@ Owner's questions, 2027-01-01, after the two tabs' pills read +1.3 and
 - **The same line on the Forecast card** (owner's question): mocked. Its
   pressure is the forecast's for the hour, the other three carried from the gauge.
   Rows are rounded so that they add up to the line.
-- **Open, the owner's go-ahead**: the line on both cards, the Today curve, and
-  the Forecast tide with GFS's pressure. Mock: the private artifact "Nado Waves
-  mock: the tide's departure by cause".
+- **Built 2027-01-02**, all of it but the surge figure: the next section. Mock:
+  the private artifact "Nado Waves mock: the tide's departure by cause".
+
+## Over the tide tables: the line, LIVE's curve and Forecast's tide (2027-01-02)
+
+Owner: "Yes build all of it". `forecast/departure.py`; measured in the section
+above and BRIEFING §67. One departure is no longer carried by both tabs: each
+works out its own, for its own job.
+
+- **The line**, under the height on both Tide cards: "1.9 ft over the tide
+  tables" ("under" when it is), folding open to four rows. One open state for
+  both tabs, shut by default, kept through the visit. On LIVE it lies on the
+  water, in the card's ink, and greys with the reading. The pill keeps the whole
+  "Harmonic +1.9 ft" (owner: "Don't shorten the harmonic label").
+- **The rows**: sea-level rise since 1992 (2.34 mm a year), the rest of the
+  30-day median ("El Niño" only while NOAA has an Advisory in force and the row
+  is 0.3 ft or more, else "Ocean running high" or "low"), "Low pressure" or
+  "High pressure" (1 cm a hPa against KNZY's own 30-day median), and "Wind and
+  prediction error", what they leave. Each unit is rounded for itself and the
+  last row is what is left of the rounded whole, so they always add up to the
+  line. Without 60% of the month's hours, or a pressure within 2 h, the line
+  stands alone with no caret.
+- **LIVE's figure is the gauge's last hour, averaged.** On one reading its 0.1
+  ft changes at 25% of readings (44% on 1 January); over an hour, 5% (7%), and
+  the curve ahead is no worse from 3 h on (rms .095 against .095 ft at 3 h, .065
+  against .057 at 1 h). It is the harbour's own slop that goes.
+- **The Today curve** is the gauge's for the hours gone by, each point averaged
+  over the half hour either side (drawn from single readings it was four times
+  as rough as the prediction; so, as smooth), a gap left a gap. Ahead it is the
+  prediction plus the day's mean plus e^(-h/12) of what now stands over it. The
+  turns carry the same, each at its own hour; a turn with no gauge round it is
+  the prediction with now's departure. The Phase fold's quoted turns are these.
+- **Forecast's tide**: the last 24 h's mean with the barometer out of it, plus
+  GFS's pressure for each hour; rows, turns, curve and breaking depth alike. So
+  each hour has its own `departure_m` and `pressure_m`. Without the pressure, or
+  without the month of KNZY it is read against, it is the 72 h mean as before,
+  the line alone, and the run's warnings say so.
+- **GFS's pressure** (`collector/gfspressure.py`): the run's own cycle, every 3 h
+  to 168 h at one point, by byte range from NOAA's bucket, about 80 KB an hour
+  and 3.5 s in all. Actions runs on bare Python, so the GRIB2 is decoded here:
+  template 5.3 alone, matched to ecCodes on four real messages to 1.5e-11;
+  anything else is refused. All of a run or none of it. Less KNZY over 49 runs:
+  -0.31 to +0.27 hPa on the mean out to 120 h, -0.95 at 168 h, so none is taken
+  off.
+- **NOAA's El Niño status** (`collector/enso.py` -> `data/tide/enso.json`): the
+  Climate Prediction Center's monthly page, read once a day from Actions (denied
+  from a session). A page it cannot read leaves the stored file, which stops
+  counting after 10 days.
+- **The Briefing's "tide height" needs 0.1 ft.** Every build re-measures the
+  departure, and every turn's rounded height was news: on December's builds 13.6
+  updates a day as it was, 92 with the live figure. A coming turn now has to
+  move 0.1 ft from what was last said: 6.4 a day (0.2 ft: 1.4; 0.3 ft: 0.3). A
+  turn gone by is never news (`briefing.tide_steady`).
+- **The Departure chart keeps its 3-day mean**, no longer labelled as what the
+  forecast adds.
+- **Checked** in Chromium at 320, 390, 820 and 1440 px and WebKit at 390 and
+  1440, both themes: no overflow, no errors, the sums right. Tapped open at 393 px
+  and 3x: 60 frames a second, 8-14 steps, one late frame of about 0.15 s at a
+  quarter of the speed; the water does not move; a sideways swipe begun on the
+  line still turns the page. Not tried on an iPhone.
+- **Not measured yet**: how the Forecast tide does live. One autumn of GFS runs
+  stands behind it (BRIEFING §67).

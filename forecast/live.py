@@ -50,11 +50,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from collector.common import DEFAULT_DATA_DIR, ISO
-from collector import localwind
+from collector import gfspressure, localwind
 from collector.gfswave import Bulletin, BulletinError, fetch_bulletin, from_direction
 from collector.wavespec import SpecRecord, WaveSpecError, fetch_station_spec, parse_spec
 
-from . import ensemble, forecastlog, rose, sunset, tidephase
+from . import departure, ensemble, forecastlog, rose, sunset, tidephase
 from .geometry import (HIGH, LOW, Blocker, Spot, geometry_line, geometry_provenance,
                        load, swell_windows, window_entry)
 from .windsea import label_model, label_partitions
@@ -64,7 +64,7 @@ from .nearshore import (buoy_offset, buoy_split, carry, density_grids, load_tabl
 from .units import height as fmt_height, speed as fmt_speed
 from .tideturns import read_turns, turns_between
 from .surfzone import load_profiles
-from .tidesite import (LEAD_MIN, RATIO, SITE_NAME, anomaly, coast_predicted, coast_turn,
+from .tidesite import (LEAD_MIN, RATIO, SITE_NAME, coast_predicted,
                        forecast_level, msl_above_mllw, predicted_series)
 from .transform import (
     GridSpectrum,
@@ -163,6 +163,9 @@ class TideAtHour:
     #: prediction, carried forward, on the open coast. None when none was
     #: added: an hour logged before 2026-09-27, or no departure measured.
     departure_m: float | None = None
+    #: The barometer's part of it, from GFS's pressure for the hour
+    #: (`departure.Ahead`). None where the run's pressure was not had.
+    pressure_m: float | None = None
 
 
 @dataclass
@@ -270,9 +273,13 @@ class Forecast:
     tide_station_name: str = TIDE_STATION_NAME
     #: Where the Tide card's numbers are: the gauge carried to the beach.
     tide_site: str = SITE_NAME
-    #: Measured minus predicted at the gauge over the last 3 days, carried
-    #: forward into the depth the waves break in. None when not computed.
+    #: Measured minus predicted at the gauge, carried forward into the depth
+    #: the waves break in: its figure for the hour this was built
+    #: (`departure.ahead`; each hour's own is in `tide`). None when not computed.
     tide_departure_m: float | None = None
+    #: What the departure is made of besides each hour's `pressure_m`: the
+    #: Tide card's line (`departure.Ahead.causes`). None without GFS's pressure.
+    tide_over: dict | None = None
     breaks: list[BreakForecast] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     #: "spectrum" when the model's own directional grid was available, and
@@ -316,7 +323,7 @@ class Forecast:
     hourly: dict = field(default_factory=dict)
 
 
-def hourly_columns(rows, past: list[dict], bay_predicted, departure: float | None,
+def hourly_columns(rows, past: list[dict], bay_predicted, held,
                    local_hours: dict[str, dict],
                    model_wind: dict[datetime, tuple[float, float]] | None = None) -> dict:
     """`Forecast.hourly`: one value an hour from the earliest past hour the
@@ -341,7 +348,7 @@ def hourly_columns(rows, past: list[dict], bay_predicted, departure: float | Non
         model = (model_wind or {}).get(t)
         model_kt.append(None if model is None or model[0] is None else round(model[0], 1))
         model_from.append(None if model is None or model[1] is None else round(model[1]) % 360)
-        value = coast_predicted(bay_predicted, t, departure)
+        value = coast_predicted(bay_predicted, t, held.over(t) if held else None)
         tide.append(None if value is None else round(value, 3))
         local = local_hours.get(t.strftime(ISO))
         wind_from.append(None if not local or local.get("from_deg") is None
@@ -602,6 +609,8 @@ def build(
     spectra: dict | None = None,
     use_spectra: bool = False,
     local_wind: dict | None = None,
+    pressure: dict[datetime, float] | None = None,
+    use_pressure: bool = False,
 ) -> Forecast:
     spots, blockers = load()
     by_id = {s.id: s for s in spots}
@@ -628,11 +637,11 @@ def build(
                           "on from the carried wind sea over the open water between the buoy "
                           "and the break",
             "tide": f"PREDICTED — the harmonic prediction at {TIDE_STATION}, inside San "
-                    f"Diego Bay, plus the last 3 days' measured departure from it when there "
+                    f"Diego Bay, plus the gauge's measured departure from it when there "
                     f"is one, carried to Coronado's open coast (x{RATIO:.3f} on MLLW, "
                     f"{LEAD_MIN} min earlier, measured against La Jolla)",
             "surf zone": SURF_ZONE_LINE.format(
-                tide="the harmonic prediction plus the last 3 days' measured departure"),
+                tide="the harmonic prediction plus the gauge's measured departure"),
             "calibration": "none — nothing has been fitted to an observation; "
                            "no offshore-to-face transfer, no band",
             "observation": "none — data/beach_log/ is empty; nothing has measured these breaks",
@@ -700,17 +709,33 @@ def build(
     if not tide:
         forecast.warnings.append(f"{TIDE_STATION} tide not collected yet.")
     # The gauge has run ~0.2 m above its 1983-2001 epoch prediction (BRIEFING
-    # §32), so the forecast carries the last three days' measured departure
-    # forward. Breaking has always used it; the card, its turns and its depth
-    # now use the same one, so the Tide card shows the level the swell was
-    # computed at rather than a bare prediction ~9 in under it. None when the
-    # gauge measured nothing in that window: then the card is the bare
-    # prediction, it says so by omission, and there is no breaking.
-    departure, _ = anomaly(data_dir, datetime.strptime(generated, ISO)
-                           .replace(tzinfo=timezone.utc))
-    if departure is not None:
-        forecast.tide_departure_m = round(departure, 3)
-    all_turns = [coast_turn(t, departure) for t in read_turns(data_dir, TIDE_STATION)]
+    # §32), so the forecast carries the measured departure forward: the last
+    # day's with the barometer's part out and GFS's pressure for each hour put
+    # back, or without that pressure the last three days' as it stands
+    # (`forecast.departure`; owner's go-ahead, 2027-01-02). Breaking has always
+    # used it; the card, its turns and its depth now use the same one, so the
+    # Tide card shows the level the swell was computed at rather than a bare
+    # prediction ~9 in under it. None when the gauge measured nothing in those
+    # three days: then the card is the bare prediction, it says so by omission,
+    # and there is no breaking.
+    if pressure is None and use_pressure:
+        center = by_id["coronado_center"]
+        try:
+            pressure = gfspressure.fetch(bulletin.cycle_utc, *center.position, hours=hours)
+        except gfspressure.PressureError as error:
+            print(f"no pressure forecast: {error}", file=sys.stderr)
+    built_at = datetime.strptime(generated, ISO).replace(tzinfo=timezone.utc)
+    held = departure.ahead(data_dir, built_at, pressure)
+    if held is not None:
+        forecast.tide_departure_m = round(held.over(built_at), 3)
+        forecast.tide_over = held.causes
+        if held.causes:
+            forecast.standing_on["tide"] += (
+                "; the departure is the last day's less the barometer's part, and GFS's pressure "
+                "at Coronado for each hour, 1 cm of water for each hPa")
+        elif use_pressure or pressure:
+            forecast.warnings.append(f"The tide carries the last 3 days' departure: {held.why}.")
+    all_turns = departure.coast_turns(read_turns(data_dir, TIDE_STATION), held)
     if not all_turns:
         forecast.warnings.append(
             f"{TIDE_STATION} predicted high/low turns not collected yet."
@@ -775,13 +800,17 @@ def build(
                 entry["rose"] = rose.model_hour(grid, view.trains[:3])
             forecast.buoy.append(entry)
 
-        value = coast_predicted(bay_predicted, row.valid_utc, departure)
+        over = held.over(row.valid_utc) if held else None
+        pressed = held.pressure_m(row.valid_utc) if held else None
+        value = coast_predicted(bay_predicted, row.valid_utc, over)
         forecast.tide.append(TideAtHour(
             valid_utc=row.valid_utc.strftime(ISO),
             height_m=round(value, 3) if value is not None else None,
             kind="predicted" if value is not None else None,
-            departure_m=(round(RATIO * departure, 3)
-                         if value is not None and departure is not None else None),
+            departure_m=(round(RATIO * over, 3)
+                         if value is not None and over is not None else None),
+            pressure_m=(round(pressed, 3)
+                        if value is not None and pressed is not None else None),
         ))
 
     if rows and all_turns:
@@ -817,7 +846,7 @@ def build(
 
     if rows:
         forecast.hourly = hourly_columns(
-            rows, forecast.past, bay_predicted, departure, local_hours,
+            rows, forecast.past, bay_predicted, held, local_hours,
             {t: (r.wind_kt, r.wind_from_deg) for t, r in spectra.items()})
 
     try:
@@ -829,7 +858,7 @@ def build(
 
     # The tide at the open coast for each hour: the bay's prediction carried
     # through the measured transfer, plus the departure the gauge has measured
-    # from that prediction over the last three days (persistence — the epoch
+    # from that prediction, as the card carries it (`departure.Ahead`; the epoch
     # prediction alone put every break ~0.2 m too shallow, BRIEFING §32). No
     # measured departure, no breaking: the 5 m figure is shown instead.
     profiles, tide_series, msl = {}, [], None
@@ -841,7 +870,7 @@ def build(
         except (FileNotFoundError, KeyError, ValueError) as exc:
             profiles = {}
             forecast.warnings.append(f"surf zone unavailable ({exc}); no breaking")
-        if profiles and departure is None:
+        if profiles and held is None:
             profiles = {}
             forecast.warnings.append(f"no measured departure from the {TIDE_STATION} "
                                      "prediction in the last 3 days; no breaking")
@@ -956,7 +985,7 @@ def build(
                 # wind is 29 km offshore, too strong for Point Loma's lee and
                 # blind to the near-shore wind the open-water growth is for.
                 here = local_hours.get(row.valid_utc.strftime(ISO))
-                level = (forecast_level(tide_series, row.valid_utc, departure, msl)
+                level = (forecast_level(tide_series, row.valid_utc, held.over(row.valid_utc), msl)
                          if profiles else None)
                 # Madsen's friction at the hour's forecast coast tide (the
                 # one breaking uses); MSL when there is none.
@@ -1082,7 +1111,7 @@ def main(argv: list[str] | None = None) -> int:
     except localwind.LocalWindError as error:
         local = {"available": False, "why": str(error)}
     forecast = build(data_dir=args.data_dir, hours=args.hours,
-                     use_spectra=not args.no_spectra, local_wind=local)
+                     use_spectra=not args.no_spectra, local_wind=local, use_pressure=True)
     print(format_table(forecast, rows=args.rows))
 
     out = args.out or (Path(args.data_dir) / "live" / "forecast.json")

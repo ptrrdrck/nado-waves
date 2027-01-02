@@ -2112,20 +2112,19 @@ Owner's request, 2027-01-01.
      Advisory "is issued with its end, 72 hours after the rain", which is
      wrong -- open, the owner's wording.
 
-### Group 54: the tide's departure and a surge figure -- the docs sentence built, the rest measured; branch claude/sleepy-goodall-wctgak
+### Group 54: the tide's departure by cause -- done (branch claude/sleepy-goodall-wctgak)
 
-Owner's questions, 2027-01-01. tide_wind_sun.md, "The departure's average, and
-a surge figure"; BRIEFING §67.
+Owner's questions, 2027-01-01, and go-ahead, 2027-01-02. tide_wind_sun.md,
+"Over the tide tables"; BRIEFING §67. Not tried on an iPhone.
 
 107. **`docs.html` says why the two tabs' departures can differ, and no longer
      that the prediction knows nothing of the season** -- done, `tidesite.py`'s
      docstring with it.
 108. **The departure broken down by cause, a line under the height on both Tide
-     cards** -- measured and mocked (the private artifact "Nado Waves mock: the
-     tide's departure by cause"), open, the owner's go-ahead. Needs NOAA's El
-     Niño status collected.
+     cards** -- done, with NOAA's El Niño status collected daily.
 109. **LIVE's Today curve on the live departure**, easing to the 24 h mean, the
-     hours gone by as measured -- measured and mocked, open.
+     hours gone by as measured -- done.
 110. **The Forecast tide less the barometer, GFS's pressure put back**, on a 24 h
-     mean -- measured and mocked, open; needs a collector for GFS's pressure.
-     108-110 together: 109 alone sets the tabs further apart.
+     mean -- done. Worth a check once a winter of builds is logged: the errors
+     behind it are one autumn's (49 runs).
+111. **The waterline's range** -- done, 5.5 to 7.7 px a foot on a phone.

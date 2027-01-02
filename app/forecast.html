@@ -1019,6 +1019,22 @@ svg.sun{overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-lin
 .pat-body > * + *{margin-top:1.75px}
 .pat-body > :last-child{margin-bottom:-1.16px}
 .pat-late{color:var(--faint)}
+/* OVER THE TIDE TABLES (owner's pick, 2027-01-02, A of two mocked;
+   tide_wind_sun.md "Over the tide tables"): a line of the card itself under
+   its height, on the water on LIVE, folding open to its causes. Ink on both
+   tabs, grey only past the stale limit, with the height. */
+.tover{margin-top:3px}
+.tover-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;
+            font-size:15px;line-height:1.35;color:var(--ink)}
+.tover-head[data-tover-head]{cursor:pointer;-webkit-user-select:none;user-select:none}
+.tover b{font-weight:600}
+.tover .calc-toggle{color:var(--ink)}
+.tover + .offbox{margin-top:9.75px}
+.tover-body{padding:2px 0 4px;font-size:15px;line-height:1.3;color:var(--ink)}
+.tover-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.tover-row + .tover-row{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.tover-row b{white-space:nowrap}
+.tover-note{font-size:14px;line-height:1.35;padding:6px 0 2px}
 /* THE PHASE BOX (owner's design, 2026-12-21; tide_wind_sun.md "The Phase
    box"): the Pattern box's rules, `.patbox`, whole; 14 under the Today box
    as Pattern is under the shore box. A day with no Moon sentence has no
@@ -3350,8 +3366,8 @@ function tickDue() {
 }
 
 // The tide is the harmonic prediction plus the gauge's measured departure
-// from it over the last three days, carried forward -- the level the
-// breaking was computed at. The prediction alone ran ~9 in under the water
+// from it, carried forward (`forecast.departure`) -- on Forecast the level
+// the breaking was computed at. The prediction alone ran ~9 in under the water
 // in Sept 2026 (BRIEFING §32). Its pill reads "Harmonic +1.5 ft" (owner's
 // request, 2026-12-03, for the tapped "Departure" pill and the curve's tapped
 // line): the prediction and the departure it carries. One that carries no
@@ -3362,6 +3378,58 @@ function tickDue() {
 function harmonicPill(d) {
   return d == null ? "Harmonic" : `<span>Harmonic ${SIGN[d < 0 ? "\u2212" : "+"]}${heightText(Math.abs(d))}</span>`;
 }
+
+// OVER THE TIDE TABLES (owner's request and picks, 2027-01-02, from the mock
+// "the tide's departure by cause"; `forecast.departure`): how far the sea
+// stands over its harmonic prediction, a line under the height on both Tide
+// cards, and in its fold what that is made of. LIVE's is the gauge's last
+// hour; Forecast's is the picked hour's, its pressure GFS's and the other
+// three carried from the gauge, as its note says. Without causes (no pressure,
+// or too little of the month) the line stands alone, with no caret. One open
+// state for both tabs, shut by default and kept through the visit.
+// Each unit's rows are rounded and the last is what they leave of the rounded
+// whole, so the rows always add up to the line.
+const OVER_NEAR = .05;                                     // ft: shown as 0.0, so neither high nor low
+let OVER_OPEN = false;
+function setOverOpen(open) {
+  OVER_OPEN = open;
+  remember(KEEP.overOpen, open ? "open" : "closed");
+  slideFolds([...document.querySelectorAll("[data-tover-toggle]")].map((btn) => {
+    btn.setAttribute("aria-expanded", String(open));
+    return $(btn.getAttribute("aria-controls"));
+  }), open);
+}
+function overRows(o) {
+  const split = (per) => {
+    const n = [o.rise_m, o.ocean_m, o.pressure_m].map((m) => Math.round(m * per));
+    return [...n, Math.round(o.over_m * per) - n[0] - n[1] - n[2]];
+  };
+  const near = (m) => Math.abs(m * FT_PER_M) < OVER_NEAR, ft = split(10 * FT_PER_M), cm = split(100);
+  const signed = (n, per, digits) => `${n ? SIGN[n < 0 ? "\u2212" : "+"] : ""}${(Math.abs(n) / per).toFixed(digits)}`;
+  return ["Sea-level rise since 1992",
+    o.el_nino ? "El Ni\u00f1o" : near(o.ocean_m) ? "Ocean level" : `Ocean running ${o.ocean_m < 0 ? "low" : "high"}`,
+    near(o.pressure_m) ? "Air pressure" : `${o.pressure_m < 0 ? "High" : "Low"} pressure`,
+    "Wind and prediction error"]
+    .map((name, i) => ({name, value: dual(`${signed(ft[i], 10, 1)} ft`, `${signed(cm[i], 100, 2)} m`)}));
+}
+function overLine(o, {note = "", aged = ""} = {}) {
+  if (!o || o.over_m == null) return "";
+  const size = Math.abs(o.over_m), id = pid("tide-over");
+  const known = [o.rise_m, o.ocean_m, o.pressure_m].every((m) => m != null);
+  const line = `<span><b>${dual(`${(size * FT_PER_M).toFixed(1)} ft`, `${size.toFixed(2)} m`)}</b> `
+    + `${o.over_m < 0 ? "under" : "over"} the tide tables</span>`;
+  if (!known) return `<div class="tover"${aged}><div class="tover-head">${line}</div></div>`;
+  return `<div class="tover"${aged}><div class="tover-head" data-tover-head>${line}`
+    + `<button type="button" class="calc-toggle" data-tover-toggle aria-controls="${id}" aria-expanded="${OVER_OPEN}"`
+    + ` aria-label="What makes up the difference"><svg viewBox="0 0 16 16" aria-hidden="true">`
+    + `<path d="M3.5 10 8 5.5 12.5 10"/></svg></button></div>`
+    + `<div class="tover-body" id="${id}"${OVER_OPEN ? "" : " hidden"}>`
+    + overRows(o).map((r) => `<div class="tover-row"><span>${r.name}</span><b>${r.value}</b></div>`).join("")
+    + `${note ? `<div class="tover-note">${note}</div>` : ""}</div></div>`;
+}
+// The picked hour's on Forecast, from the run's causes and the hour's own.
+const fcOver = (tide) => (tide.height_m == null || tide.departure_m == null ? null
+  : {...(DATA.tide_over || {}), over_m: tide.departure_m, pressure_m: tide.pressure_m});
 
 // The tide's MEASURED rate on "LIVE" (owner's choice, 2026-11-04): how fast
 // the level moved over the gauge's last 30 minutes, worked out by the build
@@ -5786,6 +5854,7 @@ const KEEP = {mode: "nado-waves.mode", swell: "nado-waves.swell-tab",
               charts: "nado-waves.charts", chartList: "nado-waves.chart-list",
               chartOpen: "nado-waves.chart-open",
               roseMode: "nado-waves.rose-mode", phaseBoxOpen: "nado-waves.phase-box-open",
+              overOpen: "nado-waves.tide-over-open",
               patOpen: "nado-waves.pattern-open",
               buoyOpen: "nado-waves.buoy-open", briefOpen: "nado-waves.brief-open"};
 function recall(key) {
@@ -11253,8 +11322,8 @@ function wtSpec(id, steps, mode) {
   }
 
   // The gauge's measured departure from its own harmonic prediction, each
-  // hour, and the trailing 3-day mean of it a forecast built at that hour
-  // would have added (forecast.windtide). Measured on both tabs: blue on
+  // hour, and its trailing 3-day mean (forecast.windtide), which was what the
+  // forecast added until 2027-01-02 (`forecast.departure`). Measured on both tabs: blue on
   // the forecast's, as everything measured there is.
   if (mode === "departure") {
     const dep = steps.map((s) => (s.seen ? s.seen.dep : null));
@@ -11265,9 +11334,9 @@ function wtSpec(id, steps, mode) {
       lines: [{cls: "slow", label: `${days}-day mean`, values: mean},
               {cls: fc ? "obs" : "main", label: "Measured less predicted", values: dep}],
       legend: [{cls: fc ? "obs" : "main", label: "Measured less predicted, each hour"},
-               {cls: "slow", label: `${days}-day mean, what the forecast adds`}],
+               {cls: "slow", label: `${days}-day mean`}],
       says: "The gauge's measured level less its harmonic prediction each hour, on the open "
-        + `coast, and the ${days}-day mean of it that the forecast's tide carries`,
+        + `coast, and its ${days}-day mean`,
       read: (i) => {
         const d = dep[i], m = mean[i];
         if (d == null && m == null) {
@@ -11311,7 +11380,7 @@ function wtSpec(id, steps, mode) {
              {cls: "nightband", label: "Night"}],
     night,
     says: `The harmonic tide each hour at ${site} to the end of the run, carried out from the `
-      + `${gauge} with the gauge's measured departure from it over the last 3 days added, as the `
+      + `${gauge} with the gauge's measured departure from it added, as the `
       + "card's is; beside the hours that have passed, the level measured there, in blue. On MLLW",
     read: (i) => {
       const f = said[i], m = seen[i];
@@ -12562,8 +12631,8 @@ function windBlown(wind, breaks) {
 
 // The Tide card is the water seen from the side: two waves crossing at the
 // height the card says, behind the headline, on one scale that never changes,
-// `low` to `high` ft on the open coast, from `over` px above its first box to
-// `top` px below its top. That holds every level measured there, -2.9 to 8.2
+// `low` to `high` ft on the open coast, from `over` px above its first box,
+// the line over it shut (`waterFoot`), to `top` px below its top. That holds every level measured there, -2.9 to 8.2
 // ft, and the highest tide in the tables with the furthest the sea has stood
 // over them, 9.4. It is the gauge's reading, so a surge is in it. The waves
 // drift at the tide's rate: `slack` of their pace while the card says slack, all
@@ -12573,6 +12642,12 @@ const WATERLINE = {low: -3, high: 9.5, over: 4, top: 12, from: .33, full: 1.13, 
 function waterY(ft, box) {
   const W = WATERLINE, foot = box - W.over;
   return foot - (Math.max(W.low, Math.min(W.high, ft)) - W.low) * (foot - W.top) / (W.high - W.low);
+}
+// The top its first box has with the line under the height shut: open, its
+// causes stand in the water and the level stays where it was.
+function waterFoot(card) {
+  const line = card.querySelector(":scope > .tover"), box = card.querySelector(".offbox");
+  return line ? line.offsetTop + line.firstElementChild.offsetHeight + 10 : box ? box.offsetTop : 85;
 }
 const waterPace = (rate) => {
   const W = WATERLINE;
@@ -12692,8 +12767,7 @@ const CardBacks = (() => {
           return {run, ...slid(sheet, ...(run > 0 ? ends.reverse() : ends), long)};
         });
         return {sheets, set({ft, rate}, jump, were, card) {
-          const box = card.querySelector(".offbox");
-          put(water, "transform", `translateY(${+waterY(ft, box ? box.offsetTop : 85).toFixed(2)}px)`, jump);
+          put(water, "transform", `translateY(${+waterY(ft, waterFoot(card)).toFixed(2)}px)`, jump);
           sheets.forEach((s, i) => s.to(Math.abs(s.run) * waterPace(rate), were[i]));
         }};
       },
@@ -13569,6 +13643,8 @@ function wireSwellTabs(strip) {
     if (e.target.closest("[data-pat-head]")) setPatOpen(!PAT_OPEN);
     // The Phase box's caret, or anywhere else on its phase line.
     if (e.target.closest("[data-phase-box-head]")) setPhaseBoxOpen(!PHASE_BOX_OPEN);
+    // How far over the tide tables: its caret, or anywhere else on its line.
+    if (e.target.closest("[data-tover-head]")) setOverOpen(!OVER_OPEN);
   });
   listen(strip, "keydown", (e) => {
     const btn = e.target.closest("[data-swell-tab]");
@@ -13698,6 +13774,7 @@ function renderConditions(step, cards) {
         // 22 px apart and flush left if the rate wraps (.tide-val).
         ? `<span>${height(tide.height_m)}</span>` + tideRate(tide)
         : '<span class="unit">not collected</span>'}</span>
+      ${tide.height_m != null ? overLine(NOW.tide_over, {aged: agedAttr(tide.observed_utc)}) : ""}
       ${tideDay(BRIEFING)}
       ${phaseBox(NOW, coastDay(Date.now()), {live: true})}
       ${tide.height_m != null
@@ -13798,6 +13875,8 @@ function renderConditions(step, cards) {
       <span class="val">${tide.height_m != null
         ? height(tide.height_m)
         : '<span class="unit">not collected for this hour</span>'}</span>
+      ${past ? "" : overLine(fcOver(tide),
+        {note: "Pressure is NOAA\u2019s forecast for this hour. The rest is carried from the gauge."})}
       ${past ? "" : fcTideDay(step, tide)}
       ${past ? "" : phaseBox(DATA, coastDay(Date.parse(step.valid_utc)))}
       ${seenTide}
@@ -15795,6 +15874,7 @@ function boot(data, observed, measured, series, windtide) {
   CHART_OPEN = recall(KEEP.chartOpen) === "open";
   PAT_OPEN = recall(KEEP.patOpen) === "open";
   PHASE_BOX_OPEN = recall(KEEP.phaseBoxOpen) === "open";
+  OVER_OPEN = recall(KEEP.overOpen) === "open";
   BRIEF_OPEN = recall(KEEP.briefOpen) === "open";
   setMode(recall(KEEP.mode) === "forecast" ? "forecast" : "now");
 
