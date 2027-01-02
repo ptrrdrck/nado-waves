@@ -22,7 +22,8 @@ minutes late. The height matters — 6 cm at a 1 m tide — and the time does no
 (≤1.5 cm at the fastest tide), but both are applied where they can be.
 
 THE EPOCH GAP. Harmonic predictions are relative to the 1983–2001 epoch and
-know nothing of the sea-level rise since, nor of the season. Over the same 30
+know nothing of the sea-level rise since. (They carry the average season, as
+CO-OPS's Sa, but not a year's own, such as an El Niño's.) Over the same 30
 days both gauges sat ~0.3 m above epoch MSL, and 9410170's measured level ran
 +0.23 m above its own prediction. So a forecast built from the prediction
 alone would put every break ~0.2 m too shallow. `anomaly` measures the

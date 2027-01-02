@@ -1921,8 +1921,8 @@ Owner's questions, 2027-01-01, after the two tabs' pills read +1.3 and
 
 - **The tabs differ because their builds do**: one function, two build times.
   8.3% of the time since 26 Sep, never by more than 0.1 ft. `docs.html`'s "The
-  measured departure" now says so (owner's yes). It holds for the 72 h
-  average; a shorter one needs the sentence changed (24 h: 12.8%, up to 0.3 ft).
+  measured departure" now says so (owner's yes), with no figure since
+  2027-01-02: 0.1 ft held only for the 72 h average on both tabs.
 - **A plain 24 h average**: 14% closer over the next day, level with 72 h from
   two days out, and in a surge worse from about a day out, because it carries
   the surge on after it has gone.
@@ -1944,8 +1944,7 @@ Owner's questions, 2027-01-01, after the two tabs' pills read +1.3 and
   The rest has no one cause: KNZY's wind explains almost none of it, so it is
   not to be called wind.
 - **NOAA's prediction carries the average season** (Sa, 7.6 cm). `docs.html`
-  said it did not; corrected 2027-01-02 (owner's yes). `tidesite.py`'s
-  docstring still does.
+  and `tidesite.py`'s docstring said it did not; corrected 2027-01-02.
 - **The barometer out of the forecast's departure** (owner's question,
   2027-01-02): taken out alone it is no better for the first day and worse in a
   surge; with GFS's forecast pressure put back, a 24 h mean is about a third
@@ -1955,5 +1954,22 @@ Owner's questions, 2027-01-01, after the two tabs' pills read +1.3 and
   closer for the hours ahead, closest when it eases to the 24 h mean over about
   12 h. The hours gone by are drawn as the gauge measured them: on the live
   figure, 1 January's 6.7 ft high would have been redrawn as 7.1.
-- **Open, the owner's call**: the figure on the LIVE card, and where (on the
-  reading's line, or a line of its own under it); and the fading departure.
+- **Easing, exactly**: departure h hours ahead = the last 24 h's mean + (now's
+  less that mean) x e^(-h/12), so the gap halves about every 8 h. Any e-folding
+  from 8 to 36 h scores within 2% over a day (2016-2025); surges prefer 6-8, ordinary
+  days 16-24, and 12 sits between.
+- **One row for El Niño, never split from its Kelvin waves** (owner's question,
+  2027-01-02): a Kelvin wave raises the water by thickening the warm layer, so
+  the two are one height, not two to add. Named "El Niño" only while NOAA has one
+  in force and the row is 0.3 ft or more, which the 30-day level passed in three
+  winters of 2000-2027 (2014-15, 2015-16, this one); otherwise "Ocean running
+  high" or "low".
+- **The last row is "Wind and prediction error"** (proposed). 70% of its variance
+  is real water that stays over a day, which La Jolla shares (r 0.92); wind
+  here and offshore explains 11-22% of that, south wind raising it.
+- **The same line on the Forecast card** (owner's question): mocked. Its
+  pressure is the forecast's for the hour, the other three carried from the gauge.
+  Rows are rounded so that they add up to the line.
+- **Open, the owner's go-ahead**: the line on both cards, the Today curve, and
+  the Forecast tide with GFS's pressure. Mock: the private artifact "Nado Waves
+  mock: the tide's departure by cause".
